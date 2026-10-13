@@ -324,7 +324,7 @@ dependabot-ignores part:
             ;;
     esac
 
-    repo="City-of-Helsinki/tilavarauspalvelu-core"
+    repo="City-of-Helsinki/tilavarauspalvelu"
 
     run_id=$(gh run list --repo "${repo}" --workflow "Dependabot Updates" --limit 50 --json databaseId,displayTitle \
         --jq "[.[] | select(.displayTitle | startswith(\"${title_prefix}\"))][0].databaseId // empty")

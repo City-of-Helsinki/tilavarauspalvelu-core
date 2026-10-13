@@ -177,7 +177,7 @@ REST calls (`gh api repos/...`) have their own quota, so use them for reads and 
 Reply to a review comment:
 
 ```bash
-gh api repos/City-of-Helsinki/tilavarauspalvelu-core/pulls/<number>/comments/<comment id>/replies -F body=@<file>
+gh api repos/City-of-Helsinki/tilavarauspalvelu/pulls/<number>/comments/<comment id>/replies -F body=@<file>
 ```
 
 Post a general comment:
