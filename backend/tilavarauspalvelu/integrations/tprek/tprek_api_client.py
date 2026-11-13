@@ -36,7 +36,7 @@ class TprekUnitData:
         modified_time = response_json.get("modified_time")
         try:
             tprek_last_modified = datetime.datetime.fromisoformat(modified_time) if modified_time else None
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             tprek_last_modified = None
 
         # TPREK sends the time without an offset, in local time.

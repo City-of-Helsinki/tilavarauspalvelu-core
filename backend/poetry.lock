@@ -4082,5 +4082,5 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.13,<3.14"
-content-hash = "ee03e19923ef5ce03dea77411fa5fc97d536ce3b1be8ad59018334b6908ad7c6"
+python-versions = ">=3.14,<3.15"
+content-hash = "29951c20fc3624ce4c5b108477618d814b0dc4dc7b6014b73754129aa8e455fa"
