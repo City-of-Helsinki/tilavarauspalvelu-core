@@ -357,7 +357,7 @@ def test_sentry_filters_graphql_errors(
     for error, expected_event_count in errors:
         try:
             raise error
-        except (GQLCodeError, GQLNotFoundError):
+        except GQLCodeError, GQLNotFoundError:
             got_request_exception.send(sender=None, request=HttpRequest())
 
         assert len(sentry_transport_with_django_integration.sent_events()) == expected_event_count
