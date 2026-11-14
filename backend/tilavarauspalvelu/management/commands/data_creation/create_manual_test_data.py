@@ -1,6 +1,5 @@
 # NOTE: Do not use factories here. factory-boy is not installed on the test environment.
 
-from __future__ import annotations
 
 import datetime
 from decimal import Decimal

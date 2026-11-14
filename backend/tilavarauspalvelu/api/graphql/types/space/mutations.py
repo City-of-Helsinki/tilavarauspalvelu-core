@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from django.core.exceptions import ValidationError
 from graphene_django_extensions.bases import CreateMutation, DeleteMutation, UpdateMutation
 

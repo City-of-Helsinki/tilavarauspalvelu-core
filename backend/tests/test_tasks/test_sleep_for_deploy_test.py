@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.tasks import sleep_for_deploy_test_task
 
