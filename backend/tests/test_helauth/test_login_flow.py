@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import uuid
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlsplit

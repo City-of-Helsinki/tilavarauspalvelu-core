@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from typing import Self, TypeVar
 
 from tilavarauspalvelu.models import EmailMessage

@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import dataclasses
 from typing import TYPE_CHECKING
 
@@ -205,5 +203,5 @@ class UnitAdmin(TVPAuditlogHistoryAdminMixin, SortableAdminMixin, ExtraButtonsMi
                 self.message_user(request, msg, level=messages.SUCCESS)
 
     @button(label=_("Update from TPREK"), change_form=True)
-    def update_from_tprek_button(self, request: HttpRequest, pk: str) -> None:
+    def update_from_tprek_button(self, request: "HttpRequest", pk: str) -> None:  # noqa: UP037
         self.update_from_tprek(request, Unit.objects.filter(pk=pk))
