@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from typing import Any
 
 SINGLE_TPREK_UNIT_JSON: dict[str, Any] = {
