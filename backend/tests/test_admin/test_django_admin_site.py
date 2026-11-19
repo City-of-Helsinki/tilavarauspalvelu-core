@@ -67,6 +67,7 @@ def test_django_admin_site__pages_load__model_admins() -> None:
     page_status = {
         "/admin/tilavarauspalvelu/emailmessage/add/": HTTPStatus.FORBIDDEN,
         f"/admin/tilavarauspalvelu/emailmessage/{email_message.pk}/delete/": HTTPStatus.FORBIDDEN,
+        "/admin/tilavarauspalvelu/featureflag/add/": HTTPStatus.FORBIDDEN,
         "/admin/tilavarauspalvelu/paymentorder/add/": HTTPStatus.FORBIDDEN,
         f"/admin/tilavarauspalvelu/paymentorder/{payment_order.pk}/delete/": HTTPStatus.FORBIDDEN,
     }
