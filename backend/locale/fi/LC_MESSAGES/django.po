@@ -295,6 +295,7 @@ msgstr "Muu"
 #: tilavarauspalvelu/admin/log_entry/admin.py
 #: tilavarauspalvelu/admin/reservation/admin.py
 #: tilavarauspalvelu/admin/reservation/form.py
+#: tilavarauspalvelu/models/feature_flag/model.py
 msgid "Created at"
 msgstr "Luotu"
 
@@ -454,6 +455,7 @@ msgstr "'Käsitelty' ilmoituksen lähettämispäivä ja -aika"
 #: tilavarauspalvelu/admin/reservation_series/form.py
 #: tilavarauspalvelu/admin/reservation_unit/form.py
 #: tilavarauspalvelu/admin/unit/form.py
+#: tilavarauspalvelu/models/feature_flag/model.py
 msgid "Name"
 msgstr "Nimi"
 
@@ -1175,6 +1177,11 @@ msgstr "Pohja"
 msgid "Text"
 msgstr "Teksti"
 
+#: tilavarauspalvelu/admin/feature_flag/admin.py
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Users"
+msgstr "Käyttäjät"
+
 #: tilavarauspalvelu/admin/general_role/admin.py
 msgid "Search by username, email, first name or last name"
 msgstr "Etsi käyttäjänimellä, sähköpostilla, etu- tai sukunimellä"
@@ -1496,6 +1503,7 @@ msgid "Description"
 msgstr "Kuvaus"
 
 #: tilavarauspalvelu/admin/reservation/form.py
+#: tilavarauspalvelu/models/feature_flag/model.py
 msgid "State"
 msgstr "Tila"
 
@@ -3340,6 +3348,21 @@ msgid "Active"
 msgstr "Aktiivinen"
 
 #: tilavarauspalvelu/enums.py
+msgctxt "FeatureFlagState"
+msgid "Off for everyone"
+msgstr "Pois päältä kaikilta"
+
+#: tilavarauspalvelu/enums.py
+msgctxt "FeatureFlagState"
+msgid "Use the rules"
+msgstr "Käytä sääntöjä"
+
+#: tilavarauspalvelu/enums.py
+msgctxt "FeatureFlagState"
+msgid "On for everyone"
+msgstr "Päällä kaikille"
+
+#: tilavarauspalvelu/enums.py
 msgctxt "AccessType"
 msgid "door code"
 msgstr "ovikoodi"
@@ -4139,6 +4162,62 @@ msgstr "varustekategoria"
 #: tilavarauspalvelu/models/equipment_category/model.py
 msgid "equipment categories"
 msgstr "varustekategoriat"
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Note"
+msgstr "Huomio"
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Where the flag is used and what it changes."
+msgstr "Missä flagia käytetään ja mitä se muuttaa."
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid ""
+"'Off for everyone' turns the flag off for every user, also after the start "
+"time. 'On for everyone' turns the flag on for every user. 'Use the rules' "
+"turns the flag on from the start time, for superusers if selected, and for "
+"the selected users."
+msgstr ""
+"'Pois päältä kaikilta' pitää flagin pois päältä kaikilta käyttäjiltä, myös "
+"alkamisajan jälkeen. 'Päällä kaikille' laittaa flagin päälle kaikille "
+"käyttäjille. 'Käytä sääntöjä' laittaa flagin päälle alkamisajasta alkaen, "
+"pääkäyttäjille jos se on valittu, ja valituille käyttäjille."
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Active for everyone from"
+msgstr "Päällä kaikille alkaen"
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid ""
+"From this time, the flag is on for every user, unless the state is 'Off for "
+"everyone'."
+msgstr ""
+"Tästä ajasta alkaen flagi on päällä kaikille käyttäjille, paitsi jos tila on "
+"'Pois päältä kaikilta'."
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Superusers"
+msgstr "Pääkäyttäjät"
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Turn the flag on for superusers."
+msgstr "Laita flagi päälle pääkäyttäjille."
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Turn the flag on for these users."
+msgstr "Laita flagi päälle näille käyttäjille."
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Updated at"
+msgstr "Päivitetty"
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "feature flag"
+msgstr "feature flag"
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "feature flags"
+msgstr "feature flagit"
 
 #: tilavarauspalvelu/models/general_role/model.py
 msgid "general role"
