@@ -29,6 +29,8 @@ __all__ = [
     "BannerNotificationTarget",
     "CalendarProperty",
     "EventProperty",
+    "FeatureFlagName",
+    "FeatureFlagState",
     "HaukiResourceState",
     "Language",
     "MunicipalityChoice",
@@ -1196,6 +1198,17 @@ class BannerNotificationState(models.TextChoices):
     DRAFT = "DRAFT", pgettext_lazy("BannerNotificationState", "Draft")
     SCHEDULED = "SCHEDULED", pgettext_lazy("BannerNotificationState", "Scheduled")
     ACTIVE = "ACTIVE", pgettext_lazy("BannerNotificationState", "Active")
+
+
+class FeatureFlagName(models.TextChoices):
+    # GraphQL does not allow an empty enum, so this flag stays in the list.
+    EXAMPLE_FLAG = "EXAMPLE_FLAG"
+
+
+class FeatureFlagState(models.TextChoices):
+    OFF_FOR_EVERYONE = "OFF_FOR_EVERYONE", pgettext_lazy("FeatureFlagState", "Off for everyone")
+    USE_THE_RULES = "USE_THE_RULES", pgettext_lazy("FeatureFlagState", "Use the rules")
+    ON_FOR_EVERYONE = "ON_FOR_EVERYONE", pgettext_lazy("FeatureFlagState", "On for everyone")
 
 
 class ADLoginAMR(enum.Enum):
