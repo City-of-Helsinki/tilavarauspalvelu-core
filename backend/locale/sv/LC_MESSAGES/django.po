@@ -305,6 +305,7 @@ msgstr ""
 #: tilavarauspalvelu/admin/log_entry/admin.py
 #: tilavarauspalvelu/admin/reservation/admin.py
 #: tilavarauspalvelu/admin/reservation/form.py
+#: tilavarauspalvelu/models/feature_flag/model.py
 msgid "Created at"
 msgstr ""
 
@@ -459,6 +460,7 @@ msgstr ""
 #: tilavarauspalvelu/admin/reservation_series/form.py
 #: tilavarauspalvelu/admin/reservation_unit/form.py
 #: tilavarauspalvelu/admin/unit/form.py
+#: tilavarauspalvelu/models/feature_flag/model.py
 msgid "Name"
 msgstr ""
 
@@ -1163,6 +1165,11 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
+#: tilavarauspalvelu/admin/feature_flag/admin.py
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Users"
+msgstr ""
+
 #: tilavarauspalvelu/admin/general_role/admin.py
 msgid "Search by username, email, first name or last name"
 msgstr ""
@@ -1469,6 +1476,7 @@ msgid "Description"
 msgstr ""
 
 #: tilavarauspalvelu/admin/reservation/form.py
+#: tilavarauspalvelu/models/feature_flag/model.py
 msgid "State"
 msgstr ""
 
@@ -3278,6 +3286,21 @@ msgid "Active"
 msgstr ""
 
 #: tilavarauspalvelu/enums.py
+msgctxt "FeatureFlagState"
+msgid "Off for everyone"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
+msgctxt "FeatureFlagState"
+msgid "Use the rules"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
+msgctxt "FeatureFlagState"
+msgid "On for everyone"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
 msgctxt "AccessType"
 msgid "door code"
 msgstr "dörrkod"
@@ -4072,6 +4095,56 @@ msgstr ""
 
 #: tilavarauspalvelu/models/equipment_category/model.py
 msgid "equipment categories"
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Note"
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Where the flag is used and what it changes."
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid ""
+"'Off for everyone' turns the flag off for every user, also after the start "
+"time. 'On for everyone' turns the flag on for every user. 'Use the rules' "
+"turns the flag on from the start time, for superusers if selected, and for "
+"the selected users."
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Active for everyone from"
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid ""
+"From this time, the flag is on for every user, unless the state is 'Off for "
+"everyone'."
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Superusers"
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Turn the flag on for superusers."
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Turn the flag on for these users."
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "Updated at"
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "feature flag"
+msgstr ""
+
+#: tilavarauspalvelu/models/feature_flag/model.py
+msgid "feature flags"
 msgstr ""
 
 #: tilavarauspalvelu/models/general_role/model.py
