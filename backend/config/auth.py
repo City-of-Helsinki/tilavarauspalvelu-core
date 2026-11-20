@@ -57,6 +57,8 @@ class ProxyTunnistamoOIDCAuthBackend(TunnistamoOIDCAuth):
 
     def get_end_session_url(self, request: WSGIRequest, id_token: str) -> str | None:
         url = self.oidc_config().get("end_session_endpoint")
+        if url is None:
+            return None
 
         params = {
             "id_token_hint": id_token,
