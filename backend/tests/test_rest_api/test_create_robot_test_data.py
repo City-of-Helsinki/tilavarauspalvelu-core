@@ -194,6 +194,7 @@ def test_create_robot_test_data() -> None:
     assert ReservationUnitPricingGroup.objects.count() == 26
     assert PricingGroup.objects.count() == 26
     assert PriceComponent.objects.count() == 26
+    assert PaymentProduct.objects.count() == 11
     assert ReservationUnitAccessType.objects.count() == 26
     assert User.objects.count() == 42
     assert ApplicationRound.objects.count() == 1
