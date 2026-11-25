@@ -237,11 +237,7 @@ def test_reservation_created_staff_notification__send_email__no_recipients(
     EmailService.send_reservation_created_staff_notification_email(reservation)
 
     assert len(outbox) == 0
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_message).call_args.args[0] == (
-        "No recipients for the 'Reservation created staff notification' email"
-    )
+    assert as_mock(SentryLogger.log_message).call_count == 0
 
 
 @pytest.mark.django_db
