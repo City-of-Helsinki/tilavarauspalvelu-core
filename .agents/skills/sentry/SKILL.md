@@ -27,7 +27,7 @@ If the directory does not exist, the scripts read the token from 1Password with 
 The token is a personal token from https://city-of-helsinki.sentry.io/settings/account/api/auth-tokens/.
 Set "Issue & Event" to Read & Write, "Organization" to Read, "Project" to Read, "Release" to Admin
 and "Alerts" to Read & Write.
-Only `sentry-autofix`, `sentry-resolve` and `sentry-link` need the write permission of "Issue & Event".
+Only `sentry-autofix`, `sentry-resolve`, `sentry-cleanup` and `sentry-link` need the write permission of "Issue & Event".
 Only `sentry-releases delete` needs the admin permission of "Release".
 Only `sentry-alerts create` and `sentry-alerts delete` need the write permission of "Alerts".
 
@@ -274,6 +274,33 @@ but it cannot accept a step, rethink a step or open a pull request.
   After it, run `wait`. The link is in `pull_requests`.
 
 Seer runs cost money, so do not start or rethink without a reason.
+
+### Resolve old issues from non-browser clients
+
+```bash
+.agents/skills/sentry/sentry-cleanup --dry-run --verbose
+.agents/skills/sentry/sentry-cleanup --days 3
+.agents/skills/sentry/sentry-cleanup --days 0 --dry-run --verbose
+```
+
+The script resolves the unresolved issues of the three projects that have had no events for 7 days, or for `--days`.
+It resolves an issue only if every event is from a non-browser client such as curl,
+or if the issue is a `?throw=` test error of the frontend. The list of clients is in the script.
+`--verbose` also shows the issues that stay unresolved, with the reason.
+Each line has the link to the issue.
+
+Use it in one of two ways:
+
+- Old issues. The user asks to clean up issues from curl, scripts or test errors.
+  Run it with `--days` from 1 to 7, or without `--days` for 7. The rules make sure that only such issues change.
+  So run it without `--dry-run` and do not ask the user first.
+- Recent issues. Use `--days 0` only if the user asks for recent issues or for issues that still get events.
+  The script then accepts only `--dry-run`. Show the user the list of issues to resolve.
+  Run `sentry-resolve` with the short IDs that the user approves.
+
+After a run that changes Sentry, tell the user which issues are resolved.
+Give the short ID, the title, the reason and the link of each issue, and the total.
+If nothing is resolved, say so.
 
 ### List and delete releases
 
