@@ -69,6 +69,18 @@ type PricingOptionsProps = {
   pricingTermsOptions: Array<{ value: string; label: string }>;
 };
 
+// The generated enum is in alphabetical order. Show the units from the shortest to the longest.
+// A Record makes the type check fail if a new PriceUnit value has no sort index.
+const PRICE_UNIT_SORT_INDEX: Record<PriceUnit, number> = {
+  [PriceUnit.Per_15Mins]: 0,
+  [PriceUnit.Per_30Mins]: 1,
+  [PriceUnit.PerHour]: 2,
+  [PriceUnit.PerHalfDay]: 3,
+  [PriceUnit.PerDay]: 4,
+  [PriceUnit.PerWeek]: 5,
+  [PriceUnit.Fixed]: 6,
+};
+
 // The number input sets the price to null when it is empty
 export function formatNetPrice(price: number | null, taxPercentage: number | undefined): string {
   if (price == null || taxPercentage == null || Number.isNaN(price)) {
@@ -315,10 +327,12 @@ function PricingFields({
   const taxPercentage = taxLevelOptions.find((x) => x.pk === pricing.taxLevel)?.percentage;
   const netPrice = formatNetPrice(pricing.price, taxPercentage);
 
-  const unitPriceOptions = Object.values(PriceUnit).map((choice) => ({
-    label: t(`translation:priceUnit.${choice}`),
-    value: choice,
-  }));
+  const unitPriceOptions = Object.values(PriceUnit)
+    .sort((a, b) => PRICE_UNIT_SORT_INDEX[a] - PRICE_UNIT_SORT_INDEX[b])
+    .map((choice) => ({
+      label: t(`translation:priceUnit.${choice}`),
+      value: choice,
+    }));
 
   return (
     <Flex $gap="s">
