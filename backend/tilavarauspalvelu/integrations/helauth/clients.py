@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import datetime
 import time
-from typing import TYPE_CHECKING
+from contextlib import suppress
+from typing import TYPE_CHECKING, Any
 
 from requests import HTTPError
 from social_django.models import DjangoStorage
@@ -55,7 +56,13 @@ class KeyCloakClient(BaseExternalServiceClient):
         return cls.refresh_token(user=user, session=session)
 
     @classmethod
-    def refresh_token(cls, *, user: AnyUser, session: SessionMapping) -> str | None:
+    def refresh_token(
+        cls,
+        *,
+        user: AnyUser,
+        session: SessionMapping,
+        extra_sentry_details: dict[str, Any] | None = None,
+    ) -> str | None:
         """
         Refresh KeyCloak access and refresh tokens.
 
@@ -81,20 +88,28 @@ class KeyCloakClient(BaseExternalServiceClient):
             if error.response is None:
                 msg = "An HTTP error from 'raise_for_status' always has a response."
                 raise MissingValueError(msg) from error
-            try:
-                # Catch known error for expired keycloak refresh token. This cannot be solved without a
-                # logging out and back in again. Set a flag in the session which is used by the
-                # `KeycloakRefreshTokenExpiredMiddleware` middleware to set a response header to indicate
-                # to frontend that the token is expired.
-                error_data = error.response.json()
-                if "error" in error_data and error_data["error"] == "invalid_grant":
-                    session["keycloak_refresh_token_expired"] = True
+            error_response = error.response
+            error_data = None
+            with suppress(ValueError):
+                error_data = error_response.json()
 
-            except Exception:  # noqa: BLE001
-                details = {"user": user.pk, "error": error.response.text}
-                msg = "Unable to refresh keycloak token"
-                SentryLogger.log_message(msg, details=details, level="error")
+            if isinstance(error_data, dict) and error_data.get("error") == "invalid_grant":
+                # Catch the known invalid_grant error and set a flag in the session.
+                # `KeycloakRefreshTokenExpiredMiddleware` uses the flag to add a response
+                # header when the token is rejected.
+                session["keycloak_refresh_token_expired"] = True
 
+            details: dict[str, Any] = {
+                "user": user.pk,
+                "keycloak_refresh_error": {
+                    "status_code": error_response.status_code,
+                    "body": error_response.text,
+                },
+            }
+            if extra_sentry_details is not None:
+                details.update(extra_sentry_details)
+
+            SentryLogger.log_message("Keycloak token refresh failed", details=details, level="error")
             return None
 
         now = utc_datetime()

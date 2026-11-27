@@ -123,7 +123,17 @@ def test_keycloak_client__refresh_token__expired_refresh_token(keycloak: FakeKey
 
     assert token is None
     assert session == {"keycloak_refresh_token_expired": True}
-    assert as_mock(SentryLogger.log_message).call_count == 0
+    as_mock(SentryLogger.log_message).assert_called_once_with(
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "status_code": 400,
+                "body": "",
+            },
+        },
+        level="error",
+    )
 
     social_auth = user.social_auth.get()
     assert social_auth.extra_data["refresh_token"] == refresh_token
@@ -144,7 +154,17 @@ def test_keycloak_client__refresh_token__other_error(keycloak: FakeKeycloak) -> 
 
     assert token is None
     assert session == {}
-    assert as_mock(SentryLogger.log_message).call_count == 0
+    as_mock(SentryLogger.log_message).assert_called_once_with(
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "status_code": 401,
+                "body": "",
+            },
+        },
+        level="error",
+    )
 
 
 @patch_method(SentryLogger.log_message)
@@ -155,6 +175,7 @@ def test_keycloak_client__refresh_token__error_response_is_not_json(keycloak: Fa
 
     error_response = MagicMock()
     error_response.text = "Bad Gateway"
+    error_response.status_code = 502
     error_response.json.side_effect = ValueError("Not JSON")
     keycloak.refresh_error_responses[refresh_token] = error_response
 
@@ -166,7 +187,13 @@ def test_keycloak_client__refresh_token__error_response_is_not_json(keycloak: Fa
     assert session == {}
 
     as_mock(SentryLogger.log_message).assert_called_once_with(
-        "Unable to refresh keycloak token",
-        details={"user": user.pk, "error": "Bad Gateway"},
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "status_code": 502,
+                "body": "Bad Gateway",
+            },
+        },
         level="error",
     )
