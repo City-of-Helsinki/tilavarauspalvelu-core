@@ -117,7 +117,19 @@ def test_keycloak_client__refresh_token__expired_refresh_token(keycloak: FakeKey
 
     assert token is None
     assert session == {"keycloak_refresh_token_expired": True}
-    assert as_mock(SentryLogger.log_message).call_count == 0
+    as_mock(SentryLogger.log_message).assert_called_once_with(
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "code": "reauthentication_required",
+                "provider_code": "invalid_grant",
+                "status_code": 400,
+                "detail": "",
+            },
+        },
+        level="error",
+    )
 
     social_auth = user.social_auth.get()
     assert social_auth.extra_data["refresh_token"] == refresh_token
@@ -137,13 +149,15 @@ def test_keycloak_client__refresh_token__other_error(keycloak: FakeKeycloak) -> 
     assert session == {}
 
     as_mock(SentryLogger.log_message).assert_called_once_with(
-        "Unable to refresh keycloak token",
+        "Keycloak token refresh failed",
         details={
             "user": user.pk,
-            "code": "invalid_setting",
-            "provider_code": "invalid_client",
-            "status_code": 401,
-            "detail": "",
+            "keycloak_refresh_error": {
+                "code": "invalid_setting",
+                "provider_code": "invalid_client",
+                "status_code": 401,
+                "detail": "",
+            },
         },
         level="error",
     )
@@ -164,7 +178,15 @@ def test_keycloak_client__refresh_token__error_response_is_not_json(keycloak: Fa
     assert session == {}
 
     as_mock(SentryLogger.log_message).assert_called_once_with(
-        "Unable to refresh keycloak token",
-        details={"user": user.pk, "code": "unavailable", "provider_code": None, "status_code": 502, "detail": ""},
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "code": "unavailable",
+                "provider_code": None,
+                "status_code": 502,
+                "detail": "",
+            },
+        },
         level="error",
     )

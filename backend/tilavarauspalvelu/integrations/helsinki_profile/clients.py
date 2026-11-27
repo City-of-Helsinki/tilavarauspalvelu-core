@@ -146,19 +146,18 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
                 refresh_response: RefreshResponse = cls.oidc_backend.refresh_token(token=profile_refresh_token)  # type: ignore[assignment]
                 access_token = refresh_response["access_token"]
             except SocialAuthBaseException as error:
-                #
-                # Last resort, try keycloak refresh
-                access_token = KeyCloakClient.refresh_token(user=user, session=session)
+                profile_refresh_error_details = {
+                    "code": error.code,
+                    "provider_code": error.provider_code,
+                    "status_code": error.status_code,
+                    "detail": error.detail,
+                }
+                access_token = KeyCloakClient.refresh_token(
+                    user=user,
+                    session=session,
+                    extra_sentry_details={"profile_refresh_error": profile_refresh_error_details},
+                )
                 if access_token is None:
-                    msg = "Unable to refresh Helsinki profile token"
-                    details = {
-                        "user": user.pk,
-                        "code": error.code,
-                        "provider_code": error.provider_code,
-                        "status_code": error.status_code,
-                        "detail": error.detail,
-                    }
-                    SentryLogger.log_message(msg, details=details, level="warning")
                     return None
 
         try:

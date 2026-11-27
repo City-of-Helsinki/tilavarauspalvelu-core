@@ -1,6 +1,6 @@
 import datetime
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from social_core.exceptions import SocialAuthBaseException
 from social_django.models import DjangoStorage
@@ -52,7 +52,13 @@ class KeyCloakClient(BaseExternalServiceClient):
         return cls.refresh_token(user=user, session=session)
 
     @classmethod
-    def refresh_token(cls, *, user: AnyUser, session: SessionMapping) -> str | None:
+    def refresh_token(
+        cls,
+        *,
+        user: AnyUser,
+        session: SessionMapping,
+        extra_sentry_details: dict[str, Any] | None = None,
+    ) -> str | None:
         """
         Refresh KeyCloak access and refresh tokens.
 
@@ -81,17 +87,20 @@ class KeyCloakClient(BaseExternalServiceClient):
             # to frontend that the token is expired.
             if error.provider_code == "invalid_grant":
                 session["keycloak_refresh_token_expired"] = True
-                return None
 
-            details = {
+            details: dict[str, Any] = {
                 "user": user.pk,
-                "code": error.code,
-                "provider_code": error.provider_code,
-                "status_code": error.status_code,
-                "detail": error.detail,
+                "keycloak_refresh_error": {
+                    "code": error.code,
+                    "provider_code": error.provider_code,
+                    "status_code": error.status_code,
+                    "detail": error.detail,
+                },
             }
-            msg = "Unable to refresh keycloak token"
-            SentryLogger.log_message(msg, details=details, level="error")
+            if extra_sentry_details is not None:
+                details.update(extra_sentry_details)
+
+            SentryLogger.log_message("Keycloak token refresh failed", details=details, level="error")
             return None
 
         now = utc_datetime()

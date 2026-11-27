@@ -442,7 +442,9 @@ def test_helsinki_profile_client__ensure_token_valid__valid_token_in_session(key
     assert keycloak.token_requests == []
 
 
-def test_helsinki_profile_client__get_token__expired_keycloak_session_does_not_refresh(keycloak):
+def test_helsinki_profile_client__get_token__expired_keycloak_session_does_not_refresh(
+    keycloak: FakeKeycloak,
+) -> None:
     user = UserFactory.create_profile_user()
     session = {
         "keycloak_refresh_token_expired": True,
@@ -511,6 +513,7 @@ def test_helsinki_profile_client__get_token__profile_refresh_token_rejected__use
 
 
 @patch_method(SentryLogger.log_message)
+@freeze_time("2024-01-01T12:00:00+02:00")
 def test_helsinki_profile_client__get_token__profile_and_keycloak_refresh_tokens_rejected(
     keycloak: FakeKeycloak,
 ) -> None:
@@ -521,7 +524,10 @@ def test_helsinki_profile_client__get_token__profile_and_keycloak_refresh_tokens
         status_code=400,
         error="invalid_grant",
     )
-    keycloak.refresh_error_responses[keycloak_refresh_token] = ErrorResponse(status_code=400, error="invalid_grant")
+    keycloak.refresh_error_responses[keycloak_refresh_token] = ErrorResponse(
+        status_code=400,
+        error="invalid_grant",
+    )
     session = {
         "profile_refresh_token": "session-profile-refresh-token",
         "profile_refresh_token_expires_at": local_datetime() + datetime.timedelta(minutes=5),
@@ -540,15 +546,68 @@ def test_helsinki_profile_client__get_token__profile_and_keycloak_refresh_tokens
     assert "profile_access_token" not in session
 
     as_mock(SentryLogger.log_message).assert_called_once_with(
-        "Unable to refresh Helsinki profile token",
+        "Keycloak token refresh failed",
         details={
             "user": user.pk,
-            "code": "reauthentication_required",
-            "provider_code": "invalid_grant",
-            "status_code": 400,
-            "detail": "",
+            "keycloak_refresh_error": {
+                "code": "reauthentication_required",
+                "provider_code": "invalid_grant",
+                "status_code": 400,
+                "detail": "",
+            },
+            "profile_refresh_error": {
+                "code": "reauthentication_required",
+                "provider_code": "invalid_grant",
+                "status_code": 400,
+                "detail": "",
+            },
         },
-        level="warning",
+        level="error",
+    )
+
+
+@patch_method(SentryLogger.log_message)
+def test_helsinki_profile_client__get_token__profile_and_keycloak_other_refresh_errors(
+    keycloak: FakeKeycloak,
+) -> None:
+    user = UserFactory.create_profile_user()
+    assert user.current_social_auth is not None
+    keycloak_refresh_token = user.current_social_auth.extra_data["refresh_token"]
+    keycloak.refresh_error_responses["session-profile-refresh-token"] = ErrorResponse(
+        status_code=400,
+        error="invalid_grant",
+    )
+    keycloak.refresh_error_responses[keycloak_refresh_token] = ErrorResponse(status_code=502, text="Bad Gateway")
+    session = {
+        "profile_refresh_token": "session-profile-refresh-token",
+        "profile_refresh_token_expires_at": local_datetime() + datetime.timedelta(minutes=5),
+    }
+
+    token = HelsinkiProfileClient.get_token(user=user, session=session)
+
+    assert token is None
+    assert keycloak.token_requests == [
+        TokenRequest(grant_type="refresh_token", token="session-profile-refresh-token"),
+        TokenRequest(grant_type="refresh_token", token=keycloak_refresh_token),
+    ]
+    as_mock(SentryLogger.log_message).assert_called_once_with(
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "code": "unavailable",
+                "provider_code": None,
+                "status_code": 502,
+                "detail": "",
+            },
+            "profile_refresh_error": {
+                "code": "reauthentication_required",
+                "provider_code": "invalid_grant",
+                "status_code": 400,
+                "detail": "",
+            },
+        },
+        level="error",
     )
 
 
