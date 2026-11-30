@@ -15,9 +15,7 @@
     "noUncheckedIndexedAccess": true,
     "module": "NodeNext",
     "types": ["node"],
-    "composite": false,
-    "declaration": true,
-    "declarationMap": true
+    "composite": false
   },
   "exclude": ["node_modules"]
 }
