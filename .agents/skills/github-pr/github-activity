@@ -72,6 +72,7 @@ else
 fi
 
 # GitHub gives the times in UTC. The first 10 characters are the date in UTC.
+# The PR times and the review times keep the first 16 characters, the UTC time to the minute.
 jq --arg since "$since" --arg until "$until_date" --arg me "$me" --argjson summary_only "$summary_only" '
   def in_window: . != null and .[0:10] >= $since and .[0:10] <= $until;
   def team: $me == "";
@@ -89,8 +90,8 @@ jq --arg since "$since" --arg until "$until_date" --arg me "$me" --argjson summa
       author: .author.login,
       author_counted: (.author | counted),
       state: (if .isDraft and .state == "OPEN" then "DRAFT" else .state end),
-      created: .createdAt[0:10],
-      merged: (.mergedAt // null | if . then .[0:10] else null end),
+      created: .createdAt[0:16],
+      merged: (.mergedAt // null | if . then .[0:16] else null end),
       branch: .headRefName,
       base: .baseRefName,
       size: "+\(.additions)/-\(.deletions)",
@@ -105,7 +106,7 @@ jq --arg since "$since" --arg until "$until_date" --arg me "$me" --argjson summa
   )
   | {
       authored: map(
-          select(.author_counted and .created <= $until and ((.created | in_window) or (.merged | in_window) or open))
+          select(.author_counted and .created[0:10] <= $until and ((.created | in_window) or (.merged | in_window) or open))
           | del(.author_counted, .reviews)
         ),
       reviewed: map(
