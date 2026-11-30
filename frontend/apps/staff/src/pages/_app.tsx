@@ -6,16 +6,20 @@ import App from "next/app";
 import type { AppContext, AppInitialProps, AppProps } from "next/app";
 import type { Router } from "next/router";
 import { ErrorTrigger, triggerServerError } from "@ui/components/ErrorTrigger";
+import { FeatureFlagProvider } from "@ui/components/FeatureFlagProvider";
 import { logGraphQLError, logGraphQLQuery, transformQueryError } from "@ui/modules/apollo/helpers";
 import "ui/src/styles/global.scss";
 import { initialiseLogWrite } from "@ui/modules/browserHelpers";
 import {
+  ActiveFeatureFlagsDocument,
   BannerNotificationTarget,
   CurrentUserDocument,
   HandlingDataDocument,
   ShowNotificationsListDocument,
 } from "@gql/gql-types";
 import type {
+  ActiveFeatureFlagsQuery,
+  ActiveFeatureFlagsQueryVariables,
   CurrentUserQuery,
   CurrentUserQueryVariables,
   HandlingDataQuery,
@@ -34,7 +38,8 @@ import "../styles/global.scss";
 import type { StaffEnvConfig } from "@/modules/serverUtils";
 
 function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.ReactElement {
-  const { Component, pageProps, currentUser, handlingData, notificationsData, envConfig } = props;
+  const { Component, pageProps, currentUser, handlingData, notificationsData, activeFeatureFlagList, envConfig } =
+    props;
   const { isConsoleLoggingEnabled, version } = envConfig;
 
   if (isConsoleLoggingEnabled) {
@@ -78,14 +83,16 @@ function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.Reac
   return (
     <ApolloProvider client={apolloClient}>
       <EnvContextProvider env={envConfig}>
-        <ModalContextProvider>
-          <Layout version={version}>
-            <PageWrapper>
-              <Component {...pageProps} />
-            </PageWrapper>
-            <ErrorTrigger enabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
-          </Layout>
-        </ModalContextProvider>
+        <FeatureFlagProvider activeFeatureFlagList={activeFeatureFlagList}>
+          <ModalContextProvider>
+            <Layout version={version}>
+              <PageWrapper>
+                <Component {...pageProps} />
+              </PageWrapper>
+              <ErrorTrigger enabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
+            </Layout>
+          </ModalContextProvider>
+        </FeatureFlagProvider>
       </EnvContextProvider>
     </ApolloProvider>
   );
@@ -106,6 +113,7 @@ type AppOwnProps = {
   handlingData: HandlingDataQuery | null;
   handlingVariables: HandlingDataQueryVariables | null;
   notificationsData: ShowNotificationsListQuery | null;
+  activeFeatureFlagList: ActiveFeatureFlagsQuery["activeFeatureFlags"];
   envConfig: StaffEnvConfig;
 };
 
@@ -127,6 +135,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
       handlingData: null,
       handlingVariables: null,
       notificationsData: null,
+      activeFeatureFlagList: window.__NEXT_DATA__.props.activeFeatureFlagList,
     };
   }
 
@@ -142,6 +151,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
       handlingData: null,
       handlingVariables: null,
       notificationsData: null,
+      activeFeatureFlagList: [],
     };
   }
 
@@ -168,16 +178,22 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
       },
     });
 
-    const resolved = await Promise.all([userPromise, handlingPromise, notificationPromise]);
+    const featureFlagPromise = client.query<ActiveFeatureFlagsQuery, ActiveFeatureFlagsQueryVariables>({
+      query: ActiveFeatureFlagsDocument,
+    });
+
+    const resolved = await Promise.all([userPromise, handlingPromise, notificationPromise, featureFlagPromise]);
     logGraphQLQuery(performance.now() - startTime, urlPathString, [
       CurrentUserDocument,
       HandlingDataDocument,
       ShowNotificationsListDocument,
+      ActiveFeatureFlagsDocument,
     ]);
 
     const { data: currentUserData } = resolved[0];
     const { data: handlingData } = resolved[1];
     const { data: notificationsData } = resolved[2];
+    const { data: featureFlagData } = resolved[3];
 
     return {
       ...ctx,
@@ -186,6 +202,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
       handlingData,
       handlingVariables,
       notificationsData: notificationsData,
+      activeFeatureFlagList: featureFlagData.activeFeatureFlags,
     };
   } catch (err) {
     const error = transformQueryError(err);
@@ -199,6 +216,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
     handlingData: null,
     notificationsData: null,
     handlingVariables: null,
+    activeFeatureFlagList: [],
   };
 };
 
