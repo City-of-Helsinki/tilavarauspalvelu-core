@@ -11,7 +11,13 @@ import pytest
 from graphql import OperationType
 from graphql_relay import to_global_id
 
-from tilavarauspalvelu.enums import AccessType, BannerNotificationTarget, ReservationStateChoice
+from tilavarauspalvelu.enums import (
+    AccessType,
+    BannerNotificationTarget,
+    FeatureFlagName,
+    FeatureFlagState,
+    ReservationStateChoice,
+)
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import ReservationUnitHierarchy
 from tilavarauspalvelu.typing import PindoraReservationInfoData
@@ -21,6 +27,7 @@ from tests.factories import (
     ApplicationFactory,
     ApplicationRoundFactory,
     ApplicationSectionFactory,
+    FeatureFlagFactory,
     PriceComponentFactory,
     PriceOptionFactory,
     PricingGroupFactory,
@@ -65,6 +72,27 @@ def test_frontend_queries__customer_ui__regular__tests_exist_for_all_queries() -
 
 
 # Regular - Has permissions
+
+
+def test_frontend_queries__customer_ui__ActiveFeatureFlags__regular(graphql: GraphQLClient) -> None:
+    customer_factories = get_customer_query_info()
+    factories = customer_factories["ActiveFeatureFlags"]
+
+    assert len(factories) == 1
+    query_info = factories[0]
+
+    FeatureFlagFactory.create(name=FeatureFlagName.EXAMPLE_FLAG.value, state=FeatureFlagState.ON_FOR_EVERYONE)
+
+    variables = deepcopy(query_info.variables)
+    assert_no_undefined_variables(variables)
+
+    query = query_info.query
+    graphql.login_with_regular_user()
+
+    response = graphql(query, variables=variables)
+
+    assert response.has_errors is False, response.errors
+    assert response.json["data"] == {"activeFeatureFlags": ["EXAMPLE_FLAG"]}
 
 
 def test_frontend_queries__customer_ui__AffectingReservations__regular(graphql: GraphQLClient) -> None:
