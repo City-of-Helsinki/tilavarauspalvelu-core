@@ -115,23 +115,21 @@ def get_factory_info_for_definition(operation: OperationDefinitionNode) -> list[
             msg = f"Unhandled selection node type: ({type(selection)}) {selection}"
             raise NotImplementedError(msg)
 
-        if selection.selection_set is None:
-            msg = "Operation has no selected fields"
-            raise ValueError(msg)
-
         factory_args: dict[str, Any] = {}
+        factory: type[GenericDjangoModelFactory] | None = None
 
-        factory: type[GenericDjangoModelFactory] | None
-        try:
-            factory = get_factory(root_type, selection)
-        except Exception:  # noqa: BLE001
-            factory = None
+        # A root field without sub-fields returns scalars or enums, so it has no model to create.
+        if selection.selection_set is not None:
+            try:
+                factory = get_factory(root_type, selection)
+            except Exception:  # noqa: BLE001
+                factory = None
 
-        if factory is not None:
-            for selection_node in selection.selection_set.selections:
-                factory_args |= get_factory_arguments(selection_node, model=factory._meta.model)
+            if factory is not None:
+                for selection_node in selection.selection_set.selections:
+                    factory_args |= get_factory_arguments(selection_node, model=factory._meta.model)
 
-            ensure_same_pks_and_ids(factory_args)
+                ensure_same_pks_and_ids(factory_args)
 
         typename = get_root_operation_typename(root_type, selection)
 
