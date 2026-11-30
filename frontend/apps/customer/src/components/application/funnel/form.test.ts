@@ -216,19 +216,20 @@ describe("page 1 conversions", () => {
           index === 0 && reorderedOptions != null ? { ...section, reservationUnitOptions: reorderedOptions } : section
         ),
       },
-      [99]
+      [99],
+      null
     );
 
     expect(convertedExisting.applicationSections?.[0]?.reservationUnits).toEqual([2, 1]);
-    expect(convertApplicationPage1({ ...application, applicationSections: [] }, [99])).toEqual({
+    expect(convertApplicationPage1({ ...application, applicationSections: [] }, [99], 3)).toEqual({
       pk: 1,
       applicantType: undefined,
-      applicationSections: [createDefaultPage1Section([99])],
+      applicationSections: [createDefaultPage1Section([99], 3)],
     });
   });
 
   test("createDefaultPage1Section creates an open draft section", () => {
-    expect(createDefaultPage1Section([1, 2])).toEqual({
+    expect(createDefaultPage1Section([1, 2], 3)).toEqual({
       name: "",
       formKey: "event-NEW",
       numPersons: undefined,
@@ -241,7 +242,7 @@ describe("page 1 conversions", () => {
       appliedReservationsPerWeek: 1,
       sport: 0,
       sportOther: "",
-      participantGender: null,
+      participantGender: 3,
       leagueLevel: "",
       reservationUnits: [1, 2],
       isAccordionOpen: true,
@@ -902,10 +903,10 @@ describe("sports form", () => {
     const withSport = { ...section, sport };
     const withOtherSport = { ...section, sportOther: "Curling" };
 
-    expect(convertApplicationPage1({ ...application, applicationSections: [withSport] }, [])).toMatchObject({
+    expect(convertApplicationPage1({ ...application, applicationSections: [withSport] }, [], null)).toMatchObject({
       applicationSections: [{ sport: 3, sportOther: "" }],
     });
-    expect(convertApplicationPage1({ ...application, applicationSections: [withOtherSport] }, [])).toMatchObject({
+    expect(convertApplicationPage1({ ...application, applicationSections: [withOtherSport] }, [], null)).toMatchObject({
       applicationSections: [{ sport: SPORT_OTHER_OPTION_VALUE, sportOther: "Curling" }],
     });
   });

@@ -123,7 +123,20 @@ function customRender(
         offeredPriceOptionPkList={offeredPriceOptionPkList}
         sports={[{ id: "SportNode:1", pk: 1, nameFi: "Futsal", nameEn: "Futsal", nameSv: "Futsal" }]}
         participantGenders={[
-          { id: "ParticipantGenderNode:1", pk: 1, nameFi: "Seka", nameEn: "Mixed", nameSv: "Blandat" },
+          {
+            id: "ParticipantGenderNode:1",
+            pk: 1,
+            nameFi: "Kaikille sukupuolille",
+            nameEn: "For all genders",
+            nameSv: "För alla kön",
+          },
+          {
+            id: "ParticipantGenderNode:2",
+            pk: 2,
+            nameFi: "Naisille tai tytöille",
+            nameEn: "For women or girls",
+            nameSv: "För kvinnor eller flickor",
+          },
         ]}
       />
     </MockedGraphQLProvider>
@@ -189,6 +202,37 @@ describe("Page1 sports form", () => {
 
     expect(await section.findByLabelText(/application:Page1.sportOther\b/, { selector: "input" })).toBeInTheDocument();
   });
+
+  test("selects the first participant gender in a new section", async () => {
+    const view = customRender({ applicationForm: ApplicationFormType.SportsForm });
+    const user = userEvent.setup();
+    const firstSection = within(view.getByTestId("application__applicationSection_0"));
+    expect(
+      firstSection.getByLabelText(/application:Page1.participantGender/, { selector: "button" })
+    ).toHaveTextContent("Kaikille sukupuolille");
+
+    await user.click(view.getByRole("button", { name: "application:Page1.createNew" }));
+
+    const addedSection = within(view.getByTestId("application__applicationSection_1"));
+    expect(
+      addedSection.getByLabelText(/application:Page1.participantGender/, { selector: "button" })
+    ).toHaveTextContent("Kaikille sukupuolille");
+  });
+
+  test("does not send a participant gender on the default form", async () => {
+    const params = new URLSearchParams();
+    params.set(SEASONAL_SELECTED_PARAM_KEY, "1");
+    mockedSearchParams.mockReturnValue(params);
+    const view = customRender();
+    const user = userEvent.setup();
+    await fillSectionWithoutPriceOption(view.getByTestId("application__applicationSection_0"));
+
+    await user.click(view.getByRole("button", { name: "application:navigation.continue" }));
+
+    expect(view.queryAllByText(/application:validation/).map((e) => e.textContent)).toStrictEqual([]);
+    expect(mutateFn).toHaveBeenCalledTimes(1);
+    expect(mutateFn.mock.calls[0]?.[0].variables.input.applicationSections[0].participantGender).toBeNull();
+  }, 20_000);
 });
 
 describe("Page1", () => {

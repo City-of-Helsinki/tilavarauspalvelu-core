@@ -44,7 +44,7 @@ export function Page1({
   };
 
   const handleAddNewApplicationEvent = () => {
-    append(createDefaultPage1Section(getReservationUnits()));
+    append(createDefaultPage1Section(getReservationUnits(), sportsFormOptions.defaultParticipantGender));
   };
 
   const submitDisabled = filterNonNullable(fields).length === 0;

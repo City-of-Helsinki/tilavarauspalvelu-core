@@ -78,25 +78,29 @@ function Page1({
   // Do not keep them in localStorage or similar, because that state goes stale and its bugs are hard to track.
   const { getReservationUnits } = useReservationUnitList(applicationRound);
 
+  const isSportsForm = applicationRound.applicationForm === ApplicationFormType.SportsForm;
   const lang = getLocalizationLang(i18n.language);
+  const participantGenderOptions = participantGenders.map((gender) => ({
+    value: gender.pk ?? 0,
+    label: getTranslation(gender, "name", lang),
+  }));
   const sportsFormOptions = {
     sports: [
       ...sports.map((sport) => ({ value: sport.pk ?? 0, label: getTranslation(sport, "name", lang) })),
       { value: SPORT_OTHER_OPTION_VALUE, label: t("application:Page1.sportOtherOption") },
     ],
-    participantGenders: participantGenders.map((gender) => ({
-      value: gender.pk ?? 0,
-      label: getTranslation(gender, "name", lang),
-    })),
+    participantGenders: participantGenderOptions,
+    // The query orders the genders by rank, so the first one has the lowest rank.
+    // The backend accepts a gender only on the sports form.
+    defaultParticipantGender: isSportsForm ? (participantGenderOptions[0]?.value ?? null) : null,
   };
 
-  const isSportsForm = applicationRound.applicationForm === ApplicationFormType.SportsForm;
   const begin = parseApiDate(applicationRound.reservationPeriodBeginDate) ?? new Date();
   const end = parseApiDate(applicationRound.reservationPeriodEndDate) ?? new Date();
   const form = useForm<ApplicationPage1FormValues>({
     mode: "onChange",
     defaultValues: clearPriceOptionsIfNoneOffered(
-      convertApplicationPage1(application, getReservationUnits()),
+      convertApplicationPage1(application, getReservationUnits(), sportsFormOptions.defaultParticipantGender),
       offeredPriceOptionPkList
     ),
     resolver: zodResolver(ApplicationPage1SchemaRefined({ begin, end, isSportsForm }, { offeredPriceOptionPkList })),

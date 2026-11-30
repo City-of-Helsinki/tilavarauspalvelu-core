@@ -607,12 +607,14 @@ export function convertApplicationPage2(
 }
 
 /// @param reservationUnits to have a default selection for a new application section
+/// @param defaultParticipantGender to have a default selection for a new application section
 export function convertApplicationPage1(
   app: ReadonlyDeep<ApplicationFormFragment>,
-  reservationUnits: number[]
+  reservationUnits: number[],
+  defaultParticipantGender: number | null
 ): ApplicationPage1FormValues {
   const formAes = filterNonNullable(app?.applicationSections).map((ae) => convertApplicationSectionPage1(ae));
-  const defaultAes = createDefaultPage1Section(reservationUnits);
+  const defaultAes = createDefaultPage1Section(reservationUnits, defaultParticipantGender);
   return {
     pk: app?.pk ?? 0,
     applicantType: app?.applicantType ?? undefined,
@@ -621,7 +623,8 @@ export function convertApplicationPage1(
 }
 
 export function createDefaultPage1Section(
-  reservationUnits: number[]
+  reservationUnits: number[],
+  participantGender: number | null
 ): NonNullable<ApplicationPage1FormValues["applicationSections"]>[0] {
   return {
     name: "",
@@ -636,7 +639,7 @@ export function createDefaultPage1Section(
     appliedReservationsPerWeek: 1,
     sport: 0,
     sportOther: "",
-    participantGender: null,
+    participantGender,
     leagueLevel: "",
     reservationUnits,
     isAccordionOpen: true,
@@ -780,7 +783,7 @@ export function validateApplication(
   }
   const isSportsForm = applicationRound.applicationForm === ApplicationFormType.SportsForm;
   const schema = ApplicationPage1SchemaRefined({ begin, end, isSportsForm }, { offeredPriceOptionPkList });
-  const page1 = schema.safeParse(convertApplicationPage1(application, []));
+  const page1 = schema.safeParse(convertApplicationPage1(application, [], null));
   if (!page1.success) {
     return { valid: false, page: 1 };
   }

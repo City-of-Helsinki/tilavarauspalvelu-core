@@ -23,6 +23,8 @@ import type { ApplicationPage1FormValues } from "./form";
 export type SportsFormOptions = Readonly<{
   sports: ReadonlyArray<OptionT>;
   participantGenders: ReadonlyArray<OptionT>;
+  // Selected in a new application section. It is null when the round does not use the sports form.
+  defaultParticipantGender: number | null;
 }>;
 
 type Props = Readonly<{
