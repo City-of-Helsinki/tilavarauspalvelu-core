@@ -7,10 +7,14 @@ import App from "next/app";
 import Head from "next/head";
 import type { AppContext, AppInitialProps, AppProps } from "next/app";
 import { ErrorTrigger, triggerServerError } from "@ui/components/ErrorTrigger";
+import { FeatureFlagProvider } from "@ui/components/FeatureFlagProvider";
+import { logGraphQLError, transformQueryError } from "@ui/modules/apollo/helpers";
 import { initialiseLogWrite } from "@ui/modules/browserHelpers";
 import "ui/src/styles/global.scss";
 import { getLocalizationLang } from "@ui/modules/helpers";
 import { ToastContainer } from "ui/src/components/toast";
+import { ActiveFeatureFlagsDocument } from "@gql/gql-types";
+import type { ActiveFeatureFlagsQuery, ActiveFeatureFlagsQueryVariables } from "@gql/gql-types";
 import { ExternalScripts } from "@/components/ExternalScripts";
 import { PageWrapper } from "@/components/PageWrapper";
 import { EnvContextProvider } from "@/context/EnvContext";
@@ -59,7 +63,7 @@ function useHasUserAcceptedStatistics() {
 }
 
 function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.ReactElement {
-  const { Component, envConfig, pageProps } = props;
+  const { Component, envConfig, activeFeatureFlagList, pageProps } = props;
   const { isHotjarEnabled, isMatomoEnabled, isConsoleLoggingEnabled } = envConfig;
 
   if (isConsoleLoggingEnabled) {
@@ -84,23 +88,25 @@ function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.Reac
       </Head>
       <TrackingWrapper matomoEnabled={enableMatomo}>
         <EnvContextProvider env={envConfig}>
-          <ApolloProvider client={client}>
-            <PageWrapper profileLink={envConfig.profileLink} feedbackUrl={envConfig.feedbackUrl}>
-              <Component {...pageProps} />
-              {/* The provider renders nothing on the server, so it wraps only the banner and not the page */}
-              <CookieConsentContextProvider
-                siteSettings={sitesettings}
-                options={{
-                  language,
-                }}
-                onChange={recheck}
-              >
-                <CookieBanner />
-              </CookieConsentContextProvider>
-              <ErrorTrigger enabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
-            </PageWrapper>
-            <ToastContainer />
-          </ApolloProvider>
+          <FeatureFlagProvider activeFeatureFlagList={activeFeatureFlagList}>
+            <ApolloProvider client={client}>
+              <PageWrapper profileLink={envConfig.profileLink} feedbackUrl={envConfig.feedbackUrl}>
+                <Component {...pageProps} />
+                {/* The provider renders nothing on the server, so it wraps only the banner and not the page */}
+                <CookieConsentContextProvider
+                  siteSettings={sitesettings}
+                  options={{
+                    language,
+                  }}
+                  onChange={recheck}
+                >
+                  <CookieBanner />
+                </CookieConsentContextProvider>
+                <ErrorTrigger enabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
+              </PageWrapper>
+              <ToastContainer />
+            </ApolloProvider>
+          </FeatureFlagProvider>
         </EnvContextProvider>
       </TrackingWrapper>
       <ExternalScripts enableMatomo={enableMatomo} enableHotjar={enableHotjar} />
@@ -115,17 +121,38 @@ type ErrorPageProps = {
 
 type AppOwnProps = {
   envConfig: CustomerEnvConfig;
+  activeFeatureFlagList: ActiveFeatureFlagsQuery["activeFeatureFlags"];
 };
 MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppInitialProps> => {
   const ctx = await App.getInitialProps(context);
   // Next.js runs this in the browser on client navigation to a page without getServerSideProps.
-  // Server env is empty in the browser, so reuse the env of the first server render.
+  // Server env is empty in the browser, so reuse the env and the flags of the first server render.
   if (isBrowser) {
-    return { ...ctx, envConfig: window.__NEXT_DATA__.props.envConfig };
+    return {
+      ...ctx,
+      envConfig: window.__NEXT_DATA__.props.envConfig,
+      activeFeatureFlagList: window.__NEXT_DATA__.props.activeFeatureFlagList,
+    };
   }
   const commonProps = getCommonServerSideProps();
   triggerServerError(commonProps.isErrorTriggerEnabled, context.ctx);
-  return { ...ctx, envConfig: commonProps };
+
+  // The proxy shows 503 when the backend is down, so do not query it
+  if (context.router.pathname === "/503") {
+    return { ...ctx, envConfig: commonProps, activeFeatureFlagList: [] };
+  }
+
+  try {
+    const client = createApolloClient(context.ctx);
+    const { data } = await client.query<ActiveFeatureFlagsQuery, ActiveFeatureFlagsQueryVariables>({
+      query: ActiveFeatureFlagsDocument,
+    });
+    return { ...ctx, envConfig: commonProps, activeFeatureFlagList: data.activeFeatureFlags };
+  } catch (err) {
+    const error = transformQueryError(err);
+    logGraphQLError(error);
+  }
+  return { ...ctx, envConfig: commonProps, activeFeatureFlagList: [] };
 };
 
 // NOTE infered type problem so casting to FC
