@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Reply to a review comment on a GitHub pull request.
+# Usage: github-pr-reply <number or URL> <comment id> <body file>, e.g. github-pr-reply 99 4719074349 /tmp/reply.md
+# The body is read from a file, so that the text can hold quotes and new lines.
+# Prints JSON with the id and the URL of the reply.
+set -euo pipefail
+
+# Use the token in the secret file if it exists, for example in a container where gh is not logged in.
+# Without the file, gh uses its own login.
+gh_token_file="/run/secrets/gh/token"
+if [[ -z "${GH_TOKEN:-}" && -f "$gh_token_file" ]]; then
+  GH_TOKEN="$(<"$gh_token_file")"
+  export GH_TOKEN
+fi
+
+usage() {
+  echo "Usage: github-pr-reply <number or URL> <comment id> <body file>, e.g. github-pr-reply 99 4719074349 /tmp/reply.md" >&2
+  exit 2
+}
+[[ $# -eq 3 ]] || usage
+
+repo="City-of-Helsinki/tilavarauspalvelu-core"
+
+if [[ "$1" =~ ^([0-9]+)$ ]]; then
+  number="${BASH_REMATCH[1]}"
+elif [[ "$1" =~ ^https://github\.com/City-of-Helsinki/tilavarauspalvelu-core/pull/([0-9]+)([/?#].*)?$ ]]; then
+  number="${BASH_REMATCH[1]}"
+else
+  echo "Not a pull request number or URL: $1" >&2
+  usage
+fi
+
+if [[ ! "$2" =~ ^[0-9]+$ ]]; then
+  echo "Not a review comment id: $2" >&2
+  usage
+fi
+comment_id="$2"
+
+body_file="$3"
+if [[ ! -s "$body_file" ]]; then
+  echo "The body file does not exist or is empty: $body_file" >&2
+  usage
+fi
+
+# GitHub accepts replies only to the first comment of a thread. For a reply in a thread, use the id of the first comment.
+gh api --method POST "repos/$repo/pulls/$number/comments/$comment_id/replies" \
+  -F "body=@$body_file" \
+  --jq '{id, url: .html_url, in_reply_to: .in_reply_to_id}'
