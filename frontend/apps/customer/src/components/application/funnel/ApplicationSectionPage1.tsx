@@ -137,6 +137,7 @@ function ApplicationSectionInner({
           label={t("application:Page1.groupSize")}
           required
           min={1}
+          integerOnly
           errorText={getTranslatedError("numPersons")}
         />
         <ControlledSelect

@@ -11,6 +11,7 @@
     "Begin date must be before end date": "Begin date must be before end date",
     "Expected number, received nan": "Has to be a number",
     "gte_1": "Has to be at least 1",
+    "integer": "Has to be a whole number",
     "lte_7": "Has to be at most 7",
     "Maximum duration must be greater than minimum duration": "Maximum duration must be greater than minimum duration",
     "reservationUnitTooSmall": "This space is too small for group",
