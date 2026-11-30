@@ -2664,20 +2664,20 @@ files = [
 
 [[package]]
 name = "mjml-python"
-version = "1.4.2"
+version = "1.5.0"
 description = "A Python wrapper for MRML (Rust port of MJML)."
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
 files = [
-    {file = "mjml_python-1.4.2-cp38-abi3-macosx_10_12_x86_64.whl", hash = "sha256:29342a947af5a578cf30ed1802726e5ed71e7226a13af6b16030164ad836fde5"},
-    {file = "mjml_python-1.4.2-cp38-abi3-macosx_11_0_arm64.whl", hash = "sha256:0a79b021110ea36b5f86a57c3f95a38f0b94f32b8c5fc421b672783c7fc8e06c"},
-    {file = "mjml_python-1.4.2-cp38-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0e91e925a2fc6324dc39fe7b500166d3480e70e00f13b2c3bb78b1953f887c45"},
-    {file = "mjml_python-1.4.2-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:6d05b2b86679e6539b6eb63b027a56870af2e08b63c67bdddaaff2d532e6088d"},
-    {file = "mjml_python-1.4.2-cp38-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:355bedef9e3d858425ca4664cd8f16849341db6abc15b351a846f12ec687db27"},
-    {file = "mjml_python-1.4.2-cp38-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:e3cb288724e89125a9735e367345d01bdf4d1ac57e973650cb9c7929885fb7d3"},
-    {file = "mjml_python-1.4.2-cp38-abi3-win_amd64.whl", hash = "sha256:e4df81e22e5c9d93a9b799fd7eb2a9f1eba5edbc02efb43804de5a2a50d683e0"},
-    {file = "mjml_python-1.4.2.tar.gz", hash = "sha256:a3b10d0325653e85a7d2c4180ebc521141bedc0944c9a334d075151500b252b5"},
+    {file = "mjml_python-1.5.0-cp38-abi3-macosx_10_12_x86_64.whl", hash = "sha256:6e55866456c50c3ea91680df76a8c9793afde57e728d2e4a2909c4d9c3818530"},
+    {file = "mjml_python-1.5.0-cp38-abi3-macosx_11_0_arm64.whl", hash = "sha256:0bf3f9c43e20f34fba9cb13558e07862e81fa1979b0a6f1884f12f2eab7ab3d9"},
+    {file = "mjml_python-1.5.0-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d870198ec766427c22bea480ecaf009947cec034ddd8f776f23c117a385e851a"},
+    {file = "mjml_python-1.5.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:9c9b41d0fbef9cfac39463fcfa8c8a20f8e4df62a083df52090e003ec034d522"},
+    {file = "mjml_python-1.5.0-cp38-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:a1e05fb521a3facf7e5a80f00054092c8306e5f575ec92c5a8ca325c61f3c0c8"},
+    {file = "mjml_python-1.5.0-cp38-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:ede73cef591dd545591d64c3f1ddece72d010615c2df5404cf623ab78e661d4c"},
+    {file = "mjml_python-1.5.0-cp38-abi3-win_amd64.whl", hash = "sha256:7fea4a549547e2b80361340f87031cceaaeb885fc5f3f2acc30f7af00feaa3d8"},
+    {file = "mjml_python-1.5.0.tar.gz", hash = "sha256:8180361306f79020da7c2977123d6c4825c3b9d66a554cb10e5259935f00d2b4"},
 ]
 
 [[package]]
@@ -3210,14 +3210,14 @@ crypto = ["cryptography (>=3.4.0)"]
 
 [[package]]
 name = "pypdf"
-version = "7.1.1"
+version = "7.2.0"
 description = "A pure-python PDF library capable of splitting, merging, cropping, and transforming PDF files"
 optional = false
 python-versions = ">=3.10"
 groups = ["main", "test"]
 files = [
-    {file = "pypdf-7.1.1-py3-none-any.whl", hash = "sha256:04c5680d4b4cfa04ab505b09393fc949860c34a4dad6565284d11a2f5c3ce8b1"},
-    {file = "pypdf-7.1.1.tar.gz", hash = "sha256:2eff4e2fc5fb22a6d6711e6f1166cdc9ab5765d90cd0d77dfea3f4aa91a27b1d"},
+    {file = "pypdf-7.2.0-py3-none-any.whl", hash = "sha256:5edb9b033dd55cecead9303370e6854c1a3b979669bde1c46024cde0228405b1"},
+    {file = "pypdf-7.2.0.tar.gz", hash = "sha256:b2c637b6f0be3def1f762fd8be20118736bafdffc75badab80db003d7a9ed110"},
 ]
 
 [package.extras]
@@ -4106,4 +4106,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.14"
-content-hash = "c1c612dbc77dd7b33eca436987d1723da7c3a7d7ae79b7ededa441b160e82fd5"
+content-hash = "5eb4088ac637fef18d8749791da1b5c33333dcedd7d5ceacefef7f76f44eb886"
