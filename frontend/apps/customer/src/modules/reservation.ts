@@ -379,6 +379,36 @@ export function convertFormToFocustimeSlot({
   };
 }
 
+/// The time range to show a price for.
+/// It is the selected time when that time is reservable.
+/// Without a selected time, it is the first start time of the selected day,
+/// so that the price shows as soon as the date and the duration are selected.
+/// The price can change during the day. The price of the first start time is then shown.
+export function getPriceTimeRange({
+  focusSlot,
+  date,
+  time,
+  duration,
+  startingTimeOptions,
+}: Readonly<{
+  focusSlot: FocusTimeSlot;
+  date: string;
+  time: string;
+  duration: number;
+  startingTimeOptions: ReadonlyArray<{ value: string }>;
+}>): TimeRange | null {
+  if (focusSlot.isReservable) {
+    return focusSlot;
+  }
+  const firstTime = startingTimeOptions[0]?.value;
+  const day = parseUIDate(date);
+  if (time !== "" || firstTime == null || day == null || !isValidDate(day) || duration <= 0) {
+    return null;
+  }
+  const start = set(day, { minutes: timeToMinutes(firstTime) });
+  return { start, end: addMinutes(start, duration) };
+}
+
 export function createDateTime(date: string, time: string): Date {
   const minutes = timeToMinutes(time);
   const maybeDate = parseUIDate(date);

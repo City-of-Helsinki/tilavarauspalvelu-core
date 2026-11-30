@@ -18,6 +18,7 @@ import type { ReservationTimePickerFieldsFragment } from "@gql/gql-types";
 import { LoadingPrice } from "@/components/reservation/LoadingPrice";
 import { useReservationPrice } from "@/hooks";
 import { getReservationPriceDisplay, getReservationPriceString } from "@/modules/price";
+import { getPriceTimeRange } from "@/modules/reservation";
 import type { FocusTimeSlot } from "@/modules/reservation";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
 
@@ -138,11 +139,11 @@ export function ReservationCalendarControls({
   const { control, watch, handleSubmit } = reservationForm;
   const formDate = watch("date");
   const dateValue = useMemo(() => parseUIDate(formDate ?? ""), [formDate]);
+  const duration = watch("duration");
+  const time = watch("time");
 
-  const { reservationPrice, isLoading: isPriceLoading } = useReservationPrice(
-    reservationUnit.pk,
-    focusSlot?.isReservable ? focusSlot : null
-  );
+  const priceTimeRange = getPriceTimeRange({ focusSlot, date: formDate, time, duration, startingTimeOptions });
+  const { reservationPrice, isLoading: isPriceLoading } = useReservationPrice(reservationUnit.pk, priceTimeRange);
   const price =
     reservationPrice != null
       ? getReservationPriceString(
@@ -209,7 +210,7 @@ export function ReservationCalendarControls({
               placeholder={t("common:select")}
             />
             <PriceWrapper>
-              {focusSlot.isReservable && (price != null || isPriceLoading) && (
+              {priceTimeRange != null && (price != null || isPriceLoading) && (
                 <Price data-testid="calendar-controls__price">
                   <span>{t("common:price")}: </span>
                   <SemiBold>

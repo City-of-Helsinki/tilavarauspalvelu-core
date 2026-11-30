@@ -14,6 +14,7 @@ import { Carousel } from "@/components/Carousel";
 import { LoadingPrice } from "@/components/reservation/LoadingPrice";
 import { useReservationPrice } from "@/hooks";
 import { getReservationPriceDisplay, getReservationPriceString } from "@/modules/price";
+import { getPriceTimeRange } from "@/modules/reservation";
 import type { FocusTimeSlot } from "@/modules/reservation";
 import { getLastPossibleReservationDate } from "@/modules/reservationUnit";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
@@ -135,6 +136,10 @@ const PriceAndSubmit = styled(Flex).attrs({
   visibility: ${({ $isHidden }) => ($isHidden ? "hidden" : "visible")};
 `;
 
+const SubmitWrapper = styled.div<{ $isHidden: boolean }>`
+  visibility: ${({ $isHidden }) => ($isHidden ? "hidden" : "visible")};
+`;
+
 // Make the slots fit a ~320px wide view
 const SlotContainer = styled.div`
   @media (max-width: 350px) {
@@ -163,11 +168,11 @@ export function QuickReservation({
   const formDate = watch("date");
   const dateValue = useMemo(() => parseUIDate(formDate ?? ""), [formDate]);
   const duration = watch("duration");
+  const time = watch("time");
 
-  const { reservationPrice, isLoading: isPriceLoading } = useReservationPrice(
-    reservationUnit.pk,
-    focusSlot?.isReservable ? focusSlot : null
-  );
+  const priceTimeRange =
+    focusSlot != null ? getPriceTimeRange({ focusSlot, date: formDate, time, duration, startingTimeOptions }) : null;
+  const { reservationPrice, isLoading: isPriceLoading } = useReservationPrice(reservationUnit.pk, priceTimeRange);
   const canApplyForDiscount = reservationPrice?.canApplyForDiscount === true;
   const price =
     reservationPrice != null
@@ -215,11 +220,11 @@ export function QuickReservation({
           durationString={durationOptions.find((opt) => opt.value === duration)?.label ?? ""}
         />
       </SlotContainer>
-      {/* The row is hidden, not removed, when the time is not reservable, so that the layout does not jump */}
-      <PriceAndSubmit $isHidden={focusSlot?.isReservable !== true}>
+      {/* The row is hidden, not removed, when there is no price to show, so that the layout does not jump */}
+      <PriceAndSubmit $isHidden={priceTimeRange == null}>
         {/* Without a price, for example after an error, the cell stays empty so that the button keeps its place */}
         <Price data-testid="quick-reservation__price">
-          {focusSlot?.isReservable && (price != null || isPriceLoading) && (
+          {priceTimeRange != null && (price != null || isPriceLoading) && (
             <>
               {/* Browser translation replaces bare text nodes, and React then fails to remove them */}
               <span>{t("common:price")}: </span>
@@ -230,7 +235,8 @@ export function QuickReservation({
             </>
           )}
         </Price>
-        {LoginAndSubmit}
+        {/* Before a time is selected, the price shows without the button */}
+        <SubmitWrapper $isHidden={focusSlot?.isReservable !== true}>{LoginAndSubmit}</SubmitWrapper>
       </PriceAndSubmit>
     </Form>
   );

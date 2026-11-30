@@ -49,13 +49,20 @@ function QuickReservationWrapper({
   focusSlot,
   showSubmit = true,
   slotStart = SLOT_START,
+  date = "",
+  timeOptionList = [
+    { label: "09:00", value: "09:00" },
+    { label: "10:00", value: "10:00" },
+  ],
 }: {
   focusSlot?: { isReservable: boolean };
   showSubmit?: boolean;
   slotStart?: Date;
+  date?: string;
+  timeOptionList?: Array<{ label: string; value: string }>;
 }) {
   const form = useForm<PendingReservationFormType>({
-    defaultValues: { date: "", duration: 60, time: "" },
+    defaultValues: { date, duration: 60, time: "" },
   });
 
   const resolvedFocusSlot = focusSlot?.isReservable
@@ -73,14 +80,7 @@ function QuickReservationWrapper({
       subventionSuffix={<span>Subvention</span>}
       reservationForm={form}
       durationOptions={[{ label: "60 min", value: 60 }]}
-      startingTimeOptions={
-        showSubmit
-          ? [
-              { label: "09:00", value: "09:00" },
-              { label: "10:00", value: "10:00" },
-            ]
-          : []
-      }
+      startingTimeOptions={showSubmit ? timeOptionList : []}
       focusSlot={resolvedFocusSlot}
       nextAvailableTime={null}
       submitReservation={vi.fn()}
@@ -143,6 +143,25 @@ describe("QuickReservation", () => {
 
     customRender({ focusSlot: { isReservable: false }, showSubmit: false });
     expect(screen.getByText(/reservationCalendar:quickReservation.noTimes/)).toBeVisible();
+  });
+
+  test("shows the price of the first time of the day before a time is selected", async () => {
+    // SLOT_START is 11:00 in Helsinki time
+    render(
+      <MockedProvider mocks={[createPriceMock()]}>
+        <QuickReservationWrapper
+          focusSlot={{ isReservable: false }}
+          date="10.11.2026"
+          timeOptionList={[
+            { label: "11:00", value: "11:00" },
+            { label: "12:00", value: "12:00" },
+          ]}
+        />
+      </MockedProvider>
+    );
+
+    expect(await screen.findByText("40,00 €")).toBeVisible();
+    expect(screen.getByText("Submit")).not.toBeVisible();
   });
 
   test("shows the price of the selected time from the backend", async () => {

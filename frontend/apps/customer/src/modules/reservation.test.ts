@@ -29,6 +29,7 @@ import {
   getPaymentUrl,
   getDurationOptions,
   getNormalizedReservationOrderStatus,
+  getPriceTimeRange,
   getWhyReservationCantBeChanged,
   isReservationEditable,
   transformReservation,
@@ -568,6 +569,67 @@ describe("reservation form transformations", () => {
       time: "10:30",
       isControlsVisible: false,
     });
+  });
+});
+
+describe("getPriceTimeRange", () => {
+  const timeOptionList = [{ value: "10:30" }, { value: "12:00" }];
+
+  test("is the selected time when it is reservable", () => {
+    const start = new Date(2026, 11, 3, 14, 0);
+    const end = new Date(2026, 11, 3, 15, 0);
+    const range = getPriceTimeRange({
+      focusSlot: { start, end, isReservable: true, durationMinutes: 60 },
+      date: "3.12.2026",
+      time: "14:00",
+      duration: 60,
+      startingTimeOptions: timeOptionList,
+    });
+    expect(range).toEqual({ start, end, isReservable: true, durationMinutes: 60 });
+  });
+
+  test("is the first time of the day when no time is selected", () => {
+    const range = getPriceTimeRange({
+      focusSlot: { isReservable: false },
+      date: "3.12.2026",
+      time: "",
+      duration: 90,
+      startingTimeOptions: timeOptionList,
+    });
+    expect(range).toEqual({ start: new Date(2026, 11, 3, 10, 30), end: new Date(2026, 11, 3, 12, 0) });
+  });
+
+  test("is null when the selected time is not reservable", () => {
+    const range = getPriceTimeRange({
+      focusSlot: { isReservable: false },
+      date: "3.12.2026",
+      time: "14:00",
+      duration: 60,
+      startingTimeOptions: timeOptionList,
+    });
+    expect(range).toBeNull();
+  });
+
+  test("is null when the day has no times", () => {
+    const range = getPriceTimeRange({
+      focusSlot: { isReservable: false },
+      date: "3.12.2026",
+      time: "",
+      duration: 60,
+      startingTimeOptions: [],
+    });
+    expect(range).toBeNull();
+  });
+
+  test("is null without a valid date", () => {
+    const range = getPriceTimeRange({
+      focusSlot: { isReservable: false },
+      date: "",
+      time: "",
+      duration: 60,
+      startingTimeOptions: timeOptionList,
+    });
+    expect(range).toBeNull();
   });
 });
 
