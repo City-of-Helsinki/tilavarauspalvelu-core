@@ -16,6 +16,7 @@ from celery.signals import task_failure
 from django.conf import settings
 from django.contrib.auth import user_logged_in
 from django.core.signals import got_request_exception
+from django.db import transaction
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 from django.dispatch import receiver
 from easy_thumbnails.files import get_thumbnailer
@@ -37,6 +38,7 @@ from social_core.exceptions import AuthCanceled, AuthFailed, AuthStateForbidden,
 
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import (
+    FeatureFlag,
     IntendedUse,
     PaymentAccounting,
     Reservation,
@@ -47,6 +49,7 @@ from tilavarauspalvelu.models import (
     Space,
     Unit,
 )
+from tilavarauspalvelu.services.feature_flags import clear_feature_flag_cache
 from tilavarauspalvelu.tasks import (
     create_statistics_for_reservations_task,
     purge_image_cache_task,
@@ -194,7 +197,21 @@ def _reservation_unit_pricing_group_post_save(
         refresh_reservation_unit_accounting_task.delay_on_commit(instance.reservation_unit_id)
 
 
+@receiver(post_save, sender=FeatureFlag, dispatch_uid="feature_flag_post_save")
+def _feature_flag_post_save(sender: Any, **kwargs: Unpack[PostSaveKwargs[FeatureFlag]]) -> None:
+    using = kwargs["using"]
+
+    transaction.on_commit(clear_feature_flag_cache, using=using)
+
+
 # --- Post delete signals -----------------------------------------------------------------------------------------
+
+
+@receiver(post_delete, sender=FeatureFlag, dispatch_uid="feature_flag_post_delete")
+def _feature_flag_post_delete(sender: Any, **kwargs: Unpack[PostDeleteKwargs[FeatureFlag]]) -> None:
+    using = kwargs["using"]
+
+    transaction.on_commit(clear_feature_flag_cache, using=using)
 
 
 @receiver(post_delete, sender=ReservationUnitPricingGroup, dispatch_uid="reservation_unit_pricing_group_post_delete")
@@ -290,6 +307,17 @@ def _reservation_unit_equipments_m2m(sender: Any, **kwargs: Unpack[M2MChangedKwa
 
     if settings.UPDATE_SEARCH_VECTORS and post_modify:
         update_reservation_unit_search_vectors_task.delay(pks=[instance.pk])
+
+
+@receiver(m2m_changed, sender=FeatureFlag.users.through, dispatch_uid="feature_flag_users_m2m")
+def _feature_flag_users_m2m(sender: Any, **kwargs: Unpack[M2MChangedKwargs[FeatureFlag]]) -> None:
+    action = kwargs["action"]
+    using = kwargs["using"]
+
+    post_modify = action in {"post_add", "post_remove", "post_clear"}
+
+    if post_modify:
+        transaction.on_commit(clear_feature_flag_cache, using=using)
 
 
 # --- Misc signals ------------------------------------------------------------------------------------------------
