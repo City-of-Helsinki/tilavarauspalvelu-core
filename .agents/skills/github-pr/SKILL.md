@@ -5,6 +5,7 @@ description: >-
   comments with the file and line each comment references.
   Use when the user references a pull request or PR either with a URL or number.
   Also use to fetch the code of a pull request for a review.
+  Also use when the user asks to reply to a review comment.
   Also use when the user asks which pull requests they or the whole team opened,
   merged or reviewed in a time window, for example the past two weeks.
 ---
@@ -66,7 +67,20 @@ git grep <pattern> refs/pr/99/head -- backend/
 
 Run the script again to get new commits. It overwrites the refs.
 
-## 4. List your pull requests or the team's in a time window
+## 4. Reply to a review comment
+
+Post a reply only when the user asks for it. Write the text to a file in your scratchpad directory first.
+A file lets the text hold quotes and new lines. Give the script the pull request, the comment `id`
+from `review_comments` and the file:
+
+```bash
+.agents/skills/github-pr/github-pr-reply 99 4719074349 /path/to/scratchpad/reply.md
+```
+
+GitHub accepts a reply only to the first comment of a thread. If the comment has an `in_reply_to`, use that `id`.
+The script prints the `id` and the `url` of the reply. Give the user the `url`.
+
+## 5. List your pull requests or the team's in a time window
 
 ```bash
 .agents/skills/github-pr/github-activity
