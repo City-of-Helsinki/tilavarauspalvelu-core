@@ -471,6 +471,37 @@ describe("Page1: multiple sections", () => {
     expect(headings).toHaveLength(2);
   });
 
+  test("shows no errors in a new section", async () => {
+    const view = customRender();
+    const user = userEvent.setup();
+
+    await user.click(view.getByRole("button", { name: "application:Page1.createNew" }));
+
+    await within(view.getByTestId("application__applicationSection_1")).findByRole("heading", {
+      name: "application:Page1.basicInformationSubHeading",
+    });
+    expect(view.queryAllByText(/application:validation/)).toStrictEqual([]);
+  });
+
+  test("keeps the errors of the old sections when a section is added after a submit", async () => {
+    const view = customRender();
+    const user = userEvent.setup();
+    await user.click(view.getByRole("button", { name: "application:navigation.continue" }));
+    const firstSection = within(view.getByTestId("application__applicationSection_0"));
+    // The HDS Select also announces its error in a span for a short time, so check only the visible error texts.
+    const getVisibleErrorTexts = (section: typeof firstSection) =>
+      section.queryAllByText(/application:validation/, { selector: "div" }).map((element) => element.textContent);
+    const firstSectionErrorTexts = getVisibleErrorTexts(firstSection);
+    expect(firstSectionErrorTexts).not.toHaveLength(0);
+
+    await user.click(view.getByRole("button", { name: "application:Page1.createNew" }));
+
+    const addedSection = within(view.getByTestId("application__applicationSection_1"));
+    await addedSection.findByRole("heading", { name: "application:Page1.basicInformationSubHeading" });
+    expect(addedSection.queryAllByText(/application:validation/)).toStrictEqual([]);
+    expect(getVisibleErrorTexts(firstSection)).toStrictEqual(firstSectionErrorTexts);
+  });
+
   // the select modal should only modify the section it was opened for
   test.todo("adding reservation units should not affect other sections");
 }, 10_000);

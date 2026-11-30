@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import type { FieldErrors, Resolver, UseFormReturn } from "react-hook-form";
 import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -97,13 +98,17 @@ function Page1({
 
   const begin = parseApiDate(applicationRound.reservationPeriodBeginDate) ?? new Date();
   const end = parseApiDate(applicationRound.reservationPeriodEndDate) ?? new Date();
-  const form = useForm<ApplicationPage1FormValues>({
+  // The resolver reads the errors of this form, so TypeScript needs the type here.
+  const form: UseFormReturn<ApplicationPage1FormValues> = useForm<ApplicationPage1FormValues>({
     mode: "onChange",
     defaultValues: clearPriceOptionsIfNoneOffered(
       convertApplicationPage1(application, getReservationUnits(), sportsFormOptions.defaultParticipantGender),
       offeredPriceOptionPkList
     ),
-    resolver: zodResolver(ApplicationPage1SchemaRefined({ begin, end, isSportsForm }, { offeredPriceOptionPkList })),
+    resolver: keepErrorsOnSectionAddOrRemove(
+      zodResolver(ApplicationPage1SchemaRefined({ begin, end, isSportsForm }, { offeredPriceOptionPkList })),
+      () => form.formState.errors
+    ),
   });
 
   const { handleSubmit, trigger, getValues } = form;
@@ -141,6 +146,23 @@ function Page1({
       </Flex>
     </FormProvider>
   );
+}
+
+/// In the onChange mode, useFieldArray runs the resolver for all sections after a section is added or removed.
+/// A new section is empty, so each of its fields then shows an error before the user touches it.
+/// RHF already moves the errors of the other sections to their new indexes, so keep the errors as they are.
+/// A change in a field and the submit still run the full validation.
+function keepErrorsOnSectionAddOrRemove(
+  resolver: Resolver<ApplicationPage1FormValues>,
+  getErrors: () => FieldErrors<ApplicationPage1FormValues>
+): Resolver<ApplicationPage1FormValues> {
+  return (values, context, options) => {
+    const isSectionAddOrRemove = options.names?.length === 1 && options.names[0] === "applicationSections";
+    if (isSectionAddOrRemove) {
+      return { values: {}, errors: getErrors() };
+    }
+    return resolver(values, context, options);
+  };
 }
 
 type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
