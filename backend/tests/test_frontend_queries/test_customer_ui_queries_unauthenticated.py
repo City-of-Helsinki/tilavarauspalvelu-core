@@ -10,12 +10,13 @@ import pytest
 from graphql import OperationType
 from graphql_relay import to_global_id
 
-from tilavarauspalvelu.enums import BannerNotificationTarget
+from tilavarauspalvelu.enums import BannerNotificationTarget, FeatureFlagName, FeatureFlagState
 from tilavarauspalvelu.models import ReservationUnitHierarchy
 from utils.date_utils import local_date, local_datetime, local_time, next_hour
 
 from tests.factories import (
     ApplicationRoundFactory,
+    FeatureFlagFactory,
     PriceComponentFactory,
     PriceOptionFactory,
     PricingGroupFactory,
@@ -59,6 +60,26 @@ def test_frontend_queries__customer_ui__unauthenticated__tests_exist_for_all_que
 
 
 # Unauthenticated - Has permissions
+
+
+def test_frontend_queries__customer_ui__ActiveFeatureFlags__unauthenticated(graphql: GraphQLClient) -> None:
+    customer_factories = get_customer_query_info()
+    factories = customer_factories["ActiveFeatureFlags"]
+
+    assert len(factories) == 1
+    query_info = factories[0]
+
+    FeatureFlagFactory.create(name=FeatureFlagName.EXAMPLE_FLAG.value, state=FeatureFlagState.ON_FOR_EVERYONE)
+
+    variables = deepcopy(query_info.variables)
+    assert_no_undefined_variables(variables)
+
+    query = query_info.query
+
+    response = graphql(query, variables=variables)
+
+    assert response.has_errors is False, response.errors
+    assert response.json["data"] == {"activeFeatureFlags": ["EXAMPLE_FLAG"]}
 
 
 def test_frontend_queries__customer_ui__AffectingReservations__unauthenticated(graphql: GraphQLClient) -> None:

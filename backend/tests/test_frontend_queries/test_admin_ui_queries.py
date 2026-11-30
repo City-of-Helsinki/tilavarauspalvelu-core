@@ -9,11 +9,23 @@ import pytest
 from graphql import OperationType
 from graphql_relay import to_global_id
 
-from tilavarauspalvelu.enums import BannerNotificationTarget, ProfileLoginAMR, UserPermissionChoice
+from tilavarauspalvelu.enums import (
+    BannerNotificationTarget,
+    FeatureFlagName,
+    FeatureFlagState,
+    ProfileLoginAMR,
+    UserPermissionChoice,
+)
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
 from utils.date_utils import local_date, local_datetime, local_time, next_hour
 
-from tests.factories import ApplicationRoundFactory, ReservationFactory, ReservationUnitFactory, UserFactory
+from tests.factories import (
+    ApplicationRoundFactory,
+    FeatureFlagFactory,
+    ReservationFactory,
+    ReservationUnitFactory,
+    UserFactory,
+)
 from tests.factories.helsinki_profile import MyProfileDataFactory
 from tests.helpers import ResponseMock, as_mock, patch_method
 
@@ -58,6 +70,27 @@ def test_frontend_queries__admin_ui__tests_exist_for_all_queries() -> None:
     sorted_missing = sorted(missing)
 
     assert not sorted_missing, "Some queries not tested"
+
+
+def test_frontend_queries__admin_ui__ActiveFeatureFlags(graphql: GraphQLClient) -> None:
+    admin_factories = get_admin_query_info()
+    factories = admin_factories["ActiveFeatureFlags"]
+
+    assert len(factories) == 1
+    query_info = factories[0]
+
+    FeatureFlagFactory.create(name=FeatureFlagName.EXAMPLE_FLAG.value, state=FeatureFlagState.ON_FOR_EVERYONE)
+
+    variables = deepcopy(query_info.variables)
+    assert_no_undefined_variables(variables)
+
+    query = query_info.query
+    graphql.login_with_superuser()
+
+    response = graphql(query, variables=variables)
+
+    assert response.has_errors is False, response.errors
+    assert response.json["data"] == {"activeFeatureFlags": ["EXAMPLE_FLAG"]}
 
 
 def test_frontend_queries__admin_ui__AllApplicationEvents(graphql: GraphQLClient) -> None:
