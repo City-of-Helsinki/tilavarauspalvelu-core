@@ -1,4 +1,4 @@
-import type { GetServerSidePropsContext } from "next";
+import type { GetServerSidePropsContext, NextPageContext } from "next";
 import { ApolloClient, from, HttpLink, InMemoryCache } from "@apollo/client";
 import { loadDevMessages, loadErrorMessages } from "@apollo/client/dev";
 import { relayStylePagination } from "@apollo/client/utilities";
@@ -43,7 +43,7 @@ if (process.env.NODE_ENV === "development") {
 }
 
 /// The server connects to the backend with TILAVARAUS_API_URL. The browser uses getBrowserApiBaseUrl.
-export function createApolloClient(ctx?: GetServerSidePropsContext) {
+export function createApolloClient(ctx?: Pick<GetServerSidePropsContext, "req"> | Pick<NextPageContext, "req">) {
   const isServer = typeof window === "undefined";
   const uri = buildGraphQLUrl(isServer ? (env.TILAVARAUS_API_URL ?? "") : getBrowserApiBaseUrl());
   const httpLink = new HttpLink({
