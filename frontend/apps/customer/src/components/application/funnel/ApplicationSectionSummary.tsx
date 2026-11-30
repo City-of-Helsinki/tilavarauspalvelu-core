@@ -1,9 +1,8 @@
 import React from "react";
-import { differenceInWeeks } from "date-fns";
 import { IconCalendar, IconClock, IconGroup } from "hds-react";
 import { Trans, useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
-import { formatDuration, parseUIDate } from "ui/src/modules/date-utils";
+import { formatDuration } from "ui/src/modules/date-utils";
 import { Flex, H4 } from "ui/src/styled";
 import { IconWithText } from "@/components/IconWithText";
 import type { ApplicationSectionPage1FormValues } from "./form";
@@ -18,16 +17,6 @@ const Box = styled(Flex).attrs({
   border: 2px solid var(--color-black);
   padding: var(--spacing-l) var(--spacing-m);
 `;
-
-function getHours(start: Date | null, end: Date | null, eventsPerWeek: number, minDurationMinutes: number) {
-  if (!start || !end) {
-    return 0;
-  }
-  const numWeeks = differenceInWeeks(end, start);
-
-  const hours = (numWeeks * eventsPerWeek * minDurationMinutes) / 60;
-  return hours;
-}
 
 type Props = {
   applicationSection: SectionFormValues | undefined;
@@ -51,7 +40,7 @@ export function ApplicationSectionSummary({ applicationSection, name }: Props): 
     return null;
   }
 
-  const hours = getHours(parseUIDate(begin), parseUIDate(end), appliedReservationsPerWeek ?? 1, minDuration / 60);
+  const weeklyDuration = formatDuration(t, { seconds: (appliedReservationsPerWeek ?? 1) * minDuration }, false);
 
   const icons = [
     {
@@ -89,10 +78,9 @@ export function ApplicationSectionSummary({ applicationSection, name }: Props): 
         </Message>
         <Message>
           <Trans
-            i18nKey="applicationSectionSummary:time_summary"
-            defaults="Varausten yhteenlaskettu kesto on vähintään <bold>{{hours}} tuntia</bold>."
-            count={hours}
-            values={{ hours }}
+            i18nKey="applicationSectionSummary:weeklyDurationSummary"
+            defaults="Varausten yhteenlaskettu kesto on vähintään <bold>{{duration}} viikossa</bold>."
+            values={{ duration: weeklyDuration }}
             components={{ bold: <strong /> }}
           />
         </Message>
