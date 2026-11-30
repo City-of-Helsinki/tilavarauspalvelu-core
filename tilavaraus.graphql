@@ -652,6 +652,9 @@ type Query {
     """Ordering"""
     orderBy: [UnitGroupOrderingChoices]
   ): UnitGroupNodeConnection
+
+  """The feature flags that are on for the current user."""
+  activeFeatureFlags: [FeatureFlagName!]!
 }
 
 type ApplicationRoundNode implements Node {
@@ -3331,6 +3334,11 @@ type UnitGroupNodeEdge {
 
   """A cursor for use in pagination"""
   cursor: String!
+}
+
+"""An enumeration."""
+enum FeatureFlagName {
+  EXAMPLE_FLAG
 }
 
 type Mutation {
