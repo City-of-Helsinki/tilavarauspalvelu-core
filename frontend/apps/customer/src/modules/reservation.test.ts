@@ -654,63 +654,68 @@ describe("getPaymentUrl", () => {
 
 describe("getWebstoreSuccessRedirectUrl", () => {
   type WebstoreReservation = NonNullable<ReservationStateQuery["reservation"]>;
+  type WebstorePaymentOrder = NonNullable<WebstoreReservation["paymentOrder"]>;
 
-  function createHandledReservation(status: OrderStatus): WebstoreReservation {
+  /// Default is a confirmed handled reservation with a pending payment.
+  function createReservation({
+    paymentOrder,
+    ...overrides
+  }: Partial<Omit<WebstoreReservation, "paymentOrder">> & {
+    paymentOrder?: Partial<WebstorePaymentOrder>;
+  } = {}): WebstoreReservation {
     return {
       id: "ReservationNode:1",
       pk: 1,
       state: ReservationStateChoice.Confirmed,
+      ...overrides,
       paymentOrder: {
         id: "PaymentOrderNode:1",
-        status,
+        status: OrderStatus.Pending,
         handledPaymentDueBy: "2026-12-01T12:00:00+02:00",
+        ...paymentOrder,
       },
     };
   }
 
   test("waits for the webhook when a handled payment is still pending", () => {
-    expect(getWebstoreSuccessRedirectUrl(createHandledReservation(OrderStatus.Pending))).toBeNull();
+    expect(getWebstoreSuccessRedirectUrl(createReservation())).toBeNull();
   });
 
-  test("goes to the reservation page when a handled payment is paid", () => {
-    expect(getWebstoreSuccessRedirectUrl(createHandledReservation(OrderStatus.Paid))).toBe(
-      "/reservations/1/?notify=paid"
-    );
-  });
-
-  test("goes to the reservation page when a handled payment is paid by invoice", () => {
-    expect(getWebstoreSuccessRedirectUrl(createHandledReservation(OrderStatus.PaidByInvoice))).toBe(
-      "/reservations/1/?notify=paid"
-    );
-  });
+  test.each([OrderStatus.Paid, OrderStatus.PaidByInvoice])(
+    "goes to the reservation page when a handled payment is %s",
+    (status) => {
+      expect(getWebstoreSuccessRedirectUrl(createReservation({ paymentOrder: { status } }))).toBe(
+        "/reservations/1/?notify=paid"
+      );
+    }
+  );
 
   test("goes to the reservation page when a direct payment confirmed the reservation", () => {
-    const reservation: WebstoreReservation = {
-      id: "ReservationNode:1",
-      pk: 1,
-      state: ReservationStateChoice.Confirmed,
-      paymentOrder: {
-        id: "PaymentOrderNode:1",
-        status: OrderStatus.Paid,
-        handledPaymentDueBy: null,
-      },
-    };
+    const reservation = createReservation({
+      paymentOrder: { status: OrderStatus.Paid, handledPaymentDueBy: null },
+    });
     expect(getWebstoreSuccessRedirectUrl(reservation)).toBe("/reservations/1/?notify=confirmed");
   });
 
   test("waits for the webhook when a direct payment is not done", () => {
-    const reservation: WebstoreReservation = {
-      id: "ReservationNode:1",
-      pk: 1,
+    const reservation = createReservation({
       state: ReservationStateChoice.WaitingForPayment,
-      paymentOrder: {
-        id: "PaymentOrderNode:1",
-        status: OrderStatus.Draft,
-        handledPaymentDueBy: null,
-      },
-    };
+      paymentOrder: { status: OrderStatus.Draft, handledPaymentDueBy: null },
+    });
     expect(getWebstoreSuccessRedirectUrl(reservation)).toBeNull();
   });
+
+  test("goes to the reservation page when the reservation requires handling", () => {
+    const reservation = createReservation({ state: ReservationStateChoice.RequiresHandling });
+    expect(getWebstoreSuccessRedirectUrl(reservation)).toBe("/reservations/1/?notify=requires_handling");
+  });
+
+  test.each([ReservationStateChoice.Cancelled, ReservationStateChoice.Created, ReservationStateChoice.Denied, null])(
+    "goes to the error page when the reservation state is %s",
+    (state) => {
+      expect(getWebstoreSuccessRedirectUrl(createReservation({ state }))).toBe("/reservations?error=order1");
+    }
+  );
 });
 
 describe("getCheckoutUrl", () => {
