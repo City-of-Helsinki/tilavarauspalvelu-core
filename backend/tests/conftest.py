@@ -7,6 +7,8 @@ import pytest
 import stamina
 from rest_framework.test import APIClient
 
+from tilavarauspalvelu.services.feature_flags import clear_feature_flag_cache
+
 from tests.factories._base import FakerEN, FakerFI, FakerSV
 from tests.helpers import GraphQLClient, patch_method
 
@@ -39,6 +41,12 @@ def outbox() -> list[EmailMultiAlternatives]:
 
     # The project sends only 'EmailMultiAlternatives'. Return the same list, so that tests see new emails.
     return cast("list[EmailMultiAlternatives]", mail.outbox)
+
+
+@pytest.fixture(autouse=True)
+def _clear_feature_flag_cache() -> None:
+    """The cache keeps living between tests, but the feature flag rows of the previous test are gone."""
+    clear_feature_flag_cache()
 
 
 @pytest.fixture(autouse=True)
