@@ -10,7 +10,7 @@ from graphene_django_extensions.errors import GQLCodeError, GQLNotFoundError
 from query_optimizer import DjangoListField, optimize_single
 from query_optimizer.compiler import optimize
 
-from tilavarauspalvelu.enums import ReservationCancelReasonChoice, UserPermissionChoice
+from tilavarauspalvelu.enums import FeatureFlagName, ReservationCancelReasonChoice, UserPermissionChoice
 from tilavarauspalvelu.exceptions import PriceCalculationError
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
 from tilavarauspalvelu.models import (
@@ -23,6 +23,7 @@ from tilavarauspalvelu.models import (
     User,
 )
 from tilavarauspalvelu.models.banner_notification.model import BannerNotification
+from tilavarauspalvelu.services import feature_flags
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines
 from tilavarauspalvelu.translation import translated
@@ -148,6 +149,11 @@ if TYPE_CHECKING:
     from tilavarauspalvelu.typing import AnyUser, GQLInfo
 
 
+FeatureFlagNameEnum = graphene.Enum.from_enum(FeatureFlagName)
+NonNullFeatureFlagNameEnum = graphene.NonNull(FeatureFlagNameEnum)
+FeatureFlagNameList = graphene.List(NonNullFeatureFlagNameEnum)
+
+
 class Query(graphene.ObjectType):
     #
     # Seasonal booking
@@ -266,6 +272,11 @@ class Query(graphene.ObjectType):
     banner_notification = BannerNotificationNode.Node()
     banner_notifications = BannerNotificationNode.Connection()
     unit_groups = UnitGroupNode.Connection()
+    active_feature_flags = Field(
+        FeatureFlagNameList,
+        required=True,
+        description="The feature flags that are on for the current user.",
+    )
 
     def resolve_current_user(root: object, info: GQLInfo, **kwargs: Any) -> User | None:
         if not info.context.user.is_active:
@@ -391,6 +402,9 @@ class Query(graphene.ObjectType):
             )
             for reason in ReservationCancelReasonChoice.user_selectable
         ]
+
+    def resolve_active_feature_flags(root: object, info: GQLInfo, **kwargs: Any) -> list[FeatureFlagName]:
+        return feature_flags.active_feature_flags(user=info.context.user)
 
 
 class Mutation(graphene.ObjectType):
