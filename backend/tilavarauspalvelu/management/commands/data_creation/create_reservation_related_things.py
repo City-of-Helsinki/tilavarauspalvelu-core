@@ -416,9 +416,10 @@ def _create_sports() -> list[Sport]:
 @with_logs
 def _create_participant_genders() -> list[ParticipantGender]:
     names = [
-        ("Naiset", "Women", "Kvinnor"),
-        ("Miehet", "Men", "Män"),
-        ("Seka", "Mixed", "Blandat"),
+        # The option for all genders is first (rank 0), so that the frontend can use it as the default.
+        ("Kaikille sukupuolille", "For all genders", "För alla kön"),
+        ("Naisille tai tytöille", "For women or girls", "För kvinnor eller flickor"),
+        ("Miehille tai pojille", "For men or boys", "För män eller pojkar"),
     ]
 
     participant_genders = [
