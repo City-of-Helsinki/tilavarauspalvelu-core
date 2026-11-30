@@ -11,6 +11,7 @@
     "Begin date must be before end date": "Aloituspäivän pitää olla ennen päättymispäivää",
     "Expected number, received nan": "Pitää olla numero",
     "gte_1": "Pitää olla vähintään 1",
+    "integer": "Pitää olla kokonaisluku",
     "lte_7": "Pitää olla enintään 7",
     "Maximum duration must be greater than minimum duration": "Enimmäiskeston pitää olla suurempi kuin vähimmäiskesto",
     "reservationUnitTooSmall": "Tila on liian pieni ryhmän käyttöön",

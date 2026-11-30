@@ -11,6 +11,7 @@
     "Begin date must be before end date": "Startdatumet måste infalla före slutdatumet",
     "Expected number, received nan": "Felaktigt nummer",
     "gte_1": "Måste vara större än eller lika med 1",
+    "integer": "Måste vara ett heltal",
     "lte_7": "Måste vara mindre än eller lika med 7",
     "Maximum duration must be greater than minimum duration": "Maximala varaktigheten måste vara större än den minsta varaktigheten",
     "reservationUnitTooSmall": "Lokalen är för liten för gruppens användning",
