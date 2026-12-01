@@ -8,7 +8,6 @@ import { Roarr as log } from "roarr";
 import { getCookie } from "typescript-cookie";
 import type { ServerError, ServerParseError, Operation } from "@apollo/client";
 import type { GraphQLFormattedError, DocumentNode } from "graphql";
-import { RESERVEE_PI_FIELDS } from "@ui/components/reservation-form/utils";
 import { toast } from "../../components/toast";
 import { CsrfTokenNotFound } from "../errors";
 import { getLocalizationLang, isBrowser } from "../helpers";
@@ -499,25 +498,124 @@ export function logGraphQLError(error: QueryErrorT, operation?: Operation): void
       ? {
           operationName: operation.operationName,
           query: print(operation.query),
-          variables: JSON.stringify(removePi(operation.variables)),
+          variables: JSON.stringify(maskPersonalData(operation.variables, "")),
         }
       : {}),
   };
   Sentry.captureMessage(errorName, context);
 }
 
-function removePi(dict: Record<string, unknown>): Record<string, unknown> {
-  for (const field of RESERVEE_PI_FIELDS) {
-    if (dict[field] != null) {
-      dict[field] = "*****";
-    }
-    const input = dict["input"];
-    if (typeof input === "object" && input != null && field in input) {
-      const iDict = input as Record<string, unknown>;
-      iDict[field] = "*****";
-    }
+/// Variable keys whose string values have no personal data. The error log masks the strings of all other keys.
+/// The reservee type and municipality describe the reservee, so they are not here.
+const SAFE_STRING_VARIABLE_KEY_SET = new Set([
+  // Identifiers and pagination
+  "pk",
+  "id",
+  "unitId",
+  "orderUuid",
+  "after",
+  "before",
+  // Searches
+  "textSearch",
+  "nameFi",
+  // Dates, times, durations and amounts
+  "accessTypeBeginDate",
+  "accessTypeEndDate",
+  "activeFrom",
+  "activeUntil",
+  "amount",
+  "begin",
+  "beginDate",
+  "begins",
+  "beginsAt",
+  "beginTime",
+  "bufferTimeAfter",
+  "bufferTimeBefore",
+  "confirmedAt",
+  "createdAtGte",
+  "createdAtLte",
+  "end",
+  "endDate",
+  "endsAt",
+  "endTime",
+  "handledAt",
+  "maxReservationDuration",
+  "minReservationDuration",
+  "overrideAmount",
+  "publishBeginsAt",
+  "publishEndsAt",
+  "reservableDateEnd",
+  "reservableDateStart",
+  "reservableTimeEnd",
+  "reservableTimeStart",
+  "reservationBeginsAt",
+  "reservationEndsAt",
+  "reservationMaxDuration",
+  "reservationMinDuration",
+  "reservationsBeginDate",
+  "reservationsEndDate",
+  "skipDates",
+  "totalPriceGte",
+  "totalPriceLte",
+  // Enums
+  "accessCodeState",
+  "accessType",
+  "applicantType",
+  "applicationSectionStatus",
+  "applicationStatus",
+  "authentication",
+  "cancelReason",
+  "dayOfTheWeek",
+  "equipmentsOrderBy",
+  "imageType",
+  "intendedUseOrderBy",
+  "level",
+  "locationType",
+  "orderBy",
+  "orderReservationPurposesBy",
+  "orderReservationUnitsBy",
+  "orderReservationUnitTypeBy",
+  "orderStatus",
+  "orderUnitsBy",
+  "paymentType",
+  "permission",
+  "priceUnit",
+  "priority",
+  "publishingState",
+  "reservationForm",
+  "reservationKind",
+  "reservationPurposesOrderBy",
+  "reservationStartInterval",
+  "reservationType",
+  "reservationUnitTypesOrderBy",
+  "state",
+  "status",
+  "target",
+  "termsType",
+  "type",
+  "unitsOrderBy",
+  "weekday",
+  "weekdays",
+]);
+
+const MASKED_VARIABLE_VALUE = "*****";
+
+/// Returns a copy, because Apollo can use the same variables object again, for example in a refetch.
+function maskPersonalData(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item: unknown) => maskPersonalData(item, key));
   }
-  return dict;
+  if (typeof value === "object" && value != null) {
+    const entryList = Object.entries(value).map(([entryKey, entryValue]) => [
+      entryKey,
+      maskPersonalData(entryValue, entryKey),
+    ]);
+    return Object.fromEntries(entryList);
+  }
+  if (typeof value === "string" && !SAFE_STRING_VARIABLE_KEY_SET.has(key)) {
+    return MASKED_VARIABLE_VALUE;
+  }
+  return value;
 }
 
 export function logGraphQLQuery(
