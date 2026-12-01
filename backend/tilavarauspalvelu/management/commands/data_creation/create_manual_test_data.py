@@ -2126,10 +2126,10 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         name_fi="Aikuiset",
         name_en="Adults",
         name_sv="Vuxna",
-        description="Yli 20-vuotiaat",
-        description_fi="Yli 20-vuotiaat",
-        description_en="Over 20 years old",
-        description_sv="Över 20 år",
+        description="20 vuotta täyttäneet",
+        description_fi="20 vuotta täyttäneet",
+        description_en="20 years and older",
+        description_sv="20 år och äldre",
         unit_group=unit_group,
     )
     juniorit = PriceOption.objects.create(
@@ -3474,10 +3474,10 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         name_fi="Aikuiset",
         name_en="Adults",
         name_sv="Vuxna",
-        description="Yli 20-vuotiaat",
-        description_fi="Yli 20-vuotiaat",
-        description_en="Over 20 years old",
-        description_sv="Över 20 år",
+        description="20 vuotta täyttäneet",
+        description_fi="20 vuotta täyttäneet",
+        description_en="20 years and older",
+        description_sv="20 år och äldre",
         unit_group=unit_group,
     )
     juniorit = PriceOption.objects.create(
