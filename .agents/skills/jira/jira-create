@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create a Jira issue with labels, links and an assignee through the Jira Cloud REST API.
+# Create a Jira issue with labels, fix versions, links and an assignee through the Jira Cloud REST API.
 # Usage: jira-create --summary <text> <options>, e.g. jira-create --summary 'Fix login' --parent TILA-123
 set -euo pipefail
 
@@ -15,6 +15,7 @@ Options marked with * can be repeated.
   --project <key>               The project key. Default: TILA.
   --description-file <path>     The description from the file contents (Jira wiki markup).
   --label <label>             * Add a label: backend, frontend, operations, infra, design or e2e.
+  --fix-version <name>        * Add a fix version (a release). The version must exist in the project.
   --blocks <key>              * Add a link: the new issue blocks <key>.
   --blocked-by <key>          * Add a link: the new issue is blocked by <key>.
   --relates <key>             * Add a link: the new issue relates to <key>.
@@ -31,6 +32,7 @@ parent=""
 project="TILA"
 description_file=""
 labels=()
+fix_versions=()
 link_options=()
 link_keys=()
 assignee=""
@@ -70,6 +72,10 @@ while [[ $# -gt 0 ]]; do
       check_label "$value"
       contains "$value" ${labels[@]+"${labels[@]}"} || labels+=("$value")
       ;;
+    --fix-version)
+      check_version_name "$value"
+      fix_versions+=("$value")
+      ;;
     --blocks | --blocked-by | --relates)
       link_options+=("$option")
       link_keys+=("$(parse_key "$value")")
@@ -101,6 +107,17 @@ while IFS= read -r name; do type_names+=("$name"); done < <(jq --raw-output '(.i
 contains "$issue_type" ${type_names[@]+"${type_names[@]}"} \
   || { echo "Not an issue type in $project: $issue_type. Use one of: $(printf '%s, ' ${type_names[@]+"${type_names[@]}"} | sed 's/, $//')" >&2; exit 2; }
 
+# Match the fix version names to the versions of the project, so a typo fails before the issue is created.
+if (( ${#fix_versions[@]} > 0 )); then
+  project_versions="$(api "rest/api/2/project/$project/versions")"
+  resolved=()
+  for name in "${fix_versions[@]}"; do
+    name="$(resolve_version "$project_versions" "$name" "$project")"
+    contains "$name" ${resolved[@]+"${resolved[@]}"} || resolved+=("$name")
+  done
+  fix_versions=("${resolved[@]}")
+fi
+
 # Find the account before the issue is created, so an unknown user changes nothing in Jira.
 if [[ -n "$assignee" ]]; then
   resolve_assignee "$assignee" "project=$project"
@@ -114,10 +131,12 @@ body="$(
     --arg has_description "$([[ -n "$description_file" ]] && echo true || echo false)" \
     --rawfile description "${description_file:-/dev/null}" \
     --argjson labels "$(jq --null-input --compact-output '$ARGS.positional' --args ${labels[@]+"${labels[@]}"})" \
+    --argjson versions "$(jq --null-input --compact-output '$ARGS.positional' --args ${fix_versions[@]+"${fix_versions[@]}"})" \
     '{fields: {project: {key: $project}, issuetype: {name: $type}, summary: $summary}}
     | if $parent != "" then .fields.parent = {key: $parent} else . end
     | if $has_description == "true" then .fields.description = $description else . end
-    | if ($labels | length) > 0 then .fields.labels = $labels else . end'
+    | if ($labels | length) > 0 then .fields.labels = $labels else . end
+    | if ($versions | length) > 0 then .fields.fixVersions = [$versions[] | {name: .}] else . end'
 )"
 
 # Build the link requests for the issue `key`. Skip duplicates in the arguments.
