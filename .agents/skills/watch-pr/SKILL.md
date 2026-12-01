@@ -89,7 +89,7 @@ Read the pull request and its comments with the `github-pr` skill.
 
 The description follows the pull request template, and its sections can be unfilled.
 The "Tickets" section can link Jira tickets. A link to `TILA-` with no number is the unfilled template, not a ticket.
-Read every linked ticket in full with the `jira-issue` skill, including all its comments.
+Read every linked ticket in full with the `jira` skill, including all its comments.
 The ticket tells you the intent behind the change. Use it to judge if a review comment is correct and in scope.
 
 A ticket can have only a title. Then the implementer decided the details, and the code in the pull request is the intent.

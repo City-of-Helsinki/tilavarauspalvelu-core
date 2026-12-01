@@ -14,7 +14,7 @@ Options marked with * can be repeated.
   --parent <key>                The parent issue, usually an epic.
   --project <key>               The project key. Default: TILA.
   --description-file <path>     The description from the file contents (Jira wiki markup).
-  --label <label>             * Add a label: backend, frontend, operations, infra or design.
+  --label <label>             * Add a label: backend, frontend, operations, infra, design or e2e.
   --blocks <key>              * Add a link: the new issue blocks <key>.
   --blocked-by <key>          * Add a link: the new issue is blocked by <key>.
   --relates <key>             * Add a link: the new issue relates to <key>.

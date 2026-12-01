@@ -32,9 +32,9 @@ The 1Password setup is as follows. If a call fails because of it, stop and tell 
 
 | Variable                | Meaning                                               |
 |-------------------------|-------------------------------------------------------|
-| `JIRA_ISSUE_OP_ACCOUNT` | 1Password account, for example `vincit.1password.eu`. |
-| `JIRA_ISSUE_OP_VAULT`   | Vault that has the item, for example `Private`.       |
-| `JIRA_ISSUE_OP_ITEM`    | Name of the item, for example `Jira API key`.         |
+| `ATLASSIAN_OP_ACCOUNT`  | 1Password account, for example `vincit.1password.eu`. |
+| `ATLASSIAN_OP_VAULT`    | Vault that has the item, for example `Private`.       |
+| `ATLASSIAN_OP_ITEM`     | Name of the item, for example `Jira API key`.         |
 
 Never print the credentials, read the credential files or call `op` for them yourself. Use only the scripts.
 

@@ -1,5 +1,5 @@
 # Shared code for the Confluence scripts. Source it, do not run it.
-# Credentials are read from the secret files or from 1Password. They are the same as for the jira-issue skill.
+# Credentials are read from the secret files or from 1Password. They are the same as for the jira skill.
 
 base_url="https://helsinkisolutionoffice.atlassian.net/wiki"
 host='https://helsinkisolutionoffice\.atlassian\.net'
@@ -25,12 +25,16 @@ load_credentials() {
       exit 1
     fi
   else
-    : "${JIRA_ISSUE_OP_ACCOUNT:?Set JIRA_ISSUE_OP_ACCOUNT to your 1Password account, e.g. vincit.1password.eu}"
-    : "${JIRA_ISSUE_OP_VAULT:?Set JIRA_ISSUE_OP_VAULT to the 1Password vault that has the item, e.g. Private}"
-    : "${JIRA_ISSUE_OP_ITEM:?Set JIRA_ISSUE_OP_ITEM to the name of the 1Password item, e.g. Jira API key}"
-    local ref="op://$JIRA_ISSUE_OP_VAULT/$JIRA_ISSUE_OP_ITEM"
-    user="$(op read --account "$JIRA_ISSUE_OP_ACCOUNT" "$ref/username")"
-    token="$(op read --account "$JIRA_ISSUE_OP_ACCOUNT" "$ref/credential")"
+    # The JIRA_ISSUE_OP_* names are the old names of the same variables.
+    local account="${ATLASSIAN_OP_ACCOUNT:-${JIRA_ISSUE_OP_ACCOUNT:-}}"
+    local vault="${ATLASSIAN_OP_VAULT:-${JIRA_ISSUE_OP_VAULT:-}}"
+    local item="${ATLASSIAN_OP_ITEM:-${JIRA_ISSUE_OP_ITEM:-}}"
+    : "${account:?Set ATLASSIAN_OP_ACCOUNT to your 1Password account, e.g. vincit.1password.eu}"
+    : "${vault:?Set ATLASSIAN_OP_VAULT to the 1Password vault that has the item, e.g. Private}"
+    : "${item:?Set ATLASSIAN_OP_ITEM to the name of the 1Password item, e.g. Jira API key}"
+    local ref="op://$vault/$item"
+    user="$(op read --account "$account" "$ref/username")"
+    token="$(op read --account "$account" "$ref/credential")"
   fi
 
   # Escape backslashes and double quotes for the quoted value in the curl config.
