@@ -38,6 +38,8 @@ count="$(jq '.issues | length' "$plan")"
 
 # Check every entry before anything changes in Jira.
 ids=()
+# Each fix version as "<project><tab><name>", to check against Jira after the loop.
+fix_versions=()
 for ((i = 0; i < count; i++)); do
   entry="$(jq --compact-output ".issues[$i]" "$plan")"
   id="$(jq --raw-output '.id // ""' <<<"$entry")"
@@ -56,6 +58,17 @@ for ((i = 0; i < count; i++)); do
       || { echo "$where: a new issue has no assignee. Leave out \"assignee\"." >&2; exit 2; }
   fi
   while IFS= read -r label; do check_label "$label"; done < <(jq --raw-output '.labels // [] | .[]' <<<"$entry")
+  if [[ -n "$key" ]]; then
+    project="$(parse_key "$key")"
+    project="${project%%-*}"
+  else
+    project="$(jq --raw-output '.project // "TILA"' <<<"$entry")"
+    [[ "$project" =~ ^[A-Z][A-Z0-9]*$ ]] || { echo "$where: not a Jira project key: $project" >&2; exit 2; }
+  fi
+  while IFS= read -r version; do
+    check_version_name "$version"
+    fix_versions+=("$project"$'\t'"$version")
+  done < <(jq --raw-output '.fix_versions // [] | .[]' <<<"$entry")
   assignee="$(jq --raw-output '.assignee // ""' <<<"$entry")"
   [[ -z "$assignee" ]] || parse_assignee "$assignee" >/dev/null
   file="$(jq --raw-output '.description_file // ""' <<<"$entry")"
@@ -64,6 +77,20 @@ for ((i = 0; i < count; i++)); do
     check_text_file "$file" description
   fi
 done
+
+# Check the fix versions against the versions of each project, so a typo fails before any change.
+if (( ${#fix_versions[@]} > 0 )); then
+  load_credentials
+  checked_projects=()
+  while IFS=$'\t' read -r project version; do
+    if ! contains "$project" ${checked_projects[@]+"${checked_projects[@]}"}; then
+      checked_projects+=("$project")
+      declare "versions_$project=$(api "rest/api/2/project/$project/versions")"
+    fi
+    versions_var="versions_$project"
+    resolve_version "${!versions_var}" "$version" "$project" >/dev/null
+  done < <(printf '%s\n' "${fix_versions[@]}" | sort -u)
+fi
 
 # Check the links and the placeholders now that all ids are known. A link target is an id in the plan or a Jira key.
 for ((i = 0; i < count; i++)); do
@@ -111,6 +138,8 @@ for ((i = 0; i < count; i++)); do
   [[ -z "$summary" ]] || args+=(--summary "$summary")
   while IFS= read -r label; do args+=("$([[ -n "$key" ]] && echo --add-label || echo --label)" "$label"); done \
     < <(jq --raw-output '.labels // [] | .[]' <<<"$entry")
+  while IFS= read -r version; do args+=("$([[ -n "$key" ]] && echo --add-fix-version || echo --fix-version)" "$version"); done \
+    < <(jq --raw-output '.fix_versions // [] | .[]' <<<"$entry")
   assignee="$(jq --raw-output '.assignee // ""' <<<"$entry")"
   [[ -z "$assignee" ]] || args+=(--assignee "$assignee")
   parent="$(jq --raw-output '.parent // ""' <<<"$entry")"

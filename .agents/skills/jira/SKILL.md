@@ -220,7 +220,7 @@ The plan is a JSON file:
     {"id": "BE-1", "key": "TILA-124", "summary": "BE: New summary", "assignee": "none", "description_file": "BE-1.txt"},
     {"id": "BE-2", "summary": "BE: Add the model", "labels": ["backend"], "description_file": "BE-2.txt",
      "blocked_by": ["BE-1", "KYV-1382"], "relates": ["UX-1"]},
-    {"key": "TILA-125", "labels": ["e2e"]}
+    {"key": "TILA-125", "labels": ["e2e"], "fix_versions": ["Maksaminen 3.0 - Julkaisu 1"]}
   ]
 }
 ```
@@ -228,8 +228,10 @@ The plan is a JSON file:
 - An entry with `key` changes that issue. An entry without `key` creates a new issue. `parent` is the default parent of new issues.
 - `id` is a name for the entry inside the plan. Links can use an id or a Jira key.
 - In a description file, `<<BE-2>>` becomes the key of the entry with the id `BE-2`. A relative file path starts from the plan's folder.
-- The fields `summary`, `type`, `parent`, `project`, `labels` (added), `assignee`, `description_file`, `blocked_by`, `blocks`
-  and `relates` take the same values as the options of `jira-create` and `jira-update`.
+- The fields `summary`, `type`, `parent`, `project`, `labels` (added), `fix_versions` (added), `assignee`, `description_file`,
+  `blocked_by`, `blocks` and `relates` take the same values as the options of `jira-create` and `jira-update`.
+- The script checks each fix version against the versions of the project before it changes anything.
+  Use `jira-bulk` to set fix versions on many issues, for example all the tickets of an epic.
 
 The script checks the whole plan before it changes anything. Then it runs three passes through `jira-create` and `jira-update`:
 the issues and their fields, then the descriptions, then the links. So an entry can refer to an entry later in the plan.
