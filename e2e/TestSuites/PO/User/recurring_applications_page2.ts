@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
@@ -42,6 +43,24 @@ function cellEndAfter(time: string): string {
 /** Expected texts for a check's message, so that a passing check shows them in the report too */
 function listed(texts: ReadonlyArray<string>): string {
   return texts.length > 0 ? texts.join("; ") : "none";
+}
+
+/** How long a finger rests on a calendar cell before a drag paints instead of scrolling (the app's LONG_PRESS_MS) */
+const LONG_PRESS_MS = 350;
+
+/** The middle of an element on the screen, where a finger touches it */
+async function centerOf(element: Locator): Promise<{ x: number; y: number }> {
+  const box = await element.boundingBox();
+  if (box == null) {
+    throw new Error("The element to touch is not on the screen");
+  }
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** The touches of a touch event for dispatchEvent: one finger at the point, or none once the finger lifts */
+function fingerAt({ x, y }: { x: number; y: number }, lifted = false) {
+  const touch = [{ identifier: 0, clientX: x, clientY: y }];
+  return { touches: lifted ? [] : touch, targetTouches: lifted ? [] : touch, changedTouches: touch };
 }
 
 /**
@@ -91,18 +110,53 @@ export class RecurringApplicationsPage2 extends PageObject {
   /**
    * Opens a tab, unless it's open. Only the open tab's panel is on the page. Both tabs show the same times, and the
    * form resets to its first picks each time its tab opens.
+   *
+   * On a phone the tab row is wider than the screen, and HDS moves the row to show the tab that gets the focus. A mouse
+   * click focuses the tab when the button goes down, so the release can land beside the moved tab, and the click is
+   * lost. A tap presses and releases in one go, like a finger, so a phone taps the tab.
    */
   private async showTab(name: string) {
     const tab = this.page.getByRole("tab", { name, exact: true });
     if ((await tab.getAttribute("aria-selected")) !== "true") {
-      await tab.click();
+      if (this.isMobile) {
+        await tab.tap();
+      } else {
+        await tab.click();
+      }
     }
     await expect(tab, `The tab "${name}" is open`).toHaveAttribute("aria-selected", "true");
   }
 
-  /** Drags from the cell that starts at `from` to the cell that ends at `to`, on one weekday */
+  /**
+   * Drags from the cell that starts at `from` to the cell that ends at `to`, on one weekday: with the mouse, or on a
+   * phone with a finger
+   */
   private async drag(weekday: string, from: string, to: string) {
-    await this.cellAt(weekday, from).dragTo(this.cellAt(weekday, cellStartBefore(to)));
+    if (this.isMobile) {
+      await this.touchDrag(weekday, from, to);
+    } else {
+      await this.cellAt(weekday, from).dragTo(this.cellAt(weekday, cellStartBefore(to)));
+    }
+  }
+
+  /**
+   * A finger rests on the first cell for the long press, which starts painting unless the cell is closed, then moves to
+   * the last cell and lifts. The calendar finds the cell under the finger by its place on the screen, so the drag
+   * starts with the first cell in the middle of the screen, away from the edges where painting scrolls the page.
+   */
+  private async touchDrag(weekday: string, from: string, to: string) {
+    const first = this.cellAt(weekday, from);
+    await first.evaluate((cell) => cell.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
+    const start = await centerOf(first);
+    const end = await centerOf(this.cellAt(weekday, cellStartBefore(to)));
+    const paints = (await first.getAttribute("aria-disabled")) !== "true";
+    await first.dispatchEvent("touchstart", fingerAt(start));
+    await this.page.waitForTimeout(LONG_PRESS_MS);
+    if (paints) {
+      await expect(this.calendar, "The long press starts painting").toHaveAttribute("data-touch-painting", "");
+    }
+    await first.dispatchEvent("touchmove", fingerAt(end));
+    await first.dispatchEvent("touchend", fingerAt(end, true));
   }
 
   /** Checks the first and the last cell from `from` to `to`: no time on them, and the state */
@@ -154,7 +208,8 @@ export class RecurringApplicationsPage2 extends PageObject {
     await this.showTab(RECURRING_BOOKING_CALENDAR_FI);
     // HDS names the button by the label and a period, then by the pick
     const main_button = this.page.getByRole("combobox", { name: `${RECURRING_BOOKING_UNIT_SELECT}.` });
-    await main_button.click();
+    // A click right after page 2 opens can leave the list closed, so the click repeats until the list is open
+    await this.pages.customKeywords.openSelectList(main_button);
     await this.page.getByRole("option", { name: name_of_the_unit, exact: true }).click();
     await this.pages.customKeywords.closeSelectListIfOpen(main_button);
     // The button shows the picked unit, whose opening hours the calendar shows
@@ -206,6 +261,13 @@ export class RecurringApplicationsPage2 extends PageObject {
     await this.showTab(RECURRING_BOOKING_CALENDAR_FI);
     await this.cellAt(weekday, time).focus();
     await this.page.keyboard.press("Space");
+  }
+
+  /** A tap on a cell paints it if it's free, or erases it if it has a time of the selected type */
+  @step("recurring_applications_page2.User Toggles The Time With A Tap")
+  async userTogglesTheTimeWithATap(weekday: string, time: string) {
+    await this.showTab(RECURRING_BOOKING_CALENDAR_FI);
+    await this.cellAt(weekday, time).tap();
   }
 
   /** Adds a time of the selected type with the form, and leaves the checks of the added time to the caller */

@@ -16,6 +16,7 @@ import {
   MYBOOKINGS_STATUS_REFUNDED,
   RECURRING_BOOKING_NAME,
   RECURRING_BOOKING_UNIT_COUNT_TEXT,
+  RECURRING_BOOKING_UNIT_COUNT_TEXT_SHORT,
   SINGLEBOOKING_NO_PAYMENT,
   SINGLEBOOKING_PAID_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
   SINGLEBOOKING_PAID_PRICE_VAT_INCL,
@@ -396,7 +397,7 @@ export function customerTests(title: string, device: string): void {
 
       test(
         "User makes recurring reservation",
-        { tag: ["@user-data-set-11"] },
+        { tag: ["@user-data-set-11", "@also-on-phones"] },
         async ({ appCommon, appUser, recurring, topnav }) => {
           await appCommon.userLogsInWithSuomiFi();
           await appUser.userCancelsLeftoverApplications();
@@ -407,7 +408,10 @@ export function customerTests(title: string, device: string): void {
             await recurring.userSelectsARecurringBookingRound(RECURRING_BOOKING_NAME);
             await recurring.userSelectsTheUnitsForRecurringReservation(RECURRING_UNIT_MALMI);
             await recurring.userSelectsTheUnitsForRecurringReservation(RECURRING_UNIT_KESKUSTA);
-            await recurring.userChecksTheCountOfSelectedUnits(RECURRING_BOOKING_UNIT_COUNT_TEXT);
+            await recurring.userChecksTheCountOfSelectedUnits(
+              RECURRING_BOOKING_UNIT_COUNT_TEXT,
+              RECURRING_BOOKING_UNIT_COUNT_TEXT_SHORT
+            );
             await recurring.userClicksContinueButton();
           });
 

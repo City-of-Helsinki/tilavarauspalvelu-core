@@ -72,7 +72,7 @@ export const RECURRING_FRI_15_17 = ["Perjantai", "15:00", "17:00"] as const;
 // A time shorter than the 30-minute minimum, and a 15-minute time just before 19:00–21:00
 export const RECURRING_THU_13_1315 = ["Torstai", "13:00", "13:15"] as const;
 export const RECURRING_THU_1845_19 = ["Torstai", "18:45", "19:00"] as const;
-// Times painted with the keyboard, the cell toggled with Space, and the times painted next to them
+// Times painted with the keyboard or a finger, the cell toggled with Space or a tap, and times painted next to them
 export const RECURRING_MON_10_12 = ["Maanantai", "10:00", "12:00"] as const;
 export const RECURRING_MON_10 = ["Maanantai", "10:00"] as const;
 export const RECURRING_MON_1015_12 = ["Maanantai", "10:15", "12:00"] as const;

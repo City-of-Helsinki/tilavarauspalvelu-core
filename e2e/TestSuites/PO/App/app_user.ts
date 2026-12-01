@@ -820,7 +820,8 @@ export class AppUser extends PageObject {
   /**
    * Page 2 in phases, one keyword each, that use the calendar, the form and the list of the selected times. The
    * application is sent with the times of `RECURRING_SENT_TIMES`. Times are written as in `recurring-times.ts`, e.g.
-   * "To 19:00–21:00 E". A phase's `earlier_times` are the times it doesn't change.
+   * "To 19:00–21:00 E". A phase's `earlier_times` are the times it doesn't change. On a phone, a finger paints with a
+   * long press and a drag, and taps take the place of the keyboard.
    */
   @step("app_user.User Selects Times For Recurring Application")
   async userSelectsTimesForRecurringApplication() {
@@ -841,7 +842,11 @@ export class AppUser extends PageObject {
     await this.userChecksTheTimeForm();
     await this.userChangesTheTypeOfTimes();
     await this.userChecksTooShortTimes();
-    await this.userPaintsWithTheKeyboard();
+    if (this.isMobile) {
+      await this.userPaintsWithTouch();
+    } else {
+      await this.userPaintsWithTheKeyboard();
+    }
     await this.userJoinsTouchingTimes();
     await this.pages.recurringApplicationsPage2.userClicksContinueButton();
   }
@@ -1094,6 +1099,39 @@ export class AppUser extends PageObject {
     );
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("Ma 10:15–12:00 E", ...earlier_times);
     await this.pages.recurringApplicationsPage2.userTogglesTheTimeWithTheKeyboard(...RECURRING_MON_10);
+    await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
+      ...RECURRING_MON_10_12,
+      RECURRING_BOOKING_PRIMARY_TIME
+    );
+    await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("Ma 10:00–12:00 E", ...earlier_times);
+  }
+
+  /** On a phone, a long press and a drag paint a time, and a tap erases and paints one cell */
+  @step("app_user.User Paints With Touch")
+  async userPaintsWithTouch() {
+    const earlier_times = [
+      "Ke 10:00–12:00 V",
+      "To 09:00–11:00 V",
+      "To 18:45–19:00 V",
+      "To 19:00–21:00 E",
+      "Pe 15:00–17:00 E",
+    ];
+    await this.pages.recurringApplicationsPage2.userSelectsTypeOfTheBookingRequest(
+      RECURRING_BOOKING_TYPE_OF_BOOKING_REQUEST_PRIMARY
+    );
+    await this.pages.recurringApplicationsPage2.userSelectsTheTimesForRecurringApplication(...RECURRING_MON_10_12);
+    await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
+      ...RECURRING_MON_10_12,
+      RECURRING_BOOKING_PRIMARY_TIME
+    );
+    await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("Ma 10:00–12:00 E", ...earlier_times);
+    await this.pages.recurringApplicationsPage2.userTogglesTheTimeWithATap(...RECURRING_MON_10);
+    await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
+      ...RECURRING_MON_1015_12,
+      RECURRING_BOOKING_PRIMARY_TIME
+    );
+    await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("Ma 10:15–12:00 E", ...earlier_times);
+    await this.pages.recurringApplicationsPage2.userTogglesTheTimeWithATap(...RECURRING_MON_10);
     await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
       ...RECURRING_MON_10_12,
       RECURRING_BOOKING_PRIMARY_TIME

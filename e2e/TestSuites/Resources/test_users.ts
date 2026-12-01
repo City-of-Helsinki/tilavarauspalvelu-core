@@ -352,6 +352,26 @@ export const USER_DATA_SETS: Record<string, Partial<Record<Platform, User>>> = {
       fullName: "Tiina Järvinen",
       password: "Järvinen",
     },
+    android: {
+      // Old email: qfaksi+antti@gmail.com
+      email: ROBOT_EMAIL,
+      hetu: "180892-936M",
+      phone: "+35840123688",
+      firstName: "Antti",
+      lastName: "Koskinen",
+      fullName: "Antti Koskinen",
+      password: "Koskinen",
+    },
+    iphone: {
+      // The first login creates the user in the test environment
+      email: ROBOT_EMAIL,
+      hetu: "140395-936K",
+      phone: "+35840123689",
+      firstName: "Sari",
+      lastName: "Lehtonen",
+      fullName: "Sari Lehtonen",
+      password: "Lehtonen",
+    },
   },
 };
 
@@ -554,20 +574,6 @@ export const RESERVE_USERS: Record<string, { user?: User; admin?: Admin }> = {
       lastName: "Kallio",
       fullName: "Pertti Kallio",
       password: "Kallio",
-    },
-  },
-  // TEST: Reserved for future use
-  // DESCRIPTION: Additional test user data
-  "unused-test-data-set-0": {
-    user: {
-      // Old email: qfaksi+antti@gmail.com
-      email: ROBOT_EMAIL,
-      hetu: "180892-936M",
-      phone: "+35840123688",
-      firstName: "Antti",
-      lastName: "Koskinen",
-      fullName: "Antti Koskinen",
-      password: "Koskinen",
     },
   },
   // TEST: Reserved for future use

@@ -32,9 +32,11 @@ export class Recurring extends PageObject {
       .click({ timeout: 20_000 });
   }
 
+  /** Checks the count of the selected units: a narrow screen, like a phone's, shows the shorter text */
   @step("recurring.User Checks The Count Of Selected Units")
-  async userChecksTheCountOfSelectedUnits(expected_text: string) {
-    await expect(this.page.locator("#reservationUnitCount")).toHaveText(expected_text, {
+  async userChecksTheCountOfSelectedUnits(expected_text: string, expected_text_on_phone: string) {
+    const expected = this.isMobile ? expected_text_on_phone : expected_text;
+    await expect(this.page.locator("#reservationUnitCount"), `The bar says: ${expected}`).toHaveText(expected, {
       useInnerText: true,
       timeout: TEXT_CHECK_TIMEOUT,
     });
