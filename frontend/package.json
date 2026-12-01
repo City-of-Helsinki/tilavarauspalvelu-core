@@ -37,7 +37,7 @@
     "glob": "^14.0.6",
     "graphql-config": "^6.0.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
+    "lint-staged": "^17.6.2",
     "npkill": "^1.0.0",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
