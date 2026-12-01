@@ -22,12 +22,12 @@ import {
   RECURRING_BOOKING_CITY,
   RECURRING_BOOKING_EMAIL,
   RECURRING_BOOKING_FIRST_NAME,
-  RECURRING_BOOKING_FORM_NOT_BOOKABLE,
   RECURRING_BOOKING_LAST_NAME,
   RECURRING_BOOKING_MAX_LENGTH_TEXT,
   RECURRING_BOOKING_MIN_LENGTH_TEXT,
   RECURRING_BOOKING_NAME,
   RECURRING_BOOKING_NO_TIMES_ERROR,
+  RECURRING_BOOKING_NO_TIMES_TITLE,
   RECURRING_BOOKING_PHONE_NUMBER,
   RECURRING_BOOKING_POST_CODE,
   RECURRING_BOOKING_PRIMARY_TIME,
@@ -37,7 +37,8 @@ import {
   RECURRING_BOOKING_SIZE_OF_GROUP,
   RECURRING_BOOKING_STREET_ADDRESS,
   RECURRING_BOOKING_TOO_SHORT_15_MIN,
-  RECURRING_BOOKING_TOO_SHORT_ERROR,
+  RECURRING_BOOKING_TOO_SHORT_TIMES,
+  RECURRING_BOOKING_TOO_SHORT_TITLE,
   RECURRING_BOOKING_TYPE_OF_BOOKING_REQUEST_PRIMARY,
   RECURRING_BOOKING_TYPE_OF_BOOKING_REQUEST_SECONDARY,
   RECURRING_BOOKING_UNIT_NAME_KESKUSTA,
@@ -56,6 +57,7 @@ import {
 import {
   QUICK_RESERVATION_DURATION,
   RECURRING_FRI_15_17,
+  RECURRING_MON_09_10,
   RECURRING_MON_10,
   RECURRING_MON_1015_12,
   RECURRING_MON_10_12,
@@ -67,10 +69,13 @@ import {
   RECURRING_THU_09_11_SECONDARY,
   RECURRING_THU_13_1315,
   RECURRING_THU_1845_19,
+  RECURRING_THU_19_20,
   RECURRING_THU_19_21_PRIMARY,
+  RECURRING_THU_19_ENDS,
   RECURRING_THU_20_21,
   RECURRING_THU_20_22_PAST_CLOSING,
   RECURRING_THU_21_23_CLOSED,
+  RECURRING_THU_STARTS,
   RECURRING_TUE_11_12,
   RECURRING_TUE_11_14,
   RECURRING_TUE_12_1230,
@@ -813,10 +818,9 @@ export class AppUser extends PageObject {
   }
 
   /**
-   * Page 2: tries the calendar, the form and the list of the selected times in phases, a keyword each, and leaves the
-   * times the application is sent with (`RECURRING_SENT_TIMES`). The phases check the times in the calendar, and in
-   * the list and the summary under it. The times are written as in `recurring-times.ts`, e.g. "To 19:00–21:00 E", and
-   * each phase calls the times it leaves alone `earlier_times`.
+   * Page 2 in phases, one keyword each, that use the calendar, the form and the list of the selected times. The
+   * application is sent with the times of `RECURRING_SENT_TIMES`. Times are written as in `recurring-times.ts`, e.g.
+   * "To 19:00–21:00 E". A phase's `earlier_times` are the times it doesn't change.
    */
   @step("app_user.User Selects Times For Recurring Application")
   async userSelectsTimesForRecurringApplication() {
@@ -825,6 +829,10 @@ export class AppUser extends PageObject {
     );
     await this.pages.recurringApplicationsPage2.userClicksAvailableSeasonalBookingTimesFor(
       RECURRING_BOOKING_UNIT_NAME_KESKUSTA
+    );
+    await this.pages.recurringApplicationsPage2.userChecksContinueIsDisabled(
+      RECURRING_BOOKING_NO_TIMES_TITLE,
+      RECURRING_BOOKING_NO_TIMES_ERROR
     );
     await this.userCannotPaintClosedHours();
     await this.userPaintsAndErasesTimes();
@@ -838,7 +846,7 @@ export class AppUser extends PageObject {
     await this.pages.recurringApplicationsPage2.userClicksContinueButton();
   }
 
-  /** Closed hours can't be painted, and a drag past the closing time paints only the open part */
+  /** Closed hours can't be painted. A drag past the closing time paints only the open part, which enables Continue */
   @step("app_user.User Cannot Paint Closed Hours")
   async userCannotPaintClosedHours() {
     await this.pages.recurringApplicationsPage2.userDragsOverTheTimes(...RECURRING_THU_07_09_CLOSED);
@@ -853,11 +861,16 @@ export class AppUser extends PageObject {
       RECURRING_BOOKING_PRIMARY_TIME
     );
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("To 20:00–21:00 E");
-    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime(...RECURRING_THU_20_21);
+    await this.pages.recurringApplicationsPage2.userChecksContinueIsEnabled();
+    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime("To 20:00–21:00 E");
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes();
+    await this.pages.recurringApplicationsPage2.userChecksContinueIsDisabled(
+      RECURRING_BOOKING_NO_TIMES_TITLE,
+      RECURRING_BOOKING_NO_TIMES_ERROR
+    );
   }
 
-  /** Paints two times, erases both by dragging over them again, and paints them again */
+  /** A drag over free cells paints them, and a drag over a time of the selected type erases it */
   @step("app_user.User Paints And Erases Times")
   async userPaintsAndErasesTimes() {
     await this.pages.recurringApplicationsPage2.userSelectsTheTimesForRecurringApplication(
@@ -874,7 +887,6 @@ export class AppUser extends PageObject {
       ...RECURRING_THU_09_11_SECONDARY
     );
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("To 09:00–11:00 V", "To 19:00–21:00 E");
-    // A drag over a time of the selected type erases it
     await this.pages.recurringApplicationsPage2.userDragsOverTheTimes(...RECURRING_THU_09_11_SECONDARY);
     await this.pages.recurringApplicationsPage2.userChecksTheTimesAreFree(...RECURRING_THU_09_11_SECONDARY);
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("To 19:00–21:00 E");
@@ -884,7 +896,11 @@ export class AppUser extends PageObject {
     await this.pages.recurringApplicationsPage2.userDragsOverTheTimes(...RECURRING_THU_19_21_PRIMARY);
     await this.pages.recurringApplicationsPage2.userChecksTheTimesAreFree(...RECURRING_THU_19_21_PRIMARY);
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes();
-    await this.pages.recurringApplicationsPage2.userChecksContinueIsDisabled(RECURRING_BOOKING_NO_TIMES_ERROR);
+    await this.pages.recurringApplicationsPage2.userChecksContinueIsDisabled(
+      RECURRING_BOOKING_NO_TIMES_TITLE,
+      RECURRING_BOOKING_NO_TIMES_ERROR
+    );
+    await this.pages.recurringApplicationsPage2.userFollowsTheErrorSummaryLink(RECURRING_BOOKING_NO_TIMES_TITLE);
     await this.pages.recurringApplicationsPage2.userSelectsTheTimesForRecurringApplication(
       ...RECURRING_THU_19_21_PRIMARY
     );
@@ -928,54 +944,46 @@ export class AppUser extends PageObject {
   @step("app_user.User Removes Times From The List")
   async userRemovesTimesFromTheList() {
     const earlier_times = ["To 09:00–11:00 V", "To 19:00–21:00 E"];
-    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime(...RECURRING_TUE_11_12);
-    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime(...RECURRING_TUE_1230_14);
+    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime("Ti 11:00–12:00 E");
+    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime("Ti 12:30–14:00 E");
     await this.pages.recurringApplicationsPage2.userChecksTheTimesAreFree(...RECURRING_TUE_11_12);
     await this.pages.recurringApplicationsPage2.userChecksTheTimesAreFree(...RECURRING_TUE_1230_14);
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes(...earlier_times);
   }
 
   /**
-   * The form refuses a time that isn't fully inside the opening hours, and adds open times with the selected type. An
-   * added time clears the form's error, so the refusals take turns with the additions: each one has to show the error
-   * again.
+   * The form offers only times inside the opening hours of the application's units, 09:00–21:00 every day in the test
+   * data. It adds times with the selected type.
    */
   @step("app_user.User Checks The Time Form")
   async userChecksTheTimeForm() {
     const earlier_times = ["To 09:00–11:00 V", "To 19:00–21:00 E"];
+    await this.pages.recurringApplicationsPage2.userChecksTheFormPicks(...RECURRING_MON_09_10);
+    await this.pages.recurringApplicationsPage2.userChecksTheFormDays();
+    await this.pages.recurringApplicationsPage2.userChecksTheFormStartTimes(...RECURRING_THU_STARTS);
+    await this.pages.recurringApplicationsPage2.userChecksTheFormEndTimes(...RECURRING_THU_19_ENDS);
+    // An end the start can't reach moves an hour after the start, or to the last end if an hour doesn't fit.
+    // From 19:00 these are 20:00 and 21:00, so the check tells the two apart.
+    await this.pages.recurringApplicationsPage2.userChecksTheFormPicks(...RECURRING_THU_19_20);
     await this.pages.recurringApplicationsPage2.userSelectsTypeOfTheBookingRequest(
       RECURRING_BOOKING_TYPE_OF_BOOKING_REQUEST_PRIMARY
     );
-    await this.pages.recurringApplicationsPage2.userAddsTheTimesWithTheForm(...RECURRING_THU_07_09_CLOSED);
-    await this.pages.recurringApplicationsPage2.userChecksTheFormError(RECURRING_BOOKING_FORM_NOT_BOOKABLE);
-    await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes(...earlier_times);
     await this.pages.recurringApplicationsPage2.userAddsTheTimesWithTheForm(...RECURRING_WED_10_12);
-    await this.pages.recurringApplicationsPage2.userChecksTheFormHasNoError();
+    await this.pages.recurringApplicationsPage2.userChecksTheFormAnnouncesTheAddedTime(...RECURRING_WED_10_12);
     await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
       ...RECURRING_WED_10_12,
       RECURRING_BOOKING_PRIMARY_TIME
     );
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("Ke 10:00–12:00 E", ...earlier_times);
-    await this.pages.recurringApplicationsPage2.userAddsTheTimesWithTheForm(...RECURRING_THU_21_23_CLOSED);
-    await this.pages.recurringApplicationsPage2.userChecksTheFormError(RECURRING_BOOKING_FORM_NOT_BOOKABLE);
-    await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes("Ke 10:00–12:00 E", ...earlier_times);
     await this.pages.recurringApplicationsPage2.userSelectsTypeOfTheBookingRequest(
       RECURRING_BOOKING_TYPE_OF_BOOKING_REQUEST_SECONDARY
     );
     await this.pages.recurringApplicationsPage2.userAddsTheTimesWithTheForm(...RECURRING_FRI_15_17);
-    await this.pages.recurringApplicationsPage2.userChecksTheFormHasNoError();
+    await this.pages.recurringApplicationsPage2.userChecksTheFormAnnouncesTheAddedTime(...RECURRING_FRI_15_17);
     await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
       ...RECURRING_FRI_15_17,
       RECURRING_BOOKING_SECONDARY_TIME
     );
-    await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes(
-      "Ke 10:00–12:00 E",
-      "Pe 15:00–17:00 V",
-      ...earlier_times
-    );
-    // A drag over this time paints its open part, but the form refuses the whole time
-    await this.pages.recurringApplicationsPage2.userAddsTheTimesWithTheForm(...RECURRING_THU_20_22_PAST_CLOSING);
-    await this.pages.recurringApplicationsPage2.userChecksTheFormError(RECURRING_BOOKING_FORM_NOT_BOOKABLE);
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes(
       "Ke 10:00–12:00 E",
       "Pe 15:00–17:00 V",
@@ -1021,8 +1029,8 @@ export class AppUser extends PageObject {
   }
 
   /**
-   * A time shorter than the minimum length stops the application. A short Vaihtoehtoinen time next to another time
-   * is a buffer that counts together with it, so it is valid.
+   * A time shorter than the minimum length disables Continue. A short Vaihtoehtoinen time counts together with the
+   * times it touches, so next to a long enough time it is valid.
    */
   @step("app_user.User Checks Too Short Times")
   async userChecksTooShortTimes() {
@@ -1041,10 +1049,11 @@ export class AppUser extends PageObject {
       ...earlier_times
     );
     await this.pages.recurringApplicationsPage2.userChecksContinueIsDisabled(
-      RECURRING_BOOKING_TOO_SHORT_ERROR,
+      RECURRING_BOOKING_TOO_SHORT_TITLE,
+      RECURRING_BOOKING_TOO_SHORT_TIMES,
       "To 13:00–13:15 E"
     );
-    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime(...RECURRING_THU_13_1315);
+    await this.pages.recurringApplicationsPage2.userRemovesTheSelectedTime("To 13:00–13:15 E");
     await this.pages.recurringApplicationsPage2.userChecksTheSelectedTimes(...earlier_times);
     await this.pages.recurringApplicationsPage2.userChecksContinueIsEnabled();
     await this.pages.recurringApplicationsPage2.userSelectsTypeOfTheBookingRequest(
@@ -1105,7 +1114,6 @@ export class AppUser extends PageObject {
     await this.pages.recurringApplicationsPage2.userSelectsTypeOfTheBookingRequest(
       RECURRING_BOOKING_TYPE_OF_BOOKING_REQUEST_PRIMARY
     );
-    // After the join, 12:00 is in the middle of a time, so the drag is checked by the time it joined
     await this.pages.recurringApplicationsPage2.userDragsOverTheTimes(...RECURRING_MON_12_13);
     await this.pages.recurringApplicationsPage2.userChecksThePaintedTimes(
       ...RECURRING_MON_10_13,

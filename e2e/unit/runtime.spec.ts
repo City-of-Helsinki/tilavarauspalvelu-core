@@ -32,7 +32,13 @@ import { Pages } from "../TestSuites/pages";
 import { staffRenderOutcome } from "../TestSuites/PO/Admin/admin_landingpage";
 import { isConfirmedReservationUrl } from "../TestSuites/PO/Common/checkout";
 import { slotsToPickFrom } from "../TestSuites/PO/User/quick_reservation";
-import { selectedTimesAsShown, sentTimesAsPreviewed } from "../TestSuites/recurring-times";
+import {
+  clockTimes,
+  errorSummaryTimes,
+  listedTimeName,
+  selectedTimesAsShown,
+  sentTimesAsPreviewed,
+} from "../TestSuites/recurring-times";
 import { python_keywords } from "../TestSuites/Resources/python_keywords";
 import { BASIC_PERMISSION_TARGET_ADMIN, BASIC_USER_MALE } from "../TestSuites/Resources/serial_users";
 import { ANDROID_UNITS, COMBINED_UNITS, DESKTOP_UNITS } from "../TestSuites/Resources/suite_specific_units";
@@ -401,43 +407,36 @@ test.describe("Runtime", () => {
       "To 18:45–19:00 V",
       "Pe 08:45–09:00 V (liian lyhyt)",
     ]);
-    // The list is in calendar order: by weekday, then by time, whatever the type
+    // The list is in calendar order: by weekday, then by time, whatever the type. Its hidden texts name the type and
+    // the problem.
     expect(shown.list).toEqual([
-      "Maanantai 10:15–12:00, Ensisijainen toive",
-      "Torstai 09:00–11:00, Vaihtoehtoinen toive",
-      "Torstai 13:00–13:15, Ensisijainen toive - (liian lyhyt!)",
-      "Torstai 18:45–19:00, Vaihtoehtoinen toive",
-      "Torstai 19:00–21:00, Ensisijainen toive",
-      "Perjantai 08:45–09:00, Vaihtoehtoinen toive - (liian lyhyt!)",
+      "Maanantai 10:15–12:00, ensisijainen",
+      "Torstai 09:00–11:00, vaihtoehtoinen",
+      "Torstai 13:00–13:15, ensisijainen, liian lyhyt",
+      "Torstai 18:45–19:00, vaihtoehtoinen",
+      "Torstai 19:00–21:00, ensisijainen",
+      "Perjantai 08:45–09:00, vaihtoehtoinen, liian lyhyt",
     ]);
-    // The summary drops whole minutes and notes an invalid time in its own column, and a day with no times shows
-    // only its name
-    expect(shown.primary).toEqual([
-      "Ma:10:15–12",
-      "Ti",
-      "Ke",
-      "To:13–13:15 (Virheellinen aikatoive), 19–21",
-      "Pe",
-      "La",
-      "Su",
-    ]);
-    expect(shown.secondary).toEqual([
-      "Ma",
-      "Ti",
-      "Ke",
-      "To:9–11, 18:45–19",
-      "Pe:8:45–9 (Virheellinen aikatoive)",
-      "La",
-      "Su",
+    expect(shown.invalid).toEqual([
+      "Torstai 13:00–13:15, ensisijainen, liian lyhyt",
+      "Perjantai 08:45–09:00, vaihtoehtoinen, liian lyhyt",
     ]);
     // The calendar cells the times cover, 15 minutes each: 7 + 8 + 1 + 1 + 8 + 1
     expect(shown.cells).toBe(26);
-    expect(selectedTimesAsShown([])).toEqual({
-      list: [],
-      primary: ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"],
-      secondary: ["Ma", "Ti", "Ke", "To", "Pe", "La", "Su"],
-      cells: 0,
-    });
+    expect(selectedTimesAsShown([])).toEqual({ list: [], invalid: [], cells: 0 });
+    // A × button names the time and its type, but not its problem
+    expect(listedTimeName("To 13:00–13:15 E (liian lyhyt)")).toBe("Torstai 13:00–13:15, ensisijainen");
+    expect(listedTimeName("Pe 15:00–17:00 V")).toBe("Perjantai 15:00–17:00, vaihtoehtoinen");
+    // The error summary names the types as the calendar does, in calendar order
+    expect(errorSummaryTimes(["To 19:00–21:00 E", "To 13:00–13:15 E (liian lyhyt)", "Ke 10:00–12:00 V"])).toEqual([
+      "Keskiviikko 10:00–12:00, Vaihtoehtoinen toive",
+      "Torstai 13:00–13:15, Ensisijainen toive",
+      "Torstai 19:00–21:00, Ensisijainen toive",
+    ]);
+    // The form's selects offer the times 15 minutes apart, both ends included
+    expect(clockTimes("20:15", "21:00")).toEqual(["20:15", "20:30", "20:45", "21:00"]);
+    expect(clockTimes("09:00", "20:45")).toHaveLength(48);
+    expect(clockTimes("09:00", "20:45").slice(0, 2)).toEqual(["09:00", "09:15"]);
     expect(
       sentTimesAsPreviewed([
         "To 19:00–21:00 E",
@@ -455,7 +454,7 @@ test.describe("Runtime", () => {
       ["La", "-", "-"],
       ["Su", "-", "-"],
     ]);
-    // The likeliest typo: a hyphen instead of the en dash
+    // Wrong notations: a full weekday, a hyphen instead of the en dash, and no type
     for (const typo of ["Torstai 19:00–21:00 E", "To 19:00-21:00 E", "To 19:00–21:00"]) {
       expect(() => selectedTimesAsShown([typo]), typo).toThrow(`"${typo}" is not a selected time`);
     }

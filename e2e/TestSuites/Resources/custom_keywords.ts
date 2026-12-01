@@ -96,6 +96,25 @@ export class CustomKeywords extends PageObject {
     expect(expanded, "The select list is closed").not.toEqual("true");
   }
 
+  /** An HDS Select ignores an open within 200 ms of its last close, so its list can stay closed after a click. */
+  @step("custom_keywords.Open Select List")
+  async openSelectList(main_button: string | Locator) {
+    // Retried every 300 ms until the list is open
+    await expect(async () => {
+      await this.selectListShouldBeOpen(main_button);
+    }).toPass({ intervals: [300], timeout: 5000 });
+  }
+
+  @step("custom_keywords.Select List Should Be Open")
+  async selectListShouldBeOpen(main_button: string | Locator) {
+    let expanded = await this.locate(main_button).getAttribute("aria-expanded");
+    if (expanded !== "true") {
+      await this.locate(main_button).click();
+      expanded = await this.locate(main_button).getAttribute("aria-expanded");
+    }
+    expect(expanded, "The select list is open").toEqual("true");
+  }
+
   /**
    * Runs a keyword and, between failed attempts, a recovery keyword (for example Reload).
    * Fails with the error of the last attempt. Use only for steps that are safe to repeat.

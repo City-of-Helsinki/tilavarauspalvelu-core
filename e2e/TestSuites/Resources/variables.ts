@@ -59,6 +59,13 @@ export const RECURRING_TUE_11_14 = ["Tiistai", "11:00", "14:00"] as const;
 export const RECURRING_TUE_12_1230 = ["Tiistai", "12:00", "12:30"] as const;
 export const RECURRING_TUE_11_12 = ["Tiistai", "11:00", "12:00"] as const;
 export const RECURRING_TUE_1230_14 = ["Tiistai", "12:30", "14:00"] as const;
+// The form's first picks: the first open day, its first start, and an hour later
+export const RECURRING_MON_09_10 = ["Maanantai", "09:00", "10:00"] as const;
+// The form on Thursday: the first and the last start, the first and the last end for a 19:00 start, and the picks
+// for that start, with the end an hour later
+export const RECURRING_THU_STARTS = ["Torstai", "09:00", "20:45"] as const;
+export const RECURRING_THU_19_ENDS = ["Torstai", "19:00", "19:15", "21:00"] as const;
+export const RECURRING_THU_19_20 = ["Torstai", "19:00", "20:00"] as const;
 // Times added with the form
 export const RECURRING_WED_10_12 = ["Keskiviikko", "10:00", "12:00"] as const;
 export const RECURRING_FRI_15_17 = ["Perjantai", "15:00", "17:00"] as const;
@@ -72,7 +79,7 @@ export const RECURRING_MON_1015_12 = ["Maanantai", "10:15", "12:00"] as const;
 export const RECURRING_MON_12_13 = ["Maanantai", "12:00", "13:00"] as const;
 export const RECURRING_MON_10_13 = ["Maanantai", "10:00", "13:00"] as const;
 export const RECURRING_MON_13_14 = ["Maanantai", "13:00", "14:00"] as const;
-// The times the application is sent with, as the time checks write them (recurring_applications_page2.ts)
+// The times the application is sent with, written as in recurring-times.ts
 export const RECURRING_SENT_TIMES = [
   "Ma 10:00–13:00 E",
   "Ma 13:00–14:00 V",
