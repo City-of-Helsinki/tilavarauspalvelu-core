@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# List the versions (releases) of a Jira project, create a version, or mark a version as released, through the Jira Cloud REST API.
-# Usage: jira-version [--project <key>], jira-version --create <name> <options>, or jira-version --release <name> <options>
+# List the versions (releases) of the Jira project in lib.sh (TILA), create a version, or mark a version as released, through the Jira Cloud REST API.
+# Usage: jira-version, jira-version --create <name> <options>, or jira-version --release <name> <options>
 set -euo pipefail
 
 source "$(dirname "$0")/lib.sh"
 
 usage() {
   cat >&2 <<'EOF'
-Usage: jira-version [--project <key>]
+Usage: jira-version
        jira-version --create <name> [<options>]
        jira-version --release <name> [<options>]
 Without --create or --release, print the versions of the project as JSON.
-  --project <key>           The project key. Default: TILA.
   --create <name>           Create a version with this name. One line.
   --release <name>          Mark this version as released. Fails if it has open issues.
   --description <text>      The description of the new version. One line. Only with --create.
@@ -44,7 +43,6 @@ clean_name() {
   echo "$name"
 }
 
-project="TILA"
 mode="list"
 name=""
 description=""
@@ -63,10 +61,6 @@ while [[ $# -gt 0 ]]; do
   value="$2"
   shift 2
   case "$option" in
-    --project)
-      [[ "$value" =~ ^[A-Z][A-Z0-9]*$ ]] || { echo "Not a Jira project key: $value" >&2; usage; }
-      project="$value"
-      ;;
     --create | --release)
       [[ "$mode" == list ]] || { echo "Give only one --create or --release." >&2; usage; }
       mode="${option#--}"
@@ -108,7 +102,7 @@ fi
 
 load_credentials
 
-versions="$(api "rest/api/2/project/$project/versions")"
+versions="$(api "rest/api/2/project/$jira_project/versions")"
 
 if [[ "$mode" == list ]]; then
   jq '[.[] | {id, name, description, startDate, releaseDate, released, archived}]' <<<"$versions"
@@ -120,23 +114,23 @@ version="$(jq --arg n "$name" '[.[] | select((.name | ascii_downcase) == ($n | a
 
 if [[ "$mode" == create ]]; then
   if [[ -n "$version" ]]; then
-    echo "Skipped: $project already has the version $(jq --raw-output '.name' <<<"$version")."
+    echo "Skipped: $jira_project already has the version $(jq --raw-output '.name' <<<"$version")."
     exit 0
   fi
   path="rest/api/2/version"
   method=POST
   body="$(
     jq --null-input --compact-output \
-      --arg project "$project" --arg name "$name" --arg description "$description" \
+      --arg project "$jira_project" --arg name "$name" --arg description "$description" \
       --arg start "$start_date" --arg release "$release_date" \
-      '{project: $project, name: $name}
+      '{project: $jira_project, name: $name}
       | if $description != "" then .description = $description else . end
       | if $start != "" then .startDate = $start else . end
       | if $release != "" then .releaseDate = $release else . end'
   )"
-  change="Created the version $name in $project."
+  change="Created the version $name in $jira_project."
 else
-  [[ -n "$version" ]] || { echo "Not a version in $project: $name" >&2; exit 2; }
+  [[ -n "$version" ]] || { echo "Not a version in $jira_project: $name" >&2; exit 2; }
   id="$(jq --raw-output '.id' <<<"$version")"
   name="$(jq --raw-output '.name' <<<"$version")"
   if [[ "$(jq --raw-output '.released' <<<"$version")" == true ]]; then
@@ -172,4 +166,4 @@ fi
 result="$(send "$method" "$path" "$body")"
 id="$(jq --raw-output '.id' <<<"$result")"
 echo "$change"
-echo "$base_url/projects/$project/versions/$id"
+echo "$base_url/projects/$jira_project/versions/$id"

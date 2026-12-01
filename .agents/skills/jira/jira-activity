@@ -54,11 +54,11 @@ end="\"$until_date 23:59\""
 
 if [[ "$team" == true ]]; then
   me=""
-  jql="project = TILA AND (status CHANGED DURING ($start, $end) OR created >= $start AND created <= $end)"
+  jql="project = $jira_project AND (status CHANGED DURING ($start, $end) OR created >= $start AND created <= $end)"
 else
   me="$(api "rest/api/2/myself" | jq --raw-output '.displayName')"
   # JQL cannot find the issues that you only commented on.
-  jql="project = TILA AND updated >= $start AND (assignee = currentUser() OR assignee WAS currentUser() DURING ($start, $end)"
+  jql="project = $jira_project AND updated >= $start AND (assignee = currentUser() OR assignee WAS currentUser() DURING ($start, $end)"
   jql="$jql OR status CHANGED BY currentUser() DURING ($start, $end) OR reporter = currentUser() AND created >= $start AND created <= $end)"
 fi
 

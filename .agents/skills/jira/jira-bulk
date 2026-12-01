@@ -38,7 +38,7 @@ count="$(jq '.issues | length' "$plan")"
 
 # Check every entry before anything changes in Jira.
 ids=()
-# Each fix version as "<project><tab><name>", to check against Jira after the loop.
+# The fix versions of all entries, to check against Jira after the loop.
 fix_versions=()
 for ((i = 0; i < count; i++)); do
   entry="$(jq --compact-output ".issues[$i]" "$plan")"
@@ -52,22 +52,18 @@ for ((i = 0; i < count; i++)); do
     ids+=("$id")
   fi
   [[ -z "$key" ]] || parse_key "$key" >/dev/null
+  [[ "$(jq 'has("project")' <<<"$entry")" == false ]] \
+    || { echo "$where: \"project\" is not supported. New issues are always created in $jira_project." >&2; exit 2; }
   if [[ -z "$key" ]]; then
     [[ -n "$(jq --raw-output '.summary // ""' <<<"$entry")" ]] || { echo "$where: a new issue needs a summary." >&2; exit 2; }
     [[ "$(jq --raw-output '.assignee // ""' <<<"$entry")" != none ]] \
       || { echo "$where: a new issue has no assignee. Leave out \"assignee\"." >&2; exit 2; }
   fi
   while IFS= read -r label; do check_label "$label"; done < <(jq --raw-output '.labels // [] | .[]' <<<"$entry")
-  if [[ -n "$key" ]]; then
-    project="$(parse_key "$key")"
-    project="${project%%-*}"
-  else
-    project="$(jq --raw-output '.project // "TILA"' <<<"$entry")"
-    [[ "$project" =~ ^[A-Z][A-Z0-9]*$ ]] || { echo "$where: not a Jira project key: $project" >&2; exit 2; }
-  fi
   while IFS= read -r version; do
     check_version_name "$version"
-    fix_versions+=("$project"$'\t'"$version")
+    [[ -z "$key" ]] || check_in_project "$(parse_key "$key")" "$where: fix versions"
+    fix_versions+=("$version")
   done < <(jq --raw-output '.fix_versions // [] | .[]' <<<"$entry")
   assignee="$(jq --raw-output '.assignee // ""' <<<"$entry")"
   [[ -z "$assignee" ]] || parse_assignee "$assignee" >/dev/null
@@ -78,17 +74,12 @@ for ((i = 0; i < count; i++)); do
   fi
 done
 
-# Check the fix versions against the versions of each project, so a typo fails before any change.
+# Check the fix versions against the versions of the project, so a typo fails before any change.
 if (( ${#fix_versions[@]} > 0 )); then
   load_credentials
-  checked_projects=()
-  while IFS=$'\t' read -r project version; do
-    if ! contains "$project" ${checked_projects[@]+"${checked_projects[@]}"}; then
-      checked_projects+=("$project")
-      declare "versions_$project=$(api "rest/api/2/project/$project/versions")"
-    fi
-    versions_var="versions_$project"
-    resolve_version "${!versions_var}" "$version" "$project" >/dev/null
+  versions="$(api "rest/api/2/project/$jira_project/versions")"
+  while IFS= read -r version; do
+    resolve_version "$versions" "$version" >/dev/null
   done < <(printf '%s\n' "${fix_versions[@]}" | sort -u)
 fi
 
@@ -163,8 +154,6 @@ for ((i = 0; i < count; i++)); do
   [[ -z "$parent" ]] || args+=(--parent "$parent")
   type="$(jq --raw-output '.type // ""' <<<"$entry")"
   [[ -z "$type" ]] || args+=(--type "$type")
-  project="$(jq --raw-output '.project // ""' <<<"$entry")"
-  [[ -z "$project" ]] || args+=(--project "$project")
   if [[ "$dry_run" == true ]]; then
     echo "- Create $id: ${args[*]}"
     continue
