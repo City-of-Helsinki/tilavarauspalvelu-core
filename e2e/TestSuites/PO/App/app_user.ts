@@ -1224,6 +1224,9 @@ export class AppUser extends PageObject {
 
     // The click waits until the modal's animation has ended
     await this.page.locator("#application-card-modal").getByRole("button", { name: "Kyllä", exact: true }).click();
+    // The app saves the cancellation and then fetches the list again, without the application. A reload before the
+    // save ends can stop it.
+    await expect(application_card, "The cancelled application is gone from the list").toBeHidden();
   }
 
   /**
