@@ -128,6 +128,8 @@ if [[ -z "$new_summary" && -z "$description_file" && -z "$comment_file" && -z "$
   echo "Nothing to change." >&2
   usage
 fi
+# Fix versions belong to one project. Change them only on issues of that project.
+(( ${#add_versions[@]} + ${#remove_versions[@]} == 0 )) || check_in_project "$key" "Fix versions"
 
 load_credentials
 
@@ -136,13 +138,12 @@ issue="$(api "rest/api/2/issue/$key?fields=summary,parent,labels,fixVersions,iss
 
 # Match the fix version names to the versions of the project, so a typo fails before any change.
 if (( ${#add_versions[@]} + ${#remove_versions[@]} > 0 )); then
-  project="${key%%-*}"
-  project_versions="$(api "rest/api/2/project/$project/versions")"
+  project_versions="$(api "rest/api/2/project/$jira_project/versions")"
   resolved=()
-  for name in ${add_versions[@]+"${add_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project")"); done
+  for name in ${add_versions[@]+"${add_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name")"); done
   add_versions=(${resolved[@]+"${resolved[@]}"})
   resolved=()
-  for name in ${remove_versions[@]+"${remove_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project" remove)"); done
+  for name in ${remove_versions[@]+"${remove_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" remove)"); done
   remove_versions=(${resolved[@]+"${resolved[@]}"})
   for name in ${add_versions[@]+"${add_versions[@]}"}; do
     ! contains "$name" ${remove_versions[@]+"${remove_versions[@]}"} \

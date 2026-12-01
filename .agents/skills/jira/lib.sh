@@ -7,6 +7,8 @@ base_url="https://helsinkisolutionoffice.atlassian.net"
 host='https://helsinkisolutionoffice\.atlassian\.net'
 key_pattern='[A-Z][A-Z0-9]*-[0-9]+'
 allowed_labels=(backend frontend operations infra design e2e)
+# The team works only in this project. The scripts create issues and versions only here. Links to other projects still work.
+jira_project="TILA"
 
 # Print the issue key from a key or an issue URL. Exit with the usage if it is neither.
 parse_key() {
@@ -51,6 +53,11 @@ check_text_file() {
   fi
 }
 
+# Exit if the issue key is not in the project. The second argument says what needs it, e.g. "Fix versions".
+check_in_project() {
+  [[ "${1%%-*}" == "$jira_project" ]] || { echo "$2 work only for $jira_project issues, not for $1." >&2; exit 2; }
+}
+
 # Exit if the fix version name is empty or not one line.
 check_version_name() {
   [[ -n "${1//[[:space:]]/}" ]] || { echo "The fix version name is empty." >&2; exit 2; }
@@ -60,15 +67,15 @@ check_version_name() {
 # Print the exact name of the version in the project versions JSON (rest/api/2/project/<key>/versions)
 # that matches the name without case. Exit with the allowed names if there is none.
 # Archived versions are left out, because Jira does not set them on issues.
-# With the fourth argument "remove", archived versions are included, because an issue keeps a version that was archived later.
+# With the third argument "remove", archived versions are included, because an issue keeps a version that was archived later.
 resolve_version() {
-  local versions="$1" name="$2" project="$3" mode="${4:-add}" found
+  local versions="$1" name="$2" mode="${3:-add}" found
   local include_archived=false
   [[ "$mode" == remove ]] && include_archived=true
   found="$(jq --raw-output --arg n "$name" --argjson all "$include_archived" \
     '[.[] | select(($all or (.archived | not)) and (.name | ascii_downcase) == ($n | ascii_downcase))] | first // empty | .name' <<<"$versions")"
   if [[ -z "$found" ]]; then
-    echo "Not a version in $project: $name" >&2
+    echo "Not a version in $jira_project: $name" >&2
     echo "Versions: $(jq --raw-output --argjson all "$include_archived" '[.[] | select($all or (.archived | not)) | .name] | if length > 0 then join(", ") else "none" end' <<<"$versions")" >&2
     [[ "$mode" == remove ]] || echo "Create the version first with jira-version --create." >&2
     exit 2

@@ -187,7 +187,6 @@ Change the status in the Jira UI instead.
 | `--summary <text>`          | no     | The summary. Required. One line.                            |
 | `--type <name>`             | no     | The issue type. Default `Task`.                             |
 | `--parent <key>`            | no     | The parent issue, usually the epic.                         |
-| `--project <key>`           | no     | The project. Default `TILA`.                                |
 | `--description-file <path>` | no     | The description from the contents of the file.              |
 | `--label <label>`           | yes    | Add a label.                                                |
 | `--fix-version <name>`      | yes    | Add a fix version.                                          |
@@ -197,7 +196,7 @@ Change the status in the Jira UI instead.
 | `--assignee <user>`         | no     | Assign the new issue. See below for the values.             |
 | `--dry-run`                 | no     | Print the write requests. Change nothing in Jira.           |
 
-The script checks the type against the types of the project. An error lists the allowed types.
+The script always creates the issue in TILA. It checks the type against the types of TILA. An error lists the allowed types.
 `--assignee` takes the same values as in `jira-update`, but not `none`. Leave it out for an issue without an assignee.
 It creates the issue first, then the links, then the assignee. In a dry run, `NEW-ISSUE` stands for the new key.
 After a real run, it prints the new key and URL.
@@ -228,9 +227,9 @@ The plan is a JSON file:
 - An entry with `key` changes that issue. An entry without `key` creates a new issue. `parent` is the default parent of new issues.
 - `id` is a name for the entry inside the plan. Links can use an id or a Jira key.
 - In a description file, `<<BE-2>>` becomes the key of the entry with the id `BE-2`. A relative file path starts from the plan's folder.
-- The fields `summary`, `type`, `parent`, `project`, `labels` (added), `fix_versions` (added), `assignee`, `description_file`,
+- The fields `summary`, `type`, `parent`, `labels` (added), `fix_versions` (added), `assignee`, `description_file`,
   `blocked_by`, `blocks` and `relates` take the same values as the options of `jira-create` and `jira-update`.
-- The script checks each fix version against the versions of the project before it changes anything.
+- The script checks each fix version against the versions of TILA before it changes anything. An entry with a `key` outside TILA cannot have `fix_versions`.
   Use `jira-bulk` to set fix versions on many issues, for example all the tickets of an epic.
 
 The script checks the whole plan before it changes anything. Then it runs three passes through `jira-create` and `jira-update`:
@@ -245,12 +244,11 @@ It saves each new key in `<plan>.keys.json` at once. If a run stops, run it agai
 .agents/skills/jira/jira-version --release 'Maksaminen 3.0 - Julkaisu 1' --dry-run
 ```
 
-Jira shows a fix version as a release on the Releases page of the project.
-Without `--create` or `--release`, the script prints the versions of the project as JSON.
+Jira shows a fix version as a release on the Releases page of the project. The script works only on the versions of TILA.
+Without `--create` or `--release`, the script prints the versions as JSON.
 
 | Option                   | Value                                                      |
 |--------------------------|------------------------------------------------------------|
-| `--project <key>`        | The project. Default `TILA`.                               |
 | `--create <name>`        | Create a version with this name. One line.                 |
 | `--release <name>`       | Mark this version as released.                             |
 | `--description <text>`   | The description of the new version. Only with `--create`.  |
@@ -258,14 +256,14 @@ Without `--create` or `--release`, the script prints the versions of the project
 | `--release-date <date>`  | The release date, `YYYY-MM-DD`.                            |
 | `--dry-run`              | Print the write request. Change nothing in Jira.           |
 
-If the project already has a version with the same name, `--create` skips it.
+If TILA already has a version with the same name, `--create` skips it.
 `--release` fails if the version has open issues, and lists them. Close them or move them to another version first.
 Without `--release-date`, `--release` keeps the release date of the version, or uses today if it has none.
 To create a version, the user needs the project admin permission.
 To set a fix version on an issue, the user needs the Resolve Issues permission.
 
 `jira-update` and `jira-create` take a fix version by its name. Case does not matter.
-The version must exist in the project. To add it, it must not be archived. `--remove-fix-version` also takes an archived version.
+They change fix versions only on TILA issues. The version must exist in TILA. To add it, it must not be archived. `--remove-fix-version` also takes an archived version.
 Otherwise the script fails before it changes anything.
 
 ## 3. Rules for changes

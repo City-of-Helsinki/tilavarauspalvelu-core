@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Create a Jira issue with labels, fix versions, links and an assignee through the Jira Cloud REST API.
+# The issue is always created in the project of lib.sh (TILA).
 # Usage: jira-create --summary <text> <options>, e.g. jira-create --summary 'Fix login' --parent TILA-123
 set -euo pipefail
 
@@ -12,7 +13,6 @@ Options marked with * can be repeated.
   --summary <text>              The summary of the issue. Required.
   --type <name>                 The issue type. Default: Task.
   --parent <key>                The parent issue, usually an epic.
-  --project <key>               The project key. Default: TILA.
   --description-file <path>     The description from the file contents (Jira wiki markup).
   --label <label>             * Add a label: backend, frontend, operations, infra, design or e2e.
   --fix-version <name>        * Add a fix version (a release). The version must exist in the project.
@@ -29,7 +29,6 @@ EOF
 summary=""
 issue_type="Task"
 parent=""
-project="TILA"
 description_file=""
 labels=()
 fix_versions=()
@@ -58,10 +57,6 @@ while [[ $# -gt 0 ]]; do
       ;;
     --parent)
       parent="$(parse_key "$value")"
-      ;;
-    --project)
-      [[ "$value" =~ ^[A-Z][A-Z0-9]*$ ]] || { echo "Not a Jira project key: $value" >&2; usage; }
-      project="$value"
       ;;
     --description-file)
       [[ -z "$description_file" ]] || { echo "Give --description-file only once." >&2; usage; }
@@ -101,18 +96,18 @@ summary="$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' <<<"$summary")"
 load_credentials
 
 # Check the issue type against the types that the project allows.
-types="$(api "rest/api/2/issue/createmeta/$project/issuetypes?maxResults=200")"
+types="$(api "rest/api/2/issue/createmeta/$jira_project/issuetypes?maxResults=200")"
 type_names=()
 while IFS= read -r name; do type_names+=("$name"); done < <(jq --raw-output '(.issueTypes // .values)[].name' <<<"$types")
 contains "$issue_type" ${type_names[@]+"${type_names[@]}"} \
-  || { echo "Not an issue type in $project: $issue_type. Use one of: $(printf '%s, ' ${type_names[@]+"${type_names[@]}"} | sed 's/, $//')" >&2; exit 2; }
+  || { echo "Not an issue type in $jira_project: $issue_type. Use one of: $(printf '%s, ' ${type_names[@]+"${type_names[@]}"} | sed 's/, $//')" >&2; exit 2; }
 
 # Match the fix version names to the versions of the project, so a typo fails before the issue is created.
 if (( ${#fix_versions[@]} > 0 )); then
-  project_versions="$(api "rest/api/2/project/$project/versions")"
+  project_versions="$(api "rest/api/2/project/$jira_project/versions")"
   resolved=()
   for name in "${fix_versions[@]}"; do
-    name="$(resolve_version "$project_versions" "$name" "$project")"
+    name="$(resolve_version "$project_versions" "$name")"
     contains "$name" ${resolved[@]+"${resolved[@]}"} || resolved+=("$name")
   done
   fix_versions=("${resolved[@]}")
@@ -120,14 +115,14 @@ fi
 
 # Find the account before the issue is created, so an unknown user changes nothing in Jira.
 if [[ -n "$assignee" ]]; then
-  resolve_assignee "$assignee" "project=$project"
+  resolve_assignee "$assignee" "project=$jira_project"
   assignee_body="$(jq --null-input --compact-output --arg id "$account_id" '{accountId: $id}')"
 fi
 
 # The REST API v2 stores the description as wiki markup.
 body="$(
   jq --null-input --compact-output \
-    --arg project "$project" --arg type "$issue_type" --arg summary "$summary" --arg parent "$parent" \
+    --arg project "$jira_project" --arg type "$issue_type" --arg summary "$summary" --arg parent "$parent" \
     --arg has_description "$([[ -n "$description_file" ]] && echo true || echo false)" \
     --rawfile description "${description_file:-/dev/null}" \
     --argjson labels "$(jq --null-input --compact-output '$ARGS.positional' --args ${labels[@]+"${labels[@]}"})" \
