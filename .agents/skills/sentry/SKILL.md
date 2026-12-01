@@ -64,6 +64,13 @@ Stack frames are oldest first. Only in-app frames have code context.
 Use the `release` and `environment` tags to find the code version the error came from.
 Performance issues, such as N+1 queries, have no exceptions. Their `evidence` field has the repeated queries.
 
+The `trace` field has the trace ID, the span IDs and the sample rate of the client that sent the event.
+Every event has a trace ID, also when the trace was not sampled. `spans` is the number of spans in the trace.
+If it is 0, the trace was not sampled, and the trace view in Sentry shows only the errors.
+The script counts the spans one day before and after the event. Sentry keeps spans for a shorter time than errors,
+so an old event can show 0 even if its trace was sampled.
+Do not use the `trace` tag. The API does not return it.
+
 ### Check all events with tag counts
 
 One event can mislead. To see if a pattern holds for all events of the issue, add tag keys after the issue.
@@ -85,7 +92,8 @@ To get a value from each event, such as the ID in each URL, add `--events` befor
 .agents/skills/sentry/sentry-issue --events 153768154 environment url user.id
 ```
 
-Each event has its ID, its time, the values of the tag keys and its message.
+Each event has its ID, its time, the values of the tag keys, its trace ID and its message.
+The list does not count the spans of each trace. To check one trace, fetch its event with the event ID in the URL.
 Without tag keys, the script shows `environment`, `url`, `transaction` and `release`.
 `exception` is the outermost exception that has a message. It often has the ID of the failed request.
 The script stops after 2000 events and then sets `truncated` to true.
