@@ -55,7 +55,9 @@ export const IN_RESERVATIONS_STATUS_CANCELED = "Peruttu";
 export const MYBOOKINGS_STATUS_PAID_CONFIRMED = "Maksettu";
 export const ADMIN_STATUS_PROCESSED = "Käsittelyssä";
 export const RECURRING_BOOKING_NAME = "Kausivaraus (AUTOMAATIO TESTI ÄLÄ POISTA)";
+// The count of the selected units in the bar of the round's page, and the shorter count that a phone shows
 export const RECURRING_BOOKING_UNIT_COUNT_TEXT = "2 tilaa valittuna";
+export const RECURRING_BOOKING_UNIT_COUNT_TEXT_SHORT = "2 tilaa";
 export const RECURRING_BOOKING_AGE_GROUP_TEXT = "18 - 24";
 export const RECURRING_BOOKING_PURPOSE_TEXT = "Harrastustoiminta, muu";
 export const RECURRING_BOOKING_RESERVATION_PER_WEEK = "1";

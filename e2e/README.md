@@ -50,8 +50,8 @@ Add `--headed` to watch the browser, `--ui` for the UI mode or `--debug` for the
 | Project                            | Tests | Covers                                                                                |
 | ---------------------------------- | ----- | ------------------------------------------------------------------------------------- |
 | `Tests_user_desktop_FI`            | 11    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails |
-| `Tests_user_mobile_android_FI`     | 6     | Customer tests on a Pixel 5 (Chromium)                                                |
-| `Tests_user_mobile_iphone_FI`      | 6     | Customer tests on an iPhone 14 (WebKit)                                               |
+| `Tests_user_mobile_android_FI`     | 7     | Customer tests on a Pixel 5 (Chromium)                                                |
+| `Tests_user_mobile_iphone_FI`      | 7     | Customer tests on an iPhone 14 (WebKit)                                               |
 | `Tests_admin_desktop_FI`           | 5     | Admin UI: login, reservation types, permissions (with Django admin in Firefox)        |
 | `Tests_users_with_admin_desktop`   | 3     | A customer books, an admin handles the booking, the customer checks the result        |
 | `Tests_admin_notifications_serial` | 4     | Banner notifications, one test at a time                                              |
