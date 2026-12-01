@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useForm, useFormContext } from "react-hook-form";
+import { useForm, useFormContext, useWatch } from "react-hook-form";
 import { Button, ButtonSize, ButtonVariant } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
@@ -219,15 +219,16 @@ export function SuitableTimeRangeForm({
   openingHours,
 }: Readonly<SuitableTimeRangeFormProps>): React.ReactElement {
   const { t } = useTranslation();
-  const { getValues, setValue, watch } = useFormContext<ApplicationPage2FormValues>();
+  const { control, getValues, setValue } = useFormContext<ApplicationPage2FormValues>();
 
   // The pickers only build the next time to add, so they keep their own form, apart from the application's.
   const picker = useForm<TimePickerValues>({
     defaultValues: toOpenPick(openingHours, { weekday: null, from: null, to: null }),
   });
-  const weekday = picker.watch("weekday");
-  const from = picker.watch("from");
-  const to = picker.watch("to");
+  const { control: pickerControl } = picker;
+  const weekday = useWatch({ control: pickerControl, name: "weekday" });
+  const from = useWatch({ control: pickerControl, name: "from" });
+  const to = useWatch({ control: pickerControl, name: "to" });
   // After a pick, or when the opening hours change, move the picks that are no longer open onto the open times.
   const syncPicker = () => {
     const next = toOpenPick(openingHours, picker.getValues());
@@ -257,10 +258,10 @@ export function SuitableTimeRangeForm({
   const [status, setStatus] = useState("");
 
   const fieldName = `applicationSections.${index}.suitableTimeRanges` as const;
-  const timeRangeList = watch(fieldName) ?? [];
-  const priority = watch(`applicationSections.${index}.priority`);
+  const timeRangeList = useWatch({ control, name: fieldName });
+  const priority = useWatch({ control, name: `applicationSections.${index}.priority` });
   const listed = listTimeRanges(timeRangeList);
-  const minDuration = watch(`applicationSections.${index}.minDuration`);
+  const minDuration = useWatch({ control, name: `applicationSections.${index}.minDuration` });
   // Unique weekdays in the listed user selections, used to place the times in columns in the list.
   const selectedWeekdayList = [...new Set(listed.map(({ weekday }) => convertWeekday(weekday)))];
 
