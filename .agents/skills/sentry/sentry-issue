@@ -4,6 +4,7 @@
 # Tag keys after the issue add the top values of each tag over all events of the issue.
 # With --events, the script lists all events of the issue instead. Each event has the values of the tag keys.
 # With --environment, the script uses only the events of that environment, for example production.
+# The event has its trace ID and the number of spans in the trace. The list has only the trace ID of each event.
 # The token is read from the secret file or from 1Password. See lib.sh.
 # Usage: sentry-issue [--events] [--environment <name>] <issue ID or URL> [tag key ...],
 #   e.g. sentry-issue --environment production 153768154 browser.name os.name
@@ -91,6 +92,7 @@ if $list_events; then
         id: .eventID,
         at: .dateCreated,
         tags: ([$keys[] | {(.): $tags[.]}] | add),
+        trace: .contexts.trace.trace_id,
         message: .message,
         # Sentry lists the chained exceptions root cause first. Take the outermost one that has a message,
         # because a wrapper exception often has no message.
@@ -108,7 +110,19 @@ issue="$(api "issues/$issue_id/${env_param:+?$env_param}")"
 event="$(api "issues/$issue_id/events/$event_id/${env_param:+?$env_param}")"
 tags="$(for key in "$@"; do api "issues/$issue_id/tags/$key/${env_param:+?$env_param}"; done | jq --slurp '.')"
 
-jq --slurp '.[0] as $issue | .[1] as $event | .[2] as $tags | {
+# Every event has a trace ID, also when the trace was not sampled. Then the trace has no spans.
+# Count the spans in the trace, so that the output tells if the trace view has more than the error.
+# Search one day before and after the event, because spans have a shorter retention than errors.
+trace_id="$(jq -r '.contexts.trace.trace_id // empty' <<<"$event")"
+span_count=null
+if [[ "$trace_id" =~ ^[0-9a-f]{32}$ ]]; then
+  read -r start end < <(jq -r '.dateCreated | sub("\\.[0-9]+"; "") | fromdate
+    | [(. - 86400), (. + 86400)] | map(todate) | join(" ")' <<<"$event")
+  span_count="$(api "events/?dataset=spans&field=count()&query=trace:$trace_id&start=$start&end=$end" \
+    | jq '.data[0]["count()"] // 0 | floor')"
+fi
+
+jq --slurp --argjson span_count "$span_count" '.[0] as $issue | .[1] as $event | .[2] as $tags | {
   id: $issue.id,
   short_id: $issue.shortId,
   url: $issue.permalink,
@@ -134,6 +148,14 @@ jq --slurp '.[0] as $issue | .[1] as $event | .[2] as $tags | {
     at: $event.dateCreated,
     message: $event.message,
     tags: ([$event.tags[] | {(.key): .value}] | add),
+    # spans is 0 when the trace was not sampled. Then the trace view has only the errors.
+    trace: ($event.contexts.trace | if .trace_id then {
+      id: .trace_id,
+      span_id,
+      parent_span_id,
+      sample_rate: .client_sample_rate,
+      spans: $span_count
+    } else null end),
     request: ([$event.entries[] | select(.type == "request") | .data | {method, url}] | first),
     # Frames are oldest first. Only in-app frames have code context.
     # Performance issues, such as N+1 queries, have evidence instead of exceptions.
