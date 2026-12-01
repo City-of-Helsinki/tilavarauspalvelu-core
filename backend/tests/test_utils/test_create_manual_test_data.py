@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 import io
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 import pytest
 from django.core.management import CommandError, call_command
@@ -75,6 +76,14 @@ from tests.helpers import exact
 from tests.test_graphql_api.test_allocated_time_slot.helpers import CREATE_ALLOCATION, allocation_create_data
 from tests.test_graphql_api.test_application_round.helpers import SET_HANDLED_MUTATION, SET_RESULTS_SENT_MUTATION
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
+
+    from tests.helpers import GraphQLClient
+
 # Applied to all tests
 pytestmark = [
     pytest.mark.django_db,
@@ -144,7 +153,7 @@ def run_command(*arguments: str) -> str:
 # ── Open manual test round ──
 
 
-def test_create_open_manual_test_round():
+def test_create_open_manual_test_round() -> None:
     create_open_manual_test_round()
 
     assert Unit.objects.count() == 1
@@ -160,7 +169,7 @@ def test_create_open_manual_test_round():
 
 
 @freeze_time(local_datetime(2030, 1, 1, 1, 30))
-def test_create_open_manual_test_round__round_is_open():
+def test_create_open_manual_test_round__round_is_open() -> None:
     create_open_manual_test_round()
 
     application_round = ApplicationRound.objects.get(name="Kausivaraus manuaalitestaukseen (AVOINNA)")
@@ -191,7 +200,7 @@ def test_create_open_manual_test_round__round_is_open():
     ]
 
 
-def test_create_open_manual_test_round__makes_the_round_again():
+def test_create_open_manual_test_round__makes_the_round_again() -> None:
     first_round = create_open_manual_test_round()
     first_unit = Unit.objects.get()
     application = ApplicationFactory.create(application_round=first_round)
@@ -208,7 +217,7 @@ def test_create_open_manual_test_round__makes_the_round_again():
 # ── Manual test round in allocation ──
 
 
-def test_create_manual_test_round_in_allocation():
+def test_create_manual_test_round_in_allocation() -> None:
     create_manual_test_round_in_allocation()
 
     assert Unit.objects.count() == 1
@@ -230,7 +239,7 @@ def test_create_manual_test_round_in_allocation():
 
 
 @freeze_time(local_datetime(2030, 1, 1, 1, 30))
-def test_create_manual_test_round_in_allocation__round_waits_for_handling():
+def test_create_manual_test_round_in_allocation__round_waits_for_handling() -> None:
     create_manual_test_round_in_allocation()
 
     application_round = ApplicationRound.objects.get(name="Kausivaraus manuaalitestaukseen (KÄSITTELYSSÄ)")
@@ -252,7 +261,7 @@ def test_create_manual_test_round_in_allocation__round_waits_for_handling():
 
 
 @freeze_time(local_datetime(2030, 4, 15, 1, 30))
-def test_create_manual_test_round_in_allocation__dates_across_daylight_saving_time_change():
+def test_create_manual_test_round_in_allocation__dates_across_daylight_saving_time_change() -> None:
     create_manual_test_round_in_allocation()
 
     application_round = ApplicationRound.objects.get(name="Kausivaraus manuaalitestaukseen (KÄSITTELYSSÄ)")
@@ -267,7 +276,9 @@ def test_create_manual_test_round_in_allocation__dates_across_daylight_saving_ti
 
 
 @freeze_time(local_datetime(2030, 1, 1, 12))
-def test_create_manual_test_round_in_allocation__round_can_be_handled(graphql, outbox, settings):
+def test_create_manual_test_round_in_allocation__round_can_be_handled(
+    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
     settings.SEND_EMAILS = True
 
     application_round = create_manual_test_round_in_allocation()
@@ -307,7 +318,7 @@ def test_create_manual_test_round_in_allocation__round_can_be_handled(graphql, o
     ]
 
 
-def test_create_manual_test_round_in_allocation__makes_the_round_again():
+def test_create_manual_test_round_in_allocation__makes_the_round_again() -> None:
     first_round = create_manual_test_round_in_allocation()
     first_unit = Unit.objects.get()
     applicants = User.objects.filter(username__startswith="manuaalitestaus-hakija-")
@@ -338,7 +349,7 @@ def test_create_manual_test_round_in_allocation__makes_the_round_again():
 # ── Open paid manual test round ──
 
 
-def test_create_open_paid_manual_test_round():
+def test_create_open_paid_manual_test_round() -> None:
     create_open_paid_manual_test_round()
 
     assert Unit.objects.count() == 1
@@ -357,7 +368,7 @@ def test_create_open_paid_manual_test_round():
 
 
 @freeze_time(local_datetime(2030, 1, 1, 1, 30))
-def test_create_open_paid_manual_test_round__round_is_open():
+def test_create_open_paid_manual_test_round__round_is_open() -> None:
     create_open_paid_manual_test_round()
 
     application_round = ApplicationRound.objects.get(name="Kausivaraus manuaalitestaukseen (MAKSULLINEN, AVOINNA)")
@@ -382,7 +393,7 @@ def test_create_open_paid_manual_test_round__round_is_open():
     ]
 
 
-def test_create_open_paid_manual_test_round__makes_the_round_again():
+def test_create_open_paid_manual_test_round__makes_the_round_again() -> None:
     first_round = create_open_paid_manual_test_round()
     first_unit = Unit.objects.get()
     first_unit_group = UnitGroup.objects.get()
@@ -408,7 +419,7 @@ def test_create_open_paid_manual_test_round__makes_the_round_again():
 # ── Paid manual test round in allocation ──
 
 
-def test_create_paid_manual_test_round_in_allocation():
+def test_create_paid_manual_test_round_in_allocation() -> None:
     create_paid_manual_test_round_in_allocation()
 
     assert Unit.objects.count() == 1
@@ -433,7 +444,7 @@ def test_create_paid_manual_test_round_in_allocation():
 
 
 @freeze_time(local_datetime(2030, 1, 1, 1, 30))
-def test_create_paid_manual_test_round_in_allocation__round_waits_for_handling():
+def test_create_paid_manual_test_round_in_allocation__round_waits_for_handling() -> None:
     create_paid_manual_test_round_in_allocation()
 
     application_round = ApplicationRound.objects.get(name="Kausivaraus manuaalitestaukseen (MAKSULLINEN, KÄSITTELYSSÄ)")
@@ -453,8 +464,8 @@ def test_create_paid_manual_test_round_in_allocation__round_waits_for_handling()
     assert statuses == [ApplicationStatusChoice.IN_ALLOCATION] * 3
     assert notification_times == [local_datetime(2030, 1, 1, 1, 30)] * 3
 
-    sections = ApplicationSection.objects.select_related("price_option")
-    customer_groups = {section.name: section.price_option.name_fi for section in sections}
+    sections = ApplicationSection.objects.values_list("name", "price_option__name_fi")
+    customer_groups = dict(sections)
     assert customer_groups == {
         "Henkilöstön sählyvuoro": "Aikuiset",
         "Henkilöstön virkistysilta": "Aikuiset",
@@ -486,7 +497,9 @@ def test_create_paid_manual_test_round_in_allocation__round_waits_for_handling()
 
 
 @freeze_time(local_datetime(2030, 1, 1, 12))
-def test_create_paid_manual_test_round_in_allocation__round_can_be_handled(graphql, outbox, settings):
+def test_create_paid_manual_test_round_in_allocation__round_can_be_handled(
+    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
     settings.SEND_EMAILS = True
 
     application_round = create_paid_manual_test_round_in_allocation()
@@ -569,7 +582,9 @@ def test_create_paid_manual_test_round_in_allocation__round_can_be_handled(graph
     ]
 
 
-def test_create_paid_manual_test_round_in_allocation__hall_and_its_halves_block_each_other(graphql):
+def test_create_paid_manual_test_round_in_allocation__hall_and_its_halves_block_each_other(
+    graphql: GraphQLClient,
+) -> None:
     create_paid_manual_test_round_in_allocation()
 
     juniors_in_a_osa = ReservationUnitOption.objects.get(
@@ -622,7 +637,9 @@ def test_create_paid_manual_test_round_in_allocation__hall_and_its_halves_block_
     assert response.has_errors is False, response.errors
 
 
-def test_create_paid_manual_test_round_in_allocation__rooms_with_a_shared_resource_block_each_other(graphql):
+def test_create_paid_manual_test_round_in_allocation__rooms_with_a_shared_resource_block_each_other(
+    graphql: GraphQLClient,
+) -> None:
     create_paid_manual_test_round_in_allocation()
 
     choir_in_kokoushuone = ReservationUnitOption.objects.get(
@@ -660,7 +677,9 @@ def test_create_paid_manual_test_round_in_allocation__rooms_with_a_shared_resour
     ]
 
 
-def test_create_paid_manual_test_round_in_allocation__event_package_blocks_the_hall_and_the_meeting_room(graphql):
+def test_create_paid_manual_test_round_in_allocation__event_package_blocks_the_hall_and_the_meeting_room(
+    graphql: GraphQLClient,
+) -> None:
     create_paid_manual_test_round_in_allocation()
 
     choir_in_kokoushuone = ReservationUnitOption.objects.get(
@@ -740,7 +759,7 @@ def test_create_paid_manual_test_round_in_allocation__event_package_blocks_the_h
     assert response.has_errors is False, response.errors
 
 
-def test_create_paid_manual_test_round_in_allocation__makes_the_round_again():
+def test_create_paid_manual_test_round_in_allocation__makes_the_round_again() -> None:
     first_round = create_paid_manual_test_round_in_allocation()
     first_unit = Unit.objects.get()
     first_unit_group = UnitGroup.objects.get()
@@ -790,7 +809,9 @@ def test_create_paid_manual_test_round_in_allocation__makes_the_round_again():
         pytest.param(create_paid_manual_test_round_in_allocation, id="round in allocation"),
     ],
 )
-def test_create_paid_manual_test_round__offers_both_customer_groups(create_round):
+def test_create_paid_manual_test_round__offers_both_customer_groups(
+    create_round: Callable[[], ApplicationRound],
+) -> None:
     application_round = create_round()
 
     price_options = application_round_price_options(application_round)
@@ -812,7 +833,9 @@ def test_create_paid_manual_test_round__offers_both_customer_groups(create_round
         pytest.param(create_paid_manual_test_round_in_allocation, "MAKSULLINEN KÄSITTELY yksikkö", id="in allocation"),
     ],
 )
-def test_create_paid_manual_test_round__links_the_reservation_units(create_round, unit_prefix):
+def test_create_paid_manual_test_round__links_the_reservation_units(
+    create_round: Callable[[], ApplicationRound], unit_prefix: str
+) -> None:
     create_round()
 
     whole_hall = ReservationUnit.objects.get(name_fi=f"{unit_prefix} Liikuntahalli, koko (MANUAALITESTAUS)")
@@ -854,7 +877,7 @@ def test_create_paid_manual_test_round__links_the_reservation_units(create_round
 
 
 @pytest.mark.slow
-def test_e2e_test_data__leaves_the_manual_test_rounds_alone():
+def test_e2e_test_data__leaves_the_manual_test_rounds_alone() -> None:
     # The e2e test data removes its earlier data only when that data exists,
     # so it is made both before and after the manual test data.
     create_robot_test_data_task.delay()
@@ -926,7 +949,9 @@ def test_e2e_test_data__leaves_the_manual_test_rounds_alone():
         ),
     ],
 )
-def test_remove_manual_test_round__leaves_the_rest_alone(remove_round, removed_round_name):
+def test_remove_manual_test_round__leaves_the_rest_alone(
+    remove_round: Callable[[], None], removed_round_name: str
+) -> None:
     create_open_manual_test_round()
     create_manual_test_round_in_allocation()
     create_open_paid_manual_test_round()
@@ -976,7 +1001,7 @@ def test_remove_manual_test_round__leaves_the_rest_alone(remove_round, removed_r
 # ── Usable reservation units ──
 
 
-def test_create_manual_test_rounds__each_space_is_its_own_tree():
+def test_create_manual_test_rounds__each_space_is_its_own_tree() -> None:
     create_open_manual_test_round()
     create_manual_test_round_in_allocation()
 
@@ -987,7 +1012,7 @@ def test_create_manual_test_rounds__each_space_is_its_own_tree():
     assert len(tree_ids) == 6
 
 
-def test_create_manual_test_rounds__reservation_units_have_search_vectors():
+def test_create_manual_test_rounds__reservation_units_have_search_vectors() -> None:
     create_open_manual_test_round()
     create_manual_test_round_in_allocation()
     create_open_paid_manual_test_round()
@@ -1011,7 +1036,7 @@ def test_create_manual_test_rounds__reservation_units_have_search_vectors():
 # ── Command ──
 
 
-def test_create_manual_test_data__makes_the_named_rounds_in_order():
+def test_create_manual_test_data__makes_the_named_rounds_in_order() -> None:
     output = run_command("paid-in-allocation", "open", "open-paid", "in-allocation")
 
     rounds = ApplicationRound.objects.order_by("pk").values_list("name_fi", flat=True)
@@ -1031,7 +1056,7 @@ def test_create_manual_test_data__makes_the_named_rounds_in_order():
 
 
 @pytest.mark.parametrize(("round_argument", "round_name"), COMMAND_ROUNDS)
-def test_create_manual_test_data__removes_the_named_round(round_argument, round_name):
+def test_create_manual_test_data__removes_the_named_round(round_argument: str, round_name: str) -> None:
     for unit_name in MANUAL_TEST_ROUND_NAMES:
         UnitFactory.create(name=unit_name)
 
@@ -1044,7 +1069,7 @@ def test_create_manual_test_data__removes_the_named_round(round_argument, round_
     assert output == f"Removed the round '{round_argument}'.\n"
 
 
-def test_create_manual_test_data__refuses_to_run_in_production(monkeypatch):
+def test_create_manual_test_data__refuses_to_run_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DJANGO_SETTINGS_ENVIRONMENT", "Production")
 
     msg = "This command makes test data, so it cannot run in production."
