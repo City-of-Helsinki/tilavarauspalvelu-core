@@ -265,7 +265,8 @@ To create a version, the user needs the project admin permission.
 To set a fix version on an issue, the user needs the Resolve Issues permission.
 
 `jira-update` and `jira-create` take a fix version by its name. Case does not matter.
-The version must exist in the project and must not be archived. Otherwise the script fails before it changes anything.
+The version must exist in the project. To add it, it must not be archived. `--remove-fix-version` also takes an archived version.
+Otherwise the script fails before it changes anything.
 
 ## 3. Rules for changes
 

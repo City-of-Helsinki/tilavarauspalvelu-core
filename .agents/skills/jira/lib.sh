@@ -60,14 +60,17 @@ check_version_name() {
 # Print the exact name of the version in the project versions JSON (rest/api/2/project/<key>/versions)
 # that matches the name without case. Exit with the allowed names if there is none.
 # Archived versions are left out, because Jira does not set them on issues.
+# With the fourth argument "remove", archived versions are included, because an issue keeps a version that was archived later.
 resolve_version() {
-  local versions="$1" name="$2" project="$3" found
-  found="$(jq --raw-output --arg n "$name" \
-    '[.[] | select((.archived | not) and (.name | ascii_downcase) == ($n | ascii_downcase))] | first // empty | .name' <<<"$versions")"
+  local versions="$1" name="$2" project="$3" mode="${4:-add}" found
+  local include_archived=false
+  [[ "$mode" == remove ]] && include_archived=true
+  found="$(jq --raw-output --arg n "$name" --argjson all "$include_archived" \
+    '[.[] | select(($all or (.archived | not)) and (.name | ascii_downcase) == ($n | ascii_downcase))] | first // empty | .name' <<<"$versions")"
   if [[ -z "$found" ]]; then
     echo "Not a version in $project: $name" >&2
-    echo "Versions: $(jq --raw-output '[.[] | select(.archived | not) | .name] | if length > 0 then join(", ") else "none" end' <<<"$versions")" >&2
-    echo "Create the version first with jira-version --create." >&2
+    echo "Versions: $(jq --raw-output --argjson all "$include_archived" '[.[] | select($all or (.archived | not)) | .name] | if length > 0 then join(", ") else "none" end' <<<"$versions")" >&2
+    [[ "$mode" == remove ]] || echo "Create the version first with jira-version --create." >&2
     exit 2
   fi
   echo "$found"
