@@ -807,7 +807,7 @@ def _make_open_manual_test_round() -> ApplicationRound:
             is_closed=False,
             reservable_times=[TimeSlotDB(begin="09:00:00", end="21:00:00")],
         )
-        for weekday in Weekday  # type: ignore[attr-defined]
+        for weekday in Weekday
     ]
     kerhohuone_weekday_time_slots = [
         ApplicationRoundTimeSlot(
@@ -1475,7 +1475,7 @@ def _make_manual_test_round_in_allocation() -> ApplicationRound:
             is_closed=False,
             reservable_times=[TimeSlotDB(begin="09:00:00", end="21:00:00")],
         )
-        for weekday in Weekday  # type: ignore[attr-defined]
+        for weekday in Weekday
     ]
     kerhohuone_weekday_time_slots = [
         ApplicationRoundTimeSlot(
@@ -3159,7 +3159,7 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
             is_closed=False,
             reservable_times=[TimeSlotDB(begin="12:00:00", end="22:00:00")],
         )
-        for weekday in Weekday  # type: ignore[attr-defined]
+        for weekday in Weekday
     ]
     ApplicationRoundTimeSlot.objects.bulk_create([
         *hall_weekday_time_slots,
@@ -4507,7 +4507,7 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
             is_closed=False,
             reservable_times=[TimeSlotDB(begin="12:00:00", end="22:00:00")],
         )
-        for weekday in Weekday  # type: ignore[attr-defined]
+        for weekday in Weekday
     ]
     ApplicationRoundTimeSlot.objects.bulk_create([
         *hall_weekday_time_slots,
