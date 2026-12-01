@@ -109,7 +109,7 @@ The script prints JSON with a `summary` and two lists:
 
 Each pull request has `jira`, the Jira keys in its title, branch and description.
 Many pull requests have no key. To find the ticket of such a pull request, compare its title with
-the issues from `jira-activity` in the `jira-issue` skill.
+the issues from `jira-activity` in the `jira` skill.
 
 The times are in UTC, to the minute.
 Work just after midnight in Helsinki has the UTC date of the day before.

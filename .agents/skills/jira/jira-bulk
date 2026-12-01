@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+# Create and change many Jira issues from one JSON plan, through jira-create and jira-update.
+# Usage: jira-bulk <plan.json> [--dry-run]
+set -euo pipefail
+
+source "$(dirname "$0")/lib.sh"
+
+usage() {
+  cat >&2 <<'EOF'
+Usage: jira-bulk <plan.json> [--dry-run]
+  <plan.json>   The plan. See "Create or change many issues" in SKILL.md for the format.
+  --dry-run     Check the plan and print what each pass does. Change nothing in Jira.
+The new keys are saved in <plan.json>.keys.json. A second run reuses them and does not create the issues again.
+EOF
+  exit 2
+}
+
+plan=""
+dry_run=false
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=true ;;
+    -*) echo "Unknown option: $arg" >&2; usage ;;
+    *) [[ -z "$plan" ]] || { echo "Give one plan file." >&2; usage; }; plan="$arg" ;;
+  esac
+done
+[[ -n "$plan" ]] || usage
+check_text_file "$plan" plan
+jq --exit-status '.issues | type == "array" and length > 0' "$plan" >/dev/null 2>&1 \
+  || { echo "The plan must be JSON with a non-empty \"issues\" list." >&2; exit 2; }
+
+dir="$(cd "$(dirname "$0")" && pwd)"
+plan_dir="$(cd "$(dirname "$plan")" && pwd)"
+state="$plan.keys.json"
+[[ -f "$state" ]] || echo '{}' >"$state"
+default_parent="$(jq --raw-output '.parent // ""' "$plan")"
+count="$(jq '.issues | length' "$plan")"
+
+# Check every entry before anything changes in Jira.
+ids=()
+for ((i = 0; i < count; i++)); do
+  entry="$(jq --compact-output ".issues[$i]" "$plan")"
+  id="$(jq --raw-output '.id // ""' <<<"$entry")"
+  key="$(jq --raw-output '.key // ""' <<<"$entry")"
+  where="Entry $((i + 1))${id:+ ($id)}"
+  [[ -n "$id" || -n "$key" ]] || { echo "$where: give an id or a key." >&2; exit 2; }
+  if [[ -n "$id" ]]; then
+    [[ "$id" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "$where: the id can have only letters, digits, - and _." >&2; exit 2; }
+    ! contains "$id" ${ids[@]+"${ids[@]}"} || { echo "$where: the id is used twice." >&2; exit 2; }
+    ids+=("$id")
+  fi
+  [[ -z "$key" ]] || parse_key "$key" >/dev/null
+  if [[ -z "$key" ]]; then
+    [[ -n "$(jq --raw-output '.summary // ""' <<<"$entry")" ]] || { echo "$where: a new issue needs a summary." >&2; exit 2; }
+    [[ "$(jq --raw-output '.assignee // ""' <<<"$entry")" != none ]] \
+      || { echo "$where: a new issue has no assignee. Leave out \"assignee\"." >&2; exit 2; }
+  fi
+  while IFS= read -r label; do check_label "$label"; done < <(jq --raw-output '.labels // [] | .[]' <<<"$entry")
+  assignee="$(jq --raw-output '.assignee // ""' <<<"$entry")"
+  [[ -z "$assignee" ]] || parse_assignee "$assignee" >/dev/null
+  file="$(jq --raw-output '.description_file // ""' <<<"$entry")"
+  if [[ -n "$file" ]]; then
+    [[ "$file" == /* ]] || file="$plan_dir/$file"
+    check_text_file "$file" description
+  fi
+done
+
+# Check the links and the placeholders now that all ids are known. A link target is an id in the plan or a Jira key.
+for ((i = 0; i < count; i++)); do
+  entry="$(jq --compact-output ".issues[$i]" "$plan")"
+  name="$(jq --raw-output '.id // .key' <<<"$entry")"
+  while IFS= read -r target; do
+    contains "$target" ${ids[@]+"${ids[@]}"} || [[ "$target" =~ ^$key_pattern$ ]] \
+      || { echo "$name: the link target $target is not an id in the plan or a Jira key." >&2; exit 2; }
+  done < <(jq --raw-output '(.blocked_by // []) + (.blocks // []) + (.relates // []) | .[]' <<<"$entry")
+  file="$(jq --raw-output '.description_file // ""' <<<"$entry")"
+  if [[ -n "$file" ]]; then
+    [[ "$file" == /* ]] || file="$plan_dir/$file"
+    while IFS= read -r placeholder; do
+      contains "$placeholder" ${ids[@]+"${ids[@]}"} \
+        || { echo "$name: the description has <<$placeholder>>, but no entry has that id." >&2; exit 2; }
+    done < <(grep --only-matching --extended-regexp '<<[A-Za-z0-9_-]+>>' "$file" | sed -E 's/^<<|>>$//g' | sort -u)
+  fi
+done
+
+# Print the key of an id or a key. An id without a key yet prints "<new ID>" in a dry run.
+resolve() {
+  local value="$1" found
+  found="$(jq --raw-output --arg id "$value" '.[$id] // ""' "$state")"
+  if [[ -z "$found" ]]; then
+    found="$(jq --raw-output --arg id "$value" '.issues[] | select(.id == $id) | .key // ""' "$plan")"
+  fi
+  if [[ -n "$found" ]]; then
+    echo "$found"
+  elif contains "$value" ${ids[@]+"${ids[@]}"}; then
+    [[ "$dry_run" == true ]] || { echo "No key for $value. Did pass 1 fail?" >&2; exit 1; }
+    echo "<new $value>"
+  else
+    echo "$value"
+  fi
+}
+
+# Pass 1: create the new issues and change the fields of the existing issues. No descriptions or links yet.
+echo "Pass 1: issues and fields"
+for ((i = 0; i < count; i++)); do
+  entry="$(jq --compact-output ".issues[$i]" "$plan")"
+  id="$(jq --raw-output '.id // ""' <<<"$entry")"
+  key="$(jq --raw-output '.key // ""' <<<"$entry")"
+  args=()
+  summary="$(jq --raw-output '.summary // ""' <<<"$entry")"
+  [[ -z "$summary" ]] || args+=(--summary "$summary")
+  while IFS= read -r label; do args+=("$([[ -n "$key" ]] && echo --add-label || echo --label)" "$label"); done \
+    < <(jq --raw-output '.labels // [] | .[]' <<<"$entry")
+  assignee="$(jq --raw-output '.assignee // ""' <<<"$entry")"
+  [[ -z "$assignee" ]] || args+=(--assignee "$assignee")
+  parent="$(jq --raw-output '.parent // ""' <<<"$entry")"
+  if [[ -n "$key" ]]; then
+    [[ -z "$parent" ]] || args+=(--parent "$parent")
+    if (( ${#args[@]} == 0 )); then
+      echo "- $key: no field changes."
+    elif [[ "$dry_run" == true ]]; then
+      echo "- Change $key${id:+ ($id)}: ${args[*]}"
+    else
+      "$dir/jira-update" "$key" "${args[@]}" | sed 's/^/  /'
+    fi
+    continue
+  fi
+  done_key="$(jq --raw-output --arg id "$id" '.[$id] // ""' "$state")"
+  if [[ -n "$done_key" ]]; then
+    echo "- $id is already created as $done_key."
+    continue
+  fi
+  parent="${parent:-$default_parent}"
+  [[ -z "$parent" ]] || args+=(--parent "$parent")
+  type="$(jq --raw-output '.type // ""' <<<"$entry")"
+  [[ -z "$type" ]] || args+=(--type "$type")
+  project="$(jq --raw-output '.project // ""' <<<"$entry")"
+  [[ -z "$project" ]] || args+=(--project "$project")
+  if [[ "$dry_run" == true ]]; then
+    echo "- Create $id: ${args[*]}"
+    continue
+  fi
+  output="$("$dir/jira-create" "${args[@]}")"
+  echo "$output" | sed 's/^/  /'
+  new_key="$(sed -nE "s/^Created ($key_pattern) .*/\1/p" <<<"$output" | head -n 1)"
+  [[ -n "$new_key" ]] || { echo "Could not read the new key of $id." >&2; exit 1; }
+  # Save the key at once, so a failure later does not create the issue again on the next run.
+  jq --arg id "$id" --arg k "$new_key" '.[$id] = $k' "$state" >"$state.tmp" && mv "$state.tmp" "$state"
+done
+
+# Pass 2: set the descriptions, with each <<ID>> replaced by its key.
+echo
+echo "Pass 2: descriptions"
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+for ((i = 0; i < count; i++)); do
+  entry="$(jq --compact-output ".issues[$i]" "$plan")"
+  file="$(jq --raw-output '.description_file // ""' <<<"$entry")"
+  [[ -n "$file" ]] || continue
+  [[ "$file" == /* ]] || file="$plan_dir/$file"
+  name="$(jq --raw-output '.id // .key' <<<"$entry")"
+  key="$(resolve "$name")"
+  text="$(<"$file")"
+  while IFS= read -r placeholder; do
+    text="${text//<<$placeholder>>/$(resolve "$placeholder")}"
+  done < <(grep --only-matching --extended-regexp '<<[A-Za-z0-9_-]+>>' "$file" | sed -E 's/^<<|>>$//g' | sort -u)
+  if [[ "$dry_run" == true ]]; then
+    echo "- Description of $key from $file ($(wc -c <"$file") bytes)."
+    continue
+  fi
+  printf '%s\n' "$text" >"$tmp_dir/description.txt"
+  "$dir/jira-update" "$key" --description-file "$tmp_dir/description.txt" | sed 's/^/  /'
+done
+
+# Pass 3: add the links. jira-update skips the links that exist.
+echo
+echo "Pass 3: links"
+for ((i = 0; i < count; i++)); do
+  entry="$(jq --compact-output ".issues[$i]" "$plan")"
+  name="$(jq --raw-output '.id // .key' <<<"$entry")"
+  args=()
+  for kind in blocked_by blocks relates; do
+    option="--${kind//_/-}"
+    while IFS= read -r target; do
+      args+=("$option" "$(resolve "$target")")
+    done < <(jq --raw-output --arg k "$kind" '.[$k] // [] | unique | .[]' <<<"$entry")
+  done
+  (( ${#args[@]} > 0 )) || continue
+  key="$(resolve "$name")"
+  if [[ "$dry_run" == true ]]; then
+    echo "- Links of $key: ${args[*]}"
+  else
+    "$dir/jira-update" "$key" "${args[@]}" | sed 's/^/  /'
+  fi
+done
+
+[[ "$dry_run" == false ]] || echo $'\nDry run. Nothing is changed in Jira.'
