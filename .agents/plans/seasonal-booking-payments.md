@@ -7,9 +7,8 @@ The verkkokauppa API is not written down by verkkokauppa. Statements marked "ass
 ## Sources
 
 - Varaamo epic: [TILA-4432 Maksaminen 3.0][TILA-4432]
-  - [TILA-4555]: customer gives billing info after allocation.
-  - [TILA-4443]: monthly invoicing of seasonal bookings.
-  - [TILA-4445]: paying for paid seasonal bookings.
+  - The original stories, reused on 1.12.2026 (see "Releases and tickets"): [TILA-4555] (customer gives billing info after allocation),
+    [TILA-4443] (monthly invoicing of seasonal bookings) and [TILA-4445] (paying for paid seasonal bookings).
   - [TILA-4478], [TILA-4707]: planning meetings with verkkokauppa. The 7.10.2026 meeting has a transcript but no written notes.
 - Related pricing work: [TILA-4594] in the epic [TILA-4427 Hinnoittelu 3.0][TILA-4427].
 - Verkkokauppa epic: [KYV-1425 Toistuvaislaskutus][KYV-1425]
@@ -95,7 +94,7 @@ The order exists in verkkokauppa from the click. The subscription exists only af
 5. A `null` next date ends the subscription. The same answer still has the last billable lines, so the last invoice covers the end of the series. This covers both the normal end and the customer cancelling all remaining reservations.
 6. After a cancellation, verkkokauppa runs one more billing round. If there is nothing to bill, it sends no invoice.
 
-Varaamo decides the invoice dates. The 11.11.2026 meeting is the source for this. It replaces the earlier text in [TILA-4443] about invoicing after the last reservation of the month.
+Varaamo decides the invoice dates. The 11.11.2026 meeting is the source for this. It replaces the earlier text in the original story of [TILA-4443] about invoicing after the last reservation of the month.
 The City never invoices in advance, and it invoices as soon as possible.
 So the invoice date is the last reservation of the billing period, not a fixed day of the month (7.10.2026 meeting).
 
@@ -119,7 +118,7 @@ Until "Needed before the spring 2027 round" is done, Varaamo refuses a round tha
 
 ## Billing rules (Varaamo logic)
 
-From [TILA-4443]:
+From the original story of [TILA-4443]:
 
 - A cancelled single reservation is still billed.
 - If the customer cancels all remaining reservations from a date, those are not billed. Billing ends at the last realized reservation.
@@ -143,9 +142,8 @@ These rules do not depend on the verkkokauppa API. Varaamo can build them before
 It also creates one order line for each price line.
 It works with the current single-reservation order API and does not depend on verkkokauppa.
 
-The monthly invoice lines use these products and their accountings. So [TILA-4594] blocks [TILA-4443].
-It does not block the parts of [TILA-4555] that do not build order lines:
-the confirm button, the email changes, the deadline cancellation and the `SUBSCRIPTION_CREATED` handler.
+The monthly invoice lines use these products and their accountings. So [TILA-4594] blocks the invoice lines ([TILA-4443]) and the product check of the outdoor pool round ([TILA-4798]).
+It does not block the confirmation in release 1.
 
 A renewal order reads the invoicing data from the products when the invoice is made, at the end of the renewal.
 Verkkokauppa confirmed this on 27.11.2026. A product change affects the next invoice.
@@ -385,21 +383,139 @@ The spring round (applications in April and May 2027) is the large general round
 - Many merchants in one application, and the SAP split. See "Merchants".
 - Automatic cancellation at the deadline, because the round is large.
 
-## Varaamo work
+## Releases and tickets
 
-Not blocked by verkkokauppa:
+The tickets are in Jira under [TILA-4432]. The board [seasonal-booking-payments-tickets.excalidraw](seasonal-booking-payments-tickets.excalidraw) shows their dependencies.
+Each release has only what its deadline needs. The text under each release says what is left out on purpose.
+Types: BE (backend), FE (frontend), UX (design or text), OPS (configuration or business process), E2E (end-to-end tests).
 
-- [TILA-4594]: products and accountings for each reservation unit and sales item. Blocks the invoice lines.
-- [TILA-4555]: the deadline and the subscription merchant on the round, the block on mixed rounds, the confirm button on the application page,
-  the instructions in the results email, the Varaamo confirmation email, the deadline cancellation.
-- Handler for the `SUBSCRIPTION_CREATED` webhook.
-- [TILA-4443]: the billing rules, and the record of which reservations are billed.
+[TILA-4555], [TILA-4445] and [TILA-4443] were the first stories of the epic. On 1.12.2026 they were reused for tickets of release 1 and 3.
+Their original text is in the Jira history. Its content is in this plan.
+[TILA-4478], [TILA-4707] and [TILA-4804] are for the hours of the planning meetings with verkkokauppa.
 
-Blocked by verkkokauppa:
+### Release 0: already built
 
-- Creating the real subscription order (contract A). Needs [KYV-1382], [KYV-1438], and an answer on zero rows.
-- The contract C endpoint. Needs the request and response format from [KYV-1383].
-- Authentication of contract C. Needs a ticket in both projects.
+| Issue          | Type | Ticket                                                                                                           | Blocked by |
+|-------------|------|------------------------------------------------------------------------------------------------------------------|------------|
+| [TILA-4594] | BE   | Make a payment product for each reservation unit, sales item and merchant, and an order row for each price line. | -          |
+
+### Release 1: confirm and give billing info
+
+Target: in production before the results are sent in February 2027. The exact date is not set yet.
+
+Scope: companies and associations only. The outdoor pool round has only paid reservation units.
+The customer sees the prices of the paid slots on the application page, clicks confirm, and gives billing info in verkkokauppa.
+Varaamo records the confirmation and sends its own confirmation email.
+
+Left out: prices in the email, cancellation at the deadline, staff views, rounds with both paid and free units.
+Until release 2, an unconfirmed application keeps its reservations.
+
+Varaamo builds the flow against the verkkokauppa mock first, like the single reservation flow (`MOCK_VERKKOKAUPPA_API_ENABLED`).
+Only [TILA-4782], [TILA-4783], [TILA-4789] and [TILA-4799] wait for verkkokauppa. The rest can start before the API contract is agreed.
+The E2E tests likely use the real verkkokauppa test environment, not the mock. So [TILA-4789] waits for [TILA-4783].
+The mock can hide wrong guesses. We expect small changes after the API contract.
+
+| Issue      | Type | Ticket                                                                                                                                               | Blocked by                                    |
+|---------|------|------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| [TILA-4767] | OPS  | Get the API contract for release 1 from verkkokauppa by 4.12.2026, and their code in the test environment by 11.12.2026.                            | -                                             |
+| [TILA-4798] | OPS  | Check that every paid reservation unit of the outdoor pool round has its payment products, and that the round has its deadline and merchant.         | [TILA-4594], [TILA-4445]                           |
+| [TILA-4788] | OPS  | Make a paid round with sent results and a paid application for the test user in the test environment.                                                | [TILA-4445]                                        |
+| [TILA-4785]  | UX   | Design the prices, the confirmation state and the confirm button on the customer application page.                                                   | -                                             |
+| [TILA-4771]  | UX   | Write the results email text that tells the customer to confirm the paid slots before the deadline.                                                  | -                                             |
+| [TILA-4445]  | BE   | Add the deadline and the subscription merchant to the application round, block rounds with paid and free units, and show the prices in the API.     | -                                             |
+| [TILA-4765]  | BE   | Add the `ApplicationSubscription` model. Mark a paid application as confirmed when its subscription is created, and send the confirmation email. | [TILA-4445]                                        |
+| [TILA-4782]  | BE   | Handle the `SUBSCRIPTION_CREATED` webhook of verkkokauppa, and set its URL in verkkokauppa.                                                          | [TILA-4765], [TILA-4767]                               |
+| [TILA-4555]  | BE   | Let the customer confirm a paid application and send them to checkout with the mock. Let the return page find the order of an application.        | [TILA-4445], [TILA-4765]                                |
+| [TILA-4783]  | BE   | Create the real subscription order in verkkokauppa when the customer confirms, instead of the mock.                                                  | [TILA-4555], [TILA-4767], [KYV-1382], [KYV-1438]       |
+| [TILA-4772]  | BE   | Add the confirmation text and a link to the application to the results email of paid applications.                                                   | [TILA-4771], [TILA-4445]                                |
+| [TILA-4786]  | FE   | Show the prices, the confirmation state and the confirm button on the customer application page.                                                     | [TILA-4785], [TILA-4445], [TILA-4555]                        |
+| [TILA-4787]  | FE   | Show the result to the customer when they return from the verkkokauppa checkout.                                                                     | [TILA-4555]                                        |
+| [TILA-4801]  | UX   | Check the return page of [TILA-4787].                                                                                                                     | [TILA-4787]                                        |
+| [TILA-4789] | E2E  | Test the confirm flow on the customer application page, and fix the current application page tests.                                                  | [TILA-4786], [TILA-4787], [TILA-4782], [TILA-4783], [TILA-4788]                |
+| [TILA-4799] | OPS  | Test the full confirm flow against the verkkokauppa test environment.                                                                                | [TILA-4782], [TILA-4783], [TILA-4772], [TILA-4786], [TILA-4787], [KYV-1384], [KYV-1446] |
+
+### Release 2: cancel at the deadline
+
+Target: in production before the confirmation deadline passes.
+
+Scope: staff see which applications are not confirmed, and cancel their paid slots and their verkkokauppa orders by hand.
+Then the slots can be booked as single reservations.
+The summer round has only tens of customers, so a manual step is enough.
+
+Left out: automatic cancellation (moved to release 3), reminder emails.
+
+| Issue    | Type | Ticket                                                                                                                            | Blocked by     |
+|-------|------|-----------------------------------------------------------------------------------------------------------------------------------|----------------|
+| [TILA-4793]  | FE   | Show the confirmation state in the staff UI application list.                                                                     | [TILA-4445], [TILA-4765] |
+| [TILA-4802]  | UX   | Check the confirmation state in the staff UI.                                                                                     | [TILA-4793]           |
+| [TILA-4800] | OPS  | Cancel the paid reservations and the verkkokauppa orders of unconfirmed applications by hand after the deadline, and tell the customers. | [TILA-4793]     |
+
+### Release 3: monthly invoices
+
+Target: in production and tested before the first invoice date in May 2027.
+
+Scope: verkkokauppa asks Varaamo for the invoice lines. Varaamo answers with the billable reservations and the next invoice date.
+Varaamo also cancels unconfirmed applications and their verkkokauppa orders automatically, before the large round of April and May.
+
+Left out: customer and staff views of what is billed, credits, price change messages.
+Material fees stay out of the invoice. They are paid on site, as now.
+Until release 4, the customer sees the billed amounts only on the invoice.
+The right of purchase check stays off. We asked verkkokauppa to confirm that the new renewal does not call it.
+
+| Issue     | Type | Ticket                                                                                                                       | Blocked by                            |
+|--------|------|------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|
+| [TILA-4768]  | OPS  | Get the API contract for the invoice line call, its API token and its retries from verkkokauppa by 31.1.2027.                | [TILA-4767]                               |
+| [TILA-4784]   | BE   | Cancel the paid reservations and the verkkokauppa order of unconfirmed applications when the deadline passes, and tell the customer. | [TILA-4445], [TILA-4765] |
+| [TILA-4766]   | BE   | Record which reservations are billed on which invoice.                                                                       | [TILA-4765] |
+| [TILA-4443]   | BE   | Build the billable lines of an application for one invoice period with the billing rules.                                    | [TILA-4766], [TILA-4594] |
+| [TILA-4769]  | BE   | Serve the invoice lines and the next invoice date to verkkokauppa, with an API token, also after a cancellation.             | [TILA-4443], [TILA-4768], [KYV-1383]               |
+| [TILA-4795] | OPS  | Set the invoice line URL and the API token in verkkokauppa and in Varaamo, in test and production.                           | [TILA-4768], [TILA-4769]                          |
+| [TILA-4796] | OPS  | Test a full monthly invoice against the verkkokauppa test environment.                                                       | [TILA-4769], [TILA-4795], [KYV-1383], [KYV-1447] |
+
+### Before the spring 2027 round
+
+Target: in production before the general round of April and May 2027 opens, if that round uses subscriptions.
+
+| Issue     | Type | Ticket                                                                                                                  | Blocked by           |
+|--------|------|-------------------------------------------------------------------------------------------------------------------------|----------------------|
+| [TILA-4780] | OPS  | Decide how an application with both paid and free units is confirmed, and what happens to its free slots.               | -                    |
+| [TILA-4781]  | BE   | Allow rounds with both paid and free units, by the rule of [TILA-4780].                                                      | [TILA-4780], [TILA-4445]       |
+| [TILA-4797] | OPS  | Get the SAP split by sales organisation from verkkokauppa, for applications with units in different places.             | [TILA-4767]              |
+
+### Release 4: later
+
+No deadline. Order by need after release 3.
+
+| Issue     | Type | Ticket                                                                                      | Blocked by                                                  |
+|--------|------|---------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| [TILA-4775] | OPS  | Agree how credits are handled and how the customer is told about price changes.             | -                                                           |
+| [TILA-4778] | OPS  | Agree when and how private persons can confirm and pay seasonal bookings by invoice.        | -                                                           |
+| [TILA-4770]  | BE   | Show the billed and the unbilled reservations of an application in the API.                 | [TILA-4766]                                                        |
+| [TILA-4790]   | UX   | Design the billing view of the customer application page.                                   | -                                                           |
+| [TILA-4791]   | FE   | Show the billed and the unbilled reservations on the customer application page.             | [TILA-4790], [TILA-4770]                                                 |
+| [TILA-4792]  | E2E  | Test the billing view of the customer application page.                                     | [TILA-4791]                                                        |
+| [TILA-4773]  | BE   | Add the slot prices to the results email.                                                   | [TILA-4445], [TILA-4772] |
+| [TILA-4774]  | BE   | Send a reminder email before the confirmation deadline.                                     | [TILA-4445], [TILA-4765] |
+| [TILA-4776]  | BE   | Tell the customer about price changes.                                                      | [TILA-4775], [TILA-4443]                                                |
+| [TILA-4777]  | BE   | Refund billed reservations that the City cancels, so that verkkokauppa makes a credit note. | [TILA-4775], [TILA-4766], verkkokauppa refund by amount (no ticket yet) |
+| [TILA-4779]  | BE   | Let private persons confirm and pay seasonal bookings by invoice.                           | [TILA-4778], [TILA-4555]                                              |
+
+### Outside the releases
+
+Small fixes found on the way. They do not block any release.
+
+| Issue   | Type | Ticket                                                                               | Blocked by |
+|------|------|--------------------------------------------------------------------------------------|------------|
+| [TILA-4794] | FE   | Show a correct banner text when a single reservation is paid by invoice, not "paid". | -          |
+| [TILA-4803] | UX   | Check the banner text of [TILA-4794].                                                       | [TILA-4794]       |
+
+### Work that has no ticket
+
+- Deadline and paid and free mix: decided on 24.11.2026. The decisions are in [TILA-4445]. The later support for mixed rounds is [TILA-4780] and [TILA-4781].
+- `subscriptionEndDate`: verkkokauppa confirmed on 27.11.2026 that it is not used.
+- Subscription webhook URL: the URL is one namespace setting, not one for each merchant. Setting it is part of [TILA-4782].
+- Customer service process: a City process. Varaamo builds nothing for it.
+- Right of purchase: Varaamo does not need the check. We asked verkkokauppa to keep it off.
 
 ## Open questions
 
@@ -437,3 +553,43 @@ The main open questions:
 [verkkokauppa-core]: https://github.com/City-of-Helsinki/verkkokauppa-core
 [verkkokauppa-experience-api]: https://github.com/City-of-Helsinki/verkkokauppa-experience-api
 [verkkokauppa-kassa-ui]: https://github.com/City-of-Helsinki/verkkokauppa-kassa-ui
+[TILA-4765]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4765
+[TILA-4766]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4766
+[TILA-4767]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4767
+[TILA-4768]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4768
+[TILA-4769]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4769
+[TILA-4770]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4770
+[TILA-4771]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4771
+[TILA-4772]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4772
+[TILA-4773]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4773
+[TILA-4774]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4774
+[TILA-4775]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4775
+[TILA-4776]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4776
+[TILA-4777]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4777
+[TILA-4778]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4778
+[TILA-4779]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4779
+[TILA-4780]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4780
+[TILA-4781]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4781
+[TILA-4782]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4782
+[TILA-4783]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4783
+[TILA-4784]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4784
+[TILA-4785]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4785
+[TILA-4786]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4786
+[TILA-4787]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4787
+[TILA-4788]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4788
+[TILA-4789]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4789
+[TILA-4790]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4790
+[TILA-4791]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4791
+[TILA-4792]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4792
+[TILA-4793]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4793
+[TILA-4794]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4794
+[TILA-4795]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4795
+[TILA-4796]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4796
+[TILA-4797]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4797
+[TILA-4798]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4798
+[TILA-4799]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4799
+[TILA-4800]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4800
+[TILA-4801]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4801
+[TILA-4802]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4802
+[TILA-4803]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4803
+[TILA-4804]: https://helsinkisolutionoffice.atlassian.net/browse/TILA-4804
