@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update the summary, description, parent, labels, links, assignee or status of a Jira issue, or add a comment, through the Jira Cloud REST API.
+# Update the summary, description, parent, labels, fix versions, links, assignee or status of a Jira issue, or add a comment, through the Jira Cloud REST API.
 # Usage: jira-update <key or URL> <options>, e.g. jira-update TILA-123 --add-label backend
 set -euo pipefail
 
@@ -15,6 +15,8 @@ Give at least one change. Options marked with * can be repeated.
   --parent <key>              Move the issue under this parent, usually an epic.
   --add-label <label>       * Add a label: backend, frontend, operations, infra, design or e2e.
   --remove-label <label>    * Remove a label.
+  --add-fix-version <name>  * Add a fix version (a release). The version must exist in the project.
+  --remove-fix-version <name> * Remove a fix version.
   --blocks <key>            * Add a link: this issue blocks <key>.
   --blocked-by <key>        * Add a link: this issue is blocked by <key>.
   --relates <key>           * Add a link: this issue relates to <key>.
@@ -36,6 +38,8 @@ comment_file=""
 parent=""
 add_labels=()
 remove_labels=()
+add_versions=()
+remove_versions=()
 blocks=()
 blocked_by=()
 relates=()
@@ -89,6 +93,10 @@ while [[ $# -gt 0 ]]; do
       check_label "$value"
       if [[ "$option" == "--add-label" ]]; then add_labels+=("$value"); else remove_labels+=("$value"); fi
       ;;
+    --add-fix-version | --remove-fix-version)
+      check_version_name "$value"
+      if [[ "$option" == "--add-fix-version" ]]; then add_versions+=("$value"); else remove_versions+=("$value"); fi
+      ;;
     --blocks | --blocked-by | --relates | --remove-link)
       other="$(parse_key "$value")"
       [[ "$other" != "$key" ]] || { echo "Cannot link $key to itself." >&2; exit 2; }
@@ -116,15 +124,31 @@ for other in ${remove_links[@]+"${remove_links[@]}"}; do
 done
 
 if [[ -z "$new_summary" && -z "$description_file" && -z "$comment_file" && -z "$parent" && -z "$assignee" && -z "$transition" ]] \
-  && (( ${#add_labels[@]} + ${#remove_labels[@]} + ${#blocks[@]} + ${#blocked_by[@]} + ${#relates[@]} + ${#remove_links[@]} == 0 )); then
+  && (( ${#add_labels[@]} + ${#remove_labels[@]} + ${#add_versions[@]} + ${#remove_versions[@]} + ${#blocks[@]} + ${#blocked_by[@]} + ${#relates[@]} + ${#remove_links[@]} == 0 )); then
   echo "Nothing to change." >&2
   usage
 fi
 
 load_credentials
 
-# The current summary, parent, labels and links decide what to skip and which link IDs to remove.
-issue="$(api "rest/api/2/issue/$key?fields=summary,parent,labels,issuelinks,assignee,status")"
+# The current summary, parent, labels, fix versions and links decide what to skip and which link IDs to remove.
+issue="$(api "rest/api/2/issue/$key?fields=summary,parent,labels,fixVersions,issuelinks,assignee,status")"
+
+# Match the fix version names to the versions of the project, so a typo fails before any change.
+if (( ${#add_versions[@]} + ${#remove_versions[@]} > 0 )); then
+  project="${key%%-*}"
+  project_versions="$(api "rest/api/2/project/$project/versions")"
+  resolved=()
+  for name in ${add_versions[@]+"${add_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project")"); done
+  add_versions=(${resolved[@]+"${resolved[@]}"})
+  resolved=()
+  for name in ${remove_versions[@]+"${remove_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project")"); done
+  remove_versions=(${resolved[@]+"${resolved[@]}"})
+  for name in ${add_versions[@]+"${add_versions[@]}"}; do
+    ! contains "$name" ${remove_versions[@]+"${remove_versions[@]}"} \
+      || { echo "Fix version $name is both added and removed." >&2; exit 2; }
+  done
+fi
 
 # Each request is "<method><sep><path><sep><body><sep><summary>".
 # The separator is not whitespace, so `read` keeps an empty body as an empty field.
@@ -132,7 +156,7 @@ sep=$'\x1f'
 requests=()
 skipped=()
 
-# Summary, description, parent and labels go in one edit request. The REST API v2 stores the description as wiki markup.
+# Summary, description, parent, labels and fix versions go in one edit request. The REST API v2 stores the description as wiki markup.
 edit_summary=()
 if [[ -n "$new_summary" ]] && [[ "$(jq --raw-output '.fields.summary' <<<"$issue")" == "$new_summary" ]]; then
   skipped+=("The summary of $key is already as requested.")
@@ -165,6 +189,24 @@ for label in ${remove_labels[@]+"${remove_labels[@]}"}; do
     edit_summary+=("Removed label $label.")
   fi
 done
+versions_to_add=()
+versions_to_remove=()
+for name in ${add_versions[@]+"${add_versions[@]}"}; do
+  if jq --exit-status --arg n "$name" '[.fields.fixVersions[]?.name] | index($n)' <<<"$issue" >/dev/null; then
+    skipped+=("Fix version $name is already on $key.")
+  elif ! contains "$name" ${versions_to_add[@]+"${versions_to_add[@]}"}; then
+    versions_to_add+=("$name")
+    edit_summary+=("Added fix version $name.")
+  fi
+done
+for name in ${remove_versions[@]+"${remove_versions[@]}"}; do
+  if ! jq --exit-status --arg n "$name" '[.fields.fixVersions[]?.name] | index($n)' <<<"$issue" >/dev/null; then
+    skipped+=("Fix version $name is not on $key.")
+  elif ! contains "$name" ${versions_to_remove[@]+"${versions_to_remove[@]}"}; then
+    versions_to_remove+=("$name")
+    edit_summary+=("Removed fix version $name.")
+  fi
+done
 [[ -z "$description_file" ]] || edit_summary=("Replaced the description." ${edit_summary[@]+"${edit_summary[@]}"})
 [[ -z "$new_summary" ]] || edit_summary=("Changed the summary to \"$new_summary\"." ${edit_summary[@]+"${edit_summary[@]}"})
 
@@ -177,12 +219,16 @@ if (( ${#edit_summary[@]} > 0 )); then
       --rawfile description "${description_file:-/dev/null}" \
       --argjson add "$(jq --null-input --compact-output '$ARGS.positional' --args ${labels_to_add[@]+"${labels_to_add[@]}"})" \
       --argjson remove "$(jq --null-input --compact-output '$ARGS.positional' --args ${labels_to_remove[@]+"${labels_to_remove[@]}"})" \
+      --argjson add_versions "$(jq --null-input --compact-output '$ARGS.positional' --args ${versions_to_add[@]+"${versions_to_add[@]}"})" \
+      --argjson remove_versions "$(jq --null-input --compact-output '$ARGS.positional' --args ${versions_to_remove[@]+"${versions_to_remove[@]}"})" \
       '{}
       | if $summary != "" then .fields.summary = $summary else . end
       | if $has_description == "true" then .fields.description = $description else . end
       | if $parent != "" then .fields.parent = {key: $parent} else . end
       | ([$add[] | {add: .}] + [$remove[] | {remove: .}]) as $ops
-      | if ($ops | length) > 0 then .update.labels = $ops else . end'
+      | if ($ops | length) > 0 then .update.labels = $ops else . end
+      | ([$add_versions[] | {add: {name: .}}] + [$remove_versions[] | {remove: {name: .}}]) as $version_ops
+      | if ($version_ops | length) > 0 then .update.fixVersions = $version_ops else . end'
   )"
   summary="$(printf '%s ' ${edit_summary[@]+"${edit_summary[@]}"})"
   requests+=("PUT${sep}rest/api/2/issue/$key$sep$body$sep${summary% }")

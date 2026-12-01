@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# List the versions (releases) of a Jira project, create a version, or mark a version as released, through the Jira Cloud REST API.
+# Usage: jira-version [--project <key>], jira-version --create <name> <options>, or jira-version --release <name> <options>
+set -euo pipefail
+
+source "$(dirname "$0")/lib.sh"
+
+usage() {
+  cat >&2 <<'EOF'
+Usage: jira-version [--project <key>]
+       jira-version --create <name> [<options>]
+       jira-version --release <name> [<options>]
+Without --create or --release, print the versions of the project as JSON.
+  --project <key>           The project key. Default: TILA.
+  --create <name>           Create a version with this name. One line.
+  --release <name>          Mark this version as released. Fails if it has open issues.
+  --description <text>      The description of the new version. One line. Only with --create.
+  --start-date <date>       The start date of the new version, YYYY-MM-DD. Only with --create.
+  --release-date <date>     The release date, YYYY-MM-DD. With --release, the default is
+                            the release date of the version, or today if it has none.
+  --dry-run                 Print the write request and change nothing in Jira.
+EOF
+  exit 2
+}
+
+# Exit if the value is not a real date in the form YYYY-MM-DD.
+check_date() {
+  local value="$1" option="$2"
+  # The round trip through jq catches dates that do not exist, such as 2027-02-31.
+  if [[ ! "$value" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] \
+    || ! jq --exit-status --null-input --arg d "$value" '($d | strptime("%Y-%m-%d") | mktime | strftime("%Y-%m-%d")) == $d' >/dev/null 2>&1; then
+    echo "Not a date in the form YYYY-MM-DD for $option: $value" >&2
+    exit 2
+  fi
+}
+
+# Print the name without the spaces at the start and the end. Exit if it is empty, not one line or too long.
+clean_name() {
+  local name
+  name="$(sed -E 's/^[[:space:]]+|[[:space:]]+$//g' <<<"$1")"
+  [[ -n "$name" ]] || { echo "The version name is empty." >&2; exit 2; }
+  [[ "$name" != *$'\n'* ]] || { echo "The version name must be one line." >&2; exit 2; }
+  (( ${#name} <= 255 )) || { echo "The version name is longer than 255 characters." >&2; exit 2; }
+  echo "$name"
+}
+
+project="TILA"
+mode="list"
+name=""
+description=""
+start_date=""
+release_date=""
+dry_run=false
+
+while [[ $# -gt 0 ]]; do
+  option="$1"
+  if [[ "$option" == "--dry-run" ]]; then
+    dry_run=true
+    shift
+    continue
+  fi
+  [[ $# -ge 2 ]] || { echo "Missing value for $option" >&2; usage; }
+  value="$2"
+  shift 2
+  case "$option" in
+    --project)
+      [[ "$value" =~ ^[A-Z][A-Z0-9]*$ ]] || { echo "Not a Jira project key: $value" >&2; usage; }
+      project="$value"
+      ;;
+    --create | --release)
+      [[ "$mode" == list ]] || { echo "Give only one --create or --release." >&2; usage; }
+      mode="${option#--}"
+      name="$(clean_name "$value")"
+      ;;
+    --description)
+      [[ "$value" != *$'\n'* ]] || { echo "The description must be one line." >&2; exit 2; }
+      description="$value"
+      ;;
+    --start-date)
+      check_date "$value" "$option"
+      start_date="$value"
+      ;;
+    --release-date)
+      check_date "$value" "$option"
+      release_date="$value"
+      ;;
+    *)
+      echo "Unknown option: $option" >&2
+      usage
+      ;;
+  esac
+done
+
+case "$mode" in
+  list)
+    [[ -z "$description" && -z "$start_date" && -z "$release_date" && "$dry_run" == false ]] \
+      || { echo "--description, --start-date, --release-date and --dry-run need --create or --release." >&2; usage; }
+    ;;
+  release)
+    [[ -z "$description" && -z "$start_date" ]] \
+      || { echo "--description and --start-date work only with --create." >&2; usage; }
+    ;;
+esac
+if [[ -n "$start_date" && -n "$release_date" && "$start_date" > "$release_date" ]]; then
+  echo "The start date $start_date is after the release date $release_date." >&2
+  exit 2
+fi
+
+load_credentials
+
+versions="$(api "rest/api/2/project/$project/versions")"
+
+if [[ "$mode" == list ]]; then
+  jq '[.[] | {id, name, description, startDate, releaseDate, released, archived}]' <<<"$versions"
+  exit 0
+fi
+
+# Jira compares version names without case.
+version="$(jq --arg n "$name" '[.[] | select((.name | ascii_downcase) == ($n | ascii_downcase))] | first // empty' <<<"$versions")"
+
+if [[ "$mode" == create ]]; then
+  if [[ -n "$version" ]]; then
+    echo "Skipped: $project already has the version $(jq --raw-output '.name' <<<"$version")."
+    exit 0
+  fi
+  path="rest/api/2/version"
+  method=POST
+  body="$(
+    jq --null-input --compact-output \
+      --arg project "$project" --arg name "$name" --arg description "$description" \
+      --arg start "$start_date" --arg release "$release_date" \
+      '{project: $project, name: $name}
+      | if $description != "" then .description = $description else . end
+      | if $start != "" then .startDate = $start else . end
+      | if $release != "" then .releaseDate = $release else . end'
+  )"
+  change="Created the version $name in $project."
+else
+  [[ -n "$version" ]] || { echo "Not a version in $project: $name" >&2; exit 2; }
+  id="$(jq --raw-output '.id' <<<"$version")"
+  name="$(jq --raw-output '.name' <<<"$version")"
+  if [[ "$(jq --raw-output '.released' <<<"$version")" == true ]]; then
+    echo "Skipped: the version $name is already released."
+    exit 0
+  fi
+  # Releasing a version with open issues hides unfinished work. Close or move those issues first.
+  jql="$(jq --raw-output --null-input --arg id "$id" '"fixVersion = \($id) AND statusCategory != Done ORDER BY key ASC" | @uri')"
+  open_issues="$(api "rest/api/2/search/jql?jql=$jql&fields=status&maxResults=100" \
+    | jq --raw-output '[.issues[] | "\(.key) (\(.fields.status.name))"] | join(", ")')"
+  if [[ -n "$open_issues" ]]; then
+    echo "The version $name has open issues: $open_issues" >&2
+    echo "Close them or move them to another version first." >&2
+    exit 2
+  fi
+  [[ -n "$release_date" ]] || release_date="$(jq --raw-output '.releaseDate // empty' <<<"$version")"
+  [[ -n "$release_date" ]] || release_date="$(date +%Y-%m-%d)"
+  path="rest/api/2/version/$id"
+  method=PUT
+  body="$(jq --null-input --compact-output --arg d "$release_date" '{released: true, releaseDate: $d}')"
+  change="Marked the version $name as released on $release_date."
+fi
+
+if [[ "$dry_run" == true ]]; then
+  echo "Dry run. Nothing is changed in Jira."
+  echo
+  echo "$method $base_url/$path"
+  jq . <<<"$body"
+  echo "Change: $change"
+  exit 0
+fi
+
+result="$(send "$method" "$path" "$body")"
+id="$(jq --raw-output '.id' <<<"$result")"
+echo "$change"
+echo "$base_url/projects/$project/versions/$id"

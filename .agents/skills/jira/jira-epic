@@ -23,7 +23,7 @@ load_credentials
 
 # The old `rest/api/2/search` is removed from Jira Cloud. `search/jql` pages with `nextPageToken`.
 # The API v2 version returns the description as wiki markup, the same as `jira-issue`.
-fields="summary,status,issuetype,assignee,labels,issuelinks,attachment"
+fields="summary,status,issuetype,assignee,labels,fixVersions,issuelinks,attachment"
 [[ "$with_description" == false ]] || fields="$fields,description"
 jql="$(jq --raw-output --null-input --arg k "$key" '"parent = \($k) ORDER BY key ASC" | @uri')"
 
@@ -51,6 +51,7 @@ jq --arg base "$base_url" --argjson with_description "$with_description" '
         status: .fields.status.name,
         assignee: .fields.assignee.displayName,
         labels: .fields.labels,
+        fixVersions: [.fields.fixVersions[]?.name],
         links: [
           .fields.issuelinks[]?
           | if .outwardIssue then {type: .type.name, direction: .type.outward, key: .outwardIssue.key}

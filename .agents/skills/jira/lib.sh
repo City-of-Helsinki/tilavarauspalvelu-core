@@ -51,6 +51,28 @@ check_text_file() {
   fi
 }
 
+# Exit if the fix version name is empty or not one line.
+check_version_name() {
+  [[ -n "${1//[[:space:]]/}" ]] || { echo "The fix version name is empty." >&2; exit 2; }
+  [[ "$1" != *$'\n'* ]] || { echo "The fix version name must be one line." >&2; exit 2; }
+}
+
+# Print the exact name of the version in the project versions JSON (rest/api/2/project/<key>/versions)
+# that matches the name without case. Exit with the allowed names if there is none.
+# Archived versions are left out, because Jira does not set them on issues.
+resolve_version() {
+  local versions="$1" name="$2" project="$3" found
+  found="$(jq --raw-output --arg n "$name" \
+    '[.[] | select((.archived | not) and (.name | ascii_downcase) == ($n | ascii_downcase))] | first // empty | .name' <<<"$versions")"
+  if [[ -z "$found" ]]; then
+    echo "Not a version in $project: $name" >&2
+    echo "Versions: $(jq --raw-output '[.[] | select(.archived | not) | .name] | if length > 0 then join(", ") else "none" end' <<<"$versions")" >&2
+    echo "Create the version first with jira-version --create." >&2
+    exit 2
+  fi
+  echo "$found"
+}
+
 # Set link_type, link_text and link_body for a link option between issue `key` and issue `other`.
 # The two views of a link use the field names in opposite ways. For "A blocks B":
 # - In issue A, the link has `outwardIssue: B`. In issue B, it has `inwardIssue: A`.
