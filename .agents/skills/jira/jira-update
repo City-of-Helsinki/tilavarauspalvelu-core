@@ -142,7 +142,7 @@ if (( ${#add_versions[@]} + ${#remove_versions[@]} > 0 )); then
   for name in ${add_versions[@]+"${add_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project")"); done
   add_versions=(${resolved[@]+"${resolved[@]}"})
   resolved=()
-  for name in ${remove_versions[@]+"${remove_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project")"); done
+  for name in ${remove_versions[@]+"${remove_versions[@]}"}; do resolved+=("$(resolve_version "$project_versions" "$name" "$project" remove)"); done
   remove_versions=(${resolved[@]+"${resolved[@]}"})
   for name in ${add_versions[@]+"${add_versions[@]}"}; do
     ! contains "$name" ${remove_versions[@]+"${remove_versions[@]}"} \
