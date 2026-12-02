@@ -1,7 +1,8 @@
+from decimal import Decimal
 from typing import TYPE_CHECKING, ClassVar
 
 from django.db import models
-from django.db.models.functions import Concat
+from django.db.models.functions import Coalesce, Concat
 from django.utils.translation import gettext_lazy as _
 from django_nh3.models import Nh3TextField
 from lazy_managers import LazyModelAttribute, LazyModelManager
@@ -12,10 +13,11 @@ from tilavarauspalvelu.enums import (
     ApplicationSectionStatusChoice,
     ApplicationStatusChoice,
     MunicipalityChoice,
+    ReservationStateChoice,
     ReserveeType,
 )
 from utils.auditlog_util import AuditLogger
-from utils.db import Now
+from utils.db import Now, SubquerySum
 from utils.fields.model import TextChoicesField
 from utils.mixins import SerializableModelMixin
 
@@ -238,6 +240,82 @@ class Application(SerializableModelMixin, models.Model):
                 ]
             )
         ).exists()
+
+    @lookup_property
+    def total_price() -> Decimal:
+        """
+        The sum of the prices of the reservations of this application that are going to occur.
+        The reservations exist after the application round is handled.
+        """
+        from tilavarauspalvelu.models import ReservationPriceLine
+
+        price_lines = (
+            ReservationPriceLine.objects
+            .filter(
+                reservation__reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=(
+                    models.OuterRef("pk")
+                ),
+                reservation__state__in=ReservationStateChoice.states_going_to_occur,
+            )
+            .annotate(final_amount=Coalesce("override_amount", "amount"))
+            .values("final_amount")
+        )
+        return Coalesce(  # type: ignore[return-value]
+            SubquerySum(
+                queryset=price_lines,
+                aggregate_field="final_amount",
+                output_field=models.DecimalField(max_digits=10, decimal_places=2),
+            ),
+            models.Value(Decimal("0.00")),
+            output_field=models.DecimalField(max_digits=10, decimal_places=2),
+        )
+
+    @total_price.override
+    def _(self) -> Decimal:
+        from tilavarauspalvelu.models import ReservationPriceLine
+
+        price_lines = ReservationPriceLine.objects.filter(
+            reservation__reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=self,
+            reservation__state__in=ReservationStateChoice.states_going_to_occur,
+        )
+        result = price_lines.aggregate(
+            total=Coalesce(
+                models.Sum(Coalesce("override_amount", "amount")),
+                models.Value(Decimal("0.00")),
+                output_field=models.DecimalField(max_digits=10, decimal_places=2),
+            ),
+        )
+        return result["total"]
+
+    @lookup_property
+    def requires_confirmation() -> bool:
+        """A paid application requires that the applicant confirms it before the round's confirmation deadline."""
+        from tilavarauspalvelu.models import ReservationPriceLine
+
+        # Price lines cannot be negative, so one paid line makes the total price over zero.
+        paid_price_lines = ReservationPriceLine.objects.annotate(
+            final_amount=Coalesce("override_amount", "amount")
+        ).filter(
+            reservation__reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=(
+                models.OuterRef("pk")
+            ),
+            reservation__state__in=ReservationStateChoice.states_going_to_occur,
+            final_amount__gt=0,
+        )
+        return models.Exists(paid_price_lines)  # type: ignore[return-value]
+
+    @requires_confirmation.override
+    def _(self) -> bool:
+        from tilavarauspalvelu.models import ReservationPriceLine
+
+        paid_price_lines = ReservationPriceLine.objects.annotate(
+            final_amount=Coalesce("override_amount", "amount")
+        ).filter(
+            reservation__reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=self,
+            reservation__state__in=ReservationStateChoice.states_going_to_occur,
+            final_amount__gt=0,
+        )
+        return paid_price_lines.exists()
 
     @lookup_property
     def applicant() -> str:
