@@ -22,6 +22,8 @@ class PriceComponentNode(DjangoNode[PriceComponent, AnyUser]):
             "price_unit",
             "can_apply_for_discount",
             "is_adjustable",
+            "min_total_duration",
+            "max_total_duration",
             "material_price_description",
             "tax_level",
             "sales_item",
