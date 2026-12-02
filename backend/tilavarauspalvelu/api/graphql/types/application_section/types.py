@@ -168,6 +168,11 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
                 parent=optimizer,
             ),
         )
+        # A join would skip the manual optimizer below, and each row would load its units again.
+        optimizer.select_related.pop("application", None)
+        optimizer.prefetch_related["application"] = application_optimizer
+        optimizer.only_fields.append("application")
+
         # The optimizer passes the default queryset of the model, which has the custom queryset methods.
         application_optimizer.manual_optimizers["units_for_permissions"] = cls._add_units_for_permissions  # type: ignore[assignment]
 

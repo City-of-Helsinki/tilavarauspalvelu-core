@@ -62,6 +62,14 @@ def unit_of_section(application: Application, *, name: str) -> Unit:
     return option.reservation_unit.unit
 
 
+def move_section_to_unit(application: Application, *, name: str, unit: Unit) -> None:
+    section = application.application_sections.get(name=name)
+    option = section.reservation_unit_options.get()
+    reservation_unit = option.reservation_unit
+    reservation_unit.unit = unit
+    reservation_unit.save(update_fields=["unit"])
+
+
 def send_results(application: Application) -> None:
     application_round = application.application_round
     application_round.sent_at = local_datetime()
@@ -283,3 +291,46 @@ def test_application__query__section_price__unit_staff_sees_through_allocation(g
     assert response.node(0) == {
         "reservationUnitOption": {"applicationSection": {"name": "Kevät", "totalPrice": "30.00"}},
     }
+
+
+# ── Query counts ──
+
+
+def test_application__query__prices_of_many_applications_do_not_grow_queries(graphql: GraphQLClient) -> None:
+    first_application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(first_application, name="Kevät")
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    response = graphql(applications_query(fields=FIELDS))
+    assert response.has_errors is False, response.errors
+    response.assert_query_count(13)
+
+    for _ in range(2):
+        application = create_handled_application(user=UserFactory.create())
+        move_section_to_unit(application, name="Kevät", unit=unit)
+
+    response = graphql(applications_query(fields=FIELDS))
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 3
+    response.assert_query_count(13)
+
+
+def test_application__query__section_prices_of_many_sections_do_not_grow_queries(graphql: GraphQLClient) -> None:
+    first_application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(first_application, name="Kevät")
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    response = graphql(sections_query(fields="name totalPrice application { pk }"))
+    assert response.has_errors is False, response.errors
+    response.assert_query_count(10)
+
+    for _ in range(2):
+        application = create_handled_application(user=UserFactory.create())
+        move_section_to_unit(application, name="Kevät", unit=unit)
+
+    response = graphql(sections_query(fields="name totalPrice application { pk }"))
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 3
+    response.assert_query_count(10)
