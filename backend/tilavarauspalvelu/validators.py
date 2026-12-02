@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import datetime
 import re
 from typing import TYPE_CHECKING, Any
@@ -117,7 +115,7 @@ def validate_string_time(value: str) -> None:
     for input_format in INPUT_FORMATS:
         try:
             datetime.datetime.strptime(value, input_format)  # noqa: DTZ007
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             continue
         return
 

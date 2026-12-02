@@ -7,7 +7,7 @@ classifiers = [
     # This prevents accidentally running 'poetry publish'
     "Private :: Do Not Upload",
 ]
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.14,<3.15"
 dynamic = ["dependencies"]  # Use tool.poetry for dependency management
 
 [tool.poetry]
@@ -20,7 +20,7 @@ dj-database-url = "3.1.2"
 django-cors-headers = "4.9.0"
 django-environment-config = { version = "0.2.4", extras = ["db"] }
 django-filter = "26.2"
-django-health-check = "4.8.0"
+django-health-check = "4.11.4"
 django-helusers = "1.1.0"
 django-jinja = "2.11.0"
 django-lazy-managers = "0.1.0"
@@ -167,7 +167,7 @@ strict_settings = false
 [tool.ruff]
 fix = true
 line-length = 120
-target-version = "py313"
+target-version = "py314"
 extend-exclude = [
     "local_settings.py",
     "migrations",
@@ -408,7 +408,8 @@ task-tags = ["TODO", "FIXME", "XXX", "type"]
     "FBT001",   # Filtersets filter_* methods require three positional arguments, last one being boolean.
 ]
 "tilavarauspalvelu/api/graphql/types/application_round_time_slot/types.py" = [
-    "I002"      # Importing `TYPE_CHECKING` to this file causes ImportError for `tilavarauspalvelu.api.graphql.schema.schema` due to `TypedDictListField` inspecting TimeSlot type annotations when converting to a GraphQL field
+    "I002",     # Importing `TYPE_CHECKING` to this file causes ImportError for `tilavarauspalvelu.api.graphql.schema.schema` due to `TypedDictListField` inspecting TimeSlot type annotations when converting to a GraphQL field
+    "TC003",    # `datetime` needs to remain a runtime import for `TypedDictListField` to resolve `TimeSlot` annotations
 ]
 "tests/*.py" = [
     "ARG",      # Allow unused arguments in tests (These are usually fixtures)
@@ -433,11 +434,7 @@ task-tags = ["TODO", "FIXME", "XXX", "type"]
 
 [tool.ruff.lint.isort]
 split-on-trailing-comma = false
-required-imports = [
-    "from __future__ import annotations",
-]
 section-order = [
-    "future",
     "standard-library",
     "third-party",
     "first-party",
@@ -482,6 +479,8 @@ exempt-modules = [
 "django.db.models.functions.Now".msg = "Use `utils.db.Now` instead."
 
 "typing.cast".msg = "Annotate the variable and add `# type: ignore[...]` with the error code that mypy reports instead."
+
+"__future__.annotations".msg = "Use Python 3.14+ deferred annotations instead."
 
 [tool.ruff.lint.flake8-import-conventions]
 banned-from = [

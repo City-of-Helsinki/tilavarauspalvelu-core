@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import copy
 import datetime
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
