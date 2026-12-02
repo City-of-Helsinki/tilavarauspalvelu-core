@@ -102,6 +102,23 @@ Without tag keys, the script shows `environment`, `url`, `transaction` and `rele
 `exception` is the outermost exception that has a message. It often has the ID of the failed request.
 The script stops after 2000 events and then sets `truncated` to true.
 
+### List the spans of a trace
+
+To see what the client and the backend did around one event, add `--spans` before the issue.
+Give the issue URL with the event ID, or the script uses the latest event:
+
+```bash
+.agents/skills/sentry/sentry-issue --spans 'https://city-of-helsinki.sentry.io/issues/163098412/events/271f36d51af44b4db70d24877ab221bb/'
+```
+
+The script lists the spans in the trace of the event, oldest first, one day before and after the event.
+Each span has its start time, duration, project, transaction, op and description.
+The backend names a GraphQL transaction after its operation, for example `/graphql/ ListInProgressReservations`.
+A gap between a span and its first child span is time that no span covers.
+The output is long. Read it from the saved file with `jq`, for example only the `http.client` and `http.server` spans.
+The list works only when the trace was sampled. Then `spans` in the event is more than 0.
+`spans` in the event is an estimate from the sample rate, so it can be larger than the count in the list.
+
 ### Use only one environment
 
 An issue can have events from many environments, for example `testing` and `production`.
