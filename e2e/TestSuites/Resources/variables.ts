@@ -5,6 +5,8 @@ export const URL_PROD = "https://varaamo.hel.fi/";
 export const URL_ADMIN = "https://varaamo.test.hel.ninja/kasittely";
 export const URL_DJANGO_ADMIN = "https://varaamo.test.hel.ninja/admin/login/";
 export const URL_MAIL = "https://www.google.com/intl/fi/gmail/about/";
+// The API of the opening hours service (Aukiolosovellus, Hauki)
+export const URL_OPENING_HOURS_API = "https://hauki.api.test.hel.ninja";
 export const DOWNLOAD_DIR = `${import.meta.dirname}/downloads`;
 export const EMAIL_FILE_PATH = `${import.meta.dirname}/downloads/cleaned_emails.json`;
 // The admin's login for the notification tests, which TestSuites/notifications_login.setup.ts saves. It's a session,
@@ -45,6 +47,9 @@ export const RECURRING_UNIT_MALMI = "KAUSIVARAUS yksikkö Malmi (AUTOMAATIOTESTI
 export const RECURRING_UNIT_KESKUSTA = "KAUSIVARAUS yksikkö Keskusta (AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const UNIT_LOCATION = "Harakka, piilokoju";
 export const UNIT_NAME_FOR_PICTURE_TEST = "Maksuton Mankeli";
+// The space of the reservation unit that the admin creates: the part space of the test data's space hierarchy.
+// A reservation unit on it and "Hierarkia, koko tila" block each other's times.
+export const NEW_RESERVATION_UNIT_SPACE = "Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA)";
 // The seasonal application's times: a weekday, and the start and end of the times painted in the calendar. The
 // calendar paints only inside the seasonal units' opening hours, 09:00–21:00 in the test data.
 export const RECURRING_THU_19_21_PRIMARY = ["Torstai", "19:00", "21:00"] as const;

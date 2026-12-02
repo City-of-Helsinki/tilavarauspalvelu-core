@@ -8,7 +8,10 @@ import { AdminMyUnits } from "./PO/Admin/admin_my_units";
 import { AdminNavigationMenu } from "./PO/Admin/admin_navigation_menu";
 import { AdminNotifications } from "./PO/Admin/admin_notifications";
 import { AdminNotificationsCreatePage } from "./PO/Admin/admin_notifications_create_page";
+import { AdminOpeningHours } from "./PO/Admin/admin_opening_hours";
+import { AdminReservationUnitEditor } from "./PO/Admin/admin_reservation_unit_editor";
 import { AdminReservations } from "./PO/Admin/admin_reservations";
+import { AdminUnits } from "./PO/Admin/admin_units";
 import { DjangoAdmin } from "./PO/Admin/django_admin";
 import { AppAdmin } from "./PO/App/app_admin";
 import { AppCommon } from "./PO/App/app_common";
@@ -29,6 +32,7 @@ import { RecurringApplicationsPageSent } from "./PO/User/recurring_applications_
 import { ReservationCalendar } from "./PO/User/reservation_calendar";
 import { ReservationLownav } from "./PO/User/reservation_lownav";
 import { ReservationUnitBookingDetails } from "./PO/User/reservation_unit_booking_details";
+import { ReservationUnitPage } from "./PO/User/reservation_unit_page";
 import { ReservationUnitReservationReceipt } from "./PO/User/reservation_unit_reservation_receipt";
 import { ReservationUnitReserverInfo } from "./PO/User/reservation_unit_reserver_info";
 import { ReservationUnitReserverTypes } from "./PO/User/reservation_unit_reserver_types";
@@ -59,7 +63,10 @@ export class Pages {
   readonly adminNavigationMenu = new AdminNavigationMenu(this);
   readonly adminNotifications = new AdminNotifications(this);
   readonly adminNotificationsCreatePage = new AdminNotificationsCreatePage(this);
+  readonly adminOpeningHours = new AdminOpeningHours(this);
   readonly adminReservations = new AdminReservations(this);
+  readonly adminReservationUnitEditor = new AdminReservationUnitEditor(this);
+  readonly adminUnits = new AdminUnits(this);
   readonly appAdmin = new AppAdmin(this);
   readonly appCommon = new AppCommon(this);
   readonly appUser = new AppUser(this);
@@ -85,6 +92,7 @@ export class Pages {
   readonly reservationCalendar = new ReservationCalendar(this);
   readonly reservationLownav = new ReservationLownav(this);
   readonly reservationUnitBookingDetails = new ReservationUnitBookingDetails(this);
+  readonly reservationUnitPage = new ReservationUnitPage(this);
   readonly reservationUnitReservationReceipt = new ReservationUnitReservationReceipt(this);
   readonly reservationUnitReserverInfo = new ReservationUnitReserverInfo(this);
   readonly reservationUnitReserverTypes = new ReservationUnitReserverTypes(this);

@@ -122,8 +122,17 @@ export const test = base.extend<
   adminNotificationsCreatePage: async ({ pages }, use) => {
     await use(pages.adminNotificationsCreatePage);
   },
+  adminOpeningHours: async ({ pages }, use) => {
+    await use(pages.adminOpeningHours);
+  },
   adminReservations: async ({ pages }, use) => {
     await use(pages.adminReservations);
+  },
+  adminReservationUnitEditor: async ({ pages }, use) => {
+    await use(pages.adminReservationUnitEditor);
+  },
+  adminUnits: async ({ pages }, use) => {
+    await use(pages.adminUnits);
   },
   appAdmin: async ({ pages }, use) => {
     await use(pages.appAdmin);
@@ -199,6 +208,9 @@ export const test = base.extend<
   },
   reservationUnitBookingDetails: async ({ pages }, use) => {
     await use(pages.reservationUnitBookingDetails);
+  },
+  reservationUnitPage: async ({ pages }, use) => {
+    await use(pages.reservationUnitPage);
   },
   reservationUnitReservationReceipt: async ({ pages }, use) => {
     await use(pages.reservationUnitReservationReceipt);
