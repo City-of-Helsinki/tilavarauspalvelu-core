@@ -74,6 +74,9 @@ class ApplicationRound(models.Model):
     handled_at = models.DateTimeField(null=True, blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
 
+    # When applicants must confirm their paid applications at the latest
+    confirmation_deadline = models.DateTimeField(null=True, blank=True)
+
     application_form = TextChoicesField(
         enum=ApplicationFormType,
         default=ApplicationFormType.DEFAULT_FORM,
@@ -95,6 +98,13 @@ class ApplicationRound(models.Model):
         blank=True,
         null=True,
         limit_choices_to=models.Q(terms_type=TermsOfUseTypeChoices.RECURRING),
+    )
+    subscription_merchant = models.ForeignKey(
+        "tilavarauspalvelu.PaymentMerchant",
+        related_name="application_rounds",
+        on_delete=models.PROTECT,
+        blank=True,
+        null=True,
     )
 
     objects: ClassVar[ApplicationRoundManager] = LazyModelManager.new()

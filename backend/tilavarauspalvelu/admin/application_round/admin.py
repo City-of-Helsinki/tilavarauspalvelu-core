@@ -75,6 +75,15 @@ class ApplicationRoundAdmin(TVPAuditlogHistoryAdminMixin, ExtraButtonsMixin, Tab
             },
         ),
         (
+            _("Payment"),
+            {
+                "fields": [
+                    "confirmation_deadline",
+                    "subscription_merchant",
+                ],
+            },
+        ),
+        (
             _("Criteria"),
             {
                 "fields": ["criteria"],
