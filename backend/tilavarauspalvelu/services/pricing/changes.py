@@ -109,6 +109,10 @@ def _validate_changed_component(
     component.validators.validate_valid_from_before_valid_until()
     component.validators.validate_discount_only_when_paid()
     component.validators.validate_base_is_adjustable()
+    component.validators.validate_total_duration_positive()
+    component.validators.validate_min_total_duration_before_max()
+    component.validators.validate_base_has_no_conditions()
+    component.validators.validate_total_duration_surcharge_is_fixed()
     component.validators.validate_sales_item_matches_tax_level()
 
     component.validators.validate_option_belongs_to_pricing_group_unit_group()
@@ -129,6 +133,10 @@ def _validate_new_component(
     component.validators.validate_valid_from_before_valid_until()
     component.validators.validate_discount_only_when_paid()
     component.validators.validate_base_is_adjustable()
+    component.validators.validate_total_duration_positive()
+    component.validators.validate_min_total_duration_before_max()
+    component.validators.validate_base_has_no_conditions()
+    component.validators.validate_total_duration_surcharge_is_fixed()
     component.validators.validate_sales_item_matches_tax_level()
 
     component.validators.validate_option_belongs_to_pricing_group_unit_group()
