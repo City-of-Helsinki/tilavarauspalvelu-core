@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 from graphene_django_extensions.testing import build_query
 
-from tilavarauspalvelu.enums import PaymentType, PriceUnit
+from tilavarauspalvelu.enums import PaymentType, PriceComponentKind, PriceUnit
 from tilavarauspalvelu.models import Reservation
 from tilavarauspalvelu.services.pricing.price_lines import set_reservation_price_lines
 from tilavarauspalvelu.typing import error_codes
@@ -143,6 +143,53 @@ def test_reservation_price__same_as_reservation_price_lines(graphql: GraphQLClie
     ]
     assert len(saved_lines) == 2
     assert response.first_query_object == {"lines": saved_lines, "total": str(reservation.total_price)}
+
+
+def test_reservation_price__surcharge_with_total_duration(graphql: GraphQLClient) -> None:
+    reservation_unit = ReservationUnitFactory.create()
+    pricing_group = PricingGroupFactory.create()
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=pricing_group,
+        begins=JAN_1,
+    )
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.FIXED,
+    )
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        amount=Decimal(50),
+        price_unit=PriceUnit.FIXED,
+        min_total_duration=datetime.timedelta(hours=6),
+    )
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        amount=Decimal(20),
+        price_unit=PriceUnit.FIXED,
+        max_total_duration=datetime.timedelta(hours=6),
+    )
+
+    query = build_query(
+        "reservationPrice",
+        fields="lines { amount } total",
+        reservation_unit=reservation_unit.pk,
+        begins_at=local_datetime(2026, 2, 1, 10).isoformat(),
+        ends_at=local_datetime(2026, 2, 1, 16).isoformat(),
+    )
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert response.first_query_object == {
+        "lines": [{"amount": "100.00"}, {"amount": "50.00"}],
+        "total": "150.00",
+    }
 
 
 # ── Price option ──
