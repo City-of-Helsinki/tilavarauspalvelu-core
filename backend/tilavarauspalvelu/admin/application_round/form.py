@@ -1,6 +1,8 @@
+import datetime
 from typing import Any
 
 from django import forms
+from django.contrib.admin import widgets
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -10,6 +12,7 @@ from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
 from tilavarauspalvelu.models import ApplicationRound, ReservationUnit
 from tilavarauspalvelu.services.pricing.application_round_options import check_application_round_change
 from utils.date_utils import utc_datetime
+from utils.fields.forms import SplitDateTimeWithDefaultTimeField
 from utils.utils import only_django_validation_errors
 
 
@@ -33,6 +36,17 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "handled": ApplicationRoundStatusChoice.HANDLED.label,
             "results_sent": ApplicationRoundStatusChoice.RESULTS_SENT.label,
         },
+    )
+
+    confirmation_deadline = SplitDateTimeWithDefaultTimeField(
+        default_time=datetime.time(23, 59),
+        widget=widgets.AdminSplitDateTime(),
+        required=False,
+        label=_("Confirmation deadline"),
+        help_text=_(
+            "Applicants must confirm their paid applications by this date and time. "
+            "If the time is empty, it is 23:59. Required before the results of a paid round are sent."
+        ),
     )
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -121,6 +135,7 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "public_display_ends_at": _("Public display end date and time"),
             "handled_at": _("Handled date"),
             "sent_at": _("Sent date"),
+            "subscription_merchant": _("Subscription merchant"),
             "purposes": _("IntendedUses"),
             "application_form": _("Application form"),
             "terms_of_use": pgettext_lazy("ApplicationRound", "Terms of use"),
@@ -147,6 +162,10 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "public_display_ends_at": _("End date and time when application round is visible to public."),
             "handled_at": _("When the application round was handled."),
             "sent_at": _("When the application round applications were sent to applicants."),
+            "subscription_merchant": _(
+                "Payment merchant for the subscriptions of paid applications. "
+                "Required before the results of a paid round are sent."
+            ),
             "purposes": _("IntendedUses that are allowed in this application period."),
             "application_form": _(
                 "Which application form is used in this application round. "
