@@ -29,6 +29,8 @@ class PriceComponentFactory(GenericDjangoModelFactory[PriceComponent]):
 
     can_apply_for_discount = False
     is_adjustable = True
+    min_total_duration = None
+    max_total_duration = None
     material_price_description = ""
 
     tax_level = ForeignKeyFactory("tests.factories.TaxLevelFactory", required=True)
