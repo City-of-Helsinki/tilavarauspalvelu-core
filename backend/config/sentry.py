@@ -47,8 +47,12 @@ def init_sentry(
             "http_bodies": [],
             "url_query_params": {"mode": "off"},
             "graphql": {"document": True, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
             "database_query_data": False,
             "queues": False,
+            # An omitted option collects data. The denylist mode replaces sensitive variable names, such as passwords.
+            "stack_frame_variables": {"mode": "denylist"},
         },
         profile_session_sample_rate=profile_session_sample_rate,
         profile_lifecycle="trace",
