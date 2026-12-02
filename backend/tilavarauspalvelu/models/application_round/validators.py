@@ -1,8 +1,9 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ErrorDetail, ValidationError
 
+from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import utc_datetime
 
 if TYPE_CHECKING:
@@ -28,3 +29,21 @@ class ApplicationRoundValidator:
 
         msg = "Application round is not open for applications"
         raise ValidationError(msg)
+
+    def validate_ready_to_send_paid_results(self) -> None:
+        details: list[ErrorDetail] = []
+
+        if self.application_round.confirmation_deadline is None:
+            msg = "Application round has paid reservation units but no confirmation deadline."
+            details.append(ErrorDetail(msg, code=error_codes.APPLICATION_ROUND_CONFIRMATION_DEADLINE_MISSING))
+
+        elif self.application_round.confirmation_deadline <= utc_datetime():
+            msg = "The confirmation deadline of the application round has passed."
+            details.append(ErrorDetail(msg, code=error_codes.APPLICATION_ROUND_CONFIRMATION_DEADLINE_PASSED))
+
+        if self.application_round.subscription_merchant_id is None:
+            msg = "Application round has paid reservation units but no subscription merchant."
+            details.append(ErrorDetail(msg, code=error_codes.APPLICATION_ROUND_SUBSCRIPTION_MERCHANT_MISSING))
+
+        if details:
+            raise ValidationError(details)
