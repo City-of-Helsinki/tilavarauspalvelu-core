@@ -115,10 +115,10 @@ const Ellipsis = styled.span`
   }
 `;
 
-const RemoveButton = styled(Button)`
+const RemoveButton = styled.button`
   position: absolute;
   top: 0;
-  right: 0;
+  right: var(--spacing-3-xs);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -376,9 +376,6 @@ export function SuitableTimeRangeForm({
                       {problem && `, ${problem}`}
                     </HiddenText>
                     <RemoveButton
-                      type="button"
-                      size={ButtonSize.Small}
-                      variant={ButtonVariant.Secondary}
                       onClick={() => handleRemove(position)}
                       aria-label={t("application:TimeSelector.form.removeTime", {
                         time: `${time}, ${priorityLabel}`,
