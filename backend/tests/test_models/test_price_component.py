@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from django.db import IntegrityError
 
-from tilavarauspalvelu.enums import PriceComponentKind
+from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
 from tilavarauspalvelu.models import PriceComponent
 
 from tests.factories import PriceComponentFactory
@@ -71,6 +71,109 @@ def test_price_component__surcharge_can_be_not_adjustable() -> None:
 
     component = PriceComponent.objects.get(pk=component.pk)
     assert component.is_adjustable is False
+
+
+# ── Total duration ──
+
+
+@pytest.mark.parametrize(
+    ("min_total_duration", "max_total_duration"),
+    [
+        (datetime.timedelta(), None),
+        (datetime.timedelta(hours=-1), None),
+        (None, datetime.timedelta()),
+        (None, datetime.timedelta(hours=-1)),
+    ],
+)
+def test_price_component__total_duration_must_be_positive(
+    min_total_duration: datetime.timedelta | None,
+    max_total_duration: datetime.timedelta | None,
+) -> None:
+    with pytest.raises(IntegrityError) as error:
+        PriceComponentFactory.create(
+            kind=PriceComponentKind.SURCHARGE,
+            price_unit=PriceUnit.FIXED,
+            min_total_duration=min_total_duration,
+            max_total_duration=max_total_duration,
+        )
+
+    assert "price_component_total_duration_positive" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    "max_total_duration",
+    [
+        datetime.timedelta(hours=6),
+        datetime.timedelta(hours=5),
+    ],
+)
+def test_price_component__min_total_duration_must_be_less_than_max(max_total_duration: datetime.timedelta) -> None:
+    with pytest.raises(IntegrityError) as error:
+        PriceComponentFactory.create(
+            kind=PriceComponentKind.SURCHARGE,
+            price_unit=PriceUnit.FIXED,
+            min_total_duration=datetime.timedelta(hours=6),
+            max_total_duration=max_total_duration,
+        )
+
+    assert "price_component_min_total_duration_before_max" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("min_total_duration", "max_total_duration"),
+    [
+        (datetime.timedelta(hours=6), None),
+        (None, datetime.timedelta(hours=6)),
+    ],
+)
+def test_price_component__base_component_cannot_have_total_duration(
+    min_total_duration: datetime.timedelta | None,
+    max_total_duration: datetime.timedelta | None,
+) -> None:
+    with pytest.raises(IntegrityError) as error:
+        PriceComponentFactory.create(
+            kind=PriceComponentKind.BASE,
+            price_unit=PriceUnit.FIXED,
+            min_total_duration=min_total_duration,
+            max_total_duration=max_total_duration,
+        )
+
+    assert "price_component_base_has_no_conditions" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("min_total_duration", "max_total_duration"),
+    [
+        (datetime.timedelta(hours=6), None),
+        (None, datetime.timedelta(hours=6)),
+    ],
+)
+def test_price_component__surcharge_with_total_duration_must_have_fixed_price(
+    min_total_duration: datetime.timedelta | None,
+    max_total_duration: datetime.timedelta | None,
+) -> None:
+    with pytest.raises(IntegrityError) as error:
+        PriceComponentFactory.create(
+            kind=PriceComponentKind.SURCHARGE,
+            price_unit=PriceUnit.PER_HOUR,
+            min_total_duration=min_total_duration,
+            max_total_duration=max_total_duration,
+        )
+
+    assert "price_component_surcharge_with_total_duration_is_fixed" in str(error.value)
+
+
+def test_price_component__fixed_surcharge_can_have_total_duration() -> None:
+    component = PriceComponentFactory.create(
+        kind=PriceComponentKind.SURCHARGE,
+        price_unit=PriceUnit.FIXED,
+        min_total_duration=datetime.timedelta(hours=2),
+        max_total_duration=datetime.timedelta(hours=6),
+    )
+
+    component = PriceComponent.objects.get(pk=component.pk)
+    assert component.min_total_duration == datetime.timedelta(hours=2)
+    assert component.max_total_duration == datetime.timedelta(hours=6)
 
 
 # ── Validity ──
