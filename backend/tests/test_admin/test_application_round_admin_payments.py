@@ -51,6 +51,86 @@ def create_unit_with_price(*, name: str, amount: Decimal) -> ReservationUnit:
     return reservation_unit
 
 
+# ── Paid and free reservation units ──
+
+
+def test_application_round_admin__create_with_paid_units(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    first_unit = create_unit_with_price(name="Kenttä 1", amount=Decimal(10))
+    second_unit = create_unit_with_price(name="Kenttä 2", amount=Decimal(20))
+
+    url = reverse("admin:tilavarauspalvelu_applicationround_add")
+    data = round_form_data(name="Kesä", reservation_unit_pks=[first_unit.pk, second_unit.pk])
+    response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 302, response.content
+    application_round = ApplicationRound.objects.get(name_fi="Kesä")
+    assert set(application_round.reservation_units.all()) == {first_unit, second_unit}
+
+
+def test_application_round_admin__create_with_paid_and_free_units_is_rejected(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    paid_unit = create_unit_with_price(name="Kenttä 1", amount=Decimal(10))
+    free_unit = create_unit_with_price(name="Kenttä 2", amount=Decimal(0))
+    unit_without_pricing = ReservationUnitFactory.create(name="Kenttä 3")
+
+    url = reverse("admin:tilavarauspalvelu_applicationround_add")
+    data = round_form_data(
+        name="Kesä",
+        reservation_unit_pks=[paid_unit.pk, free_unit.pk, unit_without_pricing.pk],
+    )
+
+    errors: list[dict[str, Any]] = []
+    with collect_admin_form_errors(errors):
+        response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 200
+    assert errors == [
+        {
+            "code": "",
+            "message": (
+                "An application round cannot have both paid and free reservation units. "
+                "Paid in the reservation period: Kenttä 1. Free in the reservation period: Kenttä 2, Kenttä 3."
+            ),
+        },
+    ]
+    assert not ApplicationRound.objects.filter(name_fi="Kesä").exists()
+
+
+def test_application_round_admin__add_free_unit_to_paid_round_is_rejected(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    paid_unit = create_unit_with_price(name="Kenttä 1", amount=Decimal(10))
+    free_unit = create_unit_with_price(name="Kenttä 2", amount=Decimal(0))
+    application_round = ApplicationRoundFactory.create(
+        name="Kesä",
+        reservation_units=[paid_unit],
+        application_period_begins_at=datetime.datetime(2027, 1, 1, tzinfo=datetime.UTC),
+        application_period_ends_at=datetime.datetime(2027, 2, 1, tzinfo=datetime.UTC),
+        reservation_period_begin_date=datetime.date(2027, 5, 1),
+        reservation_period_end_date=datetime.date(2027, 8, 31),
+    )
+
+    url = reverse("admin:tilavarauspalvelu_applicationround_change", args=[application_round.pk])
+    data = round_form_data(name="Kesä", reservation_unit_pks=[paid_unit.pk, free_unit.pk])
+
+    errors: list[dict[str, Any]] = []
+    with collect_admin_form_errors(errors):
+        response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 200
+    assert errors == [
+        {
+            "code": "",
+            "message": (
+                "An application round cannot have both paid and free reservation units. "
+                "Paid in the reservation period: Kenttä 1. Free in the reservation period: Kenttä 2."
+            ),
+        },
+    ]
+    application_round.refresh_from_db()
+    assert list(application_round.reservation_units.all()) == [paid_unit]
+
+
 # ── Confirmation deadline and subscription merchant ──
 
 
