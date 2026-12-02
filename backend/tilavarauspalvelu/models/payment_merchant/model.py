@@ -9,8 +9,9 @@ from utils.auditlog_util import AuditLogger
 if TYPE_CHECKING:
     from lazy_managers import LazyAttribute
 
-    from tilavarauspalvelu.models import PaymentProduct, ReservationUnit, Unit
+    from tilavarauspalvelu.models import ApplicationRound, PaymentProduct, ReservationUnit, Unit
     from tilavarauspalvelu.models._base import OneToManyRelatedManager
+    from tilavarauspalvelu.models.application_round.queryset import ApplicationRoundQuerySet
     from tilavarauspalvelu.models.payment_product.queryset import PaymentProductQuerySet
     from tilavarauspalvelu.models.reservation_unit.queryset import ReservationUnitQuerySet
     from tilavarauspalvelu.models.unit.queryset import UnitQuerySet
@@ -41,6 +42,7 @@ class PaymentMerchant(models.Model):
     products: OneToManyRelatedManager[PaymentProduct, PaymentProductQuerySet]
     units: OneToManyRelatedManager[Unit, UnitQuerySet]
     reservation_units: OneToManyRelatedManager[ReservationUnit, ReservationUnitQuerySet]
+    application_rounds: OneToManyRelatedManager[ApplicationRound, ApplicationRoundQuerySet]
 
     class Meta:
         db_table = "payment_merchant"
