@@ -234,9 +234,10 @@ describe("InProgressReservationNotification", () => {
       expect(mockErrorToast).toHaveBeenCalledWith({ text: "notification:reservationCannotBeCancelled" })
     );
     expect(mockCaptureMessage).toHaveBeenCalledWith(
-      "In-progress reservation notification showed a reservation that cannot be deleted",
+      "In-progress reservation notification showed a reservation in an old state",
       {
         level: "warning",
+        tags: { action: "cancel" },
         extra: {
           reservationPk: 7,
           shownState: ReservationStateChoice.WaitingForPayment,
@@ -330,6 +331,57 @@ describe("InProgressReservationNotification", () => {
     await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith(expect.stringContaining("/paymentmethod?lang=fi")));
   });
 
+  it("warns Sentry, refreshes and opens the reservation page when the reservation is no longer waiting for payment", async () => {
+    mockReservations([createReservation({ pk: 3 })]);
+    mockReservationQ.mockResolvedValue({
+      data: { reservation: { id: "r3", state: ReservationStateChoice.Confirmed } },
+    });
+    render(<InProgressReservationNotification />);
+
+    await userEvent.click(screen.getByTestId("reservation-notification__button--checkout"));
+
+    await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith("/reservations/3/"));
+    expect(mockRouterPush).toHaveBeenCalledTimes(1);
+    expect(mockCaptureMessage).toHaveBeenCalledWith(
+      "In-progress reservation notification showed a reservation in an old state",
+      {
+        level: "warning",
+        tags: { action: "checkout" },
+        extra: {
+          reservationPk: 3,
+          shownState: ReservationStateChoice.WaitingForPayment,
+          currentState: ReservationStateChoice.Confirmed,
+          pathname: "/",
+        },
+      }
+    );
+    expect(mockRefetch).toHaveBeenCalled();
+    expect(mockErrorToast).not.toHaveBeenCalled();
+  });
+
+  it("shows a NOT_FOUND error and refreshes when paying for a reservation that no longer exists", async () => {
+    mockReservations([createReservation({ pk: 3 })]);
+    mockReservationQ.mockResolvedValue({ data: { reservation: null } });
+    render(<InProgressReservationNotification />);
+
+    await userEvent.click(screen.getByTestId("reservation-notification__button--checkout"));
+
+    await waitFor(() => expect(mockErrorToast).toHaveBeenCalledWith({ text: "errors:api:NOT_FOUND" }));
+    expect(mockRefetch).toHaveBeenCalled();
+    expect(mockRouterPush).not.toHaveBeenCalled();
+  });
+
+  it("goes to the webstore when the state check fails", async () => {
+    mockReservations([createReservation({ pk: 3 })]);
+    mockReservationQ.mockResolvedValue({ error: new ApolloError({ errorMessage: "Network error" }) });
+    render(<InProgressReservationNotification />);
+
+    await userEvent.click(screen.getByTestId("reservation-notification__button--checkout"));
+
+    await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith(expect.stringContaining("/paymentmethod?lang=fi")));
+    expect(mockCaptureMessage).not.toHaveBeenCalled();
+  });
+
   it("disables checkout when there is no checkout URL", () => {
     mockReservations([
       createReservation({ pk: 4, paymentOrder: { id: "po-4", expiresInMinutes: 30, checkoutUrl: null } }),
@@ -376,9 +428,10 @@ describe("InProgressReservationNotification", () => {
 
     await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith("/reservations/2/"));
     expect(mockCaptureMessage).toHaveBeenCalledWith(
-      "In-progress reservation notification showed a reservation that cannot be continued",
+      "In-progress reservation notification showed a reservation in an old state",
       {
         level: "warning",
+        tags: { action: "continue" },
         extra: {
           reservationPk: 2,
           shownState: ReservationStateChoice.Created,
