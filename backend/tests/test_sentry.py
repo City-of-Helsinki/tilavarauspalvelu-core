@@ -83,6 +83,31 @@ def sentry_transport() -> Iterator[EnvelopeCollector]:
 
 
 @pytest.fixture
+def project_sentry_transport() -> Iterator[EnvelopeCollector]:
+    """Start a Sentry client with the options of `init_sentry`, and collect what it sends."""
+    with patch("sentry_sdk.init") as sentry_init:
+        init_sentry(
+            dsn="https://public@example.ingest.sentry.io/1",
+            environment="testing",
+            release=None,
+            profile_session_sample_rate=None,
+        )
+
+    previous_client = sentry_sdk.get_client()
+    transport = EnvelopeCollector()
+    sentry_sdk.init(
+        **sentry_init.call_args.kwargs,
+        transport=transport,
+        default_integrations=False,
+        auto_enabling_integrations=False,
+    )
+    try:
+        yield transport
+    finally:
+        sentry_sdk.get_global_scope().set_client(previous_client)
+
+
+@pytest.fixture
 def sentry_transport_with_django_integration() -> Iterator[EnvelopeCollector]:
     previous_client = sentry_sdk.get_client()
     transport = EnvelopeCollector()
@@ -267,31 +292,13 @@ def test_sentry_is_enabled_by_default_only_in_platta_environments() -> None:
     assert Platta.SENTRY_ENABLED is True
 
 
-def test_sentry_init_reports_error_logs_except_celery_worker_request_logs() -> None:
-    with patch("sentry_sdk.init") as sentry_init:
-        init_sentry(
-            dsn="https://public@example.ingest.sentry.io/1",
-            environment="testing",
-            release=None,
-            profile_session_sample_rate=None,
-        )
+def test_sentry_init_reports_error_logs_except_celery_worker_request_logs(
+    project_sentry_transport: EnvelopeCollector,
+) -> None:
+    logging.getLogger("celery.worker.request").error("Hard time limit (%ss) exceeded", 300)
+    logging.getLogger("tilavarauspalvelu.tasks").error("Task failed")
 
-    options = sentry_init.call_args.kwargs
-    previous_client = sentry_sdk.get_client()
-    transport = EnvelopeCollector()
-    sentry_sdk.init(
-        **options,
-        transport=transport,
-        default_integrations=False,
-        auto_enabling_integrations=False,
-    )
-    try:
-        logging.getLogger("celery.worker.request").error("Hard time limit (%ss) exceeded", 300)
-        logging.getLogger("tilavarauspalvelu.tasks").error("Task failed")
-    finally:
-        sentry_sdk.get_global_scope().set_client(previous_client)
-
-    messages = [event["logentry"]["message"] for event in transport.sent_events()]
+    messages = [event["logentry"]["message"] for event in project_sentry_transport.sent_events()]
     assert messages == ["Task failed"]
 
 
@@ -300,25 +307,9 @@ def test_sentry_init_reports_error_logs_except_celery_worker_request_logs() -> N
 
 @pytest.mark.django_db
 @override_settings(SENTRY_TRACES_SAMPLE_RATE=1.0)
-def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address() -> None:
-    with patch("sentry_sdk.init") as sentry_init:
-        init_sentry(
-            dsn="https://public@example.ingest.sentry.io/1",
-            environment="testing",
-            release=None,
-            profile_session_sample_rate=None,
-        )
-
-    options = sentry_init.call_args.kwargs
-    previous_client = sentry_sdk.get_client()
-    transport = EnvelopeCollector()
-    sentry_sdk.init(
-        **options,
-        transport=transport,
-        default_integrations=False,
-        auto_enabling_integrations=False,
-    )
-
+def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
+    project_sentry_transport: EnvelopeCollector,
+) -> None:
     request = RequestFactory().post(
         "/graphql/?token=secret",
         data={"query": "query FrontPage { __typename }"},
@@ -331,11 +322,8 @@ def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
             "X-Forwarded-For": "192.0.2.1",
         },
     )
-    try:
-        WSGIHandler()(request.environ, ignore_wsgi_response)
-        spans = transport.sent_spans()
-    finally:
-        sentry_sdk.get_global_scope().set_client(previous_client)
+    WSGIHandler()(request.environ, ignore_wsgi_response)
+    spans = project_sentry_transport.sent_spans()
 
     segment_attributes = [span["attributes"] for span in spans if span["is_segment"]]
     assert len(segment_attributes) == 1
