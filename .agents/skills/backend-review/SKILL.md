@@ -17,6 +17,8 @@ Code should follow the conventions as described in these docs:
 - `.agents/docs/backend-architecture.md`
 - `.agents/docs/backend-testing.md`
 
+Check that the test data covers the change, as described in `.agents/docs/backend-test-data.md`.
+
 Also invoke the `backend-orm-review` skill for the same target.
 
 Flag any inconsistency with the conventions, even if there is a precedent
