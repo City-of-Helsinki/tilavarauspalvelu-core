@@ -6,8 +6,9 @@
 # With --environment, the script uses only the events of that environment, for example production.
 # The event and each listed event have the extra data that the client added, or null.
 # The event has its trace ID and the number of spans in the trace. The list has only the trace ID of each event.
+# With --spans, the script lists the spans in the trace of the event instead, oldest first.
 # The token is read from the secret file or from 1Password. See lib.sh.
-# Usage: sentry-issue [--events] [--environment <name>] <issue ID or URL> [tag key ...],
+# Usage: sentry-issue [--events | --spans] [--environment <name>] <issue ID or URL> [tag key ...],
 #   e.g. sentry-issue --environment production 153768154 browser.name os.name
 set -euo pipefail
 
@@ -15,8 +16,9 @@ source "$(dirname "$0")/lib.sh"
 
 usage() {
   cat >&2 <<'EOF'
-Usage: sentry-issue [--events] [--environment <name>] <issue ID or URL> [tag key ...]
+Usage: sentry-issue [--events | --spans] [--environment <name>] <issue ID or URL> [tag key ...]
   --events              List all events of the issue, not one event.
+  --spans               List the spans in the trace of the event, oldest first.
   --environment <name>  Use only the events of this environment, for example production.
 e.g. sentry-issue --environment production 153768154 browser.name os.name
 EOF
@@ -24,10 +26,12 @@ EOF
 }
 
 list_events=false
+list_spans=false
 environment=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --events) list_events=true; shift ;;
+    --spans) list_spans=true; shift ;;
     --environment)
       [[ $# -ge 2 ]] || usage
       environment="$2"
@@ -38,6 +42,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ $# -ge 1 ]] || usage
+if $list_events && $list_spans; then
+  echo "Use --events or --spans, not both." >&2
+  usage
+fi
 
 if [[ -n "$environment" && ! "$environment" =~ ^[A-Za-z0-9_.-]+$ ]]; then
   echo "Not a Sentry environment name: $environment" >&2
@@ -123,6 +131,58 @@ if [[ "$trace_id" =~ ^[0-9a-f]{32}$ ]]; then
     | [(. - 86400), (. + 86400)] | map(todate) | join(" ")' <<<"$event")
   span_count="$(api "events/?dataset=spans&field=count()&query=trace:$trace_id&start=$start&end=$end" \
     | jq '.data[0]["count()"] // 0 | floor')"
+fi
+
+if $list_spans; then
+  if [[ ! "$trace_id" =~ ^[0-9a-f]{32}$ ]]; then
+    echo "The event has no trace ID." >&2
+    exit 1
+  fi
+  # Sentry gives 100 spans on a page. Stop after max_pages, so that a large trace does not run for long.
+  max_pages=20
+  tmp_dir="$(mktemp -d)"
+  trap 'rm -rf "$tmp_dir"' EXIT
+  fields=(precise.start_ts span.duration project transaction span.op span.description span.status span_id parent_span)
+  field_params="$(printf '&field=%s' "${fields[@]}")"
+  cursor=""
+  page=0
+  truncated=false
+  while :; do
+    page=$((page + 1))
+    api "events/?dataset=spans&query=trace:$trace_id&start=$start&end=$end&sort=precise.start_ts&per_page=100$field_params${cursor:+&cursor=$cursor}" \
+      --dump-header "$tmp_dir/headers" >"$tmp_dir/page-$(printf '%03d' "$page").json"
+    next="$(grep -io 'rel="next"; *results="true"; *cursor="[^"]*"' "$tmp_dir/headers" || true)"
+    [[ -n "$next" ]] || break
+    if [[ $page -ge $max_pages ]]; then
+      truncated=true
+      break
+    fi
+    cursor="$(sed -E 's/.*cursor="([^"]*)".*/\1/' <<<"$next")"
+  done
+
+  # at is the start time of the span. duration_ms is its length in milliseconds.
+  jq --slurp --arg trace_id "$trace_id" --arg event_at "$(jq -r '.dateCreated' <<<"$event")" \
+    --argjson truncated "$truncated" '
+    [.[].data[]] as $spans | {
+      trace: $trace_id,
+      event_at: $event_at,
+      count: ($spans | length),
+      truncated: $truncated,
+      spans: [$spans[] | {
+        at: (.["precise.start_ts"] | if type == "number" then
+          (floor | todate | rtrimstr("Z")) + "." + ((. * 1000 | floor) % 1000 | tostring | "00\(.)"[-3:]) + "Z"
+        else . end),
+        duration_ms: .["span.duration"],
+        project,
+        transaction,
+        op: .["span.op"],
+        description: .["span.description"],
+        status: .["span.status"],
+        span_id,
+        parent_span
+      }]
+    }' "$tmp_dir"/page-*.json
+  exit 0
 fi
 
 jq --slurp --argjson span_count "$span_count" '.[0] as $issue | .[1] as $event | .[2] as $tags | {
