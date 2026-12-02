@@ -312,7 +312,7 @@ def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
 ) -> None:
     request = RequestFactory().post(
         "/graphql/?token=secret",
-        data={"query": "query FrontPage { __typename }"},
+        data={"query": "query FrontPage { __typename }", "variables": {"email": "secret@example.com"}},
         content_type="application/json",
         headers={
             "Accept-Language": "fi",
@@ -341,7 +341,9 @@ def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
         "http.request.header.x-forwarded-for": ["[Filtered]"],
     }
     assert "client.address" not in segment_attributes[0]
-    assert "http.query" not in segment_attributes[0]
+    # The query string, the cookie and the GraphQL variables all hold "secret".
+    # Check every span as text, so that the check does not depend on attribute names.
+    assert "secret" not in str(spans)
 
 
 # ── Celery task failures ──
