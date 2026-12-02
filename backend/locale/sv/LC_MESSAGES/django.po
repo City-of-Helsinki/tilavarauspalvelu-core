@@ -679,6 +679,14 @@ msgid ""
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
+#, python-format
+msgid ""
+"An application round cannot have both paid and free reservation units. Paid "
+"in the reservation period: %(paid)s. Free in the reservation period: "
+"%(free)s."
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/form.py
 msgid ""
 "Application form cannot be changed after the application period has begun."
 msgstr ""
