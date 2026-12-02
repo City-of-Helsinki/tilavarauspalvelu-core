@@ -29,8 +29,39 @@ __all__ = [
 ]
 
 
+def _can_view_application_price(user: AnyUser, application: Application) -> bool | None:
+    # Before the results are sent, the price would show the allocation result to the applicant.
+    if user.pk == application.user_id and application.application_round.sent_at is not None:
+        return True
+
+    # The staff check below loads the units of the application, so skip it for users without roles.
+    if not user.permissions.has_any_role():
+        return None
+
+    if user.permissions.can_view_application(application, reserver_needs_role=True):
+        return True
+
+    return None
+
+
 class ApplicationNode(DjangoNode[Application, AnyUser]):
     status = AnnotatedField(graphene.Enum.from_enum(ApplicationStatusChoice), expression=L("status"), required=True)
+    total_price = AnnotatedField(
+        graphene.Decimal,
+        expression=L("total_price"),
+        description=(
+            "Sum of the prices of the application's reservations that are going to occur. "
+            "Null for the applicant until the results of the application round are sent."
+        ),
+    )
+    requires_confirmation = AnnotatedField(
+        graphene.Boolean,
+        expression=L("requires_confirmation"),
+        description=(
+            "Whether the applicant must confirm the application by the confirmation deadline of the application round. "
+            "Null for the applicant until the results of the application round are sent."
+        ),
+    )
 
     application_sections = ApplicationSectionNode.ListField()
     user = ApplicantNode.RelatedField()
@@ -71,6 +102,8 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
             #
             # Lookup properties
             "status",
+            "total_price",
+            "requires_confirmation",
             #
             # Relations
             "application_round",
@@ -82,6 +115,8 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
             "working_memo": lambda user, application: user.permissions.can_view_application(
                 application, reserver_needs_role=True
             ),
+            "total_price": _can_view_application_price,
+            "requires_confirmation": _can_view_application_price,
         }
         filterset_class = ApplicationFilterSet
         permission_classes = [ApplicationPermission]
@@ -115,6 +150,9 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
             ),
         )
         application_round_optimizer.only_fields.append("application_period_ends_at")
+
+        # Add results sent time for the price field permission checks
+        application_round_optimizer.only_fields.append("sent_at")
 
         return queryset
 

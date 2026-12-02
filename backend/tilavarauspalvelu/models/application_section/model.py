@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 import uuid
+from decimal import Decimal
 from typing import TYPE_CHECKING, ClassVar
 
 from django.db import models
@@ -11,10 +12,10 @@ from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
 from lookup_property import L, lookup_property
 
-from tilavarauspalvelu.enums import ApplicationSectionStatusChoice, Weekday
+from tilavarauspalvelu.enums import ApplicationSectionStatusChoice, ReservationStateChoice, Weekday
 from utils.auditlog_util import AuditLogger
 from utils.date_utils import utc_datetime
-from utils.db import Now, SubqueryCount
+from utils.db import Now, SubqueryCount, SubquerySum
 from utils.fields.model import TextChoicesField
 from utils.mixins import SerializableModelMixin
 
@@ -263,6 +264,52 @@ class ApplicationSection(SerializableModelMixin, models.Model):
                 ),
             ).values_list("num_of_allocations", flat=True)
         )
+
+    @lookup_property
+    def total_price() -> Decimal:
+        """
+        The sum of the prices of the reservations of this section that are going to occur.
+        The reservations exist after the application round is handled.
+        """
+        from tilavarauspalvelu.models import ReservationPriceLine
+
+        price_lines = (
+            ReservationPriceLine.objects
+            .filter(
+                reservation__reservation_series__allocated_time_slot__reservation_unit_option__application_section=(
+                    models.OuterRef("pk")
+                ),
+                reservation__state__in=ReservationStateChoice.states_going_to_occur,
+            )
+            .annotate(final_amount=Coalesce("override_amount", "amount"))
+            .values("final_amount")
+        )
+        return Coalesce(  # type: ignore[return-value]
+            SubquerySum(
+                queryset=price_lines,
+                aggregate_field="final_amount",
+                output_field=models.DecimalField(max_digits=10, decimal_places=2),
+            ),
+            models.Value(Decimal("0.00")),
+            output_field=models.DecimalField(max_digits=10, decimal_places=2),
+        )
+
+    @total_price.override
+    def _(self) -> Decimal:
+        from tilavarauspalvelu.models import ReservationPriceLine
+
+        price_lines = ReservationPriceLine.objects.filter(
+            reservation__reservation_series__allocated_time_slot__reservation_unit_option__application_section=self,
+            reservation__state__in=ReservationStateChoice.states_going_to_occur,
+        )
+        result = price_lines.aggregate(
+            total=Coalesce(
+                models.Sum(Coalesce("override_amount", "amount")),
+                models.Value(Decimal("0.00")),
+                output_field=models.DecimalField(max_digits=10, decimal_places=2),
+            ),
+        )
+        return result["total"]
 
     @lookup_property
     def usable_reservation_unit_options() -> int:

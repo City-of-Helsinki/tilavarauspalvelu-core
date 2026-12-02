@@ -78,6 +78,7 @@ class ApplicationRoundNode(DjangoNode[ApplicationRound, AnyUser]):
             "public_display_ends_at",
             "handled_at",
             "sent_at",
+            "confirmation_deadline",
             "application_form",
             "reservation_units",
             "purposes",
