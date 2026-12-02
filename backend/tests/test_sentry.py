@@ -14,12 +14,15 @@ from django.core.signals import got_request_exception
 from django.db.models.signals import post_init
 from django.http import HttpRequest
 from django.test import Client, RequestFactory, override_settings
+from graphene_django import views as graphene_views
 from graphene_django_extensions.errors import GQLCodeError, GQLNotFoundError
 from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.django import _got_request_exception as sentry_got_request_exception  # noqa: PLC2701
 from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.transport import Transport
 
 import tilavarauspalvelu.signals
+from config.middleware import GraphQLSentryMiddleware
 from config.sentry import init_sentry, sentry_traces_sampler
 from config.settings import Common, Docker, Platta
 from tilavarauspalvelu.tasks import create_robot_test_data_task
@@ -354,6 +357,67 @@ def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
     }
     assert "client.address" not in segment_attributes[0]
     assert "http.query" not in segment_attributes[0]
+
+
+@pytest.fixture
+def sentry_transport_with_project_options() -> Iterator[EnvelopeCollector]:
+    with patch("sentry_sdk.init") as sentry_init:
+        init_sentry(
+            dsn="https://public@example.ingest.sentry.io/1",
+            environment="testing",
+            release=None,
+            profile_session_sample_rate=None,
+        )
+
+    previous_client = sentry_sdk.get_client()
+    transport = EnvelopeCollector()
+    sentry_sdk.init(**sentry_init.call_args.kwargs, transport=transport, default_integrations=False)
+    # Sentry connects its default handler only once for each process, so connect it again for the reload.
+    got_request_exception.connect(sentry_got_request_exception)
+    signals = importlib.reload(tilavarauspalvelu.signals)
+
+    # The test settings use a logging middleware. The view reads this settings object, not the Django setting.
+    production_middleware = patch.object(graphene_views.graphene_settings, "MIDDLEWARE", [GraphQLSentryMiddleware])
+
+    try:
+        assert signals.sentry_disconnected is True
+        with production_middleware:
+            yield transport
+    finally:
+        got_request_exception.disconnect(dispatch_uid="sentry_log_exception")
+        importlib.reload(tilavarauspalvelu.signals)
+        sentry_sdk.get_global_scope().set_client(previous_client)
+
+
+def test_sentry_reports_graphql_error_without_request_body_or_cookies(
+    sentry_transport_with_project_options: EnvelopeCollector,
+) -> None:
+    query = """
+        query ReservationPrice($reservationUnit: Int!, $beginsAt: DateTime!, $endsAt: DateTime!) {
+            reservationPrice(reservationUnit: $reservationUnit, beginsAt: $beginsAt, endsAt: $endsAt) { total }
+        }
+    """
+    body = {
+        "query": query,
+        "operationName": "ReservationPrice",
+        "variables": {
+            "reservationUnit": 1,
+            "beginsAt": "2026-01-01T10:00:00+02:00",
+            "endsAt": "2028-01-01T10:00:00+02:00",
+        },
+    }
+    client = Client(raise_request_exception=False)
+    client.cookies["sessionid"] = "session-value"
+    client.cookies["language"] = "fi"
+
+    response = client.post("/graphql/", data=body, content_type="application/json")
+
+    assert response.status_code == 200
+
+    events = sentry_transport_with_project_options.sent_events()
+    assert len(events) == 1
+    assert events[0]["exception"]["values"][0]["value"] == "Reservation price can be calculated for at most 366 days."
+    assert events[0]["request"] == {}
 
 
 # ── Celery task failures ──
