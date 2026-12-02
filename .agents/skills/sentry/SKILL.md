@@ -119,6 +119,27 @@ The output is long. Read it from the saved file with `jq`, for example only the 
 The list works only when the trace was sampled. Then `spans` in the event is more than 0.
 `spans` in the event can be larger than the count in the list. In one trace it was 341 and the list had 107.
 
+### Search spans in a time window
+
+To find slow requests or other spans across traces, use `sentry-spans`. Give the start and the end in UTC
+and a query in the Sentry search syntax. The default sort is `-span.duration`, the slowest first:
+
+```bash
+.agents/skills/sentry/sentry-spans --environment production 2026-11-29T10:30:00 2026-11-29T12:30:00 'project:tilavarauspalvelu-core span.op:http.server span.duration:>1s'
+.agents/skills/sentry/sentry-spans --sort precise.start_ts 2026-11-29T11:07:00 2026-11-29T11:08:00 'trace:5f653e38c85a4106bcf5a7963b052d4f span.duration:>50ms'
+```
+
+| Option                 | Value                                                           |
+|------------------------|-----------------------------------------------------------------|
+| `--environment <name>` | Use only the spans of this environment, for example production. |
+| `--sort <field>`       | Sort by this field. A minus sorts down. Default `-span.duration`. |
+| `--limit <n>`          | The largest number of spans, at most 1000. Default 100.         |
+
+Each span has its start time, duration, environment, project, transaction, op, description and trace ID.
+Only sampled traces have spans. The backend and the frontend sample 10 %, so the real count is about ten times larger.
+Useful filters are `span.op:http.server` for backend requests, `transaction:"/graphql/ <operation>"`,
+`trace:<id>` or `trace:[<id>,<id>]`, and `span.description:"SENTINEL SLAVES*"`.
+
 ### Use only one environment
 
 An issue can have events from many environments, for example `testing` and `production`.
