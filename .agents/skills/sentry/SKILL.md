@@ -117,7 +117,7 @@ The backend names a GraphQL transaction after its operation, for example `/graph
 A gap between a span and its first child span is time that no span covers.
 The output is long. Read it from the saved file with `jq`, for example only the `http.client` and `http.server` spans.
 The list works only when the trace was sampled. Then `spans` in the event is more than 0.
-`spans` in the event is an estimate from the sample rate, so it can be larger than the count in the list.
+`spans` in the event can be larger than the count in the list. In one trace it was 341 and the list had 107.
 
 ### Use only one environment
 
