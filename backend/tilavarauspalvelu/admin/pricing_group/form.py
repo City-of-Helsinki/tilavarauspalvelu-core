@@ -150,6 +150,8 @@ class PriceComponentInline(TranslationStackedInline):
         "sales_item",
         "can_apply_for_discount",
         "is_adjustable",
+        "min_total_duration",
+        "max_total_duration",
         "material_price_description",
     ]
     form = PriceComponentForm
