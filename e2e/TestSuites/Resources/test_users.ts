@@ -558,27 +558,9 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
       password: "Salonen",
     },
   },
-};
-
-/** Users that no test uses yet, kept for new tests */
-export const RESERVE_USERS: Record<string, { user?: User; admin?: Admin }> = {
-  // TEST: Reserved for future use
-  // DESCRIPTION: Additional admin user data
-  "unused-admin-data-set-1": {
-    admin: {
-      // Old email: qfaksi+pertti@gmail.com
-      // Django username: u-j7q3jatunrf2rdria5cjgpcv4u
-      email: ROBOT_EMAIL,
-      hetu: "120885-934A",
-      firstName: "Pertti",
-      lastName: "Kallio",
-      fullName: "Pertti Kallio",
-      password: "Kallio",
-    },
-  },
-  // TEST: Reserved for future use
-  // DESCRIPTION: Additional test user data
-  "unused-test-data-set-1": {
+  // TEST: "Admin creates reservation unit with opening hours and User finds it"
+  // DESCRIPTION: Admin creates a reservation unit under Harakka and opens it on weekdays, customer finds it in the search
+  "combined-test-data-set-3": {
     user: {
       // Old email: qfaksi+ari@gmail.com
       // Django username: u-6gyudis5vrex7eoyoofsyg7e7m
@@ -590,5 +572,18 @@ export const RESERVE_USERS: Record<string, { user?: User; admin?: Admin }> = {
       fullName: "Ari Laine",
       password: "Laine",
     },
+    admin: {
+      // Old email: qfaksi+pertti@gmail.com
+      // Django username: u-j7q3jatunrf2rdria5cjgpcv4u
+      email: ROBOT_EMAIL,
+      hetu: "120885-934A",
+      firstName: "Pertti",
+      lastName: "Kallio",
+      fullName: "Pertti Kallio",
+      password: "Kallio",
+    },
   },
 };
+
+/** Users that no test uses yet, kept for new tests */
+export const RESERVE_USERS: Record<string, { user?: User; admin?: Admin }> = {};

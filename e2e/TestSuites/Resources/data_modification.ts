@@ -305,4 +305,23 @@ export class DataModification extends PageObject {
     // Without leading zeros in day and month
     return `${date_plus_60_days.getDate()}.${date_plus_60_days.getMonth() + 1}.${date_plus_60_days.getFullYear()}`;
   }
+
+  /** Returns the current date in format d.M.yyyy (e.g. 2.12.2026). */
+  @step("data_modification.Get Date Today")
+  // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step
+  async getDateToday() {
+    const current_date = new Date();
+
+    // Without leading zeros in day and month
+    return `${current_date.getDate()}.${current_date.getMonth() + 1}.${current_date.getFullYear()}`;
+  }
+
+  /** Returns the text with the current date and time, e.g. "Uusi yksikkö 2.12. 14.05.33". */
+  @step("data_modification.Add Time Stamp")
+  // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step
+  async addTimeStamp(text: string) {
+    const now = new Date();
+    const time = `${pad2(now.getHours())}.${pad2(now.getMinutes())}.${pad2(now.getSeconds())}`;
+    return `${text} ${now.getDate()}.${now.getMonth() + 1}. ${time}`;
+  }
 }
