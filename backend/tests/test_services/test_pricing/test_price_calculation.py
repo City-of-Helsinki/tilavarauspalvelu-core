@@ -575,6 +575,143 @@ def test_calculate_price_with_data__discount_only_on_the_surcharge() -> None:
     assert result.can_apply_for_discount is True
 
 
+# ── Total duration condition ──
+
+
+@pytest.mark.parametrize(
+    ("end", "surcharge_matches"),
+    [
+        (local_datetime(2026, 2, 1, 17), True),
+        (local_datetime(2026, 2, 1, 16), True),
+        (local_datetime(2026, 2, 1, 15, 50), True),
+        (local_datetime(2026, 2, 1, 15), False),
+    ],
+)
+def test_calculate_price_with_data__surcharge_with_min_total_duration(
+    end: datetime.datetime,
+    surcharge_matches: bool,
+) -> None:
+    row = create_pricing_group_row()
+    reservation_unit = row.reservation_unit
+    pricing_group = row.pricing_group
+    base = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.FIXED,
+    )
+    surcharge = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        amount=Decimal(50),
+        price_unit=PriceUnit.FIXED,
+        min_total_duration=datetime.timedelta(hours=6),
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 2, 1, 10),
+        end=end,
+    )
+
+    if surcharge_matches:
+        assert [line.component for line in result.lines] == [base, surcharge]
+        assert result.total == Decimal("150.00")
+    else:
+        assert [line.component for line in result.lines] == [base]
+        assert result.total == Decimal("100.00")
+
+
+@pytest.mark.parametrize(
+    ("end", "surcharge_matches"),
+    [
+        (local_datetime(2026, 2, 1, 16), False),
+        (local_datetime(2026, 2, 1, 15, 45), True),
+        (local_datetime(2026, 2, 1, 15), True),
+    ],
+)
+def test_calculate_price_with_data__surcharge_with_max_total_duration(
+    end: datetime.datetime,
+    surcharge_matches: bool,
+) -> None:
+    row = create_pricing_group_row()
+    reservation_unit = row.reservation_unit
+    pricing_group = row.pricing_group
+    base = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.FIXED,
+    )
+    surcharge = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        amount=Decimal(50),
+        price_unit=PriceUnit.FIXED,
+        max_total_duration=datetime.timedelta(hours=6),
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 2, 1, 10),
+        end=end,
+    )
+
+    if surcharge_matches:
+        assert [line.component for line in result.lines] == [base, surcharge]
+        assert result.total == Decimal("150.00")
+    else:
+        assert [line.component for line in result.lines] == [base]
+        assert result.total == Decimal("100.00")
+
+
+@pytest.mark.parametrize(
+    ("end", "surcharge_matches"),
+    [
+        (local_datetime(2026, 3, 29, 6), False),
+        (local_datetime(2026, 3, 29, 7), True),
+        (local_datetime(2026, 10, 25, 5), True),
+    ],
+)
+def test_calculate_price_with_data__total_duration_over_daylight_saving_change_is_real_time(
+    end: datetime.datetime,
+    surcharge_matches: bool,
+) -> None:
+    row = create_pricing_group_row()
+    reservation_unit = row.reservation_unit
+    pricing_group = row.pricing_group
+    base = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.FIXED,
+    )
+    surcharge = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        amount=Decimal(50),
+        price_unit=PriceUnit.FIXED,
+        min_total_duration=datetime.timedelta(hours=6),
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=reservation_unit,
+        price_option=None,
+        begin=local_datetime(end.year, end.month, end.day, 0),
+        end=end,
+    )
+
+    if surcharge_matches:
+        assert [line.component for line in result.lines] == [base, surcharge]
+    else:
+        assert [line.component for line in result.lines] == [base]
+
+
 # ── Loaded pricing data ──
 
 
