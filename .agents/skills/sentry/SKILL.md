@@ -63,6 +63,8 @@ A hook blocks the command if it is in any other form. Run each script as a singl
 The script fetches the issue and one event. The event is the one in the URL, or the latest event.
 
 Stack frames are oldest first. Only in-app frames have code context.
+`extra` has the data that the client added to the event, such as the `extra` of `Sentry.captureMessage`.
+The list of events from `--events` also has `extra` for each event.
 Use the `release` and `environment` tags to find the code version the error came from.
 Performance issues, such as N+1 queries, have no exceptions. Their `evidence` field has the repeated queries.
 

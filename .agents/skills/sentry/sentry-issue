@@ -4,6 +4,7 @@
 # Tag keys after the issue add the top values of each tag over all events of the issue.
 # With --events, the script lists all events of the issue instead. Each event has the values of the tag keys.
 # With --environment, the script uses only the events of that environment, for example production.
+# The event and each listed event have the extra data that the client added, or null.
 # The event has its trace ID and the number of spans in the trace. The list has only the trace ID of each event.
 # The token is read from the secret file or from 1Password. See lib.sh.
 # Usage: sentry-issue [--events] [--environment <name>] <issue ID or URL> [tag key ...],
@@ -94,6 +95,8 @@ if $list_events; then
         tags: ([$keys[] | {(.): $tags[.]}] | add),
         trace: .contexts.trace.trace_id,
         message: .message,
+        # The extra data that the client added to the event, for example with Sentry.captureMessage.
+        extra: (.context | if . == {} then null else . end),
         # Sentry lists the chained exceptions root cause first. Take the outermost one that has a message,
         # because a wrapper exception often has no message.
         exception: ([.entries[]? | select(.type == "exception") | .data.values[]
@@ -147,6 +150,8 @@ jq --slurp --argjson span_count "$span_count" '.[0] as $issue | .[1] as $event |
     id: $event.eventID,
     at: $event.dateCreated,
     message: $event.message,
+    # The extra data that the client added to the event, for example with Sentry.captureMessage.
+    extra: ($event.context | if . == {} then null else . end),
     tags: ([$event.tags[] | {(.key): .value}] | add),
     # spans is 0 when the trace was not sampled. Then the trace view has only the errors.
     trace: ($event.contexts.trace | if .trace_id then {
