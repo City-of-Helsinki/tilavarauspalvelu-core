@@ -678,6 +678,17 @@ msgstr ""
 "kuin maksullisen kierroksen tulokset lähetetään."
 
 #: tilavarauspalvelu/admin/application_round/form.py
+#, python-format
+msgid ""
+"An application round cannot have both paid and free reservation units. Paid "
+"in the reservation period: %(paid)s. Free in the reservation period: "
+"%(free)s."
+msgstr ""
+"Hakukierroksella ei voi olla sekä maksullisia että maksuttomia "
+"varausyksiköitä. Maksulliset varauskaudella: %(paid)s. Maksuttomat "
+"varauskaudella: %(free)s."
+
+#: tilavarauspalvelu/admin/application_round/form.py
 msgid ""
 "Application form cannot be changed after the application period has begun."
 msgstr "Hakulomaketta ei voi muuttaa, kun hakuaika on alkanut."
