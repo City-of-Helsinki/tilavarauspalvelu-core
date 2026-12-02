@@ -3,9 +3,16 @@ from typing import TYPE_CHECKING
 import pytest
 from graphene_django_extensions.testing import build_query
 
+from tilavarauspalvelu.enums import UserRoleChoice
 from tilavarauspalvelu.models import ReservationUnitHierarchy
 
-from tests.factories import AllocatedTimeSlotFactory, ReservationSeriesFactory, ReservationUnitFactory, SpaceFactory
+from tests.factories import (
+    AllocatedTimeSlotFactory,
+    ReservationSeriesFactory,
+    ReservationUnitFactory,
+    SpaceFactory,
+    UserFactory,
+)
 
 from .helpers import allocations_query
 
@@ -118,3 +125,52 @@ def test_allocated_time_slot__query__affecting_reservation_unit(graphql: GraphQL
         "beginTime": allocation.begin_time.isoformat(),
         "endTime": allocation.end_time.isoformat(),
     }
+
+
+def test_allocated_time_slot__query__affecting_reservation_unit__unit_staff_sees_other_units(
+    graphql: GraphQLClient,
+) -> None:
+    space = SpaceFactory.create()
+    own_reservation_unit = ReservationUnitFactory.create(spaces=[space])
+    other_reservation_unit = ReservationUnitFactory.create(spaces=[space])
+    allocation = AllocatedTimeSlotFactory.create(reservation_unit_option__reservation_unit=other_reservation_unit)
+    ReservationUnitHierarchy.refresh()
+
+    staff_user = UserFactory.create_with_unit_role(units=[own_reservation_unit.unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    section = allocation.reservation_unit_option.application_section
+    query = build_query(
+        "affectingAllocatedTimeSlots",
+        fields="pk",
+        reservation_unit=own_reservation_unit.pk,
+        begin_date=section.reservations_begin_date.isoformat(),
+        end_date=section.reservations_end_date.isoformat(),
+    )
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": allocation.pk}]
+
+
+def test_allocated_time_slot__query__affecting_reservation_unit__user_without_role(graphql: GraphQLClient) -> None:
+    space = SpaceFactory.create()
+    own_reservation_unit = ReservationUnitFactory.create(spaces=[space])
+    other_reservation_unit = ReservationUnitFactory.create(spaces=[space])
+    allocation = AllocatedTimeSlotFactory.create(reservation_unit_option__reservation_unit=other_reservation_unit)
+    ReservationUnitHierarchy.refresh()
+
+    graphql.login_with_regular_user()
+
+    section = allocation.reservation_unit_option.application_section
+    query = build_query(
+        "affectingAllocatedTimeSlots",
+        fields="pk",
+        reservation_unit=own_reservation_unit.pk,
+        begin_date=section.reservations_begin_date.isoformat(),
+        end_date=section.reservations_end_date.isoformat(),
+    )
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == []
