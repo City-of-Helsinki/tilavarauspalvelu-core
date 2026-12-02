@@ -17,6 +17,7 @@ from tests.factories import (
     UnitGroupFactory,
     UserFactory,
 )
+from tests.test_graphql_api.test_allocated_time_slot.helpers import allocations_query
 from tests.test_graphql_api.test_application_section.helpers import section_query, sections_query
 
 from .helpers import applications_query
@@ -268,3 +269,19 @@ def test_application__query__prices__unit_group_staff_sees_before_results_are_se
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 1
     assert response.node(0) == {"name": "Kevät", "totalPrice": "30.00"}
+
+
+def test_application__query__section_price__unit_staff_sees_through_allocation(graphql: GraphQLClient) -> None:
+    application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(application, name="Kevät")
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    fields = "reservationUnitOption { applicationSection { name totalPrice } }"
+    response = graphql(allocations_query(fields=fields))
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 1
+    assert response.node(0) == {
+        "reservationUnitOption": {"applicationSection": {"name": "Kevät", "totalPrice": "30.00"}},
+    }
