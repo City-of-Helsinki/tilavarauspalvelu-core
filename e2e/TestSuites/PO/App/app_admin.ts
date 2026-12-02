@@ -1,5 +1,6 @@
 import { expect, step, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
+import { NewReservationUnit } from "../../reservation-unit";
 import {
   ADMIN_REASON_REJECTED,
   ADMIN_STATUS_PROCESSED,
@@ -10,6 +11,20 @@ import {
   DEFAULT_PRICE_ALWAYS_REQUESTED_UNIT,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
+  NEW_RESERVATION_UNIT_ACCESS_TYPE,
+  NEW_RESERVATION_UNIT_CLOSES,
+  NEW_RESERVATION_UNIT_DESCRIPTION,
+  NEW_RESERVATION_UNIT_FORM,
+  NEW_RESERVATION_UNIT_KIND,
+  NEW_RESERVATION_UNIT_MAX_DURATION,
+  NEW_RESERVATION_UNIT_MIN_DURATION,
+  NEW_RESERVATION_UNIT_NAME,
+  NEW_RESERVATION_UNIT_NAME_END,
+  NEW_RESERVATION_UNIT_OPENING_HOURS_TYPE,
+  NEW_RESERVATION_UNIT_OPENS,
+  NEW_RESERVATION_UNIT_PRICING,
+  NEW_RESERVATION_UNIT_RESERVABLE_FROM,
+  NEW_RESERVATION_UNIT_TYPE,
   NOTIFICATION_BANNER_CLEANUP_PATTERN,
   NOTIFICATION_BANNER_MESSAGE_ERROR,
   NOTIFICATION_BANNER_MESSAGE_NORMAL,
@@ -168,6 +183,50 @@ export class AppAdmin extends PageObject {
   @step("app_admin.Admin Checks That Reservation Cannot Be Made")
   async adminChecksThatReservationCannotBeMade() {
     await this.pages.adminMyUnits.adminChecksMakeReservationButtonIsDisabled();
+  }
+
+  // Reservation units
+  /**
+   * Creates a reservation unit on a space of the unit (toimipiste), and returns it. The admin saves the reservation
+   * unit as a draft, sets its opening hours on weekdays in the opening hours service (Aukiolosovellus), and publishes
+   * it. Each attempt's reservation unit has a name of its own, so the customer's search finds only one.
+   */
+  @step("app_admin.Admin Creates Reservation Unit With Opening Hours")
+  async adminCreatesReservationUnitWithOpeningHours(unit_location: string, space: string) {
+    const name_with_time = await this.pages.dataModification.addTimeStamp(NEW_RESERVATION_UNIT_NAME);
+    const name = `${name_with_time} ${NEW_RESERVATION_UNIT_NAME_END}`;
+    await this.pages.adminNavigationMenu.adminNavigatesToUnits();
+    await this.pages.adminUnits.adminSearchesUnitAndOpensIt(unit_location);
+    await this.pages.adminUnits.adminClicksCreateNewReservationUnit(unit_location);
+
+    const editor = this.pages.adminReservationUnitEditor;
+    await editor.adminFillsBasicInformation(NEW_RESERVATION_UNIT_KIND, name, space);
+    await editor.adminFillsTypeAndDescriptions(NEW_RESERVATION_UNIT_TYPE, NEW_RESERVATION_UNIT_DESCRIPTION);
+    await editor.adminFillsReservationSettings(
+      NEW_RESERVATION_UNIT_MIN_DURATION,
+      NEW_RESERVATION_UNIT_MAX_DURATION,
+      NEW_RESERVATION_UNIT_RESERVABLE_FROM,
+      NEW_RESERVATION_UNIT_FORM
+    );
+    await editor.adminSetsThePrice(NEW_RESERVATION_UNIT_PRICING);
+    // A new reservation unit needs an access type that has begun. A past date is refused, so it begins today.
+    const today = await this.pages.dataModification.getDateToday();
+    await editor.adminAddsAccessType(NEW_RESERVATION_UNIT_ACCESS_TYPE, today);
+    const pk = await editor.adminSavesTheReservationUnitAsDraft(name);
+
+    const editor_page = this.page;
+    await editor.adminOpensTheOpeningHoursService();
+    await this.pages.adminOpeningHours.adminAddsOpeningHoursForWeekdays(
+      NEW_RESERVATION_UNIT_OPENING_HOURS_TYPE,
+      NEW_RESERVATION_UNIT_OPENS,
+      NEW_RESERVATION_UNIT_CLOSES
+    );
+    // The service's tab closes, and the admin goes on in the editor
+    await this.page.close();
+    await this.session.switchTo(editor_page);
+
+    await editor.adminPublishesTheReservationUnit();
+    return new NewReservationUnit(name, unit_location, pk);
   }
 
   // Access code

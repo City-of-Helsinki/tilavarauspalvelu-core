@@ -1,6 +1,10 @@
-/** Desktop tests where a customer books and an admin handles the booking. */
+/**
+ * Desktop tests where a customer books and an admin handles the booking, and where an admin creates a reservation unit
+ * that the customer finds.
+ */
 import type { Booking } from "./booking";
 import { test } from "./fixtures";
+import type { NewReservationUnit } from "./reservation-unit";
 import {
   JUSTIFICATION_FOR_SUBVENTION,
   MYBOOKINGS_STATUS_CONFIRMED,
@@ -9,6 +13,7 @@ import {
   SINGLEBOOKING_PAID_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
   SINGLEBOOKING_SUBVENTED_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
 } from "./Resources/texts_FI";
+import { NEW_RESERVATION_UNIT_SPACE, UNIT_LOCATION } from "./Resources/variables";
 
 test.describe(
   "Tests users with admin desktop",
@@ -222,6 +227,29 @@ test.describe(
             SINGLEBOOKING_NO_PAYMENT,
             state.accessCodeAdminside
           );
+        });
+      }
+    );
+
+    test(
+      "Admin creates reservation unit with opening hours and User finds it",
+      { tag: ["@combined-test-data-set-3", "@new-reservation-unit-with-opening-hours"] },
+      async ({ appAdmin, appCommon, appUser, session, state }) => {
+        let reservationUnit: NewReservationUnit;
+        await test.step("Admin logs in and creates reservation unit with opening hours", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          reservationUnit = await appAdmin.adminCreatesReservationUnitWithOpeningHours(
+            UNIT_LOCATION,
+            NEW_RESERVATION_UNIT_SPACE
+          );
+        });
+
+        await test.step("User finds reservation unit with free times", async () => {
+          await session.switchTo(state.pageUserSide);
+          // The search shows only the units that have free times
+          await appUser.userFindsTheUnit(reservationUnit.name);
+          await appUser.userChecksTheNewReservationUnit(reservationUnit);
         });
       }
     );
