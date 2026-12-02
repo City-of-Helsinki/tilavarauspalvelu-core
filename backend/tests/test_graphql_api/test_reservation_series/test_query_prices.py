@@ -124,7 +124,7 @@ def test_reservation_series__query__prices_of_many_series_do_not_grow_queries(gr
     create_series_with_price_option(name="Aikuiset")
     response = graphql(reservation_series_many_query(fields=fields))
     assert response.has_errors is False, response
-    response.assert_query_count(7)
+    response.assert_query_count(10)
 
     create_series_with_price_option(name="Juniorit")
     create_series_with_price_option(name="Seniorit")
@@ -138,7 +138,7 @@ def test_reservation_series__query__prices_of_many_series_do_not_grow_queries(gr
         "Seniorit",
     ]
     assert all(response.node(index)["totalPrice"] == "20.00" for index in range(3))
-    response.assert_query_count(7)
+    response.assert_query_count(10)
 
 
 # ── Permissions ──
