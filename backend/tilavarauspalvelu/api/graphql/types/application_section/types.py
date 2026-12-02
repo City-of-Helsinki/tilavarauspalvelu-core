@@ -10,7 +10,7 @@ from query_optimizer.optimizer import QueryOptimizer
 
 from tilavarauspalvelu.enums import ApplicationSectionStatusChoice, UserRoleChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
-from tilavarauspalvelu.models import Application, ApplicationSection, Reservation, User
+from tilavarauspalvelu.models import Application, ApplicationRound, ApplicationSection, Reservation, User
 from tilavarauspalvelu.typing import AnyUser
 from utils.date_utils import local_date
 
@@ -47,6 +47,19 @@ class PindoraSectionInfoType(graphene.ObjectType):
     access_code_validity = graphene.List(graphene.NonNull(PindoraSectionValidityInfoType), required=True)
 
 
+def _can_view_section_price(user: AnyUser, section: ApplicationSection) -> bool | None:
+    application = section.application
+
+    # Before the results are sent, the price would show the allocation result to the applicant.
+    if user.pk == application.user_id and application.application_round.sent_at is not None:
+        return True
+
+    if user.permissions.can_view_application(application, reserver_needs_role=True):
+        return True
+
+    return None
+
+
 class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
     status = AnnotatedField(
         graphene.Enum.from_enum(ApplicationSectionStatusChoice),
@@ -60,6 +73,15 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
     )
 
     has_reservations = ManuallyOptimizedField(graphene.Boolean, required=True)
+
+    total_price = AnnotatedField(
+        graphene.Decimal,
+        expression=L("total_price"),
+        description=(
+            "Sum of the prices of the section's reservations that are going to occur. "
+            "Null for the applicant until the results of the application round are sent."
+        ),
+    )
 
     should_have_active_access_code = AnnotatedField(
         graphene.Boolean,
@@ -102,7 +124,11 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
             "suitable_time_ranges",
             "status",
             "should_have_active_access_code",
+            "total_price",
         ]
+        restricted_fields = {
+            "total_price": _can_view_section_price,
+        }
         filterset_class = ApplicationSectionFilterSet
         permission_classes = [ApplicationSectionPermission]
         max_complexity = 14
@@ -156,6 +182,18 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
             ),
         )
         user_optimizer.only_fields.append("id")
+
+        # Add results sent time for the price field permission check
+        application_round_optimizer = application_optimizer.get_or_set_child_optimizer(
+            "application_round",
+            QueryOptimizer(
+                ApplicationRound,
+                info=optimizer.info,
+                name="application_round",
+                parent=application_optimizer,
+            ),
+        )
+        application_round_optimizer.only_fields.append("sent_at")
         return queryset
 
     @classmethod

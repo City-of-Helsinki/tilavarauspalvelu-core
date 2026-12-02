@@ -690,6 +690,7 @@ type ApplicationRoundNode implements Node {
   publicDisplayEndsAt: DateTime!
   handledAt: DateTime
   sentAt: DateTime
+  confirmationDeadline: DateTime
   applicationForm: ApplicationFormType!
   reservationUnits(
     nameFi: String
@@ -1950,6 +1951,11 @@ type ApplicationSectionNode implements Node {
   status: ApplicationSectionStatusChoice!
   allocations: Int!
   hasReservations: Boolean!
+
+  """
+  Sum of the prices of the section's reservations that are going to occur. Null for the applicant until the results of the application round are sent.
+  """
+  totalPrice: Decimal
   shouldHaveActiveAccessCode: Boolean!
 
   """
@@ -2015,6 +2021,16 @@ type ApplicationNode implements Node {
   """The ID of the object"""
   id: ID!
   status: ApplicationStatusChoice!
+
+  """
+  Sum of the prices of the application's reservations that are going to occur. Null for the applicant until the results of the application round are sent.
+  """
+  totalPrice: Decimal
+
+  """
+  Whether the applicant must confirm the application by the confirmation deadline of the application round. Null for the applicant until the results of the application round are sent.
+  """
+  requiresConfirmation: Boolean
   pk: Int
 }
 
@@ -2094,6 +2110,9 @@ enum ApplicationSectionOrderingChoices {
   allocationsAsc
   allocationsDesc
 }
+
+"""The `Decimal` scalar type represents a python Decimal."""
+scalar Decimal
 
 type ReservationPurposeNode implements Node {
   rank: Int!
@@ -2272,9 +2291,6 @@ enum RejectedOccurrenceOrderingChoices {
   unitNameAsc
   unitNameDesc
 }
-
-"""The `Decimal` scalar type represents a python Decimal."""
-scalar Decimal
 
 """
 Same as OrderStatus, but includes the 'FREE' option used for filtering reservations without payments.
