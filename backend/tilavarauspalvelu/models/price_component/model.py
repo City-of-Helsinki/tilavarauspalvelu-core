@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 from typing import TYPE_CHECKING, ClassVar
 
 from django.db import models
@@ -52,6 +53,10 @@ class PriceComponent(models.Model):
     can_apply_for_discount = models.BooleanField(default=False)
     # Whether adjustment components can change the amount of this component. The adjustment kind is not built yet.
     is_adjustable = models.BooleanField(default=True)
+
+    # Conditions. The component applies to a reservation only when every condition that is set matches it.
+    min_total_duration = models.DurationField(null=True, blank=True)  # Inclusive
+    max_total_duration = models.DurationField(null=True, blank=True)  # Exclusive
 
     material_price_description = Nh3CharField(
         blank=True,
@@ -114,6 +119,48 @@ class PriceComponent(models.Model):
                 condition=~models.Q(kind=PriceComponentKind.BASE) | models.Q(is_adjustable=True),
                 violation_error_message="A base component must be adjustable.",
                 violation_error_code=error_codes.PRICE_COMPONENT_BASE_NOT_ADJUSTABLE,
+            ),
+            models.CheckConstraint(
+                name="price_component_total_duration_positive",
+                condition=(
+                    (models.Q(min_total_duration__isnull=True) | models.Q(min_total_duration__gt=datetime.timedelta(0)))
+                    & (
+                        models.Q(max_total_duration__isnull=True)
+                        | models.Q(max_total_duration__gt=datetime.timedelta(0))
+                    )
+                ),
+                violation_error_message="Total duration conditions must be greater than zero.",
+                violation_error_code=error_codes.PRICE_COMPONENT_TOTAL_DURATION_NOT_POSITIVE,
+            ),
+            models.CheckConstraint(
+                name="price_component_min_total_duration_before_max",
+                condition=(
+                    models.Q(min_total_duration__isnull=True)
+                    | models.Q(max_total_duration__isnull=True)
+                    | models.Q(min_total_duration__lt=models.F("max_total_duration"))
+                ),
+                violation_error_message="Minimum total duration must be less than maximum total duration.",
+                violation_error_code=error_codes.PRICE_COMPONENT_MIN_TOTAL_DURATION_NOT_BEFORE_MAX,
+            ),
+            # Only one base component can be active at a time, so a condition cannot choose between them.
+            models.CheckConstraint(
+                name="price_component_base_has_no_conditions",
+                condition=(
+                    ~models.Q(kind=PriceComponentKind.BASE)
+                    | models.Q(min_total_duration__isnull=True, max_total_duration__isnull=True)
+                ),
+                violation_error_message="A base component cannot have conditions.",
+                violation_error_code=error_codes.PRICE_COMPONENT_BASE_HAS_CONDITIONS,
+            ),
+            models.CheckConstraint(
+                name="price_component_surcharge_with_total_duration_is_fixed",
+                condition=(
+                    ~models.Q(kind=PriceComponentKind.SURCHARGE)
+                    | models.Q(min_total_duration__isnull=True, max_total_duration__isnull=True)
+                    | models.Q(price_unit=PriceUnit.FIXED)
+                ),
+                violation_error_message="A surcharge with a total duration condition must have a fixed price.",
+                violation_error_code=error_codes.PRICE_COMPONENT_TOTAL_DURATION_SURCHARGE_NOT_FIXED,
             ),
         ]
 
