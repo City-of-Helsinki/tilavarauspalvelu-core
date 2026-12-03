@@ -907,14 +907,14 @@ django = ">=4.2"
 
 [[package]]
 name = "django"
-version = "6.0.10"
+version = "6.0.11"
 description = "A high-level Python web framework that encourages rapid development and clean, pragmatic design."
 optional = false
 python-versions = ">=3.12"
 groups = ["main", "admin", "celery", "lint"]
 files = [
-    {file = "django-6.0.10-py3-none-any.whl", hash = "sha256:2a6fe22f319d71fd0ea1e70cded76c6449225cb9903234f8992ee3d21eded5e8"},
-    {file = "django-6.0.10.tar.gz", hash = "sha256:6005d030df924f85088454c18bd35dcf082b058aa355ad3df520d8de9aef9f41"},
+    {file = "django-6.0.11-py3-none-any.whl", hash = "sha256:409d1ecf060c390f3538f782bfdd89c459152f477b530eb0285d1e73d17561ed"},
+    {file = "django-6.0.11.tar.gz", hash = "sha256:54959d52de552eca94266c7d1ca5eff780245457432b0e8c4b26d43637bbc04e"},
 ]
 
 [package.dependencies]
@@ -4126,4 +4126,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.14"
-content-hash = "68b161356de19be0691095c1dc8cff3a5c580748779424d79556cb86c41d75ec"
+content-hash = "42c7949a5772b557087d10ce140147c4ffc7d1d668d94b60b8c5344bedcf5d79"
