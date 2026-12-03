@@ -128,6 +128,31 @@ def test_round_price_options__component_without_option_offers_active_unit_group_
     assert application_round_price_options(application_round) == [adults, juniors]
 
 
+def test_round_price_options__component_without_option_does_not_offer_sports_event_option() -> None:
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
+    PriceOptionFactory.create(unit_group=unit_group, name="Events", is_sports_event=True)
+    pricing_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=pricing_group, price_option=None, valid_from=JAN_1)
+
+    application_round = create_round([create_unit_using(pricing_group)])
+
+    assert application_round_price_options(application_round) == [adults]
+
+
+def test_round_price_options__sports_event_option_is_not_offered() -> None:
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
+    events = PriceOptionFactory.create(unit_group=unit_group, name="Events", is_sports_event=True)
+    pricing_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=pricing_group, price_option=adults, valid_from=JAN_1)
+    PriceComponentFactory.create(pricing_group=pricing_group, price_option=events, valid_from=JAN_1)
+
+    application_round = create_round([create_unit_using(pricing_group)])
+
+    assert application_round_price_options(application_round) == [adults]
+
+
 def test_round_price_options__own_group_component_without_option_offers_no_option() -> None:
     pricing_group = PricingGroupFactory.create(unit_group=None)
     PriceComponentFactory.create(pricing_group=pricing_group, price_option=None, valid_from=JAN_1)
@@ -578,6 +603,50 @@ def test_price_option_change__deactivated_explicit_option_is_checked() -> None:
     errors = check_price_option_change_keeps_round_options(adults)
 
     assert [error.code for error in errors] == [error_codes.APPLICATION_ROUND_PRICE_OPTIONS_REMOVED]
+
+
+def test_price_option_change__implicit_option_marked_as_sports_event_is_checked() -> None:
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group)
+    pricing_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=pricing_group, price_option=None, valid_from=JAN_1)
+    create_round([create_unit_using(pricing_group)])
+
+    adults.is_sports_event = True
+
+    errors = check_price_option_change_keeps_round_options(adults)
+
+    assert [error.code for error in errors] == [error_codes.APPLICATION_ROUND_PRICE_OPTIONS_REMOVED]
+
+
+def test_price_option_change__explicit_option_marked_as_sports_event_is_checked() -> None:
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group)
+    pricing_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=pricing_group, price_option=adults, valid_from=JAN_1)
+    create_round([create_unit_using(pricing_group)])
+
+    adults.is_sports_event = True
+
+    errors = check_price_option_change_keeps_round_options(adults)
+
+    assert [error.code for error in errors] == [error_codes.APPLICATION_ROUND_PRICE_OPTIONS_REMOVED]
+
+
+def test_price_option_change__new_sports_event_option_for_round_with_explicit_and_implicit_groups() -> None:
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group)
+    explicit_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=explicit_group, price_option=adults, valid_from=JAN_1)
+    implicit_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=implicit_group, price_option=None, valid_from=JAN_1)
+    create_round([create_unit_using(explicit_group), create_unit_using(implicit_group)])
+
+    events = PriceOptionFactory.build(unit_group=unit_group, is_sports_event=True)
+
+    errors = check_price_option_change_keeps_round_options(events)
+
+    assert errors == []
 
 
 def test_price_option_change__round_with_ended_reservation_period_is_not_checked() -> None:
