@@ -253,11 +253,11 @@ def _create_reservation_price_lines() -> None:
 def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem) -> None:
     """
     Make a shared pricing group with two price options, a price change in the future and a surcharge for both options,
-    and move two paid reservation units of the first unit group from their own pricing groups to it.
+    and move two paid reservation units of the pricing unit group from their own pricing groups to it.
     Reservations of 6 hours or more get one more surcharge.
     The moved reservation units allow reservations of up to 8 hours, so that a customer can book one.
     """
-    unit_group = UnitGroup.objects.order_by("pk").first()
+    unit_group = UnitGroup.objects.used_for_pricing().first()
     if unit_group is None:
         return
 
