@@ -9,7 +9,14 @@ from tilavarauspalvelu.models import Application, ReservationUnit
 from tilavarauspalvelu.typing import TimeSlotDB
 from utils.date_utils import DEFAULT_TIMEZONE, local_datetime, local_time
 
-from ._base import FakerFI, ForeignKeyFactory, GenericDjangoModelFactory, ModelFactoryBuilder, ReverseForeignKeyFactory
+from ._base import (
+    FakerFI,
+    ForeignKeyFactory,
+    GenericDjangoModelFactory,
+    ModelFactoryBuilder,
+    ReverseForeignKeyFactory,
+    ReverseOneToOneFactory,
+)
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ApplicationRound
@@ -58,6 +65,7 @@ class ApplicationFactory(GenericDjangoModelFactory[Application]):
     user = ForeignKeyFactory("tests.factories.UserFactory", required=True)
 
     application_sections = ReverseForeignKeyFactory("tests.factories.ApplicationSectionFactory")
+    subscription = ReverseOneToOneFactory("tests.factories.ApplicationSubscriptionFactory")
 
     @classmethod
     def create_in_status(cls, status: ApplicationStatusChoice) -> Application:

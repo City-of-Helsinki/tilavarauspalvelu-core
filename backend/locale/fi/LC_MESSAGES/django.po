@@ -2736,6 +2736,21 @@ msgid "Free"
 msgstr "Maksuton"
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Draft"
+msgstr "Luonnos"
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Confirmed"
+msgstr "Vahvistettu"
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Cancelled"
+msgstr "Peruttu"
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ResourceLocationType"
 msgid "Fixed"
 msgstr "Kiinteä"
@@ -4125,6 +4140,14 @@ msgid ""
 msgstr ""
 "Varauksen minimi- ja maksimikeston tulee olla 15 minuutin monikertoja, "
 "jakorkeintaan 24 tuntia."
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscription"
+msgstr "hakemuksen tilaus"
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscriptions"
+msgstr "hakemusten tilaukset"
 
 #: tilavarauspalvelu/models/banner_notification/model.py
 msgid "banner notification"
