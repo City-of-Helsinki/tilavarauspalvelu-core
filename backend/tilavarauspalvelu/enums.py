@@ -21,6 +21,7 @@ __all__ = [
     "ApplicationRoundStatusChoice",
     "ApplicationSectionStatusChoice",
     "ApplicationStatusChoice",
+    "ApplicationSubscriptionStatus",
     "AuthenticationType",
     "BannerNotificationLevel",
     "BannerNotificationState",
@@ -167,6 +168,12 @@ class OrderStatusWithFree(models.TextChoices):
     REFUNDED = "REFUNDED", pgettext_lazy("OrderStatus", "Refunded")
 
     FREE = "FREE", pgettext_lazy("OrderStatus", "Free")
+
+
+class ApplicationSubscriptionStatus(models.TextChoices):
+    DRAFT = "DRAFT", pgettext_lazy("ApplicationSubscriptionStatus", "Draft")  # Order created, not confirmed
+    CONFIRMED = "CONFIRMED", pgettext_lazy("ApplicationSubscriptionStatus", "Confirmed")
+    CANCELLED = "CANCELLED", pgettext_lazy("ApplicationSubscriptionStatus", "Cancelled")
 
 
 class ResourceLocationType(models.TextChoices):
