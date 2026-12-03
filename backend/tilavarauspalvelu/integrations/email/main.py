@@ -440,6 +440,30 @@ class EmailService:
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
+    def send_seasonal_booking_application_confirmed_email(
+        application: Application,
+        *,
+        language: Lang | None = None,
+    ) -> None:
+        """Sends an email to the applicant when they have confirmed their paid application."""
+        recipients = get_application_email_recipients(application=application)
+        if not recipients:
+            SentryLogger.log_message(
+                "No recipients for the 'seasonal booking application confirmed' email",
+                details={"application": application.pk},
+            )
+            return
+
+        if language is None:
+            language = get_application_email_language(application=application)
+
+        email_type = EmailType.SEASONAL_BOOKING_APPLICATION_CONFIRMED
+        context = email_type.get_email_context(language=language)
+        valid_until = local_end_of_day(application.application_round.reservation_period_end_date)
+        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        send_emails_in_batches_task.delay(email_data=email)
+
+    @staticmethod
     def send_seasonal_booking_application_received_email(
         application: Application,
         *,
