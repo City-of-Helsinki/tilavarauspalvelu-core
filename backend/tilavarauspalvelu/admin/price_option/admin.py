@@ -32,8 +32,9 @@ class PriceOptionAdmin(TVPAuditlogHistoryAdminMixin, TabbedTranslationAdmin):
         "name",
         "unit_group",
         "is_active",
+        "is_sports_event",
     ]
-    list_filter = ["unit_group", "is_active"]
+    list_filter = ["unit_group", "is_active", "is_sports_event"]
     list_select_related = ["unit_group"]
     ordering = ["name"]
 
@@ -44,6 +45,7 @@ class PriceOptionAdmin(TVPAuditlogHistoryAdminMixin, TabbedTranslationAdmin):
         "description",
         "unit_group",
         "is_active",
+        "is_sports_event",
     ]
 
     def get_readonly_fields(self, request: HttpRequest, obj: PriceOption | None = None) -> list[str]:
