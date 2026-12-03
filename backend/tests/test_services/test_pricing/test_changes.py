@@ -188,6 +188,18 @@ def test_save_price_component_changes__past_component_cannot_be_deleted() -> Non
     assert PriceComponent.objects.filter(pk=past.pk).exists()
 
 
+def test_save_price_component_changes__past_component_description_can_be_changed() -> None:
+    pricing_group = PricingGroupFactory.create()
+    past = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1, valid_until=FEB_1)
+    PriceComponentFactory.create(pricing_group=pricing_group, valid_from=FEB_1)
+
+    past.description = "Old price for associations"
+
+    save_price_component_changes(pricing_group=pricing_group, components=[past], deleted_component_pks=[])
+
+    assert PriceComponent.objects.get(pk=past.pk).description == "Old price for associations"
+
+
 # ── Active components ──
 
 
@@ -207,6 +219,17 @@ def test_save_price_component_changes__active_component_amount_cannot_be_changed
         ),
     ]
     assert PriceComponent.objects.get(pk=active.pk).amount == Decimal(10)
+
+
+def test_save_price_component_changes__active_component_description_can_be_changed() -> None:
+    pricing_group = PricingGroupFactory.create()
+    active = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1)
+
+    active.description = "Price for associations"
+
+    save_price_component_changes(pricing_group=pricing_group, components=[active], deleted_component_pks=[])
+
+    assert PriceComponent.objects.get(pk=active.pk).description == "Price for associations"
 
 
 def test_save_price_component_changes__active_component_tax_level_cannot_be_changed() -> None:
