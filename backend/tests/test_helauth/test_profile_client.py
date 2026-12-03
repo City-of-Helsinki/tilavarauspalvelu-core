@@ -444,6 +444,24 @@ def test_helsinki_profile_client__ensure_token_valid__valid_token_in_session(key
     assert keycloak.token_requests == []
 
 
+def test_helsinki_profile_client__get_token__expired_keycloak_session_does_not_refresh(
+    keycloak: FakeKeycloak,
+) -> None:
+    user = UserFactory.create_profile_user()
+    session = {
+        "keycloak_refresh_token_expired": True,
+        "profile_access_token": "expired-profile-access-token",
+        "profile_access_token_expires_at": local_datetime() - datetime.timedelta(minutes=5),
+        "profile_refresh_token": "profile-refresh-token",
+        "profile_refresh_token_expires_at": local_datetime() + datetime.timedelta(minutes=5),
+    }
+
+    token = HelsinkiProfileClient.get_token(user=user, session=session)
+
+    assert token is None
+    assert keycloak.token_requests == []
+
+
 @freeze_time("2024-01-01T12:00:00+02:00")
 def test_helsinki_profile_client__get_token__refresh_with_profile_refresh_token(keycloak: FakeKeycloak) -> None:
     user = UserFactory.create_profile_user()
@@ -497,6 +515,7 @@ def test_helsinki_profile_client__get_token__profile_refresh_token_rejected__use
 
 
 @patch_method(SentryLogger.log_message)
+@freeze_time("2024-01-01T12:00:00+02:00")
 def test_helsinki_profile_client__get_token__profile_and_keycloak_refresh_tokens_rejected(
     keycloak: FakeKeycloak,
 ) -> None:
@@ -510,6 +529,7 @@ def test_helsinki_profile_client__get_token__profile_and_keycloak_refresh_tokens
     )
     keycloak.refresh_error_responses[keycloak_refresh_token] = ResponseMock(
         json_data={"error": "invalid_grant"},
+        text="Keycloak refresh token rejected",
         status_code=400,
     )
     session = {
@@ -525,12 +545,70 @@ def test_helsinki_profile_client__get_token__profile_and_keycloak_refresh_tokens
         TokenRequest(grant_type="refresh_token", token=keycloak_refresh_token),
     ]
     assert session["keycloak_refresh_token_expired"] is True
+    assert session["profile_refresh_token"] == "session-profile-refresh-token"
+    assert session["profile_refresh_token_expires_at"] == local_datetime() + datetime.timedelta(minutes=5)
     assert "profile_access_token" not in session
 
     as_mock(SentryLogger.log_message).assert_called_once_with(
-        "Unable to refresh Helsinki profile token",
-        details={"user": user.pk, "error": "Profile refresh token expired"},
-        level="warning",
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "status_code": 400,
+                "body": "Keycloak refresh token rejected",
+            },
+            "profile_refresh_error": {
+                "status_code": 400,
+                "body": "Profile refresh token expired",
+            },
+        },
+        level="error",
+    )
+
+
+@patch_method(SentryLogger.log_message)
+def test_helsinki_profile_client__get_token__profile_and_keycloak_other_refresh_errors(
+    keycloak: FakeKeycloak,
+) -> None:
+    user = UserFactory.create_profile_user()
+    assert user.current_social_auth is not None
+    keycloak_refresh_token = user.current_social_auth.extra_data["refresh_token"]
+    keycloak_error = MagicMock()
+    keycloak_error.text = "Bad Gateway"
+    keycloak_error.status_code = 502
+    keycloak_error.json.side_effect = ValueError("Not JSON")
+    keycloak.refresh_error_responses["session-profile-refresh-token"] = ResponseMock(
+        json_data={"error": "invalid_grant"},
+        text="Profile refresh token rejected",
+        status_code=400,
+    )
+    keycloak.refresh_error_responses[keycloak_refresh_token] = keycloak_error
+    session = {
+        "profile_refresh_token": "session-profile-refresh-token",
+        "profile_refresh_token_expires_at": local_datetime() + datetime.timedelta(minutes=5),
+    }
+
+    token = HelsinkiProfileClient.get_token(user=user, session=session)
+
+    assert token is None
+    assert keycloak.token_requests == [
+        TokenRequest(grant_type="refresh_token", token="session-profile-refresh-token"),
+        TokenRequest(grant_type="refresh_token", token=keycloak_refresh_token),
+    ]
+    as_mock(SentryLogger.log_message).assert_called_once_with(
+        "Keycloak token refresh failed",
+        details={
+            "user": user.pk,
+            "keycloak_refresh_error": {
+                "status_code": 502,
+                "body": "Bad Gateway",
+            },
+            "profile_refresh_error": {
+                "status_code": 400,
+                "body": "Profile refresh token rejected",
+            },
+        },
+        level="error",
     )
 
 

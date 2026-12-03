@@ -98,6 +98,9 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
         if user.is_anonymous:
             return None
 
+        if session.get("keycloak_refresh_token_expired", False):
+            return None
+
         leeway = 10
         cutoff = utc_datetime() - datetime.timedelta(seconds=leeway)
         profile_access_token: str | None = session.get("profile_access_token")
@@ -146,16 +149,22 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
                 refresh_response: RefreshResponse = cls.oidc_backend.refresh_token(token=profile_refresh_token)  # type: ignore[assignment]
                 access_token = refresh_response["access_token"]
             except HTTPError as error:
+                if error.response is None:
+                    msg = "An HTTP error from 'raise_for_status' always has a response."
+                    raise MissingValueError(msg) from error
+                profile_error_response = error.response
+                profile_refresh_error_details = {
+                    "status_code": profile_error_response.status_code,
+                    "body": profile_error_response.text,
+                }
                 #
                 # Last resort, try keycloak refresh
-                access_token = KeyCloakClient.refresh_token(user=user, session=session)
+                access_token = KeyCloakClient.refresh_token(
+                    user=user,
+                    session=session,
+                    extra_sentry_details={"profile_refresh_error": profile_refresh_error_details},
+                )
                 if access_token is None:
-                    if error.response is None:
-                        msg = "An HTTP error from 'raise_for_status' always has a response."
-                        raise MissingValueError(msg) from error
-                    msg = "Unable to refresh Helsinki profile token"
-                    details = {"user": user.pk, "error": error.response.text}
-                    SentryLogger.log_message(msg, details=details, level="warning")
                     return None
 
         try:
