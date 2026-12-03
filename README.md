@@ -191,6 +191,7 @@ The commands are in [`stack.just`](stack.just). Run `just stack` to see them.
 | Gateway | http://localhost:8080 for the customer UI, http://localhost:8080/kasittely for the staff UI |
 | Database | `127.0.0.1:5555` |
 | Redis | `127.0.0.1:6379` |
+| Mailpit | http://localhost:8025 for the emails that the backend sends |
 
 The setups use the same ports. Run only one of them at a time.
 
@@ -200,6 +201,8 @@ The backend uses the `Docker` settings environment. This environment reads its s
 It does not read container environment variables. The setups mount `backend/.env.docker` as `/tvp/.env`.
 `just stack env` makes `backend/.env.docker` from `backend/.env.example` without the database and Redis addresses.
 Then the `Docker` settings environment uses its own defaults, which point to the `db` and `redis` containers.
+The backend sends its emails to the `mailpit` container. [Mailpit](https://mailpit.axllent.org/) does not send them on.
+Open http://localhost:8025 to read them. Mailpit keeps them in memory, so a restart removes them.
 Add the secrets you need, for example `TUNNISTAMO_ADMIN_SECRET` for login. To make the file again, remove it and run `just stack env`.
 
 ### Frontend settings
@@ -228,7 +231,7 @@ The development setup has three profiles. Without a profile, only the database a
 
 | Profile | Services |
 |---------|----------|
-| `backend` | The backend, the Celery worker and the Celery scheduler |
+| `backend` | The backend, the Celery worker, the Celery scheduler and Mailpit |
 | `frontend` | The customer UI and the staff UI. Needs the `backend` profile. |
 | `frontend-release` | The customer UI and the staff UI in production mode. Needs the `backend` profile. Use it in place of `frontend`. |
 

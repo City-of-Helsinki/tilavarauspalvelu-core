@@ -111,6 +111,14 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
+  # Catches the emails that the backend sends. Open the web UI to read them. It keeps the emails in memory only.
+  mailpit:
+    image: "axllent/mailpit:v1.27"
+    profiles: [backend]
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
   # Docker creates the named volumes owned by root. Give the media volume to the host user, then stop.
   backend-volumes:
     <<: *backend
