@@ -61,6 +61,8 @@ A hook blocks the command if it is in any other form. Run each script as a singl
 ```
 
 The script fetches the issue and one event. The event is the one in the URL, or the latest event.
+`comments` has the comments on the issue, oldest first. Read them. A team member can tell there why the issue
+was resolved or what to do if it comes back.
 
 Stack frames are oldest first. Only in-app frames have code context.
 `extra` has the data that the client added to the event, such as the `extra` of `Sentry.captureMessage`.
