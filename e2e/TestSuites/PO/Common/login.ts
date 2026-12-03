@@ -103,7 +103,8 @@ export class Login extends PageObject {
     expect(typed_password === DJANGO_ADMIN_PASSWORD, "The password field doesn't have the password").toBe(true);
 
     // Submit login form and wait for password field to disappear (indicates successful login)
-    await this.page.locator('[type="submit"]').click();
+    // The page also has the "Helsinki Login" submit button, so only the password form's button is clicked
+    await this.page.locator('#login-form [type="submit"]').click();
     // The logged-in page has no password field
     await expect(
       this.page.locator("#id_password"),
