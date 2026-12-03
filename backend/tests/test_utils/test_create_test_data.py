@@ -16,6 +16,7 @@ from tilavarauspalvelu.models import (
     ReservationUnitImage,
     ReservationUnitPricing,
     TaxPercentage,
+    UnitGroup,
 )
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
 
@@ -79,3 +80,7 @@ def test_create_test_data(settings: Settings) -> None:
             assert option_names == ["Aikuiset", "Juniorit"], application_round.name
         else:
             assert option_names == [], application_round.name
+
+    pricing_unit_group = UnitGroup.objects.used_for_pricing().get()
+    pricing_option_names = [option.name for option in pricing_unit_group.price_options.all()]
+    assert pricing_option_names == ["Aikuiset", "Juniorit"]
