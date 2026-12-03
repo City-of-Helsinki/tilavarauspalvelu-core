@@ -18,5 +18,6 @@ class PriceOptionNode(DjangoNode[PriceOption, AnyUser]):
             "name",
             "description",
             "is_active",
+            "is_sports_event",
             "unit_group",
         ]

@@ -25,6 +25,7 @@ class UnitGroupFilterSet(ModelFilterSet):
     name_en = TranslatedCharFilter(field_name="name_en", lookup_expr="istartswith")
     name_sv = TranslatedCharFilter(field_name="name_sv", lookup_expr="istartswith")
 
+    is_used_for_pricing = django_filters.BooleanFilter()
     only_with_permission = django_filters.BooleanFilter(method="filter_by_only_with_permission")
     application_round = IntChoiceFilter(
         field_name="units__reservation_units__application_rounds",
