@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import django.apps
 import pytest
 
-from tilavarauspalvelu.enums import ApplicationFormType
+from tilavarauspalvelu.enums import ApplicationFormType, ReservationKind
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
     ApplicationRound,
@@ -14,6 +14,7 @@ from tilavarauspalvelu.models import (
     PersonalInfoViewLog,
     PriceComponent,
     ReservationStatistic,
+    ReservationUnit,
     ReservationUnitImage,
     ReservationUnitPricing,
     TaxPercentage,
@@ -67,3 +68,10 @@ def test_create_test_data(settings: Settings) -> None:
             assert option_names == ["Aikuiset", "Juniorit"], application_round.name
         else:
             assert option_names == [], application_round.name
+
+    paid_seasonal_reservation_units_with_own_pricing = ReservationUnit.objects.filter(
+        reservation_kind=ReservationKind.SEASON,
+        reservation_unit_pricing_groups__pricing_group__unit_group__isnull=True,
+        reservation_unit_pricing_groups__pricing_group__components__amount__gt=0,
+    )
+    assert paid_seasonal_reservation_units_with_own_pricing.exists()

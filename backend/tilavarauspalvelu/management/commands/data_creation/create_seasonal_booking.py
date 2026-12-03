@@ -24,8 +24,9 @@ from tilavarauspalvelu.models import (
     TermsOfUse,
     User,
 )
+from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_date, local_datetime
 
 from tests.factories import AllocatedTimeSlotFactory, ApplicationRoundTimeSlotFactory
 from tests.factories.application import ApplicationBuilder
@@ -77,11 +78,24 @@ def _create_application_rounds(
         ).order_by("pk")
     )
 
+    # A round cannot have both paid and free reservation units, so these rounds use only the free ones.
+    today = local_date()
+    paid_reservation_unit_pks = find_paid_reservation_unit_pks(
+        reservation_unit_pks=[reservation_unit.pk for reservation_unit in reservation_units],
+        period_begin=today,
+        period_end=today + datetime.timedelta(days=365),
+    )
+    free_reservation_units = [
+        reservation_unit
+        for reservation_unit in reservation_units
+        if reservation_unit.pk not in paid_reservation_unit_pks
+    ]
+
     # The sports round has reservation units of its own, because their pricing group has price options.
     # The other rounds use reservation units without price options.
-    half = len(reservation_units) // 2
-    sports_reservation_units = reservation_units[:half]
-    other_reservation_units = reservation_units[half:]
+    half = len(free_reservation_units) // 2
+    sports_reservation_units = free_reservation_units[:half]
+    other_reservation_units = free_reservation_units[half:]
     assert sports_reservation_units, "Not enough reservation units available for creating application rounds."
 
     # --- Create application rounds --------------------------------------------------------------------------------

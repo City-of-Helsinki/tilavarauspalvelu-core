@@ -267,8 +267,8 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
             unit__unit_groups=unit_group,
             reservation_unit_pricing_groups__pricing_group__components__amount__gt=0,
         )
-        # The sports round reservation units get a shared pricing group of their own.
-        .exclude(application_rounds__application_form=ApplicationFormType.SPORTS_FORM)
+        # The reservation units of the application rounds keep the pricing that their rounds are made for.
+        .exclude(application_rounds__isnull=False)
         .distinct()
         .order_by("pk")[:2]
     )

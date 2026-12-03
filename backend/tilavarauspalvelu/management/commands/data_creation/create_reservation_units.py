@@ -150,6 +150,13 @@ def _create_reservation_units(
         tax_levels,
     )
 
+    _create_paid_seasonal_bookable_reservation_units(
+        cancellation_rules=cancellation_rules,
+        hauki_resources=hauki_resources,
+        terms_of_use=terms_of_use,
+        tax_levels=tax_levels,
+    )
+
     _create_empty_reservation_units(
         cancellation_rules,
         terms_of_use,
@@ -880,6 +887,138 @@ def _create_seasonal_bookable_reservation_units(
     ReservationUnitImage.objects.bulk_create(images)
 
     _create_application_round_time_slots(reservation_units)
+
+
+@with_logs
+def _create_paid_seasonal_bookable_reservation_units(
+    *,
+    cancellation_rules: list[ReservationUnitCancellationRule],
+    hauki_resources: list[OriginHaukiResource],
+    terms_of_use: dict[TermsOfUseTypeChoices, TermsOfUse],
+    tax_levels: dict[TaxLevelKey, TaxLevel],
+) -> None:
+    """
+    Create reservation units that:
+     - Are only SEASONAL bookable
+     - Are paid, with an own pricing group without price options
+    """
+    ReservationUnitSpacesThoughModel = ReservationUnit.spaces.through  # noqa: N806
+
+    units: list[Unit] = []
+    reservation_units: list[ReservationUnit] = []
+    spaces: list[Space] = []
+    reservation_unit_spaces: list[models.Model] = []
+    pricings: list[OwnPrice] = []
+    reservation_unit_access_types: list[ReservationUnitAccessType] = []
+
+    reservation_unit_type = ReservationUnitTypeFactory.create(
+        name="Maksullinen kausikäyttöinen",
+        name_fi="Maksullinen kausikäyttöinen",
+        name_en="Paid seasonal use",
+        name_sv="Avgiftsbelagd säsongsanvänd",
+    )
+
+    for number in range(1, 3):
+        set_name: SetName = random.choice(SetName.non_free_of_charge_applying())
+        authentication = AuthenticationType.WEAK
+        reservation_start_interval = ReservationStartInterval.INTERVAL_30_MINUTES
+
+        unit = UnitFactory.build(
+            name=f"Maksullinen harrastushalli #{number}",
+            name_fi=f"Maksullinen harrastushalli #{number}",
+            name_en=f"Paid hobbyhall #{number}",
+            name_sv=f"Avgiftsbelagd hobbyhall #{number}",
+            tprek_id=None,
+            tprek_department_id=None,
+        )
+        units.append(unit)
+
+        space = SpaceFactory.build_for_bulk_create(
+            name=f"Maksullinen kerhohuone #{number}",
+            name_fi=f"Maksullinen kerhohuone #{number}",
+            name_en=f"Paid club room #{number}",
+            name_sv=f"Avgiftsbelagt klubbrum #{number}",
+            unit=unit,
+        )
+        spaces.append(space)
+
+        reservation_unit = (
+            ReservationUnitBuilder()
+            .set(
+                name=f"Maksullinen kausivarattava kerhohuone #{number}",
+                name_fi=f"Maksullinen kausivarattava kerhohuone #{number}",
+                name_en=f"Paid seasonal club room #{number}",
+                name_sv=f"Avgiftsbelagt säsongsöppet klubbrum #{number}",
+                unit=unit,
+                origin_hauki_resource=random.choice(hauki_resources),
+                reservations_min_days_before=0,
+                reservations_max_days_before=14,
+                min_reservation_duration=datetime.timedelta(hours=1),
+                max_reservation_duration=datetime.timedelta(hours=3),
+                buffer_time_before=datetime.timedelta(),
+                buffer_time_after=datetime.timedelta(),
+                reservation_start_interval=reservation_start_interval,
+                authentication=authentication,
+                max_reservations_per_user=None,
+                reservation_unit_type=reservation_unit_type,
+                reservation_kind=ReservationKind.SEASON,
+                cancellation_rule=random.choice(cancellation_rules),
+                require_reservation_handling=False,
+                reservation_form=set_name.reservation_form,
+                reservation_begins_at=datetime.datetime(2021, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+                cancellation_terms=terms_of_use[TermsOfUseTypeChoices.CANCELLATION],
+                payment_terms=terms_of_use[TermsOfUseTypeChoices.PAYMENT],
+                pricing_terms=terms_of_use[TermsOfUseTypeChoices.PRICING],
+                service_specific_terms=terms_of_use[TermsOfUseTypeChoices.SERVICE],
+            )
+            .set_description_info(
+                buffer_time="(-0, +0)",
+                reservation_time="1h - 3h",
+                reservable_window="now",
+                max_reservations="unlimited",
+                reservation_kind="seasonal",
+                start_interval=str(reservation_start_interval.as_number),
+                authentication=authentication.value,
+                cancellation_rule="allowed",
+                handling_required="no",
+                pricing="paid",
+                payment_type="none",
+                tax_level="general",
+                access_type="direct access",
+            )
+            .build()
+        )
+        reservation_units.append(reservation_unit)
+
+        reservation_unit_spaces.append(
+            ReservationUnitSpacesThoughModel(
+                reservationunit=reservation_unit,
+                space=space,
+            )
+        )
+
+        pricing = OwnPrice(
+            begins=datetime.date(2021, 1, 1),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(20),
+            reservation_unit=reservation_unit,
+            tax_level=tax_levels["general"],
+        )
+        pricings.append(pricing)
+
+        reservation_unit_access_type = ReservationUnitAccessTypeFactory.build(
+            reservation_unit=reservation_unit,
+            begin_date=datetime.date(2021, 1, 1),
+            access_type=AccessType.UNRESTRICTED,
+        )
+        reservation_unit_access_types.append(reservation_unit_access_type)
+
+    Unit.objects.bulk_create(units)
+    Space.objects.bulk_create(spaces)
+    ReservationUnit.objects.bulk_create(reservation_units)
+    ReservationUnitSpacesThoughModel.objects.bulk_create(reservation_unit_spaces)
+    create_own_prices(pricings)
+    ReservationUnitAccessType.objects.bulk_create(reservation_unit_access_types)
 
 
 @with_logs
