@@ -78,6 +78,17 @@
       "RESERVATION_MODIFICATION_NOT_ALLOWED": "Tyvärr går det inte att ändra bokningen.",
       "TAX_LEVEL_HAS_NO_RATE": "Objektets pris kan inte beräknas just nu. Försök igen senare eller kontakta objektets administratör.",
       "USER_NOT_INTERNAL_USER": "Du kan inte göra en bokning med detta anställningskonto vid Helsingfors stad. Endast stadens interna konton (@hel.fi eller @edu.hel.fi) kan göra bokningar. Logga ut och logga in med din Helsingforsprofil.",
+      "PRICE_CALCULATION_FAILED": "Objektets pris kan inte beräknas just nu. Försök igen senare eller kontakta objektets administratör.",
+      "RESERVATION_BEGIN_IN_PAST": "Tiden du valde har redan börjat. Välj en ny tid.",
+      "RESERVATION_DURATION_INVALID": "Bokningstiden är ogiltig. Välj en ny tid.",
+      "RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE": "Kontrollera bokningstiden.",
+      "RESERVATION_TIME_DOES_NOT_MATCH_ALLOWED_INTERVAL": "Kontrollera bokningstiden.",
+      "RESERVATION_UNIT_IN_OPEN_ROUND": "Du kan ansöka om en säsongsbokning för detta objekt.",
+      "RESERVATION_UNIT_MIN_DURATION_NOT_EXCEEDED": "Förläng bokningstiden.",
+      "RESERVATION_UNIT_MISSING_PAYMENT_PRODUCT": "Objektet kan inte bokas just nu. Försök igen senare eller kontakta objektets administratör.",
+      "RESERVATION_UNIT_MISSING_PAYMENT_TYPE": "Objektet kan inte bokas just nu. Försök igen senare eller kontakta objektets administratör.",
+      "RESERVATION_UNIT_NOT_DIRECT_BOOKABLE": "Du kan bara göra en ansökan om säsongsbokning för detta objekt.",
+      "RESERVATION_UNIT_NOT_RESERVABLE": "Objektet går inte att boka.",
       "generic_validation_error": "Ett fel uppstod.",
       "invalid": "Ogiltigt värde."
     }
