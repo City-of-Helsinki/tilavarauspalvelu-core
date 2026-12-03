@@ -133,7 +133,52 @@ describe("DraftExpiryNotification", () => {
       ],
     });
     await returnToTab();
+    await waitFor(() =>
+      expect(mockedRouterReplace).toHaveBeenCalledWith(getReservationPath(1, undefined, "confirmed"))
+    );
+  });
+
+  it("goes to the reservation page when the draft needs handling after the confirm", async () => {
+    customRender({
+      mocks: [
+        createStateMock({
+          id: RESERVATION_ID,
+          pk: 1,
+          state: ReservationStateChoice.RequiresHandling,
+          paymentOrder: null,
+        }),
+      ],
+    });
+    await returnToTab();
+    await waitFor(() =>
+      expect(mockedRouterReplace).toHaveBeenCalledWith(getReservationPath(1, undefined, "requires_handling"))
+    );
+  });
+
+  it("goes to the reservation page when the draft was denied", async () => {
+    customRender({
+      mocks: [createStateMock({ id: RESERVATION_ID, pk: 1, state: ReservationStateChoice.Denied, paymentOrder: null })],
+    });
+    await returnToTab();
     await waitFor(() => expect(mockedRouterReplace).toHaveBeenCalledWith(getReservationPath(1)));
+  });
+
+  it("stays on the page when the draft waits for payment, so that the checkout navigation can finish", async () => {
+    customRender({
+      mocks: [
+        createStateMock({
+          id: RESERVATION_ID,
+          pk: 1,
+          state: ReservationStateChoice.WaitingForPayment,
+          paymentOrder: null,
+        }),
+      ],
+    });
+    await returnToTab();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mockedRouterReplace).not.toHaveBeenCalled();
   });
 
   it("stays on the page when the draft still exists", async () => {
