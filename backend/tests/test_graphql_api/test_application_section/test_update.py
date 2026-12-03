@@ -224,7 +224,7 @@ def test_application_section__update__switch_reservation_unit_option_preferred_o
     # given:
     # - There is an application section with two reservation unit options
     # - A superuser is using the system
-    # The builder makes the first option. 'reservation_unit_options=[]' does not stop it.
+    # The builder always makes one reservation unit option. Use it as the first option.
     application_section = ApplicationSectionFactory.create_in_status_unallocated(
         reservation_unit_options__preferred_order=0,
     )
@@ -265,7 +265,7 @@ def test_application_section__update__two_reservation_unit_options_with_same_pre
     # given:
     # - There is an application section with two reservation unit options
     # - A superuser is using the system
-    # The builder makes the first option. 'reservation_unit_options=[]' does not stop it.
+    # The builder always makes one reservation unit option. Use it as the first option.
     application_section = ApplicationSectionFactory.create_in_status_unallocated(
         reservation_unit_options__preferred_order=0,
     )
@@ -304,7 +304,7 @@ def test_application_section__update__preferred_order_must_be_consecutive(graphq
     # given:
     # - There is an application section with two event reservation units
     # - A superuser is using the system
-    # The builder makes the first option. 'reservation_unit_options=[]' does not stop it.
+    # The builder always makes one reservation unit option. Use it as the first option.
     application_section = ApplicationSectionFactory.create_in_status_unallocated(
         reservation_unit_options__preferred_order=0,
     )
