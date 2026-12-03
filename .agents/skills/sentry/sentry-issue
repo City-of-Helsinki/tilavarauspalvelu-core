@@ -200,6 +200,12 @@ jq --slurp --argjson span_count "$span_count" '.[0] as $issue | .[1] as $event |
   last_seen: $issue.lastSeen,
   event_count: $issue.count,
   user_count: $issue.userCount,
+  # The issue details have the activity of the issue, newest first. A comment is an activity of the type note.
+  comments: [$issue.activity[]? | select(.type == "note") | {
+    at: .dateCreated,
+    user: .user.name,
+    text: .data.text
+  }] | reverse,
   tags: [$tags[] | {
     key,
     total: .totalValues,
