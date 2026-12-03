@@ -26,6 +26,23 @@ function createErrorResult(errorCode: string): FetchResult {
   };
 }
 
+/// The result of a mutation that the backend rejected with one validation code.
+function createValidationErrorResult(validationCode: string): FetchResult {
+  return {
+    data: null,
+    errors: [
+      {
+        message: "Mutation was unsuccessful.",
+        path: ["createReservation"],
+        extensions: {
+          code: "MUTATION_VALIDATION_ERROR",
+          errors: [{ field: "nonFieldErrors", message: "Validation failed.", code: validationCode }],
+        },
+      },
+    ],
+  };
+}
+
 /// Runs the query through the error link. The last link gives the result, instead of a request to the backend.
 function runQuery(result: FetchResult, context?: ExpectedErrorContext): Promise<void> {
   const resultLink = new ApolloLink(() => Observable.of(result));
@@ -62,5 +79,20 @@ describe("errorLink", () => {
 
     expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
     expect(mockCaptureMessage.mock.calls[0]?.[0]).toBe("GraphQL error: FilterOptions NODE_PERMISSION_DENIED");
+  });
+
+  test("does not send a reservation that begins in the past", async () => {
+    await runQuery(createValidationErrorResult("RESERVATION_BEGIN_IN_PAST"));
+
+    expect(mockCaptureMessage).not.toHaveBeenCalled();
+  });
+
+  test("sends a validation code that is not expected", async () => {
+    await runQuery(createValidationErrorResult("RESERVATION_DURATION_INVALID"));
+
+    expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
+    expect(mockCaptureMessage.mock.calls[0]?.[0]).toBe(
+      "GraphQL error: FilterOptions MUTATION_VALIDATION_ERROR,RESERVATION_DURATION_INVALID"
+    );
   });
 });

@@ -256,8 +256,11 @@ function getExtensionCode(e: GraphQLFormattedError): string | null {
 /// for the reservation unit. The UI cannot check this before the login.
 /// USER_NOT_INTERNAL_USER: the user signed in with a City employee (AD) account that is not
 /// an internal account, for example a guest account. Such an account cannot make reservations.
+/// RESERVATION_BEGIN_IN_PAST: the selected time started before the create, for example during the login.
+/// The page checks the time only when it renders. An old bookmark of the post login URL also causes it.
 const EXPECTED_VALIDATION_CODES = new Set([
   "OVERLAPPING_RESERVATIONS",
+  "RESERVATION_BEGIN_IN_PAST",
   "RESERVATION_UNIT_MAX_NUMBER_OF_RESERVATIONS_EXCEEDED",
   "USER_NOT_INTERNAL_USER",
 ]);
