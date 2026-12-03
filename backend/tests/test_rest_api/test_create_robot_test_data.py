@@ -31,6 +31,7 @@ from tilavarauspalvelu.models import (
     ReservationUnit,
     ReservationUnitAccessType,
     ReservationUnitCancellationRule,
+    ReservationUnitHierarchy,
     ReservationUnitPricingGroup,
     Space,
     TaxLevel,
@@ -190,12 +191,12 @@ def test_create_robot_test_data() -> None:
 
     assert Unit.objects.count() == 1
     assert UnitGroup.objects.count() == 1
-    assert ReservationUnit.objects.count() == 24
-    assert Space.objects.count() == 25
-    assert ReservationUnitPricingGroup.objects.count() == 24
-    assert PricingGroup.objects.count() == 24
-    assert PriceComponent.objects.count() == 24
-    assert ReservationUnitAccessType.objects.count() == 24
+    assert ReservationUnit.objects.count() == 26
+    assert Space.objects.count() == 27
+    assert ReservationUnitPricingGroup.objects.count() == 26
+    assert PricingGroup.objects.count() == 26
+    assert PriceComponent.objects.count() == 26
+    assert ReservationUnitAccessType.objects.count() == 26
     assert User.objects.count() == 39
     assert ApplicationRound.objects.count() == 1
     assert Reservation.objects.count() == 2
@@ -294,12 +295,12 @@ def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
     create_robot_test_data_task.delay()
 
     assert Unit.objects.count() == 1 + 1  # +1 unit for 'other_reservation'
-    assert ReservationUnit.objects.count() == 24 + 1  # +1 reservation unit for 'other_reservation'
-    assert Space.objects.count() == 25
-    assert ReservationUnitPricingGroup.objects.count() == 24
-    assert PricingGroup.objects.count() == 24
-    assert PriceComponent.objects.count() == 24
-    assert ReservationUnitAccessType.objects.count() == 24
+    assert ReservationUnit.objects.count() == 26 + 1  # +1 reservation unit for 'other_reservation'
+    assert Space.objects.count() == 27
+    assert ReservationUnitPricingGroup.objects.count() == 26
+    assert PricingGroup.objects.count() == 26
+    assert PriceComponent.objects.count() == 26
+    assert ReservationUnitAccessType.objects.count() == 26
     assert User.objects.count() == 39 + 1  # +1 user for other entities
     assert ApplicationRound.objects.count() == 1 + 1  # +1 application round for 'other_application'
     assert Reservation.objects.count() == 2 + 1  # +1 reservation for 'other_reservation'
@@ -380,12 +381,33 @@ def test_create_robot_test_data__part_space_is_inside_the_whole_space() -> None:
 
 @pytest.mark.slow
 @pytest.mark.django_db
-def test_create_robot_test_data__each_space_outside_the_hierarchy_is_its_own_tree() -> None:
+def test_create_robot_test_data__barn_and_its_loft_affect_each_others_reservations() -> None:
+    create_robot_test_data_task.delay()
+
+    barn = ReservationUnit.objects.get(name_fi="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    loft = ReservationUnit.objects.get(name_fi="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    barn_space = barn.spaces.get()
+    loft_space = loft.spaces.get()
+    linked_pks = sorted([barn.pk, loft.pk])
+    related_reservation_unit_ids = {
+        hierarchy.reservation_unit_id: sorted(hierarchy.related_reservation_unit_ids)
+        for hierarchy in ReservationUnitHierarchy.objects.filter(reservation_unit__in=linked_pks)
+    }
+
+    assert loft_space.parent == barn_space
+    assert related_reservation_unit_ids == {barn.pk: linked_pks, loft.pk: linked_pks}
+
+
+@pytest.mark.slow
+@pytest.mark.django_db
+def test_create_robot_test_data__each_space_outside_the_hierarchies_is_its_own_tree() -> None:
     create_robot_test_data_task.delay()
 
     hierarchy_space_names = [
         "Hierarkiatila (AUTOMAATIOTESTI ÄLÄ POISTA)",
         "Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        "Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        "Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA)",
     ]
     other_spaces = Space.objects.exclude(name_fi__in=hierarchy_space_names)
 
@@ -412,7 +434,7 @@ def test_create_robot_test_data__reservation_units_have_search_vectors() -> None
         )
     ]
 
-    assert len(reservation_units) == 24
+    assert len(reservation_units) == 26
     assert reservation_units_without_search_vectors == []
 
 
