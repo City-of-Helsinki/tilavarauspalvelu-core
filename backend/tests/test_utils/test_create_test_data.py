@@ -4,12 +4,18 @@ from typing import TYPE_CHECKING
 
 import django.apps
 import pytest
+from lookup_property import L
 
-from tilavarauspalvelu.enums import ApplicationFormType, ReservationKind
+from tilavarauspalvelu.enums import (
+    ApplicationFormType,
+    ApplicationStatusChoice,
+    ApplicationSubscriptionStatus,
+    ReservationKind,
+)
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
+    Application,
     ApplicationRound,
-    ApplicationSubscription,
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
@@ -26,8 +32,6 @@ if TYPE_CHECKING:
     from pytest_django import Settings
 
 models_that_should_be_empty: list[type[models.Model]] = [
-    # The test data has no paid application round with sent results yet, and only those have subscriptions.
-    ApplicationSubscription,
     EmailMessage,
     PersonalInfoViewLog,
     ReservationStatistic,
@@ -72,6 +76,17 @@ def test_create_test_data(settings: Settings) -> None:
     for application_round in ApplicationRound.objects.filter(application_form=ApplicationFormType.SPORTS_FORM):
         assert application_round.confirmation_deadline is not None, application_round.name
         assert application_round.subscription_merchant is not None, application_round.name
+
+    for application_form in [ApplicationFormType.DEFAULT_FORM, ApplicationFormType.SPORTS_FORM]:
+        paid_applications_with_results_sent = Application.objects.filter(
+            L(status=ApplicationStatusChoice.RESULTS_SENT),
+            L(requires_confirmation=True),
+            application_round__application_form=application_form,
+        )
+        assert paid_applications_with_results_sent.filter(subscription__isnull=True).exists(), application_form
+        for subscription_status in ApplicationSubscriptionStatus:
+            subscriptions = paid_applications_with_results_sent.filter(subscription__status=subscription_status)
+            assert subscriptions.exists(), (application_form, subscription_status)
 
     paid_seasonal_reservation_units_with_own_pricing = ReservationUnit.objects.filter(
         reservation_kind=ReservationKind.SEASON,
