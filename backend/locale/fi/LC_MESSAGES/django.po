@@ -3814,6 +3814,22 @@ msgstr "Pääsy tilaan"
 #: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
 #, python-format
 msgctxt "Email"
+msgid "You can view your confirmed application on the %(my_applications)s page"
+msgstr "Voit tarkastella vahvistettua hakemustasi %(my_applications)s -sivulla"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Your application has been confirmed"
+msgstr "Hakemuksesi on vahvistettu"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Thank you for confirming your application"
+msgstr "Kiitos, että vahvistit hakemuksesi"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
 msgid ""
 "You can edit your application on the %(my_applications)s page until the "
 "application deadline"
@@ -3988,6 +4004,11 @@ msgstr "Kausivarauksen ovikoodi vaihtunut"
 msgctxt "EmailType"
 msgid "Seasonal reservation access type is changing"
 msgstr "Kausivarauksen kulkutapa on muuttunut"
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
+msgid "Seasonal booking application confirmed"
+msgstr "Kausivaraushakemus vahvistettu"
 
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"

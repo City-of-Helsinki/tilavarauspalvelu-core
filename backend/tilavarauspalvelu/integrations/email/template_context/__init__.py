@@ -14,6 +14,7 @@ from .reservation import (
 from .seasonal_bookings import (
     get_context_for_seasonal_booking_access_code_changed,
     get_context_for_seasonal_booking_access_type_changed,
+    get_context_for_seasonal_booking_application_confirmed,
     get_context_for_seasonal_booking_application_received,
     get_context_for_seasonal_booking_application_round_handled,
     get_context_for_seasonal_booking_application_round_in_allocation,
@@ -41,6 +42,7 @@ __all__ = [
     "get_context_for_reservation_rescheduled",
     "get_context_for_seasonal_booking_access_code_changed",
     "get_context_for_seasonal_booking_access_type_changed",
+    "get_context_for_seasonal_booking_application_confirmed",
     "get_context_for_seasonal_booking_application_received",
     "get_context_for_seasonal_booking_application_round_handled",
     "get_context_for_seasonal_booking_application_round_in_allocation",
