@@ -94,9 +94,27 @@ function useLeavePageWhenDraftIsGone(reservation: DraftExpiryNotificationFragmen
         return;
       }
       const state = data?.reservation?.state;
-      if (state != null && state !== ReservationStateChoice.Created && pk != null) {
-        // The user finished the booking in another tab.
-        await router.replace(getReservationPath(pk));
+      if (state == null || pk == null) {
+        return;
+      }
+      // The user finished the booking in another tab, or the confirm in this tab is still navigating.
+      // Use the same URLs as ReservationStep1, so that a race with its navigation does not drop the notice.
+      switch (state) {
+        case ReservationStateChoice.Created:
+          return;
+        // The confirm in this tab goes to the checkout. A reload reaches the reservation page through getServerSideProps.
+        case ReservationStateChoice.WaitingForPayment:
+          return;
+        case ReservationStateChoice.Confirmed:
+          await router.replace(getReservationPath(pk, undefined, "confirmed"));
+          return;
+        case ReservationStateChoice.RequiresHandling:
+          await router.replace(getReservationPath(pk, undefined, "requires_handling"));
+          return;
+        case ReservationStateChoice.Cancelled:
+        case ReservationStateChoice.Denied:
+          await router.replace(getReservationPath(pk));
+          return;
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
