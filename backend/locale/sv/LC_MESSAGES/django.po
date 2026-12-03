@@ -2655,6 +2655,21 @@ msgid "Free"
 msgstr ""
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Draft"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Confirmed"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Cancelled"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ResourceLocationType"
 msgid "Fixed"
 msgstr ""
@@ -4042,6 +4057,14 @@ msgstr ""
 msgid ""
 "Reservation min and max durations must be multiples of 15 minutes, up to a "
 "maximum of 24 hours."
+msgstr ""
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscription"
+msgstr ""
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscriptions"
 msgstr ""
 
 #: tilavarauspalvelu/models/banner_notification/model.py
