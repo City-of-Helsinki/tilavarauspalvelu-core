@@ -9,6 +9,18 @@ class ApplicationRoundResetError(Exception):
     """Error when resetting application round"""
 
 
+class ApplicationSubscriptionConfirmError(Exception):
+    """Error when an application subscription cannot be confirmed"""
+
+
+class ApplicationDoesNotRequireConfirmationError(ApplicationSubscriptionConfirmError):
+    """Error when confirming the subscription of an application that does not require confirmation"""
+
+
+class ApplicationSubscriptionCancelledError(ApplicationSubscriptionConfirmError):
+    """Error when confirming a cancelled application subscription"""
+
+
 class EmailTypeNotFoundError(Exception):
     """Error when an email type with the given value does not exist"""
 
