@@ -18,6 +18,7 @@ class PricingGroupNode(DjangoNode[PricingGroup, AnyUser]):
         fields = [
             "pk",
             "name",
+            "description",
             "unit_group",
             "components",
             "reservation_unit_pricing_groups",

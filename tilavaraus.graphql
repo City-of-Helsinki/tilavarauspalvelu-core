@@ -2485,6 +2485,7 @@ type PricingGroupNode implements Node {
   nameFi: String
   nameEn: String
   nameSv: String
+  description: String!
   unitGroup: UnitGroupNode
   components: [PriceComponentNode!]!
   reservationUnitPricingGroups: [ReservationUnitPricingGroupNode!]!
@@ -2497,6 +2498,7 @@ type PricingGroupNode implements Node {
 type PriceComponentNode implements Node {
   pricingGroup: PricingGroupNode!
   kind: PriceComponentKind!
+  description: String!
   validFrom: Date!
   validUntil: Date
   priceOption: PriceOptionNode
@@ -4456,6 +4458,7 @@ input PricingGroupComponentsUpdateMutationInput {
 
 input UpdatePriceComponentInputSerializerInput {
   pk: Int
+  description: String
   validFrom: Date
   validUntil: Date
   priceOption: Int
