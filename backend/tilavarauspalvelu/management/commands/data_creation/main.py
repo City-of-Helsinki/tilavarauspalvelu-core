@@ -74,6 +74,7 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
     _create_application_rounds(
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
+        payment_merchant=payment_merchant,
     )
 
     _create_banner_notifications()
