@@ -901,6 +901,12 @@ class Docker(Common, overrides_from=DockerMixin):
 
     REDIS_URL = values.StringValue(default="redis://redis:6379/0")
 
+    # Send the emails to the "mailpit" container.
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = values.StringValue(default="mailpit")
+    EMAIL_PORT = values.IntegerValue(default=1025)
+    EMAIL_USE_TLS = values.BooleanValue(default=False)
+
     AUTO_CREATE_CELERY_TASKS = True
 
     @classproperty
