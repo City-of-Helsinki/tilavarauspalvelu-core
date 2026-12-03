@@ -23,6 +23,7 @@ class PriceOption(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)
+    is_sports_event = models.BooleanField(default=False)
 
     unit_group = models.ForeignKey(
         "tilavarauspalvelu.UnitGroup",
