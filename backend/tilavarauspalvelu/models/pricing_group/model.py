@@ -29,6 +29,8 @@ __all__ = [
 
 class PricingGroup(models.Model):
     name = models.CharField(max_length=255)
+    # Only for admins, so it has no translations.
+    description = models.TextField(blank=True, default="")
 
     # A group with a unit group is shared between reservation units.
     # A group without one is the own pricing of the reservation unit that uses it.

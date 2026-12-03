@@ -140,6 +140,7 @@ def _with_changes(saved_component: PriceComponent, form: forms.ModelForm[PriceCo
 class PriceComponentInline(TranslationStackedInline):
     model = PriceComponent
     fields = [
+        "description",
         "kind",
         "valid_from",
         "valid_until",
