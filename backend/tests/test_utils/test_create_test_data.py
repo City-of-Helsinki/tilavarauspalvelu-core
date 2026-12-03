@@ -4,7 +4,7 @@ import django.apps
 import pytest
 from django.db import connection
 
-from tilavarauspalvelu.enums import ApplicationFormType, PriceComponentKind
+from tilavarauspalvelu.enums import ApplicationFormType, PriceComponentKind, ReservationKind
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
     ApplicationRound,
@@ -125,3 +125,10 @@ def test_create_test_data(settings: Settings) -> None:
         reservation_unit__reservation_unit_pricing_groups__begins__lte=local_date(),
     )
     assert future_own_rows_after_shared_group.exists()
+
+    paid_seasonal_reservation_units_with_own_pricing = ReservationUnit.objects.filter(
+        reservation_kind=ReservationKind.SEASON,
+        reservation_unit_pricing_groups__pricing_group__unit_group__isnull=True,
+        reservation_unit_pricing_groups__pricing_group__components__amount__gt=0,
+    )
+    assert paid_seasonal_reservation_units_with_own_pricing.exists()
