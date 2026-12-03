@@ -78,6 +78,17 @@
       "RESERVATION_MODIFICATION_NOT_ALLOWED": "Valitettavasti varausta ei voi muuttaa.",
       "TAX_LEVEL_HAS_NO_RATE": "Kohteen hintaa ei voi nyt laskea. Yritä myöhemmin uudelleen tai ota yhteyttä kohteen ylläpitäjään.",
       "USER_NOT_INTERNAL_USER": "Tällä Helsingin kaupungin työntekijätunnuksella ei voi tehdä varausta. Vain kaupungin sisäiset tunnukset (@hel.fi tai @edu.hel.fi) voivat tehdä varauksia. Kirjaudu ulos ja kirjaudu sisään Helsinki-profiililla.",
+      "PRICE_CALCULATION_FAILED": "Kohteen hintaa ei voi nyt laskea. Yritä myöhemmin uudelleen tai ota yhteyttä kohteen ylläpitäjään.",
+      "RESERVATION_BEGIN_IN_PAST": "Valitsemasi aika on jo alkanut. Valitse uusi aika.",
+      "RESERVATION_DURATION_INVALID": "Varausaika on virheellinen. Valitse uusi aika.",
+      "RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE": "Tarkista varausaika.",
+      "RESERVATION_TIME_DOES_NOT_MATCH_ALLOWED_INTERVAL": "Tarkista varausaika.",
+      "RESERVATION_UNIT_IN_OPEN_ROUND": "Voit tehdä kausivaraushakemuksen tähän kohteeseen.",
+      "RESERVATION_UNIT_MIN_DURATION_NOT_EXCEEDED": "Pidennä varausaikaa.",
+      "RESERVATION_UNIT_MISSING_PAYMENT_PRODUCT": "Kohdetta ei voi nyt varata. Yritä myöhemmin uudelleen tai ota yhteyttä kohteen ylläpitäjään.",
+      "RESERVATION_UNIT_MISSING_PAYMENT_TYPE": "Kohdetta ei voi nyt varata. Yritä myöhemmin uudelleen tai ota yhteyttä kohteen ylläpitäjään.",
+      "RESERVATION_UNIT_NOT_DIRECT_BOOKABLE": "Tähän kohteeseen voit tehdä vain kausivaraushakemuksen.",
+      "RESERVATION_UNIT_NOT_RESERVABLE": "Kohde ei ole varattavissa.",
       "generic_validation_error": "Tapahtui virhe.",
       "invalid": "Virheellinen arvo."
     }
