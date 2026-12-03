@@ -70,6 +70,7 @@
       "CANCELLATION_TIME_PAST": "Peruutusaika on menneisyydessä",
       "CANCEL_REASON_DOES_NOT_EXIST": "Peruutus syytä ei ole olemassa",
       "OVERLAPPING_RESERVATIONS": "Valittu aika on jo varattu. Valitse toinen aika.",
+      "PINDORA_ERROR": "Ovikoodin luonti epäonnistui. Yritä myöhemmin uudelleen.",
       "REQUIRED_FIELD_MISSING": "Pakollinen kenttä puuttuu.",
       "RESERVATION_CANCELLATION_NOT_ALLOWED": "Peruutus ei ole sallittu.",
       "RESERVATION_UNIT_MAX_DURATION_EXCEEDED": "Liian pitkä varausaika.",
