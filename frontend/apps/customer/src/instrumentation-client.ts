@@ -39,6 +39,10 @@ if (env.SENTRY_DSN) {
       // hds-react cookie consent monitor reads the bare `indexedDB` global on a timer. Safari throws this
       // when that global is missing. Match the exact type and value.
       /^ReferenceError: Can't find variable: indexedDB$/,
+      // Firefox throws this when the disk of the user is full and a write to browser storage fails.
+      // Our code does not write to browser storage, and the event has no stack. The error has no message,
+      // so the Sentry SDK sets the value "No error message". Match the exact type and value.
+      /^NS_ERROR_FILE_NO_DEVICE_SPACE: No error message$/,
       // Expected when the user cancels a navigation away from a page with unsaved changes.
       new RegExp(`^Error: ${ROUTE_CHANGE_CANCELLED_MESSAGE}$`),
     ],
