@@ -40,6 +40,7 @@ function buildReservation(overrides: Partial<ReservationT> = {}): ReservationT {
     ...base,
     bufferTimeBefore: 0,
     bufferTimeAfter: 0,
+    draftExpiresAt: null,
     reservationUnit: {
       ...base.reservationUnit,
       minPersons: 1,
