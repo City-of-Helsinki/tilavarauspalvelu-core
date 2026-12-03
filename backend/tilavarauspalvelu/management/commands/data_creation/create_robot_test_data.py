@@ -2437,6 +2437,236 @@ def create_reservation_units() -> None:
     )
 
     # ------------------------------------------------------------------------------------------------------------
+    # LINKED UNITS, E2E LINKED UNIT TEST
+    # ------------------------------------------------------------------------------------------------------------
+
+    _linkitetty_lato = ReservationUnit.objects.create(
+        #
+        # IDs
+        ext_uuid="1a7ad150-68ac-479c-ad82-2becf2c20438",
+        #
+        # Strings
+        name="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        description=(
+            "Lato, jonka sisällä on parvi. Varaus latoon estää saman ajan varaukset parvelle, ja päinvastoin."
+        ),
+        description_en=(
+            "Lato, jonka sisällä on parvi. Varaus latoon estää saman ajan varaukset parvelle, ja päinvastoin. EN"
+        ),
+        description_sv=(
+            "Lato, jonka sisällä on parvi. Varaus latoon estää saman ajan varaukset parvelle, ja päinvastoin. SV"
+        ),
+        contact_information="",
+        notes_when_applying="",
+        notes_when_applying_en="",
+        notes_when_applying_sv="",
+        reservation_pending_instructions="",
+        reservation_pending_instructions_en="",
+        reservation_pending_instructions_sv="",
+        reservation_confirmed_instructions="",
+        reservation_confirmed_instructions_en="",
+        reservation_confirmed_instructions_sv="",
+        reservation_cancelled_instructions="",
+        reservation_cancelled_instructions_en="",
+        reservation_cancelled_instructions_sv="",
+        #
+        # Integers
+        surface_area=60,
+        min_persons=None,
+        max_persons=20,
+        max_reservations_per_user=None,
+        reservations_min_days_before=0,
+        reservations_max_days_before=182,
+        #
+        # Datetime
+        reservation_begins_at=None,
+        reservation_ends_at=None,
+        publish_begins_at=None,
+        publish_ends_at=None,
+        min_reservation_duration=datetime.timedelta(minutes=15),
+        max_reservation_duration=datetime.timedelta(hours=2),
+        buffer_time_before=datetime.timedelta(),
+        buffer_time_after=datetime.timedelta(),
+        #
+        # Booleans
+        is_draft=False,
+        is_archived=False,
+        require_adult_reservee=False,
+        require_reservation_handling=False,
+        reservation_block_whole_day=False,
+        payment_type=None,
+        #
+        # Enums
+        authentication=AuthenticationType.WEAK,
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        reservation_kind=ReservationKind.DIRECT,
+        reservation_form=ReservationFormType.CONTACT_INFO_FORM,
+        #
+        # Lists
+        search_terms=[],
+        #
+        # Many-to-One related
+        unit=harakka,
+        # Hauki has no resource for this reservation unit, so it uses the opening hours of Maksuton Mankeli.
+        origin_hauki_resource=mankeli_hauki_resource,
+        reservation_unit_type=kokoustila,
+        cancellation_rule=peruutus_alkuun_asti,
+        cancellation_terms=varauksen_alkuun_asti_peruutusehto,
+        service_specific_terms=nupa_palveluehto,
+        pricing_terms=None,
+        payment_terms=maksuton_maksuehto,
+        payment_product=None,
+        payment_merchant=None,
+        payment_accounting=None,
+    )
+    _linkitetty_lato_space = Space.objects.create(
+        name="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=60,
+        max_persons=20,
+        unit=harakka,
+    )
+    _linkitetty_lato.spaces.set([
+        _linkitetty_lato_space,
+    ])
+    _linkitetty_lato.intended_uses.set([
+        loyda_juhlatila_tarkoitus,
+    ])
+    _linkitetty_lato.equipments.set([])
+    create_own_prices([
+        OwnPrice(
+            reservation_unit=_linkitetty_lato,
+            begins=local_date(2024, 3, 1),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(0),
+            tax_level=veroton_verotaso,
+            can_apply_for_discount=False,
+        ),
+    ])
+    _linkitetty_lato_access_type = ReservationUnitAccessType.objects.create(
+        reservation_unit=_linkitetty_lato,
+        begin_date=local_date(2025, 7, 15),
+        access_type=AccessType.UNRESTRICTED,
+    )
+
+    _linkitetyn_ladon_parvi = ReservationUnit.objects.create(
+        #
+        # IDs
+        ext_uuid="733c813a-d20b-48bd-b084-5e13ce67c91a",
+        #
+        # Strings
+        name="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        description=(
+            "Parvi, joka on ladon sisällä. Varaus parvelle estää saman ajan varaukset latoon, ja päinvastoin."
+        ),
+        description_en=(
+            "Parvi, joka on ladon sisällä. Varaus parvelle estää saman ajan varaukset latoon, ja päinvastoin. EN"
+        ),
+        description_sv=(
+            "Parvi, joka on ladon sisällä. Varaus parvelle estää saman ajan varaukset latoon, ja päinvastoin. SV"
+        ),
+        contact_information="",
+        notes_when_applying="",
+        notes_when_applying_en="",
+        notes_when_applying_sv="",
+        reservation_pending_instructions="",
+        reservation_pending_instructions_en="",
+        reservation_pending_instructions_sv="",
+        reservation_confirmed_instructions="",
+        reservation_confirmed_instructions_en="",
+        reservation_confirmed_instructions_sv="",
+        reservation_cancelled_instructions="",
+        reservation_cancelled_instructions_en="",
+        reservation_cancelled_instructions_sv="",
+        #
+        # Integers
+        surface_area=30,
+        min_persons=None,
+        max_persons=10,
+        max_reservations_per_user=None,
+        reservations_min_days_before=0,
+        reservations_max_days_before=182,
+        #
+        # Datetime
+        reservation_begins_at=None,
+        reservation_ends_at=None,
+        publish_begins_at=None,
+        publish_ends_at=None,
+        min_reservation_duration=datetime.timedelta(minutes=15),
+        max_reservation_duration=datetime.timedelta(hours=2),
+        buffer_time_before=datetime.timedelta(),
+        buffer_time_after=datetime.timedelta(),
+        #
+        # Booleans
+        is_draft=False,
+        is_archived=False,
+        require_adult_reservee=False,
+        require_reservation_handling=False,
+        reservation_block_whole_day=False,
+        payment_type=None,
+        #
+        # Enums
+        authentication=AuthenticationType.WEAK,
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        reservation_kind=ReservationKind.DIRECT,
+        reservation_form=ReservationFormType.CONTACT_INFO_FORM,
+        #
+        # Lists
+        search_terms=[],
+        #
+        # Many-to-One related
+        unit=harakka,
+        # Hauki has no resource for this reservation unit, so it uses the opening hours of Maksuton Mankeli.
+        origin_hauki_resource=mankeli_hauki_resource,
+        reservation_unit_type=kokoustila,
+        cancellation_rule=peruutus_alkuun_asti,
+        cancellation_terms=varauksen_alkuun_asti_peruutusehto,
+        service_specific_terms=nupa_palveluehto,
+        pricing_terms=None,
+        payment_terms=maksuton_maksuehto,
+        payment_product=None,
+        payment_merchant=None,
+        payment_accounting=None,
+    )
+    # The loft's space is a part of the barn's space, so the barn and the loft block each other's times.
+    _linkitetyn_ladon_parvi_space = Space.objects.create(
+        name="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=30,
+        max_persons=10,
+        parent=_linkitetty_lato_space,
+        unit=harakka,
+    )
+    _linkitetyn_ladon_parvi.spaces.set([
+        _linkitetyn_ladon_parvi_space,
+    ])
+    _linkitetyn_ladon_parvi.intended_uses.set([
+        loyda_juhlatila_tarkoitus,
+    ])
+    _linkitetyn_ladon_parvi.equipments.set([])
+    create_own_prices([
+        OwnPrice(
+            reservation_unit=_linkitetyn_ladon_parvi,
+            begins=local_date(2024, 3, 1),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(0),
+            tax_level=veroton_verotaso,
+            can_apply_for_discount=False,
+        ),
+    ])
+    _linkitetyn_ladon_parvi_access_type = ReservationUnitAccessType.objects.create(
+        reservation_unit=_linkitetyn_ladon_parvi,
+        begin_date=local_date(2025, 7, 15),
+        access_type=AccessType.UNRESTRICTED,
+    )
+
+    # ------------------------------------------------------------------------------------------------------------
     # SEASONAL BOOKING, E2E RECURRING TEST
     # ------------------------------------------------------------------------------------------------------------
 
