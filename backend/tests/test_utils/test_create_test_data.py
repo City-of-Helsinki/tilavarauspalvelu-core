@@ -67,6 +67,10 @@ def test_create_test_data(settings: Settings) -> None:
         else:
             assert option_names == [], application_round.name
 
+    for application_round in ApplicationRound.objects.filter(application_form=ApplicationFormType.SPORTS_FORM):
+        assert application_round.confirmation_deadline is not None, application_round.name
+        assert application_round.subscription_merchant is not None, application_round.name
+
     paid_seasonal_reservation_units_with_own_pricing = ReservationUnit.objects.filter(
         reservation_kind=ReservationKind.SEASON,
         reservation_unit_pricing_groups__pricing_group__unit_group__isnull=True,

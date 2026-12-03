@@ -52,13 +52,14 @@ from .utils import (
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-    from tilavarauspalvelu.models import AgeGroup, ApplicationRound, ReservationPurpose
+    from tilavarauspalvelu.models import AgeGroup, ApplicationRound, PaymentMerchant, ReservationPurpose
 
 
 @with_logs
 def _create_application_rounds(
     reservation_purposes: list[ReservationPurpose],
     age_groups: list[AgeGroup],
+    payment_merchant: PaymentMerchant,
 ) -> None:
     # --- Setup ----------------------------------------------------------------------------------------------------
 
@@ -132,6 +133,7 @@ def _create_application_rounds(
         terms_of_use,
         sports_reservation_units,
         reservation_purposes,
+        payment_merchant,
     )
 
 
@@ -631,6 +633,7 @@ def _create_open_sports_application_round(
     terms_of_use: TermsOfUse,
     reservation_units: list[ReservationUnit],
     reservation_purposes: list[ReservationPurpose],
+    payment_merchant: PaymentMerchant,
 ) -> None:
     now = local_datetime()
     today = now.date()
@@ -651,6 +654,8 @@ def _create_open_sports_application_round(
         #
         handled_at=None,
         sent_at=None,
+        confirmation_deadline=now + datetime.timedelta(days=60),
+        subscription_merchant=payment_merchant,
         #
         public_display_begins_at=now - datetime.timedelta(days=1),
         public_display_ends_at=now + datetime.timedelta(days=720),
