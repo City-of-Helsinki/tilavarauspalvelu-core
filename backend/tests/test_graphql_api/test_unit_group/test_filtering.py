@@ -88,3 +88,19 @@ def test_unit_groups__filter__application_round(graphql: GraphQLClient) -> None:
     assert response.has_errors is False
     assert len(response.edges) == 1
     assert response.node(0) == {"pk": unit_group.pk}
+
+
+def test_unit_groups__filter__is_used_for_pricing(graphql: GraphQLClient) -> None:
+    UnitFactory.create(unit_groups__name="Excluded")
+    unit_group = UnitGroupFactory.create(is_used_for_pricing=True)
+    UnitFactory.create(unit_groups=[unit_group])
+
+    user = UserFactory.create_with_general_role()
+    graphql.force_login(user)
+
+    query = unit_groups_query(fields="pk isUsedForPricing", is_used_for_pricing=True)
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 1
+    assert response.node(0) == {"pk": unit_group.pk, "isUsedForPricing": True}
