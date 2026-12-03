@@ -127,8 +127,10 @@ class PriceComponentValidator:
 
 
 def _get_changed_field_names(*, saved_component: PriceComponent, changed_component: PriceComponent) -> set[str]:
+    # The description is only a note for admins, so it can change at any time.
     return {
         field.name
         for field in saved_component._meta.concrete_fields
-        if field.value_from_object(saved_component) != field.value_from_object(changed_component)
+        if field.name != "description"
+        and field.value_from_object(saved_component) != field.value_from_object(changed_component)
     }
