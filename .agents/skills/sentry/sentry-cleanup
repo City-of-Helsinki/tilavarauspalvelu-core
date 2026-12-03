@@ -9,8 +9,10 @@
 #     the issue is a test error from the "?throw=" query parameter of the frontend (see ErrorTrigger.tsx).
 # An issue that comes back after this is a regression in Sentry. That is correct: the error happens again.
 #
-# The token is read from the SENTRY_CLEANUP_TOKEN variable in CI, else from the secret file or from 1Password.
-# See lib.sh.
+# With --days 0 the script also checks issues that still get events. Such an issue can get real users later,
+# so it only prints them. The agent shows the list to the user and resolves the approved ones with sentry-resolve.
+#
+# The token is read from the secret file or from 1Password. See lib.sh.
 # Usage: sentry-cleanup [--dry-run] [--verbose] [--days <days>]
 set -euo pipefail
 
@@ -22,6 +24,7 @@ Usage: sentry-cleanup [--dry-run] [--verbose] [--days <days>]
   --dry-run       Print the issues to resolve. Change nothing in Sentry.
   --verbose       Also print the old issues that stay unresolved, with the reason.
   --days <days>   Resolve only issues with no events in this number of days. The default is 7.
+                  0 also checks recent issues. It needs --dry-run.
 EOF
   exit 2
 }
@@ -34,13 +37,18 @@ while [[ $# -gt 0 ]]; do
     --dry-run) dry_run=true; shift ;;
     --verbose) verbose=true; shift ;;
     --days)
-      [[ $# -ge 2 && "$2" =~ ^[1-9][0-9]*$ ]] || usage
+      [[ $# -ge 2 && "$2" =~ ^(0|[1-9][0-9]*)$ ]] || usage
       days="$2"
       shift 2
       ;;
     *) echo "Unknown argument: $1" >&2; usage ;;
   esac
 done
+
+if [[ "$days" == 0 && "$dry_run" == false ]]; then
+  echo "--days 0 needs --dry-run. Resolve the approved issues with sentry-resolve." >&2
+  exit 2
+fi
 
 # The Sentry projects of this service.
 projects=(tilavarauspalvelu-core tilavarauspalvelu-customer-ui tilavarauspalvelu-staff-ui)
@@ -58,12 +66,7 @@ non_browsers='["curl", "Wget", "Python Requests", "python-requests", "Python-url
 # The title of a test error from the "?throw=" query parameter of the frontend.
 test_error_pattern='Test error from \?throw=(ssr|render|async|promise)$'
 
-if [[ -n "${SENTRY_CLEANUP_TOKEN:-}" ]]; then
-  token="${SENTRY_CLEANUP_TOKEN//\\/\\\\}"
-  token="${token//\"/\\\"}"
-else
-  load_token
-fi
+load_token
 
 project_params=()
 for project in "${projects[@]}"; do
@@ -75,16 +78,18 @@ done
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
-# List the unresolved issues with no events in the given number of days.
+# List the unresolved issues with no events in the given number of days. With 0 days, list all unresolved issues.
 # Sentry keeps events for 90 days, so an older issue has no events to check.
 # Sentry gives 100 issues on a page. Stop after max_pages, so that a wrong query does not run for long.
 max_pages=20
+query="is:unresolved"
+[[ "$days" == 0 ]] || query+=" lastSeen:+${days}d"
 cursor=""
 page=0
 while :; do
   page=$((page + 1))
   api "issues/" --get "${project_params[@]}" \
-    --data-urlencode "query=is:unresolved lastSeen:+${days}d" \
+    --data-urlencode "query=$query" \
     --data-urlencode "statsPeriod=90d" \
     --data-urlencode "limit=100" \
     ${cursor:+--data-urlencode "cursor=$cursor"} \
@@ -98,18 +103,23 @@ while :; do
   cursor="$(sed -E 's/.*cursor="([^"]*)".*/\1/' <<<"$next")"
 done
 
-mapfile -t issues < <(jq -c '.[] | {id, shortId, title: (.title | gsub("[\\r\\n]+"; " ")), count: (.count | tonumber), lastSeen}' \
+mapfile -t issues < <(jq -c '.[] | {id, shortId, title: (.title | gsub("[\\r\\n]+"; " ")), count: (.count | tonumber), lastSeen, permalink}' \
   "$tmp_dir"/page-*.json)
 
 if [[ "$dry_run" == true ]]; then
   echo "Dry run. Nothing is changed in Sentry."
 fi
-echo "Unresolved issues with no events in $days days: ${#issues[@]}"
+if [[ "$days" == 0 ]]; then
+  echo "Unresolved issues: ${#issues[@]}"
+else
+  echo "Unresolved issues with no events in $days days: ${#issues[@]}"
+fi
 
 resolved=0
 for issue in "${issues[@]}"; do
   id="$(jq -r '.id' <<<"$issue")"
   label="$(jq -r '"\(.shortId) (\(.count) events, last seen \(.lastSeen[0:10])): \(.title)"' <<<"$issue")"
+  link="$(jq -r '.permalink' <<<"$issue")"
 
   # Decide from the browser.name tag of all events of the issue.
   # Sentry gives the top 9 values. If there are more, the issue is not only from known clients.
@@ -126,14 +136,14 @@ for issue in "${issues[@]}"; do
       end')"
 
   if [[ "$reason" != resolve:* ]]; then
-    [[ "$verbose" == true ]] && echo "Keep: $label. Reason: ${reason#keep: }"
+    [[ "$verbose" == true ]] && echo "Keep: $label. Reason: ${reason#keep: }. $link"
     continue
   fi
   if [[ "$dry_run" == false ]]; then
     api "issues/$id/" --request PUT --header "Content-Type: application/json" --data '{"status":"resolved"}' >/dev/null
   fi
   # Print each change after its request succeeds, so a failure shows what is already done.
-  echo "Resolve: $label. Reason: ${reason#resolve: }"
+  echo "Resolve: $label. Reason: ${reason#resolve: }. $link"
   resolved=$((resolved + 1))
 done
 
