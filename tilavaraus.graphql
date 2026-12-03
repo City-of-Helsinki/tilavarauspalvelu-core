@@ -1993,6 +1993,16 @@ type ApplicationNode implements Node {
   Whether the applicant must confirm the application by the confirmation deadline of the application round. Null for the applicant until the results of the application round are sent.
   """
   requiresConfirmation: Boolean
+
+  """
+  Status of the webshop subscription with which the applicant confirms a paid application. Null if the applicant has not started the confirmation. Null for the applicant until the results of the application round are sent.
+  """
+  subscriptionStatus: ApplicationSubscriptionStatus
+
+  """
+  When the webshop subscription was created, which confirms the paid application. Null for the applicant until the results of the application round are sent.
+  """
+  subscriptionConfirmedAt: DateTime
   pk: Int
 }
 
@@ -2075,6 +2085,13 @@ enum ApplicationSectionOrderingChoices {
 
 """The `Decimal` scalar type represents a python Decimal."""
 scalar Decimal
+
+"""An enumeration."""
+enum ApplicationSubscriptionStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
 
 type ReservationPurposeNode implements Node {
   rank: Int!
