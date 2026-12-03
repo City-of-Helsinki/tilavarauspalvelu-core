@@ -39,8 +39,8 @@ def application_round_price_options(application_round: ApplicationRound) -> list
     A round offers an option if the pricing groups of all its reservation units offer it
     on every day of the reservation period. A group offers an option on a date if it has
     an active base component for that option. An active base component without an option
-    offers every active option of the group's unit group. A deactivated option is not offered,
-    even when a component points to it.
+    offers every active option of the group's unit group. A deactivated option or a sports event option
+    is not offered, even when a component points to it.
     """
     reservation_unit_pks = list(application_round.reservation_units.values_list("pk", flat=True))
     round_pricing = _load_round_pricing(
@@ -175,7 +175,8 @@ def check_price_option_change_keeps_round_options(price_option: PriceOption) -> 
 
     A base component without an option offers every active option of its unit group,
     and a base component with an option offers it only while it is active.
-    So a new, deactivated or moved option can change the options of a round.
+    A round never offers a sports event option.
+    So a new, deactivated, moved or sports event option can change the options of a round.
     Each such round must stay consistent and must not lose any of the options it offers.
 
     :param price_option: The price option with its new values, not saved yet. No pk for a new option.
@@ -210,11 +211,12 @@ def check_price_option_change_keeps_round_options(price_option: PriceOption) -> 
             unit_group_pk: [option for option in options if option.pk != price_option.pk]
             for unit_group_pk, options in saved_pricing.implicit_options.items()
         }
-        if price_option.is_active and price_option.unit_group_id in implicit_options:
+        is_offered = price_option.is_active and not price_option.is_sports_event
+        if is_offered and price_option.unit_group_id in implicit_options:
             implicit_options[price_option.unit_group_id].append(price_option)
 
         active_explicit_option_pks = saved_pricing.active_explicit_option_pks - {price_option.pk}
-        if price_option.is_active and price_option.pk is not None:
+        if is_offered and price_option.pk is not None:
             active_explicit_option_pks |= {price_option.pk}
 
         new_pricing = dataclasses.replace(
@@ -242,8 +244,9 @@ class _RoundPricing:
     period_end: datetime.date  # Inclusive
     rows: list[ReservationUnitPricingGroup]
     components: list[PriceComponent]  # Base components
-    implicit_options: dict[int, list[PriceOption]]  # Active options by unit group, for components without an option
-    active_explicit_option_pks: frozenset[int]  # Active options that components point to
+    # Offered options are active and not for sports events.
+    implicit_options: dict[int, list[PriceOption]]  # Offered options by unit group, for components without an option
+    active_explicit_option_pks: frozenset[int]  # Offered options that components point to
 
 
 def _load_round_pricing(
@@ -285,15 +288,17 @@ def _load_implicit_options(components: Iterable[PriceComponent]) -> dict[int, li
     }
 
     implicit_options: dict[int, list[PriceOption]] = {}
-    for option in PriceOption.objects.filter(unit_group__in=unit_group_pks, is_active=True):
+    offered_options = PriceOption.objects.filter(unit_group__in=unit_group_pks, is_active=True, is_sports_event=False)
+    for option in offered_options:
         implicit_options.setdefault(option.unit_group_id, []).append(option)
     return implicit_options
 
 
 def _load_active_explicit_option_pks(components: Iterable[PriceComponent]) -> frozenset[int]:
     option_pks = {component.price_option_id for component in components if component.price_option_id is not None}
-    active_option_pks = PriceOption.objects.filter(pk__in=option_pks, is_active=True).values_list("pk", flat=True)
-    return frozenset(active_option_pks)
+    offered_options = PriceOption.objects.filter(pk__in=option_pks, is_active=True, is_sports_event=False)
+    offered_option_pks = offered_options.values_list("pk", flat=True)
+    return frozenset(offered_option_pks)
 
 
 def _reservations_are_pending(application_round: ApplicationRound) -> bool:
