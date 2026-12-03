@@ -190,12 +190,12 @@ def test_create_robot_test_data() -> None:
 
     assert Unit.objects.count() == 1
     assert UnitGroup.objects.count() == 1
-    assert ReservationUnit.objects.count() == 23
-    assert Space.objects.count() == 23
-    assert ReservationUnitPricingGroup.objects.count() == 23
-    assert PricingGroup.objects.count() == 23
-    assert PriceComponent.objects.count() == 23
-    assert ReservationUnitAccessType.objects.count() == 23
+    assert ReservationUnit.objects.count() == 24
+    assert Space.objects.count() == 25
+    assert ReservationUnitPricingGroup.objects.count() == 24
+    assert PricingGroup.objects.count() == 24
+    assert PriceComponent.objects.count() == 24
+    assert ReservationUnitAccessType.objects.count() == 24
     assert User.objects.count() == 39
     assert ApplicationRound.objects.count() == 1
     assert Reservation.objects.count() == 2
@@ -294,12 +294,12 @@ def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
     create_robot_test_data_task.delay()
 
     assert Unit.objects.count() == 1 + 1  # +1 unit for 'other_reservation'
-    assert ReservationUnit.objects.count() == 23 + 1  # +1 reservation unit for 'other_reservation'
-    assert Space.objects.count() == 23
-    assert ReservationUnitPricingGroup.objects.count() == 23
-    assert PricingGroup.objects.count() == 23
-    assert PriceComponent.objects.count() == 23
-    assert ReservationUnitAccessType.objects.count() == 23
+    assert ReservationUnit.objects.count() == 24 + 1  # +1 reservation unit for 'other_reservation'
+    assert Space.objects.count() == 25
+    assert ReservationUnitPricingGroup.objects.count() == 24
+    assert PricingGroup.objects.count() == 24
+    assert PriceComponent.objects.count() == 24
+    assert ReservationUnitAccessType.objects.count() == 24
     assert User.objects.count() == 39 + 1  # +1 user for other entities
     assert ApplicationRound.objects.count() == 1 + 1  # +1 application round for 'other_application'
     assert Reservation.objects.count() == 2 + 1  # +1 reservation for 'other_reservation'
@@ -364,11 +364,33 @@ def test_create_robot_test_data__users_have_the_robot_password(settings: Setting
 
 @pytest.mark.slow
 @pytest.mark.django_db
-def test_create_robot_test_data__each_space_is_its_own_tree() -> None:
+def test_create_robot_test_data__part_space_is_inside_the_whole_space() -> None:
     create_robot_test_data_task.delay()
 
-    tree_fields = list(Space.objects.values_list("parent", "lft", "rght", "level"))
-    tree_ids = set(Space.objects.values_list("tree_id", flat=True))
+    whole_space_reservation_unit = ReservationUnit.objects.get(
+        name_fi="Hierarkia, koko tila (AUTOMAATIOTESTI ÄLÄ POISTA)",
+    )
+    whole_space = whole_space_reservation_unit.spaces.get()
+    part_space = Space.objects.get(name_fi="Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    descendants = list(whole_space.get_descendants())
+
+    assert part_space.parent == whole_space
+    assert descendants == [part_space]
+
+
+@pytest.mark.slow
+@pytest.mark.django_db
+def test_create_robot_test_data__each_space_outside_the_hierarchy_is_its_own_tree() -> None:
+    create_robot_test_data_task.delay()
+
+    hierarchy_space_names = [
+        "Hierarkiatila (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        "Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
+    ]
+    other_spaces = Space.objects.exclude(name_fi__in=hierarchy_space_names)
+
+    tree_fields = list(other_spaces.values_list("parent", "lft", "rght", "level"))
+    tree_ids = set(other_spaces.values_list("tree_id", flat=True))
 
     assert tree_fields == [(None, 1, 2, 0)] * 23
     assert len(tree_ids) == 23
@@ -390,7 +412,7 @@ def test_create_robot_test_data__reservation_units_have_search_vectors() -> None
         )
     ]
 
-    assert len(reservation_units) == 23
+    assert len(reservation_units) == 24
     assert reservation_units_without_search_vectors == []
 
 

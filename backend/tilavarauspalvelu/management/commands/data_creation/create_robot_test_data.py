@@ -104,7 +104,8 @@ def create_robot_test_data() -> None:
         create_past_reservations()
         create_permissions()
 
-    # The updates that the signals did not run. Each robot space is a tree of its own, so the trees need no rebuild.
+    # The updates that the signals did not run. MPTT sets the tree fields when it saves a space,
+    # so the trees need no rebuild.
     ReservationUnitHierarchy.refresh()
     AffectingTimeSpan.refresh()
 
@@ -166,7 +167,7 @@ def remove_existing_data() -> None:
 
 def create_reservation_units() -> None:
     # ------------------------------------------------------------------------------------------------------------
-    # Fetch existing objects
+    # Objects outside Harakka. Fetched, or created when missing.
     # ------------------------------------------------------------------------------------------------------------
 
     kokoustila, _ = ReservationUnitType.objects.get_or_create(
@@ -1022,9 +1023,12 @@ def create_reservation_units() -> None:
     harakka_group.units.set([harakka])
 
     # ------------------------------------------------------------------------------------------------------------
-    # DESKTOP
+    # E2E TESTS ON DESKTOP AND PHONES
     # ------------------------------------------------------------------------------------------------------------
 
+    # The ANDROID and IPHONE sections copy the units of this section.
+
+    # Free booking tests. The e2e setup reads this unit's pk to see that the new data is saved.
     _maksuton_mankeli = ReservationUnit.objects.create(
         #
         # IDs
@@ -1200,6 +1204,7 @@ def create_reservation_units() -> None:
             image_type=ReservationUnitImageType.MAIN,
         )
 
+    # Paid booking tests and the email test.
     _aina_maksullinen_aitio = ReservationUnit.objects.create(
         #
         # IDs
@@ -1380,6 +1385,7 @@ def create_reservation_units() -> None:
         access_type=AccessType.UNRESTRICTED,
     )
 
+    # The phones' handling test books the copies. The admin decline test books this unit.
     _aina_kasiteltava_kellarikerros = ReservationUnit.objects.create(
         #
         # IDs
@@ -1566,6 +1572,7 @@ def create_reservation_units() -> None:
         access_type=AccessType.UNRESTRICTED,
     )
 
+    # Subvented booking tests and the admin accept test.
     _alennuskelpoinen_aula = ReservationUnit.objects.create(
         #
         # IDs
@@ -1747,6 +1754,7 @@ def create_reservation_units() -> None:
         access_type=AccessType.UNRESTRICTED,
     )
 
+    # Non-cancelable booking test on desktop. The e2e tests don't use its phone copies.
     _perumiskelvoton_parveke = ReservationUnit.objects.create(
         #
         # IDs
@@ -1852,6 +1860,11 @@ def create_reservation_units() -> None:
         access_type=AccessType.UNRESTRICTED,
     )
 
+    # ------------------------------------------------------------------------------------------------------------
+    # E2E TESTS ON DESKTOP ONLY
+    # ------------------------------------------------------------------------------------------------------------
+
+    # The customer and admin tests that check a booked time is not free.
     _aina_varattu_yksikko = ReservationUnit.objects.create(
         #
         # IDs
@@ -1959,6 +1972,7 @@ def create_reservation_units() -> None:
         access_type=AccessType.UNRESTRICTED,
     )
 
+    # Access code test, where the admin changes the code.
     _ovikoodi_maksuton_kasiteltava_yksikko = ReservationUnit.objects.create(
         #
         # IDs
@@ -2180,6 +2194,11 @@ def create_reservation_units() -> None:
         access_type=AccessType.ACCESS_CODE,
     )
 
+    # ------------------------------------------------------------------------------------------------------------
+    # NOT USED BY E2E TESTS
+    # ------------------------------------------------------------------------------------------------------------
+
+    # A free unit for double booking tests.
     _tuplabuukattu_tupla = ReservationUnit.objects.create(
         #
         # IDs
@@ -2288,9 +2307,140 @@ def create_reservation_units() -> None:
     )
 
     # ------------------------------------------------------------------------------------------------------------
-    # DESKTOP / KAUSIVARAUS
+    # SPACE HIERARCHY
     # ------------------------------------------------------------------------------------------------------------
 
+    _hierarkia_koko_tila = ReservationUnit.objects.create(
+        #
+        # IDs
+        ext_uuid="9ebfb22f-c9b0-4693-814c-60097486155b",
+        #
+        # Strings
+        name="Hierarkia, koko tila (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Hierarkia, koko tila (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Hierarkia, koko tila (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        description=(
+            "Koko tila, jonka sisällä on tilan osa. "
+            "Varaus koko tilaan estää saman ajan varaukset tilan osaan, ja päinvastoin."
+        ),
+        description_en=(
+            "Koko tila, jonka sisällä on tilan osa. "
+            "Varaus koko tilaan estää saman ajan varaukset tilan osaan, ja päinvastoin. EN"
+        ),
+        description_sv=(
+            "Koko tila, jonka sisällä on tilan osa. "
+            "Varaus koko tilaan estää saman ajan varaukset tilan osaan, ja päinvastoin. SV"
+        ),
+        contact_information="",
+        notes_when_applying="",
+        notes_when_applying_en="",
+        notes_when_applying_sv="",
+        reservation_pending_instructions="",
+        reservation_pending_instructions_en="",
+        reservation_pending_instructions_sv="",
+        reservation_confirmed_instructions="",
+        reservation_confirmed_instructions_en="",
+        reservation_confirmed_instructions_sv="",
+        reservation_cancelled_instructions="",
+        reservation_cancelled_instructions_en="",
+        reservation_cancelled_instructions_sv="",
+        #
+        # Integers
+        surface_area=60,
+        min_persons=None,
+        max_persons=20,
+        max_reservations_per_user=None,
+        reservations_min_days_before=0,
+        reservations_max_days_before=182,
+        #
+        # Datetime
+        reservation_begins_at=None,
+        reservation_ends_at=None,
+        publish_begins_at=None,
+        publish_ends_at=None,
+        min_reservation_duration=datetime.timedelta(minutes=15),
+        max_reservation_duration=datetime.timedelta(hours=2),
+        buffer_time_before=datetime.timedelta(),
+        buffer_time_after=datetime.timedelta(),
+        #
+        # Booleans
+        is_draft=False,
+        is_archived=False,
+        require_adult_reservee=False,
+        require_reservation_handling=False,
+        reservation_block_whole_day=False,
+        payment_type=None,
+        #
+        # Enums
+        authentication=AuthenticationType.WEAK,
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        reservation_kind=ReservationKind.DIRECT,
+        reservation_form=ReservationFormType.CONTACT_INFO_FORM,
+        #
+        # Lists
+        search_terms=[],
+        #
+        # Many-to-One related
+        unit=harakka,
+        # Hauki has no resource for this reservation unit, so it uses the opening hours of Maksuton Mankeli.
+        origin_hauki_resource=mankeli_hauki_resource,
+        reservation_unit_type=kokoustila,
+        cancellation_rule=peruutus_alkuun_asti,
+        cancellation_terms=varauksen_alkuun_asti_peruutusehto,
+        service_specific_terms=nupa_palveluehto,
+        pricing_terms=None,
+        payment_terms=maksuton_maksuehto,
+        payment_product=None,
+        payment_merchant=None,
+        payment_accounting=None,
+    )
+    _hierarkia_koko_tila_space = Space.objects.create(
+        name="Hierarkiatila (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Hierarkiatila (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Hierarkiatila (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=60,
+        max_persons=20,
+        unit=harakka,
+    )
+    # Hierarkiatilan osa has no reservation unit, so that an e2e test can create one on it.
+    # That reservation unit and the whole space's reservation unit block each other's times.
+    _hierarkiatilan_osa_space = Space.objects.create(
+        name="Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=30,
+        max_persons=10,
+        parent=_hierarkia_koko_tila_space,
+        unit=harakka,
+    )
+    _hierarkia_koko_tila.spaces.set([
+        _hierarkia_koko_tila_space,
+    ])
+    _hierarkia_koko_tila.intended_uses.set([
+        loyda_juhlatila_tarkoitus,
+    ])
+    _hierarkia_koko_tila.equipments.set([])
+    create_own_prices([
+        OwnPrice(
+            reservation_unit=_hierarkia_koko_tila,
+            begins=local_date(2024, 3, 1),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(0),
+            tax_level=veroton_verotaso,
+            can_apply_for_discount=False,
+        ),
+    ])
+    _hierarkia_koko_tila_access_type = ReservationUnitAccessType.objects.create(
+        reservation_unit=_hierarkia_koko_tila,
+        begin_date=local_date(2025, 7, 15),
+        access_type=AccessType.UNRESTRICTED,
+    )
+
+    # ------------------------------------------------------------------------------------------------------------
+    # SEASONAL BOOKING, E2E RECURRING TEST
+    # ------------------------------------------------------------------------------------------------------------
+
+    # Malmi and Keskusta are the units of the e2e application round.
     _kausivarausyksikko_malmi = ReservationUnit.objects.create(
         #
         # IDs
@@ -2528,6 +2678,11 @@ def create_reservation_units() -> None:
             reservable_times=[TimeSlotDB(begin="09:00:00", end="21:00:00")],
         )
 
+    # ------------------------------------------------------------------------------------------------------------
+    # SEASONAL BOOKING, NOT USED BY E2E TESTS
+    # ------------------------------------------------------------------------------------------------------------
+
+    # No application round in this file has these units.
     _kausivarausyksikko_yrjo = ReservationUnit.objects.create(
         #
         # IDs
@@ -3833,8 +3988,7 @@ def create_application_rounds() -> None:
     kausivarausyksikko_malmi = ReservationUnit.objects.get(ext_uuid="52f16e97-4986-4c4e-8fc5-8fab4ab66933")
     kausivarausyksikko_keskusta = ReservationUnit.objects.get(ext_uuid="99c2f30e-40ad-4aca-aa78-01ac92a0b1ff")
 
-    # Dates are relative to the current date, so that the application round
-    # is always open for applications when robot tests are run.
+    # Relative dates keep the round open for applications when the e2e tests run.
     now = local_datetime()
     today = now.date()
 
