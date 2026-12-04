@@ -1,4 +1,5 @@
 import { addHours, addMonths } from "date-fns";
+import { createInstance } from "i18next";
 import { describe, expect, test } from "vitest";
 import type { TFunction } from "i18next";
 import { formatApiDateUnsafe } from "ui/src/modules/date-utils";
@@ -9,6 +10,7 @@ import type {
   ReservationPageQuery,
   ReservationPriceDetailsFieldsFragment,
 } from "@gql/gql-types";
+import reservationFi from "../../public/locales/fi/reservation.json";
 import { doesIntervalCollide, getBufferTime, reservationToInterval } from "./helpers";
 import {
   createTagString,
@@ -106,13 +108,36 @@ describe("isReservationPriceFree", () => {
 });
 
 describe("getReservationPriceDetails", () => {
+  // The real Finnish translations, to check the plural form of the price unit
+  async function createFinnishT(): Promise<TFunction> {
+    const instance = createInstance();
+    await instance.init({ lng: "fi", ns: ["reservation"], resources: { fi: { reservation: reservationFi } } });
+    return instance.t;
+  }
+
+  test.for([
+    { quantity: "1.0000", units: "1 tunti" },
+    { quantity: "1.5000", units: "1,5 tuntia" },
+    { quantity: "2.0000", units: "2 tuntia" },
+  ])("uses the right form of the unit for quantity $quantity", async ({ quantity, units }) => {
+    const reservation = createPriceDetails({ priceLines: [createPriceLine({ quantity })] });
+    const { calculation } = getReservationPriceDetails(reservation, await createFinnishT());
+    expect(calculation?.startsWith(`${units} × `)).toBe(true);
+  });
+
   test("shows the calculation of the price line", () => {
-    expect(getReservationPriceDetails(createPriceDetails(), mockT)).toBe("reservation:ApproveDialog.priceBreakdown");
+    expect(getReservationPriceDetails(createPriceDetails(), mockT)).toEqual({
+      price: expect.stringMatching(/^20\s€$/),
+      calculation: "reservation:ApproveDialog.priceBreakdown",
+    });
   });
 
   test("shows only the price for a fixed price", () => {
     const reservation = createPriceDetails({ priceLines: [createPriceLine({ priceUnit: PriceUnit.Fixed })] });
-    expect(getReservationPriceDetails(reservation, mockT)).toMatch(/^20\s€$/);
+    expect(getReservationPriceDetails(reservation, mockT)).toEqual({
+      price: expect.stringMatching(/^20\s€$/),
+      calculation: null,
+    });
   });
 
   test("shows only the normal total price without exactly one price line", () => {
@@ -120,7 +145,10 @@ describe("getReservationPriceDetails", () => {
       totalPriceWithoutOverrides: "12.00",
       priceLines: [createPriceLine(), createPriceLine()],
     });
-    expect(getReservationPriceDetails(reservation, mockT)).toMatch(/^12\s€$/);
+    expect(getReservationPriceDetails(reservation, mockT)).toEqual({
+      price: expect.stringMatching(/^12\s€$/),
+      calculation: null,
+    });
   });
 });
 
