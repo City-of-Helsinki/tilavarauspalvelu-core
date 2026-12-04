@@ -272,6 +272,132 @@ def test_pricing_group__update_components__surcharge_amount_cannot_be_negative(g
     assert list(PriceComponent.objects.filter(pricing_group=pricing_group)) == [base]
 
 
+# ── Total duration condition ──
+
+
+def test_pricing_group__update_components__add_surcharge_with_total_duration(graphql: GraphQLClient) -> None:
+    today = local_date()
+
+    pricing_group = PricingGroupFactory.create()
+    base = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=today - datetime.timedelta(days=10))
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [
+            {
+                "kind": PriceComponentKind.SURCHARGE,
+                "validFrom": (today + datetime.timedelta(days=10)).isoformat(),
+                "amount": "50.00",
+                "priceUnit": PriceUnit.PER_HOUR,
+                "taxLevel": base.tax_level.pk,
+                "minTotalDuration": int(datetime.timedelta(hours=6).total_seconds()),
+                "maxTotalDuration": int(datetime.timedelta(hours=8).total_seconds()),
+            },
+        ],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+
+    surcharge = PriceComponent.objects.exclude(pk=base.pk).get(pricing_group=pricing_group)
+    assert surcharge.min_total_duration == datetime.timedelta(hours=6)
+    assert surcharge.max_total_duration == datetime.timedelta(hours=8)
+
+
+def test_pricing_group__update_components__left_out_total_duration_keeps_saved_value(
+    graphql: GraphQLClient,
+) -> None:
+    today = local_date()
+
+    pricing_group = PricingGroupFactory.create()
+    PriceComponentFactory.create(pricing_group=pricing_group, valid_from=today - datetime.timedelta(days=10))
+    surcharge = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=today + datetime.timedelta(days=10),
+        price_unit=PriceUnit.FIXED,
+        min_total_duration=datetime.timedelta(hours=6),
+        max_total_duration=datetime.timedelta(hours=8),
+    )
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [{"pk": surcharge.pk, "amount": "60.00"}],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+
+    surcharge = PriceComponent.objects.get(pk=surcharge.pk)
+    assert surcharge.amount == Decimal(60)
+    assert surcharge.min_total_duration == datetime.timedelta(hours=6)
+    assert surcharge.max_total_duration == datetime.timedelta(hours=8)
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message", "code"),
+    [
+        (
+            {"minTotalDuration": 0},
+            "Total duration conditions must be greater than zero.",
+            error_codes.PRICE_COMPONENT_TOTAL_DURATION_NOT_POSITIVE,
+        ),
+        (
+            {"maxTotalDuration": 0},
+            "Total duration conditions must be greater than zero.",
+            error_codes.PRICE_COMPONENT_TOTAL_DURATION_NOT_POSITIVE,
+        ),
+        (
+            {"kind": PriceComponentKind.BASE, "minTotalDuration": 21600},
+            "A base component cannot have conditions.",
+            error_codes.PRICE_COMPONENT_BASE_HAS_CONDITIONS,
+        ),
+        (
+            {"minTotalDuration": 21600, "maxTotalDuration": 21600},
+            "Minimum total duration must be less than maximum total duration.",
+            error_codes.PRICE_COMPONENT_MIN_TOTAL_DURATION_NOT_BEFORE_MAX,
+        ),
+    ],
+)
+def test_pricing_group__update_components__invalid_total_duration(
+    graphql: GraphQLClient,
+    overrides: dict[str, Any],
+    message: str,
+    code: str,
+) -> None:
+    today = local_date()
+
+    pricing_group = PricingGroupFactory.create()
+    base = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=today - datetime.timedelta(days=10))
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [
+            {
+                "kind": PriceComponentKind.SURCHARGE,
+                "validFrom": (today + datetime.timedelta(days=10)).isoformat(),
+                "amount": "50.00",
+                "priceUnit": PriceUnit.FIXED,
+                "taxLevel": base.tax_level.pk,
+                **overrides,
+            },
+        ],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is True, response
+    assert response.field_error_messages() == [message]
+    assert response.field_error_codes() == [code]
+
+    assert list(PriceComponent.objects.filter(pricing_group=pricing_group)) == [base]
+
+
 # ── Edit rules ──
 
 

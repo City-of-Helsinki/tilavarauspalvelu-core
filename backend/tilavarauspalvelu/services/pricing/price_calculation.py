@@ -135,8 +135,11 @@ def calculate_price_with_data(
 
     Every surcharge component is walked through in the same way, with its own price unit.
     It counts only on the dates on which it is active, and it gets its own line.
+    A surcharge with a total duration condition is added only when the duration of the reservation is in its range.
 
     The duration of the reservation is rounded up to the next 15 minutes.
+    The quantities and the total duration condition both use this rounded duration,
+    so a reservation of 5 hours and 50 minutes matches a condition of at least 6 hours.
     Durations are real time, so a night with a daylight saving change is one hour shorter or longer.
     Day and week units follow the local calendar, so a day with a daylight saving change is one day.
 
@@ -179,7 +182,13 @@ def calculate_price_with_data(
 
     lines = _build_calculation_lines(base_quantities)
 
-    surcharge_components = [component for component in components if component.kind == PriceComponentKind.SURCHARGE]
+    total_duration = datetime.timedelta(minutes=duration_minutes)
+    surcharge_components = [
+        component
+        for component in components
+        if component.kind == PriceComponentKind.SURCHARGE
+        and _conditions_match(component=component, total_duration=total_duration)
+    ]
     for surcharge_component in surcharge_components:
         surcharge_quantities = _count_quantities(components=[surcharge_component], begin=begin, end=end)
         lines += _build_calculation_lines(surcharge_quantities)
@@ -273,6 +282,14 @@ def _build_calculation_lines(quantities: _Quantities) -> list[PriceCalculationLi
         lines.append(line)
 
     return lines
+
+
+def _conditions_match(*, component: PriceComponent, total_duration: datetime.timedelta) -> bool:
+    """A condition that is not set always matches."""
+    if component.min_total_duration is not None and total_duration < component.min_total_duration:
+        return False
+
+    return component.max_total_duration is None or total_duration < component.max_total_duration
 
 
 def _component_for_date(*, components: list[PriceComponent], date: datetime.date) -> PriceComponent | None:

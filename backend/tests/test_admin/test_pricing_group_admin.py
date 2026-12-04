@@ -151,7 +151,58 @@ def test_pricing_group_admin__new_components_send_accounting_of_reservation_unit
     assert [call.args for call in mock.call_args_list] == [(reservation_unit.pk,)]
 
 
+def test_pricing_group_admin__surcharge_with_total_duration_is_saved(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    tax_level = TaxLevelFactory.create()
+
+    url = reverse("admin:tilavarauspalvelu_pricinggroup_add")
+    data = {
+        **group_form_data(),
+        **component_form_data(0, valid_from="2026-01-01", tax_level=tax_level),
+        **component_form_data(1, valid_from="2026-01-01", tax_level=tax_level),
+        "components-1-kind": PriceComponentKind.SURCHARGE.value,
+        "components-1-price_unit": PriceUnit.FIXED.value,
+        "components-1-min_total_duration": "06:00:00",
+        "components-1-max_total_duration": "08:00:00",
+        **management_form_data("components", total_forms=2),
+        **management_form_data("reservation_unit_pricing_groups", total_forms=0),
+    }
+    response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 302, response.content
+
+    surcharge = PriceComponent.objects.get(kind=PriceComponentKind.SURCHARGE)
+    assert surcharge.min_total_duration == datetime.timedelta(hours=6)
+    assert surcharge.max_total_duration == datetime.timedelta(hours=8)
+
+
 # ── Validation ──
+
+
+def test_pricing_group_admin__base_component_with_total_duration_is_rejected(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+
+    url = reverse("admin:tilavarauspalvelu_pricinggroup_add")
+    data = {
+        **group_form_data(),
+        **component_form_data(0, valid_from="2026-01-01"),
+        "components-0-min_total_duration": "06:00:00",
+        **management_form_data("components", total_forms=1),
+        **management_form_data("reservation_unit_pricing_groups", total_forms=0),
+    }
+
+    errors: list[dict[str, Any]] = []
+    with collect_admin_form_errors(errors):
+        response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 200
+    assert errors == [
+        {
+            "code": "",
+            "message": "A base component cannot have conditions.",
+        },
+    ]
+    assert not PricingGroup.objects.exists()
 
 
 def test_pricing_group_admin__overlapping_components_are_rejected(api_client: APIClient) -> None:
