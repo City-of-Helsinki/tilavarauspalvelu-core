@@ -189,7 +189,9 @@ def test_pricing_group__update_components__past_component_cannot_change(graphql:
     response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
 
     assert response.has_errors is True, response
-    assert response.field_error_messages() == [f"Price component {past.pk} is in the past and cannot be changed."]
+    assert response.field_error_messages() == [
+        f"Price component {past.pk} is in the past. Only its description can be changed."
+    ]
     assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_PAST_CHANGED]
 
     assert PriceComponent.objects.get(pk=past.pk).amount == Decimal(10)
@@ -215,7 +217,7 @@ def test_pricing_group__update_components__active_component_amount_cannot_change
 
     assert response.has_errors is True, response
     assert response.field_error_messages() == [
-        f"Price component {active.pk} is active. Only its end date can be changed.",
+        f"Price component {active.pk} is active. Only its end date and description can be changed.",
     ]
     assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_ACTIVE_CHANGED]
 
