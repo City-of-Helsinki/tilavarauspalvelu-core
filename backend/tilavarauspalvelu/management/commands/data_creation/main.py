@@ -13,6 +13,7 @@ from .create_pricing_groups import _create_reservation_price_lines, _create_shar
 from .create_reservation_related_things import (
     _create_age_groups,
     _create_cancellation_rules,
+    _create_deny_reasons,
     _create_hauki_resources,
     _create_participant_genders,
     _create_payment_merchant,
@@ -22,7 +23,12 @@ from .create_reservation_related_things import (
     _create_tax_levels,
 )
 from .create_reservation_units import _create_reservation_units
-from .create_reservations import _create_reservation_series, _create_reservations
+from .create_reservations import (
+    _create_payment_orders,
+    _create_reservation_series,
+    _create_reservations,
+    _deny_and_cancel_normal_reservations,
+)
 from .create_seasonal_booking import _create_application_rounds
 from .create_users import _create_users
 from .utils import defer_reservation_unit_create_operations, with_logs
@@ -53,10 +59,11 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
 
     reservation_purposes = _create_reservation_purposes()
     age_groups = _create_age_groups()
+    deny_reasons = _create_deny_reasons()
     _create_sports()
     _create_participant_genders()
 
-    _create_reservations(
+    handled_payment_due_by_by_pk = _create_reservations(
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
         number_of_days_that_have_reservations=number_of_days_that_have_reservations,
@@ -90,6 +97,11 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
 
     _create_shared_pricing_group(tax_levels=tax_levels)
     _create_reservation_price_lines()
+    _create_payment_orders(handled_payment_due_by_by_pk=handled_payment_due_by_by_pk)
+    _deny_and_cancel_normal_reservations(
+        reservation_pks=list(handled_payment_due_by_by_pk),
+        deny_reasons=deny_reasons,
+    )
 
     # One merchant for every unit, so that one merchant in Verkkokauppa is enough for all paid reservation units.
     Unit.objects.update(payment_merchant=payment_merchant)
