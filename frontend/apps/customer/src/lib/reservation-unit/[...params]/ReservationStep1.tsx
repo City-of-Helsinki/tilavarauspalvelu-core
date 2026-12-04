@@ -6,6 +6,7 @@ import { useTranslation } from "next-i18next/pages";
 import { useRouter } from "next/router";
 import { useDisplayError } from "@ui/hooks";
 import { isNotFoundError } from "@ui/modules/apollo/helpers";
+import type { ExpectedErrorContext } from "@ui/modules/apollo/helpers";
 import { getLocalizationLang } from "@ui/modules/helpers";
 import { Flex } from "@ui/styled";
 import type { OptionsRecord } from "@ui/types";
@@ -36,7 +37,9 @@ export function ReservationStep1({ reservation, options, requiresPayment }: Prop
   const { pk: reservationPk } = reservation || {};
   const displayError = useDisplayError();
 
-  const [confirmReservation] = useConfirmReservationMutation();
+  // The backend removes a draft that is not confirmed in time. NOT_FOUND is then expected, and onSubmit handles it.
+  const context: ExpectedErrorContext = { expectedErrorCodeList: ["NOT_FOUND"] };
+  const [confirmReservation] = useConfirmReservationMutation({ context });
 
   const [isTermsAccepted, setIsTermsAccepted] = useState({
     space: false,

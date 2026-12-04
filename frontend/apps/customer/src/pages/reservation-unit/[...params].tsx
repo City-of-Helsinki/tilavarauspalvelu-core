@@ -25,6 +25,7 @@ import type {
   ReservationQueryVariables,
 } from "@gql/gql-types";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { DraftExpiryNotification } from "@/components/reservation/DraftExpiryNotification";
 import { ReservationInfoCard } from "@/components/reservation/ReservationInfoCard";
 import { useRemoveStoredReservation } from "@/hooks/useRemoveStoredReservation";
 import { ReservationStep0, ReservationStep1 } from "@/lib/reservation-unit/[...params]";
@@ -146,6 +147,7 @@ function NewReservation(props: PropsNarrowed): React.ReactElement | null {
   return (
     <>
       <TimeZoneNotification />
+      <DraftExpiryNotification reservation={reservation} />
       <ReservationPageWrapper>
         <StyledReservationInfoCard reservation={reservation} bgColor="gold" isDiscountRange={isDiscountRange} />
         {notesWhenReserving && (
@@ -301,6 +303,7 @@ export const RESERVATION_IN_PROGRESS_QUERY = gql`
       pk
       ...ReservationFormFields
       ...ReservationInfoCard
+      ...DraftExpiryNotification
       bufferTimeBefore
       bufferTimeAfter
       calendarUrl
