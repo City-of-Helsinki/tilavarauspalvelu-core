@@ -921,11 +921,12 @@ def _create_paid_applications_with_results_sent(
     }
     ReservationUnit.objects.filter(pk__in=hauki_resource_pks).update(origin_hauki_resource=None)
 
-    application_round.actions.generate_reservations_from_allocations()
-
-    for reservation_unit in reservation_units:
-        reservation_unit.origin_hauki_resource_id = hauki_resource_pks[reservation_unit.pk]
-    ReservationUnit.objects.bulk_update(reservation_units, fields=["origin_hauki_resource"])
+    try:
+        application_round.actions.generate_reservations_from_allocations()
+    finally:
+        for reservation_unit in reservation_units:
+            reservation_unit.origin_hauki_resource_id = hauki_resource_pks[reservation_unit.pk]
+        ReservationUnit.objects.bulk_update(reservation_units, fields=["origin_hauki_resource"])
 
 
 @with_logs
