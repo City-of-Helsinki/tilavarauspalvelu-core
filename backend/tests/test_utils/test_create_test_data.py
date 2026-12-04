@@ -59,6 +59,10 @@ def test_create_test_data(settings: Settings) -> None:
 
     assert PriceComponent.objects.filter(kind=PriceComponentKind.SURCHARGE, amount__gt=0).exists()
     assert ReservationPriceLine.objects.filter(price_component__kind=PriceComponentKind.SURCHARGE).exists()
+    assert PriceComponent.objects.filter(
+        kind=PriceComponentKind.SURCHARGE,
+        min_total_duration__isnull=False,
+    ).exists()
 
     for application_round in ApplicationRound.objects.all():
         option_names = [option.name for option in application_round_price_options(application_round)]
