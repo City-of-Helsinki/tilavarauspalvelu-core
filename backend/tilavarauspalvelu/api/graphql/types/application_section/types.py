@@ -168,13 +168,11 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
                 parent=optimizer,
             ),
         )
-        # A join would skip the manual optimizer below, and each row would load its units again.
-        optimizer.select_related.pop("application", None)
-        optimizer.prefetch_related["application"] = application_optimizer
-        optimizer.only_fields.append("application")
-
         # The optimizer passes the default queryset of the model, which has the custom queryset methods.
         application_optimizer.manual_optimizers["units_for_permissions"] = cls._add_units_for_permissions  # type: ignore[assignment]
+
+        # A join skips the manual optimizer above, so the sections load the units of their applications instead.
+        optimizer.manual_optimizers["application_units_for_permissions"] = cls._add_application_units_for_permissions  # type: ignore[assignment]
 
         # Add user id for permission checks
         user_optimizer = application_optimizer.get_or_set_child_optimizer(
@@ -209,6 +207,15 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
         **kwargs: Any,
     ) -> models.QuerySet:
         return queryset.with_permissions()
+
+    @classmethod
+    def _add_application_units_for_permissions(
+        cls,
+        queryset: ApplicationSectionQuerySet,
+        optimizer: QueryOptimizer,  # noqa: ARG003
+        **kwargs: Any,
+    ) -> models.QuerySet:
+        return queryset.with_application_permissions()
 
     @staticmethod
     def optimize_has_reservations(queryset: models.QuerySet, optimizer: QueryOptimizer) -> models.QuerySet:
