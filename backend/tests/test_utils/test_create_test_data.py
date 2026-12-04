@@ -83,4 +83,7 @@ def test_create_test_data(settings: Settings) -> None:
 
     pricing_unit_group = UnitGroup.objects.used_for_pricing().get()
     pricing_option_names = [option.name for option in pricing_unit_group.price_options.all()]
-    assert pricing_option_names == ["Aikuiset", "Juniorit"]
+    assert pricing_option_names == ["Aikuiset", "Juniorit", "Urheilutapahtumat"]
+
+    sports_event_names = [option.name for option in pricing_unit_group.price_options.filter(is_sports_event=True)]
+    assert sports_event_names == ["Urheilutapahtumat"]
