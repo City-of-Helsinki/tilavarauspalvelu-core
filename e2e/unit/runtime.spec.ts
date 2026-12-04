@@ -320,6 +320,14 @@ test.describe("Runtime", () => {
     }
   });
 
+  test("Get Date Tomorrow gives the next day by the clock, without leading zeros", async () => {
+    const { dataModification } = new Pages();
+    // 00:30 on the day summer time ends, which has 25 hours
+    expect(await dataModification.getDateTomorrow(new Date(2026, 9, 25, 0, 30))).toBe("26.10.2026");
+    // The last day of the year
+    expect(await dataModification.getDateTomorrow(new Date(2026, 11, 31, 12, 0))).toBe("1.1.2027");
+  });
+
   test("The quick reservation picks only slots that end before midnight", () => {
     const date = "12.11.2026";
     // At 11:50 the slots from 12:20 on are 30 minutes ahead, so 12:15 is left out
