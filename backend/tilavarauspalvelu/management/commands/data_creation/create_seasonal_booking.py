@@ -32,7 +32,7 @@ from tilavarauspalvelu.models import (
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
 from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_date, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_add_days, local_date, local_datetime
 
 from tests.factories import (
     AllocatedTimeSlotFactory,
@@ -330,19 +330,19 @@ def _create_paid_sports_application_round_with_results_sent(
         #
         application_form=ApplicationFormType.SPORTS_FORM,
         #
-        application_period_begins_at=now - datetime.timedelta(days=30),
-        application_period_ends_at=now - datetime.timedelta(days=10),
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-10),
         #
         reservation_period_begin_date=today + datetime.timedelta(days=7),
         reservation_period_end_date=today + datetime.timedelta(days=90),
         #
-        handled_at=now - datetime.timedelta(days=2),
-        sent_at=now - datetime.timedelta(days=1),
-        confirmation_deadline=now + datetime.timedelta(days=14),
+        handled_at=local_add_days(now, days=-2),
+        sent_at=local_add_days(now, days=-1),
+        confirmation_deadline=local_add_days(now, days=14),
         subscription_merchant=payment_merchant,
         #
-        public_display_begins_at=now - datetime.timedelta(days=31),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-31),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )
@@ -384,19 +384,19 @@ def _create_paid_application_round_with_results_sent(
         name_en="Paid application round, results sent",
         name_sv="Avgiftsbelagd ansökningsomgång, resultat skickade",
         #
-        application_period_begins_at=now - datetime.timedelta(days=30),
-        application_period_ends_at=now - datetime.timedelta(days=10),
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-10),
         #
         reservation_period_begin_date=today + datetime.timedelta(days=7),
         reservation_period_end_date=today + datetime.timedelta(days=90),
         #
-        handled_at=now - datetime.timedelta(days=2),
-        sent_at=now - datetime.timedelta(days=1),
-        confirmation_deadline=now + datetime.timedelta(days=14),
+        handled_at=local_add_days(now, days=-2),
+        sent_at=local_add_days(now, days=-1),
+        confirmation_deadline=local_add_days(now, days=14),
         subscription_merchant=payment_merchant,
         #
-        public_display_begins_at=now - datetime.timedelta(days=31),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-31),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )
@@ -803,7 +803,7 @@ def _create_open_sports_application_round(
         #
         handled_at=None,
         sent_at=None,
-        confirmation_deadline=now + datetime.timedelta(days=60),
+        confirmation_deadline=local_add_days(now, days=60),
         subscription_merchant=payment_merchant,
         #
         public_display_begins_at=now - datetime.timedelta(days=1),
@@ -865,7 +865,7 @@ def _create_paid_applications_with_results_sent(
             application_round=application_round,
             user=users[index % len(users)],
             applicant_type=ReserveeType.NONPROFIT,
-            sent_at=application_round.application_period_ends_at - datetime.timedelta(days=1),
+            sent_at=local_add_days(application_round.application_period_ends_at, days=-1),
             in_allocation_notification_sent_at=application_round.application_period_ends_at,
             results_ready_notification_sent_at=application_round.sent_at,
         )
