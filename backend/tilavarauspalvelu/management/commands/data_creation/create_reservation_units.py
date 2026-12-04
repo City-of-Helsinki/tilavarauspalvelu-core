@@ -1018,6 +1018,8 @@ def _create_paid_seasonal_bookable_reservation_units(
     create_own_prices(pricings)
     ReservationUnitAccessType.objects.bulk_create(reservation_unit_access_types)
 
+    _create_application_round_time_slots(reservation_units)
+
 
 @with_logs
 def _create_empty_reservation_units(
