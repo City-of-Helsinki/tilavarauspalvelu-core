@@ -143,32 +143,10 @@ def test_price_component__base_component_cannot_have_total_duration(
     assert "price_component_base_has_no_conditions" in str(error.value)
 
 
-@pytest.mark.parametrize(
-    ("min_total_duration", "max_total_duration"),
-    [
-        (datetime.timedelta(hours=6), None),
-        (None, datetime.timedelta(hours=6)),
-    ],
-)
-def test_price_component__surcharge_with_total_duration_must_have_fixed_price(
-    min_total_duration: datetime.timedelta | None,
-    max_total_duration: datetime.timedelta | None,
-) -> None:
-    with pytest.raises(IntegrityError) as error:
-        PriceComponentFactory.create(
-            kind=PriceComponentKind.SURCHARGE,
-            price_unit=PriceUnit.PER_HOUR,
-            min_total_duration=min_total_duration,
-            max_total_duration=max_total_duration,
-        )
-
-    assert "price_component_surcharge_with_total_duration_is_fixed" in str(error.value)
-
-
-def test_price_component__fixed_surcharge_can_have_total_duration() -> None:
+def test_price_component__surcharge_can_have_total_duration() -> None:
     component = PriceComponentFactory.create(
         kind=PriceComponentKind.SURCHARGE,
-        price_unit=PriceUnit.FIXED,
+        price_unit=PriceUnit.PER_HOUR,
         min_total_duration=datetime.timedelta(hours=2),
         max_total_duration=datetime.timedelta(hours=6),
     )

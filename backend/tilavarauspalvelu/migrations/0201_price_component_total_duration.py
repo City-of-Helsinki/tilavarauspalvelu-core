@@ -34,8 +34,4 @@ class Migration(migrations.Migration):
             model_name='pricecomponent',
             constraint=models.CheckConstraint(condition=models.Q(models.Q(('kind', 'BASE'), _negated=True), models.Q(('max_total_duration__isnull', True), ('min_total_duration__isnull', True)), _connector='OR'), name='price_component_base_has_no_conditions', violation_error_code=tilavarauspalvelu.typing.error_codes['PRICE_COMPONENT_BASE_HAS_CONDITIONS'], violation_error_message='A base component cannot have conditions.'),
         ),
-        migrations.AddConstraint(
-            model_name='pricecomponent',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('kind', 'SURCHARGE'), _negated=True), models.Q(('max_total_duration__isnull', True), ('min_total_duration__isnull', True)), ('price_unit', 'FIXED'), _connector='OR'), name='price_component_surcharge_with_total_duration_is_fixed', violation_error_code=tilavarauspalvelu.typing.error_codes['PRICE_COMPONENT_TOTAL_DURATION_SURCHARGE_NOT_FIXED'], violation_error_message='A surcharge with a total duration condition must have a fixed price.'),
-        ),
     ]

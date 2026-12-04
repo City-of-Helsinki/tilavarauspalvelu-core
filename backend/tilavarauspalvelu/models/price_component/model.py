@@ -153,16 +153,6 @@ class PriceComponent(models.Model):
                 violation_error_message="A base component cannot have conditions.",
                 violation_error_code=error_codes.PRICE_COMPONENT_BASE_HAS_CONDITIONS,
             ),
-            models.CheckConstraint(
-                name="price_component_surcharge_with_total_duration_is_fixed",
-                condition=(
-                    ~models.Q(kind=PriceComponentKind.SURCHARGE)
-                    | models.Q(min_total_duration__isnull=True, max_total_duration__isnull=True)
-                    | models.Q(price_unit=PriceUnit.FIXED)
-                ),
-                violation_error_message="A surcharge with a total duration condition must have a fixed price.",
-                violation_error_code=error_codes.PRICE_COMPONENT_TOTAL_DURATION_SURCHARGE_NOT_FIXED,
-            ),
         ]
 
     def __str__(self) -> str:

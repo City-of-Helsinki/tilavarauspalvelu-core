@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from rest_framework.exceptions import ValidationError
 
-from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
+from tilavarauspalvelu.enums import PriceComponentKind
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
 
@@ -76,18 +76,6 @@ class PriceComponentValidator:
         if component.min_total_duration is not None or component.max_total_duration is not None:
             msg = "A base component cannot have conditions."
             raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_BASE_HAS_CONDITIONS)
-
-    def validate_total_duration_surcharge_is_fixed(self) -> None:
-        component = self.price_component
-        if component.kind != PriceComponentKind.SURCHARGE:
-            return
-
-        if component.min_total_duration is None and component.max_total_duration is None:
-            return
-
-        if component.price_unit != PriceUnit.FIXED:
-            msg = "A surcharge with a total duration condition must have a fixed price."
-            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_TOTAL_DURATION_SURCHARGE_NOT_FIXED)
 
     def validate_valid_from_before_valid_until(self) -> None:
         valid_until = self.price_component.valid_until
