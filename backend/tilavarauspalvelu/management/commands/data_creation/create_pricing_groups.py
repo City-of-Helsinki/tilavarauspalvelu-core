@@ -252,7 +252,8 @@ def _create_reservation_price_lines() -> None:
 
 def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem) -> None:
     """
-    Make a shared pricing group with two price options, a price change in the future and a surcharge for both options,
+    Make a shared pricing group with two age price options, one sports event price option,
+    a price change in the future and a surcharge for all options,
     and move two paid reservation units of the pricing unit group from their own pricing groups to it.
     Reservations of 6 hours or more get one more surcharge.
     The moved reservation units allow reservations of up to 8 hours, so that a customer can book one.
@@ -291,6 +292,19 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
     PricingGroup.objects.filter(pk__in=own_pricing_group_pks).delete()
 
     price_options = _get_or_create_age_price_options(unit_group=unit_group)
+
+    sports_event_option = PriceOption.objects.create(
+        unit_group=unit_group,
+        name="Urheilutapahtumat",
+        name_fi="Urheilutapahtumat",
+        name_en="Sports events",
+        name_sv="Idrottsevenemang",
+        description="Kilpailut ja ottelut",
+        description_fi="Kilpailut ja ottelut",
+        description_en="Competitions and matches",
+        description_sv="Tävlingar och matcher",
+        is_sports_event=True,
+    )
 
     pricing_group = PricingGroup.objects.create(
         name="Liikunta, hintaryhmä 1",
@@ -334,6 +348,17 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
             tax_level=tax_level,
             sales_item=sales_item,
             can_apply_for_discount=True,
+        ),
+        PriceComponent(
+            pricing_group=pricing_group,
+            kind=PriceComponentKind.BASE,
+            valid_from=begins,
+            valid_until=None,
+            price_option=sports_event_option,
+            amount=Decimal(40),
+            price_unit=PriceUnit.PER_HOUR,
+            tax_level=tax_level,
+            sales_item=sales_item,
         ),
         PriceComponent(
             pricing_group=pricing_group,
