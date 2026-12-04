@@ -38,6 +38,7 @@
     "Too big. expected string to have <=4000 characters": "Viesti ei saa olla yli 4000 merkkiä",
     "must be a number": "Pitää olla numero",
     "integer": "Pitää olla kokonaisluku",
+    "At most 2 decimals": "Saa olla enintään kaksi desimaalia",
     "taxLevel must be selected": "Verotaso pitää valita",
     "Begin needs to be in the future": "Valitse huominen tai myöhempi päivä.",
     "Number must be greater than or equal to 1": "Pitää olla vähintään 1",

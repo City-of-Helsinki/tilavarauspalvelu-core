@@ -119,7 +119,7 @@ describe("PricingSection for a reservation unit without saved prices", () => {
       formatDate(new Date())
     );
     expect(within(current).getByText("label.beginsCurrentHelperText")).toBeInTheDocument();
-    expect(within(current).queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(within(current).queryByRole("textbox", { name: nameLike("label.price") })).not.toBeInTheDocument();
     expect(within(current).queryByRole("checkbox", { name: "label.canApplyFreeOfCharge" })).not.toBeInTheDocument();
   });
 
@@ -129,8 +129,8 @@ describe("PricingSection for a reservation unit without saved prices", () => {
     const current = getCurrentPricing();
     await switchToPaid(user, current);
 
-    expect(within(current).getAllByRole("spinbutton")).toHaveLength(1);
-    expect(within(current).getByRole("spinbutton", { name: nameLike("label.price") })).toBeInTheDocument();
+    expect(within(current).getAllByRole("textbox", { name: nameLike("label.price") })).toHaveLength(1);
+    expect(within(current).getByRole("textbox", { name: nameLike("label.price") })).toBeInTheDocument();
     expect(within(current).getByRole("combobox", { name: /^label\.paymentType/ })).toBeInTheDocument();
     expect(within(current).getByRole("checkbox", { name: "label.canApplyFreeOfCharge" })).toBeInTheDocument();
     expect(within(current).queryByRole("checkbox", { name: "label.isActivatedOnBegins" })).not.toBeInTheDocument();
@@ -141,7 +141,7 @@ describe("PricingSection for a reservation unit without saved prices", () => {
     const user = await openAccordion();
     await switchToPaid(user, getCurrentPricing());
 
-    const price = screen.getByRole("spinbutton", { name: nameLike("label.price") });
+    const price = screen.getByRole("textbox", { name: nameLike("label.price") });
     await user.clear(price);
     await user.type(price, "100");
     // No tax level is selected yet
@@ -156,7 +156,7 @@ describe("PricingSection for a reservation unit without saved prices", () => {
     const user = await openAccordion();
     await switchToPaid(user, getCurrentPricing());
 
-    const price = screen.getByRole("spinbutton", { name: nameLike("label.price") });
+    const price = screen.getByRole("textbox", { name: nameLike("label.price") });
     await user.clear(price);
     expect(price).not.toHaveAccessibleDescription("label.netPrice");
   });
@@ -197,14 +197,14 @@ describe("PricingSection for a reservation unit without saved prices", () => {
     render(<Harness />);
     const user = await openAccordion();
     await switchToPaid(user, getCurrentPricing());
-    const currentPrice = within(getCurrentPricing()).getByRole("spinbutton", { name: nameLike("label.price") });
+    const currentPrice = within(getCurrentPricing()).getByRole("textbox", { name: nameLike("label.price") });
     await user.type(currentPrice, "30");
 
     await user.click(screen.getByRole("checkbox", { name: "label.hasFuturePrice" }));
 
     const future = screen.getByRole("group", { name: "label.futurePricing" });
     expect(within(future).getByRole("radio", { name: "label.pricingTypes.paid" })).toBeChecked();
-    expect(within(future).getByRole("spinbutton", { name: nameLike("label.price") })).toHaveValue(30);
+    expect(within(future).getByRole("textbox", { name: nameLike("label.price") })).toHaveValue("30");
     expect(within(future).getByRole("textbox", { name: nameLike("label.begins") })).toHaveValue(
       formatDate(addDays(new Date(), 1))
     );
@@ -219,17 +219,17 @@ describe("PricingSection for a reservation unit without saved prices", () => {
 
     await user.click(futureToggle);
     const future = screen.getByRole("group", { name: "label.futurePricing" });
-    const futurePrice = within(future).getByRole("spinbutton", { name: nameLike("label.price") });
+    const futurePrice = within(future).getByRole("textbox", { name: nameLike("label.price") });
     await user.type(futurePrice, "40");
     await user.click(futureToggle);
-    await user.type(within(getCurrentPricing()).getByRole("spinbutton", { name: nameLike("label.price") }), "50");
+    await user.type(within(getCurrentPricing()).getByRole("textbox", { name: nameLike("label.price") }), "50");
     await user.click(futureToggle);
 
     expect(
-      within(screen.getByRole("group", { name: "label.futurePricing" })).getByRole("spinbutton", {
+      within(screen.getByRole("group", { name: "label.futurePricing" })).getByRole("textbox", {
         name: nameLike("label.price"),
       })
-    ).toHaveValue(40);
+    ).toHaveValue("40");
   }, 10_000);
 
   it("offers only the sales items of the selected tax level", async () => {
@@ -264,7 +264,7 @@ describe("PricingSection for a reservation unit with a saved price", () => {
     await openAccordion();
 
     const newPricing = await screen.findByRole("group", { name: "label.newPricing" });
-    expect(within(newPricing).getByRole("spinbutton", { name: nameLike("label.price") })).toHaveValue(30);
+    expect(within(newPricing).getByRole("textbox", { name: nameLike("label.price") })).toHaveValue("30");
   });
 
   it("shows the current price as a summary that can not be changed", async () => {
@@ -278,7 +278,7 @@ describe("PricingSection for a reservation unit with a saved price", () => {
     expect(within(summary).getByText("translation:priceUnit.PER_HOUR")).toBeInTheDocument();
     expect(within(summary).getByText("Yleinen (25,5 %)")).toBeInTheDocument();
     expect(within(summary).getByText("Tilavuokra")).toBeInTheDocument();
-    expect(within(summary).queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(within(summary).queryByRole("textbox", { name: nameLike("label.price") })).not.toBeInTheDocument();
     expect(within(summary).queryByRole("radio")).not.toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "label.changePricing" })).not.toBeChecked();
   });
@@ -294,7 +294,7 @@ describe("PricingSection for a reservation unit with a saved price", () => {
     expect(within(summary).getByText(`1.1.2020–${formatDate(new Date())}`)).toBeInTheDocument();
 
     const newPricing = screen.getByRole("group", { name: "label.newPricing" });
-    expect(within(newPricing).getByRole("spinbutton", { name: nameLike("label.price") })).toHaveValue(20);
+    expect(within(newPricing).getByRole("textbox", { name: nameLike("label.price") })).toHaveValue("20");
   });
 
   it("shows the pricing terms for a saved current price that has a discount", async () => {
