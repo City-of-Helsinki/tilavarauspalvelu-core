@@ -153,6 +153,35 @@ class ApplicationSectionBuilder(ModelFactoryBuilder[ApplicationSection]):
         self.kwargs["reservation_unit_options__is_locked"] = False
         return self
 
+    def build(self, **kwargs: Any) -> ApplicationSection:
+        factory_kwargs = self._factory_kwargs(kwargs)
+        return self.factory.build(**factory_kwargs)
+
+    def create(self, **kwargs: Any) -> ApplicationSection:
+        factory_kwargs = self._factory_kwargs(kwargs)
+        return self.factory.create(**factory_kwargs)
+
+    def build_batch(self, size: int, **kwargs: Any) -> list[ApplicationSection]:
+        factory_kwargs = self._factory_kwargs(kwargs)
+        return self.factory.build_batch(size, **factory_kwargs)
+
+    def create_batch(self, size: int, **kwargs: Any) -> list[ApplicationSection]:
+        factory_kwargs = self._factory_kwargs(kwargs)
+        return self.factory.create_batch(size, **factory_kwargs)
+
+    # Internals
+
+    def _factory_kwargs(self, kwargs: dict[str, Any]) -> dict[str, Any]:
+        # The factory makes an option from 'reservation_unit_options__*' kwargs even with 'reservation_unit_options=[]'.
+        # So the caller's options replace the option that the status methods add.
+        builder_kwargs = self.kwargs
+        if "reservation_unit_options" in kwargs:
+            builder_kwargs = {
+                key: value for key, value in self.kwargs.items() if not key.startswith("reservation_unit_options__")
+            }
+
+        return builder_kwargs | kwargs
+
     def in_application(self, application: Application) -> Self:
         for key in list(self.kwargs):
             if key.startswith("application"):
