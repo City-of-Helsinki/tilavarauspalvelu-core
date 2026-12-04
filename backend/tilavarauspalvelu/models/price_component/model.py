@@ -140,7 +140,8 @@ class PriceComponent(models.Model):
                 violation_error_message="Minimum total duration must be less than maximum total duration.",
                 violation_error_code=error_codes.PRICE_COMPONENT_MIN_TOTAL_DURATION_NOT_BEFORE_MAX,
             ),
-            # Only one base component can be active at a time, so a condition cannot choose between them.
+            # Only one base component per price option can be active at a time,
+            # so a condition cannot choose between them.
             models.CheckConstraint(
                 name="price_component_base_has_no_conditions",
                 condition=(
