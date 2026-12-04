@@ -82,6 +82,7 @@ def test_create_test_data(settings: Settings) -> None:
 
     # The unconfirmed reservations must be cancelled before they begin.
     for application_round in ApplicationRound.objects.filter(confirmation_deadline__isnull=False):
+        assert application_round.confirmation_deadline is not None
         deadline_date = local_date_of(application_round.confirmation_deadline)
         assert deadline_date < application_round.reservation_period_begin_date, application_round.name
 
