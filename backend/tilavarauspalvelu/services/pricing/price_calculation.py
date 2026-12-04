@@ -187,7 +187,7 @@ def calculate_price_with_data(
         component
         for component in components
         if component.kind == PriceComponentKind.SURCHARGE
-        and _total_duration_matches(component=component, total_duration=total_duration)
+        and _conditions_match(component=component, total_duration=total_duration)
     ]
     for surcharge_component in surcharge_components:
         surcharge_quantities = _count_quantities(components=[surcharge_component], begin=begin, end=end)
@@ -284,7 +284,8 @@ def _build_calculation_lines(quantities: _Quantities) -> list[PriceCalculationLi
     return lines
 
 
-def _total_duration_matches(*, component: PriceComponent, total_duration: datetime.timedelta) -> bool:
+def _conditions_match(*, component: PriceComponent, total_duration: datetime.timedelta) -> bool:
+    """A condition that is not set always matches."""
     if component.min_total_duration is not None and total_duration < component.min_total_duration:
         return False
 
