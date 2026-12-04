@@ -306,7 +306,7 @@ def test_application__query__prices_of_many_applications_do_not_grow_queries(gra
 
     response = graphql(applications_query(fields=FIELDS))
     assert response.has_errors is False, response.errors
-    response.assert_query_count(13)
+    response.assert_query_count(12)
 
     for _ in range(2):
         application = create_handled_application(user=UserFactory.create())
@@ -315,7 +315,7 @@ def test_application__query__prices_of_many_applications_do_not_grow_queries(gra
     response = graphql(applications_query(fields=FIELDS))
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 3
-    response.assert_query_count(13)
+    response.assert_query_count(12)
 
 
 def test_application__query__section_prices_of_many_sections_do_not_grow_queries(graphql: GraphQLClient) -> None:
@@ -326,7 +326,7 @@ def test_application__query__section_prices_of_many_sections_do_not_grow_queries
 
     response = graphql(sections_query(fields="name totalPrice application { pk }"))
     assert response.has_errors is False, response.errors
-    response.assert_query_count(10)
+    response.assert_query_count(9)
 
     for _ in range(2):
         application = create_handled_application(user=UserFactory.create())
@@ -335,4 +335,4 @@ def test_application__query__section_prices_of_many_sections_do_not_grow_queries
     response = graphql(sections_query(fields="name totalPrice application { pk }"))
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 3
-    response.assert_query_count(10)
+    response.assert_query_count(9)
