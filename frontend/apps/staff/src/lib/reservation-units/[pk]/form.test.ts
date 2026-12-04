@@ -460,6 +460,18 @@ describe("ReservationUnitEditSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it.for([
+    { field: "surfaceArea", values: { surfaceArea: 2.5 } },
+    { field: "maxPersons", values: { maxPersons: 2.5 } },
+    { field: "minPersons", values: { minPersons: 1.5 } },
+    { field: "reservationsMinDaysBefore", values: { reservationsMinDaysBefore: 2.5 } },
+    { field: "maxReservationsPerUser", values: { maxReservationsPerUser: 2.5 } },
+  ])("refuses a decimal number in $field", ({ field, values }) => {
+    const result = ReservationUnitEditSchema.safeParse(createValidFormValues(values));
+    const messages = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
+    expect(messages).toEqual(["integer"]);
+  });
+
   it("skips most validation while the reservation unit is still a draft", () => {
     const values = createValidFormValues({
       isDraft: true,

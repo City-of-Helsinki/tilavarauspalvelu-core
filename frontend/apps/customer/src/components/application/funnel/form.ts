@@ -55,7 +55,7 @@ const ApplicationSectionPage1Schema = z
     leagueLevel: z.string().max(255),
     minDuration: z.number().min(1, { message: "Required" }),
     maxDuration: z.number().min(1, { message: "Required" }),
-    appliedReservationsPerWeek: z.number({ error: "Required" }).min(1, { error: "gte_1" }),
+    appliedReservationsPerWeek: z.number({ error: "Required" }).int({ error: "integer" }).min(1, { error: "gte_1" }),
     begin: z.string().min(1, { message: "Required" }),
     end: z.string().min(1, { message: "Required" }),
     reservationUnits: z.array(z.number()).min(1, { message: "Required" }),
@@ -109,7 +109,7 @@ const ApplicationSectionPage2BaseSchema = z.object({
   reservationUnitPk: z.number(),
   priority: z.enum(Priority),
   // NOTE: not sent or modified here, but required for validation
-  appliedReservationsPerWeek: z.number({ error: "Required" }).min(1, { error: "gte_1" }),
+  appliedReservationsPerWeek: z.number({ error: "Required" }).int({ error: "integer" }).min(1, { error: "gte_1" }),
   // Only the sports form shows this field. It is empty on the default form.
   multipleReservationsPerDayWish: z.string(),
 });
@@ -464,7 +464,7 @@ export const ApplicationPage3Schema = z
     organisationCity: z.string().min(1, { error: "Required" }).max(80).optional(),
     organisationPostCode: z.string().min(1, { error: "Required" }).max(32).optional(),
     // Only the sports form asks this, and it is optional there.
-    organisationActiveMembers: z.number().int().min(1, { error: "gte_1" }).nullable().optional(),
+    organisationActiveMembers: z.number().int({ error: "integer" }).min(1, { error: "gte_1" }).nullable().optional(),
 
     contactPersonFirstName: z.string().min(1, { error: "Required" }).max(255),
     contactPersonLastName: z.string().min(1, { error: "Required" }).max(255),

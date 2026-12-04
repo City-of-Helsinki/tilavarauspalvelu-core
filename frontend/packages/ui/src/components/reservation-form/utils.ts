@@ -107,7 +107,10 @@ export function translateReserveeFormError(
 
   const { maxValue, minValue } = params;
   // custom error message can be set, but not type / code
-  if (error.message === "Required" || error.type === "invalid_type") {
+  // Check "integer" first. Zod gives the integer check the type "invalid_type", the same as a missing value.
+  if (error.message === "integer") {
+    return t("forms:integerNumPersons");
+  } else if (error.message === "Required" || error.type === "invalid_type") {
     return t("forms:Required", { fieldName: t(fieldLabel) });
   } else if (error.message === "invalidEmail") {
     return t("forms:invalidEmail");
