@@ -151,6 +151,20 @@ export class QuickReservation extends PageObject {
     await this.page.waitForLoadState("load");
   }
 
+  /**
+   * Opens the unit page at the URL, e.g. with quick reservation's date and time as parameters, and waits for its
+   * existing reservations (AffectingReservations query), so the free slots are up to date. It starts waiting only
+   * after the navigation starts, as Reload Reservation Unit Page And Wait For Reservations does, so a query of the
+   * old page isn't taken for the new page's query.
+   */
+  @step("quick_reservation.Open Reservation Unit Page And Wait For Reservations")
+  async openReservationUnitPageAndWaitForReservations(unit_page_url: string) {
+    await this.page.goto(unit_page_url, { waitUntil: "commit" });
+    const reservations_loaded: PendingResponse = await this.startWaitingForReservationsQuery();
+    await this.waitForReservationsQuery(reservations_loaded);
+    await this.page.waitForLoadState("load");
+  }
+
   /** Starts waiting for the next AffectingReservations response. Call it before the action that opens the page. */
   @step("quick_reservation.Start Waiting For Reservations Query")
   startWaitingForReservationsQuery(): Promise<PendingResponse> {
@@ -317,6 +331,23 @@ export class QuickReservation extends PageObject {
     const value = await this.page.locator("#quick-reservation__date").inputValue();
     await log(`The value of the quick reservation date is: ${value}`);
     return value;
+  }
+
+  /** Checks the date in quick reservation's date input, e.g. 7.12.2026 */
+  @step("quick_reservation.Check The Date Of Quick Reservation")
+  async checkTheDateOfQuickReservation(date: string) {
+    await expect(this.page.locator("#quick-reservation__date"), `Quick reservation shows ${date}`).toHaveValue(date);
+  }
+
+  /** Checks that quick reservation offers the time and has selected it, e.g. 10:00 */
+  @step("quick_reservation.Check The Selected Slot")
+  async checkTheSelectedSlot(time: string) {
+    // A slot button's only text is its time
+    const slot = this.page
+      .locator("#quick-reservation")
+      .getByTestId("quick-reservation__slot")
+      .and(this.page.getByText(time, { exact: true }));
+    await expect(slot, `Quick reservation offers ${time} and has selected it`).toHaveAttribute("aria-pressed", "true");
   }
 
   // MOBILE

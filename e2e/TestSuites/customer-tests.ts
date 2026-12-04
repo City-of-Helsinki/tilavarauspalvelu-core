@@ -25,6 +25,9 @@ import {
 } from "./Resources/texts_FI";
 import {
   DOWNLOAD_ICS_FILE,
+  LINKED_UNIT_BARN,
+  LINKED_UNIT_BOOKING_TIMES,
+  LINKED_UNIT_LOFT,
   RECURRING_UNIT_KESKUSTA,
   RECURRING_UNIT_MALMI,
   UNIT_NAME_FOR_PICTURE_TEST,
@@ -432,6 +435,50 @@ export function customerTests(title: string, device: string): void {
             await appUser.userChecksTheRecurringReservationIsSentStateAndCancelsIt();
             await appCommon.reloadPage();
             await appUser.userVerifiesTheRecurringReservationIsCancelled();
+          });
+        }
+      );
+
+      test(
+        "User checks that a booking blocks the same time in the linked unit",
+        { tag: ["@user-data-set-12"] },
+        async ({ appCommon, appUser, dataModification, reservationLownav }) => {
+          await appCommon.userLogsInWithSuomiFi();
+
+          // Tomorrow and this attempt's times: the first for the loft, the second for the barn
+          const date = await dataModification.getDateTomorrow();
+          const times = LINKED_UNIT_BOOKING_TIMES[test.info().retry];
+          if (times === undefined) {
+            throw new Error(`LINKED_UNIT_BOOKING_TIMES has no times for retry ${test.info().retry}`);
+          }
+          const [loft_time, barn_time] = times;
+
+          await test.step("User books the loft and the barn is not free at that time", async () => {
+            await appUser.userFindsTheUnit(LINKED_UNIT_LOFT);
+            const booking = await appUser.userReservesTheTimeWithQuickReservation(date, loft_time);
+            await appUser.userFillsTheReservationInfoForAlwaysFreeUnitAndSubmits(booking);
+            await appUser.userChecksTheReservationInfoIsRightBeforeSubmit();
+            await reservationLownav.clickSubmitButtonContinue();
+            await appUser.userChecksTheReservationInfoIsRightAfterSubmit(booking);
+
+            await appUser.userFindsTheUnit(LINKED_UNIT_BARN);
+            await appUser.userOpensTheUnitPageOnTheDate(date);
+            await appUser.userChecksThatQuickReservationDoesNotHaveReservedTime(booking.slot);
+            await appUser.userChecksThatReservationCalendarDoesNotHaveReservedTimeSlotAvailable(booking);
+          });
+
+          await test.step("User books the barn and the loft is not free at that time", async () => {
+            await appUser.userFindsTheUnit(LINKED_UNIT_BARN);
+            const booking = await appUser.userReservesTheTimeWithQuickReservation(date, barn_time);
+            await appUser.userFillsTheReservationInfoForAlwaysFreeUnitAndSubmits(booking);
+            await appUser.userChecksTheReservationInfoIsRightBeforeSubmit();
+            await reservationLownav.clickSubmitButtonContinue();
+            await appUser.userChecksTheReservationInfoIsRightAfterSubmit(booking);
+
+            await appUser.userFindsTheUnit(LINKED_UNIT_LOFT);
+            await appUser.userOpensTheUnitPageOnTheDate(date);
+            await appUser.userChecksThatQuickReservationDoesNotHaveReservedTime(booking.slot);
+            await appUser.userChecksThatReservationCalendarDoesNotHaveReservedTimeSlotAvailable(booking);
           });
         }
       );

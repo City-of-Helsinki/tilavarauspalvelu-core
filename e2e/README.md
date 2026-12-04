@@ -49,7 +49,7 @@ Add `--headed` to watch the browser, `--ui` for the UI mode or `--debug` for the
 
 | Project                            | Tests | Covers                                                                                |
 | ---------------------------------- | ----- | ------------------------------------------------------------------------------------- |
-| `Tests_user_desktop_FI`            | 11    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails |
+| `Tests_user_desktop_FI`            | 12    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails |
 | `Tests_user_mobile_android_FI`     | 7     | Customer tests on a Pixel 5 (Chromium)                                                |
 | `Tests_user_mobile_iphone_FI`      | 7     | Customer tests on an iPhone 14 (WebKit)                                               |
 | `Tests_admin_desktop_FI`           | 5     | Admin UI: login, reservation types, permissions (with Django admin in Firefox)        |

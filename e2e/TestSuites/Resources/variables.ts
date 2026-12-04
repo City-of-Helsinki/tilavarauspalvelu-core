@@ -43,6 +43,17 @@ export const ALWAYS_PAID_UNIT_SUBVENTED_WITH_UNIT_LOCATION =
 export const UNAVAILABLE_UNIT = "Aina varattu yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const UNAVAILABLE_UNIT_WITH_UNIT_LOCATION =
   "Aina varattu yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA), Harakka, piilokoju";
+// The loft's space is a part of the barn's space, so a booking on either unit blocks the same time in the other.
+export const LINKED_UNIT_BARN = "Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const LINKED_UNIT_LOFT = "Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA)";
+// The times that the linked unit test books tomorrow, two for each attempt: the first on LINKED_UNIT_LOFT, the
+// second on LINKED_UNIT_BARN. The bookings of an earlier attempt stay on the same units, so each attempt has its
+// own times. The three pairs cover up to 2 retries (RETRIES).
+export const LINKED_UNIT_BOOKING_TIMES = [
+  ["10:00", "12:00"],
+  ["14:00", "16:00"],
+  ["18:00", "20:00"],
+] as const;
 export const RECURRING_UNIT_MALMI = "KAUSIVARAUS yksikkö Malmi (AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const RECURRING_UNIT_KESKUSTA = "KAUSIVARAUS yksikkö Keskusta (AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const UNIT_LOCATION = "Harakka, piilokoju";

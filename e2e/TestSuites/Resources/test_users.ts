@@ -374,6 +374,20 @@ export const USER_DATA_SETS: Record<string, Partial<Record<Platform, User>>> = {
       password: "Lehtonen",
     },
   },
+  // TEST: "User checks that a booking blocks the same time in the linked unit"
+  // DESCRIPTION: Time blocking between linked units
+  "user-data-set-12": {
+    desktop: {
+      // The first login creates the user in the test environment
+      email: ROBOT_EMAIL,
+      hetu: "170791-938B",
+      phone: "+35840123690",
+      firstName: "Laura",
+      lastName: "Heinonen",
+      fullName: "Laura Heinonen",
+      password: "Heinonen",
+    },
+  },
 };
 
 /** The admin data sets, by their `@admin-test-data-set-N` tag */
