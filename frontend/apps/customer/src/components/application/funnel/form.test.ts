@@ -100,6 +100,27 @@ describe("ApplicationPage1SchemaRefined", () => {
   ])("price option: $name", ({ priceOption, offered, expected }) => {
     expect(priceOptionIssues(priceOption, offered)).toEqual(expected);
   });
+
+  function sectionIssues(section: Partial<ApplicationSectionPage1FormValues>, field: string) {
+    const result = ApplicationPage1SchemaRefined(round, { offeredPriceOptionPkList: [] }).safeParse({
+      pk: 1,
+      applicantType: ReserveeType.Company,
+      applicationSections: [{ ...createValidPage1Section(), ...section }],
+    });
+    return (result.error?.issues ?? [])
+      .filter((issue) => issue.path.join(".") === `applicationSections.0.${field}`)
+      .map((issue) => issue.message);
+  }
+
+  test("the group size must be a whole number", () => {
+    expect(sectionIssues({ numPersons: 2.5 }, "numPersons")).toEqual(["integer"]);
+    expect(sectionIssues({ numPersons: 2 }, "numPersons")).toEqual([]);
+  });
+
+  test("the reservations per week must be a whole number", () => {
+    expect(sectionIssues({ appliedReservationsPerWeek: 2.5 }, "appliedReservationsPerWeek")).toEqual(["integer"]);
+    expect(sectionIssues({ appliedReservationsPerWeek: 2 }, "appliedReservationsPerWeek")).toEqual([]);
+  });
 });
 
 describe("clearPriceOptionsIfNoneOffered", () => {
@@ -580,6 +601,23 @@ describe("page 2 conversions", () => {
 });
 
 describe("page 3 conversions", () => {
+  test("ApplicationPage3Schema refuses a decimal number of active members", () => {
+    const result = ApplicationPage3Schema.safeParse({
+      pk: 1,
+      applicantType: ReserveeType.Individual,
+      contactPersonFirstName: "Ada",
+      contactPersonLastName: "Lovelace",
+      contactPersonEmail: "ada@example.com",
+      contactPersonPhoneNumber: "12345",
+      hasBillingAddress: true,
+      isRegisteredAssociation: true,
+      organisationActiveMembers: 2.5,
+    });
+    expect(result.error?.issues.map((issue) => `${issue.path.join(".")}:${issue.message}`)).toContain(
+      "organisationActiveMembers:integer"
+    );
+  });
+
   test("ApplicationPage3Schema validates applicant-specific required fields", () => {
     const emptyIndividual = ApplicationPage3Schema.safeParse({
       pk: 1,

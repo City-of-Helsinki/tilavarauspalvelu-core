@@ -1,9 +1,11 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { TextInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
+import { z } from "zod";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import { ControlledNumberInput } from "ui/src/components/form";
 import { ControlledSelect } from "ui/src/components/form/ControlledSelect";
@@ -23,14 +25,20 @@ const filterOrder = [
   "accessType",
 ] as const;
 
-export type SearchFormValues = {
-  personsAllowed: number | null;
-  units: number[];
-  reservationUnitTypes: number[];
-  intendedUses: number[];
-  textSearch: string;
-  accessTypes: string[];
-};
+const SearchFormSchema = z.object({
+  personsAllowed: z
+    .number()
+    .int({ error: "forms:integerNumPersons" })
+    .min(1, { error: "forms:minNumPersons" })
+    .nullable(),
+  units: z.array(z.number()),
+  reservationUnitTypes: z.array(z.number()),
+  intendedUses: z.array(z.number()),
+  textSearch: z.string(),
+  accessTypes: z.array(z.string()),
+});
+
+export type SearchFormValues = z.infer<typeof SearchFormSchema>;
 
 function mapSeasonalQueryToForm(params: ReadonlyURLSearchParams): SearchFormValues {
   return {
@@ -56,8 +64,14 @@ export function SeasonalSearchForm({
 }: Readonly<SearchFormProps>): React.ReactElement | null {
   const { t } = useTranslation();
   const searchValues = useSearchParams();
-  const { control, register, handleSubmit } = useForm<SearchFormValues>({
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SearchFormValues>({
     values: mapSeasonalQueryToForm(searchValues),
+    resolver: zodResolver(SearchFormSchema),
   });
 
   const onSubmit: SubmitHandler<SearchFormValues> = (data: SearchFormValues) => {
@@ -118,6 +132,10 @@ export function SeasonalSearchForm({
           name="personsAllowed"
           control={control}
           min={1}
+          integerOnly
+          errorText={
+            errors.personsAllowed?.message != null ? t(errors.personsAllowed.message, { minValue: 1 }) : undefined
+          }
         />
         <ControlledSelect
           multiselect
