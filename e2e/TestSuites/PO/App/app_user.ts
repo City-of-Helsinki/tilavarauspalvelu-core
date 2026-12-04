@@ -223,6 +223,40 @@ export class AppUser extends PageObject {
     return booking;
   }
 
+  /**
+   * Opens the current unit page on a date, e.g. 7.12.2026, with quick reservation's duration, and checks that quick
+   * reservation shows the date. With a time, e.g. 10:00, quick reservation selects that time.
+   */
+  @step("app_user.User Opens The Unit Page On The Date")
+  async userOpensTheUnitPageOnTheDate(date: string, time?: string) {
+    const unit_page = new URL(this.page.url());
+    // The parameters of a search result's link when the search has a date, a time and a duration
+    unit_page.search = new URLSearchParams({
+      date,
+      duration: String(Number.parseInt(QUICK_RESERVATION_DURATION, 10)),
+      ...(time === undefined ? {} : { time }),
+    }).toString();
+    await this.pages.quickReservation.openReservationUnitPageAndWaitForReservations(unit_page.href);
+    await this.pages.quickReservation.checkTheDateOfQuickReservation(date);
+  }
+
+  /**
+   * Selects the time in quick reservation on the current unit page and submits it, and returns the booking of that
+   * time, e.g. slot 10:00 and info card time "Ma 7.12.2026 klo 10:00–11:00, 1 t". It opens the page on the date and
+   * time, and checks that the time is selected. The booking has no number yet.
+   */
+  @step("app_user.User Reserves The Time With Quick Reservation")
+  async userReservesTheTimeWithQuickReservation(date: string, time: string) {
+    await this.userOpensTheUnitPageOnTheDate(date, time);
+    await this.pages.quickReservation.checkTheSelectedSlot(time);
+    const [formatted_date, formatted_date_minus_t] = await this.pages.dataModification.setInfoCardDurationTimeInfo(
+      time,
+      date
+    );
+    await this.pages.quickReservation.userClicksSubmitButtonInQuickReservation();
+    return new Booking(time, formatted_date, formatted_date_minus_t);
+  }
+
   @step("app_user.User Checks That Quick Reservation Does Not Have Reserved Time")
   async userChecksThatQuickReservationDoesNotHaveReservedTime(reservationtime: string) {
     await this.pages.quickReservation.verifyTimeSlotNotAvailable(reservationtime);
