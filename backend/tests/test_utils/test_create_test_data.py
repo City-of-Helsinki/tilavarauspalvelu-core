@@ -16,9 +16,11 @@ from tilavarauspalvelu.management.commands.create_test_data import create_test_d
 from tilavarauspalvelu.models import (
     Application,
     ApplicationRound,
+    ApplicationSection,
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
+    Reservation,
     ReservationStatistic,
     ReservationUnit,
     ReservationUnitImage,
@@ -93,6 +95,20 @@ def test_create_test_data(settings: Settings) -> None:
         for subscription_status in ApplicationSubscriptionStatus:
             subscriptions = paid_applications_with_results_sent.filter(subscription__status=subscription_status)
             assert subscriptions.exists(), (application_form, subscription_status)
+
+        # Each paid application has paid reservations with price lines.
+        for application in paid_applications_with_results_sent:
+            reservations = Reservation.objects.filter(
+                reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=application,
+            )
+            assert reservations.exists(), (application_form, application.pk)
+            assert not reservations.filter(price_lines__isnull=True).exists(), (application_form, application.pk)
+            assert not reservations.filter(L(total_price__lte=0)).exists(), (application_form, application.pk)
+
+        # The sports form rounds have price options, so each paid sports section has one.
+        if application_form == ApplicationFormType.SPORTS_FORM:
+            sections = ApplicationSection.objects.filter(application__in=paid_applications_with_results_sent)
+            assert not sections.filter(price_option__isnull=True).exists(), application_form
 
     paid_seasonal_reservation_units_with_own_pricing = ReservationUnit.objects.filter(
         reservation_kind=ReservationKind.SEASON,
