@@ -840,12 +840,13 @@ def _create_paid_applications_with_results_sent(
     begin_date = application_round.reservation_period_begin_date
     weekday = Weekday.from_iso_week_day(begin_date.isoweekday())
 
-    subscription_statuses: list[ApplicationSubscriptionStatus | None] = [
-        None,
-        ApplicationSubscriptionStatus.DRAFT,
-        ApplicationSubscriptionStatus.CONFIRMED,
-        ApplicationSubscriptionStatus.CANCELLED,
-    ]
+    # The subscription status, and the Finnish name of the confirmation state for the section name.
+    subscription_statuses: dict[ApplicationSubscriptionStatus | None, str] = {
+        None: "ei vahvistusta",
+        ApplicationSubscriptionStatus.DRAFT: "vahvistus kesken",
+        ApplicationSubscriptionStatus.CONFIRMED: "vahvistettu",
+        ApplicationSubscriptionStatus.CANCELLED: "peruttu",
+    }
 
     # A sports form application must have a sport, like the send mutation requires.
     is_sports_form = application_round.application_form == ApplicationFormType.SPORTS_FORM
@@ -853,12 +854,11 @@ def _create_paid_applications_with_results_sent(
     participant_gender = ParticipantGender.objects.order_by("pk").first() if is_sports_form else None
     assert not is_sports_form or sport is not None, "No sports available for creating sports form applications."
 
-    for index, subscription_status in enumerate(subscription_statuses):
+    for index, (subscription_status, status_name) in enumerate(subscription_statuses.items()):
         # Each application gets its own time, so that the reservations do not overlap.
         begin_time = datetime.time(8 + 2 * index, 0, tzinfo=DEFAULT_TIMEZONE)
         end_time = datetime.time(10 + 2 * index, 0, tzinfo=DEFAULT_TIMEZONE)
 
-        status_name = "ei vahvistusta" if subscription_status is None else subscription_status.value.lower()
         price_option = price_options[index % len(price_options)] if price_options else None
 
         application = ApplicationFactory.create(
