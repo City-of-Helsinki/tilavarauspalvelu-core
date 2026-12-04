@@ -89,7 +89,8 @@ class BaseExternalServiceClient:
             return request(method, url, **kwargs, timeout=cls.REQUEST_TIMEOUT_SECONDS)
         except Exception as err:
             # Convert all exceptions to ExternalServiceError to allow easily suppressing them with
-            raise ExternalServiceError from err
+            msg = f"Request to {cls.SERVICE_NAME.upper()} failed"
+            raise ExternalServiceError(msg) from err
 
     @classmethod
     def generic(
