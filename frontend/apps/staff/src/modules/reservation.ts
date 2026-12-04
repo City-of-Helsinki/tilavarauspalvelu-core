@@ -76,27 +76,43 @@ export function isReservationPriceFree(reservation: ReservationPriceDetailsField
   return (toNumber(reservation.totalPriceWithoutOverrides) ?? 0) === 0;
 }
 
-/// The calculation of the normal price, for the handler.
-/// The text supports one price line. Without exactly one line, it shows only the normal total price.
-export function getReservationPriceDetails(reservation: ReservationPriceDetailsFieldsFragment, t: TFunction): string {
+type ReservationPriceDetails = {
+  // the normal price, without the overrides of the handler
+  price: string;
+  // how the price was calculated, or null if there is nothing to show
+  calculation: string | null;
+};
+
+/// The normal price of the reservation and its calculation, for the handler.
+/// The calculation supports one price line. Without exactly one line, there is only the normal total price.
+export function getReservationPriceDetails(
+  reservation: ReservationPriceDetailsFieldsFragment,
+  t: TFunction
+): ReservationPriceDetails {
   const priceLineList = reservation.priceLines ?? [];
   const line = priceLineList.length === 1 ? priceLineList[0] : undefined;
   if (line == null) {
-    return getReservationPrice(reservation.totalPriceWithoutOverrides, t("reservation:noPrice"), false);
+    return {
+      price: getReservationPrice(reservation.totalPriceWithoutOverrides, t("reservation:noPrice"), false),
+      calculation: null,
+    };
   }
+  const price = getReservationPrice(line.amount, t("reservation:noPrice"), false);
   if (line.priceUnit === PriceUnit.Fixed) {
-    return getReservationPrice(line.amount, t("reservation:noPrice"), false);
+    return { price, calculation: null };
   }
 
   const formatters = getFormatters("fi");
-  return t("reservation:ApproveDialog.priceBreakdown", {
-    volume: formatters.strippedDecimal?.format(toNumber(line.quantity) ?? 0),
-    units: t(`reservation:ApproveDialog.priceUnits.${line.priceUnit}`),
+  const quantity = toNumber(line.quantity) ?? 0;
+  const calculation = t("reservation:ApproveDialog.priceBreakdown", {
+    volume: formatters.strippedDecimal?.format(quantity),
+    // "1 tunti", but "1,5 tuntia"
+    units: t(`reservation:ApproveDialog.priceUnits.${line.priceUnit}`, { count: quantity }),
     vatPercent: formatters.oneDecimal?.format(toNumber(line.taxPercentage) ?? 0),
     unit: t(`reservation:ApproveDialog.priceUnit.${line.priceUnit}`),
     unitPrice: getReservationPrice(line.unitAmount, "", false),
-    price: getReservationPrice(line.amount, t("reservation:noPrice"), false),
   });
+  return { price, calculation };
 }
 
 export function getTranslationKeyForCustomerTypeChoice(

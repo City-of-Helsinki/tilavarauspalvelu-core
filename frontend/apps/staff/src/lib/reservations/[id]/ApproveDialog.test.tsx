@@ -13,7 +13,7 @@ vi.mock("@/context/ModalContext", () => ({
 }));
 
 vi.mock("@/modules/reservation", () => ({
-  getReservationPriceDetails: () => "price details",
+  getReservationPriceDetails: () => ({ price: "10 €", calculation: "price details" }),
 }));
 
 const mockErrorToast = vi.fn();
@@ -124,6 +124,7 @@ describe("ApproveDialog", () => {
       </MockedProvider>
     );
 
+    expect(screen.getByText("reservation:ApproveDialog.originalPrice")).toBeInTheDocument();
     expect(screen.getByText("price details")).toBeInTheDocument();
     expect(screen.getByText("reason")).toBeInTheDocument();
 
@@ -133,14 +134,20 @@ describe("ApproveDialog", () => {
     await waitFor(() => expect(onAccept).toHaveBeenCalledTimes(1));
   });
 
-  it("sends the entered price as the override of the price line", async () => {
+  it.for([
+    { text: "5", overrideAmount: "5" },
+    { text: "5,5", overrideAmount: "5.5" },
+    { text: "5,50", overrideAmount: "5.5" },
+    { text: "5,05", overrideAmount: "5.05" },
+    { text: "", overrideAmount: "0" },
+  ])("sends the entered price $text as the override $overrideAmount", async ({ text, overrideAmount }) => {
     const onAccept = vi.fn();
     const user = userEvent.setup();
     const mocks = [
       {
         request: {
           query: ApproveReservationDocument,
-          variables: { input: { pk: 1, handlingDetails: "", priceLines: [{ pk: 2, overrideAmount: "5" }] } },
+          variables: { input: { pk: 1, handlingDetails: "", priceLines: [{ pk: 2, overrideAmount }] } },
         },
         result: { data: { approveReservation: { pk: 1, state: "CONFIRMED" } } },
       },
@@ -160,13 +167,42 @@ describe("ApproveDialog", () => {
       </MockedProvider>
     );
 
-    const priceInput = screen.getByRole("spinbutton");
-    expect(priceInput).toHaveValue(10);
+    const priceInput = screen.getByRole("textbox", { name: /^reservation:ApproveDialog\.price( \*)?$/ });
+    expect(priceInput).toHaveValue("10");
     await user.clear(priceInput);
-    await user.type(priceInput, "5");
+    if (text !== "") {
+      await user.type(priceInput, text);
+    }
     await user.click(screen.getByTestId("approval-dialog__accept-button"));
 
     await waitFor(() => expect(onAccept).toHaveBeenCalledTimes(1));
+  });
+
+  it("does not allow a price with more than 2 decimals", async () => {
+    const user = userEvent.setup();
+    render(
+      <MockedProvider mocks={[]}>
+        <ApproveDialog
+          reservation={createReservation({
+            totalPrice: "10",
+            applyingForFreeOfCharge: true,
+            priceLines: [createPriceLine({ amount: "10" })],
+          })}
+          onClose={vi.fn()}
+          onAccept={vi.fn()}
+        />
+      </MockedProvider>
+    );
+
+    const priceInput = screen.getByRole("textbox", { name: /^reservation:ApproveDialog\.price( \*)?$/ });
+    await user.clear(priceInput);
+    await user.type(priceInput, "5,555");
+    expect(screen.getByText("reservation:ApproveDialog.tooManyDecimals")).toBeInTheDocument();
+    expect(screen.getByTestId("approval-dialog__accept-button")).toBeDisabled();
+
+    await user.type(priceInput, "{Backspace}");
+    expect(screen.queryByText("reservation:ApproveDialog.tooManyDecimals")).not.toBeInTheDocument();
+    expect(screen.getByTestId("approval-dialog__accept-button")).toBeEnabled();
   });
 
   it("keeps the current override of the price line when the price is not shown", async () => {
@@ -234,7 +270,7 @@ describe("ApproveDialog", () => {
       </MockedProvider>
     );
 
-    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /^reservation:ApproveDialog\.price( \*)?$/ })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("checkbox", { name: "reservation:ApproveDialog.clearPrice" }));
     await user.click(screen.getByTestId("approval-dialog__accept-button"));
