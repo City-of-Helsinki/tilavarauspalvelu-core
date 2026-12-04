@@ -26,12 +26,9 @@ from tilavarauspalvelu.models import (
     RejectedOccurrence,
     Reservation,
     ReservationDenyReason,
-    ReservationPriceLine,
     ReservationUnit,
     User,
 )
-from tilavarauspalvelu.services.pricing.price_calculation import load_pricing_data
-from tilavarauspalvelu.services.pricing.price_lines import build_price_lines_with_data
 from utils.date_utils import (
     DEFAULT_TIMEZONE,
     get_date_range,
@@ -45,7 +42,6 @@ from tests.factories import RejectedOccurrenceFactory, ReservationSeriesFactory
 from tests.factories.payment_order import PaymentOrderBuilder
 from tests.factories.reservation import NextDateError, ReservationBuilder
 
-from .create_reservation_related_things import _create_deny_reasons
 from .create_reservation_units import _create_reservation_unit_for_reservation_series
 from .utils import sample_qs, weighted_choice, with_logs
 
@@ -68,8 +64,12 @@ def _create_reservations(
     reservation_purposes: list[ReservationPurpose],
     age_groups: list[AgeGroup],
     number_of_days_that_have_reservations: int,
-) -> None:
-    _create_normal_reservations(
+) -> dict[int, datetime.datetime | None]:
+    """
+    Create the reservations without price lines and payment orders. Price lines need the final pricing groups.
+    Return the payment due dates of the normal reservations by their pk.
+    """
+    handled_payment_due_by_by_pk = _create_normal_reservations(
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
         number_of_days_that_have_reservations=number_of_days_that_have_reservations,
@@ -85,13 +85,15 @@ def _create_reservations(
         age_groups=age_groups,
     )
 
+    return handled_payment_due_by_by_pk
+
 
 @with_logs
 def _create_normal_reservations(
     reservation_purposes: list[ReservationPurpose],
     age_groups: list[AgeGroup],
     number_of_days_that_have_reservations: int,
-) -> None:
+) -> dict[int, datetime.datetime | None]:
     """
     Create reservations for all reservation units that:
     - Are not archived
@@ -141,16 +143,12 @@ def _create_normal_reservations(
 
     reservations: list[Reservation] = []
     handled_payment_due_by_values: list[datetime.datetime | None] = []
-    price_lines: list[ReservationPriceLine] = []
 
     reservation_unit_pks_with_discount = set(
         PriceComponent.objects.filter(
             pricing_group__reservation_unit_pricing_groups__reservation_unit__in=reservation_units,
             can_apply_for_discount=True,
         ).values_list("pricing_group__reservation_unit_pricing_groups__reservation_unit", flat=True)
-    )
-    pricing_data = load_pricing_data(
-        reservation_unit_pks=[reservation_unit.pk for reservation_unit in reservation_units]
     )
 
     # --- Create reservations -------------------------------------------------------------------------------------
@@ -242,34 +240,20 @@ def _create_normal_reservations(
                 reservations.append(reservation)
                 handled_payment_due_by_values.append(handled_payment_due_by)
 
-                reservation_price_lines = build_price_lines_with_data(
-                    pricing_data=pricing_data,
-                    reservation_unit=reservation_unit,
-                    price_option=None,
-                    begin=reservation.begins_at,
-                    end=reservation.ends_at,
-                )
-                for line in reservation_price_lines.lines:
-                    line.reservation = reservation
-                    price_lines.append(line)
-
                 gap_hours = random.randint(min_gap_hours, max_gap_hours)
                 gap = datetime.timedelta(hours=gap_hours)
                 begin_datetime = reservation.ends_at + gap
 
     ReservationUnit.objects.bulk_update(reservation_units, fields=["name", "name_fi", "name_en", "name_sv"])
     Reservation.objects.bulk_create(reservations)
-    ReservationPriceLine.objects.bulk_create(price_lines)
 
-    handled_payment_due_by_by_pk = {
+    return {
         reservation.pk: handled_payment_due_by
         for reservation, handled_payment_due_by in zip(reservations, handled_payment_due_by_values, strict=True)
     }
-    _create_payment_orders(handled_payment_due_by_by_pk=handled_payment_due_by_by_pk)
-
-    _deny_and_cancel_normal_reservations()
 
 
+@with_logs
 def _create_payment_orders(*, handled_payment_due_by_by_pk: dict[int, datetime.datetime | None]) -> None:
     """Create payment orders for the given saved reservations that have a price. Their totals come from their lines."""
     reservations = (
@@ -326,8 +310,14 @@ def _build_payment_order(
     return payment_order_builder.for_mock_order(reservation).build(status=OrderStatus.PAID)
 
 
-def _deny_and_cancel_normal_reservations() -> None:
-    not_on_site = Reservation.objects.exclude(payment_order__status=OrderStatus.PAID_MANUALLY)
+@with_logs
+def _deny_and_cancel_normal_reservations(
+    *,
+    reservation_pks: list[int],
+    deny_reasons: list[ReservationDenyReason],
+) -> None:
+    normal_reservations = Reservation.objects.filter(pk__in=reservation_pks)
+    not_on_site = normal_reservations.exclude(payment_order__status=OrderStatus.PAID_MANUALLY)
 
     confirmed = not_on_site.filter(state=ReservationStateChoice.CONFIRMED)
     in_handling = not_on_site.filter(state=ReservationStateChoice.REQUIRES_HANDLING)
@@ -351,8 +341,6 @@ def _deny_and_cancel_normal_reservations() -> None:
     paid_handled_pending = paid_handled.filter(payment_order__status=OrderStatus.PENDING)
     paid_handled_pending_due = paid_handled_pending.filter(payment_order__handled_payment_due_by__gt=now)
     paid_handled_pending_overdue = paid_handled_pending.filter(payment_order__handled_payment_due_by__lte=now)
-
-    deny_reasons = _create_deny_reasons()
 
     # Deny some reservations in handling
     _deny_reservations(sample_qs(free_in_handling, size=5), deny_reasons)
