@@ -6,6 +6,7 @@ from .application import ApplicationFactory
 from .application_round import ApplicationRoundFactory
 from .application_round_time_slot import ApplicationRoundTimeSlotFactory
 from .application_section import ApplicationSectionFactory
+from .application_subscription import ApplicationSubscriptionFactory
 from .banner_notification import BannerNotificationFactory
 from .email_message import EmailMessageFactory
 from .equipment import EquipmentFactory
@@ -58,6 +59,7 @@ __all__ = [
     "ApplicationRoundFactory",
     "ApplicationRoundTimeSlotFactory",
     "ApplicationSectionFactory",
+    "ApplicationSubscriptionFactory",
     "BannerNotificationFactory",
     "EmailMessageFactory",
     "EquipmentCategoryFactory",

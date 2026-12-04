@@ -128,6 +128,7 @@ msgstr ""
 #: tilavarauspalvelu/admin/allocated_timeslot/admin.py
 #: tilavarauspalvelu/admin/application/admin.py
 #: tilavarauspalvelu/admin/application_section/form.py
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/reservation_unit_option/admin.py
 msgid "Application"
 msgstr "Hakemus"
@@ -292,6 +293,7 @@ msgid "Other"
 msgstr "Muu"
 
 #: tilavarauspalvelu/admin/application/admin.py
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/log_entry/admin.py
 #: tilavarauspalvelu/admin/reservation/admin.py
 #: tilavarauspalvelu/admin/reservation/form.py
@@ -354,6 +356,7 @@ msgstr "Oletko varma, että haluat nollata näiden hakemusten allokoinnit?"
 #: tilavarauspalvelu/admin/application/form.py
 #: tilavarauspalvelu/admin/application_round/form.py
 #: tilavarauspalvelu/admin/application_section/form.py
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 msgid "Status"
 msgstr "Status"
 
@@ -1158,6 +1161,58 @@ msgstr ""
 msgid "Application section cannot have both a sport and an other sport set."
 msgstr "Hakemuksen osalla ei voi olla sekä lajia että muuta lajia."
 
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "Merchant"
+msgstr "Kauppias"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "Remote order ID"
+msgstr "Ulkoinen tilaustunniste"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "Subscription ID"
+msgstr "Kestotilauksen tunnus"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "Checkout URL"
+msgstr "Kassan URL"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "Language"
+msgstr "Kieli"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/reservation/form.py
+msgid "Confirmed at"
+msgstr "Vahvistettu"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "The merchant of the application round when the subscription was created"
+msgstr "Hakukierroksen kauppias tilauksen luontihetkellä"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "eCommerce order ID"
+msgstr "eCommerce-tilaustunniste"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid ""
+"eCommerce subscription ID. Available only when the application is confirmed"
+msgstr ""
+"Verkkokaupan kestotilauksen tunnus. Saatavilla vain, kun hakemus on "
+"vahvistettu"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid ""
+"Search by Application Subscription ID, Application ID, Remote Order ID or "
+"Subscription ID"
+msgstr ""
+"Etsi hakemuksen tilauksen tunnuksella, hakemuksen tunnuksella, verkkokaupan "
+"tunnuksella tai kestotilauksen tunnuksella"
+
 #: tilavarauspalvelu/admin/banner_notification/admin.py
 msgid "Name of the notification. Should be unique."
 msgstr "Ilmoituksen nimi. Tulee olla uniikki."
@@ -1352,10 +1407,6 @@ msgid "Reservation"
 msgstr "Varaus"
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "Remote order ID"
-msgstr "Ulkoinen tilaustunniste"
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Payment ID"
 msgstr "Maksutunniste"
 
@@ -1389,16 +1440,8 @@ msgid "Processed at"
 msgstr "Käsitelty"
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "Language"
-msgstr "Kieli"
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Reservation user UUID"
 msgstr "Varaajan UUID"
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "Checkout URL"
-msgstr "Kassan URL"
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Receipt URL"
@@ -1411,10 +1454,6 @@ msgstr "Käsiteltävän varauksen maksun määräaika"
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "The reservation associated with this payment order"
 msgstr "Varaus, joka liittyy tähän maksutilaan"
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "eCommerce order ID"
-msgstr "eCommerce-tilaustunniste"
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "eCommerce payment ID"
@@ -1566,10 +1605,6 @@ msgstr "Tauko varauksen jälkeen"
 #: tilavarauspalvelu/admin/reservation/form.py
 msgid "Handled at"
 msgstr "Käsitelty"
-
-#: tilavarauspalvelu/admin/reservation/form.py
-msgid "Confirmed at"
-msgstr "Vahvistettu"
 
 #: tilavarauspalvelu/admin/reservation/form.py
 #: tilavarauspalvelu/admin/reservation_series/form.py
@@ -2736,6 +2771,21 @@ msgid "Free"
 msgstr "Maksuton"
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Draft"
+msgstr "Luonnos"
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Confirmed"
+msgstr "Vahvistettu"
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Cancelled"
+msgstr "Peruttu"
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ResourceLocationType"
 msgid "Fixed"
 msgstr "Kiinteä"
@@ -3799,6 +3849,22 @@ msgstr "Pääsy tilaan"
 #: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
 #, python-format
 msgctxt "Email"
+msgid "You can view your confirmed application on the %(my_applications)s page"
+msgstr "Voit tarkastella vahvistettua hakemustasi %(my_applications)s -sivulla"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Your application has been confirmed"
+msgstr "Hakemuksesi on vahvistettu"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Thank you for confirming your application"
+msgstr "Kiitos, että vahvistit hakemuksesi"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
 msgid ""
 "You can edit your application on the %(my_applications)s page until the "
 "application deadline"
@@ -3976,6 +4042,11 @@ msgstr "Kausivarauksen kulkutapa on muuttunut"
 
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"
+msgid "Seasonal booking application confirmed"
+msgstr "Kausivaraushakemus vahvistettu"
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
 msgid "Seasonal booking application received"
 msgstr "Kausivaraushakemus vastaanotettu"
 
@@ -4125,6 +4196,14 @@ msgid ""
 msgstr ""
 "Varauksen minimi- ja maksimikeston tulee olla 15 minuutin monikertoja, "
 "jakorkeintaan 24 tuntia."
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscription"
+msgstr "hakemuksen tilaus"
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscriptions"
+msgstr "hakemusten tilaukset"
 
 #: tilavarauspalvelu/models/banner_notification/model.py
 msgid "banner notification"

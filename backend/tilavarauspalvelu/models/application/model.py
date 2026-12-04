@@ -26,7 +26,7 @@ from utils.mixins import SerializableModelMixin
 if TYPE_CHECKING:
     from lazy_managers import LazyAttribute
 
-    from tilavarauspalvelu.models import ApplicationSection, Unit
+    from tilavarauspalvelu.models import ApplicationSection, ApplicationSubscription, Unit
     from tilavarauspalvelu.models._base import OneToManyRelatedManager
     from tilavarauspalvelu.models.application_section.queryset import ApplicationSectionQuerySet
 
@@ -102,6 +102,7 @@ class Application(SerializableModelMixin, models.Model):
     validators: LazyAttribute[ApplicationValidator] = LazyModelAttribute.new()
 
     application_sections: OneToManyRelatedManager[ApplicationSection, ApplicationSectionQuerySet]
+    subscription: ApplicationSubscription
 
     # Cache for the 'units_for_permissions' property. This is not set until the property is read or set.
     _units_for_permissions: list[Unit]

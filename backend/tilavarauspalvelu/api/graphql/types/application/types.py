@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import graphene
-from django.db.models import Q
+from django.db.models import F, Q
 from graphene_django_extensions import DjangoNode
 from lookup_property import L
 from query_optimizer import AnnotatedField
@@ -11,7 +11,7 @@ from query_optimizer.optimizer import QueryOptimizer
 
 from tilavarauspalvelu.api.graphql.types.application_section.types import ApplicationSectionNode
 from tilavarauspalvelu.api.graphql.types.user.types import ApplicantNode
-from tilavarauspalvelu.enums import ApplicationStatusChoice, UserRoleChoice
+from tilavarauspalvelu.enums import ApplicationStatusChoice, ApplicationSubscriptionStatus, UserRoleChoice
 from tilavarauspalvelu.models import Application, ApplicationRound, User
 from tilavarauspalvelu.typing import AnyUser
 
@@ -62,6 +62,23 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
             "Null for the applicant until the results of the application round are sent."
         ),
     )
+    subscription_status = AnnotatedField(
+        graphene.Enum.from_enum(ApplicationSubscriptionStatus),
+        expression=F("subscription__status"),
+        description=(
+            "Status of the webshop subscription with which the applicant confirms a paid application. "
+            "Null if the applicant has not started the confirmation. "
+            "Null for the applicant until the results of the application round are sent."
+        ),
+    )
+    subscription_confirmed_at = AnnotatedField(
+        graphene.DateTime,
+        expression=F("subscription__confirmed_at"),
+        description=(
+            "When the webshop subscription was created, which confirms the paid application. "
+            "Null for the applicant until the results of the application round are sent."
+        ),
+    )
 
     application_sections = ApplicationSectionNode.ListField()
     user = ApplicantNode.RelatedField()
@@ -105,6 +122,10 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
             "total_price",
             "requires_confirmation",
             #
+            # Application subscription
+            "subscription_status",
+            "subscription_confirmed_at",
+            #
             # Relations
             "application_round",
             "application_sections",
@@ -117,6 +138,8 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
             ),
             "total_price": _can_view_application_price,
             "requires_confirmation": _can_view_application_price,
+            "subscription_status": _can_view_application_price,
+            "subscription_confirmed_at": _can_view_application_price,
         }
         filterset_class = ApplicationFilterSet
         permission_classes = [ApplicationPermission]

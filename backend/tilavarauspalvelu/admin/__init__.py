@@ -5,6 +5,7 @@ from .allocated_timeslot.admin import AllocatedTimeSlotAdmin
 from .application.admin import ApplicationAdmin
 from .application_round.admin import ApplicationRoundAdmin
 from .application_section.admin import ApplicationSectionAdmin
+from .application_subscription.admin import ApplicationSubscriptionAdmin
 from .banner_notification.admin import BannerNotificationAdmin
 from .email_message.admin import EmailMessageAdmin
 from .equipment.admin import EquipmentAdmin
@@ -48,6 +49,7 @@ __all__ = [
     "ApplicationAdmin",
     "ApplicationRoundAdmin",
     "ApplicationSectionAdmin",
+    "ApplicationSubscriptionAdmin",
     "BannerNotificationAdmin",
     "EmailMessageAdmin",
     "EquipmentAdmin",
