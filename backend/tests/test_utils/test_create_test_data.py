@@ -24,6 +24,7 @@ from tilavarauspalvelu.models import (
     TaxPercentage,
 )
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
+from utils.date_utils import local_date_of
 
 if TYPE_CHECKING:
     from django.db import models
@@ -74,6 +75,11 @@ def test_create_test_data(settings: Settings) -> None:
     for application_round in ApplicationRound.objects.filter(application_form=ApplicationFormType.SPORTS_FORM):
         assert application_round.confirmation_deadline is not None, application_round.name
         assert application_round.subscription_merchant is not None, application_round.name
+
+    # The unconfirmed reservations must be cancelled before they begin.
+    for application_round in ApplicationRound.objects.filter(confirmation_deadline__isnull=False):
+        deadline_date = local_date_of(application_round.confirmation_deadline)
+        assert deadline_date < application_round.reservation_period_begin_date, application_round.name
 
     for application_form in [ApplicationFormType.DEFAULT_FORM, ApplicationFormType.SPORTS_FORM]:
         paid_applications_with_results_sent = Application.objects.filter(
