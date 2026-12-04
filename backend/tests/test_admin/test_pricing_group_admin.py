@@ -370,7 +370,7 @@ def test_pricing_group_admin__active_component_amount_change_is_rejected(api_cli
     assert errors == [
         {
             "code": error_codes.PRICE_COMPONENT_ACTIVE_CHANGED,
-            "message": f"Price component {component.pk} is active. Only its end date can be changed.",
+            "message": f"Price component {component.pk} is active. Only its end date and description can be changed.",
         },
     ]
     component.refresh_from_db()

@@ -16,6 +16,7 @@ class PriceComponentNode(DjangoNode[PriceComponent, AnyUser]):
         fields = [
             "pk",
             "pricing_group",
+            "description",
             "kind",
             "valid_from",
             "valid_until",

@@ -191,7 +191,9 @@ def test_pricing_group__update_components__past_component_cannot_change(graphql:
     response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
 
     assert response.has_errors is True, response
-    assert response.field_error_messages() == [f"Price component {past.pk} is in the past and cannot be changed."]
+    assert response.field_error_messages() == [
+        f"Price component {past.pk} is in the past. Only its description can be changed."
+    ]
     assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_PAST_CHANGED]
 
     assert PriceComponent.objects.get(pk=past.pk).amount == Decimal(10)
@@ -217,11 +219,33 @@ def test_pricing_group__update_components__active_component_amount_cannot_change
 
     assert response.has_errors is True, response
     assert response.field_error_messages() == [
-        f"Price component {active.pk} is active. Only its end date can be changed.",
+        f"Price component {active.pk} is active. Only its end date and description can be changed.",
     ]
     assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_ACTIVE_CHANGED]
 
     assert PriceComponent.objects.get(pk=active.pk).amount == Decimal(10)
+
+
+def test_pricing_group__update_components__active_component_description_can_change(graphql: GraphQLClient) -> None:
+    today = local_date()
+
+    pricing_group = PricingGroupFactory.create()
+    active = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=today - datetime.timedelta(days=10),
+    )
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [{"pk": active.pk, "description": "Price for associations"}],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+
+    assert PriceComponent.objects.get(pk=active.pk).description == "Price for associations"
 
 
 def test_pricing_group__update_components__component_of_another_group(graphql: GraphQLClient) -> None:

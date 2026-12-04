@@ -19,6 +19,7 @@ class PricingGroupFactory(GenericDjangoModelFactory[PricingGroup]):
     name_fi = LazyAttribute(lambda i: i.name)
     name_en = FakerEN("word")
     name_sv = FakerSV("word")
+    description = ""
 
     unit_group = ForeignKeyFactory("tests.factories.UnitGroupFactory")
 

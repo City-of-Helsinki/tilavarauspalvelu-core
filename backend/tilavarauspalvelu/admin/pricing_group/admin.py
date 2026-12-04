@@ -39,6 +39,7 @@ class PricingGroupAdmin(TVPAuditlogHistoryAdminMixin, TabbedTranslationAdmin):
     # Form
     fields = [
         "name",
+        "description",
         "unit_group",
     ]
     inlines = [

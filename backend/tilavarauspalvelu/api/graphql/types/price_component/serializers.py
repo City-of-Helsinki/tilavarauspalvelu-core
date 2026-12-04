@@ -23,6 +23,7 @@ class PriceComponentInputSerializer(NestingModelSerializer[PriceComponent]):
         model = PriceComponent
         fields = [
             "pk",
+            "description",
             "valid_from",
             "valid_until",
             "price_option",
