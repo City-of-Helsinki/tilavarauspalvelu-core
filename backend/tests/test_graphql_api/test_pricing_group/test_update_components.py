@@ -288,7 +288,7 @@ def test_pricing_group__update_components__add_surcharge_with_total_duration(gra
                 "kind": PriceComponentKind.SURCHARGE,
                 "validFrom": (today + datetime.timedelta(days=10)).isoformat(),
                 "amount": "50.00",
-                "priceUnit": PriceUnit.FIXED,
+                "priceUnit": PriceUnit.PER_HOUR,
                 "taxLevel": base.tax_level.pk,
                 "minTotalDuration": int(datetime.timedelta(hours=6).total_seconds()),
                 "maxTotalDuration": int(datetime.timedelta(hours=8).total_seconds()),
@@ -358,11 +358,6 @@ def test_pricing_group__update_components__left_out_total_duration_keeps_saved_v
             {"minTotalDuration": 21600, "maxTotalDuration": 21600},
             "Minimum total duration must be less than maximum total duration.",
             error_codes.PRICE_COMPONENT_MIN_TOTAL_DURATION_NOT_BEFORE_MAX,
-        ),
-        (
-            {"priceUnit": PriceUnit.PER_HOUR, "minTotalDuration": 21600},
-            "A surcharge with a total duration condition must have a fixed price.",
-            error_codes.PRICE_COMPONENT_TOTAL_DURATION_SURCHARGE_NOT_FIXED,
         ),
     ],
 )

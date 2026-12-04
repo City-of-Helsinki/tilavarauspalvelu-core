@@ -711,6 +711,37 @@ def test_calculate_price_with_data__total_duration_over_daylight_saving_change_i
     assert result.total == expected_total
 
 
+def test_calculate_price_with_data__per_hour_surcharge_with_min_total_duration_counts_every_hour() -> None:
+    row = create_pricing_group_row()
+    reservation_unit = row.reservation_unit
+    pricing_group = row.pricing_group
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.FIXED,
+    )
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        amount=Decimal(5),
+        price_unit=PriceUnit.PER_HOUR,
+        min_total_duration=datetime.timedelta(hours=6),
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 2, 1, 10),
+        end=local_datetime(2026, 2, 1, 17),
+    )
+
+    assert [line.component.kind for line in result.lines] == [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE]
+    assert [line.quantity for line in result.lines] == [Decimal(1), Decimal(7)]
+    assert result.total == Decimal("135.00")
+
+
 # ── Loaded pricing data ──
 
 
