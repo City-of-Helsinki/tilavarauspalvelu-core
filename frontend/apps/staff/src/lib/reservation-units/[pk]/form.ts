@@ -16,6 +16,7 @@ import {
   convertTime,
   filterNonNullable,
   formatWhitespace,
+  hasAtMostDecimals,
   stripHtml,
   toNumber,
 } from "ui/src/modules/helpers";
@@ -60,7 +61,7 @@ const PricingFormSchema = z.object({
     .number({ error: "Required" })
     .min(0, { error: "Number must be greater than or equal to 0" })
     // the backend saves the price with 2 decimals
-    .refine((x) => (String(x).split(".")[1]?.length ?? 0) <= 2, { error: "At most 2 decimals" }),
+    .refine((x) => hasAtMostDecimals(x, 2), { error: "At most 2 decimals" }),
   priceUnit: z.enum(PriceUnit).nullable(),
   canApplyForDiscount: z.boolean(),
   // NOTE this has to be a string because of HDS date input in ui format: "d.M.yyyy"

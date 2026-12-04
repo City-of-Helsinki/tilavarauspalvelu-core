@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { gql } from "@apollo/client";
-import { Button, ButtonVariant, Checkbox, Dialog, Notification, NumberInput, TextArea } from "hds-react";
+import { Button, ButtonVariant, Checkbox, Dialog, Notification, TextArea } from "hds-react";
 import { trim } from "lodash-es";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
+import { DecimalInput } from "ui/src/components/form";
 import { successToast } from "ui/src/components/toast";
 import { useDisplayError } from "ui/src/hooks";
-import { toNumber } from "ui/src/modules/helpers";
+import { hasAtMostDecimals, toNumber } from "ui/src/modules/helpers";
 import { Flex } from "ui/src/styled";
 import { useApproveReservationMutation } from "@gql/gql-types";
 import type { ApprovalDialogFieldsFragment, ReservationApproveMutationInput } from "@gql/gql-types";
@@ -51,10 +52,12 @@ const DialogContent = ({ reservation, onClose, onAccept }: Props) => {
 
   const priceLine = getOnlyPriceLine(reservation);
   const initialPrice = priceLine != null ? (priceLine.overrideAmount ?? priceLine.amount) : reservation.totalPrice;
-  const [price, setPrice] = useState(toNumber(initialPrice) ?? 0);
+  // null when the field is empty. An empty field makes the reservation free.
+  const [price, setPrice] = useState<number | null>(toNumber(initialPrice) ?? 0);
   const [handlingDetails, setHandlingDetails] = useState<string>(reservation.handlingDetails ?? "");
-  const hasPrice = initialPrice != null && Number(initialPrice) > 0;
-  const priceIsValid = !hasPrice || !Number.isNaN(price);
+  // The backend saves the price with 2 decimals
+  const isPriceValid = price == null || hasAtMostDecimals(price, 2);
+  const priceDetails = getReservationPriceDetails(reservation, t);
 
   const handleApprove: () => Promise<void> = async () => {
     if (reservation.pk == null) {
@@ -63,7 +66,7 @@ const DialogContent = ({ reservation, onClose, onAccept }: Props) => {
     await approveReservation({
       pk: reservation.pk,
       handlingDetails,
-      priceLines: getPriceLinesInput(reservation, price),
+      priceLines: getPriceLinesInput(reservation, price ?? 0),
     });
   };
 
@@ -77,40 +80,29 @@ const DialogContent = ({ reservation, onClose, onAccept }: Props) => {
                 <Label>{t("reservation:ApproveDialog.subventionReason")}</Label>
                 <Content>{trim(reservation.freeOfChargeReason ?? "") || "-"}</Content>
               </div>
-              <Notification>{getReservationPriceDetails(reservation, t)}</Notification>
+              <Notification label={t("reservation:ApproveDialog.originalPrice", { price: priceDetails.price })}>
+                {priceDetails.calculation}
+              </Notification>
               <Checkbox
                 label={t("reservation:ApproveDialog.clearPrice")}
                 id="clearPrice"
-                checked={price === 0}
+                checked={price == null || price === 0}
                 onClick={() => {
-                  if (price !== 0) {
+                  if (price != null && price !== 0) {
                     setPrice(0);
                   }
                 }}
               />
               {priceLine != null && (
                 <div style={{ width: "14em" }}>
-                  <NumberInput
-                    type="number"
+                  <DecimalInput
+                    id="approvalPrice"
                     value={price}
+                    onChange={setPrice}
                     required
                     min={0}
-                    minusStepButtonAriaLabel={t("common:subtract")}
-                    plusStepButtonAriaLabel={t("common:add")}
-                    step={1}
-                    id="approvalPrice"
                     label={t("reservation:ApproveDialog.price")}
-                    onChange={(e) => {
-                      if (e.target.value === "") {
-                        setPrice(0);
-                        return;
-                      }
-                      if (Number.isNaN(Number(e.target.value))) {
-                        return;
-                      }
-                      setPrice(Number(e.target.value));
-                    }}
-                    errorText={!priceIsValid ? t("reservation:ApproveDialog.missingPrice") : undefined}
+                    errorText={isPriceValid ? undefined : t("reservation:ApproveDialog.tooManyDecimals")}
                   />
                 </div>
               )}
@@ -126,7 +118,7 @@ const DialogContent = ({ reservation, onClose, onAccept }: Props) => {
         </Flex>
       </Dialog.Content>
       <ActionButtons>
-        <Button disabled={!priceIsValid} onClick={handleApprove} data-testid="approval-dialog__accept-button">
+        <Button disabled={!isPriceValid} onClick={handleApprove} data-testid="approval-dialog__accept-button">
           {t("reservation:ApproveDialog.accept")}
         </Button>
         <Button variant={ButtonVariant.Secondary} onClick={onClose} data-testid="approval-dialog__cancel-button">

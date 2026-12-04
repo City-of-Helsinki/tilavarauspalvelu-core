@@ -30,6 +30,12 @@ export function capitalize<T extends string>(s: T): Capitalize<T> {
   return (s.charAt(0).toUpperCase() + s.slice(1)) as Capitalize<T>;
 }
 
+/// True if the number has at most the given number of decimals, for example a price in euros and cents
+export function hasAtMostDecimals(value: number, decimals: number): boolean {
+  // Do not count the digits of String(value). A very small number, such as 1e-7, has no "." in its text.
+  return Number(value.toFixed(decimals)) === value;
+}
+
 /// Safe string -> number conversion
 /// handles the special cases of empty string and NaN with type safety
 /// @return null if the string is empty or NaN otherwise the number

@@ -7,9 +7,23 @@ import {
   formatApiTimeInterval,
   formatListToCSV,
   getTranslation,
+  hasAtMostDecimals,
   sortAgeGroups,
   stripHtml,
 } from "./helpers";
+
+describe("hasAtMostDecimals", () => {
+  test.for([
+    { value: 5, expected: true },
+    { value: 5.5, expected: true },
+    { value: 5.05, expected: true },
+    { value: 5.555, expected: false },
+    { value: -5.55, expected: true },
+    { value: 0.0000001, expected: false },
+  ])("$value has at most 2 decimals: $expected", ({ value, expected }) => {
+    expect(hasAtMostDecimals(value, 2)).toBe(expected);
+  });
+});
 
 describe("formatApiTimeInterval", () => {
   test("should properly format api time interval", () => {
