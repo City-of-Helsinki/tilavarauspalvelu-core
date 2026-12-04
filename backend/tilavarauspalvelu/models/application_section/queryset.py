@@ -1,4 +1,4 @@
-from typing import Literal, Self, TypeVar
+from typing import TYPE_CHECKING, Literal, Self, TypeVar
 
 from django.db import models
 from django.db.models import Subquery
@@ -7,9 +7,13 @@ from lookup_property import L
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.models import ApplicationSection, Reservation, ReservationUnitOption
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
+from tilavarauspalvelu.models.application.queryset import add_units_for_permissions
 from utils.date_utils import local_datetime
 from utils.db import Now
 from utils.mixins import SerializableModelManagerMixin
+
+if TYPE_CHECKING:
+    from tilavarauspalvelu.models import Application
 
 __all__ = [
     "ApplicationSectionManager",
@@ -36,6 +40,32 @@ class ApplicationSectionQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
     def order_by_applicant(self, *, desc: bool = False) -> Self:
         return self.order_by(L("application__applicant").order_by(descending=desc))
+
+    def _fetch_all(self) -> None:
+        super()._fetch_all()
+        if "FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG" in self._hints:
+            self._hints.pop("FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG", None)
+            self._add_application_units_for_permissions()
+
+    def with_application_permissions(self) -> Self:
+        """Indicates that we need to fetch the units of the applications for permission checks."""
+        self._hints["FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG"] = True
+        return self
+
+    def _add_application_units_for_permissions(self) -> None:
+        # Only `with_application_permissions` sets the flag that runs this, and it is used on model querysets.
+        sections: list[ApplicationSection] = list(self._result_cache or [])  # type: ignore[arg-type]
+        application_field = ApplicationSection._meta.get_field("application")
+
+        # Reading an application that is not loaded would make a query for each row.
+        # A prefetched application has its units already, see 'ApplicationQuerySet.with_permissions'.
+        applications: list[Application] = []
+        for section in sections:
+            application: Application | None = application_field.get_cached_value(section, default=None)  # type: ignore[assignment]
+            if application is not None and not hasattr(application, "_units_for_permissions"):
+                applications.append(application)
+
+        add_units_for_permissions(applications)
 
     def preferred_unit_name_alias(self, *, lang: Literal["fi", "en", "sv"]) -> Self:
         return self.alias(
