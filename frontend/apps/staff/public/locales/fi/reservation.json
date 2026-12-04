@@ -108,8 +108,9 @@
     "approved": "Varaus hyväksytty.",
     "price": "Varauksen hinta",
     "clearPrice": "Aseta varaus maksuttomaksi",
-    "missingPrice": "Varauksen hinta puuttuu tai on virheellinen",
-    "priceBreakdown": "Alkuperäinen hinta = {{volume}} {{units}} * {{unitPrice}}/{{unit}} sis. alv {{vatPercent}}\u00A0% = {{price}}",
+    "originalPrice": "Alkuperäinen hinta {{price}}",
+    "priceBreakdown": "{{volume}} {{units}} × {{unitPrice}}/{{unit}}, sis. alv {{vatPercent}}\u00A0%",
+    "tooManyDecimals": "Hinnassa saa olla enintään kaksi desimaalia.",
     "priceUnit": {
       "PER_15_MINS": "15 min",
       "PER_30_MINS": "30 min",
@@ -119,12 +120,18 @@
       "PER_WEEK": "viikko"
     },
     "priceUnits": {
-      "PER_15_MINS": "",
-      "PER_30_MINS": "",
-      "PER_DAY": "päivää",
-      "PER_HALF_DAY": "puolta päivää",
-      "PER_HOUR": "tuntia",
-      "PER_WEEK": "viikkoa"
+      "PER_15_MINS_one": "",
+      "PER_15_MINS_other": "",
+      "PER_30_MINS_one": "",
+      "PER_30_MINS_other": "",
+      "PER_DAY_one": "päivä",
+      "PER_DAY_other": "päivää",
+      "PER_HALF_DAY_one": "puoli päivää",
+      "PER_HALF_DAY_other": "puolta päivää",
+      "PER_HOUR_one": "tunti",
+      "PER_HOUR_other": "tuntia",
+      "PER_WEEK_one": "viikko",
+      "PER_WEEK_other": "viikkoa"
     }
   },
   "ReturnToRequiresHandlingDialog": {
