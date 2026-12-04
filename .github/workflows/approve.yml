@@ -2,7 +2,9 @@ name: "Auto approve PRs by bots"
 
 on:
   # Trigger when any action on a pull request is taken.
-  pull_request_target:
+  # Bot PRs come from branches in this repo, so the token gets the write permissions below.
+  # PRs from forks get a read-only token, but the 'if' condition skips them anyway.
+  pull_request:
     types: [opened, synchronize, reopened]
 
 jobs:
