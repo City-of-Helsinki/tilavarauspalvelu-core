@@ -579,28 +579,33 @@ def test_calculate_price_with_data__discount_only_on_the_surcharge() -> None:
 
 
 @pytest.mark.parametrize(
-    ("end", "surcharge_matches"),
+    ("end", "expected_kinds", "expected_total"),
     [
-        (local_datetime(2026, 2, 1, 17), True),
-        (local_datetime(2026, 2, 1, 16), True),
-        (local_datetime(2026, 2, 1, 15, 50), True),
-        (local_datetime(2026, 2, 1, 15), False),
+        (local_datetime(2026, 2, 1, 17), [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE], Decimal("150.00")),
+        (local_datetime(2026, 2, 1, 16), [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE], Decimal("150.00")),
+        (
+            local_datetime(2026, 2, 1, 15, 50),
+            [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE],
+            Decimal("150.00"),
+        ),
+        (local_datetime(2026, 2, 1, 15), [PriceComponentKind.BASE], Decimal("100.00")),
     ],
 )
 def test_calculate_price_with_data__surcharge_with_min_total_duration(
     end: datetime.datetime,
-    surcharge_matches: bool,
+    expected_kinds: list[PriceComponentKind],
+    expected_total: Decimal,
 ) -> None:
     row = create_pricing_group_row()
     reservation_unit = row.reservation_unit
     pricing_group = row.pricing_group
-    base = PriceComponentFactory.create(
+    PriceComponentFactory.create(
         pricing_group=pricing_group,
         valid_from=JAN_1,
         amount=Decimal(100),
         price_unit=PriceUnit.FIXED,
     )
-    surcharge = PriceComponentFactory.create(
+    PriceComponentFactory.create(
         pricing_group=pricing_group,
         kind=PriceComponentKind.SURCHARGE,
         valid_from=JAN_1,
@@ -616,36 +621,37 @@ def test_calculate_price_with_data__surcharge_with_min_total_duration(
         end=end,
     )
 
-    if surcharge_matches:
-        assert [line.component for line in result.lines] == [base, surcharge]
-        assert result.total == Decimal("150.00")
-    else:
-        assert [line.component for line in result.lines] == [base]
-        assert result.total == Decimal("100.00")
+    assert [line.component.kind for line in result.lines] == expected_kinds
+    assert result.total == expected_total
 
 
 @pytest.mark.parametrize(
-    ("end", "surcharge_matches"),
+    ("end", "expected_kinds", "expected_total"),
     [
-        (local_datetime(2026, 2, 1, 16), False),
-        (local_datetime(2026, 2, 1, 15, 45), True),
-        (local_datetime(2026, 2, 1, 15), True),
+        (local_datetime(2026, 2, 1, 16), [PriceComponentKind.BASE], Decimal("100.00")),
+        (
+            local_datetime(2026, 2, 1, 15, 45),
+            [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE],
+            Decimal("150.00"),
+        ),
+        (local_datetime(2026, 2, 1, 15), [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE], Decimal("150.00")),
     ],
 )
 def test_calculate_price_with_data__surcharge_with_max_total_duration(
     end: datetime.datetime,
-    surcharge_matches: bool,
+    expected_kinds: list[PriceComponentKind],
+    expected_total: Decimal,
 ) -> None:
     row = create_pricing_group_row()
     reservation_unit = row.reservation_unit
     pricing_group = row.pricing_group
-    base = PriceComponentFactory.create(
+    PriceComponentFactory.create(
         pricing_group=pricing_group,
         valid_from=JAN_1,
         amount=Decimal(100),
         price_unit=PriceUnit.FIXED,
     )
-    surcharge = PriceComponentFactory.create(
+    PriceComponentFactory.create(
         pricing_group=pricing_group,
         kind=PriceComponentKind.SURCHARGE,
         valid_from=JAN_1,
@@ -661,36 +667,33 @@ def test_calculate_price_with_data__surcharge_with_max_total_duration(
         end=end,
     )
 
-    if surcharge_matches:
-        assert [line.component for line in result.lines] == [base, surcharge]
-        assert result.total == Decimal("150.00")
-    else:
-        assert [line.component for line in result.lines] == [base]
-        assert result.total == Decimal("100.00")
+    assert [line.component.kind for line in result.lines] == expected_kinds
+    assert result.total == expected_total
 
 
 @pytest.mark.parametrize(
-    ("end", "surcharge_matches"),
+    ("end", "expected_kinds", "expected_total"),
     [
-        (local_datetime(2026, 3, 29, 6), False),
-        (local_datetime(2026, 3, 29, 7), True),
-        (local_datetime(2026, 10, 25, 5), True),
+        (local_datetime(2026, 3, 29, 6), [PriceComponentKind.BASE], Decimal("100.00")),
+        (local_datetime(2026, 3, 29, 7), [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE], Decimal("150.00")),
+        (local_datetime(2026, 10, 25, 5), [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE], Decimal("150.00")),
     ],
 )
 def test_calculate_price_with_data__total_duration_over_daylight_saving_change_is_real_time(
     end: datetime.datetime,
-    surcharge_matches: bool,
+    expected_kinds: list[PriceComponentKind],
+    expected_total: Decimal,
 ) -> None:
     row = create_pricing_group_row()
     reservation_unit = row.reservation_unit
     pricing_group = row.pricing_group
-    base = PriceComponentFactory.create(
+    PriceComponentFactory.create(
         pricing_group=pricing_group,
         valid_from=JAN_1,
         amount=Decimal(100),
         price_unit=PriceUnit.FIXED,
     )
-    surcharge = PriceComponentFactory.create(
+    PriceComponentFactory.create(
         pricing_group=pricing_group,
         kind=PriceComponentKind.SURCHARGE,
         valid_from=JAN_1,
@@ -706,10 +709,8 @@ def test_calculate_price_with_data__total_duration_over_daylight_saving_change_i
         end=end,
     )
 
-    if surcharge_matches:
-        assert [line.component for line in result.lines] == [base, surcharge]
-    else:
-        assert [line.component for line in result.lines] == [base]
+    assert [line.component.kind for line in result.lines] == expected_kinds
+    assert result.total == expected_total
 
 
 # ── Loaded pricing data ──
