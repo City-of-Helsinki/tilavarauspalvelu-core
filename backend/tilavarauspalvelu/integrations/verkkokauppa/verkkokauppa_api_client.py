@@ -100,11 +100,14 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
     def create_order(cls, *, order_params: CreateOrderParams) -> Order:
         action_fail = "Order creation failed"
         url = f"{settings.VERKKOKAUPPA_ORDER_API_URL}/"
+        request_params = order_params.to_json()
+        sentry_order_params = request_params.copy()
+        sentry_order_params["customer"] = dict.fromkeys(sentry_order_params["customer"], "[REDACTED]")
 
         try:
             response = cls.post(
                 url=url,
-                json=order_params.to_json(),
+                json=request_params,
                 report_request_errors_to_sentry=False,
             )
             response_json = cls.response_json(response)
@@ -112,27 +115,27 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             details = f"{action_fail}."
             if isinstance(err, ExternalServiceRequestError):
                 details = f"{details} Response body: {err.response_text}"
-            SentryLogger.log_exception(err, details=details, order_params=order_params)
+            SentryLogger.log_exception(err, details=details, order_params=sentry_order_params)
             msg = f"{action_fail}: {err!s}"
             raise CreateOrderError(msg) from err
 
         if response.status_code != HTTP_201_CREATED:
             msg = f"{action_fail}: {response_json.get('errors')}"
             error = CreateOrderError(msg)
-            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=order_params)
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=sentry_order_params)
             raise error
 
         try:
             order = Order.from_json(response_json)
         except ParseOrderError as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_params=order_params)
+            SentryLogger.log_exception(err, details=f"{action_fail}.", order_params=sentry_order_params)
             msg = f"{action_fail}: {err!s}"
             raise CreateOrderError(msg) from err
 
         if order.checkout_url is None:
             msg = f"{action_fail}: Order has no checkout URL"
             error = CreateOrderError(msg)
-            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=order_params)
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=sentry_order_params)
             raise error
 
         return order

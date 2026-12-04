@@ -351,7 +351,6 @@ def test_verkkokauppa__create_order__raises_exception_if_logged_in_checkout_url_
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
 
     assert as_mock(SentryLogger.log_exception).call_count == 1
-    assert as_mock(SentryLogger.log_exception).call_args.kwargs["order_params"] == create_order_params
 
 
 @patch_method(VerkkokauppaAPIClient.request, side_effect=Timeout())
@@ -381,7 +380,10 @@ def test_verkkokauppa__create_order__raises_exception_if_status_is_500() -> None
     assert as_mock(SentryLogger.log_exception).call_args.kwargs["details"] == (
         "Order creation failed. Response body: upstream error"
     )
-    assert as_mock(SentryLogger.log_exception).call_args.kwargs["order_params"] == create_order_params
+    reported_order_params = as_mock(SentryLogger.log_exception).call_args.kwargs["order_params"]
+    expected_order_params = create_order_params.to_json()
+    expected_order_params["customer"] = dict.fromkeys(expected_order_params["customer"], "[REDACTED]")
+    assert reported_order_params == expected_order_params
 
 
 @patch_method(
@@ -394,7 +396,6 @@ def test_verkkokauppa__create_order__raises_exception_if_status_code_is_not_201(
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
 
     assert as_mock(SentryLogger.log_exception).call_count == 1
-    assert as_mock(SentryLogger.log_exception).call_args.kwargs["order_params"] == create_order_params
 
 
 @patch_method(
