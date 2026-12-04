@@ -9,7 +9,7 @@ import dynamic from "next/dynamic";
 import styled from "styled-components";
 import {
   ControlledDateInput,
-  ControlledNumberInput,
+  ControlledDecimalInput,
   ControlledSelect,
   ControlledCheckbox,
 } from "ui/src/components/form";
@@ -377,7 +377,7 @@ function PricingFields({
       </AutoGrid>
       {pricing.isPaid && (
         <AutoGrid $gap="xs">
-          <ControlledNumberInput
+          <ControlledDecimalInput
             name={`pricings.${index}.price`}
             required
             control={control}

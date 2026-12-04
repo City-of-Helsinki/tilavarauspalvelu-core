@@ -56,7 +56,11 @@ const PricingFormSchema = z.object({
   isReadOnly: z.boolean(),
   taxLevel: z.number(),
   salesItem: z.number().nullable(),
-  price: z.number({ error: "Required" }),
+  price: z
+    .number({ error: "Required" })
+    .min(0, { error: "Number must be greater than or equal to 0" })
+    // the backend saves the price with 2 decimals
+    .refine((x) => (String(x).split(".")[1]?.length ?? 0) <= 2, { error: "At most 2 decimals" }),
   priceUnit: z.enum(PriceUnit).nullable(),
   canApplyForDiscount: z.boolean(),
   // NOTE this has to be a string because of HDS date input in ui format: "d.M.yyyy"
