@@ -251,6 +251,7 @@ function ApplicationSectionInner({
           name={`applicationSections.${index}.appliedReservationsPerWeek`}
           label={t("application:Page1.eventsPerWeek")}
           min={1}
+          integerOnly
           required
           errorText={getTranslatedError("appliedReservationsPerWeek")}
         />

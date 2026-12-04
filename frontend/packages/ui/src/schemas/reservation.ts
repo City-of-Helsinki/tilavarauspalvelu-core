@@ -54,7 +54,7 @@ export const ReservationFormMetaSchema = z.object({
   applyingForFreeOfCharge: z.boolean().optional(),
   freeOfChargeReason: z.string().optional(),
   municipality: z.enum(MunicipalityChoice).optional(),
-  numPersons: z.number().optional(),
+  numPersons: z.number().int({ error: "integer" }).optional(),
   purpose: z.number().optional(),
   reserveeEmail: optionalEmailField,
   reserveeFirstName: z.string().optional(),
@@ -162,6 +162,7 @@ const ReserveeInfoFormSchema = (params: SchemaParams) =>
         .refine((x) => x.length >= 3, { message: "Required" }),
       numPersons: z
         .number()
+        .int({ error: "integer" })
         .min(params.minPersons, "Too small")
         .max(params.maxPersons, "Too large")
         .optional()

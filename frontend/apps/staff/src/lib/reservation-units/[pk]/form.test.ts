@@ -460,6 +460,33 @@ describe("ReservationUnitEditSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it.for([
+    { price: 12.5, expected: [] },
+    { price: 12.34, expected: [] },
+    { price: 12.345, expected: ["At most 2 decimals"] },
+    { price: -1, expected: ["Number must be greater than or equal to 0"] },
+  ])("checks the price $price", ({ price, expected }) => {
+    const base = createValidFormValues();
+    const values = { ...base, pricings: base.pricings.map((pricing) => ({ ...pricing, price })) };
+    const result = ReservationUnitEditSchema.safeParse(values);
+    const messages = (result.error?.issues ?? [])
+      .filter((i) => i.path.join(".") === "pricings.0.price")
+      .map((i) => i.message);
+    expect(messages).toEqual(expected);
+  });
+
+  it.for([
+    { field: "surfaceArea", values: { surfaceArea: 2.5 } },
+    { field: "maxPersons", values: { maxPersons: 2.5 } },
+    { field: "minPersons", values: { minPersons: 1.5 } },
+    { field: "reservationsMinDaysBefore", values: { reservationsMinDaysBefore: 2.5 } },
+    { field: "maxReservationsPerUser", values: { maxReservationsPerUser: 2.5 } },
+  ])("refuses a decimal number in $field", ({ field, values }) => {
+    const result = ReservationUnitEditSchema.safeParse(createValidFormValues(values));
+    const messages = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
+    expect(messages).toEqual(["integer"]);
+  });
+
   it("skips most validation while the reservation unit is still a draft", () => {
     const values = createValidFormValues({
       isDraft: true,

@@ -4,13 +4,13 @@ import React from "react";
 import { useController } from "react-hook-form";
 import type { FieldValues, UseControllerProps } from "react-hook-form";
 import { NumberInput, Tooltip } from "hds-react";
-import { filterEmpty, toNumber } from "../../modules/helpers";
+import { filterEmpty, toNumber } from "@ui/modules/helpers";
 
 interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
   id?: string;
   min?: number;
   max?: number;
-  // block the keys that type a non-integer, and the minus sign if min is not negative
+  // block the keys and the pasted text that give a non-integer, and the minus sign if min is not negative
   integerOnly?: boolean;
   required?: boolean;
   label: string;
@@ -62,12 +62,27 @@ export function ControlledNumberInput<T extends FieldValues>({
     }
   };
 
+  // The key handler does not see pasted text, so check it here.
+  // The schema must still check the value, because autofill and URL params get past both handlers.
+  const handlePaste = (evt: React.ClipboardEvent<HTMLInputElement>) => {
+    if (!integerOnly) {
+      return;
+    }
+    const isNegativeAllowed = min == null || min < 0;
+    const pattern = isNegativeAllowed ? /^-?\d+$/ : /^\d+$/;
+    // Do not trim. The browser inserts the text as it is, and a number input does not accept spaces.
+    if (!pattern.test(evt.clipboardData.getData("text"))) {
+      evt.preventDefault();
+    }
+  };
+
   // NOTE controller is needed otherwise the values default to 0 instead of null
   return (
     <NumberInput
       value={value ?? ""}
       onChange={handleChange}
       onKeyDown={handleKeyDown}
+      onPaste={handlePaste}
       required={required}
       id={id ?? name}
       label={label}
