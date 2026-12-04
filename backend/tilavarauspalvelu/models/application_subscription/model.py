@@ -38,7 +38,7 @@ class ApplicationSubscription(models.Model):
     )
 
     remote_id = models.UUIDField(unique=True)
-    subscription_id = models.UUIDField(blank=True, null=True)
+    subscription_id = models.UUIDField(unique=True, blank=True, null=True)
     checkout_url = models.CharField(blank=True, default="", max_length=512)
     status = TextChoicesField(enum=ApplicationSubscriptionStatus, default=ApplicationSubscriptionStatus.DRAFT)
     language = TextChoicesField(enum=Language)
