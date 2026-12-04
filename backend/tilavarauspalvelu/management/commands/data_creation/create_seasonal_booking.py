@@ -333,12 +333,13 @@ def _create_paid_sports_application_round_with_results_sent(
         application_period_begins_at=local_add_days(now, days=-30),
         application_period_ends_at=local_add_days(now, days=-10),
         #
-        reservation_period_begin_date=today + datetime.timedelta(days=7),
+        reservation_period_begin_date=today + datetime.timedelta(days=14),
         reservation_period_end_date=today + datetime.timedelta(days=90),
         #
         handled_at=local_add_days(now, days=-2),
         sent_at=local_add_days(now, days=-1),
-        confirmation_deadline=local_add_days(now, days=14),
+        # The deadline is before the reservations begin, so that the unconfirmed ones can be cancelled first.
+        confirmation_deadline=local_add_days(now, days=7),
         subscription_merchant=payment_merchant,
         #
         public_display_begins_at=local_add_days(now, days=-31),
@@ -387,12 +388,13 @@ def _create_paid_application_round_with_results_sent(
         application_period_begins_at=local_add_days(now, days=-30),
         application_period_ends_at=local_add_days(now, days=-10),
         #
-        reservation_period_begin_date=today + datetime.timedelta(days=7),
+        reservation_period_begin_date=today + datetime.timedelta(days=14),
         reservation_period_end_date=today + datetime.timedelta(days=90),
         #
         handled_at=local_add_days(now, days=-2),
         sent_at=local_add_days(now, days=-1),
-        confirmation_deadline=local_add_days(now, days=14),
+        # The deadline is before the reservations begin, so that the unconfirmed ones can be cancelled first.
+        confirmation_deadline=local_add_days(now, days=7),
         subscription_merchant=payment_merchant,
         #
         public_display_begins_at=local_add_days(now, days=-31),
