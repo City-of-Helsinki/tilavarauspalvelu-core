@@ -36,6 +36,7 @@ export function CustomNumberInput({
       name={name}
       min={min}
       max={max}
+      integerOnly
       required={required}
       label={label}
       tooltipText={tooltipText}
