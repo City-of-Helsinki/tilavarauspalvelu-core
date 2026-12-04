@@ -5,6 +5,7 @@ import { retry } from "../../../lib/retry";
 import { step, expect, log } from "../../../lib/runtime";
 import { Booking } from "../../booking";
 import { PageObject } from "../../page-object";
+import type { NewReservationUnit } from "../../reservation-unit";
 import {
   AGEGROUP_OF_PERSONS,
   ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL,
@@ -15,6 +16,7 @@ import {
   MYBOOKINGS_STATUS_CANCELED,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
+  NEW_RESERVATION_UNIT_DESCRIPTION,
   PURPOSE_OF_THE_BOOKING,
   REASON_FOR_CANCELLATION,
   RECURRING_BOOKING_ADDITIONAL_INFO,
@@ -144,6 +146,19 @@ export class AppUser extends PageObject {
 
     // A click is lost if the result list is re-rendered at that moment, so click again until the unit page opens
     await retry(3, 1000, () => this.openUnitFromSearchResults(nameoftheunit));
+  }
+
+  /** Checks that the search opened the reservation unit that the admin created, and the unit's info on its page */
+  @step("app_user.User Checks The New Reservation Unit")
+  async userChecksTheNewReservationUnit(reservation_unit: NewReservationUnit) {
+    await expect(this.page, "The page is the new reservation unit's page").toHaveURL((url) =>
+      url.pathname.endsWith(`/reservation-unit/${reservation_unit.pk}`)
+    );
+    await this.pages.reservationUnitPage.checkTheReservationUnitInfo(
+      reservation_unit.name,
+      reservation_unit.location,
+      NEW_RESERVATION_UNIT_DESCRIPTION
+    );
   }
 
   @step("app_user.Open Unit From Search Results")

@@ -147,6 +147,68 @@ export const ADMIN_TOAST_REJECTED = "Varaus hylätty";
 export const ADMIN_TOAST_RETURNED_TO_HANDLING = "Varaus palautettu käsiteltäväksi";
 export const ADMIN_TOAST_NEW_TIME_SAVED = "Uusi aika tallennettu";
 export const ADMIN_TOAST_ACCESS_CODE_CHANGED = "Ovikoodi vaihdettu";
+// The toasts of the reservation unit editor's saves: the first save of a new unit, with the unit's name between the
+// start and the end, and a later save. The warning replaces them when the unit is saved but the opening hours service
+// (Hauki) isn't updated.
+export const ADMIN_TOAST_RESERVATION_UNIT_CREATED_START = "Varausyksikkö";
+export const ADMIN_TOAST_RESERVATION_UNIT_CREATED_END = "luotu";
+export const ADMIN_TOAST_RESERVATION_UNIT_UPDATED = "Varausyksikön muutokset tallennettu.";
+export const ADMIN_TOAST_RESERVATION_UNIT_HAUKI_FAILED =
+  "Varausyksikkö tallennettiin, mutta tietoja ei voitu päivittää Aukiolosovellukseen. Tallenna varausyksikkö uudelleen myöhemmin.";
+// The button of a unit's page that opens the editor of a new reservation unit, and the editor's heading for it
+export const ADMIN_UNIT_CREATE_RESERVATION_UNIT = "Luo uusi varausyksikkö";
+export const ADMIN_EDITOR_NEW_HEADING = "Uusi varausyksikkö";
+// A section's toggle button is named by its action and the section's heading, e.g. Avaa sisältö "Hinnoittelu"
+export const ADMIN_EDITOR_OPEN_SECTION = "Avaa sisältö";
+export const ADMIN_EDITOR_CLOSE_SECTION = "Sulje sisältö";
+export const ADMIN_EDITOR_SECTION_DESCRIPTION = "Varustelu ja kuvaus";
+export const ADMIN_EDITOR_SECTION_SETTINGS = "Varausasetukset";
+export const ADMIN_EDITOR_SECTION_PRICING = "Hinnoittelu";
+export const ADMIN_EDITOR_SECTION_OPENING_HOURS = "Aukioloajat";
+// The link of the opening hours section, which opens the opening hours service (Aukiolosovellus) in a new tab
+export const ADMIN_EDITOR_OPENING_HOURS_LINK = "Siirry aukiolosovellukseen";
+// The labels of the editor's fields. The access type's section and its select have the same name.
+export const ADMIN_EDITOR_KIND = "Varaustyyppi";
+export const ADMIN_EDITOR_SPACES = "Tilat";
+export const ADMIN_EDITOR_TYPE = "Tilatyyppi";
+export const ADMIN_EDITOR_MIN_DURATION = "Varauksen kesto vähintään";
+export const ADMIN_EDITOR_MAX_DURATION = "Varauksen kesto enintään";
+export const ADMIN_EDITOR_RESERVABLE_FROM = "Varattavissa alkaen";
+export const ADMIN_EDITOR_FORM = "Varauslomake";
+export const ADMIN_EDITOR_PRICING_TYPE = "Varausyksikön maksullisuus";
+export const ADMIN_EDITOR_ACCESS_TYPE = "Pääsy tilaan";
+export const ADMIN_EDITOR_ADD_ACCESS_TYPE = "Lisää uusi kulkutapa";
+export const ADMIN_EDITOR_SAVE_DRAFT = "Tallenna luonnos";
+export const ADMIN_EDITOR_PUBLISH = "Julkaise";
+// The status labels of a draft and a published reservation unit
+export const ADMIN_EDITOR_DRAFT = "Luonnos";
+export const ADMIN_EDITOR_PUBLISHED = "Julkaistu";
+// The opening hours service (Aukiolosovellus): the name of a new opening period's group of weekdays (ma–pe), the labels
+// of its fields, the labels of a time field's hours and minutes, and the toast after a save
+export const OPENING_HOURS_WEEKDAYS = "Maanantai-Perjantai aukioloajat";
+export const OPENING_HOURS_TYPE = "Aukiolon tyyppi";
+export const OPENING_HOURS_START = "Alkaa klo";
+export const OPENING_HOURS_END = "Päättyy klo";
+export const OPENING_HOURS_HOURS = "tunnit";
+export const OPENING_HOURS_MINUTES = "minuutit";
+export const OPENING_HOURS_SAVED = "Aukiolon tallennus onnistui";
+// The reservation unit that the admin creates. Its name has a time stamp between the start and the end.
+export const NEW_RESERVATION_UNIT_NAME = "Uusi yksikkö";
+export const NEW_RESERVATION_UNIT_NAME_END = "(AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const NEW_RESERVATION_UNIT_KIND = "Vain yksittäisvaraus";
+export const NEW_RESERVATION_UNIT_TYPE = "Kokoustila";
+export const NEW_RESERVATION_UNIT_DESCRIPTION = "Ylläpitäjän luoma varausyksikkö.";
+export const NEW_RESERVATION_UNIT_MIN_DURATION = "60 minuuttia";
+export const NEW_RESERVATION_UNIT_MAX_DURATION = "2 tuntia";
+export const NEW_RESERVATION_UNIT_RESERVABLE_FROM = "3 kk";
+export const NEW_RESERVATION_UNIT_FORM = "Lomake 1: Vain yhteystiedot";
+export const NEW_RESERVATION_UNIT_PRICING = "Maksuton";
+export const NEW_RESERVATION_UNIT_ACCESS_TYPE = "Suora pääsy";
+// The new reservation unit's opening hours on weekdays. Varaamo makes free times only from the types of opening hours
+// that allow bookings, like Varauksella, and not from Auki.
+export const NEW_RESERVATION_UNIT_OPENING_HOURS_TYPE = "Varauksella";
+export const NEW_RESERVATION_UNIT_OPENS = "09:00";
+export const NEW_RESERVATION_UNIT_CLOSES = "22:00";
 export const CONFIRMATION_AND_RECEIPT_TEXT_IN_MAIL = "Tilausvahvistus ja kuitti";
 export const CONFIRMATION_TEXT_IN_MAIL = "Olet tehnyt uuden varauksen.";
 export const CANCELLATION_TEXT_IN_MAIL = "Varauksesi on peruttu";
