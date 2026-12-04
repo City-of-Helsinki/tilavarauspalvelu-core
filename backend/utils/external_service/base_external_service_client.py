@@ -92,25 +92,93 @@ class BaseExternalServiceClient:
             raise ExternalServiceError from err
 
     @classmethod
+    def generic(
+        cls,
+        method: Literal["get", "post", "put", "delete"],
+        url: str,
+        *,
+        report_request_errors_to_sentry: bool = True,
+        **kwargs: Any,
+    ) -> Response:
+        try:
+            return cls._generic_with_retries(method=method, url=url, **kwargs)
+        except ExternalServiceRequestError as err:
+            if report_request_errors_to_sentry:
+                err.report_to_sentry()
+            raise
+
+    @classmethod
     @stamina.retry(on=Exception, attempts=3)  # Likely retry should happen no matter the exception
-    def generic(cls, method: Literal["get", "post", "put", "delete"], url: str, **kwargs: Any) -> Response:
+    def _generic_with_retries(
+        cls, method: Literal["get", "post", "put", "delete"], url: str, **kwargs: Any
+    ) -> Response:
         response = cls.request(method=method, url=url, **kwargs)
         if response.status_code >= HTTP_500_INTERNAL_SERVER_ERROR:
             cls.handle_500_error(response)
         return response
 
     @classmethod
-    def get(cls, *, url: str, params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None) -> Response:
-        return cls.generic("get", url=url, params=params, headers=cls._get_headers(headers))
+    def get(
+        cls,
+        *,
+        url: str,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, Any] | None = None,
+        report_request_errors_to_sentry: bool = True,
+    ) -> Response:
+        return cls.generic(
+            "get",
+            url=url,
+            params=params,
+            headers=cls._get_headers(headers),
+            report_request_errors_to_sentry=report_request_errors_to_sentry,
+        )
 
     @classmethod
-    def post(cls, *, url: str, json: dict[str, Any] | None = None, headers: dict[str, Any] | None = None) -> Response:
-        return cls.generic("post", url=url, json=json, headers=cls._get_mutate_headers(headers))
+    def post(
+        cls,
+        *,
+        url: str,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, Any] | None = None,
+        report_request_errors_to_sentry: bool = True,
+    ) -> Response:
+        return cls.generic(
+            "post",
+            url=url,
+            json=json,
+            headers=cls._get_mutate_headers(headers),
+            report_request_errors_to_sentry=report_request_errors_to_sentry,
+        )
 
     @classmethod
-    def put(cls, *, url: str, json: dict[str, Any] | None = None, headers: dict[str, Any] | None = None) -> Response:
-        return cls.generic("put", url=url, json=json, headers=cls._get_mutate_headers(headers))
+    def put(
+        cls,
+        *,
+        url: str,
+        json: dict[str, Any] | None = None,
+        headers: dict[str, Any] | None = None,
+        report_request_errors_to_sentry: bool = True,
+    ) -> Response:
+        return cls.generic(
+            "put",
+            url=url,
+            json=json,
+            headers=cls._get_mutate_headers(headers),
+            report_request_errors_to_sentry=report_request_errors_to_sentry,
+        )
 
     @classmethod
-    def delete(cls, *, url: str, headers: dict[str, Any] | None = None) -> Response:
-        return cls.generic("delete", url=url, headers=cls._get_mutate_headers(headers))
+    def delete(
+        cls,
+        *,
+        url: str,
+        headers: dict[str, Any] | None = None,
+        report_request_errors_to_sentry: bool = True,
+    ) -> Response:
+        return cls.generic(
+            "delete",
+            url=url,
+            headers=cls._get_mutate_headers(headers),
+            report_request_errors_to_sentry=report_request_errors_to_sentry,
+        )

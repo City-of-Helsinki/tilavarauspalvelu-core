@@ -8,9 +8,11 @@ import pytest
 
 from tilavarauspalvelu.exceptions import HaukiAPIError, HaukiConfigurationError
 from tilavarauspalvelu.integrations.opening_hours.hauki_api_client import HaukiAPIClient
+from tilavarauspalvelu.integrations.sentry import SentryLogger
+from utils.external_service.errors import ExternalServiceRequestError
 
 from tests.factories import HaukiAPIResourceFactory, HaukiAPIResourceListResponseFactory
-from tests.helpers import ResponseMock, as_mock, exact, patch_method
+from tests.helpers import ResponseMock, as_mock, exact, patch_method, use_retries
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -266,3 +268,22 @@ def test__HaukiAPIClient__get_date_periods__not_found() -> None:
     msg = "Hauki API returned status 404 for date periods of '999'."
     with pytest.raises(HaukiAPIError, match=exact(msg)):
         HaukiAPIClient.get_date_periods(hauki_resource_id=999)
+
+
+# ── Generic request errors ──
+
+
+@use_retries(attempts=3)
+@patch_method(SentryLogger.log_message)
+@patch_method(HaukiAPIClient.request, return_value=ResponseMock(status_code=503, text="service unavailable"))
+def test__HaukiAPIClient__get_resource__logs_5xx_once_after_retries() -> None:
+    msg = "GET request to HAUKI (http://example.com) failed with status 503."
+    with pytest.raises(ExternalServiceRequestError, match=exact(msg)):
+        HaukiAPIClient.get_resource(hauki_resource_id="tprek:1234")
+
+    assert as_mock(HaukiAPIClient.request).call_count == 3
+    as_mock(SentryLogger.log_message).assert_called_once_with(
+        message=f"Hauki: {msg}",
+        details="Response body: service unavailable",
+        level="error",
+    )

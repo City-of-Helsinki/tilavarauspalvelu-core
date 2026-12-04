@@ -207,7 +207,9 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
     @classmethod
     def response_json(cls, response: Response) -> dict[str, Any]:
         if response.status_code != HTTP_200_OK:
-            raise ExternalServiceRequestError(response, cls.SERVICE_NAME)
+            error = ExternalServiceRequestError(response, cls.SERVICE_NAME)
+            error.report_to_sentry()
+            raise error
 
         response_data = super().response_json(response)
 

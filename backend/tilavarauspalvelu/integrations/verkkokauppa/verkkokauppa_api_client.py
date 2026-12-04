@@ -41,7 +41,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.product.exceptions import (
 )
 from tilavarauspalvelu.integrations.verkkokauppa.product.types import Accounting, Product
 from utils.external_service.base_external_service_client import BaseExternalServiceClient
-from utils.external_service.errors import ExternalServiceError
+from utils.external_service.errors import ExternalServiceError, ExternalServiceRequestError
 
 if TYPE_CHECKING:
     import uuid
@@ -78,6 +78,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             response = cls.get(
                 url=url,
                 headers={"namespace": settings.VERKKOKAUPPA_NAMESPACE},
+                report_request_errors_to_sentry=False,
             )
             response_json = cls.response_json(response)
 
@@ -104,23 +105,35 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             response = cls.post(
                 url=url,
                 json=order_params.to_json(),
+                report_request_errors_to_sentry=False,
             )
             response_json = cls.response_json(response)
+        except (RequestException, ExternalServiceError) as err:
+            details = f"{action_fail}."
+            if isinstance(err, ExternalServiceRequestError):
+                details = f"{details} Response body: {err.response_text}"
+            SentryLogger.log_exception(err, details=details, order_params=order_params)
+            msg = f"{action_fail}: {err!s}"
+            raise CreateOrderError(msg) from err
 
-            if response.status_code != HTTP_201_CREATED:
-                msg = f"{action_fail}: {response_json.get('errors')}"
-                raise CreateOrderError(msg)
+        if response.status_code != HTTP_201_CREATED:
+            msg = f"{action_fail}: {response_json.get('errors')}"
+            error = CreateOrderError(msg)
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=order_params)
+            raise error
 
+        try:
             order = Order.from_json(response_json)
-
-        except (RequestException, ExternalServiceError, ParseOrderError) as err:
+        except ParseOrderError as err:
             SentryLogger.log_exception(err, details=f"{action_fail}.", order_params=order_params)
             msg = f"{action_fail}: {err!s}"
             raise CreateOrderError(msg) from err
 
         if order.checkout_url is None:
             msg = f"{action_fail}: Order has no checkout URL"
-            raise CreateOrderError(msg)
+            error = CreateOrderError(msg)
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=order_params)
+            raise error
 
         return order
 
@@ -137,6 +150,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             response = cls.post(
                 url=url,
                 headers={"user": str(user_uuid)},
+                report_request_errors_to_sentry=False,
             )
             response_json = cls.response_json(response)
 
@@ -217,6 +231,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             response = cls.post(
                 url=url,
                 headers={"namespace": settings.VERKKOKAUPPA_NAMESPACE},
+                report_request_errors_to_sentry=False,
             )
             response_json = cls.response_json(response)
 

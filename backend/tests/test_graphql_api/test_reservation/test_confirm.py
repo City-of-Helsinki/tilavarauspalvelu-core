@@ -408,6 +408,7 @@ def test_reservation__confirm__does_not_save_when_api_call_fails(graphql: GraphQ
     reservation.refresh_from_db()
     assert reservation.state == ReservationStateChoice.CREATED
     assert PaymentOrder.objects.count() == 0
+    assert as_mock(SentryLogger.log_exception).called is False
 
 
 @patch_method(VerkkokauppaAPIClient.create_order)

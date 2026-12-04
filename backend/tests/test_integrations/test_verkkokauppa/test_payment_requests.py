@@ -278,7 +278,7 @@ def test_verkkokauppa__refund_order__raises_exception_on_non_200_status_code() -
 
     msg = "Payment refund failed: GET request to VERKKOKAUPPA (http://example.com) failed with status 500."
     assert str(err.value) == msg
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_count == 0
     assert as_mock(SentryLogger.log_exception).call_count == 1
 
 

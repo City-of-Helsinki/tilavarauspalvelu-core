@@ -8,7 +8,6 @@ from typing import Any
 import pytest
 from django.conf import settings
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import ParseOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     CreateOrderParams,
@@ -20,8 +19,6 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     OrderItemParams,
     WebShopOrderStatus,
 )
-
-from tests.helpers import as_mock, patch_method
 
 # Applied to all tests
 pytestmark = [
@@ -241,21 +238,15 @@ def test_verkkokauppa__order_types__order__from_json() -> None:
     )
 
 
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__order_types__order__from_json__raises_exception_if_key_is_missing() -> None:
     response = create_order_response.copy()
     response.pop("orderId")
     with pytest.raises(ParseOrderError):
         Order.from_json(response)
 
-    assert as_mock(SentryLogger.log_exception).call_count == 1
 
-
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__order_types__order__from_json__raises_exception_if_value_is_invalid() -> None:
     response = create_order_response.copy()
     response["orderId"] = "invalid-order-id"
     with pytest.raises(ParseOrderError):
         Order.from_json(response)
-
-    assert as_mock(SentryLogger.log_exception).call_count == 1

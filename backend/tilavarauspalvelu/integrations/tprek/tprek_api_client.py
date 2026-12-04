@@ -130,13 +130,27 @@ class TprekAPIClient(BaseExternalServiceClient):
         return f"{tprek_api_url_base}/{endpoint}"
 
     @classmethod
-    def get(cls, *, url: str, params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None) -> Response:
-        response = super().get(url=url, params=params, headers=headers)
+    def get(
+        cls,
+        *,
+        url: str,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, Any] | None = None,
+        report_request_errors_to_sentry: bool = True,
+    ) -> Response:
+        response = super().get(
+            url=url,
+            params=params,
+            headers=headers,
+            report_request_errors_to_sentry=report_request_errors_to_sentry,
+        )
 
         # Additional error handling
         try:
             response.raise_for_status()
         except requests.exceptions.HTTPError as err:
-            raise ExternalServiceRequestError(response=response, service_name=cls.SERVICE_NAME) from err
+            error = ExternalServiceRequestError(response=response, service_name=cls.SERVICE_NAME)
+            error.report_to_sentry()
+            raise error from err
 
         return response

@@ -22,7 +22,6 @@ from tilavarauspalvelu.enums import (
     TimezoneRuleProperty,
 )
 from tilavarauspalvelu.exceptions import MissingValueError, ReservationPriceCalculationError
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.helpers import (
     create_mock_verkkokauppa_order,
     get_verkkokauppa_order_params,
@@ -396,8 +395,6 @@ class ReservationActions:
         try:
             return VerkkokauppaAPIClient.create_order(order_params=order_params)
         except CreateOrderError as err:
-            sentry_msg = "Creating order in Verkkokauppa failed"
-            SentryLogger.log_exception(err, details=sentry_msg, reservation_id=self.reservation.pk)
             msg = "Upstream service call failed. Unable to confirm the reservation."
             raise ValidationError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from err
 

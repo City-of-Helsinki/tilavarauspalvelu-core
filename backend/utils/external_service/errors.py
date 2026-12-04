@@ -21,20 +21,23 @@ class ExternalServiceRequestError(ExternalServiceError):
     """Exception for when a request to an external service fails with a 5xx status code."""
 
     def __init__(self, response: Response, service_name: str) -> None:
+        self.service_name = service_name
+        self.response_text = response.text
+
         method = response.request.method or "UNKNOWN"
         error_message = (
             f"{method.upper()} request to {service_name.upper()} ({response.url}) "
             f"failed with status {response.status_code}."
         )
 
-        # Log the response body to Sentry
+        super().__init__(error_message)
+
+    def report_to_sentry(self) -> None:
         SentryLogger.log_message(
-            f"{service_name.capitalize()}: {error_message}",
-            details=f"Response body: {response.text}",
+            message=f"{self.service_name.capitalize()}: {self}",
+            details=f"Response body: {self.response_text}",
             level="error",
         )
-
-        super().__init__(error_message)
 
 
 class ExternalServiceParseJSONError(ExternalServiceError):
