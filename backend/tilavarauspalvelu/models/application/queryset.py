@@ -17,6 +17,7 @@ from utils.mixins import SerializableModelManagerMixin
 __all__ = [
     "ApplicationManager",
     "ApplicationQuerySet",
+    "add_units_for_permissions",
 ]
 
 
@@ -75,37 +76,9 @@ class ApplicationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
         return self
 
     def _add_units_for_permissions(self) -> None:
-        # This works sort of like a 'prefetch_related', since it makes another query
-        # to fetch units and unit groups for the permission checks when the queryset is evaluated,
-        # and 'joins' them to the correct model instances in python.
-
         # Only `with_permissions` sets the flag that runs this, and it is used on model querysets.
         items: list[Application] = list(self._result_cache or [])  # type: ignore[arg-type]
-        if not items:
-            return
-
-        units = (
-            Unit.objects
-            .prefetch_related("unit_groups")
-            .filter(reservation_units__reservation_unit_options__application_section__application__in=items)
-            .annotate(
-                application_ids=Coalesce(
-                    ArrayAgg(
-                        "reservation_units__reservation_unit_options__application_section__application",
-                        distinct=True,
-                        filter=(
-                            models.Q(reservation_units__isnull=False)
-                            & models.Q(reservation_units__reservation_unit_options__isnull=False)
-                        ),
-                    ),
-                    models.Value([]),
-                )
-            )
-            .distinct()
-        )
-
-        for item in items:
-            item.units_for_permissions = [unit for unit in units if item.pk in unit.application_ids]
+        add_units_for_permissions(items)
 
     def should_send_in_allocation_email(self) -> Self:
         """Get all applications that need the "application in allocation" notification to be sent."""
@@ -135,3 +108,35 @@ class ApplicationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
 
 class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application, ApplicationQuerySet]): ...
+
+
+def add_units_for_permissions(applications: list[Application]) -> None:
+    """
+    Fetch the units and unit groups for the permission checks of the applications in one query.
+    This works like a 'prefetch_related' for 'units_for_permissions'.
+    """
+    if not applications:
+        return
+
+    units = (
+        Unit.objects
+        .prefetch_related("unit_groups")
+        .filter(reservation_units__reservation_unit_options__application_section__application__in=applications)
+        .annotate(
+            application_ids=Coalesce(
+                ArrayAgg(
+                    "reservation_units__reservation_unit_options__application_section__application",
+                    distinct=True,
+                    filter=(
+                        models.Q(reservation_units__isnull=False)
+                        & models.Q(reservation_units__reservation_unit_options__isnull=False)
+                    ),
+                ),
+                models.Value([]),
+            )
+        )
+        .distinct()
+    )
+
+    for application in applications:
+        application.units_for_permissions = [unit for unit in units if application.pk in unit.application_ids]
