@@ -58,6 +58,9 @@ class TaxLevel(models.Model):
     reservation_price_lines: OneToManyRelatedManager[ReservationPriceLine, ReservationPriceLineQuerySet]
     sales_items: OneToManyRelatedManager[SalesItem, SalesItemQuerySet]
 
+    # Set only by the payment product accounting of 'ReservationUnitActions'.
+    rates_today: list[TaxLevelRate]
+
     class Meta:
         db_table = "tax_level"
         base_manager_name = "objects"
