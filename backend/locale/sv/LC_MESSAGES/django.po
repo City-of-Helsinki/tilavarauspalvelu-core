@@ -4462,6 +4462,10 @@ msgstr ""
 msgid "unit groups"
 msgstr ""
 
+#: tilavarauspalvelu/models/unit_group/model.py
+msgid "Only one unit group can be used for pricing."
+msgstr ""
+
 #: tilavarauspalvelu/models/unit_role/model.py
 msgid "unit role"
 msgstr ""

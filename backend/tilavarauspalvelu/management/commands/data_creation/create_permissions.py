@@ -54,7 +54,7 @@ def _set_user_roles() -> None:
 def _create_unit_groups() -> list[UnitGroup]:
     units = list(Unit.objects.all())
 
-    unit_group_1 = UnitGroupFactory.create()
+    unit_group_1 = UnitGroupFactory.create(is_used_for_pricing=True)
     unit_group_2 = UnitGroupFactory.create()
 
     # Add half of the units to the first group, the other half to the second group

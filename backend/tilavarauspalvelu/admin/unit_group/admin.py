@@ -28,12 +28,14 @@ class UnitGroupAdmin(TranslationAdmin):
     list_display = [
         "name",
         "number_of_units",
+        "is_used_for_pricing",
     ]
     ordering = ["name"]
 
     # Form
     fields = [
         "name",
+        "is_used_for_pricing",
         "units",
     ]
     filter_horizontal = ["units"]
