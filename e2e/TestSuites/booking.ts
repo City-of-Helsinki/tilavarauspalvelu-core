@@ -1,7 +1,8 @@
 /**
  * What the customer booked, from the quick reservation to the cancellation. `userReservesAFreeQuickReservationSlot`
- * returns it. The test passes it to the keywords that check the booking, and the keyword that first shows the booking
- * number saves the number in it. `userModifiesBookingAndVerifiesTheChanges` returns the booking after a change.
+ * and `userReservesTheTimeWithQuickReservation` return it. The test passes it to the keywords that check the booking,
+ * and the keyword that first shows the booking number saves the number in it.
+ * `userModifiesBookingAndVerifiesTheChanges` returns the booking after a change.
  *
  * e.g. slot 12:15, info card time "To 12.11.2026 klo 12:15–13:15, 1 t", list time "To 12.11.2026 klo 12:15–13:15"
  * and number 59923
@@ -10,7 +11,8 @@ export class Booking {
   constructor(
     /**
      * The slot's time, e.g. 12:15. Picked by quick_reservation.Select The Free Slot From Quick Reservation, and for a
-     * change by reservation_calendar.Click And Store Free Reservation Time
+     * change by reservation_calendar.Click And Store Free Reservation Time. The test gives it to
+     * app_user.User Reserves The Time With Quick Reservation.
      */
     readonly slot: string,
     /**

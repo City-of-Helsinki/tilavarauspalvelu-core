@@ -295,6 +295,16 @@ export class DataModification extends PageObject {
     return random_string;
   }
 
+  /** Returns tomorrow's date in format d.M.yyyy, e.g. 4.12.2026 on 3.12.2026. */
+  @step("data_modification.Get Date Tomorrow")
+  // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step
+  async getDateTomorrow(today = new Date()) {
+    const tomorrow = addToDate(today, { days: 1 });
+
+    // Without leading zeros in day and month
+    return `${tomorrow.getDate()}.${tomorrow.getMonth() + 1}.${tomorrow.getFullYear()}`;
+  }
+
   /** Sets the current date plus 60 days in format d.M.yyyy (e.g. 12.2.2012). */
   @step("data_modification.Get Date Plus 60 Days")
   // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step
