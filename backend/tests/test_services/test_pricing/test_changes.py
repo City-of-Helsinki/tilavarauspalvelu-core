@@ -166,7 +166,7 @@ def test_save_price_component_changes__past_component_cannot_be_changed() -> Non
 
     assert error_details(error.value) == [
         ErrorDetail(
-            f"Price component {past.pk} is in the past and cannot be changed.",
+            f"Price component {past.pk} is in the past. Only its description can be changed.",
             code=error_codes.PRICE_COMPONENT_PAST_CHANGED,
         ),
     ]
@@ -216,7 +216,7 @@ def test_save_price_component_changes__active_component_amount_cannot_be_changed
 
     assert error_details(error.value) == [
         ErrorDetail(
-            f"Price component {active.pk} is active. Only its end date can be changed.",
+            f"Price component {active.pk} is active. Only its end date and description can be changed.",
             code=error_codes.PRICE_COMPONENT_ACTIVE_CHANGED,
         ),
     ]
@@ -246,7 +246,7 @@ def test_save_price_component_changes__active_component_tax_level_cannot_be_chan
 
     assert error_details(error.value) == [
         ErrorDetail(
-            f"Price component {active.pk} is active. Only its end date can be changed.",
+            f"Price component {active.pk} is active. Only its end date and description can be changed.",
             code=error_codes.PRICE_COMPONENT_ACTIVE_CHANGED,
         ),
     ]

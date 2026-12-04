@@ -89,13 +89,15 @@ class PriceComponentValidator:
 
         if is_past:
             if changed_field_names:
-                msg = f"Price component {saved_component.pk} is in the past and cannot be changed."
+                msg = f"Price component {saved_component.pk} is in the past. Only its description can be changed."
                 raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_PAST_CHANGED)
             return
 
         if is_active:
             if changed_field_names - {"valid_until"}:
-                msg = f"Price component {saved_component.pk} is active. Only its end date can be changed."
+                msg = (
+                    f"Price component {saved_component.pk} is active. Only its end date and description can be changed."
+                )
                 raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_ACTIVE_CHANGED)
 
             valid_until = changed_component.valid_until
