@@ -622,6 +622,11 @@ msgid "Time"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/admin.py
+#: tilavarauspalvelu/admin/reservation_unit/admin.py
+msgid "Payment"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/admin.py
 msgid "Criteria"
 msgstr ""
 
@@ -660,6 +665,25 @@ msgid ""
 "in the round are being allocated. <br>%(handled)s: All application have been "
 "allocated. <br>%(results_sent)s: All application results have been sent to "
 "users. <br>"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid "Confirmation deadline"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid ""
+"Applicants must confirm their paid applications by this date and time. If "
+"the time is empty, it is 23:59. Required before the results of a paid round "
+"are sent."
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/form.py
+#, python-format
+msgid ""
+"An application round cannot have both paid and free reservation units. Paid "
+"in the reservation period: %(paid)s. Free in the reservation period: "
+"%(free)s."
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
@@ -714,6 +738,10 @@ msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "Handled date"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid "Subscription merchant"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
@@ -818,6 +846,12 @@ msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "When the application round applications were sent to applicants."
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid ""
+"Payment merchant for the subscriptions of paid applications. Required before "
+"the results of a paid round are sent."
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
@@ -1837,10 +1871,6 @@ msgstr ""
 
 #: tilavarauspalvelu/admin/reservation_unit/admin.py
 msgid "Relations"
-msgstr ""
-
-#: tilavarauspalvelu/admin/reservation_unit/admin.py
-msgid "Payment"
 msgstr ""
 
 #: tilavarauspalvelu/admin/reservation_unit/admin.py

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import datetime
 from typing import Any
 
 from django import forms
+from django.contrib.admin import widgets
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -11,7 +13,9 @@ from tinymce.widgets import TinyMCE
 from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
 from tilavarauspalvelu.models import ApplicationRound, ReservationUnit
 from tilavarauspalvelu.services.pricing.application_round_options import check_application_round_change
+from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from utils.date_utils import utc_datetime
+from utils.fields.forms import SplitDateTimeWithDefaultTimeField
 from utils.utils import only_django_validation_errors
 
 
@@ -35,6 +39,17 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "handled": ApplicationRoundStatusChoice.HANDLED.label,
             "results_sent": ApplicationRoundStatusChoice.RESULTS_SENT.label,
         },
+    )
+
+    confirmation_deadline = SplitDateTimeWithDefaultTimeField(
+        default_time=datetime.time(23, 59),
+        widget=widgets.AdminSplitDateTime(),
+        required=False,
+        label=_("Confirmation deadline"),
+        help_text=_(
+            "Applicants must confirm their paid applications by this date and time. "
+            "If the time is empty, it is 23:59. Required before the results of a paid round are sent."
+        ),
     )
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -80,6 +95,12 @@ class ApplicationRoundAdminForm(forms.ModelForm):
         if reservation_units is None or period_begin is None or period_end is None:
             return cleaned_data
 
+        self.validate_not_mixed_paid_and_free(
+            reservation_units=list(reservation_units),
+            period_begin=period_begin,
+            period_end=period_end,
+        )
+
         errors = check_application_round_change(
             application_round_pk=self.instance.pk,
             reservation_unit_pks=[reservation_unit.pk for reservation_unit in reservation_units],
@@ -90,6 +111,31 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             raise ValidationError([error.message for error in errors])
 
         return cleaned_data
+
+    def validate_not_mixed_paid_and_free(
+        self,
+        *,
+        reservation_units: list[ReservationUnit],
+        period_begin: datetime.date,
+        period_end: datetime.date,
+    ) -> None:
+        # This runs only when the round is saved here. A later pricing change can still make a saved round mixed.
+        # TILA-4781 adds support for rounds with both paid and free reservation units.
+        paid_pks = find_paid_reservation_unit_pks(
+            reservation_unit_pks=[reservation_unit.pk for reservation_unit in reservation_units],
+            period_begin=period_begin,
+            period_end=period_end,
+        )
+        paid_names = sorted(unit.name for unit in reservation_units if unit.pk in paid_pks)
+        free_names = sorted(unit.name for unit in reservation_units if unit.pk not in paid_pks)
+        if not paid_names or not free_names:
+            return
+
+        msg = _(
+            "An application round cannot have both paid and free reservation units. "
+            "Paid in the reservation period: %(paid)s. Free in the reservation period: %(free)s."
+        ) % {"paid": ", ".join(paid_names), "free": ", ".join(free_names)}
+        self.add_error("reservation_units", msg)
 
     def validate_application_form_can_change(self) -> None:
         # The required fields of an application depend on the form, so draft applications must not see it change.
@@ -123,6 +169,7 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "public_display_ends_at": _("Public display end date and time"),
             "handled_at": _("Handled date"),
             "sent_at": _("Sent date"),
+            "subscription_merchant": _("Subscription merchant"),
             "purposes": _("IntendedUses"),
             "application_form": _("Application form"),
             "terms_of_use": pgettext_lazy("ApplicationRound", "Terms of use"),
@@ -149,6 +196,10 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "public_display_ends_at": _("End date and time when application round is visible to public."),
             "handled_at": _("When the application round was handled."),
             "sent_at": _("When the application round applications were sent to applicants."),
+            "subscription_merchant": _(
+                "Payment merchant for the subscriptions of paid applications. "
+                "Required before the results of a paid round are sent."
+            ),
             "purposes": _("IntendedUses that are allowed in this application period."),
             "application_form": _(
                 "Which application form is used in this application round. "

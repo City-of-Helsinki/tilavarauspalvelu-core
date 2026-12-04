@@ -617,6 +617,11 @@ msgid "Time"
 msgstr "Aika"
 
 #: tilavarauspalvelu/admin/application_round/admin.py
+#: tilavarauspalvelu/admin/reservation_unit/admin.py
+msgid "Payment"
+msgstr "Maksu"
+
+#: tilavarauspalvelu/admin/application_round/admin.py
 msgid "Criteria"
 msgstr "Kriteeri"
 
@@ -657,6 +662,31 @@ msgstr ""
 "tehdä. <br>%(in_allocation)s: Hakemuksiin jaetaan vuoroja. <br>%(handled)s: "
 "Kierros on käsitelty. <br>%(results_sent)s: Tulokset on lähetetty "
 "hakijoille. <br>"
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid "Confirmation deadline"
+msgstr "Vahvistuksen määräaika"
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid ""
+"Applicants must confirm their paid applications by this date and time. If "
+"the time is empty, it is 23:59. Required before the results of a paid round "
+"are sent."
+msgstr ""
+"Hakijoiden täytyy vahvistaa maksulliset hakemuksensa viimeistään tähän "
+"päivään ja aikaan mennessä. Jos aika on tyhjä, se on 23:59. Pakollinen ennen "
+"kuin maksullisen kierroksen tulokset lähetetään."
+
+#: tilavarauspalvelu/admin/application_round/form.py
+#, python-format
+msgid ""
+"An application round cannot have both paid and free reservation units. Paid "
+"in the reservation period: %(paid)s. Free in the reservation period: "
+"%(free)s."
+msgstr ""
+"Hakukierroksella ei voi olla sekä maksullisia että maksuttomia "
+"varausyksiköitä. Maksulliset varauskaudella: %(paid)s. Maksuttomat "
+"varauskaudella: %(free)s."
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid ""
@@ -711,6 +741,10 @@ msgstr "Julkisen näkyvyyden loppumispäivä ja -aika"
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "Handled date"
 msgstr "Käsittelyn valmistumispäivä ja -aika"
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid "Subscription merchant"
+msgstr "Tilauksen kauppias"
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "IntendedUses"
@@ -818,6 +852,14 @@ msgid "When the application round applications were sent to applicants."
 msgstr ""
 "Päivämäärä, jolloin kausivarauskierroksen hakemusten päätökset lähetettiin "
 "hakijoille."
+
+#: tilavarauspalvelu/admin/application_round/form.py
+msgid ""
+"Payment merchant for the subscriptions of paid applications. Required before "
+"the results of a paid round are sent."
+msgstr ""
+"Kauppias maksullisten hakemusten tilauksille. Pakollinen ennen kuin "
+"maksullisen kierroksen tulokset lähetetään."
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "IntendedUses that are allowed in this application period."
@@ -1873,10 +1915,6 @@ msgstr "Varausrajoitukset"
 #: tilavarauspalvelu/admin/reservation_unit/admin.py
 msgid "Relations"
 msgstr "Suhteet"
-
-#: tilavarauspalvelu/admin/reservation_unit/admin.py
-msgid "Payment"
-msgstr "Maksu"
 
 #: tilavarauspalvelu/admin/reservation_unit/admin.py
 msgid "Terms of use"

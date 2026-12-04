@@ -6,7 +6,7 @@ import pytest
 
 from tilavarauspalvelu.enums import ApplicationStatusChoice, UserRoleChoice
 
-from tests.factories import AllocatedTimeSlotFactory, ApplicationFactory
+from tests.factories import AllocatedTimeSlotFactory, ApplicationFactory, UnitGroupFactory, UserFactory
 from tests.test_graphql_api.test_application.helpers import applications_query
 
 from .helpers import allocations_query
@@ -35,6 +35,63 @@ def test_allocated_time_slot__query__perms__admin_user(graphql: GraphQLClient) -
     # - The data is returned in the response
     assert len(response.edges) == 1
     assert response.node(0) == {"pk": allocation.pk}
+
+
+def test_allocated_time_slot__query__perms__unit_staff(
+    graphql: GraphQLClient,
+) -> None:
+    allocation = AllocatedTimeSlotFactory.create()
+    AllocatedTimeSlotFactory.create()
+    unit = allocation.reservation_unit_option.reservation_unit.unit
+    graphql.force_login(UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER))
+
+    response = graphql(allocations_query())
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 1
+    assert response.node(0) == {"pk": allocation.pk}
+
+
+def test_allocated_time_slot__query__perms__unit_group_staff(
+    graphql: GraphQLClient,
+) -> None:
+    allocation = AllocatedTimeSlotFactory.create()
+    AllocatedTimeSlotFactory.create()
+    unit_group = UnitGroupFactory.create(units=[allocation.reservation_unit_option.reservation_unit.unit])
+    graphql.force_login(UserFactory.create_with_unit_role(unit_groups=[unit_group], role=UserRoleChoice.HANDLER))
+
+    response = graphql(allocations_query())
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 1
+    assert response.node(0) == {"pk": allocation.pk}
+
+
+def test_allocated_time_slot__query__perms__unit_staff__other_units_of_section(
+    graphql: GraphQLClient,
+) -> None:
+    allocation = AllocatedTimeSlotFactory.create()
+    section = allocation.reservation_unit_option.application_section
+    other_allocation = AllocatedTimeSlotFactory.create(reservation_unit_option__application_section=section)
+    unit = allocation.reservation_unit_option.reservation_unit.unit
+    graphql.force_login(UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER))
+
+    response = graphql(allocations_query())
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 2
+    assert response.node(0) == {"pk": allocation.pk}
+    assert response.node(1) == {"pk": other_allocation.pk}
+
+
+def test_allocated_time_slot__query__perms__reserver_role(graphql: GraphQLClient) -> None:
+    AllocatedTimeSlotFactory.create()
+    graphql.login_user_with_role(role=UserRoleChoice.RESERVER)
+
+    response = graphql(allocations_query())
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 0
 
 
 @pytest.mark.parametrize(

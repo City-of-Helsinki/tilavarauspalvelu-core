@@ -8,6 +8,7 @@ from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice
 from tilavarauspalvelu.models import ApplicationRound
+from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from tilavarauspalvelu.services.pricing.application_round_prices import check_application_round_prices
 from tilavarauspalvelu.tasks import (
     generate_reservation_series_from_allocations_task,
@@ -62,6 +63,15 @@ class SetApplicationRoundResultsSentSerializer(NestingModelSerializer[Applicatio
         if self.instance.status != ApplicationRoundStatusChoice.HANDLED:
             msg = "Application round is not in handled status."
             raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_HANDLED)
+
+        reservation_unit_pks = list(self.instance.reservation_units.values_list("pk", flat=True))
+        paid_reservation_unit_pks = find_paid_reservation_unit_pks(
+            reservation_unit_pks=reservation_unit_pks,
+            period_begin=self.instance.reservation_period_begin_date,
+            period_end=self.instance.reservation_period_end_date,
+        )
+        if paid_reservation_unit_pks:
+            self.instance.validators.validate_ready_to_send_paid_results()
 
         return attrs
 

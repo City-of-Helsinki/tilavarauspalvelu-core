@@ -31,6 +31,10 @@ from tilavarauspalvelu.enums import (
     Weekday,
 )
 from tilavarauspalvelu.management.commands.data_creation.create_pricing_groups import OwnPrice, create_own_prices
+from tilavarauspalvelu.management.commands.data_creation.create_reservation_related_things import (
+    TEST_PAYMENT_MERCHANT_ID,
+    TEST_PAYMENT_MERCHANT_NAME,
+)
 from tilavarauspalvelu.management.commands.data_creation.utils import turn_off_signal_updates
 from tilavarauspalvelu.models import (
     AffectingTimeSpan,
@@ -43,6 +47,7 @@ from tilavarauspalvelu.models import (
     Equipment,
     EquipmentCategory,
     IntendedUse,
+    PaymentMerchant,
     PriceComponent,
     PriceOption,
     PricingGroup,
@@ -3187,6 +3192,8 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         public_display_ends_at=local_add_days(now, days=1827),
         handled_at=None,
         sent_at=None,
+        confirmation_deadline=local_add_days(now, days=760),
+        subscription_merchant=_get_test_payment_merchant(),
         application_form=ApplicationFormType.DEFAULT_FORM,
         terms_of_use=nupa_kausivarausehto,
     )
@@ -4519,6 +4526,8 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         public_display_ends_at=local_add_days(now, days=1827),
         handled_at=None,
         sent_at=None,
+        confirmation_deadline=local_add_days(now, days=30),
+        subscription_merchant=_get_test_payment_merchant(),
         application_form=ApplicationFormType.DEFAULT_FORM,
         terms_of_use=nupa_kausivarausehto,
     )
@@ -4904,3 +4913,11 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
     )
 
     return application_round
+
+
+def _get_test_payment_merchant() -> PaymentMerchant:
+    merchant, _ = PaymentMerchant.objects.get_or_create(
+        id=TEST_PAYMENT_MERCHANT_ID,
+        defaults={"name": TEST_PAYMENT_MERCHANT_NAME},
+    )
+    return merchant
