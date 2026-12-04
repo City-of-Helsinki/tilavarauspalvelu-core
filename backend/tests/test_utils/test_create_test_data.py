@@ -3,13 +3,14 @@ from typing import TYPE_CHECKING
 import django.apps
 import pytest
 
-from tilavarauspalvelu.enums import ApplicationFormType
+from tilavarauspalvelu.enums import ApplicationFormType, PriceComponentKind
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
     ApplicationRound,
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
+    ReservationPriceLine,
     ReservationStatistic,
     ReservationUnitImage,
     ReservationUnitPricing,
@@ -55,6 +56,9 @@ def test_create_test_data(settings: Settings) -> None:
     )
     assert paid_components_with_material_price.exists()
     assert paid_components_with_material_price.filter(material_price_description_fi__contains="<ul>").exists()
+
+    assert PriceComponent.objects.filter(kind=PriceComponentKind.SURCHARGE, amount__gt=0).exists()
+    assert ReservationPriceLine.objects.filter(price_component__kind=PriceComponentKind.SURCHARGE).exists()
 
     for application_round in ApplicationRound.objects.all():
         option_names = [option.name for option in application_round_price_options(application_round)]
