@@ -168,6 +168,30 @@ describe("SeasonalSearchForm", () => {
     await user.click(searchBtn);
     expect(handleSearch).toHaveBeenCalledTimes(1);
   });
+
+  test.for([
+    // the test setup adds the arguments of t to the key
+    { value: "0", error: 'forms:minNumPersons {"minValue":1}' },
+    { value: "2.5", error: 'forms:integerNumPersons {"minValue":1}' },
+  ])("should not search if persons allowed is $value", async ({ value, error }) => {
+    // a URL value is not blocked by the key and paste handlers
+    mockedSearchParams.mockReturnValue(new URLSearchParams({ personsAllowed: value }));
+    const user = userEvent.setup();
+    const handleSearch = vi.fn();
+    const view = render(<SeasonalSearchForm {...constructProps()} handleSearch={handleSearch} />);
+    await user.click(view.getByRole("button", { name: "searchForm:searchButton" }));
+    expect(handleSearch).not.toHaveBeenCalled();
+    expect(await view.findByText(error)).toBeInTheDocument();
+  });
+
+  test("should search with a whole number of persons", async () => {
+    mockedSearchParams.mockReturnValue(new URLSearchParams({ personsAllowed: "12" }));
+    const user = userEvent.setup();
+    const handleSearch = vi.fn();
+    const view = render(<SeasonalSearchForm {...constructProps()} handleSearch={handleSearch} />);
+    await user.click(view.getByRole("button", { name: "searchForm:searchButton" }));
+    expect(handleSearch).toHaveBeenCalledWith(expect.objectContaining({ personsAllowed: 12 }));
+  });
 });
 
 // Tags are based on the search params, but submit search operates on a callback

@@ -35,8 +35,16 @@ export const SpaceUpdateSchema = z.object({
   nameFi: z.string().max(80).min(1),
   nameSv: z.string().max(80),
   nameEn: z.string().max(80),
-  surfaceArea: z.number().min(1).nullish(),
-  maxPersons: z.number().min(1).nullish(),
+  surfaceArea: z
+    .number()
+    .int({ error: "integer" })
+    .min(1, { error: "Number must be greater than or equal to 1" })
+    .nullish(),
+  maxPersons: z
+    .number()
+    .int({ error: "integer" })
+    .min(1, { error: "Number must be greater than or equal to 1" })
+    .nullish(),
   unit: z.number(),
   // optional because of TS, update requires it, create can't have it
   pk: z.number().optional(),
@@ -80,6 +88,7 @@ export function SpaceForm({ form }: Props): React.ReactElement {
           label={t("spaces:SpaceEditor.label.surfaceArea")}
           helperText={t("spaces:SpaceModal.page2.surfaceAreaHelperText")}
           min={1}
+          integerOnly
           errorText={getTranslatedError(t, errors.surfaceArea?.message)}
         />
         <ControlledNumberInput
@@ -87,6 +96,7 @@ export function SpaceForm({ form }: Props): React.ReactElement {
           control={control}
           label={t("spaces:SpaceEditor.label.maxPersons")}
           min={1}
+          integerOnly
           helperText={t("spaces:SpaceModal.page2.maxPersonsHelperText")}
           errorText={getTranslatedError(t, errors.maxPersons?.message)}
         />
