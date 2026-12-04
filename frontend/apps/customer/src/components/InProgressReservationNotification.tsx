@@ -33,6 +33,28 @@ const DELETABLE_STATES: ReadonlySet<ReservationStateChoice> = new Set([
   ReservationStateChoice.WaitingForPayment,
 ]);
 
+type NotificationAction = "cancel" | "continue" | "checkout";
+
+/// Tell Sentry that the notification showed a reservation in an older state than the backend has.
+/// All buttons use the same message, so the events are in one Sentry issue. The action tag tells the button.
+function reportStaleReservation(
+  action: NotificationAction,
+  reservation: ReservationNotificationFragment,
+  currentState: ReservationStateChoice | null | undefined,
+  pathname: string
+): void {
+  Sentry.captureMessage("In-progress reservation notification showed a reservation in an old state", {
+    level: "warning",
+    tags: { action },
+    extra: {
+      reservationPk: reservation.pk,
+      shownState: reservation.state,
+      currentState,
+      pathname,
+    },
+  });
+}
+
 const BodyText = styled.p`
   margin: 0;
 `;
@@ -227,15 +249,7 @@ export function InProgressReservationNotification(): React.ReactElement {
           return;
         }
         if (!DELETABLE_STATES.has(currentState)) {
-          Sentry.captureMessage("In-progress reservation notification showed a reservation that cannot be deleted", {
-            level: "warning",
-            extra: {
-              reservationPk: reservation.pk,
-              shownState: reservation.state,
-              currentState,
-              pathname: router.pathname,
-            },
-          });
+          reportStaleReservation("cancel", reservation, currentState, router.pathname);
           errorToast({
             text: t("notification:reservationCannotBeCancelled"),
           });
@@ -277,6 +291,34 @@ export function InProgressReservationNotification(): React.ReactElement {
   };
 
   const handleCheckout = async (reservation: ReservationNotificationFragment) => {
+    // never happens but isn't type enforced
+    if (reservation.pk == null) {
+      return;
+    }
+    // The list can be older than the reservation state, for example when the webstore webhook confirmed it.
+    // Then the order is already paid, so go to the reservation page and not to the webstore.
+    // If the check fails, go to the webstore as before. The webstore knows the state of the order.
+    const stateResult = await reservationQ({
+      variables: {
+        id: createNodeId("ReservationNode", reservation.pk),
+      },
+    });
+    if (stateResult.error == null) {
+      const currentState = stateResult.data?.reservation?.state;
+      if (currentState == null) {
+        errorToast({
+          text: t("errors:api:NOT_FOUND"),
+        });
+        await refreshQueryCache();
+        return;
+      }
+      if (currentState !== ReservationStateChoice.WaitingForPayment) {
+        reportStaleReservation("checkout", reservation, currentState, router.pathname);
+        await refreshQueryCache();
+        await router.push(getReservationPath(reservation.pk));
+        return;
+      }
+    }
     const checkoutUrl = getCheckoutUrl(reservation.paymentOrder, lang);
     if (checkoutUrl) {
       await router.push(checkoutUrl);
@@ -304,15 +346,7 @@ export function InProgressReservationNotification(): React.ReactElement {
     // The funnel page redirects such a reservation to its own page, so go there directly.
     const currentState = res.data.reservation.state;
     if (currentState !== ReservationStateChoice.Created) {
-      Sentry.captureMessage("In-progress reservation notification showed a reservation that cannot be continued", {
-        level: "warning",
-        extra: {
-          reservationPk: reservation.pk,
-          shownState: reservation.state,
-          currentState,
-          pathname: router.pathname,
-        },
-      });
+      reportStaleReservation("continue", reservation, currentState, router.pathname);
       await refreshQueryCache();
       await router.push(getReservationPath(reservation.pk));
       return;
