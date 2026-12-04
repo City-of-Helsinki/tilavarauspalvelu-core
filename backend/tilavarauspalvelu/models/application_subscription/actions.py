@@ -31,6 +31,7 @@ class ApplicationSubscriptionActions:
         """
         Mark the application of this subscription as confirmed, and send the confirmation email to the applicant.
         Does nothing if the subscription is already confirmed.
+        Logs an error if it was confirmed with another subscription ID.
 
         :raises ApplicationSubscriptionCancelledError: The subscription is cancelled.
         :raises ApplicationDoesNotRequireConfirmationError: The application does not require confirmation.
@@ -42,15 +43,20 @@ class ApplicationSubscriptionActions:
             locked_subscriptions = ApplicationSubscription.objects.select_for_update()
             subscription.refresh_from_db(from_queryset=locked_subscriptions)
 
-            if subscription.status == ApplicationSubscriptionStatus.CONFIRMED:
-                return
-
             details = {
                 "application_subscription": subscription.pk,
                 "application": subscription.application_id,
                 "remote_id": str(subscription.remote_id),
                 "subscription_id": str(subscription_id),
             }
+
+            if subscription.status == ApplicationSubscriptionStatus.CONFIRMED:
+                # A second subscription for the same application can bill the applicant twice.
+                if subscription.subscription_id != subscription_id:
+                    msg = "Verkkokauppa: Another subscription was created for a confirmed application subscription."
+                    details["confirmed_subscription_id"] = str(subscription.subscription_id)
+                    SentryLogger.log_message(msg, details=details, level="error")
+                return
 
             if subscription.status == ApplicationSubscriptionStatus.CANCELLED:
                 msg = "Verkkokauppa: Subscription was created for a cancelled application subscription."

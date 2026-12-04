@@ -80,7 +80,37 @@ def test_application_subscription__confirm__sends_email_in_preferred_language_of
 
 
 @override_settings(SEND_EMAILS=True)
+@patch_method(SentryLogger.log_message)
 def test_application_subscription__confirm__second_call_does_nothing(
+    outbox: list[EmailMultiAlternatives],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    application = create_application_with_price(amount=Decimal(10))
+    subscription_id = uuid.uuid4()
+    confirmed_at = local_datetime() - datetime.timedelta(hours=1)
+    subscription = ApplicationSubscriptionFactory.create(
+        application=application,
+        status=ApplicationSubscriptionStatus.CONFIRMED,
+        subscription_id=subscription_id,
+        confirmed_at=confirmed_at,
+    )
+
+    with django_capture_on_commit_callbacks(execute=True):
+        subscription.actions.confirm(subscription_id=subscription_id)
+
+    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
+    assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
+    assert subscription.subscription_id == subscription_id
+    assert subscription.confirmed_at == confirmed_at
+
+    assert len(outbox) == 0
+
+    assert as_mock(SentryLogger.log_message).call_count == 0
+
+
+@override_settings(SEND_EMAILS=True)
+@patch_method(SentryLogger.log_message)
+def test_application_subscription__confirm__second_call_with_another_subscription_id(
     outbox: list[EmailMultiAlternatives],
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
@@ -103,6 +133,12 @@ def test_application_subscription__confirm__second_call_does_nothing(
     assert subscription.confirmed_at == confirmed_at
 
     assert len(outbox) == 0
+
+    msg = "Verkkokauppa: Another subscription was created for a confirmed application subscription."
+    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_args.args[0] == msg
+    details = as_mock(SentryLogger.log_message).call_args.kwargs["details"]
+    assert details["confirmed_subscription_id"] == str(first_subscription_id)
 
 
 @override_settings(SEND_EMAILS=True)
