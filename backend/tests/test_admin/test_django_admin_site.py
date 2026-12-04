@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from tilavarauspalvelu.integrations.email.typing import EmailType
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
-from tilavarauspalvelu.models import EmailMessage, PaymentOrder, Reservation
+from tilavarauspalvelu.models import ApplicationSubscription, EmailMessage, PaymentOrder, Reservation
 from utils.date_utils import local_datetime
 
 from tests import factories
@@ -64,7 +64,10 @@ def test_django_admin_site__pages_load__model_admins() -> None:
 
     email_message = EmailMessage.objects.get()
     payment_order = PaymentOrder.objects.get()
+    application_subscription = ApplicationSubscription.objects.get()
     page_status = {
+        "/admin/tilavarauspalvelu/applicationsubscription/add/": HTTPStatus.FORBIDDEN,
+        f"/admin/tilavarauspalvelu/applicationsubscription/{application_subscription.pk}/delete/": HTTPStatus.FORBIDDEN,
         "/admin/tilavarauspalvelu/emailmessage/add/": HTTPStatus.FORBIDDEN,
         f"/admin/tilavarauspalvelu/emailmessage/{email_message.pk}/delete/": HTTPStatus.FORBIDDEN,
         "/admin/tilavarauspalvelu/paymentorder/add/": HTTPStatus.FORBIDDEN,
