@@ -17,16 +17,16 @@ import {
 } from "./reservable";
 import type { ReservableMap, RoundPeriod } from "./reservable";
 
-describe("generateReservableMap", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date(2024, 0, 1, 9, 0, 0),
-    });
+beforeEach(() => {
+  vi.useFakeTimers({
+    now: new Date(2024, 0, 1, 9, 0, 0),
   });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
+describe("generateReservableMap", () => {
   // Range format: { start: Date, end: Date }
   // the backend returns N of these ranges
   // they are always disjoint
@@ -266,15 +266,6 @@ describe("isStartTimeValid", () => {
 });
 
 describe("isRangeReservable", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date(2024, 0, 1, 9, 0, 0),
-    });
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   function createInput({
     start,
     end,
@@ -294,6 +285,7 @@ describe("isRangeReservable", () => {
     activeApplicationRounds?: RoundPeriod[];
     reservationsMinDaysBefore?: number;
     reservationsMaxDaysBefore?: number;
+    reservationEndsAt?: Date;
   }) {
     return {
       range: {
@@ -683,6 +675,24 @@ describe("isRangeReservable", () => {
       });
       expect(isRangeReservable(input)).toBe(true);
     });
+  });
+  test("YES if the reservation begins before the reservation window ends and ends after it", () => {
+    const start = addHours(startOfDay(addDays(new Date(), 1)), 10);
+    const input = createInput({
+      start,
+      end: addHours(start, 2),
+      reservationEndsAt: addHours(start, 1),
+    });
+    expect(isRangeReservable(input)).toBe(true);
+  });
+  test("NO if the reservation begins when the reservation window ends", () => {
+    const start = addHours(startOfDay(addDays(new Date(), 1)), 10);
+    const input = createInput({
+      start,
+      end: addHours(start, 2),
+      reservationEndsAt: start,
+    });
+    expect(isRangeReservable(input)).toBe(false);
   });
   test("NO if the reservation would overlap with an application round", () => {
     const date = startOfDay(addDays(new Date(), 1));

@@ -31,6 +31,7 @@ type MockReservationUnitProps = {
   activeApplicationRounds?: RoundPeriod[];
   reservationsMinDaysBefore?: number;
   reservationsMaxDaysBefore?: number | null;
+  reservationEndsAt?: Date;
 };
 
 export function createMockReservableTimes(): ReservableMap {
@@ -53,6 +54,7 @@ export function createMockIsReservableFieldsFragment({
   minReservationDuration = 0,
   reservationsMinDaysBefore = 0,
   reservationsMaxDaysBefore = null,
+  reservationEndsAt = addDays(new Date(), 180),
 }: MockReservationUnitProps): ReservationUnitType {
   return {
     id: "1",
@@ -64,7 +66,7 @@ export function createMockIsReservableFieldsFragment({
     reservationsMaxDaysBefore,
     reservationsMinDaysBefore,
     reservationBeginsAt: addDays(new Date(), -1).toISOString(),
-    reservationEndsAt: addDays(new Date(), 180).toISOString(),
+    reservationEndsAt: reservationEndsAt.toISOString(),
   };
 }
 

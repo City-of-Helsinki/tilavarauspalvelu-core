@@ -1,16 +1,5 @@
 import { gql } from "@apollo/client";
-import {
-  addDays,
-  addMinutes,
-  getHours,
-  getMinutes,
-  isAfter,
-  isBefore,
-  isSameDay,
-  set,
-  startOfDay,
-  sub,
-} from "date-fns";
+import { addDays, addMinutes, getHours, getMinutes, isAfter, isBefore, isSameDay, set, sub } from "date-fns";
 import { uniq } from "lodash-es";
 import type { TFunction } from "i18next";
 import { getIntervalMinutes } from "@ui/modules/conversion";
@@ -354,8 +343,10 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
     if (acc == null) {
       return end;
     }
+    // Both values are the start of a day in Helsinki, so compare them as is.
+    // A local startOfDay would move them to a different day outside Helsinki.
     // skip non-overlapping ranges
-    if (startOfDay(begin) > startOfDay(acc)) {
+    if (begin > acc) {
       return acc;
     }
     return dayMax([acc, end]);
