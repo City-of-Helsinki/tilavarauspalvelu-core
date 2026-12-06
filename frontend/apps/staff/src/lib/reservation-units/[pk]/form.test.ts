@@ -487,6 +487,15 @@ describe("ReservationUnitEditSchema", () => {
     expect(messages).toEqual(["integer"]);
   });
 
+  it.for([
+    { field: "maxPersons", values: { maxPersons: -1 } },
+    { field: "minPersons", values: { minPersons: -1 } },
+  ])("refuses a negative number in $field with a translation key", ({ field, values }) => {
+    const result = ReservationUnitEditSchema.safeParse(createValidFormValues(values));
+    const messages = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
+    expect(messages).toEqual(["Number must be greater than or equal to 0"]);
+  });
+
   it("skips most validation while the reservation unit is still a draft", () => {
     const values = createValidFormValues({
       isDraft: true,
