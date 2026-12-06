@@ -143,10 +143,7 @@ function formatTimeSlot(slot: TimeSlotType): string {
   if (!begin || !end) {
     return "";
   }
-  const beginTime = timeToMinutes(begin);
-  const endTime = timeToMinutes(end);
-  const endTimeChecked = endTime === 0 ? 24 * 60 : endTime;
-  return formatTimeRange(beginTime, endTimeChecked, true);
+  return formatTimeRange(timeToMinutes(begin), timeToMinutes(end), true);
 }
 
 // Returns an element for a weekday in the application round timetable, with up to two timespans

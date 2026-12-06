@@ -6,6 +6,7 @@ import type { DayT } from "@ui/modules/const";
 import { API_DATE_FORMAT, UI_DATE_FORMAT } from "@ui/modules/date-utils/formatting";
 /* eslint-disable-next-line import/no-cycle */
 import { formatDate, formatTime } from "./formatting";
+import type { TimeStruct } from "./types";
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -131,6 +132,29 @@ export function dateForInput(date: Date | string): string {
 }
 
 /**
+ * Parses a time string into TimeStruct
+ * @param timeString - Time in HH:mm or H:mm format
+ * @returns Time components or null if invalid
+ * @example parseStringTimeStruct("15:30") // { hours: 15, minutes: 30 }
+ * @example parseStringTimeStruct("9:05") // { hours: 9, minutes: 5 }
+ */
+export function parseStringTimeStruct(timeString: string): TimeStruct | null {
+  // Seconds and fractions after the minutes are ignored, such as "15:30:00" from the API.
+  const match = /^(\d{1,2}):(\d{2})(:|$)/.exec(timeString);
+  if (match == null) {
+    return null;
+  }
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) {
+    return null;
+  }
+
+  return { hours, minutes, seconds: 0 };
+}
+
+/**
  * Prepares a time value for HTML time input
  * @param time - Date object, time string, or null
  * @returns Formatted time string suitable for time input
@@ -147,23 +171,13 @@ export function timeForInput(time: Date | string): string {
     const fallback = formatTime(new Date());
     return fallback || "00:00";
   }
-  // Try to parse as ISO string first
-  try {
-    const date = new Date(time);
-    if (isValidDate(date)) {
-      const formatted = formatTime(date);
-      return formatted || "";
-    }
-  } catch {
-    // If it's already in HH:mm format, return as-is if valid
-    if (time.split(":").length >= 2) {
-      const timeParts = time.split(":").map(Number);
-      const hours = timeParts[0];
-      const minutes = timeParts[1];
-      if (hours != null && minutes != null && hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
-        return time.padStart(5, "0");
-      }
-    }
+  const timeStruct = parseStringTimeStruct(time);
+  if (timeStruct != null) {
+    return `${String(timeStruct.hours ?? 0).padStart(2, "0")}:${String(timeStruct.minutes ?? 0).padStart(2, "0")}`;
+  }
+  const date = new Date(time);
+  if (isValidDate(date)) {
+    return formatTime(date);
   }
   // Fallback to current time
   const fallback = formatTime(new Date());
