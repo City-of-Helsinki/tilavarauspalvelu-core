@@ -65,6 +65,15 @@ in the frontend, including comments in tests and in JSX.
 - Every text that a user reads comes from a translation key. Use `useTranslation` from `next-i18next/pages`.
   Write keys as `namespace:key`.
 - Use the helpers in `ui/src/modules/date-utils` to parse and format dates. They handle the Helsinki time zone.
+- The UI shows and edits calendar days and wall-clock times in the local zone of the browser.
+  `TimeZoneNotification` warns a user outside Helsinki. The backend checks all days and times in Helsinki.
+- Parse an API date (`yyyy-MM-dd`) with `parseApiDate` to local midnight. Send it back with `formatApiDate`.
+- Send a date and a time to the API as strings when the mutation accepts them. Do not build an exact time
+  from them in the browser.
+- To compare an API date with an exact time, such as a slot, use `parseApiDateAsHelsinkiStartOfDay`
+  or `parseApiDateAsHelsinkiEndOfDay`. Do not use `startOfDay` or `endOfDay` on the result.
+- To get the calendar day of an exact time, such as `beginsAt`, use `formatApiDateInHelsinki`.
+- Test zone-dependent code in other zones too, with `withTimeZone` in `date-utils/__test__/mocks.ts`.
 
 ## Accessibility
 
