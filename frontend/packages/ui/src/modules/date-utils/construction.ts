@@ -1,8 +1,6 @@
 import { parse, set } from "date-fns";
-import { parseUIDate, parseApiDate, isValidDate } from "@ui/modules/date-utils/conversion";
+import { parseUIDate, parseApiDate, isValidDate, parseStringTimeStruct } from "@ui/modules/date-utils/conversion";
 import { UI_DATE_FORMAT, UI_TIME_FORMAT } from "@ui/modules/date-utils/formatting";
-/* eslint-disable-next-line import/no-cycle */
-import { toNumber } from "@ui/modules/helpers";
 import type { TimeStruct } from "./types";
 
 /**
@@ -126,30 +124,6 @@ export function parseCombinedUIDateTime(dateTime: string): Date | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Parses a time string into TimeStruct
- * @param timeString - Time in HH:mm or H:mm format
- * @returns Time components or null if invalid
- * @example parseStringTimeStruct("15:30") // { hours: 15, minutes: 30 }
- * @example parseStringTimeStruct("9:05") // { hours: 9, minutes: 5 }
- */
-export function parseStringTimeStruct(timeString: string): TimeStruct | null {
-  const timeUnits = timeString.split(":");
-
-  if (!timeUnits || !timeUnits[0] || !timeUnits[1]) {
-    return null;
-  }
-
-  const hours = toNumber(timeUnits[0]);
-  const minutes = toNumber(timeUnits[1]);
-
-  if ((hours && (hours < 0 || hours > 23)) || (minutes && (minutes < 0 || minutes > 59))) {
-    return null;
-  }
-
-  return { hours, minutes, seconds: 0 };
 }
 
 /**
