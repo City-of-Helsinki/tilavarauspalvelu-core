@@ -1,7 +1,8 @@
 import { addDays, nextMonday } from "date-fns";
 import { describe, expect, test } from "vitest";
 import { WEEKDAYS_SORTED } from "ui/src/modules/const";
-import { formatDate } from "ui/src/modules/date-utils";
+import { formatApiDate, formatDate } from "ui/src/modules/date-utils";
+import { withTimeZone } from "ui/src/modules/date-utils/__test__/mocks";
 import { Weekday } from "@gql/gql-types";
 import { generateReservations } from "./generateReservations";
 
@@ -145,4 +146,22 @@ describe("generate reservations", () => {
     );
     expect(res).toHaveLength(1);
   });
+
+  test.each(["Europe/Helsinki", "UTC", "America/New_York", "Asia/Tokyo"])(
+    "returns the selected calendar days in %s",
+    (timeZone) => {
+      withTimeZone(timeZone, () => {
+        const res = generateReservations({
+          // 1.6.2099 is a Monday
+          startingDate: "1.6.2099",
+          endingDate: "14.6.2099",
+          startTime: "10:00",
+          endTime: "11:00",
+          repeatOnDays: [Weekday.Monday],
+          repeatPattern: "weekly",
+        });
+        expect(res.map((x) => formatApiDate(x.date))).toEqual(["2099-06-01", "2099-06-08"]);
+      });
+    }
+  );
 });
