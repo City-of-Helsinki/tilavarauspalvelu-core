@@ -298,7 +298,7 @@ export function NewReservationModal({ reservationToCopy, onAccept, onClose }: Ne
       focusAfterCloseRef={undefined}
     >
       <Dialog.Header id="modal-header" title={t("NewReservationModal.title")} />
-      <ErrorBoundary fallback={<div>{t("errors.unexpectedError")}</div>}>
+      <ErrorBoundary fallback={<div>{t("errors:unexpectedError")}</div>}>
         <DialogContent
           form={form}
           reservationUnitPk={reservationUnit.pk ?? 0}
