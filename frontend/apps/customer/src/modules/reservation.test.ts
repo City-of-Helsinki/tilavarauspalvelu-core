@@ -766,8 +766,13 @@ describe("isSlotWithinReservationTime", () => {
     { begin: 1, end: null, expected: true },
     { begin: 0, end: 0, expected: false },
     { begin: 30, end: 0, expected: false },
-    { begin: 0, end: 30, expected: false },
+    // The begin is inclusive, like in the backend
+    { begin: 0, end: 30, expected: true },
     { begin: 30, end: 30, expected: true },
+    // A window that begins after it ends is closed between the end and the begin
+    { begin: -1, end: -1, expected: false },
+    { begin: -2, end: 1, expected: true },
+    { begin: 1, end: -2, expected: true },
   ])("from $begin to $end -> $expected", ({ begin, end, expected }) => {
     const baseDate = new Date("2019-09-22T12:00:00+00:00");
     const input = {
