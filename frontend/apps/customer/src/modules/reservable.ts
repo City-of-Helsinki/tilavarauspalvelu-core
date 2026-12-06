@@ -130,10 +130,20 @@ export function isSlotWithinReservationTime({
   reservationBeginsAt?: Date;
   reservationEndsAt?: Date;
 }): boolean {
-  return (
-    (!reservationBeginsAt || isAfter(start, new Date(reservationBeginsAt))) &&
-    (!reservationEndsAt || isBefore(start, new Date(reservationEndsAt)))
-  );
+  // Same rule as `is_reservable_at` in the backend.
+  // If the window begins after it ends, the unit is closed between the two times.
+  const isAfterBegin = reservationBeginsAt == null || !isBefore(start, reservationBeginsAt);
+  const isBeforeEnd = reservationEndsAt == null || isBefore(start, reservationEndsAt);
+  if (reservationBeginsAt == null || reservationEndsAt == null) {
+    return isAfterBegin && isBeforeEnd;
+  }
+  if (reservationBeginsAt.getTime() === reservationEndsAt.getTime()) {
+    return false;
+  }
+  if (isBefore(reservationBeginsAt, reservationEndsAt)) {
+    return isAfterBegin && isBeforeEnd;
+  }
+  return isAfterBegin || isBeforeEnd;
 }
 
 export type ReservationUnitReservableProps = {
@@ -305,19 +315,18 @@ function isRangeReservable_({
     return false;
   }
 
-  const isSlotReservable = (slot: Date) => {
-    const isInFrame = isSlotWithinTimeframe(
-      slot,
-      reservationsMinDaysBefore,
-      reservationsMaxDaysBefore,
-      reservationBeginsAt,
-      reservationEndsAt
-    );
-    const collides = doesSlotCollideWithApplicationRounds(slot, activeApplicationRounds);
-    return isInFrame && !collides;
-  };
-
-  return range.every((slot) => isSlotReservable(slot));
+  // The backend checks the reservation window and the days before for the begin time only.
+  const isInFrame = isSlotWithinTimeframe(
+    start,
+    reservationsMinDaysBefore,
+    reservationsMaxDaysBefore,
+    reservationBeginsAt,
+    reservationEndsAt
+  );
+  // The end is checked too. A reservation that ends at midnight when a round begins is not reservable.
+  // The backend does the same: it compares the date of the end with the round days.
+  const collides = range.some((slot) => doesSlotCollideWithApplicationRounds(slot, activeApplicationRounds));
+  return isInFrame && !collides;
 }
 
 function getBufferedEventTimes(
