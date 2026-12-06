@@ -27,6 +27,14 @@ const min = (a: number, b: number) => (a < b ? a : b);
 const max = (a: number, b: number) => (a > b ? a : b);
 const utcDate = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 
+// The days are counted in UTC, so a DST change does not move them.
+// The result is a calendar day, so return it at local midnight like the other dates of the UI.
+// UTC midnight is the day before in a zone west of UTC.
+function utcDayToLocalMidnight(time: number): Date {
+  const day = new Date(time);
+  return new Date(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate());
+}
+
 export function generateReservations(props: TimeSelectionFormValues) {
   const vals = props;
 
@@ -72,7 +80,7 @@ export function generateReservations(props: TimeSelectionFormValues) {
       .filter((time) => repeatOnDays.includes(dayOfWeek(time)))
       .flatMap((x) => eachDayOfInterval(x, eDay, repeatPattern === "weekly" ? 7 : 14))
       .map((day) => ({
-        date: new Date(day),
+        date: utcDayToLocalMidnight(day),
         startTime,
         endTime,
       }))

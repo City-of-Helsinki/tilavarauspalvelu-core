@@ -20,6 +20,8 @@ import {
   formatDate,
   parseUIDateUnsafe,
   formatApiDateUnsafe,
+  formatApiDate,
+  formatApiDateInHelsinki,
   formatTime,
 } from "ui/src/modules/date-utils";
 import { calculateMedian, createNodeId, filterNonNullable, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
@@ -159,7 +161,10 @@ function SeriesPageInner({ pk }: { pk: number }) {
   // needs to only be run when the query data changes (first fetch is null)
   // can't change when the form values change -> otherwise we overwrite user selection
   useEffect(() => {
-    const compareList = reservationSeries?.reservations.map((x) => new Date(x.beginsAt));
+    // Compare calendar days in Helsinki. In another zone, an early reservation falls on the day before.
+    const existingDaySet = new Set(
+      (reservationSeries?.reservations ?? []).map((x) => formatApiDateInHelsinki(new Date(x.beginsAt)))
+    );
     const values = convertToForm(reservationSeries);
     const vals = {
       startingDate: values.startingDate,
@@ -170,7 +175,7 @@ function SeriesPageInner({ pk }: { pk: number }) {
       repeatOnDays: values.repeatOnDays,
     };
     const result = generateReservations(vals);
-    const removed = result.filter((x) => compareList?.find((y) => isSameDay(y, x.date)) == null);
+    const removed = result.filter((x) => !existingDaySet.has(formatApiDate(x.date)));
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
     setRemovedReservations(removed);
   }, [reservationSeries]);
