@@ -6,7 +6,7 @@ import styled from "styled-components";
 import { Card } from "ui/src/components";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { ApplicationRoundStatusLabel } from "ui/src/components/statuses";
-import { formatDateRange, parseValidDateObject } from "ui/src/modules/date-utils";
+import { formatDateRange, parseApiDate } from "ui/src/modules/date-utils";
 import { Flex, fontMedium } from "ui/src/styled";
 import type { ApplicationRoundCardFragment } from "@gql/gql-types";
 import { getApplicationRoundUrl } from "@/modules/urls";
@@ -40,13 +40,9 @@ function ReservationPeriod({
   return (
     <Flex $gap="xs" $direction="row" $alignItems="center">
       <IconCalendar size={IconSize.ExtraSmall} />
-      {formatDateRange(
-        parseValidDateObject(reservationPeriodBeginDate),
-        parseValidDateObject(reservationPeriodEndDate),
-        {
-          includeWeekday: false,
-        }
-      )}
+      {formatDateRange(parseApiDate(reservationPeriodBeginDate), parseApiDate(reservationPeriodEndDate), {
+        includeWeekday: false,
+      })}
     </Flex>
   );
 }

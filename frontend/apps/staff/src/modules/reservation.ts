@@ -11,8 +11,8 @@ import {
   formatDuration,
   formatTimeRange,
   fromApiDateTime,
-  parseValidDateObject,
   formatDateTime,
+  parseApiDate,
 } from "ui/src/modules/date-utils";
 import { filterNonNullable, sort, toNumber } from "ui/src/modules/helpers";
 import { PriceUnit, ReservationTypeChoice } from "@gql/gql-types";
@@ -176,7 +176,7 @@ function createRecurringTagString(reservation: CreateTagStringFragment, t: TFunc
     return "";
   }
 
-  const recurringTag = formatDateRange(parseValidDateObject(beginDate), parseValidDateObject(endDate), {
+  const recurringTag = formatDateRange(parseApiDate(beginDate ?? ""), parseApiDate(endDate ?? ""), {
     includeWeekday: false,
   });
   const unitTag = reservationUnitName(reservation.reservationUnit);

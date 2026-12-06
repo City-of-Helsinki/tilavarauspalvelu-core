@@ -14,7 +14,13 @@ import { ApplicationTimePreview } from "ui/src/components/ApplicationTimePreview
 import { ApplicationStatusLabel } from "ui/src/components/statuses";
 import { useDisplayError } from "ui/src/hooks";
 import { breakpoints } from "ui/src/modules/const";
-import { formatDateRange, formatDateTime, formatDuration, parseValidDateObject } from "ui/src/modules/date-utils";
+import {
+  formatDateRange,
+  formatDateTime,
+  formatDuration,
+  parseValidDateObject,
+  parseApiDate,
+} from "ui/src/modules/date-utils";
 import { createNodeId, filterNonNullable, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { CenterSpinner, Flex, fontMedium, H1, H3, H4, TitleSection } from "ui/src/styled";
 import {
@@ -400,8 +406,8 @@ function ApplicationSectionDetails({
   const previewId = `requested-times-${section.pk ?? "unknown"}`;
   const heading = `${application.pk ?? "-"}-${section.pk ?? "-"} ${section.name}`;
 
-  const beginDate = parseValidDateObject(section.reservationsBeginDate);
-  const endDate = parseValidDateObject(section.reservationsEndDate);
+  const beginDate = parseApiDate(section.reservationsBeginDate);
+  const endDate = parseApiDate(section.reservationsEndDate);
   const dates = formatDateRange(beginDate, endDate);
   const ageGroup = section.ageGroup
     ? t("common:agesSuffix", {
