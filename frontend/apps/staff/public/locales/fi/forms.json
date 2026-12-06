@@ -62,6 +62,8 @@
     "access type duplicate beginDate": "Kulkutavoilla on oltava eri alkamisajat",
     "access type invalid beginDate": "Kulkutavalla on virheellinen alkamisaika",
     "access types are required for publish": "Varausyksikölle täytyy määrittää vähintään yksi kulkutapa ennen julkaisua",
-    "Begin can't be in the future": "Valitse tämä päivä tai aiempi päivä."
+    "Begin can't be in the future": "Valitse tämä päivä tai aiempi päivä.",
+    "End date can't be before begin date": "Loppupäivä ei voi olla ennen alkupäivää",
+    "Max can't be less than min": "Enimmäisarvo ei voi olla pienempi kuin vähimmäisarvo"
   }
 }
