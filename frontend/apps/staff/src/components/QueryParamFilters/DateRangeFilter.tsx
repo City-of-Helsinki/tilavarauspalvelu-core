@@ -5,6 +5,7 @@ import type { Control, FieldValues, Path, UseControllerProps } from "react-hook-
 import { DateInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
+import { getTranslatedError } from "@/modules/helpers";
 
 const DateRangeFilterWrapper = styled.div`
   display: grid;
@@ -32,9 +33,9 @@ export function ControlledDateRangeFilter<T extends FieldValues>({
   nameEnd,
   control,
 }: ControlledDateRangeFilterProps<T>): ReactElement {
-  const { t } = useTranslation("filters");
-  const { field: fieldBegin } = useController({ name: nameBegin, control });
-  const { field: fieldEnd } = useController({ name: nameEnd, control });
+  const { t } = useTranslation();
+  const { field: fieldBegin, fieldState: fieldStateBegin } = useController({ name: nameBegin, control });
+  const { field: fieldEnd, fieldState: fieldStateEnd } = useController({ name: nameEnd, control });
 
   const beginFilter = fieldBegin.value;
   const endFilter = fieldEnd.value;
@@ -53,18 +54,20 @@ export function ControlledDateRangeFilter<T extends FieldValues>({
       <DateInput
         language="fi"
         id={names.begin}
-        label={t(`label.${names.begin.toString()}`)}
-        placeholder={t(`placeholder.${names.begin.toString()}`)}
+        label={t(`filters:label.${names.begin.toString()}`)}
+        placeholder={t(`filters:placeholder.${names.begin.toString()}`)}
         onChange={(val: string) => handleChange(val, names.begin)}
         value={beginFilter ?? ""}
+        errorText={getTranslatedError(t, fieldStateBegin.error?.message)}
       />
       <DateInput
         language="fi"
         id={names.end}
-        label={t(`label.${names.end.toString()}`)}
-        placeholder={t(`placeholder.${names.end.toString()}`)}
+        label={t(`filters:label.${names.end.toString()}`)}
+        placeholder={t(`filters:placeholder.${names.end.toString()}`)}
         onChange={(val: string) => handleChange(val, names.end)}
         value={endFilter ?? ""}
+        errorText={getTranslatedError(t, fieldStateEnd.error?.message)}
       />
     </DateRangeFilterWrapper>
   );

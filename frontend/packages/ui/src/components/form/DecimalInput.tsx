@@ -1,6 +1,6 @@
 // A decimal number input that accepts a comma or a dot as the decimal separator.
 // It is a text input, because a number input does not accept a comma in all browsers.
-// For whole numbers, use ControlledNumberInput with integerOnly.
+// With isInteger, it accepts only whole numbers. In a form that uses number inputs, use ControlledNumberInput with integerOnly.
 // In a react-hook-form form, use ControlledDecimalInput.
 import React, { useState } from "react";
 import { TextInput, Tooltip } from "hds-react";
@@ -12,17 +12,22 @@ export type DecimalInputProps = Readonly<{
   onChange: (value: number | null) => void;
   // a minus sign is allowed only if min is negative or not set
   min?: number;
+  // ignore the decimal separators
+  isInteger?: boolean;
   required?: boolean;
   label: string;
   tooltipText?: string;
   helperText?: string;
   errorText?: string;
+  placeholder?: string;
   style?: React.CSSProperties;
   className?: string;
 }>;
 
 const DECIMAL_PATTERN = /^\d*([.,]\d*)?$/;
 const SIGNED_DECIMAL_PATTERN = /^-?\d*([.,]\d*)?$/;
+const INTEGER_PATTERN = /^\d*$/;
+const SIGNED_INTEGER_PATTERN = /^-?\d*$/;
 
 function parseDecimal(text: string): number | null {
   return toNumber(text.replace(",", "."));
@@ -36,15 +41,24 @@ function formatDecimal(value: number | null | undefined): string {
   return String(value).replace(".", ",");
 }
 
+function getPattern(isInteger: boolean, isNegativeAllowed: boolean): RegExp {
+  if (isInteger) {
+    return isNegativeAllowed ? SIGNED_INTEGER_PATTERN : INTEGER_PATTERN;
+  }
+  return isNegativeAllowed ? SIGNED_DECIMAL_PATTERN : DECIMAL_PATTERN;
+}
+
 export function DecimalInput({
   id,
   value,
   onChange,
   min,
+  isInteger = false,
   required,
   label,
   helperText,
   errorText,
+  placeholder,
   style,
   className,
   tooltipText,
@@ -61,7 +75,7 @@ export function DecimalInput({
   }
 
   const isNegativeAllowed = min == null || min < 0;
-  const pattern = isNegativeAllowed ? SIGNED_DECIMAL_PATTERN : DECIMAL_PATTERN;
+  const pattern = getPattern(isInteger, isNegativeAllowed);
 
   // A change that does not give a decimal number is ignored, so typing and pasting work the same way.
   const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,11 +91,12 @@ export function DecimalInput({
     <TextInput
       value={text}
       onChange={handleChange}
-      inputMode="decimal"
+      inputMode={isInteger ? "numeric" : "decimal"}
       required={required}
       id={id}
       label={label}
       helperText={helperText}
+      placeholder={placeholder}
       errorText={filterEmpty(errorText) ?? undefined}
       invalid={filterEmpty(errorText) != null}
       style={style}
