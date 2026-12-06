@@ -25,7 +25,7 @@ const TimeSelectionSchemaBase = z.object({
   endingDate: z.string(),
   startTime: z.string(),
   endTime: z.string(),
-  repeatOnDays: z.array(z.enum(Weekday)).min(1).max(7),
+  repeatOnDays: z.array(z.enum(Weekday)).min(1, { error: "Array must contain at least 1 element(s)" }).max(7),
   repeatPattern: z.literal("weekly").or(z.literal("biweekly")),
 });
 
