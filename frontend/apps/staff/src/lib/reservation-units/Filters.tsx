@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
 import styled from "styled-components";
@@ -8,7 +9,6 @@ import { ShowAllContainer } from "ui/src/components";
 import { SearchButton, SearchButtonContainer } from "ui/src/components/SearchButton";
 import { mapFormToSearchParams } from "ui/src/modules/search";
 import { Flex } from "ui/src/styled";
-import type { ReservationUnitPublishingState } from "@gql/gql-types";
 import {
   ControlledSearchFilter,
   ControlledMultiSelectFilter,
@@ -19,6 +19,8 @@ import { getFilterSearchParams } from "@/hooks/useGetFilterSearchParams";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 import { translateTag } from "@/modules/search";
 import type { TagOptionsList } from "@/modules/search";
+import { ReservationUnitSearchFormSchema } from "@/schemas";
+import type { ReservationUnitSearchFormValues } from "@/schemas";
 
 const MoreWrapper = styled(ShowAllContainer)`
   .ShowAllContainer__ToggleButton {
@@ -29,19 +31,7 @@ const MoreWrapper = styled(ShowAllContainer)`
   }
 `;
 
-type SearchFormValues = {
-  search: string;
-  unit: number[];
-  reservationUnitType: number[];
-  reservationUnitState: ReservationUnitPublishingState[];
-  unitGroup: number[];
-  maxPersonsGte?: number;
-  maxPersonsLte?: number;
-  surfaceAreaGte?: number;
-  surfaceAreaLte?: number;
-};
-
-function mapParamsToForm(searchParams: ReadonlyURLSearchParams): SearchFormValues {
+function mapParamsToForm(searchParams: ReadonlyURLSearchParams): ReservationUnitSearchFormValues {
   const {
     unitFilter,
     reservationUnitTypeFilter,
@@ -78,11 +68,12 @@ export function Filters({
   const searchParams = useSearchParams();
 
   const defaultValues = mapParamsToForm(searchParams);
-  const form = useForm<SearchFormValues>({
+  const form = useForm<ReservationUnitSearchFormValues>({
     defaultValues,
+    resolver: zodResolver(ReservationUnitSearchFormSchema),
   });
 
-  const onSubmit: (data: SearchFormValues) => Promise<void> = async (data) => {
+  const onSubmit: (data: ReservationUnitSearchFormValues) => Promise<void> = async (data) => {
     await setSearchParams(mapFormToSearchParams(data));
   };
 
@@ -125,12 +116,14 @@ export function Filters({
           label={t("filters:label.maxPersons")}
           minName="maxPersonsGte"
           maxName="maxPersonsLte"
+          isInteger
         />
         <ControlledRangeNumberFilter
           control={control}
           label={t("filters:label.surfaceArea")}
           minName="surfaceAreaGte"
           maxName="surfaceAreaLte"
+          isInteger
         />
       </MoreWrapper>
       <SearchButtonContainer>

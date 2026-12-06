@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
 import styled from "styled-components";
@@ -10,7 +11,6 @@ import { SearchButton, SearchButtonContainer } from "ui/src/components/SearchBut
 import { mapParamToInteger } from "ui/src/modules/helpers";
 import { mapFormToSearchParams } from "ui/src/modules/search";
 import { Flex } from "ui/src/styled";
-import type { OrderStatusWithFree, ReservationTypeChoice, ReservationStateChoice } from "@gql/gql-types";
 import {
   ControlledCheckboxFilter,
   ControlledMultiSelectFilter,
@@ -24,6 +24,8 @@ import { useFilterOptions } from "@/hooks/useFilterOptions";
 import { getFilterSearchParams } from "@/hooks/useGetFilterSearchParams";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 import { translateTag } from "@/modules/search";
+import { ReservationSearchFormSchema } from "@/schemas";
+import type { ReservationSearchFormValues } from "@/schemas";
 
 const MoreWrapper = styled(ShowAllContainer)`
   .ShowAllContainer__ToggleButton {
@@ -31,25 +33,7 @@ const MoreWrapper = styled(ShowAllContainer)`
   }
 `;
 
-type SearchFormValues = {
-  reservationType: ReservationTypeChoice[];
-  state: ReservationStateChoice[];
-  reservationUnit: number[];
-  search?: string;
-  dateGte?: string;
-  dateLte?: string;
-  unit: number[];
-  reservationUnitType: number[];
-  minPrice?: number;
-  maxPrice?: number;
-  orderStatus: OrderStatusWithFree[];
-  createdAtGte?: string;
-  createdAtLte?: string;
-  recurring?: "only" | "onlyNot" | undefined;
-  freeOfCharge?: boolean;
-};
-
-function mapParamsToForm(searchParams: ReadonlyURLSearchParams): SearchFormValues {
+function mapParamsToForm(searchParams: ReadonlyURLSearchParams): ReservationSearchFormValues {
   const {
     unitFilter,
     reservationStatusFilter,
@@ -106,15 +90,16 @@ export function Filters({
   const options = useFilterOptions(unitFilter);
 
   const defaultValues = mapParamsToForm(searchParams);
-  const form = useForm<SearchFormValues>({
+  const form = useForm<ReservationSearchFormValues>({
     defaultValues,
+    resolver: zodResolver(ReservationSearchFormSchema),
   });
   const { handleSubmit, control, reset } = form;
   useEffect(() => {
     reset(mapParamsToForm(searchParams));
   }, [searchParams, reset]);
 
-  const onSubmit: (data: SearchFormValues) => Promise<void> = async (data) => {
+  const onSubmit: (data: ReservationSearchFormValues) => Promise<void> = async (data) => {
     await setSearchParams(mapFormToSearchParams(data));
   };
 

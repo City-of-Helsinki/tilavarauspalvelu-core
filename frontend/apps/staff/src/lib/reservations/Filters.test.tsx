@@ -99,4 +99,44 @@ describe("reservations Filters", () => {
 
     expect(screen.getByLabelText("filters:label.searchReservation")).toBeInTheDocument();
   });
+
+  it("accepts a decimal comma in the price", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    // A value in the more filters opens them
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("maxPrice=10"));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters />);
+
+    await user.type(screen.getByPlaceholderText("filters:placeholder.minPrice"), "6,5");
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(setSearchParams).toHaveBeenCalledTimes(1);
+    const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
+    expect(params.get("minPrice")).toBe("6.5");
+    expect(params.get("maxPrice")).toBe("10");
+  });
+
+  it.for([
+    { query: "minPrice=12&maxPrice=6", error: "forms:errors.Max can't be less than min" },
+    { query: "dateGte=19.10.2026&dateLte=8.10.2026", error: "forms:errors.End date can't be before begin date" },
+    {
+      query: "createdAtGte=19.10.2026&createdAtLte=8.10.2026",
+      error: "forms:errors.End date can't be before begin date",
+    },
+    { query: "dateGte=40.10.2026&dateLte=1.11.2026", error: "forms:errors.Invalid date" },
+  ])("does not search with $query", async ({ query, error }) => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams(query));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters />);
+
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(await screen.findByText(error)).toBeInTheDocument();
+    expect(setSearchParams).not.toHaveBeenCalled();
+  });
 });
