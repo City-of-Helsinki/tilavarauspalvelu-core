@@ -403,8 +403,16 @@ export const ReservationUnitEditSchema = z
     bufferTimeBefore: z.number(),
     bufferType: bufferTimeSchema,
     maxReservationsPerUser: z.number().int({ error: "integer" }).nullable(),
-    maxPersons: z.number().int({ error: "integer" }).min(0).nullable(),
-    minPersons: z.number().int({ error: "integer" }).min(0).nullable(),
+    maxPersons: z
+      .number()
+      .int({ error: "integer" })
+      .min(0, { error: "Number must be greater than or equal to 0" })
+      .nullable(),
+    minPersons: z
+      .number()
+      .int({ error: "integer" })
+      .min(0, { error: "Number must be greater than or equal to 0" })
+      .nullable(),
     maxReservationDuration: z.number().nullable(),
     minReservationDuration: z.number().nullable(),
     pk: z.number(),
