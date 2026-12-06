@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "next-i18next/pages";
+import { withTimeZone } from "./__test__/mocks";
 import {
   parseValidDateObject,
   formatTime,
@@ -12,6 +13,7 @@ import {
   formatDuration,
   formatDurationRange,
   formatApiDate,
+  formatApiDateInHelsinki,
   formatApiDateUnsafe,
   formatApiTime,
   formatApiTimeUnsafe,
@@ -222,6 +224,16 @@ describe("formatting", () => {
       const result = formatTimeRange(0, 60); // 00:00 to 01:00
       expect(result).toBe("0:00–1:00");
     });
+
+    it("shows an end at midnight as the end of the day", () => {
+      const result = formatTimeRange(20 * 60, 0);
+      expect(result).toBe("20:00–24:00");
+    });
+
+    it("shows only the begin time without an end", () => {
+      const result = formatTimeRange(20 * 60, null);
+      expect(result).toBe("20:00");
+    });
   });
 
   describe("formatDateRange", () => {
@@ -376,6 +388,29 @@ describe("formatting", () => {
         abbreviated: false,
       });
       expect(result).toBe("common:hour–common:hour");
+    });
+  });
+
+  describe("formatApiDateInHelsinki", () => {
+    it.each(["Europe/Helsinki", "UTC", "America/New_York", "Asia/Tokyo"])(
+      "gives the Helsinki day of an early morning time in %s",
+      (timeZone) => {
+        withTimeZone(timeZone, () => {
+          // 2026-06-01 01:30 in Helsinki
+          expect(formatApiDateInHelsinki(new Date("2026-05-31T22:30:00Z"))).toBe("2026-06-01");
+        });
+      }
+    );
+
+    it("gives the Helsinki day of a late evening time in Tokyo", () => {
+      withTimeZone("Asia/Tokyo", () => {
+        // 2026-06-01 23:30 in Helsinki
+        expect(formatApiDateInHelsinki(new Date("2026-06-01T20:30:00Z"))).toBe("2026-06-01");
+      });
+    });
+
+    it("returns null for an invalid date", () => {
+      expect(formatApiDateInHelsinki(new Date("invalid"))).toBeNull();
     });
   });
 

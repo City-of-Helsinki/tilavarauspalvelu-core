@@ -1,4 +1,5 @@
-import { describe, expect, it, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
+import { withTimeZone } from "./__test__/mocks";
 import {
   parseApiDate,
   parseApiDateAsHelsinkiEndOfDay,
@@ -7,6 +8,7 @@ import {
   parseUIDateUnsafe,
   dateForInput,
   timeForInput,
+  parseStringTimeStruct,
   isValidDate,
   dateToMinutes,
   minutesToHoursString,
@@ -14,18 +16,6 @@ import {
   setMondayFirst,
   setSundayFirst,
 } from "./conversion";
-
-function withTimeZone(timeZone: string, callback: () => void) {
-  const originalTz = process.env.TZ;
-  process.env.TZ = timeZone;
-  try {
-    callback();
-  } finally {
-    // Assigning undefined stores the string "undefined", which Node reads as UTC.
-    if (originalTz === undefined) delete process.env.TZ;
-    else process.env.TZ = originalTz;
-  }
-}
 
 describe("conversion", () => {
   describe("fromApiDate", () => {
@@ -167,31 +157,193 @@ describe("conversion", () => {
     });
   });
 
+  describe("parseStringTimeStruct", () => {
+    it("parses valid time string with double digits", () => {
+      const result = parseStringTimeStruct("15:30");
+
+      expect(result).toEqual({
+        hours: 15,
+        minutes: 30,
+        seconds: 0,
+      });
+    });
+
+    it("parses valid time string with single digit hours", () => {
+      const result = parseStringTimeStruct("9:30");
+
+      expect(result).toEqual({
+        hours: 9,
+        minutes: 30,
+        seconds: 0,
+      });
+    });
+
+    it("parses valid time string with single digit minutes", () => {
+      const result = parseStringTimeStruct("15:05");
+
+      expect(result).toEqual({
+        hours: 15,
+        minutes: 5,
+        seconds: 0,
+      });
+    });
+
+    it("parses valid time string with single digits for both", () => {
+      const result = parseStringTimeStruct("9:05");
+
+      expect(result).toEqual({
+        hours: 9,
+        minutes: 5,
+        seconds: 0,
+      });
+    });
+
+    it("handles midnight", () => {
+      const result = parseStringTimeStruct("00:00");
+
+      expect(result).toEqual({
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+      });
+    });
+
+    it("handles end of day", () => {
+      const result = parseStringTimeStruct("23:59");
+
+      expect(result).toEqual({
+        hours: 23,
+        minutes: 59,
+        seconds: 0,
+      });
+    });
+
+    it("returns null for empty string", () => {
+      const result = parseStringTimeStruct("");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for string without colon", () => {
+      const result = parseStringTimeStruct("1530");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for string with only hours", () => {
+      const result = parseStringTimeStruct("15:");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for string with only minutes", () => {
+      const result = parseStringTimeStruct(":30");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for hours out of range (too high)", () => {
+      const result = parseStringTimeStruct("25:30");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for hours out of range (negative)", () => {
+      const result = parseStringTimeStruct("-1:30");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for minutes out of range (too high)", () => {
+      const result = parseStringTimeStruct("15:60");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for minutes out of range (negative)", () => {
+      const result = parseStringTimeStruct("15:-1");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for non-numeric hours", () => {
+      const result = parseStringTimeStruct("abc:30");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for non-numeric minutes", () => {
+      const result = parseStringTimeStruct("15:abc");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for decimal hours", () => {
+      const result = parseStringTimeStruct("1.5:30");
+      expect(result).toBeNull();
+    });
+
+    it("returns null for completely invalid format", () => {
+      const result = parseStringTimeStruct("invalid");
+      expect(result).toBeNull();
+    });
+
+    it("ignores extra parts with multiple colons", () => {
+      const result = parseStringTimeStruct("15:30:45");
+      expect(result).toEqual({
+        hours: 15,
+        minutes: 30,
+        seconds: 0,
+      });
+    });
+
+    it("handles edge case: hour 24 should be invalid", () => {
+      const result = parseStringTimeStruct("24:00");
+      expect(result).toBeNull();
+    });
+
+    it("handles leading zeros correctly", () => {
+      const result = parseStringTimeStruct("08:09");
+
+      expect(result).toEqual({
+        hours: 8,
+        minutes: 9,
+        seconds: 0,
+      });
+    });
+  });
+
   describe("timeForInput", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date(2023, 11, 25, 8, 15) });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it("handles Date object", () => {
-      const date = new Date("2023-12-25T15:30:00");
-      const result = timeForInput(date);
-      expect(result).toMatch(/\d{2}:\d{2}/); // Check format but not exact time due to timezone
+      const result = timeForInput(new Date(2023, 11, 25, 15, 30));
+      expect(result).toBe("15:30");
     });
 
     it("handles valid time string", () => {
       const result = timeForInput("15:30");
-      expect(result).toMatch(/\d{2}:\d{2}/); // Format check
+      expect(result).toBe("15:30");
     });
 
-    it("handles single digit hours", () => {
+    it("pads single digit hours", () => {
       const result = timeForInput("9:30");
-      expect(result).toMatch(/\d{2}:\d{2}/); // Should pad to 09:30
+      expect(result).toBe("09:30");
+    });
+
+    it("drops the seconds of an API time", () => {
+      const result = timeForInput("15:30:00");
+      expect(result).toBe("15:30");
     });
 
     it("handles ISO string", () => {
-      const result = timeForInput("2023-12-25T15:30:00.000Z");
-      expect(result).toMatch(/\d{2}:\d{2}/); // Check format
+      const result = timeForInput("2023-12-25T13:30:00.000Z");
+      expect(result).toBe("15:30");
     });
 
     it("falls back to current time on invalid input", () => {
       const result = timeForInput("invalid");
-      expect(result).toMatch(/\d{2}:\d{2}/); // Should still be time format
+      expect(result).toBe("08:15");
+    });
+
+    it("falls back to current time on an invalid time", () => {
+      const result = timeForInput("25:30");
+      expect(result).toBe("08:15");
     });
   });
 
