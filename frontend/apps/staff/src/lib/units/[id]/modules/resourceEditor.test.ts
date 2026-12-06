@@ -65,13 +65,22 @@ describe("ResourceUpdateSchema", () => {
   });
 
   describe("invalid inputs", () => {
-    it("rejects empty nameFi", () => {
-      const data = {
-        nameFi: "",
-        space: 5,
-      };
+    it("rejects empty nameFi with a translation key", () => {
+      const result = ResourceUpdateSchema.safeParse({ nameFi: "", space: 5 });
 
-      expect(() => ResourceUpdateSchema.parse(data)).toThrow();
+      expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["nameFi"], message: "Required" })]);
+    });
+
+    it("rejects space 0 with a translation key", () => {
+      const result = ResourceUpdateSchema.safeParse({ nameFi: "Test", space: 0 });
+
+      expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["space"], message: "Required" })]);
+    });
+
+    it("rejects null space with a translation key", () => {
+      const result = ResourceUpdateSchema.safeParse({ nameFi: "Test", space: null });
+
+      expect(result.error?.issues).toEqual([expect.objectContaining({ path: ["space"], message: "Required" })]);
     });
 
     it("rejects nameFi longer than 80 characters", () => {
