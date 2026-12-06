@@ -6,7 +6,7 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 import styled from "styled-components";
 import { errorToast } from "ui/src/components/toast";
 import { breakpoints } from "ui/src/modules/const";
-import { formatDate, parseValidDateObject } from "ui/src/modules/date-utils";
+import { formatDate, parseValidDateObject, parseApiDate } from "ui/src/modules/date-utils";
 import { createNodeId, filterNonNullable, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { H1, H3, SemiBold, Strong, CenterSpinner, Flex, TitleSection } from "ui/src/styled";
 import { useApplicationRoundCriteriaQuery, UserPermissionChoice } from "@gql/gql-types";
@@ -88,10 +88,10 @@ function Criteria({ applicationRoundPk }: { applicationRoundPk: number }): React
         <div>
           <H3>{t("applicationRound:reservationPeriodTitle")}</H3>
           <div>
-            {t("common:begins")} {formatDate(parseValidDateObject(applicationRound.reservationPeriodBeginDate))}
+            {t("common:begins")} {formatDate(parseApiDate(applicationRound.reservationPeriodBeginDate))}
           </div>
           <div>
-            {t("common:ends")} {formatDate(parseValidDateObject(applicationRound.reservationPeriodEndDate))}
+            {t("common:ends")} {formatDate(parseApiDate(applicationRound.reservationPeriodEndDate))}
           </div>
         </div>
       </Accordion>

@@ -7,7 +7,13 @@ import { ConfirmationDialog } from "ui/src/components/ConfirmationDialog";
 import { successToast } from "ui/src/components/toast";
 import { useDisplayError } from "ui/src/hooks";
 import { breakpoints } from "ui/src/modules/const";
-import { dateToMinutes, formatDate, formatTimeRange, parseValidDateObject } from "ui/src/modules/date-utils";
+import {
+  dateToMinutes,
+  formatDate,
+  formatTimeRange,
+  parseApiDateAsHelsinkiEndOfDay,
+  parseValidDateObject,
+} from "ui/src/modules/date-utils";
 import { ButtonContainer, Flex, NoWrap } from "ui/src/styled";
 import {
   AccessType,
@@ -306,8 +312,10 @@ function AccessCodeChangeRepairButton({
   const unitPk = reservation?.reservationUnit?.unit?.pk;
   const hasManageAccess = hasPermission(user, UserPermissionChoice.CanManageReservations, unitPk);
 
-  const endDate = reservation.reservationSeries?.endDate || reservation.endsAt;
-  const isReservationEnded = new Date() > new Date(endDate);
+  // The end date of a series is a calendar day, so the series ends at the end of that day in Helsinki.
+  const seriesEndDate = reservation.reservationSeries?.endDate;
+  const endsAt = seriesEndDate ? parseApiDateAsHelsinkiEndOfDay(seriesEndDate) : new Date(reservation.endsAt);
+  const isReservationEnded = endsAt != null && new Date() > endsAt;
 
   return (
     <SingleButtonContainer $justifyContent="center" $isRecurring={!!reservation.reservationSeries}>

@@ -21,6 +21,7 @@ import {
   fromUIDateTimeUnsafe,
   formatTime,
   formatDate,
+  parseApiDate,
 } from "ui/src/modules/date-utils";
 import { filterNonNullable } from "ui/src/modules/helpers";
 import { getTimeChangeFormSchemaRefined } from "ui/src/schemas";
@@ -397,10 +398,10 @@ export function EditTimeModal({
                   {reservationSeriesInfoText({
                     weekdays: filterNonNullable(reservation.reservationSeries?.weekdays),
                     begin: reservation.reservationSeries?.beginDate
-                      ? new Date(reservation.reservationSeries.beginDate)
+                      ? (parseApiDate(reservation.reservationSeries.beginDate) ?? undefined)
                       : undefined,
                     end: reservation.reservationSeries?.endDate
-                      ? new Date(reservation.reservationSeries.endDate)
+                      ? (parseApiDate(reservation.reservationSeries.endDate) ?? undefined)
                       : undefined,
                     t,
                   })}
