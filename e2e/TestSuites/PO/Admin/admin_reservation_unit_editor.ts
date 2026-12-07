@@ -1,3 +1,4 @@
+import { graphqlErrorsIn } from "../../../lib/responses";
 import { expect, log, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
@@ -21,6 +22,7 @@ import {
   ADMIN_EDITOR_SECTION_PRICING,
   ADMIN_EDITOR_SECTION_SETTINGS,
   ADMIN_EDITOR_SPACES,
+  ADMIN_EDITOR_START_INTERVAL,
   ADMIN_EDITOR_TYPE,
   ADMIN_TOAST_RESERVATION_UNIT_CREATED_END,
   ADMIN_TOAST_RESERVATION_UNIT_CREATED_START,
@@ -77,6 +79,13 @@ export class AdminReservationUnitEditor extends PageObject {
     await expect(radio, `${group_label} is ${option}`).toBeChecked();
   }
 
+  /** Writes a number in a number field, e.g. 2 */
+  private async fillNumber(field: string, value: string) {
+    const input = this.page.locator(`#${field}`);
+    await input.fill(value);
+    await expect(input, `${field} is ${value}`).toHaveValue(value);
+  }
+
   /** Writes a description in its rich text editor (Quill), which is in the field's container */
   private async fillDescription(field: string, text: string) {
     const editor = this.page.locator(`#${field}-container .ql-editor`);
@@ -120,6 +129,30 @@ export class AdminReservationUnitEditor extends PageObject {
     await this.pick(ADMIN_EDITOR_MAX_DURATION, max_duration);
     await this.pick(ADMIN_EDITOR_RESERVABLE_FROM, reservable_from);
     await this.pick(ADMIN_EDITOR_FORM, reservation_form);
+  }
+
+  /**
+   * Changes the reservation settings that the customer sees: the durations, how often a booking can start, how far
+   * ahead a booking can be made, the days before the start when booking ends, and the bookings a customer can have at
+   * the same time
+   */
+  @step("admin_reservation_unit_editor.Admin Changes Reservation Settings")
+  async adminChangesReservationSettings(
+    min_duration: string,
+    max_duration: string,
+    start_interval: string,
+    reservable_from: string,
+    days_before: string,
+    max_reservations: string
+  ) {
+    await this.openSection(ADMIN_EDITOR_SECTION_SETTINGS);
+    await this.pick(ADMIN_EDITOR_MIN_DURATION, min_duration);
+    await this.pick(ADMIN_EDITOR_MAX_DURATION, max_duration);
+    await this.pick(ADMIN_EDITOR_START_INTERVAL, start_interval);
+    await this.pick(ADMIN_EDITOR_RESERVABLE_FROM, reservable_from);
+    // "Varattavissa viimeistään (vrk ennen)" and "Varauksia enintään per käyttäjä"
+    await this.fillNumber("reservationsMinDaysBefore", days_before);
+    await this.fillNumber("maxReservationsPerUser", max_reservations);
   }
 
   /** Sets the reservation unit free or paid (Maksuton, Maksullinen) */
@@ -194,20 +227,32 @@ export class AdminReservationUnitEditor extends PageObject {
   }
 
   /**
-   * Publishes the saved reservation unit. The save also fetches the reservation unit's opening hours from the opening
-   * hours service (Hauki).
+   * Publishes the saved reservation unit, or the changes of a published one. The save also fetches the reservation
+   * unit's opening hours from the opening hours service (Hauki).
    */
   @step("admin_reservation_unit_editor.Admin Publishes The Reservation Unit")
   async adminPublishesTheReservationUnit() {
-    await this.page.getByRole("button", { name: ADMIN_EDITOR_PUBLISH, exact: true }).click();
-    const toasts = this.page.locator(".Toastify__toast");
-    const saved = toasts.filter({ hasText: ADMIN_TOAST_RESERVATION_UNIT_UPDATED });
+    // The toast of an earlier save can still be shown, so the save's own response tells how the save went
+    const [response] = await Promise.all([
+      this.page.waitForResponse(
+        (candidate) =>
+          candidate.url().includes("/graphql") &&
+          (candidate.request().postData() ?? "").includes("UpdateReservationUnit"),
+        { timeout: BROWSER_TIMEOUT_GLOBAL }
+      ),
+      this.page.getByRole("button", { name: ADMIN_EDITOR_PUBLISH, exact: true }).click(),
+    ]);
+    expect(response.ok(), `The save succeeds (HTTP ${response.status()})`).toBe(true);
+    expect(await graphqlErrorsIn(response, 20_000), "The save has no errors").toBe(false);
     // The reservation unit is saved also when the opening hours service (Hauki) isn't updated
-    const hauki_failed = toasts.filter({ hasText: ADMIN_TOAST_RESERVATION_UNIT_HAUKI_FAILED });
-    await expect(saved.or(hauki_failed).first(), "The reservation unit is saved").toBeVisible({
-      timeout: BROWSER_TIMEOUT_GLOBAL,
-    });
-    if (await hauki_failed.isVisible()) {
+    const result = (await response.json()) as { data?: { updateReservationUnit?: { haukiExportFailed?: boolean } } };
+    const hauki_failed = result.data?.updateReservationUnit?.haukiExportFailed === true;
+    const toast_text = hauki_failed ? ADMIN_TOAST_RESERVATION_UNIT_HAUKI_FAILED : ADMIN_TOAST_RESERVATION_UNIT_UPDATED;
+    await expect(
+      this.page.locator(".Toastify__toast").filter({ hasText: toast_text }).first(),
+      "The reservation unit is saved"
+    ).toBeVisible({ timeout: BROWSER_TIMEOUT_GLOBAL });
+    if (hauki_failed) {
       await log("The reservation unit is saved, but the opening hours service (Hauki) isn't updated", {
         level: "WARN",
       });

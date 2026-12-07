@@ -316,6 +316,25 @@ export class DataModification extends PageObject {
     return `${current_date.getDate()}.${current_date.getMonth() + 1}.${current_date.getFullYear()}`;
   }
 
+  /**
+   * Returns the weekday of next week in format d.M.yyyy, e.g. 9.12.2026 for "Wednesday" on 4.12.2026. The week starts
+   * on Monday, so next week's Wednesday is 3 to 9 days ahead.
+   */
+  @step("data_modification.Get Date Of Next Week")
+  // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step
+  async getDateOfNextWeek(weekday: string, today = new Date()) {
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const day_index = days.indexOf(weekday);
+    expect(day_index, `"${weekday}" is a day of the week`).toBeGreaterThanOrEqual(0);
+
+    // The days since this week's Monday (getDay() is 0 on Sunday)
+    const days_from_monday = (today.getDay() + 6) % 7;
+    const date = addToDate(today, { days: 7 - days_from_monday + day_index });
+
+    // Without leading zeros in day and month
+    return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
+  }
+
   /** Returns the text with the current date and time, e.g. "Uusi yksikkö 2.12. 14.05.33". */
   @step("data_modification.Add Time Stamp")
   // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step

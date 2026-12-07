@@ -1,6 +1,6 @@
 /**
- * Desktop tests where a customer books and an admin handles the booking, and where an admin creates a reservation unit
- * that the customer finds.
+ * Desktop tests where a customer books and an admin handles the booking, and where an admin creates and changes a
+ * reservation unit that the customer finds.
  */
 import type { Booking } from "./booking";
 import { test } from "./fixtures";
@@ -250,6 +250,43 @@ test.describe(
           // The search shows only the units that have free times
           await appUser.userFindsTheUnit(reservationUnit.name);
           await appUser.userChecksTheNewReservationUnit(reservationUnit);
+        });
+      }
+    );
+
+    test(
+      "Admin closes a day and changes reservation settings and User sees them",
+      { tag: ["@combined-test-data-set-4", "@closed-day-and-reservation-settings"] },
+      async ({ appAdmin, appCommon, appUser, dataModification, session, state }) => {
+        // The closed day, and the first open day after it
+        const closedDay = await dataModification.getDateOfNextWeek("Wednesday");
+        const openDay = await dataModification.getDateOfNextWeek("Thursday");
+
+        let reservationUnit: NewReservationUnit;
+        await test.step("Admin logs in and creates reservation unit with opening hours and a closed day", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          reservationUnit = await appAdmin.adminCreatesReservationUnitWithOpeningHours(
+            UNIT_LOCATION,
+            NEW_RESERVATION_UNIT_SPACE,
+            closedDay
+          );
+        });
+
+        await test.step("Admin changes reservation settings", async () => {
+          await appAdmin.adminChangesReservationSettingsAndPublishes();
+        });
+
+        await test.step("User sees the closed day in the search", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appUser.userChecksTheClosedDayInTheSearch(reservationUnit, closedDay, openDay);
+          await appUser.userOpensTheUnitFromTheSearchCard(reservationUnit, closedDay);
+        });
+
+        await test.step("User sees the changed settings and the closed day on the unit's page", async () => {
+          await appUser.userChecksTheNewReservationUnit(reservationUnit);
+          await appUser.userChecksTheChangedReservationSettings();
+          await appUser.userChecksTheClosedDayOnTheUnitPage(closedDay, openDay);
         });
       }
     );

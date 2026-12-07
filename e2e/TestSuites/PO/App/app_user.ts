@@ -9,6 +9,9 @@ import type { NewReservationUnit } from "../../reservation-unit";
 import {
   AGEGROUP_OF_PERSONS,
   ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL,
+  CHANGED_SETTINGS_DURATIONS,
+  CHANGED_SETTINGS_HEADER_DURATION,
+  CHANGED_SETTINGS_RESERVATION_INFO,
   EMPTY_STATE_MESSAGE_RECURRING_APPLICATIONS,
   HOME_CITY,
   IN_RESERVATIONS_STATUS_CANCELED,
@@ -16,7 +19,12 @@ import {
   MYBOOKINGS_STATUS_CANCELED,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
+  NEW_RESERVATION_UNIT_ACCESS_TYPE,
   NEW_RESERVATION_UNIT_DESCRIPTION,
+  NEW_RESERVATION_UNIT_OPENS,
+  NEW_RESERVATION_UNIT_PERSONS,
+  NEW_RESERVATION_UNIT_PRICING,
+  NEW_RESERVATION_UNIT_TYPE,
   PURPOSE_OF_THE_BOOKING,
   REASON_FOR_CANCELLATION,
   RECURRING_BOOKING_ADDITIONAL_INFO,
@@ -47,6 +55,7 @@ import {
   RECURRING_BOOKING_UNIT_NAME_MALMI,
   RESERVATION_STATUS_MSG_FI,
   RESERVATION_STATUS_REQUIRESHANDLING_MSG_FI,
+  SEARCH_CARD_CLOSED,
   SINGLEBOOKING_DESCRIPTION,
   SINGLEBOOKING_NAME,
   SINGLEBOOKING_NO_PAYMENT,
@@ -159,6 +168,66 @@ export class AppUser extends PageObject {
       reservation_unit.location,
       NEW_RESERVATION_UNIT_DESCRIPTION
     );
+  }
+
+  /**
+   * Searches the new reservation unit from its closed day on, e.g. 9.12.2026: the card has the open day's first free
+   * time. A search of the closed day only finds nothing, and with the closed units too, the card says "Suljettu".
+   */
+  @step("app_user.User Checks The Closed Day In The Search")
+  async userChecksTheClosedDayInTheSearch(reservation_unit: NewReservationUnit, closed_day: string, open_day: string) {
+    const search = this.pages.singlebooking;
+    const infos = [
+      NEW_RESERVATION_UNIT_TYPE,
+      NEW_RESERVATION_UNIT_PRICING,
+      NEW_RESERVATION_UNIT_PERSONS,
+      NEW_RESERVATION_UNIT_ACCESS_TYPE,
+    ];
+    await this.userNavigatesToSingleBookingPage();
+    await search.clickAdvancedSearchIfSearchNotVisible();
+    await search.searchUnitsByNameAndDates(reservation_unit.name, closed_day, "", true);
+    const first_free_time = `${open_day} ${NEW_RESERVATION_UNIT_OPENS}`;
+    await search.checkTheSearchResult(reservation_unit.name, reservation_unit.location, infos, first_free_time);
+    // "Näytä vain vapaana olevat tilat" leaves out the units that are closed on all the searched days
+    await search.searchUnitsByNameAndDates(reservation_unit.name, closed_day, closed_day, true);
+    await search.checkTheSearchHasNoResults();
+    await search.searchUnitsByNameAndDates(reservation_unit.name, closed_day, closed_day, false);
+    await search.checkTheSearchResult(reservation_unit.name, reservation_unit.location, infos, SEARCH_CARD_CLOSED);
+  }
+
+  /** Opens the unit from its search card, whose link takes the search's start date, e.g. 9.12.2026, to the unit's page */
+  @step("app_user.User Opens The Unit From The Search Card")
+  async userOpensTheUnitFromTheSearchCard(reservation_unit: NewReservationUnit, date: string) {
+    // A click is lost if the result list is re-rendered at that moment, so click again until the unit page opens
+    await retry(3, 1000, () => this.openUnitFromSearchResults(reservation_unit.name));
+    await expect(this.page, `The unit's page opens on ${date}`).toHaveURL(
+      (url) =>
+        url.pathname.endsWith(`/reservation-unit/${reservation_unit.pk}`) && url.searchParams.get("date") === date
+    );
+  }
+
+  /** Checks the reservation settings that the admin changed: the header and "Varauksen tiedot" of the unit's page */
+  @step("app_user.User Checks The Changed Reservation Settings")
+  async userChecksTheChangedReservationSettings() {
+    await this.pages.reservationUnitPage.checkTheReservationSettings(
+      CHANGED_SETTINGS_HEADER_DURATION,
+      CHANGED_SETTINGS_RESERVATION_INFO
+    );
+  }
+
+  /**
+   * Checks on the unit's page, opened on the closed day, that the quick reservation and the calendar have no free times
+   * on that day. "Näytä seuraava" takes the quick reservation to the open day, whose start times and durations follow
+   * the changed settings.
+   */
+  @step("app_user.User Checks The Closed Day On The Unit Page")
+  async userChecksTheClosedDayOnTheUnitPage(closed_day: string, open_day: string) {
+    const quick_reservation = this.pages.quickReservation;
+    await quick_reservation.checkTheDayHasNoFreeTimes(closed_day);
+    await this.pages.reservationCalendar.checkTheDayIsClosedInTheCalendar(closed_day, open_day);
+    await quick_reservation.clickMoreAvailableSlots();
+    await quick_reservation.checkTheStartTimesAreEvery30Minutes(open_day);
+    await quick_reservation.checkTheDurationOptions(CHANGED_SETTINGS_DURATIONS);
   }
 
   @step("app_user.Open Unit From Search Results")

@@ -3,7 +3,9 @@ import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
   COOKIETEXT,
+  OPENING_HOURS_CLOSED_WHOLE_DAY,
   OPENING_HOURS_END,
+  OPENING_HOURS_EXCEPTION_SAVED,
   OPENING_HOURS_HOURS,
   OPENING_HOURS_MINUTES,
   OPENING_HOURS_SAVED,
@@ -63,5 +65,33 @@ export class AdminOpeningHours extends PageObject {
     await expect(this.page.getByTestId("opening-period-form-success"), "The opening hours are saved").toContainText(
       OPENING_HOURS_SAVED
     );
+  }
+
+  /**
+   * Adds an exception day that is closed for the whole day, e.g. 9.12.2026. A new exception day is today and closed,
+   * and its end date follows a later start date.
+   */
+  @step("admin_opening_hours.Admin Adds Closed Exception Day")
+  async adminAddsClosedExceptionDay(date: string) {
+    await this.page.getByTestId("add-new-exception-opening-period-button").click();
+    const start_date = this.page.getByTestId("exception-start-date");
+    await start_date.clear();
+    await start_date.pressSequentially(date);
+    // The date input gives a typed date to the form when it loses the focus
+    await start_date.press("Tab");
+    await expect(start_date, `The exception day begins on ${date}`).toHaveValue(date);
+    await expect(this.page.getByTestId("exception-end-date"), `The exception day ends on ${date}`).toHaveValue(date);
+    // The radio says "koko päivän" only when the end date isn't after the start date
+    await expect(
+      this.page.getByRole("radio", { name: OPENING_HOURS_CLOSED_WHOLE_DAY, exact: true }),
+      "The exception day is closed for the whole day"
+    ).toBeChecked();
+
+    await this.page.getByTestId("submit-opening-hours-button").click();
+    // The toast of the weekdays' opening hours has the same test id, and it can still be shown
+    await expect(
+      this.page.getByTestId("opening-period-form-success").filter({ hasText: OPENING_HOURS_EXCEPTION_SAVED }),
+      "The exception day is saved"
+    ).toBeVisible();
   }
 }

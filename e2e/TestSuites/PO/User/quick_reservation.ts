@@ -3,6 +3,7 @@ import { pricePattern } from "../../../lib/locators";
 import { graphqlErrorsIn } from "../../../lib/responses";
 import { expect, step, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
+import { minutesOf } from "../../recurring-times";
 import { CONTENT_WAIT_TIMEOUT, QUICK_RESERVATION_DURATION } from "../../Resources/variables";
 
 /** A response that a keyword started waiting for. In an object, because a keyword would wait for a returned promise. */
@@ -193,6 +194,51 @@ export class QuickReservation extends PageObject {
   @step("quick_reservation.Click More Available Slots")
   async clickMoreAvailableSlots() {
     await this.page.getByTestId("quick-reservation__next-available-time").click();
+  }
+
+  /** Checks that the quick reservation's day, e.g. 9.12.2026, has no free times, and that it offers the next day */
+  @step("quick_reservation.Check The Day Has No Free Times")
+  async checkTheDayHasNoFreeTimes(date: string) {
+    await expect(this.page.locator("#quick-reservation__date"), `Quick reservation shows ${date}`).toHaveValue(date);
+    // "Näytä seuraava" shows when the day has no free times and a later day has
+    await expect(
+      this.page.getByTestId("quick-reservation__next-available-time"),
+      "Quick reservation offers the next day that has free times"
+    ).toBeVisible();
+    await expect(
+      this.page.getByTestId("quick-reservation__slot"),
+      `Quick reservation has no free times on ${date}`
+    ).toHaveCount(0);
+  }
+
+  /**
+   * Checks that the quick reservation's day, e.g. 10.12.2026, has free times that start every 30 minutes: on the hour
+   * and on the half hour, and 30 minutes apart where no booking is between them
+   */
+  @step("quick_reservation.Check The Start Times Are Every 30 Minutes")
+  async checkTheStartTimesAreEvery30Minutes(date: string) {
+    await expect(this.page.locator("#quick-reservation__date"), `Quick reservation shows ${date}`).toHaveValue(date);
+    const slots = this.page.getByTestId("quick-reservation__slot");
+    await expect(slots.first(), `Quick reservation shows free times on ${date}`).toBeVisible();
+    // The carousel has all the day's times, also on the slides that it doesn't show
+    const times = (await slots.allTextContents()).map((time) => time.trim());
+    expect(
+      times.filter((time) => !/:(00|30)$/.test(time)),
+      `The free times start on the hour or the half hour: ${times.join(", ")}`
+    ).toEqual([]);
+    // A booking leaves a gap between the free times, so the shortest step tells how often a booking can start
+    const minutes = times.map((time) => minutesOf(time)).toSorted((a, b) => a - b);
+    const steps = minutes.slice(1).map((minute, index) => minute - (minutes[index] ?? 0));
+    expect(Math.min(...steps), `The shortest step between the free times is 30 minutes: ${times.join(", ")}`).toBe(30);
+  }
+
+  /** Checks the durations that the quick reservation offers, in their order, e.g. ["30 min", "60 min", "90 min"] */
+  @step("quick_reservation.Check The Duration Options")
+  async checkTheDurationOptions(durations: string[]) {
+    const main_button = this.page.locator("#quick-reservation__duration-main-button");
+    await this.pages.customKeywords.openSelectList(main_button);
+    await expect(this.page.getByRole("option"), `The durations are ${durations.join(", ")}`).toHaveText(durations);
+    await this.pages.customKeywords.closeSelectListIfOpen(main_button);
   }
 
   /**

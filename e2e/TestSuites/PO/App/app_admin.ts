@@ -8,6 +8,12 @@ import {
   ADMIN_TOAST_APPROVED,
   ADMIN_TOAST_REJECTED,
   ADMIN_TOAST_RETURNED_TO_HANDLING,
+  CHANGED_SETTINGS_DAYS_BEFORE,
+  CHANGED_SETTINGS_MAX_DURATION,
+  CHANGED_SETTINGS_MAX_RESERVATIONS,
+  CHANGED_SETTINGS_MIN_DURATION,
+  CHANGED_SETTINGS_RESERVABLE_FROM,
+  CHANGED_SETTINGS_START_INTERVAL,
   DEFAULT_PRICE_ALWAYS_REQUESTED_UNIT,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
@@ -189,12 +195,15 @@ export class AppAdmin extends PageObject {
   /**
    * Creates a reservation unit on a space of the unit (toimipiste), and returns it. The admin saves the reservation
    * unit as a draft, sets its opening hours on weekdays in the opening hours service (Aukiolosovellus), and publishes
-   * it. Each attempt's reservation unit has a name of its own, so the customer's search finds only one.
+   * it. With a closed day, e.g. 9.12.2026, the admin also closes that day in the service. Each reservation unit has a
+   * name of its own, so the customer's search finds only one.
    */
   @step("app_admin.Admin Creates Reservation Unit With Opening Hours")
-  async adminCreatesReservationUnitWithOpeningHours(unit_location: string, space: string) {
+  async adminCreatesReservationUnitWithOpeningHours(unit_location: string, space: string, closed_day?: string) {
     const name_with_time = await this.pages.dataModification.addTimeStamp(NEW_RESERVATION_UNIT_NAME);
-    const name = `${name_with_time} ${NEW_RESERVATION_UNIT_NAME_END}`;
+    // Tests that run at the same time can create their reservation units in the same second
+    const random_part = await this.pages.dataModification.generateRandomLetterAndNumber();
+    const name = `${name_with_time} ${random_part} ${NEW_RESERVATION_UNIT_NAME_END}`;
     await this.pages.adminNavigationMenu.adminNavigatesToUnits();
     await this.pages.adminUnits.adminSearchesUnitAndOpensIt(unit_location);
     await this.pages.adminUnits.adminClicksCreateNewReservationUnit(unit_location);
@@ -221,12 +230,30 @@ export class AppAdmin extends PageObject {
       NEW_RESERVATION_UNIT_OPENS,
       NEW_RESERVATION_UNIT_CLOSES
     );
+    if (closed_day != null) {
+      await this.pages.adminOpeningHours.adminAddsClosedExceptionDay(closed_day);
+    }
     // The service's tab closes, and the admin goes on in the editor
     await this.page.close();
     await this.session.switchTo(editor_page);
 
     await editor.adminPublishesTheReservationUnit();
     return new NewReservationUnit(name, unit_location, pk);
+  }
+
+  /** Changes the reservation settings of the published reservation unit in the editor, and publishes the changes */
+  @step("app_admin.Admin Changes Reservation Settings And Publishes")
+  async adminChangesReservationSettingsAndPublishes() {
+    const editor = this.pages.adminReservationUnitEditor;
+    await editor.adminChangesReservationSettings(
+      CHANGED_SETTINGS_MIN_DURATION,
+      CHANGED_SETTINGS_MAX_DURATION,
+      CHANGED_SETTINGS_START_INTERVAL,
+      CHANGED_SETTINGS_RESERVABLE_FROM,
+      CHANGED_SETTINGS_DAYS_BEFORE,
+      CHANGED_SETTINGS_MAX_RESERVATIONS
+    );
+    await editor.adminPublishesTheReservationUnit();
   }
 
   // Access code

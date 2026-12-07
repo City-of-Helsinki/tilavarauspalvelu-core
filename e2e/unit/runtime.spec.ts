@@ -278,6 +278,19 @@ test.describe("Runtime", () => {
     expect(await dataModification.generateRandomLetterAndNumber()).toMatch(/^[A-Za-z]\d$/);
   });
 
+  test("Get Date Of Next Week gives the weekday of the week after this one", async () => {
+    const { dataModification } = new Pages();
+    expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 11, 4, 12, 0))).toBe("9.12.2026");
+    expect(await dataModification.getDateOfNextWeek("Thursday", new Date(2026, 11, 4, 12, 0))).toBe("10.12.2026");
+    // From Monday, next week's Wednesday is 9 days ahead, from Sunday 3, and from Wednesday 7
+    expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 11, 7, 8, 0))).toBe("16.12.2026");
+    expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 11, 13, 23, 59))).toBe("16.12.2026");
+    expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 11, 9, 0, 0))).toBe("16.12.2026");
+    // Summer time ends on Sunday 25.10.2026: 24 hours a day from 00:30 would end on the day before
+    expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 9, 23, 0, 30))).toBe("28.10.2026");
+    expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 11, 31, 12, 0))).toBe("6.1.2027");
+  });
+
   test("Get Modified Date And Time gives a new day and hour on each call", async () => {
     const { dataModification } = new Pages();
     // 30 of its 75 days and hours, so some draws repeat an earlier one and are drawn again
@@ -512,6 +525,10 @@ test.describe("Runtime", () => {
     expect(combined.admin.fullName).toMatch(/\S/);
     expect(combined.units.unitWithAccessCode).toBe(DESKTOP_UNITS.unitWithAccessCode);
     expect(combined.units.alwaysPaidUnitSubvented).toBe(COMBINED_UNITS.alwaysPaidUnitSubvented);
+    // A combined test whose customer doesn't log in has only an admin
+    const adminOnly = resolveTestData(["combined-suite", "combined-test-data-set-4"], parallel);
+    expect(adminOnly.user.hetu).toBe("");
+    expect(adminOnly.admin.fullName).toMatch(/\S/);
 
     // Sequential mode and tests without a data set use the shared users of serial_users
     const sequential = resolveTestData(["user-data-set-0"], { sequential: true });

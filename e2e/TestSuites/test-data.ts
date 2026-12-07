@@ -231,11 +231,13 @@ export function resolveTestData(tags: string[], options: { sequential: boolean; 
     data.dataSet = dataSet;
     if (combined) {
       const combinedSet = dataSetOf(COMBINED_DATA_SETS, dataSet);
-      // A combined set has a customer and an admin, no Django admin
+      // A combined set has an admin, a customer if the customer logs in, and no Django admin
       if (permissionTest != null) {
         throw new Error(`The data set ${dataSet} has no Django admin`);
       }
-      data.user = { ...combinedSet.user };
+      if (combinedSet.user != null) {
+        data.user = { ...combinedSet.user };
+      }
       data.admin = { ...combinedSet.admin };
       return data;
     }

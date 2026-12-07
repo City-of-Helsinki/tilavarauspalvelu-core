@@ -2,8 +2,26 @@ import { reachesState } from "../../../lib/locators";
 import { step, expect, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 
-/** The calendar for choosing a booking's new time. */
+/** The calendar for choosing a booking's time: on a unit's page, and for a booking's new time. */
 export class ReservationCalendar extends PageObject {
+  /**
+   * Checks that the calendar has no free times on the closed day and has some on the open day, e.g. 9.12.2026 and
+   * 10.12.2026. The calendar shows the week of the quick reservation's date. A time that can't be booked has the class
+   * rbc-timeslot-inactive.
+   */
+  @step("reservation_calendar.Check The Day Is Closed In The Calendar")
+  async checkTheDayIsClosedInTheCalendar(closed_day: string, open_day: string) {
+    const free_times = (date: string) => {
+      const [day = 0, month = 0, year = 0] = date.split(".").map(Number);
+      // The first column has the hours, then come the days from Monday. getDay() is 0 on Sunday.
+      const column = ((new Date(year, month - 1, day).getDay() + 6) % 7) + 2;
+      return this.page.locator(`.rbc-time-column:nth-child(${column}) .rbc-time-slot:not(.rbc-timeslot-inactive)`);
+    };
+    // A free time on the open day shows that the calendar has the week's times
+    await expect(free_times(open_day).first(), `The calendar has free times on ${open_day}`).toBeVisible();
+    await expect(free_times(closed_day), `The calendar has no free times on ${closed_day}`).toHaveCount(0);
+  }
+
   @step("reservation_calendar.Select Duration Calendar")
   async selectDurationCalendar(duration: string) {
     // Click  [data-testid="reservation__input--duration"] >> id=duration-toggle-button
