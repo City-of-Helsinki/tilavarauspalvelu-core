@@ -8,7 +8,7 @@ from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
 from tilavarauspalvelu.models import ApplicationSubscription
 from utils.date_utils import local_datetime
 
-from tests.factories import ApplicationSubscriptionFactory, UserFactory
+from tests.factories import ApplicationFactory, ApplicationSubscriptionFactory, UserFactory
 
 if TYPE_CHECKING:
     from rest_framework.test import APIClient
@@ -56,14 +56,16 @@ def test_application_subscription_admin__search__by_subscription_id(api_client: 
 def test_application_subscription_admin__search__by_application_id(api_client: APIClient) -> None:
     api_client.force_login(UserFactory.create_superuser())
 
-    subscription = ApplicationSubscriptionFactory.create()
-    ApplicationSubscriptionFactory.create()
+    # The search also matches the subscription ID, so no subscription can have the ID of the application.
+    application = ApplicationFactory.create()
+    subscription = ApplicationSubscriptionFactory.create(pk=application.pk + 1, application=application)
+    ApplicationSubscriptionFactory.create(pk=application.pk + 2)
 
     url = reverse("admin:tilavarauspalvelu_applicationsubscription_changelist")
-    response = api_client.get(url, data={"q": str(subscription.application_id)})
+    response = api_client.get(url, data={"q": str(application.pk)})
 
     assert response.status_code == 200
-    assert subscription in response.context["cl"].result_list
+    assert list(response.context["cl"].result_list) == [subscription]
 
 
 # ── Change page ──
