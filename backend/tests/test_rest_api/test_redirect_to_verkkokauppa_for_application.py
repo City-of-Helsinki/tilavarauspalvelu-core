@@ -22,6 +22,7 @@ from tests.factories import (
 from tests.factories.application import ApplicationBuilder
 
 if TYPE_CHECKING:
+    from django.test import Client
     from pytest_django import Settings
     from rest_framework.test import APIClient
 
@@ -318,3 +319,85 @@ def test_confirm_application__subscription_creation_failed(api_client: APIClient
 
     application.refresh_from_db()
     assert not hasattr(application, "subscription")
+
+
+# ── Mock checkout ──
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_mock_checkout__application_subscription__shows_application(client: Client) -> None:
+    application = create_application()
+    subscription = ApplicationSubscriptionFactory.create(application=application)
+
+    url = reverse("mock_verkkokauppa:checkout", args=[subscription.remote_id])
+    response = client.get(url)
+
+    assert response.status_code == 200
+    assert f"Application ID: {application.pk}" in response.content.decode()
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_mock_checkout__application_subscription__success_confirms_application(
+    api_client: APIClient,
+    client: Client,
+) -> None:
+    application = create_application()
+
+    api_client.force_login(application.user)
+    confirm_response = api_client.get(confirm_url(application))
+    checkout_url = confirm_response["Location"].removesuffix("?lang=fi")
+
+    response = client.post(checkout_url, data={"payment_success": ""})
+
+    application.refresh_from_db()
+    subscription = application.subscription
+    assert response.status_code == 302
+    assert response["Location"] == f"https://fake.varaamo.hel.fi/success?orderId={subscription.remote_id}"
+    assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
+    assert subscription.subscription_id is not None
+    assert subscription.confirmed_at == local_datetime()
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_mock_checkout__application_subscription__cancel_keeps_application_unconfirmed(
+    api_client: APIClient,
+    client: Client,
+) -> None:
+    application = create_application()
+
+    api_client.force_login(application.user)
+    confirm_response = api_client.get(confirm_url(application))
+    checkout_url = confirm_response["Location"].removesuffix("?lang=fi")
+
+    response = client.post(checkout_url, data={"payment_cancelled": ""})
+
+    application.refresh_from_db()
+    subscription = application.subscription
+    assert response.status_code == 302
+    assert response["Location"] == f"https://fake.varaamo.hel.fi/reservation/cancel?orderId={subscription.remote_id}"
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+    assert subscription.confirmed_at is None
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_mock_checkout__application_subscription__success_for_cancelled_subscription(client: Client) -> None:
+    application = create_application()
+    subscription = ApplicationSubscriptionFactory.create(
+        application=application,
+        status=ApplicationSubscriptionStatus.CANCELLED,
+    )
+
+    url = reverse("mock_verkkokauppa:checkout", args=[subscription.remote_id])
+    response = client.post(url, data={"payment_success": ""})
+
+    assert response.status_code == 400
+
+    subscription.refresh_from_db()
+    assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
+
+
+def test_mock_checkout__order_not_found(client: Client) -> None:
+    url = reverse("mock_verkkokauppa:checkout", args=["a3fbd5b0-9e5a-4bb7-a6ed-07e1e0b6d4f2"])
+    response = client.get(url)
+
+    assert response.status_code == 404
