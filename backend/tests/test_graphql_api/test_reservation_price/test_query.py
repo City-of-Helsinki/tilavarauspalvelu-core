@@ -145,7 +145,7 @@ def test_reservation_price__same_as_reservation_price_lines(graphql: GraphQLClie
     assert response.first_query_object == {"lines": saved_lines, "total": str(reservation.total_price)}
 
 
-def test_reservation_price__surcharge_with_total_duration(graphql: GraphQLClient) -> None:
+def test_reservation_price__surcharge_is_added_only_in_its_total_duration_range(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create()
     pricing_group = PricingGroupFactory.create()
     ReservationUnitPricingGroupFactory.create(
