@@ -587,6 +587,11 @@ type Query {
   ): ReservationPurposeNodeConnection
   ageGroups(first: Int, last: Int, offset: Int, after: String, before: String): AgeGroupNodeConnection
   order(orderUuid: String!): PaymentOrderNode
+
+  """
+  Find the webshop subscription of a paid application by the order ID that the webshop returns. Only the owner of the application can see it.
+  """
+  applicationSubscription(orderUuid: String!): ApplicationSubscriptionNode
   currentUser: UserNode
   checkPermissions(permission: UserPermissionChoice!, units: [Int!], requireAll: Boolean = false): PermissionCheckerType
 
@@ -3199,6 +3204,16 @@ type AgeGroupNodeEdge {
 
   """A cursor for use in pagination"""
   cursor: String!
+}
+
+type ApplicationSubscriptionNode implements Node {
+  status: ApplicationSubscriptionStatus!
+  confirmedAt: DateTime
+
+  """The ID of the object"""
+  id: ID!
+  orderUuid: UUID!
+  applicationPk: Int!
 }
 
 type PermissionCheckerType {
