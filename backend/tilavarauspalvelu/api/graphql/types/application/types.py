@@ -73,7 +73,7 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
         graphene.DateTime,
         expression=F("subscription__confirmed_at"),
         description=(
-            "When the webshop subscription was created, which confirms the paid application. "
+            "When the applicant confirmed the paid application. "
             "Null for the applicant until the results of the application round are sent."
         ),
     )
