@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from pytest_django import Settings
 
 models_that_should_be_empty: list[type[models.Model]] = [
-    # The test data has no paid application round with sent results yet, and only those have subscriptions.
+    # Only paid applications with sent results have subscriptions, and the test data has no such applications.
     ApplicationSubscription,
     EmailMessage,
     PersonalInfoViewLog,
