@@ -2,7 +2,10 @@ import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import { TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
 
-/** A reservation unit's page on the customer site: its name, its unit (toimipiste) and its description. */
+/**
+ * A reservation unit's page on the customer site: its name, its unit (toimipiste), its description and its reservation
+ * settings.
+ */
 export class ReservationUnitPage extends PageObject {
   @step("reservation_unit_page.Check The Reservation Unit Info")
   async checkTheReservationUnitInfo(name: string, location: string, description: string) {
@@ -19,5 +22,18 @@ export class ReservationUnitPage extends PageObject {
       this.page.getByTestId("reservation-unit__description"),
       "The page shows the description"
     ).toContainText(description);
+  }
+
+  /** Checks the reservation settings: the durations in the header, and the sentences of "Varauksen tiedot" in order */
+  @step("reservation_unit_page.Check The Reservation Settings")
+  async checkTheReservationSettings(header_duration: string, reservation_info: string[]) {
+    await expect(
+      this.page.getByText(header_duration, { exact: true }),
+      `The header shows ${header_duration}`
+    ).toBeVisible();
+    await expect(
+      this.page.getByTestId("reservation-unit__reservation-info").locator("p"),
+      "Varauksen tiedot shows the settings"
+    ).toContainText(reservation_info);
   }
 }

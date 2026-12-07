@@ -175,6 +175,7 @@ export const ADMIN_EDITOR_MIN_DURATION = "Varauksen kesto vähintään";
 export const ADMIN_EDITOR_MAX_DURATION = "Varauksen kesto enintään";
 export const ADMIN_EDITOR_RESERVABLE_FROM = "Varattavissa alkaen";
 export const ADMIN_EDITOR_FORM = "Varauslomake";
+export const ADMIN_EDITOR_START_INTERVAL = "Varauksen aloitukset";
 export const ADMIN_EDITOR_PRICING_TYPE = "Varausyksikön maksullisuus";
 export const ADMIN_EDITOR_ACCESS_TYPE = "Pääsy tilaan";
 export const ADMIN_EDITOR_ADD_ACCESS_TYPE = "Lisää uusi kulkutapa";
@@ -192,7 +193,12 @@ export const OPENING_HOURS_END = "Päättyy klo";
 export const OPENING_HOURS_HOURS = "tunnit";
 export const OPENING_HOURS_MINUTES = "minuutit";
 export const OPENING_HOURS_SAVED = "Aukiolon tallennus onnistui";
-// The reservation unit that the admin creates. Its name has a time stamp between the start and the end.
+// The opening hours service: the label of a closed exception day's radio when the end date isn't after the start date,
+// and the toast after an exception day is saved
+export const OPENING_HOURS_CLOSED_WHOLE_DAY = "Suljettu koko päivän";
+export const OPENING_HOURS_EXCEPTION_SAVED = "Poikkeavan päivän aukiolon lisääminen onnistui";
+// The reservation unit that the admin creates. Its name has a time stamp and a random letter and number between the
+// start and the end.
 export const NEW_RESERVATION_UNIT_NAME = "Uusi yksikkö";
 export const NEW_RESERVATION_UNIT_NAME_END = "(AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const NEW_RESERVATION_UNIT_KIND = "Vain yksittäisvaraus";
@@ -209,6 +215,28 @@ export const NEW_RESERVATION_UNIT_ACCESS_TYPE = "Suora pääsy";
 export const NEW_RESERVATION_UNIT_OPENING_HOURS_TYPE = "Varauksella";
 export const NEW_RESERVATION_UNIT_OPENS = "09:00";
 export const NEW_RESERVATION_UNIT_CLOSES = "22:00";
+// The persons of the new reservation unit, which are its space's
+export const NEW_RESERVATION_UNIT_PERSONS = "10 henkilöä";
+// The changed reservation settings: the durations, how often a booking can start, how far ahead a booking can be made,
+// the days before the start when booking ends, and the bookings a customer can have
+export const CHANGED_SETTINGS_MIN_DURATION = "30 minuuttia";
+export const CHANGED_SETTINGS_MAX_DURATION = "90 minuuttia";
+export const CHANGED_SETTINGS_START_INTERVAL = "30 min välein";
+export const CHANGED_SETTINGS_RESERVABLE_FROM = "2 vko";
+export const CHANGED_SETTINGS_DAYS_BEFORE = "2";
+export const CHANGED_SETTINGS_MAX_RESERVATIONS = "2";
+// What the customer sees of the changed settings: the durations in the unit page's header, the sentences of "Varauksen
+// tiedot", and the durations of the quick reservation
+export const CHANGED_SETTINGS_HEADER_DURATION = "30 min - 1 t 30 min varaus";
+export const CHANGED_SETTINGS_RESERVATION_INFO = [
+  "Voit tehdä varauksen aikaisintaan 2 viikkoa etukäteen ja viimeistään 2 päivää etukäteen.",
+  "Varauksen keston tulee olla välillä 30 min–1 t 30 min.",
+  "Sinulla voi olla samanaikaisesti enintään 2 varausta.",
+];
+export const CHANGED_SETTINGS_DURATIONS = ["30 min", "60 min", "90 min"];
+// The search: the tag of a result card whose unit is closed on all the searched days, and the text when nothing is found
+export const SEARCH_CARD_CLOSED = "Suljettu";
+export const SEARCH_NO_RESULTS = "Ei hakutuloksia";
 export const CONFIRMATION_AND_RECEIPT_TEXT_IN_MAIL = "Tilausvahvistus ja kuitti";
 export const CONFIRMATION_TEXT_IN_MAIL = "Olet tehnyt uuden varauksen.";
 export const CANCELLATION_TEXT_IN_MAIL = "Varauksesi on peruttu";

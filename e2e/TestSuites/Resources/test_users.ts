@@ -40,9 +40,10 @@ export interface AdminDataSet {
   permissionTarget?: DjangoUser;
 }
 
-/** A test where a customer books and an admin handles the booking */
+/** A test where a customer books and an admin handles the booking, or where an admin changes what a customer sees */
 export interface CombinedDataSet {
-  user: User;
+  /** The customer who logs in. A test whose customer doesn't log in has none */
+  user?: User;
   admin: Admin;
 }
 
@@ -561,17 +562,6 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
   // TEST: "Admin creates reservation unit with opening hours and User finds it"
   // DESCRIPTION: Admin creates a reservation unit under Harakka and opens it on weekdays, customer finds it in the search
   "combined-test-data-set-3": {
-    user: {
-      // Old email: qfaksi+ari@gmail.com
-      // Django username: u-6gyudis5vrex7eoyoofsyg7e7m
-      email: ROBOT_EMAIL,
-      hetu: "190684-907F",
-      phone: "+35840123669",
-      firstName: "Ari",
-      lastName: "Laine",
-      fullName: "Ari Laine",
-      password: "Laine",
-    },
     admin: {
       // Old email: qfaksi+pertti@gmail.com
       // Django username: u-j7q3jatunrf2rdria5cjgpcv4u
@@ -581,6 +571,23 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
       lastName: "Kallio",
       fullName: "Pertti Kallio",
       password: "Kallio",
+    },
+  },
+  // TEST: "Admin closes a day and changes reservation settings and User sees them"
+  // DESCRIPTION: Admin creates a reservation unit, closes next week's Wednesday and changes the reservation settings,
+  // customer sees them in the search and on the unit's page
+  "combined-test-data-set-4": {
+    admin: {
+      // Old email: qfaksi+ari@gmail.com
+      // Django username: u-6gyudis5vrex7eoyoofsyg7e7m
+      // NOTE: Also the Django admin of admin-test-data-set-3. That test changes only Niko Selänne's roles, so the two
+      // tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "190684-907F",
+      firstName: "Ari",
+      lastName: "Laine",
+      fullName: "Ari Laine",
+      password: "Laine",
     },
   },
 };
