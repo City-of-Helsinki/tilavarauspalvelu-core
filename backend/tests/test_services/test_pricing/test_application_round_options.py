@@ -649,6 +649,23 @@ def test_price_option_change__new_sports_event_option_for_round_with_explicit_an
     assert errors == []
 
 
+def test_price_option_change__sports_event_flag_removed_for_round_with_explicit_and_implicit_groups() -> None:
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group)
+    events = PriceOptionFactory.create(unit_group=unit_group, is_sports_event=True)
+    explicit_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=explicit_group, price_option=adults, valid_from=JAN_1)
+    implicit_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=implicit_group, price_option=None, valid_from=JAN_1)
+    create_round([create_unit_using(explicit_group), create_unit_using(implicit_group)])
+
+    events.is_sports_event = False
+
+    errors = check_price_option_change_keeps_round_options(events)
+
+    assert [error.code for error in errors] == [error_codes.APPLICATION_ROUND_PRICE_OPTIONS_INCONSISTENT]
+
+
 def test_price_option_change__round_with_ended_reservation_period_is_not_checked() -> None:
     unit_group = UnitGroupFactory.create()
     adults = PriceOptionFactory.create(unit_group=unit_group)
