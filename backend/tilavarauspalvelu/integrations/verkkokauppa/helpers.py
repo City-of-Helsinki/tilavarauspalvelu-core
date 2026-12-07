@@ -21,7 +21,7 @@ from utils.date_utils import DEFAULT_TIMEZONE, from_iso_format, local_datetime, 
 from utils.decimal_utils import round_decimal
 
 if TYPE_CHECKING:
-    from tilavarauspalvelu.models import Reservation, ReservationPriceLine, ReservationUnit
+    from tilavarauspalvelu.models import Application, Reservation, ReservationPriceLine, ReservationUnit
 
 
 @overload
@@ -201,4 +201,33 @@ def create_mock_verkkokauppa_order(reservation: Reservation) -> Order:
         type="order",
         checkout_url=f"{base_url}/{mock_verkkokauppa_checkout_url}/",
         receipt_url=f"{base_url}/{admin_url}/?",
+    )
+
+
+def create_mock_verkkokauppa_subscription_order(application: Application) -> Order:
+    order_uuid = uuid.uuid4()
+
+    base_url = settings.MOCK_VERKKOKAUPPA_BACKEND_URL.strip("/")
+    mock_verkkokauppa_checkout_url = reverse("mock_verkkokauppa:checkout", args=[order_uuid]).strip("/")
+
+    return Order(
+        order_id=order_uuid,
+        namespace=settings.VERKKOKAUPPA_NAMESPACE,
+        user="test-user",
+        created_at=local_datetime(),
+        items=[],
+        price_net=None,
+        price_vat=None,
+        price_total=None,
+        customer=OrderCustomer(
+            first_name=application.user.first_name,
+            last_name=application.user.last_name,
+            email=application.user.email,
+            phone="",
+        ),
+        status=WebShopOrderStatus.DRAFT,
+        subscription_id=None,
+        type="subscription",
+        checkout_url=f"{base_url}/{mock_verkkokauppa_checkout_url}/",
+        receipt_url=None,
     )
