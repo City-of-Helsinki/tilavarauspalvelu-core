@@ -35,7 +35,8 @@ ENV SENTRY_URL=$SENTRY_URL
 ARG SENTRY_ORG
 ENV SENTRY_ORG=$SENTRY_ORG
 
-RUN npm install -g corepack@latest @sentry/cli && corepack enable
+# Pin @sentry/cli. Version 4 is a different CLI without the sentry-cli command.
+RUN npm install -g corepack@latest @sentry/cli@3.8.3 && corepack enable
 WORKDIR /app
 # Download packages from the lockfile only.
 # This layer stays cached until the lockfile or workspace settings change.
