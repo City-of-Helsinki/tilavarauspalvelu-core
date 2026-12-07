@@ -2000,7 +2000,7 @@ type ApplicationNode implements Node {
   subscriptionStatus: ApplicationSubscriptionStatus
 
   """
-  When the webshop subscription was created, which confirms the paid application. Null for the applicant until the results of the application round are sent.
+  When the applicant confirmed the paid application. Null for the applicant until the results of the application round are sent.
   """
   subscriptionConfirmedAt: DateTime
   pk: Int
