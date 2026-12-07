@@ -14,6 +14,7 @@ from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProf
 from tilavarauspalvelu.models import (
     AllocatedTimeSlot,
     ApplicationRound,
+    ApplicationSubscription,
     PaymentOrder,
     PriceOption,
     Reservation,
@@ -102,6 +103,7 @@ from .queries import (
     ApplicationNode,
     ApplicationRoundNode,
     ApplicationSectionNode,
+    ApplicationSubscriptionNode,
     BannerNotificationNode,
     EquipmentAllNode,
     EquipmentCategoryNode,
@@ -135,6 +137,7 @@ from .queries import (
     UnitNode,
     UserNode,
 )
+from .types.application_subscription.permissions import ApplicationSubscriptionPermission
 from .types.payment_order.permissions import PaymentOrderPermission
 from .types.reservation_cancel_reason.types import CancelReasonDict
 
@@ -238,6 +241,14 @@ class Query(graphene.ObjectType):
     reservation_purposes = ReservationPurposeNode.Connection()
     age_groups = AgeGroupNode.Connection()
     order = Field(PaymentOrderNode, order_uuid=graphene.String(required=True))
+    application_subscription = Field(
+        ApplicationSubscriptionNode,
+        order_uuid=graphene.String(required=True),
+        description=(
+            "Find the webshop subscription of a paid application by the order ID that the webshop returns. "
+            "Only the owner of the application can see it."
+        ),
+    )
     #
     # User
     current_user = UserNode.Field()
@@ -290,6 +301,23 @@ class Query(graphene.ObjectType):
 
         if PaymentOrderPermission.has_node_permission(order, info.context.user, {}):
             return order
+        return None
+
+    def resolve_application_subscription(
+        root: object,
+        info: GQLInfo,
+        *,
+        order_uuid: str,
+        **kwargs: Any,
+    ) -> ApplicationSubscription | None:
+        queryset = optimize(ApplicationSubscription.objects.filter(remote_id=order_uuid), info)
+        subscription = next(iter(queryset), None)  # Avoids adding additional ordering.
+        if subscription is None:
+            msg = f"ApplicationSubscription-object with orderUuid='{order_uuid}' does not exist."
+            raise GQLNotFoundError(msg)
+
+        if ApplicationSubscriptionPermission.has_node_permission(subscription, info.context.user, {}):
+            return subscription
         return None
 
     def resolve_application_round_price_options(

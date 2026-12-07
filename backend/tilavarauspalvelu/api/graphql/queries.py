@@ -13,6 +13,7 @@ from .types.application.types import ApplicationNode
 from .types.application_round.types import ApplicationRoundNode
 from .types.application_round_time_slot.types import ApplicationRoundTimeSlotNode
 from .types.application_section.types import ApplicationSectionNode
+from .types.application_subscription.types import ApplicationSubscriptionNode
 from .types.banner_notification.types import BannerNotificationNode
 from .types.equipment.types import EquipmentAllNode, EquipmentNode
 from .types.equipment_category.types import EquipmentCategoryNode
@@ -58,6 +59,7 @@ __all__ = [
     "ApplicationRoundNode",
     "ApplicationRoundTimeSlotNode",
     "ApplicationSectionNode",
+    "ApplicationSubscriptionNode",
     "BannerNotificationNode",
     "EquipmentAllNode",
     "EquipmentCategoryNode",
