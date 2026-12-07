@@ -214,6 +214,38 @@ def test_reservation_unit__own_pricings__add_future_pricing(graphql: GraphQLClie
     assert components[1].amount == Decimal(20)
 
 
+def test_reservation_unit__own_pricings__change_active_pricing_amount(graphql: GraphQLClient) -> None:
+    today = local_date()
+    reservation_unit = ReservationUnitFactory.create(is_draft=True)
+    pricing_group = PricingGroupFactory.create(unit_group=None)
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=pricing_group,
+        begins=today - datetime.timedelta(days=10),
+    )
+    active = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=today - datetime.timedelta(days=10),
+        amount=Decimal(100),
+        price_unit=PriceUnit.PER_HOUR,
+        can_apply_for_discount=True,
+    )
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": reservation_unit.pk,
+        "ownPricings": [
+            own_pricing_input(begins=active.valid_from, amount="10.00", tax_level=active.tax_level, pk=active.pk),
+        ],
+    }
+    response = graphql(UPDATE_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+
+    assert PriceComponent.objects.get(pk=active.pk).amount == Decimal(10)
+
+
 def test_reservation_unit__own_pricings__remove_future_pricing(graphql: GraphQLClient) -> None:
     today = local_date()
     future_date = today + datetime.timedelta(days=10)

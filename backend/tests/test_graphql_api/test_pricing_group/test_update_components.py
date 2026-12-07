@@ -426,7 +426,7 @@ def test_pricing_group__update_components__past_component_cannot_change(graphql:
     assert PriceComponent.objects.get(pk=past.pk).amount == Decimal(10)
 
 
-def test_pricing_group__update_components__active_component_amount_cannot_change(graphql: GraphQLClient) -> None:
+def test_pricing_group__update_components__active_component_amount_can_change(graphql: GraphQLClient) -> None:
     today = local_date()
 
     pricing_group = PricingGroupFactory.create()
@@ -444,13 +444,33 @@ def test_pricing_group__update_components__active_component_amount_cannot_change
     }
     response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
 
+    assert response.has_errors is False, response
+
+    assert PriceComponent.objects.get(pk=active.pk).amount == Decimal(99)
+
+
+def test_pricing_group__update_components__active_component_start_cannot_change(graphql: GraphQLClient) -> None:
+    today = local_date()
+
+    pricing_group = PricingGroupFactory.create()
+    active = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=today - datetime.timedelta(days=10))
+
+    graphql.login_with_superuser()
+
+    new_valid_from = today - datetime.timedelta(days=5)
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [component_input(active, validFrom=new_valid_from.isoformat())],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
     assert response.has_errors is True, response
     assert response.field_error_messages() == [
-        f"Price component {active.pk} is active. Only its end date can be changed.",
+        f"Price component {active.pk} is active. Its start date cannot be changed.",
     ]
-    assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_ACTIVE_CHANGED]
+    assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_ACTIVE_VALID_FROM_CHANGED]
 
-    assert PriceComponent.objects.get(pk=active.pk).amount == Decimal(10)
+    assert PriceComponent.objects.get(pk=active.pk).valid_from == today - datetime.timedelta(days=10)
 
 
 def test_pricing_group__update_components__component_of_another_group(graphql: GraphQLClient) -> None:
