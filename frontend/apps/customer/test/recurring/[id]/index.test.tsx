@@ -1,6 +1,8 @@
+import React from "react";
 import { render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { addYears } from "date-fns";
+import { renderToString } from "react-dom/server";
 import { describe, test, expect, vi, afterEach, beforeEach } from "vitest";
 import type { OptionsListT } from "ui/src/modules/search";
 import { SEASONAL_SELECTED_PARAM_KEY } from "@/hooks/useReservationUnitList";
@@ -45,18 +47,22 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-function customRender(props: CreateGraphQLMockProps = {}): ReturnType<typeof render> {
+function createPage(props: CreateGraphQLMockProps = {}): React.ReactElement {
   const mocks = createGraphQLMocks(props);
   const round = createMockApplicationRound({
     applicationPeriodBeginsAt: new Date(2024, 0, 1, 0, 0, 0),
     applicationPeriodEndsAt: addYears(new Date(), 1),
   });
   const options: OptionsListT = createOptionMock();
-  return render(
+  return (
     <MockedGraphQLProvider mocks={mocks}>
       <SeasonalSearch applicationRound={round} options={options} />
     </MockedGraphQLProvider>
   );
+}
+
+function customRender(props: CreateGraphQLMockProps = {}): ReturnType<typeof render> {
+  return render(createPage(props));
 }
 
 beforeEach(() => {
@@ -226,6 +232,15 @@ describe("Page: SeasonalSearch", () => {
     expect(view.getByRole("heading", { name: "applicationRound:search.title" })).toBeInTheDocument();
     expect(view.getByText("applicationRound:search.subtitle")).toBeInTheDocument();
     expect(view.getByText("errors:search")).toBeInTheDocument();
+  });
+
+  test("renders on the server without the start application bar", () => {
+    const params = new URLSearchParams();
+    params.set(SEASONAL_SELECTED_PARAM_KEY, "1");
+    mockedSearchParams.mockReturnValue(params);
+    const html = renderToString(createPage());
+    expect(html).toContain("applicationRound:search.title");
+    expect(html).not.toContain("shoppingCart:nextShort");
   });
 
   test.todo("pagination should work");

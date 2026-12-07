@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
@@ -44,6 +44,18 @@ import { createApolloClient } from "@/modules/apolloClient";
 import { getSearchOptions, processVariables } from "@/modules/search";
 import { getApplicationPath, seasonalPrefix } from "@/modules/urls";
 
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
+function getPortalTarget(): HTMLElement | null {
+  return document.body;
+}
+
+function getServerPortalTarget(): HTMLElement | null {
+  return null;
+}
+
 type SeasonalSearchProps = ReadonlyDeep<Pick<NarrowedProps, "applicationRound" | "options">>;
 
 function SeasonalSearch({ applicationRound, options }: Readonly<SeasonalSearchProps>): React.ReactElement {
@@ -52,6 +64,8 @@ function SeasonalSearch({ applicationRound, options }: Readonly<SeasonalSearchPr
   const searchValues = useSearchParams();
 
   const { handleSearch } = useSearchModify();
+  // The server has no document. React renders the start application bar after hydration.
+  const portalTarget = useSyncExternalStore(subscribeToNothing, getPortalTarget, getServerPortalTarget);
 
   const onSearch: (criteria: SearchFormValues) => Promise<void> = async (criteria) => {
     await handleSearch(criteria, true);
@@ -118,7 +132,9 @@ function SeasonalSearch({ applicationRound, options }: Readonly<SeasonalSearchPr
         fetchMore={(cursor) => fetchMore(cursor)}
         sortingComponent={<SortingComponent />}
       />
-      {createPortal(<StartApplicationBar applicationRound={applicationRound} />, document.body)}
+      {portalTarget != null
+        ? createPortal(<StartApplicationBar applicationRound={applicationRound} />, portalTarget)
+        : null}
     </>
   );
 }
