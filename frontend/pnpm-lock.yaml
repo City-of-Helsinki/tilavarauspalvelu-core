@@ -116,11 +116,11 @@ importers:
         specifier: ^17.1.0
         version: 17.1.0
       hds-core:
-        specifier: ^6.0.8
-        version: 6.0.8
+        specifier: ^6.0.9
+        version: 6.0.9
       hds-react:
-        specifier: ^6.0.8
-        version: 6.0.8(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^6.0.9
+        version: 6.0.9(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)
@@ -264,11 +264,11 @@ importers:
         specifier: ^17.1.0
         version: 17.1.0
       hds-core:
-        specifier: ^6.0.8
-        version: 6.0.8
+        specifier: ^6.0.9
+        version: 6.0.9
       hds-react:
-        specifier: ^6.0.8
-        version: 6.0.8(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^6.0.9
+        version: 6.0.9(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18n-iso-countries:
         specifier: ^7.14.0
         version: 7.14.0
@@ -418,8 +418,8 @@ importers:
         specifier: ^17.1.0
         version: 17.1.0
       hds-react:
-        specifier: ^6.0.8
-        version: 6.0.8(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^6.0.9
+        version: 6.0.9(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: ^27.2.10
         version: 27.2.10(typescript@7.0.2)
@@ -690,14 +690,6 @@ packages:
     engines: {node: ^22.18.0 || >=24.11.0}
     hasBin: true
 
-  '@babel/runtime@7.29.13':
-    resolution: {integrity: sha512-v+oN26xP4YIlQsbQ/CbTH1WG5m/l/DjKKZNy/Kp3f/AFvbgt7Em/D0FeMM3O2hX0YzeN2M16W8lOpyhIkfCBcQ==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/runtime@7.29.15':
-    resolution: {integrity: sha512-304gsbbGVmQc+cNGHzwHBlqepYdWLKj3VXCQBGt/EGcV7PUPfKI7kAUNW1FZEOCwlQiLvQjg1JEaAlRQ616h+Q==}
-    engines: {node: '>=6.9.0'}
-
   '@babel/runtime@7.29.16':
     resolution: {integrity: sha512-LKBjGopxrQE0aFucNL69OyyyF143MOWUULEOftU3oCgyD35Sy84UUpVnt/sNvTb7ZmCyALSt7om+fojlW35zYQ==}
     engines: {node: '>=6.9.0'}
@@ -705,9 +697,6 @@ packages:
   '@babel/runtime@7.29.7':
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==}
     engines: {node: '>=6.9.0'}
-
-  '@babel/runtime@8.1.3':
-    resolution: {integrity: sha512-tno/enifiFAE77kbJadRE5wKfmzxlYvdB5Dj8yqmWoT49mDJE+wvLgvJY/EKt/jQllv369GMxyyJ9tKfTL33Nw==}
 
   '@babel/runtime@8.1.4':
     resolution: {integrity: sha512-bJicjBos1Jtm3LT39yhIHiG9aI2MSwnUnRdZi/yms/QfJ4Jl53MzwmvZsdn04RwBhi9Re6Ot8vt5QZTThC5vQA==}
@@ -3786,16 +3775,16 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hds-core@6.0.8:
-    resolution: {integrity: sha512-0a+nLB3WGhJUAj77fPxHnvPae5m//45w5PHZgR9fcMm/zeiqj5SOSbQfIK/lKeaWuklA6uH16EH1WN08pQsT5g==}
+  hds-core@6.0.9:
+    resolution: {integrity: sha512-1yWpbUjZiBrDaJRsdhBf4djMszGoDfPD7SveGSob8rPLwk7/fPnr/FtKmNm1TGaGvAymOjtXNFc2HCHIzUYuAQ==}
     engines: {node: ^24}
 
-  hds-design-tokens@6.0.8:
-    resolution: {integrity: sha512-9Dp7FLYYn0F6QOrVVOTL0N4CgTeAVm90XsP/eMnLKWnJVPILevwNDOTzZR0Unz2y4Y2yYOwKSZYwwo1X7glwYA==}
+  hds-design-tokens@6.0.9:
+    resolution: {integrity: sha512-PjiLkX4mytJj2+l9PxccmtRyF3cUqeB3gNfwK2YYf3+XDB/0tQAMt+uvbtgZUeT9+TnflhjPmCinVTJQq0hz+w==}
     engines: {node: ^24}
 
-  hds-react@6.0.8:
-    resolution: {integrity: sha512-QQmeXOwO+BZCHjKOvtTYHFPJVdZ4meQn6O33tjQVvYBqs8evU8diAv7sAuVl7Z1ajRNOXuHeUndc6nsV4F3NwQ==}
+  hds-react@6.0.9:
+    resolution: {integrity: sha512-wZCx+MtqwGAHtah6xPw6PFNPQ+gMZgks9v+/1RsEBVpF6rhY4BlQ+TUtVKl5F9BIfrkw5o24sKVr5TWF6Lf+bg==}
     engines: {node: ^24}
     peerDependencies:
       react: ^19.0.0
@@ -4567,8 +4556,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-fast-compare@3.2.2:
-    resolution: {integrity: sha512-nsO+KSNgo1SbJqJEYRE9ERzo7YtYbou/OqjSQKxV7jcKox7+usiUVZOAC+XnDOABXggQTno0Y1CpVnuWEc1boQ==}
+  react-fast-compare@3.2.4:
+    resolution: {integrity: sha512-YbkgZfjvuokdt6zR8Oki8Bt4QXAZim/9HKSUr5J23GVyX2o8sYD/JlKSFrJvEFIPjotWvkGY7DgUS+udyr8cEw==}
 
   react-hook-form@7.92.0:
     resolution: {integrity: sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==}
@@ -4841,6 +4830,10 @@ packages:
 
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+    engines: {node: '>=6.0.0'}
+
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   source-map-support@0.5.21:
@@ -5475,7 +5468,7 @@ snapshots:
 
   '@ardatan/relay-compiler@13.0.3(graphql@17.1.0)':
     dependencies:
-      '@babel/runtime': 8.1.3
+      '@babel/runtime': 8.1.4
       graphql: 17.1.0
       immutable: 5.2.1
       invariant: 2.2.4
@@ -5637,15 +5630,9 @@ snapshots:
     dependencies:
       '@babel/types': 8.1.3
 
-  '@babel/runtime@7.29.13': {}
-
-  '@babel/runtime@7.29.15': {}
-
   '@babel/runtime@7.29.16': {}
 
   '@babel/runtime@7.29.7': {}
-
-  '@babel/runtime@8.1.3': {}
 
   '@babel/runtime@8.1.4': {}
 
@@ -6163,7 +6150,7 @@ snapshots:
   '@graphql-tools/optimize@3.0.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
-      tslib: 2.9.1
+      tslib: 2.8.1
 
   '@graphql-tools/relay-operation-optimizer@8.0.10(graphql@17.1.0)':
     dependencies:
@@ -6177,7 +6164,7 @@ snapshots:
       '@ardatan/relay-compiler': 13.0.3(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       graphql: 17.1.0
-      tslib: 2.9.1
+      tslib: 2.8.1
 
   '@graphql-tools/schema@10.1.5(graphql@17.1.0)':
     dependencies:
@@ -7694,7 +7681,7 @@ snapshots:
 
   '@wry/context@0.7.4':
     dependencies:
-      tslib: 2.9.1
+      tslib: 2.8.1
 
   '@wry/equality@0.5.7':
     dependencies:
@@ -8022,7 +8009,7 @@ snapshots:
 
   date-fns@2.30.0:
     dependencies:
-      '@babel/runtime': 7.29.13
+      '@babel/runtime': 7.29.16
 
   date-fns@4.4.0: {}
 
@@ -8056,12 +8043,12 @@ snapshots:
 
   dom-helpers@5.2.1:
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.16
       csstype: 3.2.4
 
   dom-helpers@6.0.1:
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.16
       csstype: 3.2.4
 
   dom-serializer@3.1.1:
@@ -8335,7 +8322,7 @@ snapshots:
   graphql-tag@2.12.7(graphql@17.1.0):
     dependencies:
       graphql: 17.1.0
-      tslib: 2.9.1
+      tslib: 2.8.1
 
   graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0):
     dependencies:
@@ -8372,16 +8359,16 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hds-core@6.0.8:
+  hds-core@6.0.9:
     dependencies:
-      hds-design-tokens: 6.0.8
+      hds-design-tokens: 6.0.9
 
-  hds-design-tokens@6.0.8: {}
+  hds-design-tokens@6.0.9: {}
 
-  hds-react@6.0.8(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  hds-react@6.0.9(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@apollo/client': 3.14.1(@types/react@19.3.3)(graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0))(graphql@16.15.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@babel/runtime': 7.29.13
+      '@babel/runtime': 7.29.16
       '@juggle/resize-observer': 3.4.0
       '@popperjs/core': 2.11.8
       '@react-aria/visually-hidden': 3.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8391,7 +8378,7 @@ snapshots:
       crc-32: 1.2.2
       date-fns: 2.30.0
       graphql: 16.15.0
-      hds-core: 6.0.8
+      hds-core: 6.0.9
       jwt-decode: 3.1.2
       kashe: 1.2.0
       lodash: 4.18.1
@@ -8444,7 +8431,7 @@ snapshots:
 
   i18next-resources-to-backend@1.3.0:
     dependencies:
-      '@babel/runtime': 7.29.15
+      '@babel/runtime': 7.29.16
 
   i18next@27.2.10(typescript@7.0.2):
     optionalDependencies:
@@ -9074,7 +9061,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
 
   postcss@8.5.32:
     dependencies:
@@ -9170,7 +9157,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-fast-compare@3.2.2: {}
+  react-fast-compare@3.2.4: {}
 
   react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
@@ -9203,7 +9190,7 @@ snapshots:
 
   react-overlays@5.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.16
       '@popperjs/core': 2.11.8
       '@restart/hooks': 0.4.16(react@19.3.1)
       '@types/warning': 3.0.4
@@ -9219,7 +9206,7 @@ snapshots:
       '@popperjs/core': 2.11.8
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-fast-compare: 3.2.2
+      react-fast-compare: 3.2.4
       warning: 4.0.3
 
   react-stately@3.51.0(react@19.3.1):
@@ -9405,7 +9392,7 @@ snapshots:
 
   rtl-css-js@1.16.1:
     dependencies:
-      '@babel/runtime': 7.29.15
+      '@babel/runtime': 7.29.16
 
   rxjs@7.8.2:
     dependencies:
@@ -9518,6 +9505,8 @@ snapshots:
   source-map-js@1.2.2: {}
 
   source-map-js@1.2.4: {}
+
+  source-map-js@1.3.0: {}
 
   source-map-support@0.5.21:
     dependencies:
@@ -9781,7 +9770,7 @@ snapshots:
 
   uncontrollable@7.2.1(react@19.3.1):
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.16
       '@types/react': 19.3.3
       invariant: 2.2.4
       react: 19.3.1
