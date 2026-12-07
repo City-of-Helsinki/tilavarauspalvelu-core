@@ -914,16 +914,18 @@ def _create_paid_applications_with_results_sent(
 
     # The action asks Hauki for the closed opening hours of each reservation unit that has a Hauki resource.
     # The test data has no Hauki, so the reservation units are without their resources while the action runs.
-    hauki_resource_pks = {
+    hauki_resource_id_by_reservation_unit_pk = {
         reservation_unit.pk: reservation_unit.origin_hauki_resource_id for reservation_unit in reservation_units
     }
-    ReservationUnit.objects.filter(pk__in=hauki_resource_pks).update(origin_hauki_resource=None)
+    ReservationUnit.objects.filter(pk__in=hauki_resource_id_by_reservation_unit_pk.keys()).update(
+        origin_hauki_resource=None
+    )
 
     try:
         application_round.actions.generate_reservations_from_allocations()
     finally:
         for reservation_unit in reservation_units:
-            reservation_unit.origin_hauki_resource_id = hauki_resource_pks[reservation_unit.pk]
+            reservation_unit.origin_hauki_resource_id = hauki_resource_id_by_reservation_unit_pk[reservation_unit.pk]
         ReservationUnit.objects.bulk_update(reservation_units, fields=["origin_hauki_resource"])
 
 
