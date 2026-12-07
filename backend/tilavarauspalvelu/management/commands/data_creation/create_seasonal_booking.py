@@ -336,7 +336,6 @@ def _create_paid_sports_application_round_with_results_sent(
         #
         handled_at=local_add_days(now, days=-2),
         sent_at=local_add_days(now, days=-1),
-        # The deadline is before the reservations begin, so that the unconfirmed ones can be cancelled first.
         confirmation_deadline=local_add_days(now, days=7),
         subscription_merchant=payment_merchant,
         #
@@ -391,7 +390,6 @@ def _create_paid_application_round_with_results_sent(
         #
         handled_at=local_add_days(now, days=-2),
         sent_at=local_add_days(now, days=-1),
-        # The deadline is before the reservations begin, so that the unconfirmed ones can be cancelled first.
         confirmation_deadline=local_add_days(now, days=7),
         subscription_merchant=payment_merchant,
         #
