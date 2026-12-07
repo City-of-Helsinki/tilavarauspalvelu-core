@@ -132,9 +132,9 @@ class PriceComponentValidator:
             return
 
         if is_active:
-            if changed_field_names - {"valid_until"}:
-                msg = f"Price component {saved_component.pk} is active. Only its end date can be changed."
-                raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_ACTIVE_CHANGED)
+            if "valid_from" in changed_field_names:
+                msg = f"Price component {saved_component.pk} is active. Its start date cannot be changed."
+                raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_ACTIVE_VALID_FROM_CHANGED)
 
             valid_until = changed_component.valid_until
             if valid_until != saved_component.valid_until and valid_until is not None and valid_until <= today:
