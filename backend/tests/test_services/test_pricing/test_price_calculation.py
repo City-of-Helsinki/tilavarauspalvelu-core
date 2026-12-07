@@ -589,7 +589,7 @@ def test_calculate_price_with_data__discount_only_on_the_surcharge() -> None:
         (local_datetime(2026, 2, 1, 15), [PriceComponentKind.BASE], Decimal("100.00")),
     ],
 )
-def test_calculate_price_with_data__surcharge_with_min_total_duration(
+def test_calculate_price_with_data__surcharge_is_added_from_min_total_duration(
     end: datetime.datetime,
     expected_kinds: list[PriceComponentKind],
     expected_total: Decimal,
@@ -635,7 +635,7 @@ def test_calculate_price_with_data__surcharge_with_min_total_duration(
         (local_datetime(2026, 2, 1, 15), [PriceComponentKind.BASE, PriceComponentKind.SURCHARGE], Decimal("150.00")),
     ],
 )
-def test_calculate_price_with_data__surcharge_with_max_total_duration(
+def test_calculate_price_with_data__surcharge_is_added_below_max_total_duration(
     end: datetime.datetime,
     expected_kinds: list[PriceComponentKind],
     expected_total: Decimal,

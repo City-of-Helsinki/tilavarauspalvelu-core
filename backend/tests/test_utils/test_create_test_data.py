@@ -12,6 +12,7 @@ from tilavarauspalvelu.models import (
     PriceComponent,
     ReservationPriceLine,
     ReservationStatistic,
+    ReservationUnit,
     ReservationUnitImage,
     ReservationUnitPricing,
     TaxPercentage,
@@ -59,9 +60,17 @@ def test_create_test_data(settings: Settings) -> None:
 
     assert PriceComponent.objects.filter(kind=PriceComponentKind.SURCHARGE, amount__gt=0).exists()
     assert ReservationPriceLine.objects.filter(price_component__kind=PriceComponentKind.SURCHARGE).exists()
-    assert PriceComponent.objects.filter(
+    duration_surcharge = PriceComponent.objects.get(
         kind=PriceComponentKind.SURCHARGE,
         min_total_duration__isnull=False,
+    )
+    assert duration_surcharge.min_total_duration is not None
+    duration_surcharge_units = ReservationUnit.objects.filter(
+        reservation_unit_pricing_groups__pricing_group=duration_surcharge.pricing_group,
+    )
+    assert duration_surcharge_units.exists()
+    assert not duration_surcharge_units.filter(
+        max_reservation_duration__lt=duration_surcharge.min_total_duration,
     ).exists()
 
     for application_round in ApplicationRound.objects.all():
