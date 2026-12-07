@@ -27,7 +27,7 @@
     "graphql": "^17.1.0",
     "hds-core": "^6.0.8",
     "hds-react": "^6.0.8",
-    "i18next": "^27.2.9",
+    "i18next": "^27.2.10",
     "import-in-the-middle": "^3.7.0",
     "lodash-es": "^4.18.1",
     "next": "^16.4.6",
