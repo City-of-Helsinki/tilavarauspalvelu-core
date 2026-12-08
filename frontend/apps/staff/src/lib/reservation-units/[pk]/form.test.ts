@@ -461,18 +461,37 @@ describe("ReservationUnitEditSchema", () => {
   });
 
   it.for([
-    { price: 12.5, expected: [] },
-    { price: 12.34, expected: [] },
-    { price: 12.345, expected: ["At most 2 decimals"] },
-    { price: -1, expected: ["Number must be greater than or equal to 0"] },
-  ])("checks the price $price", ({ price, expected }) => {
+    { price: 12.5, isPaid: true, expected: [] },
+    { price: 12.34, isPaid: true, expected: [] },
+    { price: 12.345, isPaid: true, expected: ["At most 2 decimals"] },
+    { price: -1, isPaid: true, expected: ["Number must be greater than 0"] },
+    // The form hides the price of a free pricing, so an error on it would block the save with no visible error
+    { price: 12.345, isPaid: false, expected: [] },
+    { price: -1, isPaid: false, expected: [] },
+  ])("checks the price $price when isPaid is $isPaid", ({ price, isPaid, expected }) => {
     const base = createValidFormValues();
-    const values = { ...base, pricings: base.pricings.map((pricing) => ({ ...pricing, price })) };
+    const values = { ...base, pricings: base.pricings.map((pricing) => ({ ...pricing, price, isPaid })) };
     const result = ReservationUnitEditSchema.safeParse(values);
     const messages = (result.error?.issues ?? [])
       .filter((i) => i.path.join(".") === "pricings.0.price")
       .map((i) => i.message);
     expect(messages).toEqual(expected);
+  });
+
+  it("does not check a hidden future price", () => {
+    const base = createValidFormValues({ hasFuturePricing: false });
+    const values = {
+      ...base,
+      pricings: base.pricings.map((pricing) =>
+        pricing.isFuture ? { ...pricing, isPaid: true, price: 12.345 } : pricing
+      ),
+    };
+    const result = ReservationUnitEditSchema.safeParse(values);
+    const futureIndex = values.pricings.findIndex((p) => p.isFuture);
+    const messages = (result.error?.issues ?? [])
+      .filter((i) => i.path.join(".") === `pricings.${futureIndex}.price`)
+      .map((i) => i.message);
+    expect(messages).toEqual([]);
   });
 
   it.for([
