@@ -505,7 +505,6 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
 @require_GET
 @redirect_back_on_error
 def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, pk: int) -> HttpResponseRedirect:
-    """Redirect user to verkkokauppa for confirming a paid application."""
     with transaction.atomic():
         # Two clicks at the same time must not create two orders for the same application.
         application: Application | None = (
