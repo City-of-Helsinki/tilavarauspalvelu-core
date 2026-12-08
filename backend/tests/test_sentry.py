@@ -121,7 +121,8 @@ def sentry_transport_with_django_integration() -> Iterator[EnvelopeCollector]:
         auto_enabling_integrations=False,
         integrations=[DjangoIntegration()],
     )
-    # Sentry connects its default handler after app setup, so reload to register the custom handler.
+    # Sentry connects its default handler only once for each process, so connect it again for the reload.
+    got_request_exception.connect(sentry_got_request_exception)
     signals = importlib.reload(tilavarauspalvelu.signals)
 
     try:
