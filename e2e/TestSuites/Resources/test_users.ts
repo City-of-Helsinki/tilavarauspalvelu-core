@@ -604,6 +604,38 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
       password: "Laine",
     },
   },
+  // TEST: "Admin adds and changes a future price and User sees them"
+  // DESCRIPTION: Admin creates a free reservation unit and adds a price that begins next week's Wednesday, customer sees
+  // the free price on Tuesday and the new price on Wednesday in the search and on the unit's page. Admin changes the
+  // new price's amount and tax level and adds a material fee, and customer sees the changed price on Wednesday. Customer
+  // logs in, books a time on Wednesday, sees the changed price with its tax rate on the booking page and cancels.
+  "combined-test-data-set-5": {
+    user: {
+      // Old email: qfaksi+pertti@gmail.com
+      // Django username: u-j7q3jatunrf2rdria5cjgpcv4u
+      // NOTE: Also the admin of this set and of combined-test-data-set-3. The test of set 3 logs in only in the admin
+      // UI, so the two tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "120885-934A",
+      phone: "+35840123665",
+      firstName: "Pertti",
+      lastName: "Kallio",
+      fullName: "Pertti Kallio",
+      password: "Kallio",
+    },
+    admin: {
+      // Old email: qfaksi+pertti@gmail.com
+      // Django username: u-j7q3jatunrf2rdria5cjgpcv4u
+      // NOTE: Also the admin of combined-test-data-set-3. Both tests change only the reservation units that they create,
+      // so the two tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "120885-934A",
+      firstName: "Pertti",
+      lastName: "Kallio",
+      fullName: "Pertti Kallio",
+      password: "Kallio",
+    },
+  },
 };
 
 /** Users that no test uses yet, kept for new tests */

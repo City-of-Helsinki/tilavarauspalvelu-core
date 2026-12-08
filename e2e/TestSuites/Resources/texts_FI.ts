@@ -184,6 +184,21 @@ export const ADMIN_EDITOR_PUBLISH = "Julkaise";
 // The status labels of a draft and a published reservation unit
 export const ADMIN_EDITOR_DRAFT = "Luonnos";
 export const ADMIN_EDITOR_PUBLISHED = "Julkaistu";
+// The pricing section of a reservation unit whose price is saved: the checkbox that shows the fields of a new price, the
+// group of those fields, the labels of the fields, and the label of the payment type's select
+export const ADMIN_EDITOR_CHANGE_PRICING = "Muuta hinnoittelua";
+export const ADMIN_EDITOR_NEW_PRICING = "Uusi hinnoittelu";
+export const ADMIN_EDITOR_PRICE_BEGINS = "Voimassa alkaen";
+export const ADMIN_EDITOR_PRICE = "Verollinen hinta (€)";
+export const ADMIN_EDITOR_PRICE_UNIT = "Hinnan yksikkö";
+export const ADMIN_EDITOR_TAX_LEVEL = "Alv-kanta";
+export const ADMIN_EDITOR_PAYMENT_TYPE = "Maksutapa";
+// The material fee of a price: the checkbox that shows the fields of the fee's details, and the labels of the details in
+// Finnish, Swedish and English
+export const ADMIN_EDITOR_HAS_MATERIAL_FEE = "Varaukseen liittyy materiaalimaksu";
+export const ADMIN_EDITOR_MATERIAL_FEE_FI = "Materiaalimaksun tiedot suomeksi";
+export const ADMIN_EDITOR_MATERIAL_FEE_SV = "Materiaalimaksun tiedot ruotsiksi";
+export const ADMIN_EDITOR_MATERIAL_FEE_EN = "Materiaalimaksun tiedot englanniksi";
 // The opening hours service (Aukiolosovellus): the name of a new opening period's group of weekdays (ma–pe), the labels
 // of its fields, the labels of a time field's hours and minutes, and the toast after a save
 export const OPENING_HOURS_WEEKDAYS = "Maanantai-Perjantai aukioloajat";
@@ -234,6 +249,27 @@ export const CHANGED_SETTINGS_RESERVATION_INFO = [
   "Sinulla voi olla samanaikaisesti enintään 2 varausta.",
 ];
 export const CHANGED_SETTINGS_DURATIONS = ["30 min", "60 min", "90 min"];
+// The new price that begins on a later day: paid, 20 € an hour with the general tax rate, and paid on site
+export const FUTURE_PRICE_PRICING = "Maksullinen";
+export const FUTURE_PRICE_AMOUNT = "20";
+export const FUTURE_PRICE_UNIT = "Per tunti";
+export const FUTURE_PRICE_TAX_LEVEL = "Yleinen (25,5 %)";
+export const FUTURE_PRICE_PAYMENT_TYPE = "Maksu paikan päällä";
+// What the customer sees of the new price from its first day on: the search card's price, and the price of a free time
+// of 60 minutes, the shortest booking, in the quick reservation and under the calendar
+export const FUTURE_PRICE_SEARCH_CARD = "20,00 €/tunti";
+export const FUTURE_PRICE_OF_A_FREE_TIME = "Hinta: 20,00 €";
+// The new price with changes: 40 € an hour with the reduced tax rate, and a material fee with its details. The pricing
+// type, the unit and the payment type are the new price's.
+export const CHANGED_FUTURE_PRICE_AMOUNT = "40";
+export const CHANGED_FUTURE_PRICE_TAX_LEVEL = "Alennettu (13,5 %)";
+export const CHANGED_FUTURE_PRICE_MATERIAL_FEE = "Materiaalit 10 € / varaus";
+// What the customer sees of the changed price from its first day on, in the same places as the new price's. A price with
+// a material fee ends with "+ materiaalimaksu".
+export const CHANGED_FUTURE_PRICE_SEARCH_CARD = "40,00 €/tunti + materiaalimaksu";
+export const CHANGED_FUTURE_PRICE_OF_A_FREE_TIME = "Hinta: 40,00 € + materiaalimaksu";
+// The price of the free time on the booking page, with the tax rate of the booking's price before the material fee
+export const CHANGED_FUTURE_PRICE_VAT_INCL = "Hinta: 40,00 € (sis. alv 13,5 %) + materiaalimaksu";
 // The search: the tag of a result card whose unit is closed on all the searched days, and the text when nothing is found
 export const SEARCH_CARD_CLOSED = "Suljettu";
 export const SEARCH_NO_RESULTS = "Ei hakutuloksia";

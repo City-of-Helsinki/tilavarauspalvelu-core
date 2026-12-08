@@ -6,9 +6,15 @@ import type { Booking } from "./booking";
 import { test } from "./fixtures";
 import type { NewReservationUnit } from "./reservation-unit";
 import {
+  CHANGED_FUTURE_PRICE_OF_A_FREE_TIME,
+  CHANGED_FUTURE_PRICE_SEARCH_CARD,
+  CHANGED_FUTURE_PRICE_VAT_INCL,
+  FUTURE_PRICE_OF_A_FREE_TIME,
+  FUTURE_PRICE_SEARCH_CARD,
   JUSTIFICATION_FOR_SUBVENTION,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_PROCESSED,
+  NEW_RESERVATION_UNIT_PRICING,
   SINGLEBOOKING_NO_PAYMENT,
   SINGLEBOOKING_PAID_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
   SINGLEBOOKING_SUBVENTED_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
@@ -287,6 +293,68 @@ test.describe(
           await appUser.userChecksTheNewReservationUnit(reservationUnit);
           await appUser.userChecksTheChangedReservationSettings();
           await appUser.userChecksTheClosedDayOnTheUnitPage(closedDay, openDay);
+        });
+      }
+    );
+
+    test(
+      "Admin adds and changes a future price and User sees them",
+      { tag: ["@combined-test-data-set-5", "@reservation-unit-future-price"] },
+      async ({ appAdmin, appCommon, appUser, dataModification, session, state }) => {
+        // The day when the new price begins, and the day before it
+        const changeDay = await dataModification.getDateOfNextWeek("Wednesday");
+        const dayBeforeChange = await dataModification.getDateOfNextWeek("Tuesday");
+
+        let reservationUnit: NewReservationUnit;
+        await test.step("Admin logs in and creates reservation unit with opening hours", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          reservationUnit = await appAdmin.adminCreatesReservationUnitWithOpeningHours(
+            UNIT_LOCATION,
+            NEW_RESERVATION_UNIT_SPACE
+          );
+        });
+
+        await test.step("Admin adds a price that begins next week", async () => {
+          await appAdmin.adminAddsAFuturePriceAndPublishes(changeDay);
+        });
+
+        await test.step("User sees the free price on the day before the change", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appUser.userChecksThePriceInTheSearch(reservationUnit, dayBeforeChange, NEW_RESERVATION_UNIT_PRICING);
+          await appUser.userOpensTheUnitFromTheSearchCard(reservationUnit, dayBeforeChange);
+          await appUser.userChecksThePricesOnTheUnitPage(NEW_RESERVATION_UNIT_PRICING, SINGLEBOOKING_NO_PAYMENT);
+        });
+
+        await test.step("User sees the new price from the day of the change", async () => {
+          await appUser.userChecksThePriceInTheSearch(reservationUnit, changeDay, FUTURE_PRICE_SEARCH_CARD);
+          await appUser.userOpensTheUnitFromTheSearchCard(reservationUnit, changeDay);
+          // The header has the price of today, which is free
+          await appUser.userChecksThePricesOnTheUnitPage(NEW_RESERVATION_UNIT_PRICING, FUTURE_PRICE_OF_A_FREE_TIME);
+        });
+
+        await test.step("Admin changes the price that begins next week", async () => {
+          await session.switchTo(state.pageAdminSide);
+          await appAdmin.adminChangesTheFuturePriceAndPublishes(changeDay);
+        });
+
+        await test.step("User sees the changed price with the material fee from the day of the change", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appUser.userChecksThePriceInTheSearch(reservationUnit, changeDay, CHANGED_FUTURE_PRICE_SEARCH_CARD);
+          await appUser.userOpensTheUnitFromTheSearchCard(reservationUnit, changeDay);
+          await appUser.userChecksThePricesOnTheUnitPage(
+            NEW_RESERVATION_UNIT_PRICING,
+            CHANGED_FUTURE_PRICE_OF_A_FREE_TIME
+          );
+        });
+
+        await test.step("User logs in and sees the changed price with its tax rate on the booking page", async () => {
+          // The login returns to the page that it starts from, and it checks the landing page
+          await appCommon.userGoesToLandingPage();
+          await appCommon.userLogsInWithSuomiFi();
+          await appUser.userChecksThePriceInTheSearch(reservationUnit, changeDay, CHANGED_FUTURE_PRICE_SEARCH_CARD);
+          await appUser.userOpensTheUnitFromTheSearchCard(reservationUnit, changeDay);
+          await appUser.userChecksThePriceOnTheBookingPageAndCancels(CHANGED_FUTURE_PRICE_VAT_INCL);
         });
       }
     );

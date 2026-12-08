@@ -230,6 +230,51 @@ export class AppUser extends PageObject {
     await quick_reservation.checkTheDurationOptions(CHANGED_SETTINGS_DURATIONS);
   }
 
+  /**
+   * Searches the new reservation unit from the day on, e.g. 8.12.2026, and checks its card. The card has the price on
+   * that day, e.g. "Maksuton" or "20,00 €/tunti", and the day's first free time.
+   */
+  @step("app_user.User Checks The Price In The Search")
+  async userChecksThePriceInTheSearch(reservation_unit: NewReservationUnit, day: string, price: string) {
+    const search = this.pages.singlebooking;
+    const infos = [NEW_RESERVATION_UNIT_TYPE, price, NEW_RESERVATION_UNIT_PERSONS, NEW_RESERVATION_UNIT_ACCESS_TYPE];
+    await this.userNavigatesToSingleBookingPage();
+    await search.clickAdvancedSearchIfSearchNotVisible();
+    await search.searchUnitsByNameAndDates(reservation_unit.name, day, "", true);
+    const first_free_time = `${day} ${NEW_RESERVATION_UNIT_OPENS}`;
+    await search.checkTheSearchResult(reservation_unit.name, reservation_unit.location, infos, first_free_time);
+  }
+
+  /**
+   * Checks the prices on the unit's page, which is open on a day: the header has the price of today, e.g. "Maksuton",
+   * and a free time of the day has the day's price in the quick reservation and under the calendar, e.g.
+   * "Hinta: 20,00 €".
+   */
+  @step("app_user.User Checks The Prices On The Unit Page")
+  async userChecksThePricesOnTheUnitPage(header_price: string, price_with_text: string) {
+    await this.pages.reservationUnitPage.checkThePriceInTheHeader(header_price);
+    const quick_reservation = this.pages.quickReservation;
+    await quick_reservation.selectTheFreeSlotFromQuickReservation();
+    await quick_reservation.checkThePriceOfTheSelectedSlot(price_with_text);
+    // The controls under the calendar have the selected time. They are closed when the page opens.
+    await this.pages.reservationCalendar.userClickReservationCalendarToggleButton();
+    await this.pages.reservationCalendar.checkThePriceInTheCalendarControls(price_with_text);
+  }
+
+  /**
+   * Books a free time on the unit's page, which is open on a day, checks the price on the booking page, e.g.
+   * "Hinta: 40,00 € (sis. alv 13,5 %) + materiaalimaksu", and cancels the booking. The unit's page shows the price
+   * without its tax rate, the booking page with it.
+   */
+  @step("app_user.User Checks The Price On The Booking Page And Cancels")
+  async userChecksThePriceOnTheBookingPageAndCancels(price_with_text: string) {
+    const quick_reservation = this.pages.quickReservation;
+    await quick_reservation.selectTheFreeSlotFromQuickReservation();
+    await quick_reservation.userClicksSubmitButtonInQuickReservation();
+    await quick_reservation.checkThePriceOfQuickReservation(price_with_text);
+    await this.pages.reservationLownav.clickCancelButtonAndCheckTheBookingIsDeleted();
+  }
+
   @step("app_user.Open Unit From Search Results")
   async openUnitFromSearchResults(nameoftheunit: string) {
     const url = this.page.url();

@@ -8,6 +8,9 @@ import {
   ADMIN_TOAST_APPROVED,
   ADMIN_TOAST_REJECTED,
   ADMIN_TOAST_RETURNED_TO_HANDLING,
+  CHANGED_FUTURE_PRICE_AMOUNT,
+  CHANGED_FUTURE_PRICE_MATERIAL_FEE,
+  CHANGED_FUTURE_PRICE_TAX_LEVEL,
   CHANGED_SETTINGS_DAYS_BEFORE,
   CHANGED_SETTINGS_MAX_DURATION,
   CHANGED_SETTINGS_MAX_RESERVATIONS,
@@ -15,6 +18,11 @@ import {
   CHANGED_SETTINGS_RESERVABLE_FROM,
   CHANGED_SETTINGS_START_INTERVAL,
   DEFAULT_PRICE_ALWAYS_REQUESTED_UNIT,
+  FUTURE_PRICE_AMOUNT,
+  FUTURE_PRICE_PAYMENT_TYPE,
+  FUTURE_PRICE_PRICING,
+  FUTURE_PRICE_TAX_LEVEL,
+  FUTURE_PRICE_UNIT,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
   NEW_RESERVATION_UNIT_ACCESS_TYPE,
@@ -253,6 +261,52 @@ export class AppAdmin extends PageObject {
       CHANGED_SETTINGS_DAYS_BEFORE,
       CHANGED_SETTINGS_MAX_RESERVATIONS
     );
+    await editor.adminPublishesTheReservationUnit();
+  }
+
+  /**
+   * Adds a paid price to the published reservation unit in the editor, from the date on, e.g. 9.12.2026, and publishes
+   * it. The reservation unit is free until then.
+   */
+  @step("app_admin.Admin Adds A Future Price And Publishes")
+  async adminAddsAFuturePriceAndPublishes(begins: string) {
+    const editor = this.pages.adminReservationUnitEditor;
+    await editor.adminSetsTheFuturePrice(
+      begins,
+      FUTURE_PRICE_PRICING,
+      FUTURE_PRICE_AMOUNT,
+      FUTURE_PRICE_UNIT,
+      FUTURE_PRICE_TAX_LEVEL,
+      FUTURE_PRICE_PAYMENT_TYPE
+    );
+    await editor.adminPublishesTheReservationUnit();
+  }
+
+  /**
+   * Changes the saved new price of the published reservation unit in the editor, and publishes the change: the price
+   * with tax and the tax level change, and the price gets a material fee. The new price begins on the date, e.g.
+   * 9.12.2026. First checks that the editor shows the saved price, because a new price saved in its place would look
+   * the same to the customer.
+   */
+  @step("app_admin.Admin Changes The Future Price And Publishes")
+  async adminChangesTheFuturePriceAndPublishes(begins: string) {
+    const editor = this.pages.adminReservationUnitEditor;
+    await editor.adminChecksTheSavedFuturePrice(
+      begins,
+      FUTURE_PRICE_PRICING,
+      FUTURE_PRICE_AMOUNT,
+      FUTURE_PRICE_UNIT,
+      FUTURE_PRICE_TAX_LEVEL
+    );
+    await editor.adminSetsTheFuturePrice(
+      begins,
+      FUTURE_PRICE_PRICING,
+      CHANGED_FUTURE_PRICE_AMOUNT,
+      FUTURE_PRICE_UNIT,
+      CHANGED_FUTURE_PRICE_TAX_LEVEL,
+      FUTURE_PRICE_PAYMENT_TYPE
+    );
+    await editor.adminAddsAMaterialFeeToTheFuturePrice(CHANGED_FUTURE_PRICE_MATERIAL_FEE);
     await editor.adminPublishesTheReservationUnit();
   }
 

@@ -4,14 +4,24 @@ import { PageObject } from "../../page-object";
 import {
   ADMIN_EDITOR_ACCESS_TYPE,
   ADMIN_EDITOR_ADD_ACCESS_TYPE,
+  ADMIN_EDITOR_CHANGE_PRICING,
   ADMIN_EDITOR_CLOSE_SECTION,
   ADMIN_EDITOR_DRAFT,
   ADMIN_EDITOR_FORM,
+  ADMIN_EDITOR_HAS_MATERIAL_FEE,
   ADMIN_EDITOR_KIND,
+  ADMIN_EDITOR_MATERIAL_FEE_EN,
+  ADMIN_EDITOR_MATERIAL_FEE_FI,
+  ADMIN_EDITOR_MATERIAL_FEE_SV,
   ADMIN_EDITOR_MAX_DURATION,
   ADMIN_EDITOR_MIN_DURATION,
+  ADMIN_EDITOR_NEW_PRICING,
   ADMIN_EDITOR_OPEN_SECTION,
   ADMIN_EDITOR_OPENING_HOURS_LINK,
+  ADMIN_EDITOR_PAYMENT_TYPE,
+  ADMIN_EDITOR_PRICE,
+  ADMIN_EDITOR_PRICE_BEGINS,
+  ADMIN_EDITOR_PRICE_UNIT,
   ADMIN_EDITOR_PRICING_TYPE,
   ADMIN_EDITOR_PUBLISH,
   ADMIN_EDITOR_PUBLISHED,
@@ -23,6 +33,7 @@ import {
   ADMIN_EDITOR_SECTION_SETTINGS,
   ADMIN_EDITOR_SPACES,
   ADMIN_EDITOR_START_INTERVAL,
+  ADMIN_EDITOR_TAX_LEVEL,
   ADMIN_EDITOR_TYPE,
   ADMIN_TOAST_RESERVATION_UNIT_CREATED_END,
   ADMIN_TOAST_RESERVATION_UNIT_CREATED_START,
@@ -37,6 +48,11 @@ import { BROWSER_TIMEOUT_GLOBAL, TEXT_CHECK_TIMEOUT, URL_OPENING_HOURS_API } fro
  * unit opens.
  */
 export class AdminReservationUnitEditor extends PageObject {
+  /** The new price's fields in the pricing section */
+  private get newPricing() {
+    return this.page.getByRole("group", { name: ADMIN_EDITOR_NEW_PRICING, exact: true });
+  }
+
   /**
    * Opens a section by its toggle button, unless it's open. A section with errors in its fields is open already.
    */
@@ -53,17 +69,21 @@ export class AdminReservationUnitEditor extends PageObject {
 
   /**
    * Picks an option of a select, and checks that the select shows it. HDS names the select's button by the label and a
-   * period, then by the pick. The button of a select with a search field is a plain button, the others a combobox.
+   * period, then by the pick. The button of a select with a search field is a plain button, the others a combobox. A
+   * select that shows the option already is left as it is: a click on the picked option unselects it in a multiselect,
+   * and leaves a single select's list open.
    */
   private async pick(label: string, option: string, role: "button" | "combobox" = "combobox") {
     const main_button = this.page.getByRole(role, { name: `${label}.` });
     // A select is disabled until its options have loaded. The check waits as long as a click would.
     await expect(main_button, `${label} has its options`).toBeEnabled({ timeout: BROWSER_TIMEOUT_GLOBAL });
-    await this.pages.customKeywords.openSelectList(main_button);
-    await this.page.getByRole("option", { name: option, exact: true }).click();
-    // The list stays open after a pick in a multiselect, after a pick within 200 ms of opening, and after a click on
-    // the option that is already picked
-    await this.pages.customKeywords.closeSelectListIfOpen(main_button);
+    // The button shows the picked option in an element of its own
+    if ((await main_button.getByText(option, { exact: true }).count()) === 0) {
+      await this.pages.customKeywords.openSelectList(main_button);
+      await this.page.getByRole("option", { name: option, exact: true }).click();
+      // The list stays open after a pick in a multiselect, and after a pick within 200 ms of opening
+      await this.pages.customKeywords.closeSelectListIfOpen(main_button);
+    }
     await expect(main_button, `${label} shows ${option}`).toContainText(option);
   }
 
@@ -91,6 +111,16 @@ export class AdminReservationUnitEditor extends PageObject {
     const editor = this.page.locator(`#${field}-container .ql-editor`);
     await editor.fill(text);
     await expect(editor, `${field} has the text`).toHaveText(text);
+  }
+
+  /**
+   * Writes the new price's material fee details in their rich text editor (Quill). The id of the editor's container is
+   * the field's label, the price's place in the form and "-container".
+   */
+  private async fillMaterialFeeDetails(label: string, text: string) {
+    const editor = this.newPricing.locator(`[id^="${label}"][id$="-container"] .ql-editor`);
+    await editor.fill(text);
+    await expect(editor, `${label} has the text`).toHaveText(text);
   }
 
   /** Fills the basic information: the type of the bookings, the names in Finnish, English and Swedish, and the space */
@@ -160,6 +190,104 @@ export class AdminReservationUnitEditor extends PageObject {
   async adminSetsThePrice(pricing_type: string) {
     await this.openSection(ADMIN_EDITOR_SECTION_PRICING);
     await this.pickRadio(ADMIN_EDITOR_PRICING_TYPE, pricing_type);
+  }
+
+  /**
+   * Sets the new price of the reservation unit whose price is saved: the date the price begins, e.g. 9.12.2026, the
+   * pricing type of a paid price (Maksullinen), the price with tax in euros, e.g. 20, the price's unit and the tax level.
+   * A free price has no price field. Also picks the payment type, which is the reservation unit's. The price in effect
+   * lasts until the day before. The editor has one new price at a time, so a saved new price is changed.
+   */
+  @step("admin_reservation_unit_editor.Admin Sets The Future Price")
+  async adminSetsTheFuturePrice(
+    begins: string,
+    pricing_type: string,
+    price: string,
+    price_unit: string,
+    tax_level: string,
+    payment_type: string
+  ) {
+    await this.openSection(ADMIN_EDITOR_SECTION_PRICING);
+    // The price in effect can't change, so the section shows it as text. The checkbox shows the fields of the new price,
+    // which start as a copy of the price in effect. A saved new price has the checkbox checked and its fields show it.
+    // The page has no other price fields, so the radio and the selects are found on the page.
+    await this.page.getByRole("checkbox", { name: ADMIN_EDITOR_CHANGE_PRICING, exact: true }).check();
+    const new_pricing = this.newPricing;
+    await expect(new_pricing, "The fields of the new price show").toBeVisible();
+    await this.pickRadio(ADMIN_EDITOR_PRICING_TYPE, pricing_type);
+
+    // The earliest day of a new price is tomorrow
+    const begins_input = new_pricing.getByRole("textbox", { name: ADMIN_EDITOR_PRICE_BEGINS });
+    await begins_input.clear();
+    await begins_input.pressSequentially(begins);
+    // The date input gives a typed date to the form when it loses the focus
+    await begins_input.press("Tab");
+    await expect(begins_input, `The new price begins on ${begins}`).toHaveValue(begins);
+
+    // The price's field and the selects show when the price is paid
+    const price_input = new_pricing.getByRole("spinbutton", { name: ADMIN_EDITOR_PRICE });
+    await price_input.fill(price);
+    await expect(price_input, `The new price is ${price} €`).toHaveValue(price);
+    await this.pick(ADMIN_EDITOR_PRICE_UNIT, price_unit);
+    await this.pick(ADMIN_EDITOR_TAX_LEVEL, tax_level);
+    await this.pick(ADMIN_EDITOR_PAYMENT_TYPE, payment_type);
+  }
+
+  /**
+   * Checks the saved new price of the reservation unit in the editor: the date it begins, e.g. 9.12.2026, its pricing
+   * type, its price with tax in euros, e.g. 20, its unit and its tax level. The editor loads the reservation unit again
+   * after each save, so the fields show the saved price.
+   */
+  @step("admin_reservation_unit_editor.Admin Checks The Saved Future Price")
+  async adminChecksTheSavedFuturePrice(
+    begins: string,
+    pricing_type: string,
+    price: string,
+    price_unit: string,
+    tax_level: string
+  ) {
+    await this.openSection(ADMIN_EDITOR_SECTION_PRICING);
+    // The checkbox is checked when the reservation unit has a saved new price
+    await expect(
+      this.page.getByRole("checkbox", { name: ADMIN_EDITOR_CHANGE_PRICING, exact: true }),
+      `${ADMIN_EDITOR_CHANGE_PRICING} is checked`
+    ).toBeChecked();
+    const new_pricing = this.newPricing;
+    await expect(
+      new_pricing.getByRole("radio", { name: pricing_type, exact: true }),
+      `The saved new price is ${pricing_type}`
+    ).toBeChecked();
+    await expect(
+      new_pricing.getByRole("textbox", { name: ADMIN_EDITOR_PRICE_BEGINS }),
+      `The saved new price begins on ${begins}`
+    ).toHaveValue(begins);
+    await expect(
+      new_pricing.getByRole("spinbutton", { name: ADMIN_EDITOR_PRICE }),
+      `The saved new price is ${price} €`
+    ).toHaveValue(price);
+    await expect(
+      new_pricing.getByRole("combobox", { name: `${ADMIN_EDITOR_PRICE_UNIT}.` }),
+      `${ADMIN_EDITOR_PRICE_UNIT} shows ${price_unit}`
+    ).toContainText(price_unit);
+    await expect(
+      new_pricing.getByRole("combobox", { name: `${ADMIN_EDITOR_TAX_LEVEL}.` }),
+      `${ADMIN_EDITOR_TAX_LEVEL} shows ${tax_level}`
+    ).toContainText(tax_level);
+  }
+
+  /**
+   * Adds a material fee to the new price, with the fee's details, e.g. "Materiaalit 10 € / varaus". The details are
+   * written in Finnish, Swedish and English.
+   */
+  @step("admin_reservation_unit_editor.Admin Adds A Material Fee To The Future Price")
+  async adminAddsAMaterialFeeToTheFuturePrice(details: string) {
+    await this.openSection(ADMIN_EDITOR_SECTION_PRICING);
+    // The checkbox shows the fields of the details, which a paid price needs in all three languages
+    await this.newPricing.getByRole("checkbox", { name: ADMIN_EDITOR_HAS_MATERIAL_FEE, exact: true }).check();
+    // The Swedish and English details are the Finnish ones with the language's code
+    await this.fillMaterialFeeDetails(ADMIN_EDITOR_MATERIAL_FEE_FI, details);
+    await this.fillMaterialFeeDetails(ADMIN_EDITOR_MATERIAL_FEE_SV, `${details} SV`);
+    await this.fillMaterialFeeDetails(ADMIN_EDITOR_MATERIAL_FEE_EN, `${details} EN`);
   }
 
   /** Adds an access type that begins on the date, e.g. 2.12.2026 */

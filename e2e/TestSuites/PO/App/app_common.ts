@@ -124,13 +124,15 @@ export class AppCommon extends PageObject {
 
   /**
    * Opens the admin UI in a browser session of its own, like the admin's own computer, while the user stays logged in
-   * on theirs. The user's page is kept in `state.pageUserSide`, and `session.switchTo` goes back to it.
+   * on theirs. The user's page is kept in `state.pageUserSide` and the admin's in `state.pageAdminSide`, and
+   * `session.switchTo` goes between them.
    */
   @step("app_common.Admin Opens Own Browser To Landing Page")
   async adminOpensOwnBrowserToLandingPage() {
     this.state.pageUserSide = this.page;
     // A second setUpBrowserAndOpenUrl in a test opens a new context
     await this.pages.devices.setUpBrowserAndOpenUrl(URL_ADMIN, DOWNLOAD_DIR);
+    this.state.pageAdminSide = this.page;
     await this.pages.adminLandingpage.checksTheAdminLandingPageH1(ADMIN_LANDING_PAGE_H1_TEXT_NOT_LOGGED_IN);
   }
 
