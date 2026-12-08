@@ -1,16 +1,20 @@
-// Wrapper around NumberInput so it sends nulls instead of NaNs.
-// It has no step prop, because HDS then shows the -/+ buttons and they do not help the user.
+// The number input for a react-hook-form form. It sends null for an empty field, never NaN.
+// With integerOnly, it is a number input that blocks the keys and the pasted text that give a non-integer.
+// Without integerOnly, it is a DecimalInput that accepts a comma or a dot as the decimal separator.
+// Use this for all number fields in forms, so that a field cannot get the wrong input by accident.
 import React from "react";
 import { useController } from "react-hook-form";
 import type { FieldValues, UseControllerProps } from "react-hook-form";
 import { NumberInput, Tooltip } from "hds-react";
 import { filterEmpty, toNumber } from "@ui/modules/helpers";
+import { DecimalInput } from "./DecimalInput";
 
 interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
   id?: string;
+  // a minus sign is allowed only if min is negative or not set
   min?: number;
+  // only for integerOnly. The schema must check the max of a decimal value.
   max?: number;
-  // block the keys and the pasted text that give a non-integer, and the minus sign if min is not negative
   integerOnly?: boolean;
   required?: boolean;
   label: string;
@@ -22,7 +26,6 @@ interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
   className?: string;
 }
 
-// set some page specific defaults for translations
 export function ControlledNumberInput<T extends FieldValues>({
   id,
   control,
@@ -43,18 +46,86 @@ export function ControlledNumberInput<T extends FieldValues>({
     field: { value, onChange },
   } = useController({ control, name, rules: { required } });
 
-  const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
-    const val = toNumber(evt.target.value);
+  const handleValue = (val: number | null) => {
     onChange(val);
     afterChange?.(val);
   };
 
+  if (!integerOnly) {
+    return (
+      <DecimalInput
+        id={id ?? name}
+        value={value}
+        onChange={handleValue}
+        min={min}
+        required={required}
+        label={label}
+        helperText={helperText}
+        errorText={errorText}
+        style={style}
+        className={className}
+        tooltipText={tooltipText}
+      />
+    );
+  }
+
+  return (
+    <IntegerInput
+      id={id ?? name}
+      value={value}
+      onChange={handleValue}
+      min={min}
+      max={max}
+      required={required}
+      label={label}
+      helperText={helperText}
+      errorText={errorText}
+      style={style}
+      className={className}
+      tooltipText={tooltipText}
+    />
+  );
+}
+
+type IntegerInputProps = Readonly<{
+  id: string;
+  value: number | null | undefined;
+  onChange: (value: number | null) => void;
+  min?: number;
+  max?: number;
+  required?: boolean;
+  label: string;
+  tooltipText?: string;
+  helperText?: string;
+  errorText?: string;
+  style?: React.CSSProperties;
+  className?: string;
+}>;
+
+// It has no step prop, because HDS then shows the -/+ buttons and they do not help the user.
+function IntegerInput({
+  id,
+  value,
+  onChange,
+  min,
+  max,
+  required,
+  label,
+  helperText,
+  errorText,
+  style,
+  className,
+  tooltipText,
+}: IntegerInputProps) {
+  const isNegativeAllowed = min == null || min < 0;
+
+  const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
+    onChange(toNumber(evt.target.value));
+  };
+
   const handleKeyDown = (evt: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!integerOnly) {
-      return;
-    }
     const blockedKeys = [".", ",", "e", "E", "+"];
-    if (min != null && min >= 0) {
+    if (!isNegativeAllowed) {
       blockedKeys.push("-");
     }
     if (blockedKeys.includes(evt.key)) {
@@ -65,10 +136,6 @@ export function ControlledNumberInput<T extends FieldValues>({
   // The key handler does not see pasted text, so check it here.
   // The schema must still check the value, because autofill and URL params get past both handlers.
   const handlePaste = (evt: React.ClipboardEvent<HTMLInputElement>) => {
-    if (!integerOnly) {
-      return;
-    }
-    const isNegativeAllowed = min == null || min < 0;
     const pattern = isNegativeAllowed ? /^-?\d+$/ : /^\d+$/;
     // Do not trim. The browser inserts the text as it is, and a number input does not accept spaces.
     if (!pattern.test(evt.clipboardData.getData("text"))) {
@@ -76,7 +143,7 @@ export function ControlledNumberInput<T extends FieldValues>({
     }
   };
 
-  // NOTE controller is needed otherwise the values default to 0 instead of null
+  // NOTE the value must be "" for an empty field, otherwise it defaults to 0
   return (
     <NumberInput
       value={value ?? ""}
@@ -84,7 +151,7 @@ export function ControlledNumberInput<T extends FieldValues>({
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
       required={required}
-      id={id ?? name}
+      id={id}
       label={label}
       type="number"
       min={min}
