@@ -99,9 +99,9 @@ const DialogContent = ({ reservation, onClose, onAccept }: Props) => {
                     id="approvalPrice"
                     value={price}
                     onChange={setPrice}
-                    required
                     min={0}
                     label={t("reservation:ApproveDialog.price")}
+                    helperText={t("reservation:ApproveDialog.emptyPriceIsFree")}
                     errorText={isPriceValid ? undefined : t("reservation:ApproveDialog.tooManyDecimals")}
                   />
                 </div>
