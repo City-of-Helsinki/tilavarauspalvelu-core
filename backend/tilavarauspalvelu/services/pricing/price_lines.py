@@ -97,6 +97,7 @@ def build_price_lines_with_data(
             material_price_description_sv=component.material_price_description_sv or "",
             quantity=round_decimal(calculation_line.quantity, 4),
             price_unit=component.price_unit,
+            can_apply_for_discount=component.can_apply_for_discount,
             unit_amount=calculation_line.unit_amount,
             amount_before_adjustment=calculation_line.amount,
             adjustment_percentage=Decimal(0),
