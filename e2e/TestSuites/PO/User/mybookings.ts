@@ -3,7 +3,7 @@ import { retry } from "../../../lib/retry";
 import { expect, step, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import { python_keywords } from "../../Resources/python_keywords";
-import { MYBOOKINGS_NO_UPCOMING_FI } from "../../Resources/texts_FI";
+import { MYBOOKINGS_NO_UPCOMING_FI, PAY_RESERVATION_LINK_FI } from "../../Resources/texts_FI";
 import { CONTENT_WAIT_TIMEOUT, TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
 import type { PendingResponse } from "./quick_reservation";
 
@@ -89,6 +89,21 @@ export class Mybookings extends PageObject {
     });
   }
 
+  /** Clicks "Maksa varaus" of the payment notification, which opens the checkout of the approved booking. */
+  @step("mybookings.Click Pay Reservation")
+  async clickPayReservation(booking_number: string) {
+    // The link is disabled, without an address, until the page has loaded in the browser
+    const pay_link = this.page
+      .getByTestId("reservation__payment-notification")
+      .getByRole("link", { name: PAY_RESERVATION_LINK_FI, exact: true });
+    await expect(pay_link, `The link pays booking ${booking_number}`).toHaveAttribute(
+      "href",
+      new RegExp(`/v1/pay_pending_reservation/${booking_number}/`),
+      { timeout: TEXT_CHECK_TIMEOUT }
+    );
+    await pay_link.click();
+  }
+
   @step("mybookings.Check Reservation Number From H1 Text")
   async checkReservationNumberFromH1Text(booking_num: string) {
     // The heading is "Varaus <number>"
@@ -155,6 +170,38 @@ export class Mybookings extends PageObject {
   async checkReservationBookerEmail(reservation_bookerEmail: string) {
     await expect(this.page.getByTestId("reservation__summary-fields__reserveeEmail")).toHaveText(
       reservation_bookerEmail,
+      { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT }
+    );
+  }
+
+  @step("mybookings.Check Reservation Booker Type")
+  async checkReservationBookerType(reservation_bookerType: string) {
+    await expect(this.page.getByTestId("reservation__summary-fields__reserveeType")).toHaveText(
+      reservation_bookerType,
+      { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT }
+    );
+  }
+
+  @step("mybookings.Check Reservation Booker Organisation Name")
+  async checkReservationBookerOrganisationName(reservation_bookerOrganisationName: string) {
+    await expect(this.page.getByTestId("reservation__summary-fields__reserveeOrganisationName")).toHaveText(
+      reservation_bookerOrganisationName,
+      { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT }
+    );
+  }
+
+  @step("mybookings.Check Reservation Booker Business Id")
+  async checkReservationBookerBusinessId(reservation_bookerBusinessId: string) {
+    await expect(this.page.getByTestId("reservation__summary-fields__reserveeIdentifier")).toHaveText(
+      reservation_bookerBusinessId,
+      { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT }
+    );
+  }
+
+  @step("mybookings.Check Reservation Booker Home City")
+  async checkReservationBookerHomeCity(reservation_bookerHomeCity: string) {
+    await expect(this.page.getByTestId("reservation__summary-fields__municipality")).toHaveText(
+      reservation_bookerHomeCity,
       { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT }
     );
   }

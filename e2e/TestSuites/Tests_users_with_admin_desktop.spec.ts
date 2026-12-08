@@ -6,6 +6,7 @@ import type { Booking } from "./booking";
 import { test } from "./fixtures";
 import type { NewReservationUnit } from "./reservation-unit";
 import {
+  ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL,
   CHANGED_FUTURE_PRICE_OF_A_FREE_TIME,
   CHANGED_FUTURE_PRICE_SEARCH_CARD,
   CHANGED_FUTURE_PRICE_VAT_INCL,
@@ -13,8 +14,10 @@ import {
   FUTURE_PRICE_SEARCH_CARD,
   JUSTIFICATION_FOR_SUBVENTION,
   MYBOOKINGS_STATUS_CONFIRMED,
+  MYBOOKINGS_STATUS_PAID_CONFIRMED,
   MYBOOKINGS_STATUS_PROCESSED,
   NEW_RESERVATION_UNIT_PRICING,
+  SINGLEBOOKING_COMPANY_NAME,
   SINGLEBOOKING_NO_PAYMENT,
   SINGLEBOOKING_PAID_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
   SINGLEBOOKING_SUBVENTED_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
@@ -106,7 +109,7 @@ test.describe(
     );
 
     test(
-      "User creates and Admin declines single booking that requires handling",
+      "User books as a company, Admin declines and then approves the booking, and User pays it",
       { tag: ["@combined-test-data-set-1", "@decline-booking"] },
       async ({
         adminNavigationMenu,
@@ -122,11 +125,15 @@ test.describe(
       }) => {
         await appCommon.userLogsInWithSuomiFi();
 
+        // A booking that begins within 2 hours of its approval is paid on site, so the booking is for next week
+        const bookingDay = await dataModification.getDateOfNextWeek("Wednesday");
+
         let booking: Booking;
-        await test.step("User creates reservation that requires handling", async () => {
+        await test.step("User creates reservation that requires handling as a company", async () => {
           await appUser.userFindsTheUnit(testData.units.unitRequiresAlwaysHandling);
+          await appUser.userOpensTheUnitPageOnTheDate(bookingDay);
           booking = await appUser.userReservesAFreeQuickReservationSlot();
-          await appUser.userFillsInfoForUnitThatIsAlwaysHandledAsIndividualAndSubmits(booking);
+          await appUser.userFillsInfoForUnitThatIsAlwaysHandledAsCompanyAndSubmits(booking);
           await appUser.userChecksUnitThatIsAlwaysHandledDetailsAreRightBeforeSubmit();
           await reservationLownav.clickSubmitButtonContinue();
           await appUser.userChecksUnitThatIsAlwaysHandledDetailsAreRightAfterSubmit(booking);
@@ -153,13 +160,12 @@ test.describe(
           await appCommon.adminOpensOwnBrowserToLandingPage();
           await appCommon.adminLogsInWithSuomiFi();
           await adminNavigationMenu.adminNavigatesToRequestedReservations();
+          // The list names a company's booking by the company
           await adminReservations.adminSearchesReservationWithIdNumberAndClicksItFromName(
             booking.number,
-            testData.user.fullName
+            SINGLEBOOKING_COMPANY_NAME
           );
           await appAdmin.adminChecksTheInfoAndCancelsReservation();
-          await appAdmin.adminReturnsReservationToHandlingStateFromRejectedState();
-          await appAdmin.adminRejectsReservationAndChecksTheStatus();
         });
 
         await test.step("User verifies rejected reservation", async () => {
@@ -171,6 +177,40 @@ test.describe(
             booking.listTime
           );
           await appUser.userChecksTheRejectedReservationInfoIsRightAfterAdminHandling(booking);
+        });
+
+        await test.step("Admin returns reservation to handling and approves it", async () => {
+          await session.switchTo(state.pageAdminSide);
+          await appAdmin.adminReturnsReservationToHandlingStateFromRejectedState();
+          await appAdmin.adminApprovesReservationWithItsPrice();
+        });
+
+        await test.step("User pays approved reservation", async () => {
+          await session.switchTo(state.pageUserSide);
+          // A full page load, so the lists are fetched again
+          await appCommon.userGoesToLandingPage();
+          await appUser.userOpensTheBookingInMyBookings(
+            testData.units.unitRequiresAlwaysHandlingWithLocation,
+            booking.listTime
+          );
+          await appUser.userPaysTheApprovedReservation(booking);
+        });
+
+        await test.step("User verifies paid reservation and company info", async () => {
+          await appUser.userChecksThePaidReservationInfoIsRightInReservations(
+            booking,
+            MYBOOKINGS_STATUS_CONFIRMED,
+            MYBOOKINGS_STATUS_PAID_CONFIRMED,
+            ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL
+          );
+          await appUser.userChecksTheBookerCompanyInfo();
+        });
+
+        await test.step("Admin verifies paid reservation and company info", async () => {
+          await session.switchTo(state.pageAdminSide);
+          // The admin's page was loaded before the payment
+          await appCommon.reloadPage();
+          await appAdmin.adminChecksThePaidCompanyReservation();
         });
       }
     );

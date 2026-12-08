@@ -6,6 +6,7 @@ import { BASIC_ADMIN_MALE } from "../../Resources/serial_users";
 import {
   ADMIN_BEHALF_FIRSTNAME_FI,
   ADMIN_BEHALF_PHONE_FI,
+  ADMIN_RESERVEE_TYPE_COMPANY,
   ADMIN_TOAST_NEW_TIME_SAVED,
   CALENDAR_CHANGE_TIME_FI,
   JUSTIFICATION_FOR_SUBVENTION,
@@ -131,6 +132,43 @@ export class AdminReservations extends PageObject {
       this.page.getByTestId("reservation__info--Sähköposti"),
       `The reservation maker's email is ${BASIC_ADMIN_MALE.email}`
     ).toHaveText(BASIC_ADMIN_MALE.email, { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT });
+  }
+
+  /** Opens "Tilan käyttäjän tiedot" and checks the booker company's type, name, business ID and home city */
+  @step("admin_reservations.Admin Checks Reservation Company Info")
+  async adminChecksReservationCompanyInfo(company_name: string, business_id: string, home_city: string) {
+    await this.page.locator("#reservation__reservation-user-heading").click();
+    await expect(
+      this.page.getByTestId("reservation__info--Asiakastyyppi"),
+      `The customer type is ${ADMIN_RESERVEE_TYPE_COMPANY}`
+    ).toHaveText(ADMIN_RESERVEE_TYPE_COMPANY, { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT });
+    await expect(
+      this.page.getByTestId("reservation__info--Yrityksen nimi"),
+      `The company's name is ${company_name}`
+    ).toHaveText(company_name, { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT });
+    await expect(
+      this.page.getByTestId("reservation__info--Y-tunnus"),
+      `The company's business ID is ${business_id}`
+    ).toHaveText(business_id, { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT });
+    await expect(
+      this.page.getByTestId("reservation__info--Kotipaikka"),
+      `The company's home city is ${home_city}`
+    ).toHaveText(home_city, { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT });
+  }
+
+  /** Opens "Hintatiedot" and checks the reservation's price and payment status */
+  @step("admin_reservations.Admin Checks Reservation Payment Info")
+  async adminChecksReservationPaymentInfo(price: string, payment_status: string) {
+    await this.page.locator("#reservation__pricing-details-heading").click();
+    // pricePattern leaves out spaces, dash styles and ",00" decimals
+    await expect(this.page.getByTestId("reservation__info--Hinta"), `The price is ${price}`).toHaveText(
+      pricePattern(price),
+      { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT }
+    );
+    await expect(
+      this.page.getByTestId("reservation__info--Maksutila"),
+      `The payment status is ${payment_status}`
+    ).toHaveText(payment_status, { useInnerText: true, timeout: TEXT_CHECK_TIMEOUT });
   }
 
   @step("admin_reservations.Admin Checks Reservation Info After Handling")
