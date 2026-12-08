@@ -243,6 +243,25 @@ def test_save_price_component_changes__active_component_tax_level_and_sales_item
     assert saved_component.sales_item == sales_item
 
 
+def test_save_price_component_changes__active_component_sales_item_change_refreshes_payment_products(
+    settings: Settings,
+) -> None:
+    settings.UPDATE_PRODUCT_MAPPING = True
+    pricing_group = PricingGroupFactory.create()
+    active = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1)
+    reservation_unit = ReservationUnitFactory.create()
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit, pricing_group=pricing_group, begins=JAN_1
+    )
+
+    active.sales_item = SalesItemFactory.create(tax_level=active.tax_level)
+
+    with patch.object(refresh_reservation_unit_payment_products_task, "delay_on_commit") as mock:
+        save_price_component_changes(pricing_group=pricing_group, components=[active], deleted_component_pks=[])
+
+    assert [call.args for call in mock.call_args_list] == [(reservation_unit.pk,)]
+
+
 def test_save_price_component_changes__active_surcharge_unit_adjustable_flag_and_descriptions_can_be_changed() -> None:
     pricing_group = PricingGroupFactory.create()
     PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1)
