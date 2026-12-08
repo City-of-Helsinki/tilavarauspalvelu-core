@@ -129,7 +129,7 @@ describe("errorLink", () => {
     await runQuery(createErrorResult("FILTER_PERMISSION_DENIED"), { variables: createVariables() });
 
     expect(getSentVariables()).toEqual({
-      textSearch: "Matti",
+      textSearch: "*****",
       input: {
         pk: 1,
         beginsAt: "2026-12-01T10:00:00+02:00",
