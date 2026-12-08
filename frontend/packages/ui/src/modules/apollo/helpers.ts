@@ -670,6 +670,13 @@ function transformApolloError(error: ApolloError): QueryErrorT {
 
   // NOTE have to process GraphQL errors first becasue they might raise 400 user error
   if (error.networkError != null) {
+    // enchancedFetch throws this before it sends the request, so the error has no status code.
+    if (error.networkError instanceof CsrfTokenNotFound) {
+      return {
+        type: "CSRF_ERROR",
+        message: error.networkError.message,
+      };
+    }
     if (isCSRFError(error.networkError)) {
       return {
         type: "CSRF_ERROR",

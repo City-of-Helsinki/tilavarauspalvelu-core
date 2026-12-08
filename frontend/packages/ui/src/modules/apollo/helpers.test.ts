@@ -1,6 +1,7 @@
 import { ApolloLink, Observable, execute, gql } from "@apollo/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { FetchResult } from "@apollo/client";
+import { CsrfTokenNotFound } from "../errors";
 import { errorLink } from "./helpers";
 import type { ExpectedErrorContext } from "./helpers";
 
@@ -81,6 +82,20 @@ function getSentVariables(): unknown {
   return JSON.parse(context.extra.variables);
 }
 
+/// Runs the query through the error link. The last link fails as enchancedFetch does when the csrftoken cookie is missing.
+function runQueryWithoutCsrfToken(): Promise<void> {
+  const failingLink = new ApolloLink(
+    () =>
+      new Observable<FetchResult>((observer) => {
+        observer.error(new CsrfTokenNotFound());
+      })
+  );
+  const link = ApolloLink.from([errorLink, failingLink]);
+  return new Promise((resolve) => {
+    execute(link, { query: QUERY }).subscribe({ complete: resolve, error: () => resolve() });
+  });
+}
+
 describe("errorLink", () => {
   beforeEach(() => {
     mockCaptureMessage.mockClear();
@@ -155,5 +170,13 @@ describe("errorLink", () => {
 
     expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
     expect(variables).toEqual(createVariables());
+  });
+
+  test("sends a missing csrftoken cookie as a CSRF error", async () => {
+    await runQueryWithoutCsrfToken();
+
+    expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
+    expect(mockCaptureMessage.mock.calls[0]?.[0]).toBe("CSRF_ERROR");
+    expect(mockCaptureMessage.mock.calls[0]?.[1]).toMatchObject({ fingerprint: ["csrf_error"] });
   });
 });
