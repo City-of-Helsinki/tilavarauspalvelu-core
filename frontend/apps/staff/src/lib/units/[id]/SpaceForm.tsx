@@ -88,7 +88,7 @@ export function SpaceForm({ form }: Props): React.ReactElement {
           label={t("spaces:SpaceEditor.label.surfaceArea")}
           helperText={t("spaces:SpaceModal.page2.surfaceAreaHelperText")}
           min={1}
-          integerOnly
+          isInteger
           errorText={getTranslatedError(t, errors.surfaceArea?.message)}
         />
         <ControlledNumberInput
@@ -96,7 +96,7 @@ export function SpaceForm({ form }: Props): React.ReactElement {
           control={control}
           label={t("spaces:SpaceEditor.label.maxPersons")}
           min={1}
-          integerOnly
+          isInteger
           helperText={t("spaces:SpaceModal.page2.maxPersonsHelperText")}
           errorText={getTranslatedError(t, errors.maxPersons?.message)}
         />
