@@ -1,6 +1,6 @@
 // The number input for a react-hook-form form. It sends null for an empty field, never NaN.
-// With integerOnly, it is a number input that blocks the keys and the pasted text that give a non-integer.
-// Without integerOnly, it is a DecimalInput that accepts a comma or a dot as the decimal separator.
+// With isInteger, it is a number input that blocks the keys and the pasted text that give a non-integer.
+// Without isInteger, it is a DecimalInput that accepts a comma or a dot as the decimal separator.
 // Use this for all number fields in forms, so that a field cannot get the wrong input by accident.
 import React from "react";
 import { useController } from "react-hook-form";
@@ -13,9 +13,9 @@ interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
   id?: string;
   // a minus sign is allowed only if min is negative or not set
   min?: number;
-  // only for integerOnly. The schema must check the max of a decimal value.
+  // only for isInteger. The schema must check the max of a decimal value.
   max?: number;
-  integerOnly?: boolean;
+  isInteger?: boolean;
   required?: boolean;
   label: string;
   tooltipText?: string;
@@ -32,7 +32,7 @@ export function ControlledNumberInput<T extends FieldValues>({
   name,
   min,
   max,
-  integerOnly,
+  isInteger,
   required,
   label,
   helperText,
@@ -51,7 +51,7 @@ export function ControlledNumberInput<T extends FieldValues>({
     afterChange?.(val);
   };
 
-  if (!integerOnly) {
+  if (!isInteger) {
     return (
       <DecimalInput
         id={id ?? name}

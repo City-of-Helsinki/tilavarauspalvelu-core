@@ -146,7 +146,7 @@ export function ReservationFormGeneralSection({
           required={numPersonRequired}
           min={reservationUnit.minPersons ?? 1}
           max={reservationUnit.maxPersons ?? undefined}
-          integerOnly
+          isInteger
         />
       )}
       {hasAgeGroup && (

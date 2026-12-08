@@ -340,7 +340,7 @@ export function SingleSearchForm({
           label={t("searchForm:labels.personsAllowed")}
           control={control}
           min={1}
-          integerOnly
+          isInteger
           errorText={
             errors.personsAllowed?.message != null ? t(errors.personsAllowed.message, { minValue: 1 }) : undefined
           }
