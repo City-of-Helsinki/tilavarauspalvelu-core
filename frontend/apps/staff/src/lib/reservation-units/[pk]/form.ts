@@ -57,11 +57,9 @@ const PricingFormSchema = z.object({
   isReadOnly: z.boolean(),
   taxLevel: z.number(),
   salesItem: z.number().nullable(),
-  price: z
-    .number({ error: "Required" })
-    .min(0, { error: "Number must be greater than or equal to 0" })
-    // the backend saves the price with 2 decimals
-    .refine((x) => hasAtMostDecimals(x, 2), { error: "At most 2 decimals" }),
+  // The form can hide the price, so the paid price checks are in superRefine.
+  // A check here would block the save with an error on a field that the handler does not see.
+  price: z.number({ error: "Required" }),
   priceUnit: z.enum(PriceUnit).nullable(),
   canApplyForDiscount: z.boolean(),
   // NOTE this has to be a string because of HDS date input in ui format: "d.M.yyyy"
@@ -611,6 +609,13 @@ export const ReservationUnitEditSchema = z
       } else if (pricing.price <= 0) {
         ctx.addIssue({
           message: "Number must be greater than 0",
+          path: [`pricings.${i}.price`],
+          code: "custom",
+        });
+      } else if (!hasAtMostDecimals(pricing.price, 2)) {
+        // the backend saves the price with 2 decimals
+        ctx.addIssue({
+          message: "At most 2 decimals",
           path: [`pricings.${i}.price`],
           code: "custom",
         });
