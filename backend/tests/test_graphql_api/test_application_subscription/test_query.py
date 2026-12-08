@@ -54,6 +54,7 @@ def test_application_subscription__query__owner(graphql: GraphQLClient) -> None:
         "status": ApplicationSubscriptionStatus.CONFIRMED.value,
         "confirmedAt": "2024-01-01T10:00:00+00:00",
     }
+    response.assert_query_count(2)
 
 
 def test_application_subscription__query__not_found(graphql: GraphQLClient) -> None:
@@ -65,6 +66,17 @@ def test_application_subscription__query__not_found(graphql: GraphQLClient) -> N
 
     assert response.has_errors is True
     assert response.error_message() == f"ApplicationSubscription-object with orderUuid='{order_uuid}' does not exist."
+
+
+def test_application_subscription__query__order_uuid_not_a_uuid(graphql: GraphQLClient) -> None:
+    graphql.login_with_regular_user()
+    query = application_subscription_query(order_uuid="not-a-uuid")
+    response = graphql(query)
+
+    assert response.has_errors is True
+    assert response.error_message() == (
+        "Expected value of type 'UUID!', found \"not-a-uuid\"; badly formed hexadecimal UUID string"
+    )
 
 
 def test_application_subscription__query__order_query_does_not_find_it(graphql: GraphQLClient) -> None:
