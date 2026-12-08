@@ -1,13 +1,17 @@
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import sentry_sdk
 from django.db.models.signals import post_init
+from sentry_sdk.data_collection import _is_sensitive_key  # noqa: PLC2701
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration, ignore_logger_for_events
 
 if TYPE_CHECKING:
-    from sentry_sdk.types import SamplingContext
+    from sentry_sdk.types import Event, Hint, SamplingContext
+
+# The SDK denylist has terms for credentials, such as tokens and passwords. These terms add personal data.
+SENTRY_SENSITIVE_KEY_TERMS = ["access_code", "email", "phone"]
 
 
 def init_sentry(
@@ -29,6 +33,7 @@ def init_sentry(
             LoggingIntegration(level=None, event_level=logging.ERROR, breadcrumb_level=logging.INFO),
         ],
         traces_sampler=sentry_traces_sampler,
+        before_send=sentry_before_send,
         # The SDK defaults collect personal data, such as IP addresses, request bodies and GraphQL variables.
         data_collection={
             "user_info": False,
@@ -66,3 +71,38 @@ def sentry_traces_sampler(sampling_context: SamplingContext) -> float:
         return 0.0
 
     return settings.SENTRY_TRACES_SAMPLE_RATE or 0.0
+
+
+def sentry_before_send(event: Event, _hint: Hint) -> Event:
+    # 'data_collection' does not filter the extra data of an event or the data of its breadcrumbs.
+    # Code and log records put any value there, for example with 'SentryLogger.log_exception'.
+    if "extra" in event:
+        event["extra"] = _filter_sensitive_values(event["extra"])
+
+    # The SDK serializes the event before this hook, so the breadcrumbs are a plain dict and not a wrapper.
+    breadcrumbs = event.get("breadcrumbs")
+    if isinstance(breadcrumbs, dict):
+        for breadcrumb in breadcrumbs.get("values", []):
+            if "data" in breadcrumb:
+                breadcrumb["data"] = _filter_sensitive_values(breadcrumb["data"])
+
+    return event
+
+
+# Internals
+
+
+def _filter_sensitive_values(value: Any) -> Any:
+    """Replace the values of sensitive keys. 'data_collection' uses the same SDK denylist for headers and cookies."""
+    if isinstance(value, dict):
+        return {
+            key: "[Filtered]"
+            if _is_sensitive_key(str(key), SENTRY_SENSITIVE_KEY_TERMS)
+            else _filter_sensitive_values(item)
+            for key, item in value.items()
+        }
+
+    if isinstance(value, list):
+        return [_filter_sensitive_values(item) for item in value]
+
+    return value

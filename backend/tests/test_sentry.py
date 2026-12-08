@@ -20,6 +20,7 @@ from sentry_sdk.transport import Transport
 import tilavarauspalvelu.signals
 from config.sentry import init_sentry, sentry_traces_sampler
 from config.settings import Common, Docker, Platta
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.tasks import create_robot_test_data_task
 from tilavarauspalvelu.typing import error_codes
 
@@ -342,6 +343,45 @@ def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
     # The query string, the cookie and the GraphQL variables all hold "secret".
     # Check every span as text, so that the check does not depend on attribute names.
     assert "secret" not in str(spans)
+
+
+def test_sentry_filters_sensitive_keys_in_extra_data(project_sentry_transport: EnvelopeCollector) -> None:
+    error = ValueError("Payment failed")
+
+    SentryLogger.log_exception(
+        error,
+        details="Reservation: 1",
+        access_token="secret",
+        payment={"order_id": "order-1", "auth_code": "secret", "payers": [{"email": "secret@example.com"}]},
+    )
+
+    events = project_sentry_transport.sent_events()
+    assert len(events) == 1
+    assert events[0]["extra"] == {
+        "details": "Reservation: 1",
+        "access_token": "[Filtered]",
+        "payment": {"order_id": "order-1", "auth_code": "[Filtered]", "payers": [{"email": "[Filtered]"}]},
+    }
+
+
+def test_sentry_filters_sensitive_keys_in_breadcrumb_data(project_sentry_transport: EnvelopeCollector) -> None:
+    logger = logging.getLogger("tilavarauspalvelu.tasks")
+
+    logger.info("Access code sent", extra={"reservation_id": 1, "access_code": "123456", "sessionid": "secret"})
+    logger.error("Task failed")
+
+    events = project_sentry_transport.sent_events()
+    assert len(events) == 1
+    breadcrumbs = events[0]["breadcrumbs"]["values"]
+    assert len(breadcrumbs) == 1
+
+    data = breadcrumbs[0]["data"]
+    assert data == {
+        "reservation_id": 1,
+        "access_code": "[Filtered]",
+        "sessionid": "[Filtered]",
+        "asctime": data["asctime"],
+    }
 
 
 # ── Celery task failures ──
