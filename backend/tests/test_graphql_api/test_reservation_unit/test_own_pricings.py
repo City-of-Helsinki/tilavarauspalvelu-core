@@ -46,7 +46,7 @@ def own_pricing_input(
     data = {
         "begins": begins.isoformat(),
         "amount": amount,
-        "priceUnit": PriceUnit.PER_HOUR,
+        "priceUnit": PriceUnit.PER_HOUR.name,
         "taxLevel": tax_level.pk,
         "salesItem": sales_item.pk if sales_item is not None else None,
         "canApplyForDiscount": True,
@@ -250,17 +250,18 @@ def test_reservation_unit__own_pricings__change_active_pricing_amount(graphql: G
 
 
 @pytest.mark.parametrize(
-    "field_name",
+    ("field_name", "required_type"),
     [
-        "canApplyForDiscount",
-        "materialPriceDescriptionFi",
-        "materialPriceDescriptionEn",
-        "materialPriceDescriptionSv",
+        ("canApplyForDiscount", "Boolean!"),
+        ("materialPriceDescriptionFi", "String!"),
+        ("materialPriceDescriptionEn", "String!"),
+        ("materialPriceDescriptionSv", "String!"),
     ],
 )
-def test_reservation_unit__own_pricings__flags_and_descriptions_are_required(
+def test_reservation_unit__own_pricings__discount_flag_and_descriptions_are_required(
     graphql: GraphQLClient,
     field_name: str,
+    required_type: str,
 ) -> None:
     today = local_date()
     reservation_unit = ReservationUnitFactory.create(is_draft=True)
@@ -287,6 +288,10 @@ def test_reservation_unit__own_pricings__flags_and_descriptions_are_required(
     response = graphql(UPDATE_MUTATION, input_data=input_data)
 
     assert response.has_errors is True, response
+    assert response.error_message() == (
+        f"Variable '$input' got invalid value {pricing} at 'input.ownPricings[0]'; "
+        f"Field '{field_name}' of required type '{required_type}' was not provided."
+    )
 
     saved_component = PriceComponent.objects.get(pk=active.pk)
     assert saved_component.can_apply_for_discount is True
