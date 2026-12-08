@@ -8,6 +8,7 @@ from freezegun import freeze_time
 
 from config.urls import urlpatterns as config_urlpatterns
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language, ReservationStateChoice
+from tilavarauspalvelu.models import ApplicationSubscription
 from utils.date_utils import local_datetime
 from utils.utils import get_query_params, update_query_params
 
@@ -120,6 +121,26 @@ def test_confirm_application__second_click_uses_same_subscription(api_client: AP
 
     application.refresh_from_db()
     assert application.subscription.status == ApplicationSubscriptionStatus.DRAFT
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_confirm_application__draft_subscription_without_checkout_url_gets_new_order(api_client: APIClient) -> None:
+    application = create_application()
+    old_subscription = ApplicationSubscriptionFactory.create(application=application, checkout_url="")
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+    match = re.fullmatch(mock_checkout_url_pattern(path=r"paymentmethod\?lang=fi"), response["Location"])
+    assert match is not None
+
+    subscription = ApplicationSubscription.objects.get(application=application)
+    assert subscription.pk == old_subscription.pk
+    assert str(subscription.remote_id) == match["order_uuid"]
+    assert subscription.remote_id != old_subscription.remote_id
+    assert re.fullmatch(mock_checkout_url_pattern(), subscription.checkout_url)
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
 
 
 @freeze_time("2024-01-01T12:00:00+02:00")
