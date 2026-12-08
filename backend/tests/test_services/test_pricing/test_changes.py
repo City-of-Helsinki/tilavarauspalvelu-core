@@ -7,8 +7,8 @@ import pytest
 from freezegun import freeze_time
 from rest_framework.exceptions import ErrorDetail, ValidationError
 
-from tilavarauspalvelu.enums import PaymentType, PriceComponentKind
-from tilavarauspalvelu.models import PriceComponent
+from tilavarauspalvelu.enums import PaymentType, PriceComponentKind, PriceUnit
+from tilavarauspalvelu.models import PriceComponent, ReservationPriceLine
 from tilavarauspalvelu.services.pricing.changes import save_price_component_changes
 from tilavarauspalvelu.tasks import refresh_reservation_unit_payment_products_task
 from tilavarauspalvelu.typing import error_codes
@@ -18,6 +18,8 @@ from tests.factories import (
     PriceComponentFactory,
     PriceOptionFactory,
     PricingGroupFactory,
+    ReservationFactory,
+    ReservationPriceLineFactory,
     ReservationUnitFactory,
     ReservationUnitPricingGroupFactory,
     SalesItemFactory,
@@ -239,6 +241,73 @@ def test_save_price_component_changes__active_component_tax_level_and_sales_item
     saved_component = PriceComponent.objects.get(pk=active.pk)
     assert saved_component.tax_level == tax_level
     assert saved_component.sales_item == sales_item
+
+
+def test_save_price_component_changes__active_surcharge_unit_adjustable_flag_and_descriptions_can_be_changed() -> None:
+    pricing_group = PricingGroupFactory.create()
+    PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1)
+    active = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        kind=PriceComponentKind.SURCHARGE,
+        valid_from=JAN_1,
+        price_unit=PriceUnit.PER_HOUR,
+        is_adjustable=True,
+        material_price_description_fi="",
+        material_price_description_en="",
+        material_price_description_sv="",
+    )
+
+    active.price_unit = PriceUnit.FIXED
+    active.is_adjustable = False
+    active.material_price_description_fi = "Materiaali"
+    active.material_price_description_en = "Material"
+    active.material_price_description_sv = "Materialet"
+
+    save_price_component_changes(pricing_group=pricing_group, components=[active], deleted_component_pks=[])
+
+    saved_component = PriceComponent.objects.get(pk=active.pk)
+    assert saved_component.price_unit == PriceUnit.FIXED
+    assert saved_component.is_adjustable is False
+    assert saved_component.material_price_description_fi == "Materiaali"
+    assert saved_component.material_price_description_en == "Material"
+    assert saved_component.material_price_description_sv == "Materialet"
+
+
+def test_save_price_component_changes__active_component_change_keeps_sold_price_lines() -> None:
+    pricing_group = PricingGroupFactory.create()
+    old_tax_level = TaxLevelFactory.create()
+    old_sales_item = SalesItemFactory.create(tax_level=old_tax_level)
+    active = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(10),
+        tax_level=old_tax_level,
+        sales_item=old_sales_item,
+    )
+    reservation = ReservationFactory.create()
+    line = ReservationPriceLineFactory.create(
+        reservation=reservation,
+        price_component=active,
+        unit_amount=Decimal(10),
+        amount_before_adjustment=Decimal(10),
+        amount=Decimal(10),
+        tax_level=old_tax_level,
+        sales_item=old_sales_item,
+    )
+
+    new_tax_level = TaxLevelFactory.create()
+    active.amount = Decimal(99)
+    active.tax_level = new_tax_level
+    active.sales_item = SalesItemFactory.create(tax_level=new_tax_level)
+
+    save_price_component_changes(pricing_group=pricing_group, components=[active], deleted_component_pks=[])
+
+    saved_line = ReservationPriceLine.objects.get(pk=line.pk)
+    assert saved_line.price_component == active
+    assert saved_line.unit_amount == Decimal(10)
+    assert saved_line.amount == Decimal(10)
+    assert saved_line.tax_level == old_tax_level
+    assert saved_line.sales_item == old_sales_item
 
 
 def test_save_price_component_changes__active_component_price_option_can_be_changed() -> None:
