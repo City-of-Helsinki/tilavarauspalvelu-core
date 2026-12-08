@@ -16,4 +16,4 @@
 /infra.just                 @joonatank @matti-lamppu
 /justfile                   @joonatank @matti-lamppu
 /stack.just                 @joonatank @matti-lamppu
-/tilavaraus.graphql         @joonatank @matti-lamppu @ranta @tuomas777
+/tilavaraus.graphql         @matti-lamppu @ranta @tuomas777
