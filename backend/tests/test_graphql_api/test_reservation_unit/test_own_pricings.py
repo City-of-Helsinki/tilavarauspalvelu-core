@@ -249,6 +249,40 @@ def test_reservation_unit__own_pricings__change_active_pricing_amount(graphql: G
     assert PriceComponent.objects.get(pk=active.pk).amount == Decimal(10)
 
 
+def test_reservation_unit__own_pricings__active_pricing_begins_cannot_be_changed(graphql: GraphQLClient) -> None:
+    today = local_date()
+    reservation_unit = ReservationUnitFactory.create(is_draft=True)
+    pricing_group = PricingGroupFactory.create(unit_group=None)
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=pricing_group,
+        begins=today - datetime.timedelta(days=10),
+    )
+    active = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=today - datetime.timedelta(days=10),
+        amount=Decimal(10),
+        price_unit=PriceUnit.PER_HOUR,
+        can_apply_for_discount=True,
+    )
+
+    graphql.login_with_superuser()
+
+    new_begins = today - datetime.timedelta(days=5)
+    input_data = {
+        "pk": reservation_unit.pk,
+        "ownPricings": [
+            own_pricing_input(begins=new_begins, amount="10.00", tax_level=active.tax_level, pk=active.pk),
+        ],
+    }
+    response = graphql(UPDATE_MUTATION, input_data=input_data)
+
+    assert response.has_errors is True, response
+    assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_ACTIVE_VALID_FROM_CHANGED]
+
+    assert PriceComponent.objects.get(pk=active.pk).valid_from == today - datetime.timedelta(days=10)
+
+
 @pytest.mark.parametrize(
     ("field_name", "required_type"),
     [
