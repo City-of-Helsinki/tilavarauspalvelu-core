@@ -21,6 +21,10 @@ class ApplicationSubscriptionCancelledError(ApplicationSubscriptionConfirmError)
     """Error when confirming a cancelled application subscription"""
 
 
+class ApplicationSubscriptionOrderCreationError(Exception):
+    """Error when the webshop order for an application subscription cannot be created"""
+
+
 class EmailTypeNotFoundError(Exception):
     """Error when an email type with the given value does not exist"""
 
