@@ -31,7 +31,8 @@ export class GraphQLFetchError extends Error {
 }
 
 export class CsrfTokenNotFound extends Error {
-  constructor(message: string = "") {
+  // Apollo builds its error message from this message. An empty message shows as "Error message not found.".
+  constructor(message: string = "The request has no csrftoken cookie.") {
     super(message);
     this.name = "CSRF Token not found";
 
