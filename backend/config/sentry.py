@@ -53,6 +53,7 @@ def init_sentry(
             "queues": False,
             # An omitted option collects data. The denylist mode replaces sensitive variable names, such as passwords.
             "stack_frame_variables": {"mode": "denylist"},
+            "frame_context_lines": 5,
         },
         profile_session_sample_rate=profile_session_sample_rate,
         profile_lifecycle="trace",
