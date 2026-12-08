@@ -28,7 +28,7 @@ from tilavarauspalvelu.enums import (
     PaymentType,
     ReservationStateChoice,
 )
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
 from tilavarauspalvelu.integrations.opening_hours.hauki_link_generator import generate_hauki_link
 from tilavarauspalvelu.models import (
     Application,
@@ -564,7 +564,7 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
 
         try:
             verkkokauppa_order = application.actions.create_subscription_order_in_verkkokauppa()
-        except DRFValidationError as error:
+        except ApplicationSubscriptionOrderCreationError as error:
             msg = "Subscription for application could not be created in verkkokauppa"
             raise ValidationError(msg, code="APPLICATION_SUBSCRIPTION_CREATION_FAILED") from error
 
