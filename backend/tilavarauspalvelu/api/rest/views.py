@@ -504,13 +504,13 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
 
 @require_GET
 @redirect_back_on_error
-def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, pk: int) -> HttpResponseRedirect:
+def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, pk: int) -> HttpResponseRedirect:  # noqa: PLR0912
     with transaction.atomic():
         # Two clicks at the same time must not create two orders for the same application.
         application: Application | None = (
             Application.objects
             .select_for_update(of=("self",))
-            .select_related("application_round", "user")
+            .select_related("application_round", "user", "subscription")
             .filter(pk=pk)
             .first()
         )
@@ -530,9 +530,9 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
             msg = "Application does not require confirmation"
             raise ValidationError(msg, code="APPLICATION_DOES_NOT_REQUIRE_CONFIRMATION")
 
-        subscription: ApplicationSubscription | None = ApplicationSubscription.objects.filter(
-            application=application
-        ).first()
+        subscription: ApplicationSubscription | None = None
+        if hasattr(application, "subscription"):
+            subscription = application.subscription
 
         if subscription is not None and subscription.status == ApplicationSubscriptionStatus.CONFIRMED:
             msg = "Application has already been confirmed"
