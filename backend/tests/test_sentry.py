@@ -1,5 +1,6 @@
 import importlib
 import logging
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -28,7 +29,7 @@ from tilavarauspalvelu.tasks import create_robot_test_data_task
 from tilavarauspalvelu.typing import error_codes
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Generator, Iterator
 
     from sentry_sdk.envelope import Envelope
 
@@ -121,17 +122,38 @@ def sentry_transport_with_django_integration() -> Iterator[EnvelopeCollector]:
         auto_enabling_integrations=False,
         integrations=[DjangoIntegration()],
     )
+    try:
+        with project_request_exception_handler():
+            yield transport
+    finally:
+        sentry_sdk.get_global_scope().set_client(previous_client)
+
+
+@pytest.fixture
+def project_sentry_transport_with_graphql_errors(
+    project_sentry_transport: EnvelopeCollector,
+) -> Iterator[EnvelopeCollector]:
+    """Report GraphQL errors as production does, with the options of `init_sentry`."""
+    # The test settings use a logging middleware. The view reads this settings object, not the Django setting.
+    production_middleware = patch.object(graphene_views.graphene_settings, "MIDDLEWARE", [GraphQLSentryMiddleware])
+
+    with project_request_exception_handler(), production_middleware:
+        yield project_sentry_transport
+
+
+@contextmanager
+def project_request_exception_handler() -> Generator[None]:
+    """Replace the Sentry request exception handler with the one in `tilavarauspalvelu.signals`."""
     # Sentry connects its default handler only once for each process, so connect it again for the reload.
     got_request_exception.connect(sentry_got_request_exception)
     signals = importlib.reload(tilavarauspalvelu.signals)
 
     try:
         assert signals.sentry_disconnected is True
-        yield transport
+        yield
     finally:
         got_request_exception.disconnect(dispatch_uid="sentry_log_exception")
         importlib.reload(tilavarauspalvelu.signals)
-        sentry_sdk.get_global_scope().set_client(previous_client)
 
 
 def ignore_wsgi_response(
@@ -388,38 +410,8 @@ def test_sentry_filters_sensitive_keys_in_breadcrumb_data(project_sentry_transpo
     }
 
 
-@pytest.fixture
-def sentry_transport_with_project_options() -> Iterator[EnvelopeCollector]:
-    with patch("sentry_sdk.init") as sentry_init:
-        init_sentry(
-            dsn="https://public@example.ingest.sentry.io/1",
-            environment="testing",
-            release=None,
-            profile_session_sample_rate=None,
-        )
-
-    previous_client = sentry_sdk.get_client()
-    transport = EnvelopeCollector()
-    sentry_sdk.init(**sentry_init.call_args.kwargs, transport=transport, default_integrations=False)
-    # Sentry connects its default handler only once for each process, so connect it again for the reload.
-    got_request_exception.connect(sentry_got_request_exception)
-    signals = importlib.reload(tilavarauspalvelu.signals)
-
-    # The test settings use a logging middleware. The view reads this settings object, not the Django setting.
-    production_middleware = patch.object(graphene_views.graphene_settings, "MIDDLEWARE", [GraphQLSentryMiddleware])
-
-    try:
-        assert signals.sentry_disconnected is True
-        with production_middleware:
-            yield transport
-    finally:
-        got_request_exception.disconnect(dispatch_uid="sentry_log_exception")
-        importlib.reload(tilavarauspalvelu.signals)
-        sentry_sdk.get_global_scope().set_client(previous_client)
-
-
 def test_sentry_reports_graphql_error_without_request_body_or_cookies(
-    sentry_transport_with_project_options: EnvelopeCollector,
+    project_sentry_transport_with_graphql_errors: EnvelopeCollector,
 ) -> None:
     query = """
         query ReservationPrice($reservationUnit: Int!, $beginsAt: DateTime!, $endsAt: DateTime!) {
@@ -443,7 +435,7 @@ def test_sentry_reports_graphql_error_without_request_body_or_cookies(
 
     assert response.status_code == 200
 
-    events = sentry_transport_with_project_options.sent_events()
+    events = project_sentry_transport_with_graphql_errors.sent_events()
     assert len(events) == 1
     assert events[0]["exception"]["values"][0]["value"] == "Reservation price can be calculated for at most 366 days."
     assert events[0]["request"] == {}
