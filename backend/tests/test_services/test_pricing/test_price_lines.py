@@ -118,6 +118,7 @@ def test_build_price_lines__hourly_price() -> None:
     assert line.material_price_description_sv == ""
     assert line.quantity == Decimal("1.5")
     assert line.price_unit == PriceUnit.PER_HOUR
+    assert line.can_apply_for_discount is False
     assert line.unit_amount == Decimal(10)
     assert line.amount_before_adjustment == Decimal("15.00")
     assert line.adjustment_percentage == Decimal(0)
@@ -276,6 +277,27 @@ def test_build_price_lines__material_price_description_from_price_component() ->
     assert result.lines[0].material_price_description_fi == "Materiaalit"
     assert result.lines[0].material_price_description_en == "Materials"
     assert result.lines[0].material_price_description_sv == "Material"
+
+
+def test_build_price_lines__discount_flag_from_price_component() -> None:
+    reservation_unit = ReservationUnitFactory.create()
+    pricing_group = PricingGroupFactory.create()
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=pricing_group,
+        begins=JAN_1,
+    )
+    PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1, can_apply_for_discount=True)
+
+    result = build_price_lines(
+        reservation_unit=reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 2, 1, 10),
+        end=local_datetime(2026, 2, 1, 11),
+    )
+
+    assert len(result.lines) == 1
+    assert result.lines[0].can_apply_for_discount is True
 
 
 def test_build_price_lines__no_pricing_group() -> None:

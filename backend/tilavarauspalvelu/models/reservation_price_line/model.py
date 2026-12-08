@@ -54,6 +54,8 @@ class ReservationPriceLine(models.Model):
     quantity = models.DecimalField(max_digits=12, decimal_places=4)
     price_unit = TextChoicesField(enum=PriceUnit)
 
+    can_apply_for_discount = models.BooleanField(default=False)
+
     # Gross amounts, VAT included
     unit_amount = models.DecimalField(max_digits=10, decimal_places=2)
     amount_before_adjustment = models.DecimalField(max_digits=10, decimal_places=2)

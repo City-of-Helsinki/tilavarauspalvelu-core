@@ -195,8 +195,8 @@ class ReservationActions:
         return get_attr_by_language(self.reservation.reservation_unit, f"reservation_{kind}_instructions", language)
 
     def can_apply_for_discount(self) -> bool:
-        """The customer can apply for a discount, if a price component of the reservation allows it."""
-        return self.reservation.price_lines.filter(price_component__can_apply_for_discount=True).exists()
+        """The customer can apply for a discount, if a price line of the reservation allows it."""
+        return self.reservation.price_lines.filter(can_apply_for_discount=True).exists()
 
     def get_application_section(self) -> ApplicationSection | None:
         return ApplicationSection.objects.filter(

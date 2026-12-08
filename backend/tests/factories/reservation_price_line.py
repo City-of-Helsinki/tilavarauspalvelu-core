@@ -21,6 +21,7 @@ class ReservationPriceLineFactory(GenericDjangoModelFactory[ReservationPriceLine
 
     quantity = Decimal(1)
     price_unit = PriceUnit.PER_HOUR
+    can_apply_for_discount = False
 
     unit_amount = Decimal(10)
     amount_before_adjustment = Decimal(10)
