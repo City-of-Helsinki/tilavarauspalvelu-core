@@ -21,7 +21,7 @@ export function OrganisationActiveMembersInput(): React.ReactElement {
       label={t("application:Page3.organisationActiveMembers")}
       helperText={t("application:Page3.organisationActiveMembersHelper")}
       min={1}
-      integerOnly
+      isInteger
       errorText={errorMessage != null ? t(`application:validation.${errorMessage}`) : undefined}
     />
   );

@@ -1,7 +1,7 @@
 // A decimal number input that accepts a comma or a dot as the decimal separator.
 // It is a text input, because a number input does not accept a comma in all browsers.
 // Use this only outside a react-hook-form form.
-// In a form, use ControlledNumberInput. It uses this input when integerOnly is not set.
+// In a form, use ControlledNumberInput. It uses this input when isInteger is not set.
 import React, { useState } from "react";
 import { TextInput, Tooltip } from "hds-react";
 import { filterEmpty, toNumber } from "@ui/modules/helpers";

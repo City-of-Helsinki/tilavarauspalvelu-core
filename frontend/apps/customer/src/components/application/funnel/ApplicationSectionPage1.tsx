@@ -137,7 +137,7 @@ function ApplicationSectionInner({
           label={t("application:Page1.groupSize")}
           required
           min={1}
-          integerOnly
+          isInteger
           errorText={getTranslatedError("numPersons")}
         />
         <ControlledSelect
@@ -251,7 +251,7 @@ function ApplicationSectionInner({
           name={`applicationSections.${index}.appliedReservationsPerWeek`}
           label={t("application:Page1.eventsPerWeek")}
           min={1}
-          integerOnly
+          isInteger
           required
           errorText={getTranslatedError("appliedReservationsPerWeek")}
         />

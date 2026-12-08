@@ -7,14 +7,14 @@ import { ControlledNumberInput } from "./ControlledNumberInput";
 
 type FormValues = { amount: number | null };
 
-type InputProps = { integerOnly?: boolean; min?: number; defaultValue?: number | null };
+type InputProps = { isInteger?: boolean; min?: number; defaultValue?: number | null };
 
-function NumberInputForm({ integerOnly, min, defaultValue = null }: Readonly<InputProps>) {
+function NumberInputForm({ isInteger, min, defaultValue = null }: Readonly<InputProps>) {
   const { control, reset } = useForm<FormValues>({ defaultValues: { amount: defaultValue } });
   const amount = useWatch({ control, name: "amount" });
   return (
     <>
-      <ControlledNumberInput control={control} name="amount" label="Amount" integerOnly={integerOnly} min={min} />
+      <ControlledNumberInput control={control} name="amount" label="Amount" isInteger={isInteger} min={min} />
       {/* The value that the form gets */}
       <output aria-label="Form value">{JSON.stringify(amount)}</output>
       <button type="button" onClick={() => reset({ amount: 20.5 })}>
@@ -33,17 +33,17 @@ function renderForm(props: InputProps) {
   };
 }
 
-function renderIntegerInput(props: Omit<InputProps, "integerOnly"> = {}) {
-  const { view, ...rest } = renderForm({ ...props, integerOnly: true });
+function renderIntegerInput(props: Omit<InputProps, "isInteger"> = {}) {
+  const { view, ...rest } = renderForm({ ...props, isInteger: true });
   return { ...rest, input: view.getByRole("spinbutton", { name: "Amount" }) };
 }
 
-function renderDecimalInput(props: Omit<InputProps, "integerOnly"> = {}) {
+function renderDecimalInput(props: Omit<InputProps, "isInteger"> = {}) {
   const { view, ...rest } = renderForm(props);
   return { ...rest, view, input: view.getByRole("textbox", { name: "Amount" }) };
 }
 
-describe("ControlledNumberInput with integerOnly", () => {
+describe("ControlledNumberInput with isInteger", () => {
   test("blocks the keys that type a non-integer", async () => {
     const { input, user } = renderIntegerInput({ min: 1 });
     await user.type(input, "-2.5e3");
@@ -78,7 +78,7 @@ describe("ControlledNumberInput with integerOnly", () => {
   });
 });
 
-describe("ControlledNumberInput without integerOnly", () => {
+describe("ControlledNumberInput without isInteger", () => {
   test.for([
     { text: "12,5", value: "12.5" },
     { text: "5,5", value: "5.5" },
