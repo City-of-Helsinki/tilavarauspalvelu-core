@@ -141,6 +141,22 @@ Each span has its start time, duration, environment, project, transaction, op, d
 Only sampled traces have spans. The backend and the frontend sample 10 %, so the real count is about ten times larger.
 Useful filters are `span.op:http.server` for backend requests, `transaction:"/graphql/ <operation>"`,
 `trace:<id>` or `trace:[<id>,<id>]`, and `span.description:"SENTINEL SLAVES*"`.
+To find one span by its ID, use `id:<span ID>`.
+
+### Show the attributes of one span
+
+The list of spans has only a few fields. To see all attributes of one span, such as `http.request.header.*`,
+`url.full`, `release` or `client_sample_rate`, add `--attributes`. Give the trace URL from the web UI with
+`node=span-<span ID>` in it, or the trace ID and the span ID:
+
+```bash
+.agents/skills/sentry/sentry-spans --attributes 'https://city-of-helsinki.sentry.io/explore/traces/trace/35cce20fef644475ad1368c70d9564bd/?node=span-a8d4059b75aaa034'
+.agents/skills/sentry/sentry-spans --attributes 35cce20fef644475ad1368c70d9564bd a8d4059b75aaa034
+```
+
+The script finds the project of the span in the last 30 days, then prints the attributes sorted by name.
+Sentry stores some attributes as `tags[<name>,<type>]`. The script shows them by the name only.
+Header values are lists. A value that the SDK or Sentry scrubbed shows as `[Filtered]`.
 
 ### Use only one environment
 

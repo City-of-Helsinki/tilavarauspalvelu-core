@@ -3,8 +3,11 @@
 # Use it to find slow requests, for example the backend requests that took longer than one second.
 # The query uses the Sentry search syntax, for example 'span.op:http.server span.duration:>1s'.
 # The token is read from the secret file or from 1Password. See lib.sh.
+# With --attributes, the script shows all attributes of one span instead, such as request.header.* and http.*.
 # Usage: sentry-spans [--environment <name>] [--sort <field>] [--limit <n>] <start> <end> [query],
 #   e.g. sentry-spans --environment production 2026-11-29T11:00:00 2026-11-29T12:00:00 'span.op:http.server span.duration:>1s'
+# Usage: sentry-spans --attributes <trace URL> | <trace ID> <span ID>,
+#   e.g. sentry-spans --attributes 'https://city-of-helsinki.sentry.io/explore/traces/trace/<trace ID>/?node=span-<span ID>'
 set -euo pipefail
 
 source "$(dirname "$0")/lib.sh"
@@ -17,9 +20,60 @@ Usage: sentry-spans [--environment <name>] [--sort <field>] [--limit <n>] <start
   --environment <name>  Use only the spans of this environment, for example production.
   --sort <field>        Sort by this field. A minus sorts down. Default -span.duration, the slowest first.
   --limit <n>           The largest number of spans to list, at most 1000. Default 100.
+
+Usage: sentry-spans --attributes <trace URL> | <trace ID> <span ID>
+  Show all attributes of one span. The trace URL must have node=span-<span ID> in it.
 EOF
   exit 2
 }
+
+# Show all attributes of one span and exit.
+span_attributes() {
+  local trace_id span_id
+  local trace_url='^https://city-of-helsinki\.sentry\.io/(explore/traces|performance)/trace/([0-9a-f]{32})/?\?(.*&)?node=span-([0-9a-f]{16})(&.*)?$'
+  if [[ $# -eq 1 && "$1" =~ $trace_url ]]; then
+    trace_id="${BASH_REMATCH[2]}"
+    span_id="${BASH_REMATCH[4]}"
+  elif [[ $# -eq 2 && "$1" =~ ^[0-9a-f]{32}$ && "$2" =~ ^[0-9a-f]{16}$ ]]; then
+    trace_id="$1"
+    span_id="$2"
+  else
+    echo "Give a trace URL with node=span-<span ID> in it, or a trace ID and a span ID." >&2
+    usage
+  fi
+
+  load_token
+
+  # The endpoint for the attributes needs the project of the span. Sentry keeps spans for about 30 days.
+  local project
+  project="$(api "events/" --get --data-urlencode "dataset=spans" --data-urlencode "statsPeriod=30d" \
+    --data-urlencode "query=trace:$trace_id id:$span_id" --data-urlencode "field=project" \
+    --data-urlencode "per_page=1" | jq --raw-output '.data[0].project // empty')"
+  if [[ -z "$project" ]]; then
+    echo "Span $span_id is not in trace $trace_id in the last 30 days." >&2
+    exit 1
+  fi
+
+  # Sentry stores some attributes as tags[<name>,<type>]. Show them by the name only.
+  api "/projects/$org/$project/trace-items/$span_id/" --get --data-urlencode "trace_id=$trace_id" \
+    --data-urlencode "item_type=spans" \
+    | jq --arg trace "$trace_id" --arg span "$span_id" --arg project "$project" '{
+        trace: $trace,
+        span: $span,
+        project: $project,
+        at: .timestamp,
+        attributes: ([.attributes[] | {
+          key: (.name | sub("^tags\\[(?<name>.*),[a-z]+\\]$"; "\(.name)")),
+          value
+        }] | sort_by(.key) | from_entries)
+      }'
+  exit 0
+}
+
+if [[ "${1:-}" == "--attributes" ]]; then
+  shift
+  span_attributes "$@"
+fi
 
 environment=""
 sort="-span.duration"

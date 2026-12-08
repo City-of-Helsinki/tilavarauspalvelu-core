@@ -2,7 +2,8 @@
 # The token is read from the secret file if it exists, else from 1Password.
 
 org="city-of-helsinki"
-base_url="https://sentry.io/api/0/organizations/$org"
+api_root="https://sentry.io/api/0"
+base_url="$api_root/organizations/$org"
 token_file="/run/secrets/sentry/token"
 
 # Parse a Sentry issue ID or URL. Set issue_id, and event_id to the event in the URL or "latest".
@@ -66,11 +67,14 @@ load_token() {
   token="${token//\"/\\\"}"
 }
 
-# Call the API. The path is relative to the organization. Extra arguments go to curl.
+# Call the API. The path is relative to the organization, or to the API root if it starts with a slash.
+# Extra arguments go to curl.
 api() {
   local path="$1"
+  local url="$base_url/$path"
+  [[ "$path" != /* ]] || url="$api_root$path"
   shift
   # Pass the token through stdin so it does not show up in the process list.
   printf 'header = "Authorization: Bearer %s"\n' "$token" \
-    | curl --silent --show-error --fail-with-body --max-time 30 --config - "$@" "$base_url/$path"
+    | curl --silent --show-error --fail-with-body --max-time 30 --config - "$@" "$url"
 }
