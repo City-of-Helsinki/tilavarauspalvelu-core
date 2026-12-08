@@ -142,6 +142,8 @@ from .types.payment_order.permissions import PaymentOrderPermission
 from .types.reservation_cancel_reason.types import CancelReasonDict
 
 if TYPE_CHECKING:
+    import uuid
+
     from django.db import models
 
     from tilavarauspalvelu.integrations.helsinki_profile.typing import UserProfileInfo
@@ -243,7 +245,7 @@ class Query(graphene.ObjectType):
     order = Field(PaymentOrderNode, order_uuid=graphene.String(required=True))
     application_subscription = Field(
         ApplicationSubscriptionNode,
-        order_uuid=graphene.String(required=True),
+        order_uuid=graphene.UUID(required=True),
         description=(
             "Find the webshop subscription of a paid application by the order ID that the webshop returns. "
             "Only the owner of the application can see it."
@@ -307,11 +309,11 @@ class Query(graphene.ObjectType):
         root: object,
         info: GQLInfo,
         *,
-        order_uuid: str,
+        order_uuid: uuid.UUID,
         **kwargs: Any,
     ) -> ApplicationSubscription | None:
         queryset = optimize(ApplicationSubscription.objects.filter(remote_id=order_uuid), info)
-        subscription = next(iter(queryset), None)  # Avoids adding additional ordering.
+        subscription = next(iter(queryset), None)
         if subscription is None:
             msg = f"ApplicationSubscription-object with orderUuid='{order_uuid}' does not exist."
             raise GQLNotFoundError(msg)
