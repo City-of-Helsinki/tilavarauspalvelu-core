@@ -54,10 +54,10 @@ class OwnPricingInputSerializer(serializers.Serializer):
     price_unit = EnumFriendlyChoiceField(choices=PriceUnit.choices, enum=PriceUnit)
     tax_level = serializers.PrimaryKeyRelatedField(queryset=TaxLevel.objects.all())
     sales_item = serializers.PrimaryKeyRelatedField(queryset=SalesItem.objects.all(), required=False, allow_null=True)
-    can_apply_for_discount = serializers.BooleanField(required=False)
-    material_price_description_fi = serializers.CharField(required=False, allow_blank=True)
-    material_price_description_en = serializers.CharField(required=False, allow_blank=True)
-    material_price_description_sv = serializers.CharField(required=False, allow_blank=True)
+    can_apply_for_discount = serializers.BooleanField()
+    material_price_description_fi = serializers.CharField(allow_blank=True)
+    material_price_description_en = serializers.CharField(allow_blank=True)
+    material_price_description_sv = serializers.CharField(allow_blank=True)
 
 
 class ReservationUnitSerializer(NestingModelSerializer[ReservationUnit]):
@@ -456,10 +456,10 @@ class ReservationUnitSerializer(NestingModelSerializer[ReservationUnit]):
                 price_unit=pricing["price_unit"],
                 tax_level=pricing["tax_level"],
                 sales_item=pricing.get("sales_item"),
-                can_apply_for_discount=pricing.get("can_apply_for_discount", False),
-                material_price_description_fi=pricing.get("material_price_description_fi", ""),
-                material_price_description_en=pricing.get("material_price_description_en", ""),
-                material_price_description_sv=pricing.get("material_price_description_sv", ""),
+                can_apply_for_discount=pricing["can_apply_for_discount"],
+                material_price_description_fi=pricing["material_price_description_fi"],
+                material_price_description_en=pricing["material_price_description_en"],
+                material_price_description_sv=pricing["material_price_description_sv"],
             )
             for pricing in own_pricings
         ]
