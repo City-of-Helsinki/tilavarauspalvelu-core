@@ -256,6 +256,19 @@ export class QuickReservation extends PageObject {
   }
 
   /**
+   * Checks the price of the selected free time under the quick reservation's times, e.g. "Hinta: 20,00 €". The backend
+   * calculates the price after the pick, so the check retries.
+   */
+  @step("quick_reservation.Check The Price Of The Selected Slot")
+  async checkThePriceOfTheSelectedSlot(price_with_text: string) {
+    // pricePattern leaves out spaces, dash styles and ",00" decimals
+    await expect(
+      this.page.getByTestId("quick-reservation__price"),
+      `The selected time's price is ${price_with_text}`
+    ).toHaveText(pricePattern(price_with_text), { useInnerText: true });
+  }
+
+  /**
    * This keyword/test cannot be run overnight. For now varaamo cannot handle overnight reservations.
    * Example -> Su 1.10.2023 klo 23:45-0:45, 1 t != La 30.9.2023 klo 23:45-su 1.10.20230:45, 1 t
    */

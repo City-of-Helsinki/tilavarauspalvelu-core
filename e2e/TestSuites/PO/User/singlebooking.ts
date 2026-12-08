@@ -1,5 +1,5 @@
 import type { Locator } from "@playwright/test";
-import { reachesState } from "../../../lib/locators";
+import { pricePattern, reachesState } from "../../../lib/locators";
 import { expect, step, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import { SEARCH_NO_RESULTS } from "../../Resources/texts_FI";
@@ -74,8 +74,11 @@ export class Singlebooking extends PageObject {
   async checkTheSearchResult(name: string, location: string, infos: string[], tag: string) {
     await expect(this.results.locator("h2"), `The search found only ${name}`).toHaveText([name]);
     await expect(this.results.getByTestId("card__content"), `The card's unit is ${location}`).toHaveText(location);
-    // The card's texts are paragraphs: the unit, then the infos
-    await expect(this.results.locator("p"), `The card shows ${infos.join(", ")}`).toContainText(infos);
+    // The card's texts are paragraphs: the unit, then the infos. An info is its paragraph's whole text, and pricePattern
+    // leaves out a price's spaces, dash styles and ",00" decimals.
+    await expect(this.results.locator("p"), `The card shows ${infos.join(", ")}`).toContainText(
+      infos.map((info) => pricePattern(info))
+    );
     await expect(this.results.getByTestId("card__tags"), `The card's tag is ${tag}`).toHaveText(tag);
   }
 

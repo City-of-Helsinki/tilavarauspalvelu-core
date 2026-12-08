@@ -1,4 +1,4 @@
-import { reachesState } from "../../../lib/locators";
+import { pricePattern, reachesState } from "../../../lib/locators";
 import { step, expect, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 
@@ -115,5 +115,18 @@ export class ReservationCalendar extends PageObject {
   async userClickReservationCalendarToggleButton() {
     // The next click waits until the calendar's animation has ended
     await this.page.getByTestId("calendar-controls__toggle-button").click();
+  }
+
+  /**
+   * Checks the price of the selected time in the controls under the calendar, e.g. "Hinta: 20,00 €". The open controls
+   * show the price.
+   */
+  @step("reservation_calendar.Check The Price In The Calendar Controls")
+  async checkThePriceInTheCalendarControls(price_with_text: string) {
+    // pricePattern leaves out spaces, dash styles and ",00" decimals
+    await expect(
+      this.page.getByTestId("calendar-controls__price"),
+      `The price under the calendar is ${price_with_text}`
+    ).toHaveText(pricePattern(price_with_text), { useInnerText: true });
   }
 }

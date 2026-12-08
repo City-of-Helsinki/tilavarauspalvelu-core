@@ -100,8 +100,14 @@ export class TestState {
   browserAdminSide!: Page;
   /** The admin UI in Chromium. Set by app_common.Open Django Admin In Firefox And App Admin In Chromium */
   browserUserSide!: Page;
-  /** Set by app_common.Open New Window From Admin Side To User Side And Saves Both Windows */
+  /**
+   * Set by app_common.Open New Window From Admin Side To User Side And Saves Both Windows and by app_common.Admin Opens
+   * Own Browser To Landing Page
+   */
   pageAdminSide!: Page;
-  /** Set by app_common.Open New Window From Admin Side To User Side And Saves Both Windows */
+  /**
+   * Set by app_common.Open New Window From Admin Side To User Side And Saves Both Windows and by app_common.Admin Opens
+   * Own Browser To Landing Page
+   */
   pageUserSide!: Page;
 }
