@@ -510,6 +510,7 @@ export function logGraphQLError(error: QueryErrorT, operation?: Operation): void
 
 /// Variable keys whose string values have no personal data. The error log masks the strings of all other keys.
 /// The reservee type and municipality describe the reservee, so they are not here.
+/// The staff UI searches reservee names and emails with "textSearch", so it is not here.
 const SAFE_STRING_VARIABLE_KEY_SET = new Set([
   // Identifiers and pagination
   "pk",
@@ -519,7 +520,6 @@ const SAFE_STRING_VARIABLE_KEY_SET = new Set([
   "after",
   "before",
   // Searches
-  "textSearch",
   "nameFi",
   // Dates, times, durations and amounts
   "accessTypeBeginDate",
