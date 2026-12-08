@@ -459,7 +459,6 @@ describe("isRangeReservable", () => {
         endsAt: end.toISOString(),
         isBlocked,
         numPersons: null,
-        affectedReservationUnits: [],
       };
     }
 
