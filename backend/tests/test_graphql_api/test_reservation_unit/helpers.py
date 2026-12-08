@@ -146,6 +146,10 @@ def get_free_own_pricing_data(*, begins: datetime.date) -> dict[str, Any]:
         "amount": "0",
         "priceUnit": PriceUnit.FIXED.name,
         "taxLevel": tax_level.pk,
+        "canApplyForDiscount": False,
+        "materialPriceDescriptionFi": "",
+        "materialPriceDescriptionEn": "",
+        "materialPriceDescriptionSv": "",
     }
 
 
