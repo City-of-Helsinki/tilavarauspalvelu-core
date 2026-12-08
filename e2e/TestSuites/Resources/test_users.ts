@@ -526,8 +526,8 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
       password: "Korhonen",
     },
   },
-  // TEST: "User creates and Admin declines single booking that requires handling"
-  // DESCRIPTION: User-admin booking decline workflow
+  // TEST: "User books as a company, Admin declines and then approves the booking, and User pays it"
+  // DESCRIPTION: User-admin company booking decline, approval and payment workflow
   "combined-test-data-set-1": {
     user: {
       // Old email: qfaksi+risto@gmail.com

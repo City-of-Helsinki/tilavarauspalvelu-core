@@ -23,7 +23,9 @@ import {
   FUTURE_PRICE_PRICING,
   FUTURE_PRICE_TAX_LEVEL,
   FUTURE_PRICE_UNIT,
+  HOME_CITY,
   MYBOOKINGS_STATUS_CONFIRMED,
+  MYBOOKINGS_STATUS_PAID_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
   NEW_RESERVATION_UNIT_ACCESS_TYPE,
   NEW_RESERVATION_UNIT_CLOSES,
@@ -46,6 +48,8 @@ import {
   PURPOSE_OF_THE_BOOKING,
   RESERVATION_STATUS_DIALOG,
   RESERVATION_TIME_NOT_FREE,
+  SINGLEBOOKING_COMPANY_BUSINESS_ID,
+  SINGLEBOOKING_COMPANY_NAME,
   SINGLEBOOKING_DESCRIPTION,
   SINGLEBOOKING_NO_PAYMENT_ADMIN_SIDE,
   SINGLEBOOKING_NUMBER_OF_PERSONS,
@@ -151,6 +155,35 @@ export class AppAdmin extends PageObject {
       .click();
     await this.pages.popups.checkAndCloseTheToast(ADMIN_TOAST_RETURNED_TO_HANDLING);
     await this.pages.adminReservations.adminChecksReservationStatus(ADMIN_STATUS_PROCESSED);
+  }
+
+  @step("app_admin.Admin Approves Reservation With Its Price")
+  async adminApprovesReservationWithItsPrice() {
+    // When UI is scrolled down, a sticky header appears with the same selector name, so the last one is clicked
+    await this.pages.adminReservations.adminClicksButtonInReservationPage(
+      this.page.getByTestId("approval-buttons__approve-button").last()
+    );
+    // A booking that doesn't apply for a free booking keeps its price, so the dialog has no price field
+    await this.pages.adminReservations.adminClicksButtonInReservationPage(
+      this.page.getByTestId("approval-dialog__accept-button")
+    );
+    await this.pages.popups.checkAndCloseTheToast(ADMIN_TOAST_APPROVED);
+    await this.pages.adminReservations.adminChecksReservationStatus(MYBOOKINGS_STATUS_CONFIRMED);
+  }
+
+  /** The paid booking of a company: its state, its price and payment status, and the company's info */
+  @step("app_admin.Admin Checks The Paid Company Reservation")
+  async adminChecksThePaidCompanyReservation() {
+    await this.pages.adminReservations.adminChecksReservationStatus(MYBOOKINGS_STATUS_CONFIRMED);
+    await this.pages.adminReservations.adminChecksReservationPaymentInfo(
+      DEFAULT_PRICE_ALWAYS_REQUESTED_UNIT,
+      MYBOOKINGS_STATUS_PAID_CONFIRMED
+    );
+    await this.pages.adminReservations.adminChecksReservationCompanyInfo(
+      SINGLEBOOKING_COMPANY_NAME,
+      SINGLEBOOKING_COMPANY_BUSINESS_ID,
+      HOME_CITY
+    );
   }
 
   @step("app_admin.Admin Edits Reservation Time")

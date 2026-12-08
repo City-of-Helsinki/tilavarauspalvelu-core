@@ -19,6 +19,7 @@ import {
   MYBOOKINGS_STATUS_CANCELED,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_REJECTED,
+  MYBOOKINGS_STATUS_WAITING_FOR_PAYMENT,
   NEW_RESERVATION_UNIT_ACCESS_TYPE,
   NEW_RESERVATION_UNIT_DESCRIPTION,
   NEW_RESERVATION_UNIT_OPENS,
@@ -55,7 +56,10 @@ import {
   RECURRING_BOOKING_UNIT_NAME_MALMI,
   RESERVATION_STATUS_MSG_FI,
   RESERVATION_STATUS_REQUIRESHANDLING_MSG_FI,
+  RESERVEE_TYPE_COMPANY_FI,
   SEARCH_CARD_CLOSED,
+  SINGLEBOOKING_COMPANY_BUSINESS_ID,
+  SINGLEBOOKING_COMPANY_NAME,
   SINGLEBOOKING_DESCRIPTION,
   SINGLEBOOKING_NAME,
   SINGLEBOOKING_NO_PAYMENT,
@@ -92,6 +96,7 @@ import {
   RECURRING_TUE_12_1230,
   RECURRING_TUE_1230_14,
   RECURRING_WED_10_12,
+  RESERVATION_BUSINESS,
   RESERVATION_INDIVIDUAL,
 } from "../../Resources/variables";
 
@@ -138,6 +143,17 @@ export class AppUser extends PageObject {
     await log("This step gets the reservation number", { level: "DEBUG" });
     // The booking number that the order summary shows, e.g. 59927
     booking.number = await this.pages.checkout.checkTheInfoInCheckout();
+  }
+
+  /** Pays an approved booking from its page: "Maksa varaus" opens the checkout of the booking's payment */
+  @step("app_user.User Pays The Approved Reservation")
+  async userPaysTheApprovedReservation(booking: Booking) {
+    await this.pages.mybookings.checkReservationStatus(MYBOOKINGS_STATUS_CONFIRMED);
+    await this.pages.mybookings.checkReservationsPaymentStatus(MYBOOKINGS_STATUS_WAITING_FOR_PAYMENT);
+    await this.pages.mybookings.clickPayReservation(booking.number);
+    // The booking number that the order summary shows
+    const checkout_booking_number = await this.pages.checkout.checkTheInfoInCheckout();
+    expect(checkout_booking_number, `The checkout's order is for booking ${booking.number}`).toBe(booking.number);
   }
 
   @step("app_user.User Interrupts Paid Checkout")
@@ -483,6 +499,23 @@ export class AppUser extends PageObject {
     await this.pages.reservationLownav.clickSubmitButtonContinue();
   }
 
+  @step("app_user.User Fills Info For Unit That Is Always Handled As Company And Submits")
+  async userFillsInfoForUnitThatIsAlwaysHandledAsCompanyAndSubmits(booking: Booking) {
+    // Checks that "jatka" button has been loaded
+    await expect(this.continueButton, "The booking details page shows its continue button").toBeVisible();
+    await this.pages.reservationUnitBookingDetails.typeTheNameOfTheBooking(SINGLEBOOKING_NAME);
+    await this.pages.reservationUnitBookingDetails.selectThePurposeOfTheBooking(PURPOSE_OF_THE_BOOKING);
+    await this.pages.reservationUnitBookingDetails.selectTheNumberOfParticipants(SINGLEBOOKING_NUMBER_OF_PERSONS);
+    await this.pages.reservationUnitBookingDetails.typeTheDescriptionOfTheBooking(SINGLEBOOKING_DESCRIPTION);
+    await this.pages.reservationUnitReserverTypes.selectReserverType(RESERVATION_BUSINESS);
+    await this.pages.reservationUnitReserverInfo.enterOrganisationName(SINGLEBOOKING_COMPANY_NAME);
+    await this.pages.reservationUnitReserverInfo.enterBusinessId(SINGLEBOOKING_COMPANY_BUSINESS_ID);
+    await this.userFillsTheReserverContactInfo();
+    await this.pages.reservationUnitReserverInfo.selectHomeCity(HOME_CITY);
+    await this.pages.quickReservation.checkTheQuickReservationTime(booking.infoCardTime);
+    await this.pages.reservationLownav.clickSubmitButtonContinue();
+  }
+
   @step("app_user.User Fills Booking Details As Individual For Reservation With Access Code And Submits")
   async userFillsBookingDetailsAsIndividualForReservationWithAccessCodeAndSubmits(booking: Booking) {
     // Checks that "jatka" button has been loaded
@@ -768,6 +801,15 @@ export class AppUser extends PageObject {
     await this.pages.mybookings.checkReservationBookerFirstName(this.testData.user.firstName);
     await this.pages.mybookings.checkReservationBookerLastName(this.testData.user.lastName);
     await this.pages.mybookings.checkReservationBookerPhone(this.testData.user.phone);
+  }
+
+  /** The company's info on the reservation's page: the booker type, the company's name and business ID, the home city */
+  @step("app_user.User Checks The Booker Company Info")
+  async userChecksTheBookerCompanyInfo() {
+    await this.pages.mybookings.checkReservationBookerType(RESERVEE_TYPE_COMPANY_FI);
+    await this.pages.mybookings.checkReservationBookerOrganisationName(SINGLEBOOKING_COMPANY_NAME);
+    await this.pages.mybookings.checkReservationBookerBusinessId(SINGLEBOOKING_COMPANY_BUSINESS_ID);
+    await this.pages.mybookings.checkReservationBookerHomeCity(HOME_CITY);
   }
 
   @step("app_user.User Checks The Paid Reservation Info Is Right In Reservations")

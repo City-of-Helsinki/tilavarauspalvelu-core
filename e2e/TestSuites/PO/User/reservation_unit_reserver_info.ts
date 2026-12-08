@@ -24,6 +24,16 @@ export class ReservationUnitReserverInfo extends PageObject {
     await this.page.locator("#reservation-form-field__reserveePhone").fill(phonenumber);
   }
 
+  @step("reservation_unit_reserver_info.Enter Organisation Name")
+  async enterOrganisationName(organisation_name: string) {
+    await this.page.locator("#reservation-form-field__reserveeOrganisationName").fill(organisation_name);
+  }
+
+  @step("reservation_unit_reserver_info.Enter Business Id")
+  async enterBusinessId(business_id: string) {
+    await this.page.locator("#reservation-form-field__reserveeIdentifier").fill(business_id);
+  }
+
   @step("reservation_unit_reserver_info.Select Home City")
   async selectHomeCity(homecity: string) {
     const main_button = "#reservation-form-field__municipality-main-button";

@@ -31,6 +31,12 @@ export const PURPOSE_OF_THE_BOOKING = "Muu toiminta";
 export const JUSTIFICATION_FOR_FREE_OF_CHARGE = "En halua maksaa";
 export const JUSTIFICATION_FOR_SUBVENTION = "Haluan alennusta -20";
 export const HOME_CITY = "Helsinki";
+// A company booker: its name and a made-up business ID (Y-tunnus) in the right format
+export const SINGLEBOOKING_COMPANY_NAME = "Yritysvaraaja Oy";
+export const SINGLEBOOKING_COMPANY_BUSINESS_ID = "0000000-0";
+// The booker type of a company: "Teen varauksen..." on the customer's reservation page, Asiakastyyppi in the admin UI
+export const RESERVEE_TYPE_COMPANY_FI = "Yrityksen puolesta";
+export const ADMIN_RESERVEE_TYPE_COMPANY = "Yritys";
 export const SINGLEBOOKING_NUMBER_OF_PERSONS = "1";
 export const AGEGROUP_OF_PERSONS = "18 - 24";
 // The heading of the booking form's list of missing fields
@@ -53,6 +59,10 @@ export const MYBOOKINGS_STATUS_PROCESSED = "Käsiteltävänä";
 export const MYBOOKINGS_STATUS_CANCELED = "Varauksesi on peruttu!";
 export const IN_RESERVATIONS_STATUS_CANCELED = "Peruttu";
 export const MYBOOKINGS_STATUS_PAID_CONFIRMED = "Maksettu";
+// The payment status of an approved booking that isn't paid yet, on the customer's reservation page
+export const MYBOOKINGS_STATUS_WAITING_FOR_PAYMENT = "Odottaa maksua";
+// The link of the reservation page's payment notification, which opens the checkout of an approved booking
+export const PAY_RESERVATION_LINK_FI = "Maksa varaus";
 export const ADMIN_STATUS_PROCESSED = "Käsittelyssä";
 export const RECURRING_BOOKING_NAME = "Kausivaraus (AUTOMAATIO TESTI ÄLÄ POISTA)";
 // The count of the selected units in the bar of the round's page, and the shorter count that a phone shows
