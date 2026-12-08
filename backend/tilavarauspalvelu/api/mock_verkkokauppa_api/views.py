@@ -55,21 +55,18 @@ class MockVerkkokauppaView(TemplateView):
         # Update the reservation state to CONFIRMED
         payment_order.actions.complete_payment()
 
-    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
         order = self.get_order(order_uuid=kwargs.get("order_uuid"))
 
         if isinstance(order, ApplicationSubscription):
-            subscription_context = {
-                "application_subscription": order,
-                "application": order.application,
-            }
-            return super().get(request, *args, **kwargs, **subscription_context)
+            context["application_subscription"] = order
+            context["application"] = order.application
+            return context
 
-        payment_context = {
-            "payment_order": order,
-            "reservation": order.reservation,
-        }
-        return super().get(request, *args, **kwargs, **payment_context)
+        context["payment_order"] = order
+        context["reservation"] = order.reservation
+        return context
 
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseRedirect | HttpResponse:
         order = self.get_order(order_uuid=kwargs.get("order_uuid"))
@@ -87,7 +84,8 @@ class MockVerkkokauppaView(TemplateView):
             return HttpResponseRedirect(f"{frontend_url}/success?orderId={order.remote_id}")
 
         if "payment_cancelled" in request.POST:
-            # Return user to cancel page on the Frontend, which then sends a GQL request to cancel the reservation.
+            # The cancel page on the frontend deletes a reservation that waits for payment.
+            # An application subscription stays in draft, so the applicant can try again until the deadline.
             return HttpResponseRedirect(f"{frontend_url}/reservation/cancel?orderId={order.remote_id}")
 
         return HttpResponse("Invalid POST request.", 400)
