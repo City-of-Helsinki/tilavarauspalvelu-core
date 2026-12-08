@@ -281,6 +281,7 @@ def test_save_price_component_changes__active_component_change_keeps_sold_price_
         pricing_group=pricing_group,
         valid_from=JAN_1,
         amount=Decimal(10),
+        can_apply_for_discount=True,
         tax_level=old_tax_level,
         sales_item=old_sales_item,
     )
@@ -291,12 +292,14 @@ def test_save_price_component_changes__active_component_change_keeps_sold_price_
         unit_amount=Decimal(10),
         amount_before_adjustment=Decimal(10),
         amount=Decimal(10),
+        can_apply_for_discount=True,
         tax_level=old_tax_level,
         sales_item=old_sales_item,
     )
 
     new_tax_level = TaxLevelFactory.create()
     active.amount = Decimal(99)
+    active.can_apply_for_discount = False
     active.tax_level = new_tax_level
     active.sales_item = SalesItemFactory.create(tax_level=new_tax_level)
 
@@ -308,6 +311,8 @@ def test_save_price_component_changes__active_component_change_keeps_sold_price_
     assert saved_line.amount == Decimal(10)
     assert saved_line.tax_level == old_tax_level
     assert saved_line.sales_item == old_sales_item
+    assert saved_line.can_apply_for_discount is True
+    assert reservation.actions.can_apply_for_discount() is True
 
 
 def test_save_price_component_changes__active_component_price_option_can_be_changed() -> None:
