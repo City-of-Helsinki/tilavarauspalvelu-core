@@ -27,6 +27,9 @@ export class ReservationLownav extends PageObject {
     ]);
     expect(response.ok(), `The delete succeeds (HTTP ${response.status()})`).toBe(true);
     expect(await graphqlErrorsIn(response, 20_000), "The delete has no errors").toBe(false);
+    // graphqlErrorsIn returns false also for a body that it can't read, so the delete's result is checked too
+    const result = (await response.json()) as { data?: { deleteTentativeReservation?: { deleted?: boolean } } };
+    expect(result.data?.deleteTentativeReservation?.deleted, "The booking is deleted").toBe(true);
     await expect(this.page.locator("#quick-reservation"), "The unit's page opens").toBeVisible({
       timeout: BROWSER_TIMEOUT_GLOBAL,
     });
