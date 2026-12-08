@@ -116,7 +116,7 @@ function EditStep0({
   const originalBegin = new Date(reservation.beginsAt);
   const originalEnd = new Date(reservation.endsAt);
 
-  const { blockingReservations } = useBlockingReservations(reservationUnit.pk, reservation.pk);
+  const { blockingReservations } = useBlockingReservations(reservationUnit, reservation.pk);
 
   const { watch, handleSubmit, formState } = reservationForm;
   const { dirtyFields } = formState;

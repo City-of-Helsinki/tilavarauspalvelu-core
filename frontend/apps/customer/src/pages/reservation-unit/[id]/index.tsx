@@ -232,7 +232,7 @@ function ReservationUnit({
   }, [dateValue, timeValue]);
 
   const activeApplicationRounds = reservationUnit.applicationRounds;
-  const { blockingReservations } = useBlockingReservations(reservationUnit.pk);
+  const { blockingReservations } = useBlockingReservations(reservationUnit);
 
   const submitReservation = async (data: PendingReservationFormType) => {
     if (reservationUnit.pk == null) {
