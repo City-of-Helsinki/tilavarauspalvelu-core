@@ -1,76 +1,31 @@
 import re
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pytest
-from django.urls import include, path, reverse
+from django.urls import reverse
 from freezegun import freeze_time
 
-from config.urls import urlpatterns as config_urlpatterns
-from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language, ReservationStateChoice
+from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language
 from tilavarauspalvelu.models import ApplicationSubscription
 from utils.date_utils import local_datetime
 from utils.utils import get_query_params, update_query_params
 
-from tests.factories import (
-    ApplicationSectionFactory,
-    ApplicationSubscriptionFactory,
-    PaymentMerchantFactory,
-    ReservationFactory,
-    ReservationSeriesFactory,
-    UserFactory,
-)
-from tests.factories.application import ApplicationBuilder
+from tests.factories import ApplicationSubscriptionFactory, UserFactory
+from tests.test_rest_api.helpers import confirm_url, create_application, mock_checkout_url_pattern
 
 if TYPE_CHECKING:
-    from django.test import Client
     from pytest_django import Settings
     from rest_framework.test import APIClient
 
-    from tilavarauspalvelu.models import Application
 
 pytestmark = [
     pytest.mark.django_db,
-    pytest.mark.urls(__name__),
+    pytest.mark.urls("tests.test_rest_api.helpers"),
 ]
 
 
 # ── Helpers ──
-
-
-# The project adds the mock checkout URLs only when 'MOCK_VERKKOKAUPPA_API_ENABLED' is set at startup.
-urlpatterns = [
-    *config_urlpatterns,
-    path(
-        "mock_verkkokauppa/",
-        include("tilavarauspalvelu.api.mock_verkkokauppa_api.urls", namespace="mock_verkkokauppa"),
-    ),
-]
-
-
-def create_application(*, amount: Decimal = Decimal(10), **kwargs: Any) -> Application:
-    kwargs.setdefault("application_round__confirmation_deadline", local_datetime(2024, 1, 15, 23, 59))
-    kwargs.setdefault("application_round__subscription_merchant", PaymentMerchantFactory.create())
-
-    application = ApplicationBuilder().results_sent(sections=False).create(**kwargs)
-    section = ApplicationSectionFactory.create(application=application)
-    series = ReservationSeriesFactory.create(allocated_time_slot__reservation_unit_option__application_section=section)
-    ReservationFactory.create(
-        reservation_series=series,
-        state=ReservationStateChoice.CONFIRMED,
-        price_lines__amount=amount,
-    )
-    return application
-
-
-def confirm_url(application: Application) -> str:
-    url = reverse("verkkokauppa_confirm_application", kwargs={"pk": application.pk})
-    return update_query_params(url, redirect_on_error="https://fake.varaamo.hel.fi", lang="fi")
-
-
-def mock_checkout_url_pattern(*, path: str = "") -> str:
-    order_uuid = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-    return rf"https://mock-verkkokauppa\.com/mock_verkkokauppa/(?P<order_uuid>{order_uuid})/{path}"
 
 
 @pytest.fixture(autouse=True)
@@ -187,10 +142,13 @@ def test_confirm_application__anonymous_user(api_client: APIClient) -> None:
         "error_code": "APPLICATION_NOT_OWNED_BY_USER",
     }
 
+    application.refresh_from_db()
+    assert not hasattr(application, "subscription")
+
 
 @freeze_time("2024-01-01T12:00:00+02:00")
 def test_confirm_application__results_not_sent(api_client: APIClient) -> None:
-    application = create_application(application_round__sent_at=None)
+    application = create_application(round_results_sent=False)
 
     api_client.force_login(application.user)
     response = api_client.get(confirm_url(application))
@@ -258,7 +216,7 @@ def test_confirm_application__application_subscription_cancelled(api_client: API
 
 @freeze_time("2024-01-01T12:00:00+02:00")
 def test_confirm_application__application_round_has_no_confirmation_deadline(api_client: APIClient) -> None:
-    application = create_application(application_round__confirmation_deadline=None)
+    application = create_application(confirmation_deadline=None)
 
     api_client.force_login(application.user)
     response = api_client.get(confirm_url(application))
@@ -272,7 +230,7 @@ def test_confirm_application__application_round_has_no_confirmation_deadline(api
 
 @freeze_time("2024-01-01T12:00:00+02:00")
 def test_confirm_application__application_round_has_no_subscription_merchant(api_client: APIClient) -> None:
-    application = create_application(application_round__subscription_merchant=None)
+    application = create_application(has_subscription_merchant=False)
 
     api_client.force_login(application.user)
     response = api_client.get(confirm_url(application))
@@ -286,7 +244,7 @@ def test_confirm_application__application_round_has_no_subscription_merchant(api
 
 @freeze_time("2024-01-15T23:59:00+02:00")
 def test_confirm_application__confirmation_deadline_passed(api_client: APIClient) -> None:
-    application = create_application(application_round__confirmation_deadline=local_datetime(2024, 1, 15, 23, 59))
+    application = create_application(confirmation_deadline=local_datetime(2024, 1, 15, 23, 59))
 
     api_client.force_login(application.user)
     response = api_client.get(confirm_url(application))
@@ -300,7 +258,7 @@ def test_confirm_application__confirmation_deadline_passed(api_client: APIClient
 
 @freeze_time("2024-01-15T23:59:00+02:00")
 def test_confirm_application__confirmation_deadline_passed__existing_subscription(api_client: APIClient) -> None:
-    application = create_application(application_round__confirmation_deadline=local_datetime(2024, 1, 15, 23, 59))
+    application = create_application(confirmation_deadline=local_datetime(2024, 1, 15, 23, 59))
     ApplicationSubscriptionFactory.create(application=application, checkout_url="https://fake.varaamo.hel.fi/checkout")
 
     api_client.force_login(application.user)
@@ -315,7 +273,7 @@ def test_confirm_application__confirmation_deadline_passed__existing_subscriptio
 
 @freeze_time("2024-01-15T23:58:59+02:00")
 def test_confirm_application__confirmation_deadline_not_yet_passed(api_client: APIClient) -> None:
-    application = create_application(application_round__confirmation_deadline=local_datetime(2024, 1, 15, 23, 59))
+    application = create_application(confirmation_deadline=local_datetime(2024, 1, 15, 23, 59))
 
     api_client.force_login(application.user)
     response = api_client.get(confirm_url(application))
@@ -340,85 +298,3 @@ def test_confirm_application__subscription_creation_failed(api_client: APIClient
 
     application.refresh_from_db()
     assert not hasattr(application, "subscription")
-
-
-# ── Mock checkout ──
-
-
-@freeze_time("2024-01-01T12:00:00+02:00")
-def test_mock_checkout__application_subscription__shows_application(client: Client) -> None:
-    application = create_application()
-    subscription = ApplicationSubscriptionFactory.create(application=application)
-
-    url = reverse("mock_verkkokauppa:checkout", args=[subscription.remote_id])
-    response = client.get(url)
-
-    assert response.status_code == 200
-    assert f"Application ID: {application.pk}" in response.content.decode()
-
-
-@freeze_time("2024-01-01T12:00:00+02:00")
-def test_mock_checkout__application_subscription__success_confirms_application(
-    api_client: APIClient,
-    client: Client,
-) -> None:
-    application = create_application()
-
-    api_client.force_login(application.user)
-    confirm_response = api_client.get(confirm_url(application))
-    checkout_url = confirm_response["Location"].removesuffix("?lang=fi")
-
-    response = client.post(checkout_url, data={"payment_success": ""})
-
-    application.refresh_from_db()
-    subscription = application.subscription
-    assert response.status_code == 302
-    assert response["Location"] == f"https://fake.varaamo.hel.fi/success?orderId={subscription.remote_id}"
-    assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
-    assert subscription.subscription_id is not None
-    assert subscription.confirmed_at == local_datetime()
-
-
-@freeze_time("2024-01-01T12:00:00+02:00")
-def test_mock_checkout__application_subscription__cancel_keeps_application_unconfirmed(
-    api_client: APIClient,
-    client: Client,
-) -> None:
-    application = create_application()
-
-    api_client.force_login(application.user)
-    confirm_response = api_client.get(confirm_url(application))
-    checkout_url = confirm_response["Location"].removesuffix("?lang=fi")
-
-    response = client.post(checkout_url, data={"payment_cancelled": ""})
-
-    application.refresh_from_db()
-    subscription = application.subscription
-    assert response.status_code == 302
-    assert response["Location"] == f"https://fake.varaamo.hel.fi/reservation/cancel?orderId={subscription.remote_id}"
-    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
-    assert subscription.confirmed_at is None
-
-
-@freeze_time("2024-01-01T12:00:00+02:00")
-def test_mock_checkout__application_subscription__success_for_cancelled_subscription(client: Client) -> None:
-    application = create_application()
-    subscription = ApplicationSubscriptionFactory.create(
-        application=application,
-        status=ApplicationSubscriptionStatus.CANCELLED,
-    )
-
-    url = reverse("mock_verkkokauppa:checkout", args=[subscription.remote_id])
-    response = client.post(url, data={"payment_success": ""})
-
-    assert response.status_code == 400
-
-    subscription.refresh_from_db()
-    assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
-
-
-def test_mock_checkout__order_not_found(client: Client) -> None:
-    url = reverse("mock_verkkokauppa:checkout", args=["a3fbd5b0-9e5a-4bb7-a6ed-07e1e0b6d4f2"])
-    response = client.get(url)
-
-    assert response.status_code == 404
