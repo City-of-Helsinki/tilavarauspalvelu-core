@@ -558,7 +558,7 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
             raise ValidationError(msg, code="APPLICATION_CONFIRMATION_DEADLINE_PASSED")
 
         # The webshop order is valid until the confirmation deadline.
-        if subscription is not None:
+        if subscription is not None and is_valid_url(subscription.checkout_url):
             return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
 
         try:
@@ -572,14 +572,20 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
             msg = "A created order has a checkout URL."
             raise MissingValueError(msg)
 
-        subscription = ApplicationSubscription.objects.create(
-            application=application,
-            merchant=application_round.subscription_merchant,
-            remote_id=verkkokauppa_order.order_id,
-            checkout_url=verkkokauppa_order.checkout_url,
-            status=ApplicationSubscriptionStatus.DRAFT,
-            language=Language(application.user.get_preferred_language()),
-        )
+        if subscription is not None:
+            subscription.remote_id = verkkokauppa_order.order_id
+            subscription.checkout_url = verkkokauppa_order.checkout_url
+            subscription.save(update_fields=["remote_id", "checkout_url"])
+
+        else:
+            subscription = ApplicationSubscription.objects.create(
+                application=application,
+                merchant=application_round.subscription_merchant,
+                remote_id=verkkokauppa_order.order_id,
+                checkout_url=verkkokauppa_order.checkout_url,
+                status=ApplicationSubscriptionStatus.DRAFT,
+                language=Language(application.user.get_preferred_language()),
+            )
 
     return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
 
