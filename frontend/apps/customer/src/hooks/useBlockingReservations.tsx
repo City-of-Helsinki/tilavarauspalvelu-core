@@ -19,11 +19,12 @@ type BlockingReservationsReservationUnitProps = Readonly<{ pk: number | null } &
 // - it's below the fold
 // - it's inside a Calendar component (mostly) so no layout shifts
 export function useBlockingReservations(
-  reservationUnit: BlockingReservationsReservationUnitProps,
+  // null skips the query
+  reservationUnit: BlockingReservationsReservationUnitProps | null,
   currentReservationPk?: number | null
 ) {
-  const reservationUnitPk = reservationUnit.pk;
-  const lastPossibleDate = getLastPossibleReservationDate(reservationUnit);
+  const reservationUnitPk = reservationUnit?.pk ?? null;
+  const lastPossibleDate = reservationUnit != null ? getLastPossibleReservationDate(reservationUnit) : null;
   // The buffer before a reservation on the next day can block the last slot of the last day.
   const end = lastPossibleDate != null ? addDays(lastPossibleDate, 1) : new Date();
   const { data, ...rest } = useAffectingReservationsQuery({

@@ -232,7 +232,10 @@ function ReservationUnit({
   }, [dateValue, timeValue]);
 
   const activeApplicationRounds = reservationUnit.applicationRounds;
-  const { blockingReservations } = useBlockingReservations(reservationUnit);
+  // store reservation unit overall reservability to use in JSX and pass to some child elements
+  const { isReservable: reservationUnitIsReservable } = isReservationUnitReservable(reservationUnit);
+  // A seasonal only or closed reservation unit shows no calendar, so it needs no blocking reservations.
+  const { blockingReservations } = useBlockingReservations(reservationUnitIsReservable ? reservationUnit : null);
 
   const submitReservation = async (data: PendingReservationFormType) => {
     if (reservationUnit.pk == null) {
@@ -305,9 +308,6 @@ function ReservationUnit({
       displayError(err);
     }
   };
-
-  // store reservation unit overall reservability to use in JSX and pass to some child elements
-  const { isReservable: reservationUnitIsReservable } = isReservationUnitReservable(reservationUnit);
 
   const equipment = filterNonNullable(reservationUnit.equipments);
 
