@@ -65,7 +65,7 @@
     "stylelint-config-standard": "^41.1.0",
     "stylelint-config-styled-components": "^0.1.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }
 }
