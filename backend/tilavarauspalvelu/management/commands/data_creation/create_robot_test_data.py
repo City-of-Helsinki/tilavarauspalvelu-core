@@ -4056,6 +4056,63 @@ def create_users() -> None:
         },
     )
 
+    # user-data-set-11 on android (e2e): Antti Koskinen
+    User.objects.update_or_create(
+        username="u-xdw4u565yrhephhjenlzibbffi",
+        defaults={
+            "first_name": "Antti",
+            "last_name": "Koskinen",
+            "email": "qfaksi+koskinen@gmail.com",
+            "password": password,
+            "is_staff": False,
+            "is_active": True,
+            "is_superuser": False,
+            "uuid": "b8edca77-ddc4-4e47-9ce9-23579404252a",  # GDPR UUID
+            "tvp_uuid": "9a6a28df-7c76-4dd0-8f61-74f09671993b",  # Statistics UUID
+            "department_name": None,
+            "date_of_birth": local_datetime(1992, 8, 18),
+            "profile_id": "UHJvZmlsZU5vZGU6OTU3MzIxMzYtMjQxMy00NDcwLTk0MjMtOWIyYzFiOGUzMzNm",
+        },
+    )
+
+    # user-data-set-11 on iphone (e2e): Sari Lehtonen
+    User.objects.update_or_create(
+        username="u-zi5plspzfbhs3oyv2as6bu5fqa",
+        defaults={
+            "first_name": "Sari",
+            "last_name": "Lehtonen",
+            "email": "qfaksi+sarilehtonen@gmail.com",
+            "password": password,
+            "is_staff": False,
+            "is_active": True,
+            "is_superuser": False,
+            "uuid": "ca3af5c9-f928-4f2d-bb15-d025e0d3a580",  # GDPR UUID
+            "tvp_uuid": "57efd481-3d41-4bea-abd2-46258f14a1cb",  # Statistics UUID
+            "department_name": None,
+            "date_of_birth": local_datetime(1995, 3, 14),
+            "profile_id": "UHJvZmlsZU5vZGU6NmY0NDJhYTktNDQ2My00MzIzLWJiNjQtZGVlZjA5Nzg2N2Ew",
+        },
+    )
+
+    # user-data-set-12 on desktop (e2e): Laura Heinonen
+    User.objects.update_or_create(
+        username="u-zr35aouiz5fs3guh4g3apqcwvq",
+        defaults={
+            "first_name": "Laura",
+            "last_name": "Heinonen",
+            "email": "qfaksi+lauraheinonen@gmail.com",
+            "password": password,
+            "is_staff": False,
+            "is_active": True,
+            "is_superuser": False,
+            "uuid": "cc77d03a-88cf-4b2d-9a87-e1b607c056ac",  # GDPR UUID
+            "tvp_uuid": "788dee6f-d059-4ceb-b017-1b046f470210",  # Statistics UUID
+            "department_name": None,
+            "date_of_birth": local_datetime(1991, 7, 17),
+            "profile_id": "",
+        },
+    )
+
     # admin-test-data-set-2: Marika Salminen (Permission target admin)
     _marika, _ = User.objects.update_or_create(
         username="u-ftm3qi35knfdxoysmn24qpz3ce",

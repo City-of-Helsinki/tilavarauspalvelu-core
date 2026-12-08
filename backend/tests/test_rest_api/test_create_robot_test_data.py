@@ -197,7 +197,7 @@ def test_create_robot_test_data() -> None:
     assert PricingGroup.objects.count() == 26
     assert PriceComponent.objects.count() == 26
     assert ReservationUnitAccessType.objects.count() == 26
-    assert User.objects.count() == 39
+    assert User.objects.count() == 42
     assert ApplicationRound.objects.count() == 1
     assert Reservation.objects.count() == 2
     assert UnitRole.objects.count() == 2
@@ -301,7 +301,7 @@ def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
     assert PricingGroup.objects.count() == 26
     assert PriceComponent.objects.count() == 26
     assert ReservationUnitAccessType.objects.count() == 26
-    assert User.objects.count() == 39 + 1  # +1 user for other entities
+    assert User.objects.count() == 42 + 1  # +1 user for other entities
     assert ApplicationRound.objects.count() == 1 + 1  # +1 application round for 'other_application'
     assert Reservation.objects.count() == 2 + 1  # +1 reservation for 'other_reservation'
 
@@ -346,7 +346,7 @@ def test_create_robot_test_data__users_can_exist_before_run() -> None:
 
     create_robot_test_data_task.delay()
 
-    assert User.objects.count() == 39
+    assert User.objects.count() == 42
 
 
 @pytest.mark.slow
@@ -359,7 +359,7 @@ def test_create_robot_test_data__users_have_the_robot_password(settings: Setting
         user.username for user in users if not user.check_password(settings.ROBOT_TEST_DATA_USER_PASSWORD)
     ]
 
-    assert len(users) == 39
+    assert len(users) == 42
     assert users_without_robot_password == []
 
 
@@ -468,7 +468,7 @@ def test_remove_existing_data() -> None:
     assert OriginHaukiResource.objects.count() == 14
     assert PaymentProduct.objects.count() == 5
     assert PaymentAccounting.objects.count() == 1
-    assert User.objects.count() == 39  # Users are not removed
+    assert User.objects.count() == 42  # Users are not removed
 
 
 # Helpers

@@ -354,7 +354,8 @@ export const USER_DATA_SETS: Record<string, Partial<Record<Platform, User>>> = {
       password: "Järvinen",
     },
     android: {
-      // Old email: qfaksi+antti@gmail.com
+      // Old email: qfaksi+koskinen@gmail.com
+      // Django username: u-xdw4u565yrhephhjenlzibbffi
       email: ROBOT_EMAIL,
       hetu: "180892-936M",
       phone: "+35840123688",
@@ -364,7 +365,8 @@ export const USER_DATA_SETS: Record<string, Partial<Record<Platform, User>>> = {
       password: "Koskinen",
     },
     iphone: {
-      // The first login creates the user in the test environment
+      // Old email: qfaksi+sarilehtonen@gmail.com
+      // Django username: u-zi5plspzfbhs3oyv2as6bu5fqa
       email: ROBOT_EMAIL,
       hetu: "140395-936K",
       phone: "+35840123689",
@@ -378,7 +380,8 @@ export const USER_DATA_SETS: Record<string, Partial<Record<Platform, User>>> = {
   // DESCRIPTION: Time blocking between linked units
   "user-data-set-12": {
     desktop: {
-      // The first login creates the user in the test environment
+      // Old email: qfaksi+lauraheinonen@gmail.com
+      // Django username: u-zr35aouiz5fs3guh4g3apqcwvq
       email: ROBOT_EMAIL,
       hetu: "170791-938B",
       phone: "+35840123690",
