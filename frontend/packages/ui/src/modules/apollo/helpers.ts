@@ -680,7 +680,7 @@ function transformApolloError(error: ApolloError): QueryErrorT {
     if (isCSRFError(error.networkError)) {
       return {
         type: "CSRF_ERROR",
-        message: "CSRF verfiication failed.",
+        message: "CSRF verification failed.",
       };
     }
     const { networkError } = error;
