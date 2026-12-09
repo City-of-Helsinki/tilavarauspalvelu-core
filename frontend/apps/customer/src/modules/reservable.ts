@@ -22,7 +22,9 @@ import {
 import type { SlotProps } from "ui/src/components/calendar/Calendar";
 import { getIntervalMinutes } from "ui/src/modules/conversion";
 import {
+  formatApiDateInHelsinki,
   formatApiDateUnsafe,
+  parseApiDate,
   parseApiDateAsHelsinkiEndOfDay,
   parseApiDateAsHelsinkiStartOfDay,
 } from "ui/src/modules/date-utils";
@@ -404,6 +406,21 @@ function areReservableTimesAvailable(reservableTimes: ReservableMap, slotDate: D
   });
 }
 
+/**
+ * The start of the day in Helsinki, the given number of calendar days from today in Helsinki.
+ * The backend checks the min days before from the start of today in Helsinki (`validate_reservation_days_before`).
+ * So a browser in another zone must not use `startOfDay`.
+ */
+function helsinkiStartOfDayFromToday(days: number): Date {
+  const today = parseApiDate(formatApiDateInHelsinki(new Date()) ?? "");
+  if (today == null) {
+    return startOfDay(addDays(new Date(), days));
+  }
+  // Local midnight is only a carrier for the calendar day here. addDays keeps the day correct over DST changes.
+  const day = formatApiDateUnsafe(addDays(today, days));
+  return parseApiDateAsHelsinkiStartOfDay(day) ?? startOfDay(addDays(new Date(), days));
+}
+
 function isSlotWithinTimeframe(
   start: Date,
   minDaysBefore: number,
@@ -416,8 +433,7 @@ function isSlotWithinTimeframe(
   const maxDay = addDays(new Date(), maxDaysBefore);
   // if max days === 0 => latest = today
   const isBeforeMaxDaysBefore = maxDaysBefore === 0 || !isAfter(start, maxDay);
-  const minDay = addDays(new Date(), minDaysBefore);
-  const isAfterMinDaysBefore = !isBefore(start, startOfDay(minDay));
+  const isAfterMinDaysBefore = !isBefore(start, helsinkiStartOfDayFromToday(minDaysBefore));
   return isLegalTimeframe && isAfterMinDaysBefore && isBeforeMaxDaysBefore;
 }
 
