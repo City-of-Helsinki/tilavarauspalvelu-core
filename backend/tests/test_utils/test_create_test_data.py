@@ -8,7 +8,9 @@ from tilavarauspalvelu.enums import (
     ApplicationFormType,
     ApplicationStatusChoice,
     ApplicationSubscriptionStatus,
+    ReservationCancelReasonChoice,
     ReservationKind,
+    ReservationStateChoice,
 )
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
@@ -82,6 +84,12 @@ def test_create_test_data(settings: Settings) -> None:
         assert application_round.confirmation_deadline is not None
         deadline_date = local_date_of(application_round.confirmation_deadline)
         assert deadline_date < application_round.reservation_period_begin_date, application_round.name
+
+    not_confirmed_reservations = Reservation.objects.filter(
+        state=ReservationStateChoice.CANCELLED,
+        cancel_reason=ReservationCancelReasonChoice.NOT_CONFIRMED,
+    )
+    assert not_confirmed_reservations.exists()
 
     for application_form in [ApplicationFormType.DEFAULT_FORM, ApplicationFormType.SPORTS_FORM]:
         paid_applications_with_results_sent = Application.objects.filter(
