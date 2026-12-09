@@ -4,6 +4,8 @@ import random
 import uuid
 from typing import TYPE_CHECKING
 
+from django.test import override_settings
+
 from tilavarauspalvelu.enums import (
     ApplicationFormType,
     ApplicationSubscriptionStatus,
@@ -158,6 +160,25 @@ def _create_application_rounds(
         age_groups=age_groups,
         users=users,
     )
+
+    _create_paid_application_round_after_confirmation_deadline(
+        terms_of_use=terms_of_use,
+        reservation_units=paid_reservation_units,
+        reservation_purposes=reservation_purposes,
+        age_groups=age_groups,
+        users=users,
+        payment_merchant=payment_merchant,
+    )
+
+
+@with_logs
+def _cancel_unconfirmed_applications() -> None:
+    """
+    Cancel the reservations of the paid applications that were not confirmed before the confirmation deadline.
+    Run this after the reservations have their price lines, since only paid applications require confirmation.
+    """
+    with override_settings(SEND_EMAILS=False):
+        Application.objects.cancel_reservations_of_unconfirmed_applications()
 
 
 @with_logs
@@ -403,6 +424,110 @@ def _create_paid_application_round_with_results_sent(
         age_groups=age_groups,
         users=users,
     )
+
+
+@with_logs
+def _create_paid_application_round_after_confirmation_deadline(
+    *,
+    terms_of_use: TermsOfUse,
+    reservation_units: list[ReservationUnit],
+    reservation_purposes: list[ReservationPurpose],
+    age_groups: list[AgeGroup],
+    users: list[User],
+    payment_merchant: PaymentMerchant,
+) -> None:
+    """
+    Create a paid application round where the confirmation deadline has passed,
+    with one application that the applicant did not confirm.
+    '_cancel_unconfirmed_applications' cancels its reservations after they have their price lines.
+    """
+    now = local_datetime()
+    today = local_date()
+
+    paid_round = ApplicationRoundBuilder().create(
+        name="Maksullinen kausivarauskierros, vahvistuksen määräaika mennyt",
+        name_fi="Maksullinen kausivarauskierros, vahvistuksen määräaika mennyt",
+        name_en="Paid application round, confirmation deadline passed",
+        name_sv="Avgiftsbelagd ansökningsomgång, tidsfristen för bekräftelse har gått ut",
+        #
+        application_period_begins_at=local_add_days(now, days=-40),
+        application_period_ends_at=local_add_days(now, days=-20),
+        #
+        reservation_period_begin_date=today + datetime.timedelta(days=14),
+        reservation_period_end_date=today + datetime.timedelta(days=90),
+        #
+        handled_at=local_add_days(now, days=-12),
+        sent_at=local_add_days(now, days=-11),
+        confirmation_deadline=local_add_days(now, days=-1),
+        subscription_merchant=payment_merchant,
+        #
+        public_display_begins_at=local_add_days(now, days=-41),
+        public_display_ends_at=local_add_days(now, days=720),
+        #
+        terms_of_use=terms_of_use,
+    )
+
+    paid_round.reservation_units.add(*reservation_units)
+    paid_round.purposes.add(*reservation_purposes)
+
+    weekday = Weekday.from_iso_week_day(paid_round.reservation_period_begin_date.isoweekday())
+
+    # The other paid round uses the same reservation units from 8 to 16 on the same weekday.
+    begin_time = datetime.time(16, 0, tzinfo=DEFAULT_TIMEZONE)
+    end_time = datetime.time(18, 0, tzinfo=DEFAULT_TIMEZONE)
+
+    application = ApplicationFactory.create(
+        application_round=paid_round,
+        user=users[0],
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=local_add_days(paid_round.application_period_ends_at, days=-1),
+        in_allocation_notification_sent_at=paid_round.application_period_ends_at,
+        results_ready_notification_sent_at=paid_round.sent_at,
+    )
+    section = ApplicationSectionFactory.create(
+        application=application,
+        name="Maksullinen vuoro, ei vahvistettu määräaikaan mennessä",
+        applied_reservations_per_week=1,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        purpose=reservation_purposes[0],
+        age_group=age_groups[0],
+    )
+    # The send mutation requires a suitable time. The allocation is inside it.
+    SuitableTimeRangeBuilder().create(
+        application_section=section,
+        priority=Priority.PRIMARY,
+        day_of_the_week=weekday,
+        begin_time=begin_time,
+        end_time=end_time,
+    )
+    option = ReservationUnitOptionFactory.create(
+        application_section=section,
+        reservation_unit=reservation_units[0],
+        preferred_order=0,
+    )
+    AllocatedTimeSlotFactory.create(
+        reservation_unit_option=option,
+        day_of_the_week=weekday,
+        begin_time=begin_time,
+        end_time=end_time,
+    )
+
+    # The action asks Hauki for the closed opening hours of each reservation unit that has a Hauki resource.
+    # The test data has no Hauki, so the reservation units are without their resources while the action runs.
+    hauki_resource_id_by_reservation_unit_pk = {
+        reservation_unit.pk: reservation_unit.origin_hauki_resource_id for reservation_unit in reservation_units
+    }
+    ReservationUnit.objects.filter(pk__in=hauki_resource_id_by_reservation_unit_pk.keys()).update(
+        origin_hauki_resource=None
+    )
+
+    try:
+        paid_round.actions.generate_reservations_from_allocations()
+    finally:
+        for reservation_unit in reservation_units:
+            reservation_unit.origin_hauki_resource_id = hauki_resource_id_by_reservation_unit_pk[reservation_unit.pk]
+        ReservationUnit.objects.bulk_update(reservation_units, fields=["origin_hauki_resource"])
 
 
 @with_logs
