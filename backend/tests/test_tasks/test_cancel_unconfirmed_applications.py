@@ -4,7 +4,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, ReservationCancelReasonChoice, ReservationStateChoice
@@ -79,10 +78,13 @@ def get_reservation(application: Application) -> Reservation:
 # ── Cancellation after the deadline ──
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__draft_subscription(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__draft_subscription(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     subscription = ApplicationSubscriptionFactory.create(application=application)
 
@@ -108,10 +110,13 @@ def test_cancel_unconfirmed_applications__draft_subscription(outbox: list[EmailM
     assert outbox[0].subject == "Your application has been cancelled"
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__no_subscription(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__no_subscription(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
 
     cancel_unconfirmed_applications_task()
@@ -125,10 +130,13 @@ def test_cancel_unconfirmed_applications__no_subscription(outbox: list[EmailMult
     assert len(outbox) == 1
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__cancelled_subscription(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__cancelled_subscription(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     ApplicationSubscriptionFactory.create(application=application, status=ApplicationSubscriptionStatus.CANCELLED)
 
@@ -186,10 +194,13 @@ def test_cancel_unconfirmed_applications__past_reservation_is_not_cancelled() ->
 # ── No cancellation ──
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__deadline_not_passed(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__deadline_not_passed(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_NOT_PASSED)
     subscription = ApplicationSubscriptionFactory.create(application=application)
 
@@ -206,9 +217,10 @@ def test_cancel_unconfirmed_applications__deadline_not_passed(outbox: list[Email
     assert len(outbox) == 0
 
 
-@override_settings(SEND_EMAILS=True)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__no_deadline(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__no_deadline(outbox: list[EmailMultiAlternatives], settings: Settings) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=None)
 
     cancel_unconfirmed_applications_task()
@@ -219,10 +231,13 @@ def test_cancel_unconfirmed_applications__no_deadline(outbox: list[EmailMultiAlt
     assert len(outbox) == 0
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__confirmed_subscription(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__confirmed_subscription(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     subscription = ApplicationSubscriptionFactory.create(
         application=application,
@@ -244,9 +259,12 @@ def test_cancel_unconfirmed_applications__confirmed_subscription(outbox: list[Em
     assert len(outbox) == 0
 
 
-@override_settings(SEND_EMAILS=True)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__free_application(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__free_application(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED, amount=Decimal(0))
 
     cancel_unconfirmed_applications_task()
@@ -260,10 +278,13 @@ def test_cancel_unconfirmed_applications__free_application(outbox: list[EmailMul
 # ── Second run ──
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__second_run_does_nothing(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__second_run_does_nothing(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     ApplicationSubscriptionFactory.create(application=application)
 
@@ -281,11 +302,14 @@ def test_cancel_unconfirmed_applications__second_run_does_nothing(outbox: list[E
 # ── Webshop errors ──
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @patch_method(SentryLogger.log_message)
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__webshop_error(outbox: list[EmailMultiAlternatives]) -> None:
+def test_cancel_unconfirmed_applications__webshop_error(
+    outbox: list[EmailMultiAlternatives], settings: Settings
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     subscription = ApplicationSubscriptionFactory.create(application=application)
 
@@ -307,13 +331,14 @@ def test_cancel_unconfirmed_applications__webshop_error(outbox: list[EmailMultiA
     )
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(VerkkokauppaAPIClient.cancel_order)
 @patch_method(SentryLogger.log_message)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__webshop_error__next_run_cancels_order(
-    outbox: list[EmailMultiAlternatives],
+    outbox: list[EmailMultiAlternatives], settings: Settings
 ) -> None:
+    settings.SEND_EMAILS = True
+
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     subscription = ApplicationSubscriptionFactory.create(application=application)
 
