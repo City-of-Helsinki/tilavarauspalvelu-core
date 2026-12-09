@@ -1,0 +1,126 @@
+name: "Release e2e"
+run-name: "Release e2e: ${{ github.ref_name }}"
+
+# Runs the e2e suite against the test environment after a release tag.
+# Azure builds the tag and deploys it to the test environment. This workflow waits for that deploy, then calls
+# the "E2E tests" workflow. The GitHub app in Slack posts the result. It is subscribed only to this workflow.
+#
+# A tag pushed with GITHUB_TOKEN does not start a workflow. Push the tag as a person or as a GitHub App.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  wait:
+    name: "Wait for ${{ github.ref_name }} on test"
+    runs-on: ubuntu-latest
+    # The build takes a few minutes and the deploy 7 to 10 minutes. release-check stops after 30 minutes.
+    timeout-minutes: 40
+
+    outputs:
+      replaced_by: ${{ steps.wait.outputs.replaced_by }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/release-check.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # A tag with a suffix builds only some of the apps. The rules are the same as the tag excludes
+      # in the azure-pipelines-release.yml files:
+      #   no suffix:  customer, staff, backend
+      #   -core:      backend
+      #   -ui:        customer, staff
+      #   -customer:  customer
+      #   -staff:     staff
+      # A tag with another suffix, such as -admin, builds all the apps.
+      - name: Find the apps of the tag
+        id: targets
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          targets=()
+          case "$TAG" in
+            *-staff | *-core) ;;
+            *) targets+=(customer) ;;
+          esac
+          case "$TAG" in
+            *-customer | *-core) ;;
+            *) targets+=(staff) ;;
+          esac
+          case "$TAG" in
+            *-ui | *-customer | *-staff) ;;
+            *) targets+=(backend) ;;
+          esac
+          list=$(IFS=','; echo "${targets[*]}")
+          echo "Apps of $TAG: $list"
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the release
+        id: wait
+        env:
+          TAG: ${{ github.ref_name }}
+          TARGETS: ${{ steps.targets.outputs.list }}
+        run: |
+          set +e
+          scripts/release-check.sh test --version "$TAG" --wait --timeout 1800 --interval 30 --targets "$TARGETS" \
+            | tee release-check.log
+          status=${PIPESTATUS[0]}
+          set -e
+
+          case "$status" in
+            0)
+              echo "The test environment runs $TAG ($TARGETS)." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            3)
+              echo "::error title=Timed out::The test environment did not get $TAG in 30 minutes. The e2e tests did not run."
+              echo "**Timed out.** The test environment did not get $TAG in 30 minutes. The e2e tests did not run." \
+                >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+              ;;
+            4)
+              # Azure batches the tags. When two tags come close together, the test environment can skip this one.
+              replaced_by=$(sed -n 's/^Replaced by \([^ ]*\)\..*/\1/p' release-check.log | head -n 1)
+              echo "replaced_by=$replaced_by" >> "$GITHUB_OUTPUT"
+              echo "::notice title=Replaced by $replaced_by::The test environment runs $replaced_by. The e2e tests of $TAG did not run."
+              echo "**Replaced by $replaced_by.** The test environment runs a newer release. The e2e tests of $TAG did not run." \
+                >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "::error title=Release check failed::release-check exited with $status. See the log. The e2e tests did not run."
+              exit 1
+              ;;
+          esac
+
+  # Shows the replacing release as the job name, so the Slack message tells it without a failure
+  replaced:
+    name: "Replaced by ${{ needs.wait.outputs.replaced_by }}. No e2e run for ${{ github.ref_name }}"
+    needs: wait
+    if: ${{ needs.wait.outputs.replaced_by != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report
+        env:
+          TAG: ${{ github.ref_name }}
+          REPLACED_BY: ${{ needs.wait.outputs.replaced_by }}
+        run: echo "The test environment runs $REPLACED_BY, a newer release than $TAG. The e2e tests of $TAG did not run."
+
+  e2e:
+    name: "E2E tests"
+    needs: wait
+    if: ${{ needs.wait.outputs.replaced_by == '' }}
+    uses: ./.github/workflows/run-e2e.yml
+    permissions:
+      contents: read
+    with:
+      test_suite: "All Tests"
+      execution_mode: "parallel"
+      workers: "3"
+    secrets: inherit
