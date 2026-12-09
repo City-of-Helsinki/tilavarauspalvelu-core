@@ -136,7 +136,10 @@ class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application
                 Exists(future_reservations),
                 application_round__confirmation_deadline__lte=utc_datetime(),
             )
-            .exclude(subscription__status=ApplicationSubscriptionStatus.CONFIRMED)
+            .filter(
+                models.Q(subscription__isnull=True)
+                | models.Q(subscription__status=ApplicationSubscriptionStatus.CANCELLED),
+            )
             .select_related("application_round")
         )
 

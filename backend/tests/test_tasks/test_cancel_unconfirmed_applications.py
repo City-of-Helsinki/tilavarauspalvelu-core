@@ -15,9 +15,6 @@ from tilavarauspalvelu.enums import (
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError, PindoraNotFoundError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
-from tilavarauspalvelu.integrations.verkkokauppa.order.types import WebShopOrderStatus
-from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import ApplicationSection, ApplicationSubscription, Reservation
 from tilavarauspalvelu.tasks import cancel_unconfirmed_applications_task
 from utils.date_utils import local_datetime
@@ -25,7 +22,6 @@ from utils.date_utils import local_datetime
 from tests.factories import (
     ApplicationSectionFactory,
     ApplicationSubscriptionFactory,
-    OrderFactory,
     ReservationFactory,
     ReservationSeriesFactory,
 )
@@ -87,26 +83,18 @@ def get_reservation(application: Application) -> Reservation:
 # ── Cancellation after the deadline ──
 
 
-@patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__draft_subscription(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
 
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     subscription = ApplicationSubscriptionFactory.create(application=application)
 
-    as_mock(VerkkokauppaAPIClient.cancel_order).return_value = OrderFactory.create(
-        status=WebShopOrderStatus.CANCELLED,
-    )
-
     cancel_unconfirmed_applications_task()
-
-    as_mock(VerkkokauppaAPIClient.cancel_order).assert_called_once_with(
-        order_uuid=subscription.remote_id,
-        user_uuid=application.user.uuid,
-    )
 
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
@@ -119,18 +107,16 @@ def test_cancel_unconfirmed_applications__draft_subscription(
     assert outbox[0].subject == "Your application has been cancelled"
 
 
-@patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__no_subscription(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
 
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
 
     cancel_unconfirmed_applications_task()
-
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).called is False
 
     reservation = get_reservation(application)
     assert reservation.state == ReservationStateChoice.CANCELLED
@@ -139,10 +125,10 @@ def test_cancel_unconfirmed_applications__no_subscription(
     assert len(outbox) == 1
 
 
-@patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__cancelled_subscription(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
 
@@ -151,40 +137,10 @@ def test_cancel_unconfirmed_applications__cancelled_subscription(
 
     cancel_unconfirmed_applications_task()
 
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).called is False
-
     reservation = get_reservation(application)
     assert reservation.state == ReservationStateChoice.CANCELLED
 
     assert len(outbox) == 1
-
-
-@patch_method(VerkkokauppaAPIClient.cancel_order)
-@freeze_time(NOW)
-def test_cancel_unconfirmed_applications__mock_webshop(settings: Settings) -> None:
-    settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
-
-    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
-    subscription = ApplicationSubscriptionFactory.create(application=application)
-
-    cancel_unconfirmed_applications_task()
-
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).called is False
-
-    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
-    assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
-
-
-@patch_method(VerkkokauppaAPIClient.cancel_order, return_value=None)
-@freeze_time(NOW)
-def test_cancel_unconfirmed_applications__order_not_found_in_webshop() -> None:
-    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
-    subscription = ApplicationSubscriptionFactory.create(application=application)
-
-    cancel_unconfirmed_applications_task()
-
-    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
-    assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
 
 
 @freeze_time(NOW)
@@ -203,19 +159,18 @@ def test_cancel_unconfirmed_applications__past_reservation_is_not_cancelled() ->
 # ── No cancellation ──
 
 
-@patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__deadline_not_passed(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
 
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_NOT_PASSED)
     subscription = ApplicationSubscriptionFactory.create(application=application)
 
     cancel_unconfirmed_applications_task()
-
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).called is False
 
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
@@ -227,7 +182,10 @@ def test_cancel_unconfirmed_applications__deadline_not_passed(
 
 
 @freeze_time(NOW)
-def test_cancel_unconfirmed_applications__no_deadline(outbox: list[EmailMultiAlternatives], settings: Settings) -> None:
+def test_cancel_unconfirmed_applications__no_deadline(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
     settings.SEND_EMAILS = True
 
     application = create_application_with_reservation(confirmation_deadline=None)
@@ -240,10 +198,10 @@ def test_cancel_unconfirmed_applications__no_deadline(outbox: list[EmailMultiAlt
     assert len(outbox) == 0
 
 
-@patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__confirmed_subscription(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
 
@@ -257,8 +215,6 @@ def test_cancel_unconfirmed_applications__confirmed_subscription(
 
     cancel_unconfirmed_applications_task()
 
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).called is False
-
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
 
@@ -270,7 +226,8 @@ def test_cancel_unconfirmed_applications__confirmed_subscription(
 
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__free_application(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
 
@@ -284,27 +241,55 @@ def test_cancel_unconfirmed_applications__free_application(
     assert len(outbox) == 0
 
 
+@patch_method(SentryLogger.log_exception)
+@freeze_time(NOW)
+def test_cancel_unconfirmed_applications__draft_subscription_without_mock_webshop(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+
+    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
+    subscription = ApplicationSubscriptionFactory.create(application=application)
+
+    cancel_unconfirmed_applications_task()
+
+    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+
+    reservation = get_reservation(application)
+    assert reservation.state == ReservationStateChoice.CONFIRMED
+
+    assert len(outbox) == 0
+
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {
+        "details": "Failed to cancel an application subscription after the confirmation deadline.",
+        "application_subscription": subscription.pk,
+    }
+
+
 # ── Second run ──
 
 
-@patch_method(VerkkokauppaAPIClient.cancel_order)
 @freeze_time(NOW)
 def test_cancel_unconfirmed_applications__second_run_does_nothing(
-    outbox: list[EmailMultiAlternatives], settings: Settings
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
     settings.SEND_EMAILS = True
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
 
     application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
     ApplicationSubscriptionFactory.create(application=application)
 
-    as_mock(VerkkokauppaAPIClient.cancel_order).return_value = OrderFactory.create(
-        status=WebShopOrderStatus.CANCELLED,
-    )
-
     cancel_unconfirmed_applications_task()
     cancel_unconfirmed_applications_task()
 
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).call_count == 1
+    reservation = get_reservation(application)
+    assert reservation.state == ReservationStateChoice.CANCELLED
+
     assert len(outbox) == 1
 
 
@@ -390,88 +375,3 @@ def test_cancel_unconfirmed_applications__access_code__pindora_error(
         "application_section": section.pk,
     }
     assert len(outbox) == 1
-
-
-# ── Webshop errors ──
-
-
-@patch_method(VerkkokauppaAPIClient.cancel_order)
-@patch_method(SentryLogger.log_message)
-@freeze_time(NOW)
-def test_cancel_unconfirmed_applications__webshop_error(
-    outbox: list[EmailMultiAlternatives], settings: Settings
-) -> None:
-    settings.SEND_EMAILS = True
-
-    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
-    subscription = ApplicationSubscriptionFactory.create(application=application)
-
-    as_mock(VerkkokauppaAPIClient.cancel_order).side_effect = CancelOrderError("Order cancellation failed")
-
-    cancel_unconfirmed_applications_task()
-
-    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
-    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
-
-    reservation = get_reservation(application)
-    assert reservation.state == ReservationStateChoice.CANCELLED
-
-    assert len(outbox) == 1
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_message).call_args.args[0] == (
-        "Verkkokauppa: Failed to cancel the order of an application subscription."
-    )
-
-
-@patch_method(VerkkokauppaAPIClient.cancel_order)
-@patch_method(SentryLogger.log_message)
-@freeze_time(NOW)
-def test_cancel_unconfirmed_applications__webshop_error__next_run_cancels_order(
-    outbox: list[EmailMultiAlternatives], settings: Settings
-) -> None:
-    settings.SEND_EMAILS = True
-
-    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
-    subscription = ApplicationSubscriptionFactory.create(application=application)
-
-    as_mock(VerkkokauppaAPIClient.cancel_order).side_effect = CancelOrderError("Order cancellation failed")
-    cancel_unconfirmed_applications_task()
-
-    as_mock(VerkkokauppaAPIClient.cancel_order).side_effect = None
-    as_mock(VerkkokauppaAPIClient.cancel_order).return_value = OrderFactory.create(
-        status=WebShopOrderStatus.CANCELLED,
-    )
-    cancel_unconfirmed_applications_task()
-
-    assert as_mock(VerkkokauppaAPIClient.cancel_order).call_count == 2
-
-    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
-    assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
-
-    assert len(outbox) == 1
-
-
-@patch_method(VerkkokauppaAPIClient.cancel_order)
-@patch_method(SentryLogger.log_message)
-@freeze_time(NOW)
-def test_cancel_unconfirmed_applications__webshop_did_not_cancel_order() -> None:
-    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
-    subscription = ApplicationSubscriptionFactory.create(application=application)
-
-    as_mock(VerkkokauppaAPIClient.cancel_order).return_value = OrderFactory.create(
-        status=WebShopOrderStatus.CONFIRMED,
-    )
-
-    cancel_unconfirmed_applications_task()
-
-    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
-    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
-
-    reservation = get_reservation(application)
-    assert reservation.state == ReservationStateChoice.CANCELLED
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_message).call_args.args[0] == (
-        "Verkkokauppa: The order of an application subscription was not cancelled."
-    )
