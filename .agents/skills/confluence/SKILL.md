@@ -13,8 +13,9 @@ How to navigate Confluence, either to show pages or to use them as a source.
 The credentials are the Atlassian email and a classic API token from https://id.atlassian.com/manage-profile/security/api-tokens.
 Do not use a token with scopes. The scripts call the site URL with basic auth, and a token with scopes works only through `api.atlassian.com`.
 
-If `ATLASSIAN_PROXY_SOCKET` and `ATLASSIAN_PROXY_KEY` are set, the scripts send their requests through the Atlassian proxy
-of the app that runs the AI. The app adds the login, so nothing asks the user and the scripts never see the credentials.
+If `ATLASSIAN_PROXY_SOCKET` and `ATLASSIAN_PROXY_KEY` are set, the scripts send their requests through the Atlassian proxy.
+An app or wrapper that runs the agent and provides the Atlassian proxy sets them. The proxy adds the login,
+so nothing asks the user and the scripts never see the credentials.
 The key works only during the turn it was given to. If a script fails with "The proxy key is missing or no longer valid",
 the command was started in an earlier turn. Run it again. If the proxy says it could not read the Atlassian login, stop and tell the user.
 
