@@ -4,7 +4,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
@@ -30,11 +29,12 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.typing import Lang
 
 
-# CONTEXT ##############################################################################################################
+# ── Context ──
 
 
 LANGUAGE_CONTEXT = {
@@ -111,7 +111,7 @@ def test_seasonal_booking_application_not_confirmed__get_context__get_mock_data(
     assert context == expected
 
 
-# RENDER TEXT ##########################################################################################################
+# ── Render text ──
 
 
 @freeze_time("2024-01-01 12:00:00+02:00")
@@ -137,7 +137,7 @@ def test_seasonal_booking_application_not_confirmed__render__text() -> None:
     )
 
 
-# RENDER HTML ##########################################################################################################
+# ── Render HTML ──
 
 
 @freeze_time("2024-01-01 12:00:00+02:00")
@@ -164,12 +164,16 @@ def test_seasonal_booking_application_not_confirmed__render__html() -> None:
     )
 
 
-# SEND EMAILS ##########################################################################################################
+# ── Send emails ──
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
-def test_seasonal_booking_application_not_confirmed__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_application_not_confirmed__send_email(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
     application = ApplicationFactory.create_in_status_results_sent()
 
     EmailService.send_seasonal_booking_application_not_confirmed_email(application=application, language="en")
@@ -182,11 +186,13 @@ def test_seasonal_booking_application_not_confirmed__send_email(outbox: list[Ema
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @patch_method(SentryLogger.log_message)
 def test_seasonal_booking_application_not_confirmed__send_email__no_recipients(
     outbox: list[EmailMultiAlternatives],
+    settings: Settings,
 ) -> None:
+    settings.SEND_EMAILS = True
+
     application = ApplicationFactory.create_in_status_results_sent(user__email="", contact_person_email="")
 
     EmailService.send_seasonal_booking_application_not_confirmed_email(application=application)
