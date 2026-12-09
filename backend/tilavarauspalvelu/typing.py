@@ -566,6 +566,7 @@ class error_codes(StrEnum):  # noqa: N801
     CANNOT_REJECT_APPLICATION_OPTIONS = auto()
     CANNOT_REJECT_SECTION_OPTIONS = auto()
     CHANGES_NOT_ALLOWED = auto()
+    DATABASE_ERROR = auto()
     DENY_REASON_DOES_NOT_EXIST = auto()
     ENTITY_NOT_FOUND = auto()
     EXTERNAL_SERVICE_ERROR = auto()
