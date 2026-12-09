@@ -12,6 +12,8 @@ from utils.fields.model import TextChoicesField
 if TYPE_CHECKING:
     from lazy_managers import LazyAttribute
 
+    from tilavarauspalvelu.typing import TimeSlotDB
+
     from .actions import ApplicationRoundTimeSlotActions
     from .queryset import ApplicationRoundTimeSlotManager
     from .validators import ApplicationRoundTimeSlotValidator
@@ -26,7 +28,7 @@ class ApplicationRoundTimeSlot(models.Model):
 
     weekday = TextChoicesField(enum=Weekday)
     is_closed = models.BooleanField(default=False)
-    reservable_times = ArrayField(
+    reservable_times: ArrayField[list[TimeSlotDB], list[TimeSlotDB]] = ArrayField(
         base_field=HStoreField(),
         blank=True,
         default=list,

@@ -11,6 +11,8 @@ from utils.date_utils import local_datetime
 if TYPE_CHECKING:
     from lazy_managers import LazyAttribute
 
+    from tilavarauspalvelu.typing import EmailAttachment
+
     from .actions import EmailMessageActions
     from .queryset import EmailMessageManager
     from .validators import EmailMessageValidator
@@ -30,7 +32,7 @@ class EmailMessage(models.Model):
     text_content = models.TextField()
     html_content = models.TextField()
 
-    attachments = ArrayField(
+    attachments: ArrayField[list[EmailAttachment], list[EmailAttachment]] = ArrayField(
         base_field=HStoreField(),
         blank=True,
         default=list,
