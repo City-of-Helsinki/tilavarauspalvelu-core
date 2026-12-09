@@ -3,6 +3,7 @@ import type { VisibleHours } from "@ui/components/WeeklyPatternCalendar/types";
 import { convertWeekday } from "ui/src/modules/conversion";
 import { formatDuration, formatTimeRange, minutesToHoursString, timeToMinutes } from "ui/src/modules/date-utils";
 import { filterNonNullable, sort } from "ui/src/modules/helpers";
+import { endTimeToMinutes } from "ui/src/modules/suitableTimes";
 import { Priority } from "@gql/gql-types";
 import type { SuitableTimeRangeNode, ApplicationSectionNode, ApplicationSectionAllocationsQuery } from "@gql/gql-types";
 import { ALLOCATION_STEP_MINUTES } from "./allocationPattern";
@@ -48,7 +49,8 @@ export function formatSuitableTimeRange(
   const day = convertWeekday(range.dayOfTheWeek);
   const weekday = t(`translation:dayShort.${day}`);
   const begin = timeToMinutes(range.beginTime);
-  const end = timeToMinutes(range.endTime);
+  // The API writes the end of the day as 00:00. Read it as 24:00, so the range keeps its end time.
+  const end = endTimeToMinutes(range.endTime);
   const timeRangeString = formatTimeRange(begin, end, true);
   return `${weekday} ${timeRangeString}`;
 }

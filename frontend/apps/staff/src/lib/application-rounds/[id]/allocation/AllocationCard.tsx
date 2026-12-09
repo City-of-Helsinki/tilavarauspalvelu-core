@@ -234,18 +234,13 @@ export function SuitableTimeCard({
   );
 }
 
-function getDurationFromApiTimeInHours({ beginTime, endTime }: { beginTime: string; endTime: string }): number {
-  const bh = timeToMinutes(beginTime) / 60;
-  const eh = timeToMinutes(endTime) / 60;
-  return (eh === 0 ? 24 : eh) - bh;
-}
-
 function AllocatedDetails({ allocatedTimeSlot }: { allocatedTimeSlot: AllocatedTimeSlotNodeT }) {
   const { t } = useTranslation();
-  const allocationDuration = getDurationFromApiTimeInHours(allocatedTimeSlot);
+  // In minutes, as on the request card, so a 45 minute Allocation reads as 45 minutes and not as 0.75 hours.
+  const allocationMins = endTimeToMinutes(allocatedTimeSlot.endTime) - timeToMinutes(allocatedTimeSlot.beginTime);
   const timeString = formatSuitableTimeRange(t, allocatedTimeSlot);
 
-  const durString = t("common:hoursUnit", { count: allocationDuration });
+  const durString = formatDuration(t, { minutes: allocationMins });
 
   return (
     <DetailRow>

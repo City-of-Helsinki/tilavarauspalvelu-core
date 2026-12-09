@@ -59,6 +59,15 @@ describe("formatSuitableTimeRange", () => {
     });
     expect(result).toBe("translation:dayShort.1 10:00–11:30");
   });
+
+  it("shows an end time of 00:00 as 24:00", () => {
+    const result = formatSuitableTimeRange(t, {
+      dayOfTheWeek: Weekday.Monday,
+      beginTime: "22:00:00",
+      endTime: "00:00:00",
+    });
+    expect(result).toBe("translation:dayShort.0 22:00–24:00");
+  });
 });
 
 describe("formatTimeRangeList", () => {
