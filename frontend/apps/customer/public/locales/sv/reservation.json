@@ -35,7 +35,8 @@
       "UNSUITABLE_SPACE": "Lokalen är inte lämplig för ändamålet",
       "PROCESSING_TIME_TOO_LONG": "Bokningens handläggningstid är för lång",
       "OTHER": "Annan orsak",
-      "NOT_PAID": "Bokningen betalades inte eller faktura valdes inte som betalningsmetod inom angiven tid"
+      "NOT_PAID": "Bokningen betalades inte eller faktura valdes inte som betalningsmetod inom angiven tid",
+      "NOT_CONFIRMED": "Ansökan bekräftades inte inom utsatt tid"
     }
   },
   "cancelSection": {
