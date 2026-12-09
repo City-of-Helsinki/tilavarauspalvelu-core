@@ -76,13 +76,30 @@ dependencies:
       - '^dependabot'
       - '^pre-commit-ci-update-config$'
 
+# A PR that only changes agent instructions or e2e tests is not a fix or a feature of the service.
+# These labels need at least one changed file outside of those paths.
+# Keep this list in sync with the "agents" and "e2e" labels.
 fix:
-  - head-branch:
-      - '^(TILA-\d+[/-])?fix[/-]'
+  - all:
+      - head-branch:
+          - '^(TILA-\d+[/-])?fix[/-]'
+      - changed-files:
+          - all-globs-to-any-file: &not-agents-or-e2e
+              - "**"
+              - "!.agents/**"
+              - "!.claude/**"
+              - "!**/AGENTS.md"
+              - "!**/CLAUDE.md"
+              - "!e2e/**"
+              - "!.github/workflows/*e2e*.yml"
+              - "!.github/workflows/playwright-image.yml"
 
 feature:
-  - head-branch:
-      - '^(TILA-\d+[/-])?(feat|feature|add)[/-]'
+  - all:
+      - head-branch:
+          - '^(TILA-\d+[/-])?(feat|feature|add)[/-]'
+      - changed-files:
+          - all-globs-to-any-file: *not-agents-or-e2e
 
 refactor:
   - head-branch:
