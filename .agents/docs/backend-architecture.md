@@ -118,6 +118,10 @@ One package per model. Every package has all four modules, even when some are em
 - `actions.py`: Behavior for one instance. Use it through `instance.actions`.
 - `validators.py`: Checks for one instance that raise on failure. Use them through `instance.validators`.
 
+`model.py` loads `objects`, `actions` and `validators` lazily with `lazy_managers`.
+So `queryset.py`, `actions.py` and `validators.py` can import any model at the top of the module.
+Do not import models inside functions in these modules.
+
 Add each new model to `models/__init__.py`.
 Add translated fields to `translation.py`. Add choice enums to `enums.py`.
 
