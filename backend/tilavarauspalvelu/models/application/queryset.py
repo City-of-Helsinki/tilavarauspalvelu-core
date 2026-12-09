@@ -8,10 +8,10 @@ from django.db.models import Subquery
 from django.db.models.functions import Coalesce
 from lookup_property import L
 
-from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice
+from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice, ApplicationSubscriptionStatus
 from tilavarauspalvelu.models import Application, ApplicationSection, Unit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
-from utils.date_utils import local_date
+from utils.date_utils import local_date, utc_datetime
 from utils.mixins import SerializableModelManagerMixin
 
 __all__ = [
@@ -107,7 +107,24 @@ class ApplicationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
         ).delete()
 
 
-class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application, ApplicationQuerySet]): ...
+class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application, ApplicationQuerySet]):
+    def cancel_reservations_of_unconfirmed_applications(self) -> None:
+        """
+        Cancel the future reservations of paid applications that the applicants did not confirm
+        before the confirmation deadline of their round.
+        """
+        applications = (
+            self
+            .filter(
+                L(requires_confirmation=True),
+                application_round__confirmation_deadline__lte=utc_datetime(),
+            )
+            .exclude(subscription__status=ApplicationSubscriptionStatus.CONFIRMED)
+            .select_related("application_round")
+        )
+
+        for application in applications:
+            application.actions.cancel_reservations_if_not_confirmed()
 
 
 def add_units_for_permissions(applications: list[Application]) -> None:
