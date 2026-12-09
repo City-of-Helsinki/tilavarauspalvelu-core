@@ -3858,6 +3858,26 @@ msgstr "Kiitos, että vahvistit hakemuksesi"
 #: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
 #, python-format
 msgctxt "Email"
+msgid "You can view your application on the %(my_applications)s page"
+msgstr "Voit tarkastella hakemustasi %(my_applications)s -sivulla"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Your application has been cancelled"
+msgstr "Hakemuksesi on peruttu"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid ""
+"Your application was not confirmed by the deadline, so its reservations have "
+"been cancelled"
+msgstr ""
+"Hakemustasi ei vahvistettu määräaikaan mennessä, joten sen varaukset on "
+"peruttu"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
 msgid ""
 "You can edit your application on the %(my_applications)s page until the "
 "application deadline"
@@ -4037,6 +4057,11 @@ msgstr "Kausivarauksen kulkutapa on muuttunut"
 msgctxt "EmailType"
 msgid "Seasonal booking application confirmed"
 msgstr "Kausivaraushakemus vahvistettu"
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
+msgid "Seasonal booking application not confirmed"
+msgstr "Kausivaraushakemusta ei vahvistettu"
 
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"
