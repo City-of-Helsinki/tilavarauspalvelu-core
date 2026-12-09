@@ -55,7 +55,9 @@ class Space(MPTTModel):  # type: ignore[django-manager-missing]
     name_sv: str | None
     name_en: str | None
 
-    objects: ClassVar[SpaceManager] = LazyModelManager.new()
+    # mypy compares the type that `objects` has on a `Space` instance with the untyped `MPTTModel.objects`.
+    # django-stubs makes a manager on an instance of its own model a separate type, so the two do not match.
+    objects: ClassVar[SpaceManager] = LazyModelManager.new()  # type: ignore[assignment]
     actions: LazyAttribute[SpaceActions] = LazyModelAttribute.new()
     validators: LazyAttribute[SpaceValidator] = LazyModelAttribute.new()
 
