@@ -122,6 +122,30 @@ describe("AllocatedCard", () => {
     expect(screen.queryByText("allocation:errors.allocatedDurationIsIncorrect")).not.toBeInTheDocument();
   });
 
+  it("shows an Allocation that ends at midnight with its end time", () => {
+    render(
+      <AllocatedCard
+        applicationSection={createSection()}
+        allocatedTimeSlot={createAllocatedTimeSlot({ beginTime: "22:00:00", endTime: "00:00:00" })}
+        refetchApplicationEvents={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("translation:dayShort.0 22:00–24:00 (common:abbreviations:hour)")).toBeInTheDocument();
+  });
+
+  it("shows a 45 minute Allocation in minutes", () => {
+    render(
+      <AllocatedCard
+        applicationSection={createSection()}
+        allocatedTimeSlot={createAllocatedTimeSlot({ beginTime: "10:00:00", endTime: "10:45:00" })}
+        refetchApplicationEvents={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("translation:dayShort.0 10:00–10:45 (common:abbreviations:minute)")).toBeInTheDocument();
+  });
+
   it("shows an error when the allocated duration is longer than the maximum", () => {
     render(
       <AllocatedCard
