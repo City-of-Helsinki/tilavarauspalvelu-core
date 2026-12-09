@@ -46,9 +46,14 @@ for id in "${ids[@]}"; do
   [[ -n "$filename" && "$filename" != "." && "$filename" != ".." ]] || filename="attachment"
   target="$output_dir/$id-$filename"
   # The content URL redirects to the Atlassian media host with a short-lived token in the URL.
-  # Curl does not send the credentials to the other host.
-  printf 'user = "%s"\n' "$credentials" \
-    | curl --silent --show-error --fail --location --max-time 300 --config - \
-      --output "$target" "$base_url/rest/api/2/attachment/content/$id"
+  # Follow the redirect in a second request without the login. Through the Atlassian proxy, `--location` would send it to the proxy socket too.
+  location="$(
+    printf '%s\n' "$curl_config" \
+      | curl --silent --show-error --fail --max-time 300 --config - \
+        --output "$target" --write-out '%{redirect_url}' "$request_url/rest/api/2/attachment/content/$id"
+  )"
+  if [[ -n "$location" ]]; then
+    curl --silent --show-error --fail --location --max-time 300 --output "$target" "$location"
+  fi
   echo "$target"
 done

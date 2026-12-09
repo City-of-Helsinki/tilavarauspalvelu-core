@@ -99,9 +99,21 @@ make_link() {
     '{type: {name: $t}, inwardIssue: {key: $s}, outwardIssue: {key: $d}}')"
 }
 
-# Read the credentials from the secret files, or from 1Password if the secret directory does not exist.
-# Call this after the arguments are validated.
+# Read the credentials. Call this after the arguments are validated.
+# The first route that is set up wins:
+# 1. The Atlassian proxy of the app that runs the AI, when ATLASSIAN_PROXY_SOCKET is set. The app adds the login, so the scripts never see it.
+# 2. The secret files, when the secret directory exists.
+# 3. 1Password.
+# Sets `curl_config`, the curl config lines that log the request in, and `request_url`, where the requests go.
 load_credentials() {
+  if [[ -n "${ATLASSIAN_PROXY_SOCKET:-}" ]]; then
+    : "${ATLASSIAN_PROXY_KEY:?ATLASSIAN_PROXY_SOCKET is set but ATLASSIAN_PROXY_KEY is not}"
+    local socket="${ATLASSIAN_PROXY_SOCKET//\\/\\\\}"
+    socket="${socket//\"/\\\"}"
+    curl_config="$(printf 'unix-socket = "%s"\nheader = "X-Proxy-Key: %s"' "$socket" "$ATLASSIAN_PROXY_KEY")"
+    request_url="http://atlassian-proxy${base_url#https://*.atlassian.net}"
+    return
+  fi
   local secret_dir="/run/secrets/jira" user token name
   if [[ -d "$secret_dir" ]]; then
     for name in username token; do
@@ -133,16 +145,18 @@ load_credentials() {
   fi
 
   # Escape backslashes and double quotes for the quoted value in the curl config.
-  credentials="$user:$token"
+  local credentials="$user:$token"
   credentials="${credentials//\\/\\\\}"
   credentials="${credentials//\"/\\\"}"
+  curl_config="user = \"$credentials\""
+  request_url="$base_url"
 }
 
 # Send a GET request and print the response.
 api() {
   # Pass credentials through stdin so they do not show up in the process list.
-  printf 'user = "%s"\n' "$credentials" \
-    | curl --silent --show-error --fail-with-body --max-time 30 --config - "$base_url/$1"
+  printf '%s\n' "$curl_config" \
+    | curl --silent --show-error --fail-with-body --max-time 30 --config - "$request_url/$1"
 }
 
 # Send a write request and print the response.
@@ -152,13 +166,13 @@ send() {
   if [[ -n "$body" ]]; then
     printf '%s' "$body" \
       | curl --silent --show-error --fail-with-body --max-time 30 \
-        --config <(printf 'user = "%s"\n' "$credentials") \
+        --config <(printf '%s\n' "$curl_config") \
         --request "$method" --header 'Content-Type: application/json' --data-binary @- \
-        "$base_url/$path"
+        "$request_url/$path"
   else
     curl --silent --show-error --fail-with-body --max-time 30 \
-      --config <(printf 'user = "%s"\n' "$credentials") \
-      --request "$method" "$base_url/$path"
+      --config <(printf '%s\n' "$curl_config") \
+      --request "$method" "$request_url/$path"
   fi
 }
 
