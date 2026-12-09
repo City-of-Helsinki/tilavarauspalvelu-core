@@ -176,7 +176,7 @@ function createRecurringTagString(reservation: CreateTagStringFragment, t: TFunc
     return "";
   }
 
-  const recurringTag = formatDateRange(parseApiDate(beginDate ?? ""), parseApiDate(endDate ?? ""), {
+  const recurringTag = formatDateRange(parseApiDate(beginDate), parseApiDate(endDate), {
     includeWeekday: false,
   });
   const unitTag = reservationUnitName(reservation.reservationUnit);
