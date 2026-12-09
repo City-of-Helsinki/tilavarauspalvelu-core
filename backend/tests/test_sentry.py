@@ -27,6 +27,7 @@ from config.middleware import GraphQLSentryMiddleware
 from config.sentry import init_sentry, sentry_before_send, sentry_traces_sampler
 from config.settings import Common, Docker, Platta
 from tilavarauspalvelu.integrations.sentry import SentryLogger
+from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import ParsePaymentError
 from tilavarauspalvelu.tasks import create_robot_test_data_task
 from tilavarauspalvelu.typing import error_codes
 from utils.external_service.errors import (
@@ -220,6 +221,148 @@ def test_sentry_before_send_includes_external_service_response_body() -> None:
     sentry_before_send(event, {"exc_info": (type(error), error, error.__traceback__)})
 
     assert event["extra"]["response_body"] == "service unavailable"
+
+
+def test_sentry_before_send_includes_unprocessable_response_body() -> None:
+    url = "https://verkkokauppa.test/payment/"
+    response_text = (
+        '{"customer":{"firstName":"First","email":"customer@example.com"},"token":"payment-token","status":"failed"}'
+    )
+    response = requests.Response()
+    response.status_code = 200
+    response._content = response_text.encode()
+    response.url = url
+    response.request = requests.Request("GET", url).prepare()
+    error = ParsePaymentError(
+        "Could not parse payment",
+        response_text=response.text,
+    )
+    event: Event = {}
+
+    sentry_before_send(event, {"exc_info": (type(error), error, error.__traceback__)})
+
+    expected_body = {
+        "customer": {"firstName": "[Filtered]", "email": "[Filtered]"},
+        "token": "[Filtered]",
+        "status": "failed",
+    }
+    assert event["extra"]["response_body"] == expected_body
+
+
+def test_sentry_before_send_filters_webshop_response_and_order_params() -> None:
+    event: Event = {
+        "extra": {
+            "response_body": {
+                "customer": {
+                    "firstName": "First",
+                    "lastName": "Last",
+                    "email": "customer@example.com",
+                    "phone": "+358501234567",
+                },
+                "user": "user-id",
+                "token": "payment-token",
+                "status": "failed",
+                "errors": [{"code": "bad-request", "message": "Bad request"}],
+                "order": {
+                    "customer": {
+                        "firstName": "Order",
+                        "lastName": "Customer",
+                        "email": "order@example.com",
+                        "phone": "",
+                    }
+                },
+                "refunds": [
+                    {
+                        "customerFirstName": "Refund",
+                        "customerLastName": "Customer",
+                        "customerEmail": "refund@example.com",
+                        "customerPhone": "+358501234567",
+                        "refundReason": "Requested refund",
+                    }
+                ],
+            },
+            "order_params": {
+                "customer": {
+                    "firstName": "First",
+                    "lastName": "Last",
+                    "email": "customer@example.com",
+                    "phone": "+358501234567",
+                },
+                "user": "user-id",
+            },
+        }
+    }
+    error = ValueError("Webshop call failed")
+    expected_response_body = {
+        "customer": {
+            "firstName": "[Filtered]",
+            "lastName": "[Filtered]",
+            "email": "[Filtered]",
+            "phone": "[Filtered]",
+        },
+        "user": "user-id",
+        "token": "[Filtered]",
+        "status": "failed",
+        "errors": [{"code": "bad-request", "message": "Bad request"}],
+        "order": {
+            "customer": {
+                "firstName": "[Filtered]",
+                "lastName": "[Filtered]",
+                "email": "[Filtered]",
+                "phone": "[Filtered]",
+            }
+        },
+        "refunds": [
+            {
+                "customerFirstName": "[Filtered]",
+                "customerLastName": "[Filtered]",
+                "customerEmail": "[Filtered]",
+                "customerPhone": "[Filtered]",
+                "refundReason": "Requested refund",
+            }
+        ],
+    }
+    sentry_before_send(event, {"exc_info": (type(error), error, error.__traceback__)})
+
+    assert event["extra"]["response_body"] == expected_response_body
+    assert event["extra"]["order_params"] == {
+        "customer": {
+            "firstName": "[Filtered]",
+            "lastName": "[Filtered]",
+            "email": "[Filtered]",
+            "phone": "[Filtered]",
+        },
+        "user": "user-id",
+    }
+
+
+def test_sentry_before_send_filters_order_params_without_request_error() -> None:
+    event: Event = {
+        "extra": {
+            "order_params": {
+                "customer": {
+                    "firstName": "First",
+                    "lastName": "Last",
+                    "email": "customer@example.com",
+                    "phone": "+358501234567",
+                },
+                "user": "user-id",
+            },
+        }
+    }
+    error = ValueError("Order is missing a checkout URL")
+
+    sentry_before_send(event, {"exc_info": (type(error), error, error.__traceback__)})
+
+    assert event["extra"]["order_params"] == {
+        "customer": {
+            "firstName": "[Filtered]",
+            "lastName": "[Filtered]",
+            "email": "[Filtered]",
+            "phone": "[Filtered]",
+        },
+        "user": "user-id",
+    }
 
 
 @pytest.mark.parametrize("response_text", ["Upstream service unavailable", '"Upstream service unavailable"'])

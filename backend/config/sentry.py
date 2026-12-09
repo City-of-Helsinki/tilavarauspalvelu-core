@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from sentry_sdk.types import Event, Hint, SamplingContext
 
 # The SDK denylist has terms for credentials, such as tokens and passwords. These terms add personal data.
-SENTRY_SENSITIVE_KEY_TERMS = ["access_code", "email", "phone"]
+SENTRY_SENSITIVE_KEY_TERMS = ["access_code", "email", "phone", "firstname", "lastname"]
 
 
 def init_sentry(
