@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Filters } from "./Filters";
@@ -138,5 +138,43 @@ describe("reservations Filters", () => {
 
     expect(await screen.findByText(error)).toBeInTheDocument();
     expect(setSearchParams).not.toHaveBeenCalled();
+  });
+
+  it("removes the price range error when the user fixes the min price", async () => {
+    const user = userEvent.setup();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("minPrice=12&maxPrice=6"));
+    mockUseSetSearchParams.mockReturnValue(vi.fn());
+
+    render(<Filters />);
+
+    await user.click(screen.getByTestId("searchButton"));
+    expect(await screen.findByText("forms:errors.Max can't be less than min")).toBeInTheDocument();
+
+    const minPrice = screen.getByPlaceholderText("filters:placeholder.minPrice");
+    await user.clear(minPrice);
+    await user.type(minPrice, "5");
+
+    await waitFor(() => expect(screen.queryByText("forms:errors.Max can't be less than min")).not.toBeInTheDocument());
+  });
+
+  it("removes the date range error when the user fixes the begin date", async () => {
+    const user = userEvent.setup();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("dateGte=19.10.2026&dateLte=8.10.2026"));
+    mockUseSetSearchParams.mockReturnValue(vi.fn());
+
+    render(<Filters />);
+
+    await user.click(screen.getByTestId("searchButton"));
+    expect(await screen.findByText("forms:errors.End date can't be before begin date")).toBeInTheDocument();
+
+    const dateGte = screen.getByPlaceholderText("filters:placeholder.dateGte");
+    await user.clear(dateGte);
+    await user.type(dateGte, "1.10.2026");
+    // The date input sends its value when it loses focus
+    await user.tab();
+
+    await waitFor(() =>
+      expect(screen.queryByText("forms:errors.End date can't be before begin date")).not.toBeInTheDocument()
+    );
   });
 });

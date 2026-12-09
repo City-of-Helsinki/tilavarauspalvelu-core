@@ -12,8 +12,7 @@ interface RangeNumberFilterProps {
   label: string;
   minName: string;
   maxName: string;
-  // ignore the decimal separators
-  isInteger?: boolean;
+  isInteger: boolean;
 }
 
 function RangeWrapper({ label, children }: { label: string; children: React.ReactNode }): React.ReactElement {
@@ -37,11 +36,12 @@ export function ControlledRangeNumberFilter<T extends FieldValues>({
   minName,
   maxName,
   control,
-  isInteger = false,
+  isInteger,
 }: ControlledRangeNumberFilterProps<T>): React.ReactElement {
   return (
     <RangeWrapper label={label}>
-      <ControlledNumberFilter name={minName} control={control} isInteger={isInteger} />
+      {/* The schema puts the range error on the max field, so a change in the min field must validate it again */}
+      <ControlledNumberFilter name={minName} control={control} isInteger={isInteger} deps={[maxName]} />
       <ControlledNumberFilter name={maxName} control={control} isInteger={isInteger} />
     </RangeWrapper>
   );

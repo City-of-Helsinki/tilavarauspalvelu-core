@@ -151,6 +151,7 @@ export function Filters({
           label={t("filters:label.price")}
           minName="minPrice"
           maxName="maxPrice"
+          isInteger={false}
         />
         <ControlledMultiSelectFilter control={control} name="orderStatus" options={options.orderStatus} />
         <ControlledDateRangeFilter control={control} nameBegin="createdAtGte" nameEnd="createdAtLte" />
