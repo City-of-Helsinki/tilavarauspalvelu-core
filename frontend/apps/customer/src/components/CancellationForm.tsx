@@ -51,7 +51,9 @@ export function CancellationForm(
       label: t(`reservation:cancel.reasons.${r}`),
       value: r,
     }))
-    .filter((r) => r.value !== ReservationCancelReasonChoice.NotPaid);
+    .filter(
+      (r) => r.value !== ReservationCancelReasonChoice.NotPaid && r.value !== ReservationCancelReasonChoice.NotConfirmed
+    );
 
   const form = useForm<CancelFormValues>({
     resolver: zodResolver(CancelFormSchema),
