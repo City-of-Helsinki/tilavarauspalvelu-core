@@ -9,12 +9,10 @@ from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
 from tilavarauspalvelu.exceptions import (
     ApplicationDoesNotRequireConfirmationError,
     ApplicationSubscriptionCancelledError,
+    ApplicationSubscriptionOrderCancellationError,
 )
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
-from tilavarauspalvelu.integrations.verkkokauppa.order.types import WebShopOrderStatus
-from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import ApplicationSubscription
 from utils.date_utils import local_datetime
 
@@ -88,42 +86,22 @@ class ApplicationSubscriptionActions:
         Cancel the webshop order of this draft subscription, and mark the subscription as cancelled.
         Does nothing if the subscription is not a draft.
 
-        :raises CancelOrderError: The webshop could not cancel the order. The subscription stays a draft.
+        :raises ApplicationSubscriptionOrderCancellationError: The order could not be cancelled.
         """
         subscription = self.application_subscription
 
         with transaction.atomic():
-            # The webshop can confirm the subscription while the order is being cancelled.
+            # The webshop can confirm the subscription while it is cancelled.
             locked_subscriptions = ApplicationSubscription.objects.select_for_update()
             subscription.refresh_from_db(from_queryset=locked_subscriptions)
 
             if subscription.status != ApplicationSubscriptionStatus.DRAFT:
                 return
 
-            details = {
-                "application_subscription": subscription.pk,
-                "application": subscription.application_id,
-                "remote_id": str(subscription.remote_id),
-            }
-
+            # Only the mock webshop creates subscription orders, so there is no real order to cancel yet.
             if not settings.MOCK_VERKKOKAUPPA_API_ENABLED:
-                try:
-                    webshop_order = VerkkokauppaAPIClient.cancel_order(
-                        order_uuid=subscription.remote_id,
-                        user_uuid=subscription.application.user.uuid,
-                    )
-                except CancelOrderError as error:
-                    msg = "Verkkokauppa: Failed to cancel the order of an application subscription."
-                    details["error"] = str(error)
-                    SentryLogger.log_message(msg, details=details, level="error")
-                    raise
-
-                # The webshop returns no order when it does not have the order, so there is nothing to cancel.
-                if webshop_order is not None and webshop_order.status != WebShopOrderStatus.CANCELLED:
-                    msg = "Verkkokauppa: The order of an application subscription was not cancelled."
-                    details["webshop_status"] = str(webshop_order.status)
-                    SentryLogger.log_message(msg, details=details, level="error")
-                    return
+                msg = "Application subscription orders can be cancelled only with the mock webshop."
+                raise ApplicationSubscriptionOrderCancellationError(msg)
 
             subscription.status = ApplicationSubscriptionStatus.CANCELLED
             subscription.save(update_fields=["status"])

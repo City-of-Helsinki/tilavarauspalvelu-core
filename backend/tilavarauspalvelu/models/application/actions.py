@@ -74,7 +74,8 @@ class ApplicationActions:
         """
         Cancel the future reservations of this paid application, if the applicant did not confirm it
         before the confirmation deadline of its round. Send an email to the applicant about the cancellation.
-        Does nothing if the application is confirmed, does not require confirmation, or the deadline has not passed.
+        Does nothing if the deadline has not passed, the application does not require confirmation,
+        or its subscription is not cancelled.
         """
         application = self.application
 
@@ -90,7 +91,8 @@ class ApplicationActions:
             if deadline is None or deadline > utc_datetime():
                 return
 
-            if subscription is not None and subscription.status == ApplicationSubscriptionStatus.CONFIRMED:
+            # A draft subscription has a webshop order that the applicant can still pay.
+            if subscription is not None and subscription.status != ApplicationSubscriptionStatus.CANCELLED:
                 return
 
             if not application.requires_confirmation:

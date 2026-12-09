@@ -1,8 +1,8 @@
-from contextlib import suppress
 from typing import TypeVar
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
-from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
+from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCancellationError
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import ApplicationSubscription
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
 from utils.date_utils import utc_datetime
@@ -26,9 +26,15 @@ class ApplicationSubscriptionManager(ModelManager[ApplicationSubscription, Appli
         subscriptions = self.filter(
             status=ApplicationSubscriptionStatus.DRAFT,
             application__application_round__confirmation_deadline__lte=utc_datetime(),
-        ).select_related("application__user")
+        )
 
         for subscription in subscriptions:
-            # The cancellation logs the error. The next run tries again.
-            with suppress(CancelOrderError):
+            # The subscription stays a draft, so the next run tries again.
+            try:
                 subscription.actions.cancel()
+            except ApplicationSubscriptionOrderCancellationError as error:
+                SentryLogger.log_exception(
+                    error,
+                    details="Failed to cancel an application subscription after the confirmation deadline.",
+                    application_subscription=subscription.pk,
+                )

@@ -262,7 +262,7 @@ def refresh_expired_payments_in_verkkokauppa_task() -> None:
     tvp_auto_create_schedule=CeleryAutoCreateTaskSchedule(hour="*", minute="10"),
 )
 def cancel_unconfirmed_applications_task() -> None:
-    # Cancel the webshop orders first, so that the applicant cannot confirm while the reservations are cancelled.
+    # Cancel the subscriptions first, since only applications without a draft subscription are cancelled.
     ApplicationSubscription.objects.cancel_drafts_after_confirmation_deadline()
     Application.objects.cancel_reservations_of_unconfirmed_applications()
 
