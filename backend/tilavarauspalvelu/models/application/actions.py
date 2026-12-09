@@ -81,7 +81,9 @@ class ApplicationActions:
 
         with transaction.atomic():
             # The applicant can start or finish the confirmation at the same time.
-            locked_applications = Application.objects.select_for_update().select_related("application_round")
+            locked_applications = Application.objects.select_for_update(of=("self",)).select_related(
+                "application_round"
+            )
             application.refresh_from_db(from_queryset=locked_applications)
             subscription = ApplicationSubscription.objects.select_for_update().filter(application=application).first()
 
