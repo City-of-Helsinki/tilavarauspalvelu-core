@@ -3,10 +3,12 @@ import { PageObject } from "../../page-object";
 import { NewReservationUnit } from "../../reservation-unit";
 import {
   ADMIN_REASON_REJECTED,
+  ADMIN_REFUND_CHOICE_ALWAYS_REQUESTED_UNIT,
   ADMIN_STATUS_PROCESSED,
   ADMIN_TOAST_ACCESS_CODE_CHANGED,
   ADMIN_TOAST_APPROVED,
   ADMIN_TOAST_REJECTED,
+  ADMIN_TOAST_REJECTED_AND_REFUNDED,
   ADMIN_TOAST_RETURNED_TO_HANDLING,
   CHANGED_FUTURE_PRICE_AMOUNT,
   CHANGED_FUTURE_PRICE_MATERIAL_FEE,
@@ -26,6 +28,7 @@ import {
   HOME_CITY,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_PAID_CONFIRMED,
+  MYBOOKINGS_STATUS_REFUNDED,
   MYBOOKINGS_STATUS_REJECTED,
   NEW_RESERVATION_UNIT_ACCESS_TYPE,
   NEW_RESERVATION_UNIT_CLOSES,
@@ -183,6 +186,36 @@ export class AppAdmin extends PageObject {
       SINGLEBOOKING_COMPANY_NAME,
       SINGLEBOOKING_COMPANY_BUSINESS_ID,
       HOME_CITY
+    );
+  }
+
+  /** Denies a paid booking and refunds its payment. The deny button stays disabled until a refund choice is made. */
+  @step("app_admin.Admin Denies Paid Reservation With Refund")
+  async adminDeniesPaidReservationWithRefund() {
+    // Click the last one to avoid strict mode violation that might happen when accordion is open
+    await this.page.getByTestId("approval-buttons__reject-button").last().click();
+    await this.pages.adminReservations.adminSelectsReasonForRejection(ADMIN_REASON_REJECTED);
+    const deny_button = this.page.getByTestId("deny-dialog__deny-button");
+    // The choice has the price in its name. The circle of a radio's label is drawn over its input, so a click on the
+    // input would hit the label.
+    const refund = this.page.getByRole("radio", { name: ADMIN_REFUND_CHOICE_ALWAYS_REQUESTED_UNIT, exact: true });
+    const refund_label = refund.locator("..").getByText(ADMIN_REFUND_CHOICE_ALWAYS_REQUESTED_UNIT, { exact: true });
+    await expect(refund_label, "The dialog offers to refund the payment").toBeVisible();
+    await expect(deny_button, "The deny button is disabled until a refund choice is made").toBeDisabled();
+    await refund_label.click();
+    await expect(refund, "The refund is chosen").toBeChecked();
+    await deny_button.click();
+    await this.pages.popups.checkAndCloseTheToast(ADMIN_TOAST_REJECTED_AND_REFUNDED);
+    await this.pages.adminReservations.adminChecksReservationStatus(MYBOOKINGS_STATUS_REJECTED);
+  }
+
+  /** The denied booking whose payment is refunded: its state, its price and payment status */
+  @step("app_admin.Admin Checks The Refunded Reservation")
+  async adminChecksTheRefundedReservation() {
+    await this.pages.adminReservations.adminChecksReservationStatus(MYBOOKINGS_STATUS_REJECTED);
+    await this.pages.adminReservations.adminChecksReservationPaymentInfo(
+      DEFAULT_PRICE_ALWAYS_REQUESTED_UNIT,
+      MYBOOKINGS_STATUS_REFUNDED
     );
   }
 

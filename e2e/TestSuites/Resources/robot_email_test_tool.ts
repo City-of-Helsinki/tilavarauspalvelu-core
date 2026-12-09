@@ -10,6 +10,17 @@ interface CachedEmail {
   attachments?: string[] | null;
 }
 
+/**
+ * The emails of a reservation, oldest first, from a list of emails newest first. An email is the reservation's when one
+ * of its lines is exactly "Varausnumero: <number>", so 613050 doesn't match 61305.
+ */
+export function reservationEmailsOldestFirst(emails: CachedEmail[], reservation_number: string): CachedEmail[] {
+  const number_line = `Varausnumero: ${reservation_number}`;
+  return emails
+    .filter((email) => (email.text_content ?? "").split("\n").some((line) => line.trim() === number_line))
+    .toReversed();
+}
+
 export class RobotEmailTester {
   readonly api_endpoint: string;
   readonly robot_email: string;
@@ -42,6 +53,13 @@ export class RobotEmailTester {
       await log(`Failed to retrieve emails from cache: ${String(err)}`, { level: "ERROR" });
       return [];
     }
+  }
+
+  /** The emails of a reservation, oldest first. An empty list when the request fails. */
+  async get_reservation_emails(reservation_number: string): Promise<CachedEmail[]> {
+    const emails = reservationEmailsOldestFirst(await this.get_emails(this.robot_email), reservation_number);
+    await log(`Found ${emails.length} emails for reservation ${reservation_number}`);
+    return emails;
   }
 
   /** True when an email with the reservation number contains every expected term. */
@@ -121,5 +139,13 @@ export const robot_email_test_tool = {
       await log(`Error in verify_reservation_email: ${String(err)}`, { level: "ERROR" });
       return false;
     }
+  },
+
+  /** The emails of a reservation, oldest first. Creates the tester as verify_reservation_email does. */
+  get_reservation_emails: (reservation_number: string): Promise<CachedEmail[]> => {
+    if (emailTester == null) {
+      emailTester = new RobotEmailTester(DJANGO_ROBO_MAIL, ROBOT_EMAIL);
+    }
+    return emailTester.get_reservation_emails(reservation_number);
   },
 };

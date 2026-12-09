@@ -149,11 +149,14 @@ export const PREFIX_RESERVATIONS_BY_ADMIN_BEHALF_FI = "Puolesta|";
 export const ADMIN_BEHALF_FIRSTNAME_FI = "Puolesta";
 export const ADMIN_BEHALF_PHONE_FI = "9876543210";
 export const ADMIN_REASON_REJECTED = "Varaus on peruttu pyynnöstäsi";
+// The deny dialog's refund choice, with the always requested unit's price as a plain number
+export const ADMIN_REFUND_CHOICE_ALWAYS_REQUESTED_UNIT = "Palauta maksu 40 €";
 export const RESERVATION_TIME_NOT_FREE = "Valitsemasi aika ei ole enää vapaana. Ole hyvä ja valitse uusi aika.";
 export const RESERVATION_STATUS_DIALOG = "Palauta käsiteltäväksi";
 // The toasts that the admin UI shows after an action
 export const ADMIN_TOAST_APPROVED = "Varaus hyväksytty.";
 export const ADMIN_TOAST_REJECTED = "Varaus hylätty";
+export const ADMIN_TOAST_REJECTED_AND_REFUNDED = "Varaus hylätty ja rahat palautetaan.";
 export const ADMIN_TOAST_RETURNED_TO_HANDLING = "Varaus palautettu käsiteltäväksi";
 export const ADMIN_TOAST_NEW_TIME_SAVED = "Uusi aika tallennettu";
 export const ADMIN_TOAST_ACCESS_CODE_CHANGED = "Ovikoodi vaihdettu";
@@ -287,4 +290,16 @@ export const CONFIRMATION_AND_RECEIPT_TEXT_IN_MAIL = "Tilausvahvistus ja kuitti"
 export const CONFIRMATION_TEXT_IN_MAIL = "Olet tehnyt uuden varauksen.";
 export const CANCELLATION_TEXT_IN_MAIL = "Varauksesi on peruttu";
 export const CANCELLATION_AND_REFUND_TEXT_IN_MAIL = "Vahvistus ja kuitti maksun palautuksesta";
+// The emails about a booking that requires handling: sent for handling, denied, and approved with a price to pay
+export const REQUIRES_HANDLING_SUBJECT_IN_MAIL = "Varauksesi odottaa käsittelyä";
+export const REQUIRES_HANDLING_TEXT_IN_MAIL = "Olet tehnyt alustavan varauksen.";
+export const DENIED_SUBJECT_IN_MAIL = "Valitettavasti varaustasi ei voida vahvistaa";
+export const DENIED_REASON_IN_MAIL = `Syy: ${ADMIN_REASON_REJECTED}`;
+export const REQUIRES_PAYMENT_SUBJECT_IN_MAIL = "Varauksesi on vahvistettu, maksa varaus verkossa";
+export const PAYMENT_DUE_DATE_IN_MAIL = "Määräaika:";
+export const PAY_LINK_TEXT_IN_MAIL = "Maksa varaus Varaamossa:";
+// The price without its tax rate, so the check doesn't depend on how an email writes the rate
+export const ALWAYS_REQUESTED_UNIT_PRICE_IN_MAIL = "Hinta: 40,00 €";
+// An email about a company's booking greets the company
+export const COMPANY_GREETING_IN_MAIL = `Hei ${SINGLEBOOKING_COMPANY_NAME},`;
 export const COOKIETEXT = "Hyväksy vain välttämättömät evästeet";
