@@ -35,7 +35,8 @@
       "UNSUITABLE_SPACE": "The space is not suitable for my purpose",
       "PROCESSING_TIME_TOO_LONG": "The booking processing time is too long",
       "OTHER": "Other reason",
-      "NOT_PAID": "The booking was not paid for or invoice was not selected as the payment method by the deadline"
+      "NOT_PAID": "The booking was not paid for or invoice was not selected as the payment method by the deadline",
+      "NOT_CONFIRMED": "The application was not confirmed by the deadline"
     }
   },
   "cancelSection": {
