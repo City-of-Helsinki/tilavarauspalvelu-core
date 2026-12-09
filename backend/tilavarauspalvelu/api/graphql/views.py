@@ -1,13 +1,16 @@
 from typing import TYPE_CHECKING, Any
 
 import sentry_sdk
+from django.db import DatabaseError
 from graphene_django_extensions import FileUploadGraphQLView
-from graphql import get_operation_ast, parse
+from graphql import GraphQLError, get_operation_ast, parse
 from sentry_sdk.traces import SegmentNameSource
+
+from tilavarauspalvelu.typing import error_codes
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
-    from graphql import ExecutionResult
+    from graphql import ExecutionResult, GraphQLFormattedError
 
 __all__ = [
     "SentryGraphQLView",
@@ -20,6 +23,8 @@ class SentryGraphQLView(FileUploadGraphQLView):
 
     Sentry's GrapheneIntegration patches only 'graphene.Schema.execute'.
     graphene-django calls graphql-core directly, so without this view every request is only '/graphql/'.
+
+    Also hide the message of a database error from the client.
     """
 
     def execute_graphql_request(
@@ -42,6 +47,23 @@ class SentryGraphQLView(FileUploadGraphQLView):
         span_attributes = {"sentry.op": "graphql.execute", "graphql.operation.name": span_name}
         with sentry_sdk.start_span(name=span_name, attributes=span_attributes):
             return super().execute_graphql_request(request, data, query, variables, operation_name, show_graphiql)
+
+    @staticmethod
+    def format_error(error: Exception) -> GraphQLFormattedError:
+        if not isinstance(error, GraphQLError) or not isinstance(error.original_error, DatabaseError):
+            return FileUploadGraphQLView.format_error(error)
+
+        # The message of a database error can have the host name and the IP address of the database.
+        # 'GraphQLSentryMiddleware' has already sent the original exception to Sentry.
+        masked_error = GraphQLError(
+            message="A database error occurred.",
+            nodes=error.nodes,
+            source=error.source,
+            positions=error.positions,
+            path=error.path,
+            extensions={"code": error_codes.DATABASE_ERROR},
+        )
+        return masked_error.formatted
 
 
 # --- Internals ------------------------------------------------------------------------------------------------------
