@@ -160,7 +160,16 @@ The "E2E tests" workflow (`.github/workflows/run-e2e.yml`) runs the suites again
 hand in the Actions tab and pick the suite ("All Tests" is `pnpm test:all`), the mode (sequential is one worker with
 shared users) and the workers of a parallel run (3, 4 or 5).
 
-- One run goes at a time.
+- One run goes at a time. The runs by hand and the release runs share the queue.
+- The "Release e2e" workflow (`.github/workflows/release-e2e.yml`) starts on a `v*` tag. It waits until the test
+  environment runs the tag (`just infra release-check test --version <tag> --wait`), then runs "All Tests". A tag
+  with a suffix waits only for its own apps, the same as the excludes in the `azure-pipelines-release.yml` files.
+  If the wait ends after 30 minutes, the run fails with "Timed out". If the test environment gets a newer release
+  first, a job "Replaced by <version>" shows it and the e2e tests do not run. A tag pushed with `GITHUB_TOKEN` does
+  not start the workflow.
+- The GitHub app in Slack posts only the release runs. Subscribe a channel with
+  `/github subscribe City-of-Helsinki/tilavarauspalvelu-core workflows:{name:"Release e2e"}`.
+  Never subscribe to `workflows` without the filter. Then each workflow posts.
 - The secrets are repository secrets with the same names.
 - The job summary links the reports and lists the app versions and the results. The HTML reports open in the
   browser, without the screenshots and videos. The `e2e-reports-<run number>-attempt-<attempt>` zip has everything.

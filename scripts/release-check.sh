@@ -16,13 +16,19 @@ With --version, checks that each target runs that version, then loads a few page
 Options:
   -v, --version VERSION  Expected version, such as v1.74.2, 1.74.2 or a short commit hash.
   -w, --wait             Poll until each target runs the version. Needs --version.
+                         Stops early when a target runs a newer release, such as v1.75.0 for v1.74.2.
   -t, --timeout SECONDS  Stop polling after this time. Default 900.
   -i, --interval SECONDS Time between polls. Default 15.
   --targets LIST         Comma-separated list of customer, staff and backend. Default all of them.
   --no-pages             Check only the versions, not the pages.
   -h, --help             Show this help.
 
-Exit codes: 0 when all checks pass, 1 when a check fails, 2 for a usage error.
+Exit codes:
+  0  All checks pass.
+  1  A check fails.
+  2  Usage error.
+  3  With --wait, the timeout ends before each target runs the version.
+  4  With --wait, a target runs a newer release. The output has a line "Replaced by <version>".
 EOF
 }
 
@@ -105,6 +111,41 @@ normalize_version() {
     echo "${1#v}"
 }
 
+# Prints the release number of a version, such as 1.74.2 for v1.74.2-staff.
+# Prints nothing for a version that is not a release, such as a commit hash, "missing" or "error".
+release_number() {
+    local number
+    number=$(normalize_version "$1")
+    number="${number%%-*}"
+    if [[ "$number" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "$number"
+    fi
+}
+
+# Succeeds when the first version is a later release than the second version.
+# The suffix is not part of the release, so v1.74.2-staff is not newer than v1.74.2.
+is_newer_release() {
+    local first second
+    first=$(release_number "$1")
+    second=$(release_number "$2")
+    if [ -z "$first" ] || [ -z "$second" ]; then
+        return 1
+    fi
+    local -a first_parts second_parts
+    IFS='.' read -r -a first_parts <<<"$first"
+    IFS='.' read -r -a second_parts <<<"$second"
+    for index in 0 1 2; do
+        # 10# reads "08" as eight, not as an octal number
+        if ((10#${first_parts[index]} > 10#${second_parts[index]})); then
+            return 0
+        fi
+        if ((10#${first_parts[index]} < 10#${second_parts[index]})); then
+            return 1
+        fi
+    done
+    return 1
+}
+
 version_url() {
     case "$1" in
         customer) echo "$base_url/healthcheck" ;;
@@ -185,6 +226,20 @@ all_versions_match() {
     done
 }
 
+# Prints the newest version that is a later release than the expected version, or nothing.
+# Azure batches the tags. When two tags come close together, the env can skip the first tag.
+newer_version() {
+    local newest=""
+    for version in "${versions[@]}"; do
+        if is_newer_release "$version" "$expected_version"; then
+            if [ -z "$newest" ] || is_newer_release "$version" "$newest"; then
+                newest="$version"
+            fi
+        fi
+    done
+    echo "$newest"
+}
+
 print_versions() {
     for index in "${!target_list[@]}"; do
         printf "  %-9s %s\n" "${target_list[index]}" "${versions[index]}"
@@ -201,11 +256,17 @@ fi
 if [ "$is_wait" = true ]; then
     start_seconds=$SECONDS
     while ! all_versions_match; do
+        replacing_version=$(newer_version)
+        if [ -n "$replacing_version" ]; then
+            echo "Replaced by $replacing_version. A target runs a newer release than $expected_version:"
+            print_versions
+            exit 4
+        fi
         elapsed_seconds=$((SECONDS - start_seconds))
         if [ "$elapsed_seconds" -ge "$timeout_seconds" ]; then
             echo "Timeout after ${timeout_seconds}s. Not all targets run $expected_version:"
             print_versions
-            exit 1
+            exit 3
         fi
         summary=""
         for index in "${!target_list[@]}"; do
