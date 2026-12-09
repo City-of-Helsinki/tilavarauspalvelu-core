@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from tilavarauspalvelu.enums import Weekday
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation, ReservationSeries
 from utils.external_service.errors import ExternalServiceError
 
@@ -92,6 +93,10 @@ class ReservationSeriesAdminForm(forms.ModelForm):
         try:
             response = PindoraService.get_access_code(obj=self.instance)
         except ExternalServiceError as error:
+            SentryLogger.log_exception(
+                error,
+                details=f"Could not fetch Pindora response for reservation series {self.instance.pk}",
+            )
             return str(error)
 
         return json.dumps(response._asdict(), default=str, indent=2)

@@ -15,7 +15,7 @@ from tilavarauspalvelu.models import Reservation, ReservationUnit
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines, save_reservation_price_lines
 from tilavarauspalvelu.typing import ReservationCreateData, error_codes
 from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference
-from utils.external_service.errors import ExternalServiceError
+from utils.external_service.errors import ExternalServiceError, ExternalServiceRequestError
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.integrations.helsinki_profile.typing import ReservationPrefillInfo
@@ -111,7 +111,12 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
 
         try:
             prefill_info = HelsinkiProfileClient.get_reservation_prefill_info(user=user, session=request.session)
-        except ExternalServiceError:
+        except ExternalServiceError as error:
+            SentryLogger.log_exception(
+                error,
+                details="Failed to read Helsinki Profile prefill data",
+                user=user.pk,
+            )
             prefill_info = None
         except Exception as error:  # noqa: BLE001
             msg = "Unexpected error reading profile data"
@@ -184,6 +189,8 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
                 PindoraService.create_access_code(obj=reservation)
 
             except Exception as error:
+                if isinstance(error, ExternalServiceRequestError):
+                    SentryLogger.log_exception(error, details=f"Reservation: {reservation.pk}")
                 reservation.delete()
                 code = error_codes.PINDORA_ERROR if isinstance(error, ExternalServiceError) else None
                 raise ValidationError(str(error), code=code) from error

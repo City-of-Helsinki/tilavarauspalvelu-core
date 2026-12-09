@@ -370,6 +370,10 @@ class ReservationUnitSerializer(NestingModelSerializer[ReservationUnit]):
             except PindoraNotFoundError as error:
                 raise ValidationError(str(error), code=error_codes.RESERVATION_UNIT_NOT_FOUND_IN_PINDORA) from error
             except ExternalServiceError as error:
+                SentryLogger.log_exception(
+                    error,
+                    details=f"Reservation unit: {existing_reservation_unit.pk}",
+                )
                 raise ValidationError(str(error)) from error
 
     @staticmethod

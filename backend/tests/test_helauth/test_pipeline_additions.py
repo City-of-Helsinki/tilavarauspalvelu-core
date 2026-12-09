@@ -203,8 +203,8 @@ def test_update_user_from_profile_logs_to_sentry_if_unsuccessful() -> None:
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
 @patch_method(HelsinkiProfileClient.request, return_value=ResponseMock(json_data={"errors": [{"message": "foo"}]}))
-@patch_method(SentryLogger.log_exception)
 @patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_update_user_from_profile_logs_to_sentry_if_raises() -> None:
     user = UserFactory.create(profile_id="", date_of_birth=None)
 
@@ -212,7 +212,7 @@ def test_update_user_from_profile_logs_to_sentry_if_raises() -> None:
     with pytest.raises(ExternalServiceError, match=exact(msg)):
         update_user_from_profile(request=mock_request(user))
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_count == 0
     assert as_mock(SentryLogger.log_exception).call_count == 1
 
 

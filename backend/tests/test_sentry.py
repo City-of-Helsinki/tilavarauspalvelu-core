@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import pytest
+import requests
 import sentry_sdk
 from celery.exceptions import TimeLimitExceeded, WorkerLostError
 from celery.signals import task_failure
@@ -15,6 +16,7 @@ from django.http import HttpRequest
 from django.test import Client, RequestFactory, override_settings
 from graphene_django import views as graphene_views
 from graphene_django_extensions.errors import GQLCodeError, GQLNotFoundError
+from rest_framework.exceptions import ValidationError
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.django import _got_request_exception as sentry_got_request_exception  # noqa: PLC2701
 from sentry_sdk.integrations.logging import LoggingIntegration
@@ -22,16 +24,22 @@ from sentry_sdk.transport import Transport
 
 import tilavarauspalvelu.signals
 from config.middleware import GraphQLSentryMiddleware
-from config.sentry import init_sentry, sentry_traces_sampler
+from config.sentry import init_sentry, sentry_before_send, sentry_traces_sampler
 from config.settings import Common, Docker, Platta
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.tasks import create_robot_test_data_task
 from tilavarauspalvelu.typing import error_codes
+from utils.external_service.errors import (
+    ExternalServiceParseJSONError,
+    ExternalServiceRequestError,
+    external_service_errors_as_validation_errors,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterator
 
     from sentry_sdk.envelope import Envelope
+    from sentry_sdk.types import Event
 
 # ── Helpers ──
 
@@ -78,6 +86,7 @@ def sentry_transport() -> Iterator[EnvelopeCollector]:
         traces_sample_rate=1.0,
         default_integrations=False,
         auto_enabling_integrations=False,
+        before_send=sentry_before_send,
     )
     try:
         yield transport
@@ -121,6 +130,7 @@ def sentry_transport_with_django_integration() -> Iterator[EnvelopeCollector]:
         default_integrations=False,
         auto_enabling_integrations=False,
         integrations=[DjangoIntegration()],
+        before_send=sentry_before_send,
     )
     try:
         with project_request_exception_handler():
@@ -172,6 +182,99 @@ def post_graphql_in_request_span(*, body: dict[str, Any]) -> None:
         response = client.post("/graphql/", data=body, content_type="application/json")
 
     assert response.status_code == 200
+
+
+# ── Exception data ──
+
+
+def test_sentry_exception_includes_response_body(sentry_transport: EnvelopeCollector) -> None:
+    url = "https://hauki.test/resource/"
+    response = requests.Response()
+    response.status_code = 503
+    response._content = b"service unavailable"
+    response.url = url
+    response.request = requests.Request("GET", url).prepare()
+    error = ExternalServiceRequestError(response, "Hauki")
+
+    SentryLogger.log_exception(error, details="Hauki resources: 123")
+
+    events = sentry_transport.sent_events()
+    assert len(events) == 1
+    assert events[0]["extra"] == {
+        "details": "Hauki resources: 123",
+        "response_body": "service unavailable",
+    }
+    assert events[0]["level"] == "error"
+
+
+def test_sentry_before_send_includes_external_service_response_body() -> None:
+    url = "https://hauki.test/resource/"
+    response = requests.Response()
+    response.status_code = 503
+    response._content = b"service unavailable"
+    response.url = url
+    response.request = requests.Request("GET", url).prepare()
+    error = ExternalServiceRequestError(response, "Hauki")
+    event: Event = {}
+
+    sentry_before_send(event, {"exc_info": (type(error), error, error.__traceback__)})
+
+    assert event["extra"]["response_body"] == "service unavailable"
+
+
+@pytest.mark.parametrize("response_text", ["Upstream service unavailable", '"Upstream service unavailable"'])
+def test_sentry_before_send_preserves_unstructured_verkkokauppa_response_body(response_text: str) -> None:
+    url = "https://verkkokauppa.test/order/"
+    response = requests.Response()
+    response.status_code = 502
+    response._content = response_text.encode()
+    response.url = url
+    response.request = requests.Request("POST", url).prepare()
+    error = ExternalServiceRequestError(response, "Verkkokauppa")
+    event: Event = {}
+
+    sentry_before_send(event, {"exc_info": (type(error), error, error.__traceback__)})
+
+    assert event["extra"]["response_body"] == response_text
+
+
+def test_sentry_before_send_includes_bodies_from_wrapped_request_errors() -> None:
+    outer_url = "https://outer.test/resource/"
+    outer_response = requests.Response()
+    outer_response.status_code = 503
+    outer_response._content = b"outer service unavailable"
+    outer_response.url = outer_url
+    outer_response.request = requests.Request("GET", outer_url).prepare()
+    outer_error = ExternalServiceRequestError(outer_response, "Outer")
+
+    inner_url = "https://inner.test/resource/"
+    inner_response = requests.Response()
+    inner_response.status_code = 503
+    inner_response._content = b"inner service unavailable"
+    inner_response.url = inner_url
+    inner_response.request = requests.Request("GET", inner_url).prepare()
+    inner_error = ExternalServiceRequestError(inner_response, "Inner")
+
+    try:
+        raise outer_error from inner_error
+    except ExternalServiceRequestError:
+        pass
+
+    event: Event = {}
+    sentry_before_send(event, {"exc_info": (type(outer_error), outer_error, outer_error.__traceback__)})
+
+    assert event["extra"]["response_body"] == ["outer service unavailable", "inner service unavailable"]
+
+
+def test_external_service_validation_error_reports_parse_errors(sentry_transport: EnvelopeCollector) -> None:
+    error = ExternalServiceParseJSONError("Parsing response failed.")
+
+    with pytest.raises(ValidationError), external_service_errors_as_validation_errors(code="PINDORA"):
+        raise error
+
+    events = sentry_transport.sent_events()
+    assert len(events) == 1
+    assert events[0]["extra"]["details"] == "External service failed with code PINDORA"
 
 
 # ── Sampling and setup ──

@@ -16,6 +16,7 @@ from tinymce.widgets import TinyMCE
 
 from tilavarauspalvelu.enums import AccessType, ReservationKind
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import (
     PriceComponent,
     PricingGroup,
@@ -83,6 +84,10 @@ class ReservationUnitAccessTypeForm(forms.ModelForm):
             try:
                 PindoraClient.get_reservation_unit(reservation_unit)
             except ExternalServiceError as error:
+                SentryLogger.log_exception(
+                    error,
+                    details=f"Could not validate Pindora access type for reservation unit {self.instance.pk}",
+                )
                 self.add_error("access_type", str(error))
                 return
 
@@ -356,6 +361,10 @@ class ReservationUnitAdminForm(forms.ModelForm):
         try:
             response = PindoraClient.get_reservation_unit(reservation_unit=obj)
         except ExternalServiceError as error:
+            SentryLogger.log_exception(
+                error,
+                details=f"Could not fetch Pindora response for reservation unit {obj.pk}",
+            )
             return str(error)
 
         return json.dumps(response, default=str, indent=2)

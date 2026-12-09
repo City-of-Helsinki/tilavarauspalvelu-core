@@ -207,7 +207,7 @@ def test_refresh_expired_payments_in_verkkokauppa__direct_payment__missing_from_
     assert as_mock(VerkkokauppaAPIClient.get_payment).called is True
 
 
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 @patch_method(VerkkokauppaAPIClient.get_payment, side_effect=GetPaymentError("mock-error"))
 @freeze_time(local_datetime(2024, 1, 1, 12))
 def test_refresh_expired_payments_in_verkkokauppa__direct_payment__refresh_errors_are_logged(
@@ -229,7 +229,7 @@ def test_refresh_expired_payments_in_verkkokauppa__direct_payment__refresh_error
 
     assert as_mock(VerkkokauppaAPIClient.get_payment).called is True
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(VerkkokauppaAPIClient.get_payment)
@@ -565,7 +565,7 @@ def test_refresh_expired_payments_in_verkkokauppa__handled_payment__missing_from
     assert as_mock(VerkkokauppaAPIClient.get_payment).called is True
 
 
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 @patch_method(VerkkokauppaAPIClient.get_payment, side_effect=GetPaymentError("mock-error"))
 @freeze_time(local_datetime(2024, 1, 1, 12))
 def test_refresh_expired_payments_in_verkkokauppa__handled_payment__refresh_errors_are_logged(
@@ -588,12 +588,13 @@ def test_refresh_expired_payments_in_verkkokauppa__handled_payment__refresh_erro
 
     assert as_mock(VerkkokauppaAPIClient.get_payment).called is True
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_message).call_args.args == (
-        "Verkkokauppa: Failed to fetch payment status from webshop",
-    )
-    assert as_mock(SentryLogger.log_message).call_args.kwargs == {
-        "details": {"error": "mock-error", "payment_order": payment_order.pk},
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    error = as_mock(SentryLogger.log_exception).call_args.args[0]
+    assert isinstance(error, GetPaymentError)
+    assert str(error) == "mock-error"
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {
+        "details": "Verkkokauppa: Failed to fetch payment status from webshop",
+        "payment_order_id": payment_order.pk,
     }
 
 

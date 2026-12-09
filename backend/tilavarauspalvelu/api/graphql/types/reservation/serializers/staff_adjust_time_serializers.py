@@ -6,6 +6,7 @@ from rest_framework.fields import IntegerField
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation
 from tilavarauspalvelu.typing import StaffReservationAdjustTimeData, error_codes
 from utils.date_utils import DEFAULT_TIMEZONE
@@ -84,6 +85,10 @@ class StaffReservationAdjustTimeSerializer(NestingModelSerializer[Reservation, S
             try:
                 PindoraService.sync_access_code(obj=instance)
             except ExternalServiceError as error:
+                SentryLogger.log_exception(
+                    error,
+                    details=f"Reservation: {instance.pk}",
+                )
                 # Rollback the changes
                 super().update(instance=instance, validated_data=previous_data)
                 raise ValidationError(str(error), code=error_codes.PINDORA_ERROR) from error

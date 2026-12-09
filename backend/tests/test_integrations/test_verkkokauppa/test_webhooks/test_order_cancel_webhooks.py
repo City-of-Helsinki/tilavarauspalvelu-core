@@ -209,7 +209,7 @@ def test_order_cancel_webhook__payment_order_not_found(api_client: APIClient, se
 
 
 @patch_method(VerkkokauppaAPIClient.get_order)
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_order_cancel_webhook__order_fetch_failed(api_client: APIClient, settings: Settings) -> None:
     order_id = uuid.uuid4()
     as_mock(VerkkokauppaAPIClient.get_order).side_effect = GetOrderError("Mock error")
@@ -225,7 +225,7 @@ def test_order_cancel_webhook__order_fetch_failed(api_client: APIClient, setting
     assert response.status_code == 500, response.data
     assert response.data == {"message": "Could not get order from verkkokauppa"}
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(VerkkokauppaAPIClient.get_order)

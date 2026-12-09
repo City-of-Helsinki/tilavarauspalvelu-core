@@ -112,7 +112,7 @@ def test_reservation__delete__cancelled__dont_call_webshop_cancel_when_order_is_
     return_value=PaymentFactory.create(status=WebShopPaymentStatus.CREATED.value),
 )
 @patch_method(VerkkokauppaAPIClient.cancel_order, side_effect=CancelOrderError("mock-error"))
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_reservation__delete__webshop_error__log_error_on_cancel_order_failure_but_mark_order_cancelled(
     graphql: GraphQLClient,
 ) -> None:
@@ -137,7 +137,15 @@ def test_reservation__delete__webshop_error__log_error_on_cancel_order_failure_b
 
     assert as_mock(VerkkokauppaAPIClient.get_payment).called is True
     assert as_mock(VerkkokauppaAPIClient.cancel_order).called is True
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    error = as_mock(SentryLogger.log_exception).call_args.args[0]
+    assert isinstance(error, CancelOrderError)
+    assert str(error) == "mock-error"
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {
+        "details": "Verkkokauppa: Failed to cancel order",
+        "payment_order_id": payment_order.pk,
+        "remote_order_id": str(payment_order.remote_id),
+    }
 
 
 def test_reservation__delete__confirmed__cannot_delete_when_status_not_created_nor_waiting_for_payment(

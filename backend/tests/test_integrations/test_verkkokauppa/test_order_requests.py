@@ -1,4 +1,5 @@
 import datetime
+import json
 import uuid
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
@@ -7,12 +8,12 @@ from urllib.parse import urljoin
 import pytest
 from requests import Timeout
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.exceptions import VerkkokauppaConfigurationError
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import (
     CancelOrderError,
     CreateOrderError,
     GetOrderError,
+    ParseOrderError,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     CreateOrderParams,
@@ -22,6 +23,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     OrderItemParams,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
+from utils.external_service.errors import ExternalServiceRequestError
 
 from tests.helpers import ResponseMock, as_mock, exact, patch_method
 
@@ -291,7 +293,6 @@ def test_verkkokauppa__create_order__makes_valid_request(settings: Settings) -> 
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__create_order__raises_exception_if_order_id_is_missing() -> None:
     return_value = create_order_response.copy()
     return_value.pop("orderId")
@@ -301,11 +302,8 @@ def test_verkkokauppa__create_order__raises_exception_if_order_id_is_missing() -
     with pytest.raises(CreateOrderError, match=exact("Order creation failed: Could not parse order: 'orderId'")):
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
 
-    assert as_mock(SentryLogger.log_exception).call_count == 2
-
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__create_order__raises_exception_if_order_id_is_invalid() -> None:
     return_value = create_order_response.copy()
     return_value["orderId"] = "invalid-id"
@@ -318,11 +316,8 @@ def test_verkkokauppa__create_order__raises_exception_if_order_id_is_invalid() -
     ):
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
 
-    assert as_mock(SentryLogger.log_exception).call_count == 2
-
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__create_order__raises_exception_if_logger_in_checkout_url_is_missing() -> None:
     return_value = create_order_response.copy()
     return_value.pop("loggedInCheckoutUrl")
@@ -333,8 +328,6 @@ def test_verkkokauppa__create_order__raises_exception_if_logger_in_checkout_url_
         CreateOrderError, match=exact("Order creation failed: Could not parse order: 'loggedInCheckoutUrl'")
     ):
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
-
-    assert as_mock(SentryLogger.log_exception).call_count == 2
 
 
 @patch_method(VerkkokauppaAPIClient.request)
@@ -349,29 +342,32 @@ def test_verkkokauppa__create_order__raises_exception_if_logged_in_checkout_url_
 
 
 @patch_method(VerkkokauppaAPIClient.request, side_effect=Timeout())
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__create_order__raises_exception_on_timeout() -> None:
     with pytest.raises(CreateOrderError, match=exact("Order creation failed: ")):
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
 
-    assert as_mock(SentryLogger.log_exception).call_count == 1
-
 
 @patch_method(
     VerkkokauppaAPIClient.request,
-    return_value=ResponseMock(status_code=500, json_data=create_order_response),
+    return_value=ResponseMock(
+        status_code=500,
+        json_data=create_order_response,
+        text='{"customer":{"firstName":"First","email":"customer@example.com"},"status":"failed"}',
+    ),
 )
-@patch_method(SentryLogger.log_message)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__create_order__raises_exception_if_status_is_500() -> None:
     with pytest.raises(
         CreateOrderError,
         match=exact("Order creation failed: GET request to VERKKOKAUPPA (http://example.com) failed with status 500."),
-    ):
+    ) as err:
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_exception).call_count == 1
+    request_error = err.value.__cause__
+    assert isinstance(request_error, ExternalServiceRequestError)
+    assert json.loads(request_error.response_text) == {
+        "customer": {"firstName": "First", "email": "customer@example.com"},
+        "status": "failed",
+    }
 
 
 @patch_method(
@@ -404,21 +400,26 @@ def test_verkkokauppa__get_order__makes_valid_request(settings: Settings) -> Non
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__get_order__raises_exception_if_order_id_is_missing() -> None:
     return_value = get_order_response.copy()
     order_uuid = uuid.UUID(return_value.pop("orderId"))
+    response_text = json.dumps(return_value, ensure_ascii=False)
 
-    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=return_value)
+    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
+        status_code=200,
+        json_data=return_value,
+        text=response_text,
+    )
 
-    with pytest.raises(GetOrderError, match=exact("Order retrieval failed: Could not parse order: 'orderId'")):
+    with pytest.raises(GetOrderError, match=exact("Order retrieval failed: Could not parse order: 'orderId'")) as err:
         VerkkokauppaAPIClient.get_order(order_uuid=order_uuid)
 
-    assert as_mock(SentryLogger.log_exception).call_count == 2
+    parse_error = err.value.__cause__
+    assert isinstance(parse_error, ParseOrderError)
+    assert parse_error.response_text == response_text
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__get_order_raises_exception_if_logger_in_checkout_url_is_missing() -> None:
     return_value = get_order_response.copy()
     return_value.pop("loggedInCheckoutUrl")
@@ -430,16 +431,11 @@ def test_verkkokauppa__get_order_raises_exception_if_logger_in_checkout_url_is_m
     ):
         VerkkokauppaAPIClient.get_order(order_uuid=return_value["orderId"])
 
-    assert as_mock(SentryLogger.log_exception).call_count == 2
-
 
 @patch_method(VerkkokauppaAPIClient.request, side_effect=Timeout())
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__get_order__raises_exception_on_timeout() -> None:
     with pytest.raises(GetOrderError, match=exact("Order retrieval failed: ")):
         VerkkokauppaAPIClient.get_order(order_uuid=get_order_response["orderId"])
-
-    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(
@@ -519,8 +515,6 @@ def test_verkkokauppa__cancel_order__raises_exception_if_user_uuid_is_missing() 
 
 
 @patch_method(VerkkokauppaAPIClient.request, return_value=ResponseMock(status_code=500, json_data={}, method="POST"))
-@patch_method(SentryLogger.log_message)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__cancel_order__raises_exception_on_500_status() -> None:
     order_uuid = uuid.UUID(cancel_order_response["order"]["orderId"])
     user_uuid = cancel_order_response["order"]["user"]
@@ -530,8 +524,6 @@ def test_verkkokauppa__cancel_order__raises_exception_on_500_status() -> None:
 
     err_msg = "Order cancellation failed: POST request to VERKKOKAUPPA (http://example.com) failed with status 500."
     assert str(ex.value) == err_msg
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(

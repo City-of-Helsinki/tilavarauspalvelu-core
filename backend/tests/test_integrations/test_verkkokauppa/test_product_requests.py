@@ -4,7 +4,6 @@ import pytest
 from django.conf import settings
 from requests import Timeout
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.product.exceptions import (
     CreateOrUpdateAccountingError,
     CreateProductError,
@@ -105,15 +104,12 @@ def test__create_product__raises_exception_if_product_id_is_invalid() -> None:
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_message)
 def test__create_product__raises_exception_if_status_code_is_not_201() -> None:
     response = {"errors": [{"code": "mock-error", "message": "Error Message"}]}
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=500, json_data=response)
 
     with pytest.raises(CreateProductError):
         VerkkokauppaAPIClient.create_product(params=create_product_params)
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(
@@ -157,7 +153,6 @@ def test__create_or_update__account_makes_valid_request() -> None:
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_message)
 def test__create_or_update_accounting__raises_exception_if_status_code_is_not_201() -> None:
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
         status_code=500,
@@ -169,8 +164,6 @@ def test__create_or_update_accounting__raises_exception_if_status_code_is_not_20
             product_uuid=uuid.UUID("0bd382a0-d79f-44c8-b3c6-8617bf72ebd5"),
             params=create_or_update_account_params,
         )
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(

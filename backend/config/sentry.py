@@ -1,3 +1,4 @@
+import json
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -6,6 +7,9 @@ from django.db.models.signals import post_init
 from sentry_sdk.data_collection import _is_sensitive_key  # noqa: PLC2701
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration, ignore_logger_for_events
+
+from tilavarauspalvelu.integrations.verkkokauppa.exceptions import VerkkokauppaError
+from utils.external_service.errors import ExternalServiceRequestError
 
 if TYPE_CHECKING:
     from sentry_sdk.types import Event, Hint, SamplingContext
@@ -78,7 +82,31 @@ def sentry_traces_sampler(sampling_context: SamplingContext) -> float:
     return settings.SENTRY_TRACES_SAMPLE_RATE or 0.0
 
 
-def sentry_before_send(event: Event, _hint: Hint) -> Event:
+def sentry_before_send(event: Event, hint: Hint) -> Event:
+    exc_info = hint.get("exc_info")
+    error: BaseException | None = exc_info[1] if exc_info is not None else None
+    response_bodies: list[Any] = []
+    # Walk the exception chain to find possible response bodies saved by us.
+    while error is not None:
+        if isinstance(error, (ExternalServiceRequestError, VerkkokauppaError)):
+            response_text = error.response_text
+            if response_text is not None:
+                try:
+                    response_body = json.loads(response_text)
+                except json.JSONDecodeError:
+                    response_body = response_text
+                else:
+                    if not isinstance(response_body, (dict, list)):
+                        response_body = response_text
+                response_bodies.append(response_body)
+        if error.__cause__ is None and error.__suppress_context__:
+            break
+        error = error.__cause__ or error.__context__
+
+    if response_bodies:
+        extra = event.setdefault("extra", {})
+        extra["response_body"] = response_bodies[0] if len(response_bodies) == 1 else response_bodies
+
     # 'data_collection' does not filter the extra data of an event or the data of its breadcrumbs.
     # Code and log records put any value there, for example with 'SentryLogger.log_exception'.
     if "extra" in event:

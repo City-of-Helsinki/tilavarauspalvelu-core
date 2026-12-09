@@ -1,3 +1,4 @@
+import json
 import uuid
 from copy import deepcopy
 from typing import Any
@@ -7,10 +8,10 @@ import pytest
 from django.conf import settings
 from requests import Timeout
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import (
     GetPaymentError,
     GetRefundStatusError,
+    ParsePaymentError,
     RefundPaymentError,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.payment.types import (
@@ -94,20 +95,25 @@ def test_verkkokauppa__get_payment__returns_none_when_payment_is_missing() -> No
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__get_payment__raises_exception_if_key_is_missing() -> None:
     response = get_payment_response.copy()
     order_uuid = uuid.UUID(response.pop("orderId"))
-    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
+    response_text = json.dumps(response, ensure_ascii=False)
+    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
+        status_code=200,
+        json_data=response,
+        text=response_text,
+    )
 
-    with pytest.raises(GetPaymentError, match=exact("Payment retrieval failed")):
+    with pytest.raises(GetPaymentError, match=exact("Payment retrieval failed")) as err:
         VerkkokauppaAPIClient.get_payment(order_uuid=order_uuid)
 
-    assert as_mock(SentryLogger.log_exception).call_count == 1
+    parse_error = err.value.__cause__
+    assert isinstance(parse_error, ParsePaymentError)
+    assert parse_error.response_text == response_text
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__get_payment__raises_exception_if_value_is_invalid() -> None:
     order_uuid = uuid.UUID(get_payment_response["orderId"])
 
@@ -118,8 +124,6 @@ def test_verkkokauppa__get_payment__raises_exception_if_value_is_invalid() -> No
 
     with pytest.raises(GetPaymentError, match=exact("Payment retrieval failed")):
         VerkkokauppaAPIClient.get_payment(order_uuid=order_uuid)
-
-    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(VerkkokauppaAPIClient.request, side_effect=Timeout())
@@ -145,14 +149,11 @@ def test_verkkokauppa__get_payment__raises_exception_if_status_code_is_not_200()
     VerkkokauppaAPIClient.request,
     return_value=ResponseMock(status_code=503, json_data=get_payment_404_response),
 )
-@patch_method(SentryLogger.log_message)
 def test_verkkokauppa__get_payment__raises_exception_if_status_is_503_with_missing_payment_error_code() -> None:
     order_uuid = uuid.UUID(get_payment_response["orderId"])
 
     with pytest.raises(GetPaymentError, match=exact("Payment retrieval failed")):
         VerkkokauppaAPIClient.get_payment(order_uuid=order_uuid)
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 refund_status_response: dict[str, Any] = {
@@ -219,7 +220,6 @@ def test_verkkokauppa__get_refund_status__raises_exception_if_status_code_is_not
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__get_refund_status__raises_exception_if_key_is_missing() -> None:
     response = refund_status_response.copy()
     order_uuid = uuid.UUID(response.pop("orderId"))
@@ -228,8 +228,6 @@ def test_verkkokauppa__get_refund_status__raises_exception_if_key_is_missing() -
     msg = "Payment refund status retrieval failed: Could not parse refund status: 'orderId'"
     with pytest.raises(GetRefundStatusError, match=exact(msg)):
         VerkkokauppaAPIClient.get_refund_status(order_uuid=order_uuid)
-
-    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 refund_response: dict[str, Any] = {
@@ -266,8 +264,6 @@ def test_verkkokauppa__refund_order__returns_refund() -> None:
 
 
 @patch_method(VerkkokauppaAPIClient.request, return_value=ResponseMock(status_code=500, json_data={}))
-@patch_method(SentryLogger.log_message)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__refund_order__raises_exception_on_non_200_status_code() -> None:
     order_uuid = uuid.UUID(refund_response["refunds"][0]["orderId"])
 
@@ -276,15 +272,12 @@ def test_verkkokauppa__refund_order__raises_exception_on_non_200_status_code() -
 
     msg = "Payment refund failed: GET request to VERKKOKAUPPA (http://example.com) failed with status 500."
     assert str(err.value) == msg
-    assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(
     VerkkokauppaAPIClient.request,
     return_value=ResponseMock(status_code=400, json_data=bad_request_response),
 )
-@patch_method(SentryLogger.log_message)
 def test_verkkokauppa__refund_order__raises_exception_on_client_error_status_code() -> None:
     order_uuid = uuid.UUID(refund_response["refunds"][0]["orderId"])
 
@@ -292,10 +285,7 @@ def test_verkkokauppa__refund_order__raises_exception_on_client_error_status_cod
     with pytest.raises(RefundPaymentError, match=exact(msg)):
         VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
-
-@patch_method(SentryLogger.log_message)
 @patch_method(VerkkokauppaAPIClient.request)
 def test_verkkokauppa__refund_order__raises_exception_on_multi_refund_response() -> None:
     order_uuid = uuid.UUID(refund_response["refunds"][0]["orderId"])
@@ -303,17 +293,21 @@ def test_verkkokauppa__refund_order__raises_exception_on_multi_refund_response()
     response = deepcopy(refund_response)
     response["refunds"].append({})
 
-    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
+    response_text = "Refund response contains multiple refunds"
+    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
+        status_code=200,
+        json_data=response,
+        text=response_text,
+    )
 
     with pytest.raises(RefundPaymentError) as err:
         VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
 
     assert str(err.value) == "Refund response refund count expected to be 1 but was 2"
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert err.value.response_text == response_text
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__refund_order__raises_exception_on_invalid_response() -> None:
     order_uuid = uuid.UUID(refund_response["refunds"][0]["orderId"])
 
@@ -325,5 +319,3 @@ def test_verkkokauppa__refund_order__raises_exception_on_invalid_response() -> N
         VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
 
     assert str(err.value) == "Payment refund failed: Could not parse refund: badly formed hexadecimal UUID string"
-
-    assert as_mock(SentryLogger.log_exception).call_count == 2
