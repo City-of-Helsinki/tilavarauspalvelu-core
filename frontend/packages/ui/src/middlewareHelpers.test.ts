@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
-import { NON_PAGE_PATH, PUBLIC_FILE_PATH, getClientUrl, isPageRequest, redirectCsrfToken } from "./middlewareHelpers";
+import {
+  NON_PAGE_PATH,
+  PUBLIC_FILE_PATH,
+  getClientUrl,
+  isLinkPreviewBot,
+  isPageRequest,
+  redirectCsrfToken,
+} from "./middlewareHelpers";
 
 function createRequest(
   url: string,
@@ -104,6 +111,33 @@ describe("redirectCsrfToken", () => {
     const url = redirectCsrfToken(req);
     expect(url?.pathname).toBe("/csrf/");
     expect(url?.searchParams.get("redirect_to")).toBe("/kasittely/reservations?x=1");
+  });
+});
+
+describe("isLinkPreviewBot", () => {
+  it.each([
+    "WhatsApp/2.23.20.0 A",
+    "WhatsApp/2.23.20 i",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "TelegramBot (like TwitterBot)",
+    "Twitterbot/1.0",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+    "Mozilla/5.0 (Windows NT 6.1; WOW64) SkypeUriPreview Preview/0.5",
+  ])("is true for %s", (userAgent) => {
+    expect(isLinkPreviewBot(createRequest("http://localhost:3000/", {}, { "user-agent": userAgent }))).toBe(true);
+  });
+
+  it.each([
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3.1 Mobile/15E148 Safari/604.1",
+  ])("is false for %s", (userAgent) => {
+    expect(isLinkPreviewBot(createRequest("http://localhost:3000/", {}, { "user-agent": userAgent }))).toBe(false);
+  });
+
+  it("is false without a user agent", () => {
+    expect(isLinkPreviewBot(createRequest("http://localhost:3000/"))).toBe(false);
   });
 });
 

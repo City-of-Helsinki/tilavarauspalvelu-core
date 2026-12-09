@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import z from "zod";
 import type { NextRequest } from "next/server";
 import { logError } from "@ui/modules/errors";
-import { isPageRequest, gqlQueryFetch, redirectCsrfToken } from "ui/src/middlewareHelpers";
+import { isLinkPreviewBot, isPageRequest, gqlQueryFetch, redirectCsrfToken } from "ui/src/middlewareHelpers";
 import type { GqlQuery } from "ui/src/middlewareHelpers";
 import { env } from "@/env.mjs";
 import { PUBLIC_URL } from "./modules/const";
@@ -52,7 +52,9 @@ async function handleRequest(req: NextRequest) {
   if (csrfRedirectUrl) {
     // block infinite redirect loop (there is no graceful way to handle this)
     if (req.url.includes("redirect_to")) {
-      logError("Middleware: Infinite redirect loop detected");
+      if (!isLinkPreviewBot(req)) {
+        logError("Middleware: Infinite redirect loop detected");
+      }
       return NextResponse.next();
     }
     return NextResponse.redirect(csrfRedirectUrl);
