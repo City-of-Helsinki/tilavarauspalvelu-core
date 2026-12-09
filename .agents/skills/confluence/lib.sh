@@ -6,7 +6,7 @@ host='https://helsinkisolutionoffice\.atlassian\.net'
 
 # Read the credentials. Call this after the arguments are validated.
 # The first route that is set up wins:
-# 1. The Atlassian proxy of the app that runs the AI, when ATLASSIAN_PROXY_SOCKET is set. The app adds the login, so the scripts never see it.
+# 1. The Atlassian proxy, when ATLASSIAN_PROXY_SOCKET is set. An app or wrapper that runs the agent can provide it. It adds the login, so the scripts never see it.
 # 2. The secret files, when the secret directory exists.
 # 3. 1Password.
 # Sets `curl_config`, the curl config lines that log the request in, and `request_url`, where the requests go.
