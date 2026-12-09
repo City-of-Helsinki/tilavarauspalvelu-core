@@ -177,6 +177,8 @@ describe("errorLink", () => {
 
     expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
     expect(mockCaptureMessage.mock.calls[0]?.[0]).toBe("CSRF_ERROR");
-    expect(mockCaptureMessage.mock.calls[0]?.[1]).toMatchObject({ fingerprint: ["csrf_error"] });
+    expect(mockCaptureMessage.mock.calls[0]?.[1]).toMatchObject({
+      fingerprint: ["csrf_error", "The request has no csrftoken cookie."],
+    });
   });
 });

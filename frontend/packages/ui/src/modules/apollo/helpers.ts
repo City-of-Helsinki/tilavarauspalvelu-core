@@ -493,7 +493,7 @@ export function logGraphQLError(error: QueryErrorT, operation?: Operation): void
       break;
     case "CSRF_ERROR":
       log.error(`csrf error: ${error.message}`);
-      context.fingerprint = ["csrf_error"];
+      context.fingerprint = ["csrf_error", error.message];
   }
   context.extra = {
     ...context.extra,
