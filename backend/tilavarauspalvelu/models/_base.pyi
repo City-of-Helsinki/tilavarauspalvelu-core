@@ -224,8 +224,9 @@ class ModelManager(Manager[_TModel, _TQuerySet], Generic[_TModel, _TQuerySet]): 
 class TranslatedModelManager(ModelManager[_TModel, _TQuerySet]): ...
 
 class OneToManyRelatedManager(ModelManager[_TModel, _TQuerySet]):
-    # Unlike `objects`, related managers are read from model instances.
-    def __get__(self, instance: Any, owner: Any = None) -> Self: ...
+    # Unlike `objects`, related managers are read from model instances, also from an instance of their own model.
+    # django-stubs rejects the read from an instance of the manager's own model.
+    def __get__(self, instance: Any, owner: Any = None) -> Self: ...  # type: ignore[override]
     def __eq__(self, other: object) -> bool: ...
     def __hash__(self) -> int: ...
     def add(self, *objs: _TModel | int, bulk: bool = ...) -> int: ...
@@ -246,7 +247,8 @@ class _ThroughModel(Model):
 class ManyToManyRelatedManager(ModelManager[_TModel, _TQuerySet]):
     through: type[_ThroughModel]
 
-    def __get__(self, instance: Any, owner: Any = None) -> Self: ...
+    # See `OneToManyRelatedManager.__get__`.
+    def __get__(self, instance: Any, owner: Any = None) -> Self: ...  # type: ignore[override]
     def add(
         self,
         *objs: _TModel | int,
