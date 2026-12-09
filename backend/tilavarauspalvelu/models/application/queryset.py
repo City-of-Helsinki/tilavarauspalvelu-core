@@ -4,14 +4,19 @@ from typing import Literal, Self, TypeVar
 from django.conf import settings
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import models
-from django.db.models import Subquery
+from django.db.models import Exists, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from lookup_property import L
 
-from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice, ApplicationSubscriptionStatus
+from tilavarauspalvelu.enums import (
+    ApplicationRoundStatusChoice,
+    ApplicationStatusChoice,
+    ApplicationSubscriptionStatus,
+    ReservationStateChoice,
+)
 from tilavarauspalvelu.models import Application, ApplicationSection, Unit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
-from utils.date_utils import local_date, utc_datetime
+from utils.date_utils import local_date, local_datetime, utc_datetime
 from utils.mixins import SerializableModelManagerMixin
 
 __all__ = [
@@ -113,10 +118,22 @@ class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application
         Cancel the future reservations of paid applications that the applicants did not confirm
         before the confirmation deadline of their round.
         """
+        from tilavarauspalvelu.models import Reservation
+
+        # The past paid reservations of a cancelled application still require confirmation.
+        # Without this filter, the task would check the application again on every run.
+        application_pk = OuterRef("pk")
+        future_reservations = Reservation.objects.filter(
+            reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=application_pk,
+            begins_at__gt=local_datetime(),
+            state__in=ReservationStateChoice.states_going_to_occur,
+        )
+
         applications = (
             self
             .filter(
                 L(requires_confirmation=True),
+                Exists(future_reservations),
                 application_round__confirmation_deadline__lte=utc_datetime(),
             )
             .exclude(subscription__status=ApplicationSubscriptionStatus.CONFIRMED)
