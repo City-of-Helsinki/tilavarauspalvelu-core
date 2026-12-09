@@ -40,6 +40,7 @@ import {
   sentTimesAsPreviewed,
 } from "../TestSuites/recurring-times";
 import { python_keywords } from "../TestSuites/Resources/python_keywords";
+import { reservationEmailsOldestFirst } from "../TestSuites/Resources/robot_email_test_tool";
 import { BASIC_PERMISSION_TARGET_ADMIN, BASIC_USER_MALE } from "../TestSuites/Resources/serial_users";
 import { ANDROID_UNITS, COMBINED_UNITS, DESKTOP_UNITS } from "../TestSuites/Resources/suite_specific_units";
 import { PLATFORMS, USER_DATA_SETS } from "../TestSuites/Resources/test_users";
@@ -49,6 +50,12 @@ const dataPage = (html: string) => `data:text/html;charset=utf-8,${encodeURIComp
 
 /** A time on 12.11.2026, in milliseconds */
 const timeOn12Nov = (hours: number, minutes: number) => new Date(2026, 10, 12, hours, minutes).getTime();
+
+/** An email in the robot email cache, sent at the given time about the reservation with the given number */
+const cachedEmail = (timestamp: string, number: string) => ({
+  timestamp,
+  text_content: `Hei Yritysvaraaja Oy,\n\nHinta: 40,00 €\nVarausnumero: ${number}\n\nYstävällisin terveisin`,
+});
 
 /** A page of the staff app: its heading, and the server render data that Next.js puts in the page */
 const staffPage = (heading: string, props: object) =>
@@ -417,6 +424,23 @@ test.describe("Runtime", () => {
     ]) {
       expect(isConfirmedReservationUrl(new URL(path, site)), path).toBe(true);
     }
+  });
+
+  test("A booking's emails are those with its own number line, oldest first", () => {
+    // The email cache lists the emails newest first
+    const cached = [
+      cachedEmail("2026-12-09T10:11:15+02:00", "61305"),
+      cachedEmail("2026-12-09T10:11:00+02:00", "613050"),
+      cachedEmail("2026-12-09T10:10:46+02:00", "61305"),
+      cachedEmail("2026-12-09T10:10:30+02:00", "161305"),
+      cachedEmail("2026-12-09T10:10:22+02:00", "61305"),
+    ];
+    expect(reservationEmailsOldestFirst(cached, "61305").map((found) => found.timestamp)).toEqual([
+      "2026-12-09T10:10:22+02:00",
+      "2026-12-09T10:10:46+02:00",
+      "2026-12-09T10:11:15+02:00",
+    ]);
+    expect(reservationEmailsOldestFirst(cached, "6130")).toEqual([]);
   });
 
   test("The seasonal application's times are written as page 2 and the preview page show them", () => {

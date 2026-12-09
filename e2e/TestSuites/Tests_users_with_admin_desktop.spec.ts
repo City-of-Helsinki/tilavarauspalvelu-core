@@ -7,22 +7,33 @@ import { test } from "./fixtures";
 import type { NewReservationUnit } from "./reservation-unit";
 import {
   ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL,
+  ALWAYS_REQUESTED_UNIT_PRICE_IN_MAIL,
   CHANGED_FUTURE_PRICE_OF_A_FREE_TIME,
   CHANGED_FUTURE_PRICE_SEARCH_CARD,
   CHANGED_FUTURE_PRICE_VAT_INCL,
+  COMPANY_GREETING_IN_MAIL,
+  DENIED_REASON_IN_MAIL,
+  DENIED_SUBJECT_IN_MAIL,
   FUTURE_PRICE_OF_A_FREE_TIME,
   FUTURE_PRICE_SEARCH_CARD,
   JUSTIFICATION_FOR_SUBVENTION,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_PAID_CONFIRMED,
   MYBOOKINGS_STATUS_PROCESSED,
+  MYBOOKINGS_STATUS_REFUNDED,
+  MYBOOKINGS_STATUS_REJECTED,
   NEW_RESERVATION_UNIT_PRICING,
+  PAY_LINK_TEXT_IN_MAIL,
+  PAYMENT_DUE_DATE_IN_MAIL,
+  REQUIRES_HANDLING_SUBJECT_IN_MAIL,
+  REQUIRES_HANDLING_TEXT_IN_MAIL,
+  REQUIRES_PAYMENT_SUBJECT_IN_MAIL,
   SINGLEBOOKING_COMPANY_NAME,
   SINGLEBOOKING_NO_PAYMENT,
   SINGLEBOOKING_PAID_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
   SINGLEBOOKING_SUBVENTED_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
 } from "./Resources/texts_FI";
-import { NEW_RESERVATION_UNIT_SPACE, UNIT_LOCATION } from "./Resources/variables";
+import { NEW_RESERVATION_UNIT_SPACE, UNIT_LOCATION, URL_TEST } from "./Resources/variables";
 
 test.describe(
   "Tests users with admin desktop",
@@ -109,7 +120,7 @@ test.describe(
     );
 
     test(
-      "User books as a company, Admin declines and then approves the booking, and User pays it",
+      "User books as a company, Admin declines and approves it, User pays it, and Admin denies it with a refund",
       { tag: ["@combined-test-data-set-1", "@decline-booking"] },
       async ({
         adminNavigationMenu,
@@ -118,6 +129,8 @@ test.describe(
         appCommon,
         appUser,
         dataModification,
+        mail,
+        mybookings,
         reservationLownav,
         session,
         state,
@@ -211,6 +224,64 @@ test.describe(
           // The admin's page was loaded before the payment
           await appCommon.reloadPage();
           await appAdmin.adminChecksThePaidCompanyReservation();
+        });
+
+        await test.step("Admin denies paid reservation with a refund", async () => {
+          await appAdmin.adminDeniesPaidReservationWithRefund();
+        });
+
+        await test.step("User verifies refunded reservation", async () => {
+          await session.switchTo(state.pageUserSide);
+          // A full page load, so the lists are fetched again
+          await appCommon.userGoesToLandingPage();
+          await appUser.userOpensTheBookingInMyBookings(
+            testData.units.unitRequiresAlwaysHandlingWithLocation,
+            booking.listTime
+          );
+          await mybookings.waitForPaymentStatus(MYBOOKINGS_STATUS_REFUNDED);
+          await appUser.userChecksThePaidReservationInfoIsRightInReservations(
+            booking,
+            MYBOOKINGS_STATUS_REJECTED,
+            MYBOOKINGS_STATUS_REFUNDED,
+            ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL
+          );
+        });
+
+        await test.step("Admin verifies refunded reservation", async () => {
+          await session.switchTo(state.pageAdminSide);
+          // The admin's page was loaded before the refund
+          await appCommon.reloadPage();
+          await appAdmin.adminChecksTheRefundedReservation();
+        });
+
+        await test.step("User checks the booking's emails", async () => {
+          await mail.formatReservationTimeForEmailTextsAndReceipts(booking.listTime);
+          // Varaamo emails the booker when a booking is sent for handling, denied, returned to handling and approved,
+          // but not when it is paid or refunded
+          await mail.verifyReservationEmailsInOrder(
+            booking.number,
+            [COMPANY_GREETING_IN_MAIL, testData.units.unitRequiresAlwaysHandling],
+            [
+              {
+                subject: REQUIRES_HANDLING_SUBJECT_IN_MAIL,
+                texts: [REQUIRES_HANDLING_TEXT_IN_MAIL, ALWAYS_REQUESTED_UNIT_PRICE_IN_MAIL],
+              },
+              { subject: DENIED_SUBJECT_IN_MAIL, texts: [DENIED_REASON_IN_MAIL] },
+              {
+                subject: REQUIRES_HANDLING_SUBJECT_IN_MAIL,
+                texts: [REQUIRES_HANDLING_TEXT_IN_MAIL, ALWAYS_REQUESTED_UNIT_PRICE_IN_MAIL],
+              },
+              {
+                subject: REQUIRES_PAYMENT_SUBJECT_IN_MAIL,
+                texts: [
+                  PAYMENT_DUE_DATE_IN_MAIL,
+                  `${PAY_LINK_TEXT_IN_MAIL} ${URL_TEST}reservations/${booking.number}`,
+                  ALWAYS_REQUESTED_UNIT_PRICE_IN_MAIL,
+                ],
+              },
+              { subject: DENIED_SUBJECT_IN_MAIL, texts: [DENIED_REASON_IN_MAIL] },
+            ]
+          );
         });
       }
     );
