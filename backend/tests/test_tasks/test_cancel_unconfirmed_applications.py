@@ -6,12 +6,19 @@ from typing import TYPE_CHECKING
 import pytest
 from freezegun import freeze_time
 
-from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, ReservationCancelReasonChoice, ReservationStateChoice
+from tilavarauspalvelu.enums import (
+    AccessType,
+    ApplicationSubscriptionStatus,
+    ReservationCancelReasonChoice,
+    ReservationStateChoice,
+)
+from tilavarauspalvelu.integrations.keyless_entry import PindoraService
+from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError, PindoraNotFoundError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import WebShopOrderStatus
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
-from tilavarauspalvelu.models import ApplicationSubscription, Reservation
+from tilavarauspalvelu.models import ApplicationSection, ApplicationSubscription, Reservation
 from tilavarauspalvelu.tasks import cancel_unconfirmed_applications_task
 from utils.date_utils import local_datetime
 
@@ -51,6 +58,7 @@ def create_application_with_reservation(
     confirmation_deadline: datetime.datetime | None,
     amount: Decimal = Decimal(10),
     begins_at: datetime.datetime = FUTURE_RESERVATION_BEGINS_AT,
+    access_type: AccessType = AccessType.UNRESTRICTED,
 ) -> Application:
     application = (
         ApplicationBuilder()
@@ -65,6 +73,7 @@ def create_application_with_reservation(
         begins_at=begins_at,
         ends_at=begins_at + datetime.timedelta(hours=1),
         price_lines__amount=amount,
+        access_type=access_type,
     )
     return application
 
@@ -296,6 +305,90 @@ def test_cancel_unconfirmed_applications__second_run_does_nothing(
     cancel_unconfirmed_applications_task()
 
     assert as_mock(VerkkokauppaAPIClient.cancel_order).call_count == 1
+    assert len(outbox) == 1
+
+
+# ── Access codes ──
+
+
+@patch_method(PindoraService.reschedule_access_code)
+@freeze_time(NOW)
+def test_cancel_unconfirmed_applications__access_code__rescheduled() -> None:
+    application = create_application_with_reservation(
+        confirmation_deadline=DEADLINE_PASSED,
+        access_type=AccessType.ACCESS_CODE,
+    )
+    section = ApplicationSection.objects.get(application=application)
+
+    cancel_unconfirmed_applications_task()
+
+    reservation = get_reservation(application)
+    assert reservation.state == ReservationStateChoice.CANCELLED
+
+    as_mock(PindoraService.reschedule_access_code).assert_called_once_with(section)
+
+
+@patch_method(PindoraService.reschedule_access_code)
+@freeze_time(NOW)
+def test_cancel_unconfirmed_applications__access_code__no_access_code() -> None:
+    application = create_application_with_reservation(confirmation_deadline=DEADLINE_PASSED)
+
+    cancel_unconfirmed_applications_task()
+
+    reservation = get_reservation(application)
+    assert reservation.state == ReservationStateChoice.CANCELLED
+
+    assert as_mock(PindoraService.reschedule_access_code).called is False
+
+
+@patch_method(PindoraService.reschedule_access_code, side_effect=PindoraNotFoundError("Not found"))
+@patch_method(SentryLogger.log_exception)
+@freeze_time(NOW)
+def test_cancel_unconfirmed_applications__access_code__not_found_in_pindora(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    application = create_application_with_reservation(
+        confirmation_deadline=DEADLINE_PASSED,
+        access_type=AccessType.ACCESS_CODE,
+    )
+
+    cancel_unconfirmed_applications_task()
+
+    reservation = get_reservation(application)
+    assert reservation.state == ReservationStateChoice.CANCELLED
+
+    assert as_mock(SentryLogger.log_exception).called is False
+    assert len(outbox) == 1
+
+
+@patch_method(PindoraService.reschedule_access_code, side_effect=PindoraAPIError("Pindora error"))
+@patch_method(SentryLogger.log_exception)
+@freeze_time(NOW)
+def test_cancel_unconfirmed_applications__access_code__pindora_error(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    application = create_application_with_reservation(
+        confirmation_deadline=DEADLINE_PASSED,
+        access_type=AccessType.ACCESS_CODE,
+    )
+    section = ApplicationSection.objects.get(application=application)
+
+    cancel_unconfirmed_applications_task()
+
+    reservation = get_reservation(application)
+    assert reservation.state == ReservationStateChoice.CANCELLED
+
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {
+        "details": "Pindora: Failed to reschedule the access code of a cancelled unconfirmed application.",
+        "application_section": section.pk,
+    }
     assert len(outbox) == 1
 
 
