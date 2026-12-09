@@ -3019,6 +3019,11 @@ msgstr ""
 "angiven tid."
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ReservationCancelReason"
+msgid "The application was not confirmed by the deadline."
+msgstr "Ansökan bekräftades inte inom utsatt tid."
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ReservationKind"
 msgid "Direct"
 msgstr ""

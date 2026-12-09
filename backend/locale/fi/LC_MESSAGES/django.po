@@ -3091,6 +3091,11 @@ msgstr ""
 "Varausta ei maksettu tai laskua valittu maksutavaksi määräaikaan mennessä"
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ReservationCancelReason"
+msgid "The application was not confirmed by the deadline."
+msgstr "Hakemusta ei vahvistettu määräaikaan mennessä."
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ReservationKind"
 msgid "Direct"
 msgstr "Suora"

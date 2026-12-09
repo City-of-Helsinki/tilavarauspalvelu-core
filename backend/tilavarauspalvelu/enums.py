@@ -753,12 +753,20 @@ class ReservationCancelReasonChoice(models.TextChoices):
             "The booking was not paid for or invoice was not selected as the payment method by the deadline.",
         ),
     )
+    NOT_CONFIRMED = (
+        "NOT_CONFIRMED",
+        pgettext_lazy(
+            "ReservationCancelReason",
+            "The application was not confirmed by the deadline.",
+        ),
+    )
 
     @classproperty
     def user_selectable(cls) -> list[ReservationCancelReasonChoice]:
         """These reasons are selectable by the user"""
         values = list(cls)
         values.remove(cls.NOT_PAID)
+        values.remove(cls.NOT_CONFIRMED)
         return values  # type: ignore[return-value]
 
 
