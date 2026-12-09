@@ -17,13 +17,18 @@ How to read, list, change and create Jira issues.
 The credentials are the Atlassian email and a classic API token from https://id.atlassian.com/manage-profile/security/api-tokens.
 Do not use a token with scopes. The scripts call the site URL with basic auth, and a token with scopes works only through `api.atlassian.com`.
 
-If the directory `/run/secrets/jira` exists, the scripts next to this file read the credentials from the files
+If `ATLASSIAN_PROXY_SOCKET` and `ATLASSIAN_PROXY_KEY` are set, the scripts send their requests through the Atlassian proxy
+of the app that runs the AI. The app adds the login, so nothing asks the user and the scripts never see the credentials.
+The key works only during the turn it was given to. If a script fails with "The proxy key is missing or no longer valid",
+the command was started in an earlier turn. Run it again. If the proxy says it could not read the Atlassian login, stop and tell the user.
+
+Otherwise, if the directory `/run/secrets/jira` exists, the scripts next to this file read the credentials from the files
 `/run/secrets/jira/username` and `/run/secrets/jira/token`. Use this in a container. Mount both files there as secrets.
 `username` is the Atlassian email. `token` is the API token. If one of the files is missing, the scripts fail.
 Nothing asks the user before the scripts read the files. In the container's Claude settings, add `Read(//run/secrets/**)`
 to `permissions.deny`. The `skill-script-guard` hook blocks shell commands that name `/run/secrets/jira`.
 
-If the directory does not exist, the scripts read the credentials from 1Password with `op read`.
+If neither is set up, the scripts read the credentials from 1Password with `op read`.
 1Password asks the user to unlock. Wait for it.
 
 The 1Password setup is as follows. If a call fails because of it, stop and tell the user which part is missing:
@@ -39,7 +44,7 @@ The 1Password setup is as follows. If a call fails because of it, stop and tell 
 | `ATLASSIAN_OP_VAULT`    | Vault that has the item, for example `Private`.       |
 | `ATLASSIAN_OP_ITEM`     | Name of the item, for example `Jira API key`.         |
 
-Never print the credentials, read the credential files or call `op` for them yourself. Use only the scripts.
+Never print the credentials or the proxy key, read the credential files, call the proxy or call `op` for them yourself. Use only the scripts.
 
 ## 2. Run a script
 
