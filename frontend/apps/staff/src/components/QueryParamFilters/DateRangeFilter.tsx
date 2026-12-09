@@ -34,7 +34,12 @@ export function ControlledDateRangeFilter<T extends FieldValues>({
   control,
 }: ControlledDateRangeFilterProps<T>): ReactElement {
   const { t } = useTranslation();
-  const { field: fieldBegin, fieldState: fieldStateBegin } = useController({ name: nameBegin, control });
+  // The schema puts the range error on the end field, so a change in the begin field must validate it again
+  const { field: fieldBegin, fieldState: fieldStateBegin } = useController({
+    name: nameBegin,
+    control,
+    rules: { deps: [nameEnd] },
+  });
   const { field: fieldEnd, fieldState: fieldStateEnd } = useController({ name: nameEnd, control });
 
   const beginFilter = fieldBegin.value;

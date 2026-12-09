@@ -1,6 +1,5 @@
 // A decimal number input that accepts a comma or a dot as the decimal separator.
 // It is a text input, because a number input does not accept a comma in all browsers.
-// With isInteger, it accepts only whole numbers.
 // Use this only outside a react-hook-form form.
 // In a form, use ControlledNumberInput. It uses this input when isInteger is false.
 import React, { useState } from "react";
@@ -13,8 +12,6 @@ export type DecimalInputProps = Readonly<{
   onChange: (value: number | null) => void;
   // a minus sign is allowed only if min is negative or not set
   min?: number;
-  // ignore the decimal separators
-  isInteger?: boolean;
   required?: boolean;
   label: string;
   tooltipText?: string;
@@ -27,8 +24,6 @@ export type DecimalInputProps = Readonly<{
 
 const DECIMAL_PATTERN = /^\d*([.,]\d*)?$/;
 const SIGNED_DECIMAL_PATTERN = /^-?\d*([.,]\d*)?$/;
-const INTEGER_PATTERN = /^\d*$/;
-const SIGNED_INTEGER_PATTERN = /^-?\d*$/;
 
 function parseDecimal(text: string): number | null {
   return toNumber(text.replace(",", "."));
@@ -42,19 +37,11 @@ function formatDecimal(value: number | null | undefined): string {
   return String(value).replace(".", ",");
 }
 
-function getPattern(isInteger: boolean, isNegativeAllowed: boolean): RegExp {
-  if (isInteger) {
-    return isNegativeAllowed ? SIGNED_INTEGER_PATTERN : INTEGER_PATTERN;
-  }
-  return isNegativeAllowed ? SIGNED_DECIMAL_PATTERN : DECIMAL_PATTERN;
-}
-
 export function DecimalInput({
   id,
   value,
   onChange,
   min,
-  isInteger = false,
   required,
   label,
   helperText,
@@ -76,7 +63,7 @@ export function DecimalInput({
   }
 
   const isNegativeAllowed = min == null || min < 0;
-  const pattern = getPattern(isInteger, isNegativeAllowed);
+  const pattern = isNegativeAllowed ? SIGNED_DECIMAL_PATTERN : DECIMAL_PATTERN;
 
   // A change that does not give a decimal number is ignored, so typing and pasting work the same way.
   const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +79,7 @@ export function DecimalInput({
     <TextInput
       value={text}
       onChange={handleChange}
-      inputMode={isInteger ? "numeric" : "decimal"}
+      inputMode="decimal"
       required={required}
       id={id}
       label={label}

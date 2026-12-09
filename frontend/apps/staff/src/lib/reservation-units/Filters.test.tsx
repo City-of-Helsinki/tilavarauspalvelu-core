@@ -76,7 +76,7 @@ describe("reservation-units Filters", () => {
     expect(params.get("search")).toBe("sauna");
   });
 
-  it("ignores the decimal separators in the number of persons", async () => {
+  it("blocks the decimal separators in the number of persons", async () => {
     const user = userEvent.setup();
     const setSearchParams = vi.fn();
     mockUseSearchParams.mockReturnValue(new URLSearchParams(""));
@@ -86,7 +86,7 @@ describe("reservation-units Filters", () => {
 
     const input = screen.getByPlaceholderText("filters:placeholder.maxPersonsGte");
     await user.type(input, "1.5,2");
-    expect(input).toHaveValue("152");
+    expect(input).toHaveValue(152);
     await user.click(screen.getByTestId("searchButton"));
 
     expect(setSearchParams).toHaveBeenCalledTimes(1);
