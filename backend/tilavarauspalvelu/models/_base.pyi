@@ -17,15 +17,15 @@ _TRow_co = TypeVar("_TRow_co", covariant=True, default=_TModel_co)
 _TMPTTModel_co = TypeVar("_TMPTTModel_co", bound=MPTTModel, covariant=True)
 _TTreeRow_co = TypeVar("_TTreeRow_co", covariant=True, default=_TMPTTModel_co)
 
-# Design choices of this stub. Tested with django-stubs 6.1.2 and mypy 2.4.1.
+# Design choices of this stub. Tested with django-stubs 6.1.3 and mypy 2.4.1.
 #
 # - `values`, `values_list`, `dates` and `datetimes` return `Self`, so that the custom queryset methods stay
 #   available. django-stubs returns a plain `QuerySet`.
 # - `values` accepts only field names as positional arguments. django-stubs also accepts expressions,
 #   but Django raises a `TypeError` for them.
-# - The row type still works. The django-stubs plugin picks its `values` and `values_list` hooks by method name,
-#   and it checks only that the class has `QuerySet` as a base. If a later django-stubs version changes this,
-#   the row types break.
+# - The row type still works. The django-stubs plugin picks its `values` and `values_list` hooks by method name.
+#   It finds the custom queryset type from the `QuerySet` base, or from the second type argument
+#   of the `Manager` base. If a later django-stubs version changes this, the row types break.
 # - `dates` and `datetimes` have no plugin hook, so their row type stays the model. This is a known inaccuracy.
 # - `union`, `intersection`, `difference`, `__and__` and `__or__` accept only the same queryset type.
 #   django-stubs accepts any `QuerySet`, and for `__and__` and `__or__` any `QuerySet` of the same model.
@@ -133,7 +133,7 @@ class TranslatedModelQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
     def annotate_fallback_translation(self, *, field: str) -> Self: ...
     def order_by_translated(self, *, field: str, language: Literal["en", "sv"], desc: bool = False) -> Self: ...
 
-class ModelManager(Manager[_TModel], Generic[_TModel, _TQuerySet]):  # noqa: UP046
+class ModelManager(Manager[_TModel, _TQuerySet], Generic[_TModel, _TQuerySet]):  # noqa: UP046
     model: type[_TModel]
     name: str
     creation_counter: int
