@@ -6,73 +6,96 @@
 
 - Never use prettier, since this project uses `oxfmt` instead.
 - `oxlint` with type checks is the linter. Use it via `just fe lint-fix`. Its rules are in `.oxlintrc.json`.
-- CSS is linted separately with `stylelint`. Use it via `just fe lint-css`. Its rules are in `.stylelintrc.json`.
+- CSS is linted separately with `stylelint`. Use it via `just fe lint-css`. Its rules are in `stylelint.config.cjs` per
+  app.
 - `oxfmt` is the formatter. Use it via `just fe format`. Its rules are in `.oxfmtrc.json`.
 - Do not restate the above-mentioned rules in code review.
-- Accept what the formatter and linter want. If an autofix rewrites code, keep the rewrite.
-- Fix the code instead of disabling a lint rule. If a rule truly does not fit then disable it for one line only, with
-  the reason in the same comment.
+- Accept what the formatter and linter want. If a formatter rewrites imports or other code, keep the rewrite. Do not
+  revert an autofix for any reason.
 - Use helpers in `ui/src/modules/` for common tasks, such as date parsing and formatting, instead of writing your own.
+- Never use classes except for overriding library functionality.
+- Use the same supported browser features that NextJs supports by default.
 
 ## Readability
 
-The `Readability` rules in [backend code style](./backend-code-style.md) apply here too, except for the rules about
-Python keyword arguments, `getattr`, and `setattr` and passing mode flags to a helper. In TypeScript:
-
+- Use unabbreviated names for classes, functions, and variables except for lambdas where captured variables should
+  follow the standard practice and uncaptured should use short abrevations.
+- Extract a lambda to a regular function when it's long or defines multiple local variables.
+- Name a thing for the work it does, so a reader who knows the module can guess the body from the name.
+- Check the names already in the module before adding one. Make sure the reader can tell two similar names apart.
+- Extract a helper for one self-contained job that a reader understands from its name alone
+- Never add positional boolean args to functions.
 - Write out each prop by name at the call site. Do not build an object only to spread it into props.
   Spreads are fine where a library gives the object, such as `{...register("name")}`,
   and in a wrapper that passes `{...rest}` to the component it wraps.
 - Read and write each property by its name. Do not build a property name from a string.
   The exception is a translation key that the type is checked for, such as an enum value.
 - Use `== null` and `!= null` to check for `null`.
-- Use `isVariableName` and `hasVariableName` for boolean props and state, and functions which return a boolean. Use
-  `variableName` for other types.
-- Don't use variable names in plural, rather using e.g. `variableNameList` for names which are arrays or  
-  lists, and `variableNameListItem` for the members in said array.
+- Use `isVariableName`, `hasVariableName`, or `canVariable` for boolean props and state, and functions which return a
+  boolean unless they map directly to standard html attributes or React conventions. Use `variableName` for other types.
+- Don't use variable names in plural. Use a postfix to signify that it's a container e.g. `variableNameList` for an
+  array.
 - When declaring a props type, append `Props` to the component or hook name.
 
 ## Code comments
 
-The `Code comments` rules in [backend code style](./backend-code-style.md) apply to every comment you write
-in the frontend, including comments in tests and in JSX.
+These rules are strict. They cover every comment you write, including comments in migrations and in tests.
+
+- Never comment what the code clearly says. If a reader gets it from the code in a few seconds, delete the comment.
+- Only add one when the code is complex or surprising without context. Say why, not what.
+- Comment on the current state of the code, and only on facts you can point at.
+- Never write about how the code used to work or what it replaced.
+- Never write about what the code might become, unless that really matters, like future proofing work that is going to
+  happen.
+- Never claim that something will never happen or never change.
+- Never praise or defend the code. Do not explain that a choice is clever, careful, or better than another one.
+- Keep a comment to one or two plain sentences. If it needs a paragraph, change the code instead.
+- State a thing once. Two copies of one note drift apart, and then one of them is a lie.
+- A comment that implies something the code no longer does is worse than no comment at all.
+
+Before you call the work done, read every comment you added again and delete the ones these rules do not allow.
 
 ## Components
 
 - Write function components. Use named exports. Only a page file has a default export.
-- Type props as `Readonly<{...}>`. Name the type `<ComponentName>Props` when the file has one component.
+- Type props as `Readonly<{...}>`.
 - Prefer to export only one component from a file, except for re-exports. Small components that only this file uses can
   stay in the same file.
 - Move data logic out of a large component into a `use<Thing>` hook in the same file.
   Move the hook to `hooks/` when another file needs it.
 - Use the generated fragment type for a prop that holds GraphQL data, such as `ReservationTitleSectionFieldsFragment`.
   Do not write the type by hand.
+- Prefer to use of HDS components unless the functionality or styling is completely different.
+- Never use HDS Link.
 
 ## Styling
 
 - Use `styled-components`. Put the styled components for one component at the top of its file,
   or in a `styles.tsx` next to it when there are many.
 - Prefix a prop that only styling reads with `$`, such as `$isSummary`, so it does not reach the DOM.
-- Use HDS tokens and the CSS variables in `styles/variables.css`. Do not hard-code colours and sizes.
-- Use the shared styled components in `ui/src/styled` before you write a new one.
+- Use HDS tokens and the CSS variables in `styles/variables.css`. Do not hard-code colours and sizes except for a few
+  pixel transformations that are highly case specific.
+- Precise per pixel offsetting should be the last tool. When needed it should use translate or transform not padding.
+- Use the shared styled components in `styled` before you write a new one.
 
 ## Forms
 
-- Use `react-hook-form` with a Zod schema through `zodResolver`.
+- If the form requires validation use `react-hook-form` with a Zod schema through `zodResolver`.
 - Put the schema in the `schemas/` directory of the app, or in `ui/src/schemas` when both apps use it.
 
 ## Text and dates
 
 - Every text that a user reads comes from a translation key. Use `useTranslation` from `next-i18next/pages`.
   Write keys as `namespace:key`.
-- Use the helpers in `ui/src/modules/date-utils` to parse and format dates. They handle the Helsinki time zone.
+- Use the helpers in `ui/src/modules/date-utils` to parse and format dates.
 
 ## Accessibility
 
 - Every interactive element works with a keyboard and has an accessible name.
 - Prefer a native element or an HDS component to a `div` with a `role`.
-- For the calendar, read the ADRs in `docs/adr/` first.
 
 ## Error handling
 
-- Show mutation errors to the user with the helpers in `ui/src/hooks/useDisplayError.ts` and `ui/src/components/toast.tsx`.
-- Never show the raw message of a caught error to the user. Show a translated, fixed message instead.
+- Show mutation errors to the user with the helpers in `ui/src/hooks/useDisplayError.ts` and
+  `ui/src/components/toast.tsx`.
+- Never show the raw message of a caught error to the user. Show a translated message instead.
