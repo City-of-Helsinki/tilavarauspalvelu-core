@@ -50,6 +50,16 @@ export function getClientUrl(req: NextRequest): URL {
   return new URL(`${url.pathname}${url.search}`, origin);
 }
 
+// Link preview bots, such as the WhatsApp one, do not keep cookies, so they never get the csrftoken cookie.
+const LINK_PREVIEW_BOT_USER_AGENT =
+  /WhatsApp\/|facebookexternalhit|Slackbot|TelegramBot|Twitterbot|LinkedInBot|Discordbot|SkypeUriPreview/;
+
+/// Check if the request comes from a bot that fetches a link to show a preview of it in a chat app
+/// @param req - NextRequest
+export function isLinkPreviewBot(req: NextRequest): boolean {
+  return LINK_PREVIEW_BOT_USER_AGENT.test(req.headers.get("user-agent") ?? "");
+}
+
 /// check if csrftoken is missing and construct redirect url for it
 /// if we should redirect then construct the backend url with (original) req url as the return address
 /// The backend is at getBrowserApiBaseUrl. When it is empty, the backend is on the same origin as the client.
