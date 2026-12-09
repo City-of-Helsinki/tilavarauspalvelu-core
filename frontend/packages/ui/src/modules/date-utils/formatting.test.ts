@@ -230,6 +230,16 @@ describe("formatting", () => {
       expect(result).toBe("20:00–24:00");
     });
 
+    it("shows a slot from midnight to midnight as a whole day", () => {
+      const result = formatTimeRange(0, 0);
+      expect(result).toBe("0:00–24:00");
+    });
+
+    it("shows only the begin time when the begin and the end are the same", () => {
+      const result = formatTimeRange(60, 60);
+      expect(result).toBe("1:00");
+    });
+
     it("shows only the begin time without an end", () => {
       const result = formatTimeRange(20 * 60, null);
       expect(result).toBe("20:00");
