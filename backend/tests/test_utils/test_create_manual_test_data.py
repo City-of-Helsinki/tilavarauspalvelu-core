@@ -183,14 +183,14 @@ def test_create_open_manual_test_round__round_is_open() -> None:
     assert application_round.application_form == ApplicationFormType.DEFAULT_FORM
     assert application_round.terms_of_use_id == "KUVAnupa"
 
-    reservation_unit_names = sorted(application_round.reservation_units.values_list("name_fi", flat=True))
+    reservation_unit_names = sorted(application_round.reservation_units.values_list("name_fi", flat=True), key=str)
     assert reservation_unit_names == [
         "KAUSIVARAUS yksikkö Bänditila (MANUAALITESTAUS)",
         "KAUSIVARAUS yksikkö Kerhohuone (MANUAALITESTAUS)",
         "KAUSIVARAUS yksikkö Liikuntasali (MANUAALITESTAUS)",
     ]
 
-    purpose_names = sorted(application_round.purposes.values_list("name_fi", flat=True))
+    purpose_names = sorted(application_round.purposes.values_list("name_fi", flat=True), key=str)
     assert purpose_names == [
         "Harrastustoiminta, bändi ja musiikki",
         "Harrastustoiminta, muu",
@@ -379,7 +379,7 @@ def test_create_open_paid_manual_test_round__round_is_open() -> None:
     assert application_round.public_display_begins_at == local_datetime(2029, 12, 31, 1, 30)
     assert application_round.public_display_ends_at == local_datetime(2035, 1, 2, 1, 30)
 
-    reservation_unit_names = sorted(application_round.reservation_units.values_list("name_fi", flat=True))
+    reservation_unit_names = sorted(application_round.reservation_units.values_list("name_fi", flat=True), key=str)
     assert reservation_unit_names == [
         "MAKSULLINEN yksikkö Kokoushuone (MANUAALITESTAUS)",
         "MAKSULLINEN yksikkö Liikuntahalli, A-osa (MANUAALITESTAUS)",
@@ -1061,7 +1061,7 @@ def test_create_manual_test_data__removes_the_named_round(round_argument: str, r
     output = run_command("--remove", round_argument)
 
     unit_names = Unit.objects.values_list("name_fi", flat=True)
-    remaining_unit_names = sorted(unit_names)
+    remaining_unit_names = sorted(unit_names, key=str)
     kept_unit_names = sorted(unit_name for unit_name in MANUAL_TEST_ROUND_NAMES if unit_name != round_name)
     assert remaining_unit_names == kept_unit_names
     assert output == f"Removed the round '{round_argument}'.\n"
