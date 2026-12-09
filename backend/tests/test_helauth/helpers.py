@@ -190,13 +190,18 @@ class ErrorResponse:
     status_code: int
     error: str | None = None
     """OAuth error code in a JSON body."""
+    error_description: str | None = None
+    """OAuth error description in a JSON body."""
     text: str = ""
     """Body of a response that has no OAuth error code."""
 
     @property
     def body(self) -> str:
         if self.error is not None:
-            return json.dumps({"error": self.error})
+            body = {"error": self.error}
+            if self.error_description is not None:
+                body["error_description"] = self.error_description
+            return json.dumps(body)
         return self.text
 
 

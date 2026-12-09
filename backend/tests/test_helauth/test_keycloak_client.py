@@ -106,11 +106,15 @@ def test_keycloak_client__refresh_token__user_without_social_auth(keycloak: Fake
 
 
 @patch_method(SentryLogger.log_message)
-def test_keycloak_client__refresh_token__expired_refresh_token(keycloak: FakeKeycloak) -> None:
+def test_keycloak_client__refresh_token__invalid_grant_with_unknown_description(keycloak: FakeKeycloak) -> None:
     user = UserFactory.create_profile_user()
     assert user.current_social_auth is not None
     refresh_token = user.current_social_auth.extra_data["refresh_token"]
-    keycloak.refresh_error_responses[refresh_token] = ErrorResponse(status_code=400, error="invalid_grant")
+    keycloak.refresh_error_responses[refresh_token] = ErrorResponse(
+        status_code=400,
+        error="invalid_grant",
+        error_description="Unexpected refresh token error",
+    )
     session: dict[str, Any] = {}
 
     token = KeyCloakClient.refresh_token(user=user, session=session)
@@ -125,7 +129,7 @@ def test_keycloak_client__refresh_token__expired_refresh_token(keycloak: FakeKey
                 "code": "reauthentication_required",
                 "provider_code": "invalid_grant",
                 "status_code": 400,
-                "detail": "",
+                "detail": "Unexpected refresh token error",
             },
         },
         level="error",
@@ -133,6 +137,29 @@ def test_keycloak_client__refresh_token__expired_refresh_token(keycloak: FakeKey
 
     social_auth = user.social_auth.get()
     assert social_auth.extra_data["refresh_token"] == refresh_token
+
+
+@pytest.mark.parametrize("error_description", ["Token is not active", "Session not active"])
+@patch_method(SentryLogger.log_message)
+def test_keycloak_client__refresh_token__expected_expired_token_or_ended_session(
+    keycloak: FakeKeycloak,
+    error_description: str,
+) -> None:
+    user = UserFactory.create_profile_user()
+    assert user.current_social_auth is not None
+    refresh_token = user.current_social_auth.extra_data["refresh_token"]
+    keycloak.refresh_error_responses[refresh_token] = ErrorResponse(
+        status_code=400,
+        error="invalid_grant",
+        error_description=error_description,
+    )
+    session: dict[str, Any] = {}
+
+    token = KeyCloakClient.refresh_token(user=user, session=session)
+
+    assert token is None
+    assert session == {"keycloak_refresh_token_expired": True}
+    as_mock(SentryLogger.log_message).assert_not_called()
 
 
 @patch_method(SentryLogger.log_message)
