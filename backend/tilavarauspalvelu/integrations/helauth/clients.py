@@ -81,12 +81,14 @@ class KeyCloakClient(BaseExternalServiceClient):
             # The OAuth backend types the response as a plain dict.
             response: RefreshResponse = cls.oidc_backend.refresh_token(token=keycloak_refresh_token)  # type: ignore[assignment]
         except SocialAuthBaseException as error:
-            # Catch known error for expired keycloak refresh token. This cannot be solved without a
-            # logging out and back in again. Set a flag in the session which is used by the
-            # `KeycloakRefreshTokenExpiredMiddleware` middleware to set a response header to indicate
-            # to frontend that the token is expired.
+            # A rejected refresh token requires the user to log in again. Set a flag in the session
+            # which is used by `KeycloakRefreshTokenExpiredMiddleware` to notify the frontend.
             if error.provider_code == "invalid_grant":
                 session["keycloak_refresh_token_expired"] = True
+
+                # Expired tokens and ended Keycloak sessions are expected and do not need a Sentry event.
+                if error.detail in {"Token is not active", "Session not active"}:
+                    return None
 
             details: dict[str, Any] = {
                 "user": user.pk,
