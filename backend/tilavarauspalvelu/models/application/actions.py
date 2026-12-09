@@ -19,7 +19,6 @@ from tilavarauspalvelu.models import (
     Reservation,
     ReservationUnitOption,
 )
-from tilavarauspalvelu.tasks import create_statistics_for_reservations_task
 from utils.date_utils import local_datetime, utc_datetime
 from utils.external_service.errors import ExternalServiceError
 
@@ -103,23 +102,21 @@ class ApplicationActions:
                 state__in=ReservationStateChoice.states_going_to_occur,
             )
 
-            # Evaluate before the update, since cancelled reservations no longer match the filters.
-            reservation_pks = list(reservations.values_list("pk", flat=True))
+            # Evaluate before the cancellations, since cancelled reservations no longer match the filters.
             section_pks_with_access_codes = reservations.requires_active_access_code().values(
                 "reservation_series__allocated_time_slot__reservation_unit_option__application_section"
             )
             sections_with_access_codes = list(ApplicationSection.objects.filter(pk__in=section_pks_with_access_codes))
+            reservations_to_cancel = list(reservations)
 
-            if not reservation_pks:
+            if not reservations_to_cancel:
                 return
 
-            Reservation.objects.filter(pk__in=reservation_pks).update(
-                state=ReservationStateChoice.CANCELLED,
-                cancel_reason=ReservationCancelReasonChoice.NOT_CONFIRMED,
-            )
-
-        if settings.SAVE_RESERVATION_STATISTICS:
-            create_statistics_for_reservations_task.delay(reservation_pks=reservation_pks)
+            # Save each reservation separately, so that the cancellations are in the audit log.
+            for reservation in reservations_to_cancel:
+                reservation.state = ReservationStateChoice.CANCELLED
+                reservation.cancel_reason = ReservationCancelReasonChoice.NOT_CONFIRMED
+                reservation.save(update_fields=["state", "cancel_reason"])
 
         for section in sections_with_access_codes:
             # A failed reschedule must not stop the cancellations of the other applications.
