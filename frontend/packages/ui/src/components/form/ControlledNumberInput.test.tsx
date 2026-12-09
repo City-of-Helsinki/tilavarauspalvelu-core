@@ -7,7 +7,7 @@ import { ControlledNumberInput } from "./ControlledNumberInput";
 
 type FormValues = { amount: number | null };
 
-type InputProps = { isInteger?: boolean; min?: number; defaultValue?: number | null };
+type InputProps = { isInteger: boolean; min?: number; defaultValue?: number | null };
 
 function NumberInputForm({ isInteger, min, defaultValue = null }: Readonly<InputProps>) {
   const { control, reset } = useForm<FormValues>({ defaultValues: { amount: defaultValue } });
@@ -39,7 +39,7 @@ function renderIntegerInput(props: Omit<InputProps, "isInteger"> = {}) {
 }
 
 function renderDecimalInput(props: Omit<InputProps, "isInteger"> = {}) {
-  const { view, ...rest } = renderForm(props);
+  const { view, ...rest } = renderForm({ ...props, isInteger: false });
   return { ...rest, view, input: view.getByRole("textbox", { name: "Amount" }) };
 }
 

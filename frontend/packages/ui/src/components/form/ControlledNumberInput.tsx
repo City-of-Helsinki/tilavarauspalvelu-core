@@ -1,7 +1,7 @@
 // The number input for a react-hook-form form. It sends null for an empty field, never NaN.
 // With isInteger, it is a number input that blocks the keys and the pasted text that give a non-integer.
-// Without isInteger, it is a DecimalInput that accepts a comma or a dot as the decimal separator.
-// Use this for all number fields in forms, so that a field cannot get the wrong input by accident.
+// With isInteger={false}, it is a DecimalInput that accepts a comma or a dot as the decimal separator.
+// Use this for all number fields in forms. isInteger is required, so that each field selects its input.
 import React from "react";
 import { useController } from "react-hook-form";
 import type { FieldValues, UseControllerProps } from "react-hook-form";
@@ -15,7 +15,7 @@ interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
   min?: number;
   // only for isInteger. The schema must check the max of a decimal value.
   max?: number;
-  isInteger?: boolean;
+  isInteger: boolean;
   required?: boolean;
   label: string;
   tooltipText?: string;
