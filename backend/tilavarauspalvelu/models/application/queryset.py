@@ -14,7 +14,7 @@ from tilavarauspalvelu.enums import (
     ApplicationSubscriptionStatus,
     ReservationStateChoice,
 )
-from tilavarauspalvelu.models import Application, ApplicationSection, Unit
+from tilavarauspalvelu.models import Application, ApplicationSection, Reservation, Unit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
 from utils.date_utils import local_date, local_datetime, utc_datetime
 from utils.mixins import SerializableModelManagerMixin
@@ -118,8 +118,6 @@ class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application
         Cancel the future reservations of paid applications that the applicants did not confirm
         before the confirmation deadline of their round.
         """
-        from tilavarauspalvelu.models import Reservation
-
         # The past paid reservations of a cancelled application still require confirmation.
         # Without this filter, the task would check the application again on every run.
         application_pk = OuterRef("pk")
