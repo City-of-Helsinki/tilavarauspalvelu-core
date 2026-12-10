@@ -354,7 +354,9 @@ export function SuitableTimeRangeForm({
           <EmptyList>{t("application:TimeSelector.form.empty")}</EmptyList>
         ) : (
           <>
-            <H5 id={`${id}-list-label`}>{t("application:TimeSelector.form.listLabel")}</H5>
+            <H5 as="h4" id={`${id}-list-label`}>
+              {t("application:TimeSelector.form.listLabel")}
+            </H5>
             <TimeList aria-labelledby={`${id}-list-label`} $columnCount={selectedWeekdayList.length}>
               {listed.map(({ weekday: day, beginMinutes, endMinutes, data }, position) => {
                 const priority = priorityKey(data.priority);

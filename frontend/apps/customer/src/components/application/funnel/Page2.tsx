@@ -160,11 +160,17 @@ function ApplicationSectionTimePicker({
       key={aes.pk}
       id={getSectionId(sectionIndex)}
       heading={aes.name}
+      // The page subtitle above the sections is an h2.
+      headingLevel={3}
       theme="thin"
     >
       {/* Show the page 1 answers so the user does not need to go back to check them */}
       {section != null && (
-        <ApplicationSectionSummary applicationSection={convertApplicationSectionPage1(section)} name={section.name} />
+        <ApplicationSectionSummary
+          applicationSection={convertApplicationSectionPage1(section)}
+          name={section.name}
+          headingLevel={4}
+        />
       )}
       <TimeSelectorForm
         index={sectionIndex}
