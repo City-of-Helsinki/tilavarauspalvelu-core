@@ -342,16 +342,16 @@ def use_retries(attempts: int = 1) -> Generator[None]:
         stamina.set_testing(is_testing)
 
 
-# Recorded from the webshop test environment on 2026-12-10.
-# The order has no items. The test webshop does not save the subscription type yet, so "type" is "order".
+# Recorded from the webshop test environment on 2026-12-10, for an order without items.
+# The test webshop does not save the subscription type yet, so "namespace" and "type" are changed.
 create_subscription_order_response: dict[str, Any] = {
     "orderId": "57869a32-4243-3c78-8289-3427d7cf3abb",
-    "namespace": "tilanvaraus_dev",
+    "namespace": "tilanvaraus",
     "user": "736a63a0-9644-4d47-8ae3-cdf0535e45ec",
     "createdAt": "2026-12-10T10:58:27.935",
     "items": [],
     "status": "draft",
-    "type": "order",
+    "type": "subscription",
     "subscriptionId": None,
     "invoice": None,
     "checkoutUrl": (
