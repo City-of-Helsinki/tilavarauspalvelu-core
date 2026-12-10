@@ -30,6 +30,8 @@ class PriceComponent(models.Model):
         on_delete=models.CASCADE,
     )
     kind = TextChoicesField(enum=PriceComponentKind, default=PriceComponentKind.BASE)
+    # Only for admins, so it has no translations.
+    description = models.TextField(blank=True, default="")
 
     valid_from = models.DateField()
     valid_until = models.DateField(null=True, blank=True)  # Exclusive
