@@ -156,7 +156,7 @@ class ApplicationActions:
         EmailService.send_seasonal_booking_application_not_confirmed_email(application=application)
 
     def _get_first_invoicing_date(self) -> datetime.date:
-        """The local date of the last reservation in the first local calendar month that has reservations."""
+        """The last local date of the first local calendar month that has reservations going to occur."""
         reservations = Reservation.objects.filter(
             reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=self.application,
             state__in=ReservationStateChoice.states_going_to_occur,
@@ -169,10 +169,6 @@ class ApplicationActions:
             raise MissingValueError(msg)
 
         first_date = local_date_of(first_begins_at)
-        first_month_begins_at = local_datetime(first_date.year, first_date.month, 1)
-        next_month_begins_at = first_month_begins_at + relativedelta(months=1)
 
-        reservations_in_first_month = reservations.filter(begins_at__lt=next_month_begins_at)
-        last_begins_at = reservations_in_first_month.order_by("-begins_at").values_list("begins_at", flat=True)[0]
-
-        return local_date_of(last_begins_at)
+        # 'relativedelta' moves day 31 to the last day of a shorter month.
+        return first_date + relativedelta(day=31)
