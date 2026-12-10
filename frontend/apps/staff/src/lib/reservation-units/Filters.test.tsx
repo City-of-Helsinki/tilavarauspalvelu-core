@@ -75,4 +75,39 @@ describe("reservation-units Filters", () => {
     const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
     expect(params.get("search")).toBe("sauna");
   });
+
+  it("blocks the decimal separators in the number of persons", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams(""));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters options={EMPTY_OPTIONS} onChangedCriteria={onChangedCriteria} />);
+
+    const input = screen.getByPlaceholderText("filters:placeholder.maxPersonsGte");
+    await user.type(input, "1.5,2");
+    expect(input).toHaveValue(152);
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(setSearchParams).toHaveBeenCalledTimes(1);
+    const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
+    expect(params.get("maxPersonsGte")).toBe("152");
+  });
+
+  it.for([{ query: "maxPersonsGte=20&maxPersonsLte=10" }, { query: "surfaceAreaGte=100&surfaceAreaLte=50" }])(
+    "does not search with $query",
+    async ({ query }) => {
+      const user = userEvent.setup();
+      const setSearchParams = vi.fn();
+      mockUseSearchParams.mockReturnValue(new URLSearchParams(query));
+      mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+      render(<Filters options={EMPTY_OPTIONS} onChangedCriteria={onChangedCriteria} />);
+
+      await user.click(screen.getByTestId("searchButton"));
+
+      expect(await screen.findByText("forms:errors.Max can't be less than min")).toBeInTheDocument();
+      expect(setSearchParams).not.toHaveBeenCalled();
+    }
+  );
 });

@@ -4,7 +4,7 @@
 // Use this for all number fields in forms. isInteger is required, so that each field selects its input.
 import React from "react";
 import { useController } from "react-hook-form";
-import type { FieldValues, UseControllerProps } from "react-hook-form";
+import type { FieldPath, FieldValues, UseControllerProps } from "react-hook-form";
 import { NumberInput, Tooltip } from "hds-react";
 import { filterEmpty, toNumber } from "@ui/modules/helpers";
 import { DecimalInput } from "./DecimalInput";
@@ -17,10 +17,13 @@ interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
   max?: number;
   isInteger: boolean;
   required?: boolean;
+  // the fields to validate again when this field changes, for example the other end of a range
+  deps?: Array<FieldPath<T>>;
   label: string;
   tooltipText?: string;
   helperText?: string;
   errorText?: string;
+  placeholder?: string;
   afterChange?: (value: number | null) => void;
   style?: React.CSSProperties;
   className?: string;
@@ -34,9 +37,11 @@ export function ControlledNumberInput<T extends FieldValues>({
   max,
   isInteger,
   required,
+  deps,
   label,
   helperText,
   errorText,
+  placeholder,
   afterChange,
   style,
   className,
@@ -44,7 +49,7 @@ export function ControlledNumberInput<T extends FieldValues>({
 }: ControllerProps<T>) {
   const {
     field: { value, onChange },
-  } = useController({ control, name, rules: { required } });
+  } = useController({ control, name, rules: { required, deps } });
 
   const handleValue = (val: number | null) => {
     onChange(val);
@@ -62,6 +67,7 @@ export function ControlledNumberInput<T extends FieldValues>({
         label={label}
         helperText={helperText}
         errorText={errorText}
+        placeholder={placeholder}
         style={style}
         className={className}
         tooltipText={tooltipText}
@@ -80,6 +86,7 @@ export function ControlledNumberInput<T extends FieldValues>({
       label={label}
       helperText={helperText}
       errorText={errorText}
+      placeholder={placeholder}
       style={style}
       className={className}
       tooltipText={tooltipText}
@@ -98,6 +105,7 @@ type IntegerInputProps = Readonly<{
   tooltipText?: string;
   helperText?: string;
   errorText?: string;
+  placeholder?: string;
   style?: React.CSSProperties;
   className?: string;
 }>;
@@ -113,6 +121,7 @@ function IntegerInput({
   label,
   helperText,
   errorText,
+  placeholder,
   style,
   className,
   tooltipText,
@@ -144,8 +153,12 @@ function IntegerInput({
   };
 
   // NOTE the value must be "" for an empty field, otherwise it defaults to 0
+  // The HDS type leaves out placeholder, but the component gives it to the input element.
+  // The search filters need it, because their range inputs have no label text.
+  const inputProps = { placeholder };
   return (
     <NumberInput
+      {...inputProps}
       value={value ?? ""}
       onChange={handleChange}
       onKeyDown={handleKeyDown}

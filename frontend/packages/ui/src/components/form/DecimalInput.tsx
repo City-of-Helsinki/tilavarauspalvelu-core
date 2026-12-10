@@ -17,6 +17,7 @@ export type DecimalInputProps = Readonly<{
   tooltipText?: string;
   helperText?: string;
   errorText?: string;
+  placeholder?: string;
   style?: React.CSSProperties;
   className?: string;
 }>;
@@ -45,6 +46,7 @@ export function DecimalInput({
   label,
   helperText,
   errorText,
+  placeholder,
   style,
   className,
   tooltipText,
@@ -82,6 +84,7 @@ export function DecimalInput({
       id={id}
       label={label}
       helperText={helperText}
+      placeholder={placeholder}
       errorText={filterEmpty(errorText) ?? undefined}
       invalid={filterEmpty(errorText) != null}
       style={style}

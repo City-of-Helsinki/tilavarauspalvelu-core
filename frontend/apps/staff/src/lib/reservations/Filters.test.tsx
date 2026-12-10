@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Filters } from "./Filters";
@@ -98,5 +98,83 @@ describe("reservations Filters", () => {
     );
 
     expect(screen.getByLabelText("filters:label.searchReservation")).toBeInTheDocument();
+  });
+
+  it("accepts a decimal comma in the price", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    // A value in the more filters opens them
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("maxPrice=10"));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters />);
+
+    await user.type(screen.getByPlaceholderText("filters:placeholder.minPrice"), "6,5");
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(setSearchParams).toHaveBeenCalledTimes(1);
+    const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
+    expect(params.get("minPrice")).toBe("6.5");
+    expect(params.get("maxPrice")).toBe("10");
+  });
+
+  it.for([
+    { query: "minPrice=12&maxPrice=6", error: "forms:errors.Max can't be less than min" },
+    { query: "dateGte=19.10.2026&dateLte=8.10.2026", error: "forms:errors.End date can't be before begin date" },
+    {
+      query: "createdAtGte=19.10.2026&createdAtLte=8.10.2026",
+      error: "forms:errors.End date can't be before begin date",
+    },
+    { query: "dateGte=40.10.2026&dateLte=1.11.2026", error: "forms:errors.Invalid date" },
+  ])("does not search with $query", async ({ query, error }) => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams(query));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters />);
+
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(await screen.findByText(error)).toBeInTheDocument();
+    expect(setSearchParams).not.toHaveBeenCalled();
+  });
+
+  it("removes the price range error when the user fixes the min price", async () => {
+    const user = userEvent.setup();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("minPrice=12&maxPrice=6"));
+    mockUseSetSearchParams.mockReturnValue(vi.fn());
+
+    render(<Filters />);
+
+    await user.click(screen.getByTestId("searchButton"));
+    expect(await screen.findByText("forms:errors.Max can't be less than min")).toBeInTheDocument();
+
+    const minPrice = screen.getByPlaceholderText("filters:placeholder.minPrice");
+    await user.clear(minPrice);
+    await user.type(minPrice, "5");
+
+    await waitFor(() => expect(screen.queryByText("forms:errors.Max can't be less than min")).not.toBeInTheDocument());
+  });
+
+  it("removes the date range error when the user fixes the begin date", async () => {
+    const user = userEvent.setup();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("dateGte=19.10.2026&dateLte=8.10.2026"));
+    mockUseSetSearchParams.mockReturnValue(vi.fn());
+
+    render(<Filters />);
+
+    await user.click(screen.getByTestId("searchButton"));
+    expect(await screen.findByText("forms:errors.End date can't be before begin date")).toBeInTheDocument();
+
+    const dateGte = screen.getByPlaceholderText("filters:placeholder.dateGte");
+    await user.clear(dateGte);
+    await user.type(dateGte, "1.10.2026");
+    // The date input sends its value when it loses focus
+    await user.tab();
+
+    await waitFor(() =>
+      expect(screen.queryByText("forms:errors.End date can't be before begin date")).not.toBeInTheDocument()
+    );
   });
 });
