@@ -287,6 +287,37 @@ def test_reservation_price__ends_before_it_begins(graphql: GraphQLClient) -> Non
     assert response.error_code() == error_codes.PRICE_CALCULATION_FAILED
 
 
+def test_reservation_price__interval_limit_is_real_time(graphql: GraphQLClient) -> None:
+    reservation_unit = ReservationUnitFactory.create(payment_type=PaymentType.ON_SITE)
+    pricing_group = PricingGroupFactory.create()
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=pricing_group,
+        begins=JAN_1,
+    )
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=JAN_1,
+        price_unit=PriceUnit.FIXED,
+        amount=Decimal(10),
+        tax_level=TaxLevelFactory.create(rates__percentage=Decimal(0)),
+    )
+
+    # Summer time begins on 2026-03-29 and on 2027-03-28. The wall clock gives 366 days and 30 minutes,
+    # but only 365 days, 23 hours and 30 minutes pass.
+    query = build_query(
+        "reservationPrice",
+        fields="total",
+        reservation_unit=reservation_unit.pk,
+        begins_at=local_datetime(2026, 3, 28, 12).isoformat(),
+        ends_at=local_datetime(2027, 3, 29, 12, 30).isoformat(),
+    )
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert response.first_query_object == {"total": "10.00"}
+
+
 def test_reservation_price__interval_too_long(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create()
 
