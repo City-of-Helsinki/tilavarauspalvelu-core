@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Fetch one Figma node as JSON and as a rendered PNG through the Figma REST API, and cache both.
+# Usage: figma-node <Figma URL with node-id> [--json-only | --image-only] [--scale <0.01-4>] [--refresh]
+set -euo pipefail
+
+usage() {
+  {
+    echo "Usage: figma-node <Figma URL with node-id> [--json-only | --image-only] [--scale <0.01-4>] [--refresh]"
+    echo "  e.g. figma-node 'https://www.figma.com/design/<file key>/<name>?node-id=10353-13686'"
+  } >&2
+  exit 2
+}
+
+url="" want_json=true want_image=true scale=1 refresh=false
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --json-only) want_image=false ;;
+    --image-only) want_json=false ;;
+    --scale) [[ $# -ge 2 ]] || usage; scale="$2"; shift ;;
+    --refresh) refresh=true ;;
+    -*) usage ;;
+    *) [[ -z "$url" ]] || usage; url="$1" ;;
+  esac
+  shift
+done
+[[ -n "$url" ]] || usage
+[[ "$want_json" == true || "$want_image" == true ]] || { echo "Use only one of --json-only and --image-only." >&2; exit 2; }
+[[ "$scale" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Not a scale: $scale" >&2; exit 2; }
+
+if [[ "$url" =~ ^https://(www\.)?figma\.com/(design|file|proto)/([A-Za-z0-9]+)(/[^?#]*)?\?(.*\&)?node-id=([0-9]+)[-:]([0-9]+)([\&#].*)?$ ]]; then
+  file_key="${BASH_REMATCH[3]}"
+  node_id="${BASH_REMATCH[6]}:${BASH_REMATCH[7]}"
+else
+  echo "Not a Figma URL with a node-id: $url" >&2
+  usage
+fi
+
+cache_dir="${FIGMA_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/figma}"
+node_dir="$cache_dir/$file_key"
+base="$node_dir/${node_id/:/-}"
+if [[ "$scale" == 1 ]]; then png="$base.png"; else png="$base@${scale}x.png"; fi
+json="$base.json"
+log="$cache_dir/calls.log"
+mkdir -p "$node_dir"
+touch "$log"
+
+need_json=false need_image=false
+[[ "$want_json" == true && ( "$refresh" == true || ! -s "$json" ) ]] && need_json=true
+[[ "$want_image" == true && ( "$refresh" == true || ! -s "$png" ) ]] && need_image=true
+
+# Count the Tier 1 calls of this month from the log. The log has one line per call:
+# <UTC time> <tab> <endpoint> <tab> <file key> <tab> <node id> <tab> <HTTP status>
+month_calls() {
+  awk -F'\t' -v m="$(date -u +%Y-%m)" 'substr($1, 1, 7) == m && ($2 == "nodes" || $2 == "images")' "$log" | wc -l
+}
+
+if [[ "$need_json" == true || "$need_image" == true ]]; then
+  account="${FIGMA_OP_ACCOUNT:-vincit.1password.eu}"
+  vault="${FIGMA_OP_VAULT:-Employee}"
+  item="${FIGMA_OP_ITEM:-Figma API Key}"
+  token="$(op read --account "$account" "op://$vault/$item/credential")"
+  [[ "$token" == figd_* ]] || { echo "The credential field of \"$item\" in the $vault vault is not a Figma token (figd_...)." >&2; exit 1; }
+  curl_config="header = \"X-Figma-Token: $token\""
+fi
+
+# Call a Tier 1 endpoint. Arguments: endpoint name for the log, API path, output file.
+api() {
+  local name="$1" path="$2" out="$3" headers status
+  headers="$(mktemp)"
+  status="$(printf '%s\n' "$curl_config" \
+    | curl --silent --show-error --max-time 300 --config - --dump-header "$headers" --output "$out" \
+      --write-out '%{http_code}' "https://api.figma.com/v1/$path")" || { rm -f "$headers"; echo "The request to $path failed." >&2; exit 1; }
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name" "$file_key" "$node_id" "$status" >>"$log"
+  if [[ "$status" != 200 ]]; then
+    echo "Figma returned HTTP $status for $path:" >&2
+    grep -i '^\(retry-after\|x-figma-rate-limit-type\|x-figma-plan-tier\|x-figma-upgrade-link\):' "$headers" >&2 || true
+    head -c 500 "$out" >&2; echo >&2
+    rm -f "$headers" "$out"
+    exit 1
+  fi
+  rm -f "$headers"
+}
+
+if [[ "$need_json" == true ]]; then
+  api nodes "files/$file_key/nodes?ids=$node_id" "$json.part"
+  jq -e --arg id "$node_id" '.nodes[$id].document' "$json.part" >/dev/null \
+    || { rm -f "$json.part"; echo "The response has no node $node_id." >&2; exit 1; }
+  mv "$json.part" "$json"
+fi
+
+if [[ "$need_image" == true ]]; then
+  api images "images/$file_key?ids=$node_id&format=png&scale=$scale" "$png.part.json"
+  image_url="$(jq -r --arg id "$node_id" '.images[$id] // empty' "$png.part.json")"
+  rm -f "$png.part.json"
+  [[ "$image_url" == https://* ]] || { echo "Figma rendered no image for node $node_id." >&2; exit 1; }
+  curl --silent --show-error --fail --max-time 120 --output "$png.part" "$image_url"
+  mv "$png.part" "$png"
+fi
+
+summary='{}'
+if [[ -s "$json" ]]; then
+  summary="$(jq --arg id "$node_id" '.nodes[$id] as $n | $n.document as $d | {
+    file: .name,
+    file_last_modified: .lastModified,
+    node: $d.name,
+    type: $d.type,
+    width: $d.absoluteBoundingBox.width,
+    height: $d.absoluteBoundingBox.height,
+    node_types: ([$d | .. | objects | select(has("id") and has("type")) | .type] | group_by(.) | map({(.[0]): length}) | add),
+    components: ([($n.componentSets // {})[].name, ($n.components // {})[].name] | unique),
+    styles: ([($n.styles // {})[] | "\(.styleType) \(.name)"] | unique),
+    texts: [$d | .. | objects | select(.type == "TEXT" and has("id")) | .characters]
+  }' "$json")"
+fi
+
+jq --null-input --argjson s "$summary" \
+  --arg json "$([[ "$want_json" == true ]] && echo "$json")" \
+  --arg png "$([[ "$want_image" == true ]] && echo "$png")" \
+  --argjson fetched "$([[ "$need_json" == true || "$need_image" == true ]] && echo true || echo false)" \
+  --argjson calls "$(month_calls)" \
+  '{json_file: ($json | select(. != "")), png_file: ($png | select(. != "")),
+    from_cache: ($fetched | not), tier1_calls_this_month: $calls} + $s'
