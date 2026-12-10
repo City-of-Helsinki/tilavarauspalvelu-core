@@ -451,6 +451,8 @@ class Common(Environment):
     VERKKOKAUPPA_NAMESPACE = values.StringValue()
     VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES = values.IntegerValue(default=10)
     VERKKOKAUPPA_NEW_LOGIN = values.BooleanValue(default=True)
+    # Paid applications create real subscription orders only after the webshop supports them in the environment.
+    VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = values.BooleanValue(default=False)
     VERKKOKAUPPA_TIMEZONE = zoneinfo.ZoneInfo("Europe/Helsinki")
     VERKKOKAUPPA_API_KEY = values.StringValue()
 

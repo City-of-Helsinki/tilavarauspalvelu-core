@@ -74,6 +74,10 @@ class ApplicationActions:
         if settings.MOCK_VERKKOKAUPPA_API_ENABLED:
             return create_mock_verkkokauppa_subscription_order(self.application)
 
+        if not settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED:
+            msg = "Subscription orders are not enabled in the webshop."
+            raise ApplicationSubscriptionOrderCreationError(msg)
+
         invoicing_date = self._get_first_invoicing_date()
         order_params = get_verkkokauppa_subscription_order_params(self.application, invoicing_date=invoicing_date)
 
