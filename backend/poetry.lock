@@ -1380,14 +1380,14 @@ pyzstd = ["pyzstd (>=0.15)"]
 
 [[package]]
 name = "django-resilient-logger"
-version = "3.1.1"
+version = "3.2.0"
 description = "A module that provides django-specific resilient logger module."
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "django_resilient_logger-3.1.1-py3-none-any.whl", hash = "sha256:cdbd74dc05955e585ea51c6486c9fb428278b66d7f2bc007fc2c34744c4c7000"},
-    {file = "django_resilient_logger-3.1.1.tar.gz", hash = "sha256:d7427613b9e7ecac7166e05a89208c517eae3898bdb3224126cd436ba0dcf5b8"},
+    {file = "django_resilient_logger-3.2.0-py3-none-any.whl", hash = "sha256:e18d633f276c8f8021017e21876148d446aff60d833afb774ec7b9d2b8da8856"},
+    {file = "django_resilient_logger-3.2.0.tar.gz", hash = "sha256:61bf8553ad72ed9ab9ad765e8e317ba1f8324ea46498f3eb4eb612bbc53567d8"},
 ]
 
 [package.dependencies]
@@ -4122,4 +4122,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "68d743bff096cb9fc0eb8e52f9b26ae76379ad45dda74cdc1d5a8616243ade01"
+content-hash = "2504e267815b9215fe7238749ef421a7526056ef618c6f33ac085846c85bab9e"
