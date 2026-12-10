@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('tilavarauspalvelu', '0200_application_round_confirmation_deadline_and_merchant'),
+        ('tilavarauspalvelu', '0200_application_round_confirmation_deadline'),
     ]
 
     operations = [
@@ -25,7 +25,6 @@ class Migration(migrations.Migration):
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('confirmed_at', models.DateTimeField(blank=True, null=True)),
                 ('application', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='subscription', to='tilavarauspalvelu.application')),
-                ('merchant', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='application_subscriptions', to='tilavarauspalvelu.paymentmerchant')),
             ],
             options={
                 'verbose_name': 'application subscription',
