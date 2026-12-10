@@ -1150,10 +1150,6 @@ msgid "Application section cannot have both a sport and an other sport set."
 msgstr "Hakemuksen osalla ei voi olla sekä lajia että muuta lajia."
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
-msgid "Merchant"
-msgstr "Kauppias"
-
-#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Remote order ID"
 msgstr "Ulkoinen tilaustunniste"
@@ -1176,10 +1172,6 @@ msgstr "Kieli"
 #: tilavarauspalvelu/admin/reservation/form.py
 msgid "Confirmed at"
 msgstr "Vahvistettu"
-
-#: tilavarauspalvelu/admin/application_subscription/admin.py
-msgid "The merchant of the application round when the subscription was created"
-msgstr "Hakukierroksen kauppias tilauksen luontihetkellä"
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/payment_order/admin.py

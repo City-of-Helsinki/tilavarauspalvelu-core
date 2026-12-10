@@ -29,13 +29,6 @@ class ApplicationSubscription(models.Model):
         related_name="subscription",
         on_delete=models.CASCADE,
     )
-    # The merchant of the application round when the subscription was created.
-    # Renewals use this merchant, even if the merchant of the round changes.
-    merchant = models.ForeignKey(
-        "tilavarauspalvelu.PaymentMerchant",
-        related_name="application_subscriptions",
-        on_delete=models.PROTECT,
-    )
 
     remote_id = models.UUIDField(unique=True)
     subscription_id = models.UUIDField(unique=True, blank=True, null=True)
