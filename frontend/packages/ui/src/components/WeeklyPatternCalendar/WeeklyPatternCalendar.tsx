@@ -240,7 +240,19 @@ function WeeklyPatternTable<TData extends CalendarData>(
 
   return (
     <>
-      {alternative && <SkipLink href={`#${alternative.id}`}>{alternative.label}</SkipLink>}
+      {alternative && (
+        <SkipLink
+          href={`#${alternative.id}`}
+          onClick={(event) => {
+            if (alternative.onFollow != null) {
+              event.preventDefault();
+              alternative.onFollow();
+            }
+          }}
+        >
+          {alternative.label}
+        </SkipLink>
+      )}
       <WeeklyPatternRoot ref={rootRef} className={className} style={style}>
         {/* A visual copy of the weekday header that stays at the top of the page. See WeeklyPatternStickyHeader. */}
         <WeeklyPatternStickyHeader ref={stickyHeaderRef} aria-hidden="true" data-testid="weekly-pattern__sticky-header">
