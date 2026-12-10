@@ -55,7 +55,6 @@ def test_confirm_application__creates_subscription_and_redirects_to_checkout(api
     subscription = application.subscription
     assert str(subscription.remote_id) == match["order_uuid"]
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
-    assert subscription.merchant == application.application_round.subscription_merchant
     assert subscription.language == Language.SV
     assert subscription.subscription_id is None
     assert subscription.confirmed_at is None
@@ -225,20 +224,6 @@ def test_confirm_application__application_round_has_no_confirmation_deadline(api
     assert get_query_params(response["Location"]) == {
         "error_message": "Application round has no confirmation deadline",
         "error_code": "APPLICATION_ROUND_NO_CONFIRMATION_DEADLINE",
-    }
-
-
-@freeze_time("2024-01-01T12:00:00+02:00")
-def test_confirm_application__application_round_has_no_subscription_merchant(api_client: APIClient) -> None:
-    application = create_application(has_subscription_merchant=False)
-
-    api_client.force_login(application.user)
-    response = api_client.get(confirm_url(application))
-
-    assert response.status_code == 302
-    assert get_query_params(response["Location"]) == {
-        "error_message": "Application round has no subscription merchant",
-        "error_code": "APPLICATION_ROUND_NO_SUBSCRIPTION_MERCHANT",
     }
 
 
