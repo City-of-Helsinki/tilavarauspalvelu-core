@@ -322,6 +322,7 @@ def test_confirm_application__confirmation_deadline_not_yet_passed(api_client: A
 @patch_method(SentryLogger.log_exception)
 def test_confirm_application__subscription_creation_failed(api_client: APIClient, settings: Settings) -> None:
     settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
     application = create_application()
 
     api_client.force_login(application.user)
@@ -343,12 +344,35 @@ def test_confirm_application__subscription_creation_failed(api_client: APIClient
 
 
 @freeze_time("2024-01-01T12:00:00+02:00")
+@patch_method(VerkkokauppaAPIClient.request)
+def test_confirm_application__subscription_orders_not_enabled(api_client: APIClient, settings: Settings) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = False
+    application = create_application()
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+    assert get_query_params(response["Location"]) == {
+        "error_message": "Subscription for application could not be created in verkkokauppa",
+        "error_code": "APPLICATION_SUBSCRIPTION_CREATION_FAILED",
+    }
+
+    application.refresh_from_db()
+    assert not hasattr(application, "subscription")
+
+    assert as_mock(VerkkokauppaAPIClient.request).call_count == 0
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
 @patch_method(
     VerkkokauppaAPIClient.request,
     return_value=ResponseMock(status_code=201, json_data=create_subscription_order_response),
 )
 def test_confirm_application__creates_subscription_order_in_webshop(api_client: APIClient, settings: Settings) -> None:
     settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
     settings.VERKKOKAUPPA_NEW_LOGIN = True
     application = create_application_with_reservations(
         states_by_begins_at={local_datetime(2024, 2, 5, 18, 0): ReservationStateChoice.CONFIRMED},
@@ -399,6 +423,7 @@ def test_confirm_application__invoicing_date_is_last_reservation_of_first_month(
     settings: Settings,
 ) -> None:
     settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
     application = create_application_with_reservations(
         states_by_begins_at={
             local_datetime(2024, 1, 29, 18, 0): ReservationStateChoice.CANCELLED,
