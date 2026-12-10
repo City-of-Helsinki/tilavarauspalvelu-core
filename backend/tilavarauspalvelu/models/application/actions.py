@@ -1,6 +1,7 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import transaction
 
@@ -155,7 +156,7 @@ class ApplicationActions:
         EmailService.send_seasonal_booking_application_not_confirmed_email(application=application)
 
     def _get_first_invoicing_date(self) -> datetime.date:
-        """The date of the last reservation in the first calendar month that has reservations."""
+        """The local date of the last reservation in the first local calendar month that has reservations."""
         reservations = Reservation.objects.filter(
             reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=self.application,
             state__in=ReservationStateChoice.states_going_to_occur,
@@ -163,20 +164,15 @@ class ApplicationActions:
 
         first_begins_at = reservations.order_by("begins_at").values_list("begins_at", flat=True).first()
 
-        # Only an application with a paid reservation that is going to occur requires confirmation.
         if first_begins_at is None:
-            msg = "An application that requires confirmation has a reservation that is going to occur."
+            msg = "The application is validated to have a paid reservation that is going to occur."
             raise MissingValueError(msg)
 
         first_date = local_date_of(first_begins_at)
-        reservations_in_first_month = reservations.filter(
-            begins_at__year=first_date.year,
-            begins_at__month=first_date.month,
-        )
-        last_begins_at = reservations_in_first_month.order_by("-begins_at").values_list("begins_at", flat=True).first()
+        first_month_begins_at = local_datetime(first_date.year, first_date.month, 1)
+        next_month_begins_at = first_month_begins_at + relativedelta(months=1)
 
-        if last_begins_at is None:
-            msg = "The first month of reservations has a reservation."
-            raise MissingValueError(msg)
+        reservations_in_first_month = reservations.filter(begins_at__lt=next_month_begins_at)
+        last_begins_at = reservations_in_first_month.order_by("-begins_at").values_list("begins_at", flat=True)[0]
 
         return local_date_of(last_begins_at)

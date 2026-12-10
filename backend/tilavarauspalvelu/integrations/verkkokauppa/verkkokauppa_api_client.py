@@ -141,7 +141,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             order = Order.from_json(response_json)
 
         except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_params=order_params)
+            # The caller logs the error to Sentry with the application.
             msg = f"{action_fail}: {err!s}"
             raise CreateOrderError(msg) from err
 

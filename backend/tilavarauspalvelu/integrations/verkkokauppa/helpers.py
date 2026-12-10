@@ -213,9 +213,8 @@ def get_verkkokauppa_subscription_order_params(
     """The order with which the applicant confirms the application before the confirmation deadline of its round."""
     confirmation_deadline = application.application_round.confirmation_deadline
 
-    # Callers check that the round has a confirmation deadline.
     if confirmation_deadline is None:
-        msg = "The application round of a subscription order has a confirmation deadline."
+        msg = "The application round is validated to have a confirmation deadline."
         raise MissingValueError(msg)
 
     return CreateSubscriptionOrderParams(

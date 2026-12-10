@@ -25,10 +25,13 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from utils.date_utils import local_datetime
 
-from tests.helpers import ResponseMock, as_mock, exact, patch_method
-from tests.test_integrations.test_verkkokauppa.helpers import (
+from tests.helpers import (
+    ResponseMock,
+    as_mock,
     create_order_validation_error_response,
     create_subscription_order_response,
+    exact,
+    patch_method,
 )
 
 if TYPE_CHECKING:
@@ -462,7 +465,7 @@ def test_verkkokauppa__create_subscription_order__raises_exception_if_status_is_
         VerkkokauppaAPIClient.create_subscription_order(order_params=create_subscription_order_params)
 
     assert as_mock(SentryLogger.log_message).call_count == 1
-    assert as_mock(SentryLogger.log_exception).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 0
 
 
 @patch_method(
