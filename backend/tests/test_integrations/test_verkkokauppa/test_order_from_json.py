@@ -100,6 +100,22 @@ def test_order_from_json__missing_fields__subscription_id() -> None:
     assert order.subscription_id is None
 
 
+def test_order_from_json__missing_fields__prices_and_customer() -> None:
+    data = copy.deepcopy(order_json)
+    data["items"] = []
+    data.pop("priceNet")
+    data.pop("priceVat")
+    data.pop("priceTotal")
+    data.pop("customer")
+    order = Order.from_json(data)
+
+    assert order.items == []
+    assert order.price_net is None
+    assert order.price_vat is None
+    assert order.price_total is None
+    assert order.customer is None
+
+
 def test_order_from_json__created_at_no_milliseconds() -> None:
     """Verkkokauppa API does not return milliseconds in the createdAt field, if the seconds is zero."""
     data = copy.deepcopy(order_json)
