@@ -108,6 +108,7 @@ def project_sentry_transport() -> Iterator[EnvelopeCollector]:
         yield transport
     finally:
         sentry_sdk.get_global_scope().set_client(previous_client)
+        sentry_sdk.get_isolation_scope().clear_breadcrumbs()
 
 
 @pytest.fixture
