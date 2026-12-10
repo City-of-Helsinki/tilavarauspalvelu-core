@@ -88,6 +88,7 @@
       "secondary": "Other suitable time slots",
       "open": "Reservable in this space"
     },
+    "skipToForm": "Skip to the form for adding times",
     "announcements": {
       "painted": "Added",
       "erased": "Removed"

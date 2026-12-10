@@ -1008,6 +1008,23 @@ function getPickedLabel(form: HTMLElement, label: string): string {
 }
 
 describe("TimeSelector form alternative", () => {
+  test("has a skip link from the calendar that opens the form tab and moves the focus to it", async () => {
+    const user = userEvent.setup();
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    expect(view.queryByTestId("time-selector__form-0")).not.toBeInTheDocument();
+    const link = view.getByRole("link", { name: "application:TimeSelector.skipToForm" });
+    expect(link).toHaveAttribute("href", "#time-selector__form-0");
+
+    await user.click(link);
+
+    expect(view.getByRole("tab", { name: "application:TimeSelector.formLabel" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(view.getByRole("tabpanel")).toHaveFocus();
+    expect(within(view.getByRole("tabpanel")).getByTestId("time-selector__form-0")).toBeInTheDocument();
+  });
+
   test("names the priority and the problem of each listed time in text, not only in colour", async () => {
     const user = userEvent.setup();
     const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });

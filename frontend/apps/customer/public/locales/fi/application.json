@@ -88,6 +88,7 @@
       "secondary": "Vaihtoehtoinen toive",
       "open": "Varattavissa tässä tilassa"
     },
+    "skipToForm": "Siirry lomakkeeseen, jolla voit lisätä aikoja",
     "announcements": {
       "painted": "Lisätty",
       "erased": "Poistettu"
