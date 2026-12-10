@@ -129,10 +129,6 @@ def test_subscription_webhook__repeated_event_does_nothing(
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
     settings.SEND_EMAILS = True
-    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
-        status_code=200,
-        json_data=get_subscription_order_response,
-    )
     confirmed_at = local_datetime()
     subscription = create_draft_subscription()
     subscription.status = ApplicationSubscriptionStatus.CONFIRMED
@@ -144,12 +140,13 @@ def test_subscription_webhook__repeated_event_does_nothing(
         response = api_client.post(reverse("subscription-list"), data=subscription_created_event, format="json")
 
     assert response.status_code == 200, response.data
-    assert response.data == {"message": "Application subscription confirmed successfully"}
+    assert response.data == {"message": "Application subscription is already confirmed"}
 
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
     assert subscription.confirmed_at == confirmed_at
 
+    assert as_mock(VerkkokauppaAPIClient.request).call_count == 0
     assert len(outbox) == 0
 
 
