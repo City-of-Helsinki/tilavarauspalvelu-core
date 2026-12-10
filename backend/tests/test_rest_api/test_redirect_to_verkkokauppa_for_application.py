@@ -406,7 +406,7 @@ def test_confirm_application__creates_subscription_order_in_webshop(api_client: 
         "user": "736a63a0-9644-4d47-8ae3-cdf0535e45ec",
         "language": "sv",
         "type": "subscription",
-        "invoicingDate": "2024-02-05",
+        "invoicingDate": "2024-02-29",
         "lastValidPurchaseDateTime": "2024-01-16T00:30:00",
         "items": [],
         "customer": {
@@ -430,7 +430,7 @@ def test_confirm_application__creates_subscription_order_in_webshop(api_client: 
     VerkkokauppaAPIClient.request,
     return_value=ResponseMock(status_code=201, json_data=create_subscription_order_response),
 )
-def test_confirm_application__invoicing_date_is_last_reservation_of_first_month(
+def test_confirm_application__invoicing_date_is_last_day_of_first_month(
     api_client: APIClient,
     settings: Settings,
 ) -> None:
@@ -439,11 +439,9 @@ def test_confirm_application__invoicing_date_is_last_reservation_of_first_month(
     application = create_application_with_reservations(
         states_by_begins_at={
             local_datetime(2024, 1, 29, 18, 0): ReservationStateChoice.CANCELLED,
-            local_datetime(2024, 2, 5, 18, 0): ReservationStateChoice.CONFIRMED,
-            local_datetime(2024, 2, 26, 18, 0): ReservationStateChoice.CONFIRMED,
-            local_datetime(2024, 2, 28, 18, 0): ReservationStateChoice.DENIED,
-            # 2024-02-29 22:30 in UTC, which is March in local time.
-            local_datetime(2024, 3, 1, 0, 30): ReservationStateChoice.CONFIRMED,
+            # 2024-01-31 22:30 in UTC, which is February in local time.
+            local_datetime(2024, 2, 1, 0, 30): ReservationStateChoice.CONFIRMED,
+            local_datetime(2024, 3, 4, 18, 0): ReservationStateChoice.CONFIRMED,
         },
     )
 
@@ -453,4 +451,4 @@ def test_confirm_application__invoicing_date_is_last_reservation_of_first_month(
     assert response.status_code == 302
 
     request_json = as_mock(VerkkokauppaAPIClient.request).call_args.kwargs["json"]
-    assert request_json["invoicingDate"] == "2024-02-26"
+    assert request_json["invoicingDate"] == "2024-02-29"
