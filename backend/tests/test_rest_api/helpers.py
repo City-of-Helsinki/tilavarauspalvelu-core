@@ -8,12 +8,7 @@ from tilavarauspalvelu.enums import ReservationStateChoice
 from utils.date_utils import local_datetime
 from utils.utils import update_query_params
 
-from tests.factories import (
-    ApplicationSectionFactory,
-    PaymentMerchantFactory,
-    ReservationFactory,
-    ReservationSeriesFactory,
-)
+from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory
 from tests.factories.application import ApplicationBuilder
 
 if TYPE_CHECKING:
@@ -39,10 +34,8 @@ def create_application(
     *,
     amount: Decimal = Decimal(10),
     confirmation_deadline: datetime.datetime | None = CONFIRMATION_DEADLINE,
-    has_subscription_merchant: bool = True,
     round_results_sent: bool = True,
 ) -> Application:
-    subscription_merchant = PaymentMerchantFactory.create() if has_subscription_merchant else None
     round_sent_at = local_datetime() if round_results_sent else None
 
     application = (
@@ -50,7 +43,6 @@ def create_application(
         .results_sent(sections=False)
         .create(
             application_round__confirmation_deadline=confirmation_deadline,
-            application_round__subscription_merchant=subscription_merchant,
             application_round__sent_at=round_sent_at,
         )
     )
