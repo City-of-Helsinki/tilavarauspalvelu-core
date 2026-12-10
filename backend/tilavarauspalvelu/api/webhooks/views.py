@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Any
 from rest_framework import viewsets
 from rest_framework.response import Response
 
-from tilavarauspalvelu.enums import OrderStatus
+from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, OrderStatus
 from tilavarauspalvelu.exceptions import ApplicationSubscriptionConfirmError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import GetOrderError
@@ -214,6 +214,11 @@ class WebhookSubscriptionViewSet(viewsets.ViewSet):
             SentryLogger.log_message(f"Verkkokauppa: {msg}", details=serializer.validated_data)
             return Response(data={"message": msg}, status=404)
 
+        is_confirmed = application_subscription.status == ApplicationSubscriptionStatus.CONFIRMED
+        if is_confirmed and application_subscription.subscription_id == subscription_id:
+            msg = "Application subscription is already confirmed"
+            return Response(data={"message": msg}, status=200)
+
         try:
             webshop_order = VerkkokauppaAPIClient.get_order(order_uuid=order_id)
         except GetOrderError:
@@ -226,21 +231,22 @@ class WebhookSubscriptionViewSet(viewsets.ViewSet):
             SentryLogger.log_message(f"Verkkokauppa: {msg}", details=serializer.validated_data)
             return Response(data={"message": msg}, status=404)
 
-        # The webshop can send the event before it links the subscription to the order.
-        # An error response makes the webshop send the event again later.
-        if webshop_order.subscription_id is None:
-            msg = "Order is not linked to a subscription yet"
-            SentryLogger.log_message(f"Verkkokauppa: {msg}", details=serializer.validated_data)
-            return Response(data={"message": msg}, status=409)
-
         if webshop_order.subscription_id != subscription_id:
-            msg = "Subscription ID does not match the subscription ID of the order"
+            # The webshop can send the event before it links the subscription to the order.
+            # An error response makes the webshop send the event again later.
+            if webshop_order.subscription_id is None:
+                msg = "Order is not linked to a subscription yet"
+                status = 409
+            else:
+                msg = "Subscription ID does not match the subscription ID of the order"
+                status = 400
+
             details = {
                 **serializer.validated_data,
                 "webshop_order_subscription_id": webshop_order.subscription_id,
             }
             SentryLogger.log_message(f"Verkkokauppa: {msg}", details=details)
-            return Response(data={"message": msg}, status=400)
+            return Response(data={"message": msg}, status=status)
 
         try:
             application_subscription.actions.confirm(subscription_id=subscription_id)
