@@ -291,15 +291,13 @@ class ReservationUnitSerializer(NestingModelSerializer[ReservationUnit]):
         self._validate_price_for_publish(data)
 
     def _validate_price_for_publish(self, data: dict[str, Any]) -> None:
-        # The given pricings are saved after validation, so they are checked here instead of the saved prices.
-        # The pricings must include the active one, and the coverage check of the save does not allow gaps.
+        # The given pricings are saved after validation, so an active one is checked here instead of the saved prices.
+        # The coverage check of the save does not allow gaps. Pricings that begin later need a saved price today.
         own_pricings: list[dict[str, Any]] | None = data.get("own_pricings")
         if own_pricings:
             today = local_date()
-            if not any(pricing["begins"] <= today for pricing in own_pricings):
-                msg = "Not draft reservation unit must have a price in effect today."
-                raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_MISSING_PRICE)
-            return
+            if any(pricing["begins"] <= today for pricing in own_pricings):
+                return
 
         if self.instance is None:
             msg = "Not draft reservation unit must have a price in effect today."
