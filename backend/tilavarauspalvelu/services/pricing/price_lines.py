@@ -8,19 +8,25 @@ from tilavarauspalvelu.models import ReservationPriceLine
 from utils.date_utils import local_date
 from utils.decimal_utils import round_decimal
 
-from .price_calculation import calculate_price_with_data, load_pricing_data
+from .price_calculation import (
+    calculate_price_with_data,
+    calculate_pricing_group_price,
+    load_pricing_data,
+    load_tax_rates,
+)
 
 if TYPE_CHECKING:
     import datetime
 
-    from tilavarauspalvelu.models import PriceOption, Reservation, ReservationUnit
+    from tilavarauspalvelu.models import PriceComponent, PriceOption, PricingGroup, Reservation, ReservationUnit
 
-    from .price_calculation import PriceCalculation, PricingData
+    from .price_calculation import PriceCalculation, PricingData, TaxRates
 
 __all__ = [
     "PriceLines",
     "build_price_lines",
     "build_price_lines_with_data",
+    "build_pricing_group_price_lines",
     "save_reservation_price_lines",
     "set_price_line_taxes",
     "set_reservation_price_lines",
@@ -76,7 +82,36 @@ def build_price_lines_with_data(
         begin=begin,
         end=end,
     )
-    lines = _build_lines(calculation=calculation, price_option=price_option, pricing_data=pricing_data)
+    lines = _build_lines(calculation=calculation, price_option=price_option, tax_rates=pricing_data.tax_rates)
+    return PriceLines(lines=lines, calculation=calculation)
+
+
+def build_pricing_group_price_lines(
+    *,
+    pricing_group: PricingGroup,
+    components: list[PriceComponent],
+    price_option: PriceOption | None,
+    begin: datetime.datetime,
+    end: datetime.datetime,
+) -> PriceLines:
+    """
+    Make the unsaved price lines that a reservation with the given input gets from the given components
+    of a pricing group. No reservation unit is involved, so the calculation has no payment type.
+
+    :param components: The components of the pricing group, saved or not, ordered by their start date.
+    :raises PriceCalculationError: If the price cannot be calculated.
+    """
+    tax_level_pks = {component.tax_level_id for component in components}
+    tax_rates = load_tax_rates(tax_level_pks=tax_level_pks)
+    calculation = calculate_pricing_group_price(
+        pricing_group=pricing_group,
+        components=components,
+        price_option=price_option,
+        payment_type=None,
+        begin=begin,
+        end=end,
+    )
+    lines = _build_lines(calculation=calculation, price_option=price_option, tax_rates=tax_rates)
     return PriceLines(lines=lines, calculation=calculation)
 
 
@@ -135,7 +170,7 @@ def _build_lines(
     *,
     calculation: PriceCalculation,
     price_option: PriceOption | None,
-    pricing_data: PricingData,
+    tax_rates: TaxRates,
 ) -> list[ReservationPriceLine]:
     """Make the unsaved price lines of the calculation, with the tax percentages of today."""
     today = local_date()
@@ -166,7 +201,7 @@ def _build_lines(
             override_amount=None,
             sales_item=component.sales_item,
             tax_level=tax_level,
-            tax_percentage=pricing_data.tax_percentage(tax_level=tax_level, on_date=today),
+            tax_percentage=tax_rates.tax_percentage(tax_level=tax_level, on_date=today),
             vat_code="",
             payment_product=None,
         )
