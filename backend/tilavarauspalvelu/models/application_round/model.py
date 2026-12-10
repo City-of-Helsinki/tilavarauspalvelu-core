@@ -97,13 +97,6 @@ class ApplicationRound(models.Model):
         null=True,
         limit_choices_to=models.Q(terms_type=TermsOfUseTypeChoices.RECURRING),
     )
-    subscription_merchant = models.ForeignKey(
-        "tilavarauspalvelu.PaymentMerchant",
-        related_name="application_rounds",
-        on_delete=models.PROTECT,
-        blank=True,
-        null=True,
-    )
 
     objects: ClassVar[ApplicationRoundManager] = LazyModelManager.new()
     actions: LazyAttribute[ApplicationRoundActions] = LazyModelAttribute.new()

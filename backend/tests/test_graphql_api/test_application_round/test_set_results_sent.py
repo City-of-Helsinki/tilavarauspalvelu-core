@@ -12,7 +12,6 @@ from utils.date_utils import local_datetime
 from tests.factories import (
     ApplicationFactory,
     ApplicationRoundFactory,
-    PaymentMerchantFactory,
     PriceComponentFactory,
     PricingGroupFactory,
     ReservationUnitFactory,
@@ -112,7 +111,6 @@ def test_application_round__set_results_sent__paid_round(graphql: GraphQLClient)
     application_round = ApplicationRoundFactory.create_in_status_handled(
         reservation_units=[reservation_unit],
         confirmation_deadline=local_datetime() + datetime.timedelta(days=14),
-        subscription_merchant=PaymentMerchantFactory.create(),
     )
     ApplicationFactory.create_in_status_handled(application_round=application_round)
 
@@ -131,7 +129,7 @@ def test_application_round__set_results_sent__paid_round(graphql: GraphQLClient)
     assert mock.call_count == 1
 
 
-def test_application_round__set_results_sent__free_round_needs_no_deadline_or_merchant(graphql: GraphQLClient) -> None:
+def test_application_round__set_results_sent__free_round_needs_no_deadline(graphql: GraphQLClient) -> None:
     reservation_unit = create_unit_with_price(amount=Decimal(0))
     application_round = ApplicationRoundFactory.create_in_status_handled(reservation_units=[reservation_unit])
     ApplicationFactory.create_in_status_handled(application_round=application_round)
@@ -151,7 +149,7 @@ def test_application_round__set_results_sent__free_round_needs_no_deadline_or_me
     assert mock.call_count == 1
 
 
-def test_application_round__set_results_sent__paid_round_without_deadline_and_merchant(graphql: GraphQLClient) -> None:
+def test_application_round__set_results_sent__paid_round_without_deadline(graphql: GraphQLClient) -> None:
     reservation_unit = create_unit_with_price(amount=Decimal(10))
     application_round = ApplicationRoundFactory.create_in_status_handled(reservation_units=[reservation_unit])
     ApplicationFactory.create_in_status_handled(application_round=application_round)
@@ -166,7 +164,6 @@ def test_application_round__set_results_sent__paid_round_without_deadline_and_me
     assert response.error_message() == "Mutation was unsuccessful."
     assert response.field_error_messages() == [
         "Application round has paid reservation units but no confirmation deadline.",
-        "Application round has paid reservation units but no subscription merchant.",
     ]
 
     application_round.refresh_from_db()
@@ -180,7 +177,6 @@ def test_application_round__set_results_sent__paid_round_with_passed_deadline(gr
     application_round = ApplicationRoundFactory.create_in_status_handled(
         reservation_units=[reservation_unit],
         confirmation_deadline=local_datetime() - datetime.timedelta(minutes=1),
-        subscription_merchant=PaymentMerchantFactory.create(),
     )
     ApplicationFactory.create_in_status_handled(application_round=application_round)
 
