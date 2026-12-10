@@ -46,6 +46,7 @@ from .types.equipment_category.mutations import (
     EquipmentCategoryUpdateMutation,
 )
 from .types.intended_use.mutations import IntendedUseCreateMutation, IntendedUseUpdateMutation
+from .types.price_option.mutations import PriceOptionCreateMutation, PriceOptionUpdateMutation
 from .types.pricing_group.mutations import PricingGroupComponentsUpdateMutation
 from .types.reservation.mutations import (
     ReservationAdjustTimeMutation,
@@ -114,6 +115,8 @@ __all__ = [
     "EquipmentUpdateMutation",
     "IntendedUseCreateMutation",
     "IntendedUseUpdateMutation",
+    "PriceOptionCreateMutation",
+    "PriceOptionUpdateMutation",
     "PricingGroupComponentsUpdateMutation",
     "RejectAllApplicationOptionsMutation",
     "RejectAllSectionOptionsMutation",
