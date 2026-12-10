@@ -205,6 +205,13 @@ class Order:
         except TypeError, ValueError:
             subscription_id = None
 
+        # The webshop leaves out the prices and the customer of an order without items,
+        # such as a subscription order of a paid application.
+        price_net = json.get("priceNet")
+        price_vat = json.get("priceVat")
+        price_total = json.get("priceTotal")
+        customer = json.get("customer")
+
         try:
             return Order(
                 order_id=uuid.UUID(json["orderId"]),
@@ -212,12 +219,12 @@ class Order:
                 user=json["user"],
                 created_at=parse_datetime(json["createdAt"]),
                 items=[OrderItem.from_json(item) for item in json["items"]],
-                price_net=Decimal(json["priceNet"]),
-                price_vat=Decimal(json["priceVat"]),
-                price_total=Decimal(json["priceTotal"]),
+                price_net=Decimal(price_net) if price_net is not None else None,
+                price_vat=Decimal(price_vat) if price_vat is not None else None,
+                price_total=Decimal(price_total) if price_total is not None else None,
                 checkout_url=json["loggedInCheckoutUrl"] if settings.VERKKOKAUPPA_NEW_LOGIN else json["checkoutUrl"],
                 receipt_url=json["receiptUrl"],
-                customer=OrderCustomer.from_json(json["customer"]),
+                customer=OrderCustomer.from_json(customer) if customer is not None else None,
                 status=json["status"],
                 subscription_id=subscription_id or None,
                 type=json["type"],
