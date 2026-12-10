@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { ReserveeType } from "@gql/gql-types";
-import { createMockApplicationViewFragment } from "@test/application.mocks";
+import { applicationFilledUpTo } from "@test/application.mocks";
 import { ApplicantInfoPreview } from "./ApplicantInfoPreview";
 
 function customRender({
@@ -11,11 +11,9 @@ function customRender({
   applicantType: ReserveeType;
   additionalInformation: string;
 }): ReturnType<typeof render> {
-  const application = {
-    ...createMockApplicationViewFragment({ page: "page3" }),
-    applicantType,
-    additionalInformation,
-  };
+  const application = applicationFilledUpTo({ page: "page3" })
+    .withApplicant({ applicantType, additionalInformation })
+    .build();
   return render(<ApplicantInfoPreview application={application} isSportsForm={false} />);
 }
 

@@ -1,32 +1,26 @@
-import { addDays, addMonths, addYears } from "date-fns";
+import { startOfToday } from "date-fns";
 import { createNodeId } from "ui/src/modules/helpers";
 import {
-  ApplicationFormType,
-  ApplicationRoundReservationCreationStatusChoice,
-  ApplicationRoundStatusChoice,
-  ApplicationSectionStatusChoice,
   ApplicationStatusChoice,
   CreateApplicationDocument,
   MunicipalityChoice,
-  Priority,
   ReserveeType,
-  TermsOfUseTypeChoices,
   UpdateApplicationDocument,
-  Weekday,
 } from "@gql/gql-types";
 import type {
-  AgeGroupNode,
+  ApplicationPage1Query,
   ApplicationPage2Query,
+  ApplicationPage3Query,
+  ApplicationPage4Query,
   ApplicationRoundNode,
   ApplicationViewFragment,
   CreateApplicationMutation,
   CreateApplicationMutationVariables,
-  IntendedUseNode,
   ReservationUnitNode,
   UpdateApplicationMutation,
 } from "@gql/gql-types";
-import { createMockReservationUnit } from "./reservation-unit.mocks";
-import { generateNameFragment, generateTextFragment } from "./test.gql.utils";
+import { ApplicationRoundBuilder } from "./application-round.mocks";
+import { ApplicationSectionBuilder } from "./application-section.mocks";
 import type { CreateGraphQLMocksReturn } from "./test.gql.utils";
 
 export function createApplicationMutationMocks(): CreateGraphQLMocksReturn {
@@ -68,284 +62,186 @@ export function createApplicationMutationMocks(): CreateGraphQLMocksReturn {
   ];
 }
 
-function createMockReservationUnits({ nReservationUnits = 1 }: { nReservationUnits?: number }): ReservationUnitNode[] {
-  return Array.from({ length: nReservationUnits }, (_, i) => createMockReservationUnit({ pk: i + 1 }));
-}
+type ApplicationPage1 = NonNullable<ApplicationPage1Query["application"]>;
+type ApplicationPage2 = NonNullable<ApplicationPage2Query["application"]>;
+type ApplicationPage3 = NonNullable<ApplicationPage3Query["application"]>;
+type ApplicationPage4 = NonNullable<ApplicationPage4Query["application"]>;
+type SectionOf<T extends { readonly applicationSections: ReadonlyArray<unknown> | null }> = NonNullable<
+  T["applicationSections"]
+>[number];
 
-// Create a stable "now" date with zeroed time for deterministic tests
-function getTestBaseDate(): Date {
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  return now;
-}
+type SectionIntersection = SectionOf<ApplicationPage1> &
+  SectionOf<ApplicationPage2> &
+  SectionOf<ApplicationPage3> &
+  SectionOf<ApplicationPage4> &
+  SectionOf<ApplicationViewFragment>;
+// An intersection of array types takes `map` and the other array methods from the first array type only.
+// So the mock types intersect the item types and use a single array type.
+type ItemOf<K extends "reservationUnitOptions" | "suitableTimeRanges"> = SectionOf<ApplicationPage1>[K][number] &
+  SectionOf<ApplicationPage2>[K][number] &
+  SectionOf<ApplicationPage3>[K][number] &
+  SectionOf<ApplicationPage4>[K][number] &
+  SectionOf<ApplicationViewFragment>[K][number];
 
-type ApplicationMockType = NonNullable<ApplicationPage2Query["application"]>;
-type ApplicationSectionMockType = NonNullable<ApplicationMockType["applicationSections"]>[number];
+/// The full reservation unit node is wider than every fragment that reads it.
+export type ReservationUnitOptionMock = Omit<ItemOf<"reservationUnitOptions">, "reservationUnit"> & {
+  readonly reservationUnit: ReservationUnitNode;
+};
+export type SuitableTimeRangeMock = ItemOf<"suitableTimeRanges">;
 
-/// @param page which page is valid (page0 => nothing is valid), preview => it's sent
-function createMockApplicationSection({
-  page = "page0",
-  pk = 1,
-  nReservationUnitOptions = 1,
-}: {
-  page?: PageOptions;
-  pk?: number;
-  nReservationUnitOptions?: number;
-} = {}): ApplicationSectionMockType {
-  const reservationUnitOptions: ApplicationSectionMockType["reservationUnitOptions"] =
-    page !== "page0"
-      ? Array.from({ length: nReservationUnitOptions }).map((_, i) => createReservationUnitOption({ order: i + 1 }))
-      : [];
-
-  const page2Data = {
-    suitableTimeRanges:
-      page === "page0" || page === "page1"
-        ? []
-        : [
-            {
-              id: "SuitableTimeRangeNode:1",
-              pk: 1,
-              beginTime: "08:00",
-              endTime: "16:00",
-              dayOfTheWeek: Weekday.Wednesday,
-              priority: Priority.Primary,
-            },
-          ],
-  };
-
-  if (page !== "page0" && page !== "page1" && page2Data.suitableTimeRanges.length === 0) {
-    throw new Error("SuitableTimeRanges must be filled for page2");
-  }
-
-  // Reservation dates must fall within the application round's reservation period
-  // The round's reservationPeriodBeginDate is 1 month from now, so we use dates relative to that
-  const reservationPeriodStart = addMonths(getTestBaseDate(), 1);
-
-  return {
-    id: createNodeId("ApplicationSectionNode", pk),
-    pk,
-    status: ApplicationSectionStatusChoice.Unallocated,
-    // page 1 data
-    name: "foobar",
-    reservationMinDuration: 2 * 60 * 60,
-    reservationMaxDuration: 4 * 60 * 60,
-    numPersons: 1,
-    reservationsBeginDate: addDays(reservationPeriodStart, 1).toISOString(),
-    reservationsEndDate: addDays(reservationPeriodStart, 30 + 1).toISOString(),
-    appliedReservationsPerWeek: 1,
-    ageGroup: createMockAgeGroupNode(),
-    purpose: createMockIntendedUseNode(),
-    priceOption: null,
-    sport: null,
-    sportOther: "",
-    participantGender: null,
-    leagueLevel: "",
-    multipleReservationsPerDayWish: "",
-    reservationUnitOptions,
-    ...page2Data,
-  };
-}
-
-function createMockAgeGroupNode({ pk = 1 }: { pk?: number } = {}): AgeGroupNode {
-  return {
-    id: createNodeId("AgeGroupNode", 1),
-    pk,
-    minimum: 1,
-    maximum: null,
-  };
-}
-
-function createMockIntendedUseNode({ pk = 1 }: { pk?: number } = {}): IntendedUseNode {
-  return {
-    id: createNodeId("IntendedUseNode", 1),
-    pk,
-    rank: pk,
-    ...generateNameFragment("IntendedUseNode"),
-    imageUrl: null,
-    smallUrl: null,
-  };
-}
-
-type CreateReservationUnitOption = ApplicationSectionMockType["reservationUnitOptions"][0];
-
-function createReservationUnitOption({ order }: { order: number }): CreateReservationUnitOption {
-  const reservationUnit: CreateReservationUnitOption["reservationUnit"] = createMockReservationUnit({ pk: order });
-  return {
-    id: createNodeId("ReservationUnitOptionNode", 1),
-    pk: order,
-    preferredOrder: order,
-    reservationUnit,
-  };
-}
-
-type PageOptions = "page0" | "page1" | "page2" | "page3" | "page4";
-export type CreateMockApplicationFragmentProps = {
-  pk?: number;
-  // completed page
-  page?: PageOptions;
-  notesWhenApplying?: string | null;
-  status?: ApplicationStatusChoice;
-  nReservationUnitOptions?: number;
-  nSections?: number;
-  applicationForm?: ApplicationFormType;
+/// The widest section that any funnel page or the application view reads.
+export type ApplicationSectionMock = Omit<SectionIntersection, "reservationUnitOptions" | "suitableTimeRanges"> & {
+  readonly reservationUnitOptions: ReadonlyArray<ReservationUnitOptionMock>;
+  readonly suitableTimeRanges: ReadonlyArray<SuitableTimeRangeMock>;
 };
 
-export function createMockApplicationFragment({
-  pk = 1,
-  page = "page0",
-  notesWhenApplying = "Notes when applying",
-  status = ApplicationStatusChoice.Draft,
-  nReservationUnitOptions = 1,
-  nSections = 1,
-  applicationForm = ApplicationFormType.DefaultForm,
-}: CreateMockApplicationFragmentProps = {}): ApplicationMockType {
-  const page3Data = {
-    applicantType: ReserveeType.Nonprofit,
-    additionalInformation: "",
-    contactPersonFirstName: "Test",
-    contactPersonLastName: "User",
-    contactPersonEmail: "test@user.fi",
-    contactPersonPhoneNumber: "123456789",
-    organisationName: "Organisation FI",
-    organisationIdentifier: "1234567-8",
-    organisationCoreBusiness: "Core business FI",
-    organisationYearEstablished: 2020,
-    organisationActiveMembers: null,
-    organisationPostCode: "00000",
-    organisationStreetAddress: "Street address FI",
-    organisationCity: "City FI",
-    municipality: MunicipalityChoice.Helsinki,
-    billingPostCode: "00000",
-    billingStreetAddress: "Street address FI",
-    billingCity: "City FI",
-  };
+/// The widest application that any funnel page or the application view reads.
+/// A page or a component takes it as its own narrower query or fragment type.
+export type ApplicationMock = Omit<
+  ApplicationPage1 & ApplicationPage2 & ApplicationPage3 & ApplicationPage4 & ApplicationViewFragment,
+  "applicationSections" | "applicationRound"
+> & {
+  readonly applicationSections: ReadonlyArray<ApplicationSectionMock>;
+  readonly applicationRound: ApplicationRoundNode;
+};
 
-  const MockApplicationForm = {
-    id: createNodeId("ApplicationNode", pk),
-    pk,
-    status: page === "page4" ? ApplicationStatusChoice.Received : status,
-    applicationSections:
-      page === "page0"
-        ? []
-        : Array.from({ length: nSections }, (_, i) =>
-            createMockApplicationSection({
-              pk: i + 1,
-              page,
-              nReservationUnitOptions,
-            })
-          ),
-    ...(page === "page3" || page === "page4"
-      ? page3Data
-      : {
-          applicantType: null,
-          additionalInformation: "",
-          billingStreetAddress: "",
-          billingPostCode: "",
-          billingCity: "",
-          contactPersonFirstName: "",
-          contactPersonLastName: "",
-          contactPersonEmail: "",
-          contactPersonPhoneNumber: "",
-          organisationName: "",
-          organisationIdentifier: "",
-          organisationCoreBusiness: "",
-          organisationStreetAddress: "",
-          organisationCity: "",
-          organisationPostCode: "",
-          organisationYearEstablished: null,
-          organisationActiveMembers: null,
-          municipality: null,
-        }),
-  };
-  return {
-    ...MockApplicationForm,
-    applicationRound: createMockApplicationRound({ pk, notesWhenApplying, applicationForm }),
-  };
-}
+type ApplicationFields = Omit<ApplicationMock, "applicationSections" | "applicationRound">;
+type ApplicantFields = Omit<ApplicationFields, "id" | "pk" | "status">;
+type SectionConfigure = (section: ApplicationSectionBuilder) => ApplicationSectionBuilder;
 
-export function createMockApplicationRound({
-  pk = 1,
-  notesWhenApplying,
-  status = ApplicationRoundStatusChoice.Open,
-  applicationPeriodBeginsAt = getTestBaseDate(),
-  applicationPeriodEndsAt = addYears(getTestBaseDate(), 1),
-  applicationForm = ApplicationFormType.DefaultForm,
-}: {
-  pk?: number;
-  applicationForm?: ApplicationFormType;
-  status?: ApplicationRoundStatusChoice;
-  notesWhenApplying?: string | null;
-  applicationPeriodBeginsAt?: Date;
-  applicationPeriodEndsAt?: Date;
-} = {}): ApplicationRoundNode {
-  // There is an implicit relation between reservationPeriodBeginDate and SearchQuery
-  // so not mocking reservationPeriodBeginDate will break search query mock
-  if (applicationPeriodBeginsAt.getMilliseconds() !== 0) {
-    throw new Error("Application period millis should be 0. You most likely you forgot to set a mock date");
+const EMPTY_APPLICANT: ApplicantFields = {
+  applicantType: null,
+  additionalInformation: "",
+  contactPersonFirstName: "",
+  contactPersonLastName: "",
+  contactPersonEmail: "",
+  contactPersonPhoneNumber: "",
+  organisationName: "",
+  organisationIdentifier: "",
+  organisationCoreBusiness: "",
+  organisationYearEstablished: null,
+  organisationActiveMembers: null,
+  organisationStreetAddress: "",
+  organisationPostCode: "",
+  organisationCity: "",
+  municipality: null,
+  billingStreetAddress: "",
+  billingPostCode: "",
+  billingCity: "",
+};
+
+const NONPROFIT_APPLICANT: ApplicantFields = {
+  applicantType: ReserveeType.Nonprofit,
+  additionalInformation: "",
+  contactPersonFirstName: "Test",
+  contactPersonLastName: "User",
+  contactPersonEmail: "test@user.fi",
+  contactPersonPhoneNumber: "123456789",
+  organisationName: "Organisation FI",
+  organisationIdentifier: "1234567-8",
+  organisationCoreBusiness: "Core business FI",
+  organisationYearEstablished: 2020,
+  organisationActiveMembers: null,
+  organisationStreetAddress: "Street address FI",
+  organisationPostCode: "00000",
+  organisationCity: "City FI",
+  municipality: MunicipalityChoice.Helsinki,
+  billingStreetAddress: "Street address FI",
+  billingPostCode: "00000",
+  billingCity: "City FI",
+};
+
+/// Builds an application. By default it is an empty draft: no sections and no applicant.
+/// This is what page 1 shows for a new application.
+/// A method exists only for a change that touches more than one field, or a change that must keep fields in step.
+/// Use `with` for a change to one field.
+///
+/// @example
+/// new ApplicationBuilder()
+///   .withSection((section) => section.withReservationUnitOptions({ count: 2 }).withSuitableTimeRange())
+///   .withApplicant({ applicantType: ReserveeType.Individual })
+///   .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
+///   .build();
+export class ApplicationBuilder {
+  private readonly now: Date;
+  private application: ApplicationFields;
+  private readonly sectionList: ApplicationSectionBuilder[] = [];
+  private readonly round: ApplicationRoundBuilder;
+
+  /// @param now the base date of the round and the section dates. The default is the start of today.
+  constructor({ pk = 1, now = startOfToday() }: { pk?: number; now?: Date } = {}) {
+    this.now = now;
+    this.application = {
+      id: createNodeId("ApplicationNode", pk),
+      pk,
+      status: ApplicationStatusChoice.Draft,
+      ...EMPTY_APPLICANT,
+    };
+    this.round = new ApplicationRoundBuilder({ now });
   }
-  const reservationPeriodBeginDate = addMonths(applicationPeriodBeginsAt, 1);
-  const reservationUnits = createMockReservationUnits({
-    nReservationUnits: 10,
-  });
 
-  return {
-    id: createNodeId("ApplicationRoundNode", pk),
-    pk,
-    ...generateNameFragment(`ApplicationRound ${pk}`),
-    notesWhenApplyingFi: notesWhenApplying ? `${notesWhenApplying} FI` : null,
-    notesWhenApplyingEn: notesWhenApplying ? `${notesWhenApplying} EN` : null,
-    notesWhenApplyingSv: notesWhenApplying ? `${notesWhenApplying} SV` : null,
-    reservationPeriodBeginDate: reservationPeriodBeginDate.toISOString(),
-    reservationPeriodEndDate: addYears(reservationPeriodBeginDate, 1).toISOString(),
-    publicDisplayBeginsAt: applicationPeriodBeginsAt.toISOString(),
-    publicDisplayEndsAt: applicationPeriodEndsAt.toISOString(),
-    applicationPeriodBeginsAt: applicationPeriodBeginsAt.toISOString(),
-    applicationPeriodEndsAt: applicationPeriodEndsAt.toISOString(),
-    status,
-    applicationForm,
-    reservationUnits,
-    applicationsCount: 0, // Scalars["Int"]["output"];
-    criteriaEn: null, // Maybe<Scalars["String"]["output"]>;
-    criteriaFi: null, // Maybe<Scalars["String"]["output"]>;
-    criteriaSv: null, // Maybe<Scalars["String"]["output"]>;
-    handledAt: null, // Maybe<Scalars["DateTime"]["output"]>;
-    isSettingHandledAllowed: false, // Scalars["Boolean"]["output"];
-    purposes: [1, 2, 3, 4, 5].map((x) => ({
-      id: createNodeId("PurposeNode", x),
-      pk: x,
-      rank: x,
-      ...generateNameFragment(`ReservationPurposeNode ${x}`),
-    })),
-    reservationCreationStatus: ApplicationRoundReservationCreationStatusChoice.NotCompleted,
-    reservationUnitCount: 10, // Scalars["Int"]["output"];
-    sentAt: null, // Maybe<Scalars["DateTime"]["output"]>;
-    statusTimestamp: null, // Maybe<Scalars["DateTime"]["output"]>;
-    termsOfUse: null, // Maybe<TermsOfUseNode>;
-  };
+  /// Adds a section with valid page 1 data. The section pks are 1, 2, 3 and so on, in the order they are added.
+  withSection(configure: SectionConfigure = (section) => section): this {
+    const section = new ApplicationSectionBuilder({ pk: this.sectionList.length + 1, now: this.now });
+    this.sectionList.push(configure(section));
+    return this;
+  }
+
+  /// Changes every section that is already added.
+  withEverySection(configure: SectionConfigure): this {
+    for (const section of this.sectionList) {
+      configure(section);
+    }
+    return this;
+  }
+
+  /// Fills the applicant with valid page 3 data for a nonprofit. The overrides change single fields.
+  withApplicant(overrides: Partial<ApplicantFields> = {}): this {
+    return this.with({ ...NONPROFIT_APPLICANT, ...overrides });
+  }
+
+  withRound(configure: (round: ApplicationRoundBuilder) => ApplicationRoundBuilder): this {
+    configure(this.round);
+    return this;
+  }
+
+  /// Marks the application as sent, as after page 4.
+  sent(): this {
+    return this.with({ status: ApplicationStatusChoice.Received });
+  }
+
+  with(overrides: Partial<ApplicationFields>): this {
+    this.application = { ...this.application, ...overrides };
+    return this;
+  }
+
+  /// Returns a new object on each call. A later change to the builder does not change an object that is already built.
+  build(): ApplicationMock {
+    return {
+      ...this.application,
+      applicationSections: this.sectionList.map((section) => section.build()),
+      applicationRound: this.round.build(),
+    };
+  }
 }
 
-type ApplicationPage4 = ApplicationViewFragment;
-
-export function createMockApplicationViewFragment(props: CreateMockApplicationFragmentProps = {}) {
-  const applicationRoundMock = {
-    sentAt: new Date().toISOString(),
-    status: ApplicationRoundStatusChoice.Open,
-    ...generateNameFragment("ApplicationRound"),
-    termsOfUse: {
-      id: createNodeId("TermsOfUseNode", 1),
-      pk: "recurring",
-      termsType: TermsOfUseTypeChoices.Recurring,
-      ...generateNameFragment("TermsOfUse"),
-      ...generateTextFragment("Recurring Terms of Use"),
-    },
-  };
-  const baseFragment = createMockApplicationFragment(props);
-  const application: ApplicationPage4 = {
-    ...baseFragment,
-    applicationRound: {
-      ...baseFragment.applicationRound,
-      ...applicationRoundMock,
-    },
-  };
-  return application;
+/// An application with valid data on every page up to and including `page`. Each section gets the same data.
+/// Page 4 has no data of its own. Call `sent()` on the result for an application that the user has sent.
+export function applicationFilledUpTo({
+  page,
+  sectionCount = 1,
+  now,
+}: {
+  page: "page1" | "page2" | "page3";
+  sectionCount?: number;
+  now?: Date;
+}): ApplicationBuilder {
+  const builder = new ApplicationBuilder({ now });
+  for (let i = 0; i < sectionCount; i++) {
+    builder.withSection((section) => (page === "page1" ? section : section.withSuitableTimeRange()));
+  }
+  if (page === "page3") {
+    builder.withApplicant();
+  }
+  return builder;
 }

@@ -1,13 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, expect, test, describe, beforeEach } from "vitest";
-import { createNodeId } from "ui/src/modules/helpers";
 import type { OptionsListT, OptionT } from "ui/src/modules/search";
 import { ApplicationFormType } from "@gql/gql-types";
 import { SEASONAL_SELECTED_PARAM_KEY } from "@/hooks/useReservationUnitList";
 import Page1 from "@/pages/applications/[id]/page1";
-import { createMockApplicationFragment } from "@test/application.mocks";
-import type { CreateMockApplicationFragmentProps } from "@test/application.mocks";
+import { ApplicationBuilder, applicationFilledUpTo } from "@test/application.mocks";
+import type { ApplicationMock } from "@test/application.mocks";
 import { createGraphQLMocks } from "@test/gql.mocks";
 import { createOptionMock } from "@test/test.gql.utils";
 import { MockedGraphQLProvider } from "@test/test.react.utils";
@@ -84,34 +83,14 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-type PriceOptionRenderProps = {
+function customRender({
+  application = new ApplicationBuilder().build(),
+  priceOptionList = [],
+}: {
+  application?: ApplicationMock;
   priceOptionList?: OptionT[];
-  savedPriceOptionPk?: number;
-};
-
-function customRender(
-  props: CreateMockApplicationFragmentProps = {},
-  { priceOptionList = [], savedPriceOptionPk }: PriceOptionRenderProps = {}
-): ReturnType<typeof render> {
+} = {}): ReturnType<typeof render> {
   const mocks = createGraphQLMocks();
-  const mockApplication = createMockApplicationFragment(props);
-  const application =
-    savedPriceOptionPk == null
-      ? mockApplication
-      : {
-          ...mockApplication,
-          applicationSections:
-            mockApplication.applicationSections?.map((section) => ({
-              ...section,
-              priceOption: {
-                id: createNodeId("PriceOptionNode", savedPriceOptionPk),
-                pk: savedPriceOptionPk,
-                nameFi: "Poistettu asiakasryhmä",
-                nameEn: null,
-                nameSv: null,
-              },
-            })) ?? null,
-        };
   const options: OptionsListT = createOptionMock();
   const offeredPriceOptionPkList = priceOptionList.map((priceOption) => priceOption.value);
   return render(
@@ -182,11 +161,15 @@ describe("Page1 common to all funnel pages", () => {
 
 describe("Page1 sports form", () => {
   test("shows the sports fields only on the sports form", () => {
-    const defaultView = customRender({ page: "page1" });
+    const defaultView = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
     expect(defaultView.queryByRole("textbox", { name: "application:Page1.leagueLevel" })).not.toBeInTheDocument();
     defaultView.unmount();
 
-    const view = customRender({ page: "page1", applicationForm: ApplicationFormType.SportsForm });
+    const view = customRender({
+      application: applicationFilledUpTo({ page: "page1" })
+        .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
+        .build(),
+    });
     const section = within(view.getByTestId("application__applicationSection_0"));
     expect(section.getByRole("heading", { name: "application:Page1.sportSubHeading" })).toBeInTheDocument();
     expect(section.getByLabelText(/application:Page1.participantGender/, { selector: "button" })).toBeInTheDocument();
@@ -195,7 +178,11 @@ describe("Page1 sports form", () => {
   });
 
   test("asks the sport as text when the other sport is selected", async () => {
-    const view = customRender({ page: "page1", applicationForm: ApplicationFormType.SportsForm });
+    const view = customRender({
+      application: applicationFilledUpTo({ page: "page1" })
+        .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
+        .build(),
+    });
     const section = within(view.getByTestId("application__applicationSection_0"));
 
     await selectOption(section, /application:Page1.sport\b/, "application:Page1.sportOtherOption");
@@ -204,7 +191,11 @@ describe("Page1 sports form", () => {
   });
 
   test("selects the first participant gender in a new section", async () => {
-    const view = customRender({ applicationForm: ApplicationFormType.SportsForm });
+    const view = customRender({
+      application: new ApplicationBuilder()
+        .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
+        .build(),
+    });
     const user = userEvent.setup();
     const firstSection = within(view.getByTestId("application__applicationSection_0"));
     expect(
@@ -409,7 +400,7 @@ describe("Page1: price option", () => {
   });
 
   test("renders the select with the offered price options", async () => {
-    const view = customRender({}, { priceOptionList });
+    const view = customRender({ priceOptionList });
     const user = userEvent.setup();
     const section = view.getByTestId("application__applicationSection_0");
     await user.click(within(section).getByLabelText(/application:Page1.priceOption/, { selector: "button" }));
@@ -418,7 +409,7 @@ describe("Page1: price option", () => {
   });
 
   test("requires a price option before saving", async () => {
-    const view = customRender({}, { priceOptionList });
+    const view = customRender({ priceOptionList });
     const user = userEvent.setup();
     const section = view.getByTestId("application__applicationSection_0");
     await fillSectionWithoutPriceOption(section);
@@ -431,7 +422,7 @@ describe("Page1: price option", () => {
   }, 20_000);
 
   test("sends the selected price option in the mutation input", async () => {
-    const view = customRender({}, { priceOptionList });
+    const view = customRender({ priceOptionList });
     const user = userEvent.setup();
     const section = view.getByTestId("application__applicationSection_0");
     await fillSectionWithoutPriceOption(section);
@@ -445,7 +436,12 @@ describe("Page1: price option", () => {
   }, 20_000);
 
   test("shows at once that a saved price option is no longer offered", async () => {
-    const view = customRender({ page: "page1" }, { priceOptionList, savedPriceOptionPk: 99 });
+    const view = customRender({
+      application: applicationFilledUpTo({ page: "page1" })
+        .withEverySection((section) => section.withPriceOption({ pk: 99, nameFi: "Poistettu asiakasryhmä" }))
+        .build(),
+      priceOptionList,
+    });
     const section = view.getByTestId("application__applicationSection_0");
     expect(await within(section).findAllByText("application:validation.priceOptionNotOffered")).not.toHaveLength(0);
   });

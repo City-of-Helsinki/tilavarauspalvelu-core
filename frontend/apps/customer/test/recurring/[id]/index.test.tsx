@@ -8,7 +8,7 @@ import type { OptionsListT } from "ui/src/modules/search";
 import { SEASONAL_SELECTED_PARAM_KEY } from "@/hooks/useReservationUnitList";
 import { getApplicationPath } from "@/modules/urls";
 import SeasonalSearch from "@/pages/recurring/[id]";
-import { createMockApplicationRound } from "@test/application.mocks";
+import { ApplicationRoundBuilder } from "@test/application-round.mocks";
 import { createGraphQLMocks } from "@test/gql.mocks";
 import { createOptionMock } from "@test/test.gql.utils";
 import type { CreateGraphQLMockProps } from "@test/test.gql.utils";
@@ -49,10 +49,9 @@ vi.mock("next/router", () => ({
 
 function createPage(props: CreateGraphQLMockProps = {}): React.ReactElement {
   const mocks = createGraphQLMocks(props);
-  const round = createMockApplicationRound({
-    applicationPeriodBeginsAt: new Date(2024, 0, 1, 0, 0, 0),
-    applicationPeriodEndsAt: addYears(new Date(), 1),
-  });
+  const round = new ApplicationRoundBuilder()
+    .withApplicationPeriod({ beginsAt: new Date(2024, 0, 1, 0, 0, 0), endsAt: addYears(new Date(), 1) })
+    .build();
   const options: OptionsListT = createOptionMock();
   return (
     <MockedGraphQLProvider mocks={mocks}>

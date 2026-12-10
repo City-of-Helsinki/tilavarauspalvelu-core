@@ -1,7 +1,7 @@
 import { render, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, test, expect, vi, afterEach, beforeEach } from "vitest";
-import { createMockApplicationRound } from "@test/application.mocks";
+import { ApplicationRoundBuilder } from "@test/application-round.mocks";
 import { createGraphQLMocks } from "@test/gql.mocks";
 import type { CreateGraphQLMockProps } from "@test/test.gql.utils";
 import { MockedGraphQLProvider } from "@test/test.react.utils";
@@ -50,7 +50,7 @@ function customRender(
   }
 ): ReturnType<typeof render> {
   const mocks = createGraphQLMocks(mockProps);
-  const round = createMockApplicationRound();
+  const round = new ApplicationRoundBuilder().build();
   const options: ReservationUnitModalProps["options"] = {
     units: [],
     intendedUses: [],
