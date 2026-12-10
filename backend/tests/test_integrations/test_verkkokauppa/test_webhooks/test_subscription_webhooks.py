@@ -235,6 +235,7 @@ def test_subscription_webhook__unsupported_event_type(api_client: APIClient) -> 
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
 
     assert as_mock(VerkkokauppaAPIClient.request).call_count == 0
+    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(VerkkokauppaAPIClient.request)
@@ -267,6 +268,9 @@ def test_subscription_webhook__order_has_no_subscription_yet(api_client: APIClie
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
     assert subscription.subscription_id is None
+
+    assert as_mock(VerkkokauppaAPIClient.request).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(VerkkokauppaAPIClient.request)
@@ -304,6 +308,8 @@ def test_subscription_webhook__order_not_found_from_webshop(api_client: APIClien
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
 
+    assert as_mock(SentryLogger.log_message).call_count == 1
+
 
 @patch_method(VerkkokauppaAPIClient.request)
 @patch_method(SentryLogger.log_message)
@@ -322,3 +328,5 @@ def test_subscription_webhook__webshop_error(api_client: APIClient) -> None:
 
     subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+
+    assert as_mock(SentryLogger.log_message).call_count == 2
