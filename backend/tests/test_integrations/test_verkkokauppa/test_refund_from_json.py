@@ -4,11 +4,8 @@ import uuid
 import pytest
 from django.conf import settings
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import ParseRefundError
 from tilavarauspalvelu.integrations.verkkokauppa.payment.types import Refund
-
-from tests.helpers import as_mock, patch_method
 
 refund_json = {
     "refundId": "b6b6b6b6-b6b6-b6b6-b6b6-b6b6b6b6b6b6",
@@ -63,7 +60,6 @@ def test_verkkokauppa__refund__from_json__optional_fields_not_included() -> None
     assert refund.refund_reason is None
 
 
-@patch_method(SentryLogger.log_exception)
 def test_verkkokauppa__refund__from_json__parsing_fails() -> None:
     data = refund_json.copy()
     data["refundId"] = "not-a-uuid"
@@ -71,4 +67,3 @@ def test_verkkokauppa__refund__from_json__parsing_fails() -> None:
         Refund.from_json(data)
 
     assert str(ex.value) == "Could not parse refund: badly formed hexadecimal UUID string"
-    assert as_mock(SentryLogger.log_exception).call_count == 1

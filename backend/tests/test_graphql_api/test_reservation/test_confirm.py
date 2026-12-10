@@ -407,6 +407,20 @@ def test_reservation__confirm__does_not_save_when_api_call_fails(graphql: GraphQ
     assert reservation.state == ReservationStateChoice.CREATED
     assert PaymentOrder.objects.count() == 0
 
+    order_params: CreateOrderParams = as_mock(VerkkokauppaAPIClient.create_order).call_args.kwargs["order_params"]
+    expected_order_params = order_params.to_json()
+
+    sentry_call = as_mock(SentryLogger.log_exception).call_args
+    assert sentry_call is not None
+    error = sentry_call.args[0]
+    assert isinstance(error, CreateOrderError)
+    assert str(error) == "Test exception"
+    assert sentry_call.kwargs == {
+        "details": "Creating order in Verkkokauppa failed",
+        "reservation_id": reservation.pk,
+        "order_params": expected_order_params,
+    }
+
 
 @patch_method(VerkkokauppaAPIClient.create_order)
 def test_reservation__confirm__saves_empty_receipt_url_when_order_has_none(graphql: GraphQLClient) -> None:

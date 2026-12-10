@@ -6,13 +6,15 @@ import pytest
 from django.core.exceptions import ValidationError
 from freezegun import freeze_time
 
-from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
+from tilavarauspalvelu.enums import AccessType, OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
+from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import PaymentOrder, Reservation
 from utils.date_utils import local_datetime
+from utils.external_service.errors import ExternalServiceError
 
 from tests.factories import PaymentOrderFactory, ReservationFactory
 from tests.helpers import as_mock, patch_method
@@ -96,6 +98,30 @@ def test_complete_payment__does_nothing_if_reservation_is_already_confirmed() ->
     assert as_mock(EmailService.send_reservation_created_staff_notification_email).call_count == 0
 
 
+@patch_method(EmailService.send_reservation_created_email)
+@patch_method(EmailService.send_reservation_created_staff_notification_email)
+@patch_method(PindoraService.activate_access_code, side_effect=ExternalServiceError("Connection failed"))
+@patch_method(SentryLogger.log_exception)
+def test_complete_payment__reports_pindora_connection_error() -> None:
+    reservation = ReservationFactory.create(
+        state=ReservationStateChoice.WAITING_FOR_PAYMENT,
+        access_type=AccessType.ACCESS_CODE,
+        access_code_is_active=False,
+    )
+    payment_order = PaymentOrderFactory.create(reservation=reservation, status=OrderStatus.PAID)
+
+    payment_order.actions.complete_payment()
+
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    error = as_mock(SentryLogger.log_exception).call_args.args[0]
+    assert isinstance(error, ExternalServiceError)
+    assert str(error) == "Connection failed"
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {"details": f"Reservation: {reservation.pk}"}
+
+    reservation = Reservation.objects.get(pk=reservation.pk)
+    assert reservation.state == ReservationStateChoice.CONFIRMED
+
+
 # ── Cancel together with verkkokauppa ──
 
 
@@ -133,6 +159,7 @@ def test_cancel_together_with_verkkokauppa__does_not_cancel_if_order_is_not_foun
 
 @patch_method(VerkkokauppaAPIClient.request)
 @patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_cancel_together_with_verkkokauppa__no_user_uuid__raises_error() -> None:
     payment_order = PaymentOrderFactory.create(
         status=OrderStatus.DRAFT,
@@ -144,7 +171,8 @@ def test_cancel_together_with_verkkokauppa__no_user_uuid__raises_error() -> None
         payment_order.actions.cancel_together_with_verkkokauppa()
 
     assert as_mock(VerkkokauppaAPIClient.request).call_count == 0
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_count == 0
+    assert as_mock(SentryLogger.log_exception).call_count == 0
 
     payment_order = PaymentOrder.objects.get(pk=payment_order.pk)
     assert payment_order.status == OrderStatus.DRAFT
@@ -152,7 +180,7 @@ def test_cancel_together_with_verkkokauppa__no_user_uuid__raises_error() -> None
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_cancel_together_with_verkkokauppa__no_user_uuid__cancel_on_error() -> None:
     payment_order = PaymentOrderFactory.create(
         status=OrderStatus.DRAFT,
@@ -163,7 +191,12 @@ def test_cancel_together_with_verkkokauppa__no_user_uuid__cancel_on_error() -> N
     payment_order.actions.cancel_together_with_verkkokauppa(cancel_on_error=True)
 
     assert as_mock(VerkkokauppaAPIClient.request).call_count == 0
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {
+        "details": "Verkkokauppa: Failed to cancel order",
+        "payment_order_id": payment_order.pk,
+        "remote_order_id": str(payment_order.remote_id),
+    }
 
     payment_order = PaymentOrder.objects.get(pk=payment_order.pk)
     assert payment_order.status == OrderStatus.CANCELLED

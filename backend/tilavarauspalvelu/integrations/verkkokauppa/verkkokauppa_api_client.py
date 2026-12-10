@@ -4,7 +4,6 @@ from django.conf import settings
 from requests import RequestException
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_404_NOT_FOUND, HTTP_500_INTERNAL_SERVER_ERROR
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa import constants as verkkokauppa_constants
 from tilavarauspalvelu.integrations.verkkokauppa.exceptions import VerkkokauppaConfigurationError
 from tilavarauspalvelu.integrations.verkkokauppa.merchants.exceptions import (
@@ -39,7 +38,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.product.exceptions import (
 )
 from tilavarauspalvelu.integrations.verkkokauppa.product.types import Accounting, Product
 from utils.external_service.base_external_service_client import BaseExternalServiceClient
-from utils.external_service.errors import ExternalServiceError
+from utils.external_service.errors import ExternalServiceError, ExternalServiceRequestError
 
 if TYPE_CHECKING:
     import uuid
@@ -84,12 +83,11 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_200_OK:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise GetOrderError(msg)
+                raise GetOrderError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Order.from_json(response_json)
 
         except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_id=order_uuid)
             msg = f"{action_fail}: {err!s}"
             raise GetOrderError(msg) from err
 
@@ -107,12 +105,11 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_201_CREATED:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise CreateOrderError(msg)
+                raise CreateOrderError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             order = Order.from_json(response_json)
 
         except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_params=order_params)
             msg = f"{action_fail}: {err!s}"
             raise CreateOrderError(msg) from err
 
@@ -143,12 +140,11 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_200_OK:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise CancelOrderError(msg)
+                raise CancelOrderError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Order.from_json(response_json["order"])
 
         except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_id=order_uuid)
             msg = f"{action_fail}: {err!s}"
             raise CancelOrderError(msg) from err
 
@@ -174,7 +170,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_200_OK:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise GetPaymentError(msg)
+                raise GetPaymentError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Payment.from_json(response_json)
 
@@ -198,7 +194,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_200_OK:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise GetRefundStatusError(msg)
+                raise GetRefundStatusError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return RefundStatusResult.from_json(response_json)
 
@@ -219,27 +215,16 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             response_json = cls.response_json(response)
 
             if response.status_code > HTTP_200_OK:
-                SentryLogger.log_message(
-                    message=f"Call to Payment Experience API refund endpoint failed with status {response.status_code}",
-                    details=f"Response body: {response.text}",
-                    level="error",
-                )
                 msg = f"{action_fail}: problem with upstream service"
-                raise RefundPaymentError(msg)
+                raise RefundPaymentError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             refund_count = len(response_json["refunds"]) if "refunds" in response_json else 0
             if refund_count == 1:
                 return Refund.from_json(response_json["refunds"][0])
-            SentryLogger.log_message(
-                message="Call to Payment Experience API refund endpoint failed, wrong amount of refunds in response.",
-                details=f"Response contains {refund_count} refunds instead of one. Response body: {response.text}",
-                level="error",
-            )
             msg = f"Refund response refund count expected to be 1 but was {refund_count}"
-            raise RefundPaymentError(msg)
+            raise RefundPaymentError(msg, response_text=response.text)
 
         except (RequestException, ExternalServiceError, ParseRefundError) as err:
-            SentryLogger.log_exception(err, details=action_fail, order_id=order_uuid)
             msg = f"{action_fail}: {err!s}"
             raise RefundPaymentError(msg) from err
 
@@ -262,7 +247,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_200_OK:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise GetMerchantError(msg)
+                raise GetMerchantError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return MerchantInfo.from_json(response_json)
         except (RequestException, ExternalServiceError, ParseMerchantInfoError) as err:
@@ -283,7 +268,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_201_CREATED:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise CreateMerchantError(msg)
+                raise CreateMerchantError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Merchant.from_json(response_json)
 
@@ -307,11 +292,11 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code == HTTP_404_NOT_FOUND:
                 msg = f"{action_fail}: merchant {merchant_uuid} not found"
-                raise UpdateMerchantError(msg)
+                raise UpdateMerchantError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             if response.status_code != HTTP_200_OK:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise UpdateMerchantError(msg)
+                raise UpdateMerchantError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Merchant.from_json(response_json)
 
@@ -337,7 +322,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_201_CREATED:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise CreateProductError(msg)
+                raise CreateProductError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Product.from_json(response_json)
 
@@ -372,7 +357,7 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             if response.status_code != HTTP_201_CREATED:
                 msg = f"{action_fail}: {response_json.get('errors')}"
-                raise CreateOrUpdateAccountingError(msg)
+                raise CreateOrUpdateAccountingError(msg) from ExternalServiceRequestError(response, cls.SERVICE_NAME)
 
             return Accounting.from_json(response_json)
 

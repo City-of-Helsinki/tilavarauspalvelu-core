@@ -230,7 +230,7 @@ def test_order_refund_webhook__payment_order_not_found(api_client: APIClient, se
 
 
 @patch_method(VerkkokauppaAPIClient.get_refund_status, side_effect=GetRefundStatusError("Mock error"))
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_order_refund_webhook__refund_fetch_failed(api_client: APIClient, settings: Settings) -> None:
     order_id = uuid.uuid4()
     refund_id = uuid.uuid4()
@@ -254,6 +254,7 @@ def test_order_refund_webhook__refund_fetch_failed(api_client: APIClient, settin
 
     assert response.status_code == 500, response.data
     assert response.data == {"message": "Could not get refund status from verkkokauppa"}
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(VerkkokauppaAPIClient.get_refund_status, return_value=None)

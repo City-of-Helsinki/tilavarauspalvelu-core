@@ -1,3 +1,4 @@
+import json as json_module
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
@@ -6,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import (
     ParsePaymentError,
     ParseRefundError,
@@ -101,9 +101,9 @@ class Payment:
                 payment_gateway=json["paymentGateway"],
             )
         except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing refund failed", json=json)
             msg = f"Could not parse payment: {err!s}"
-            raise ParsePaymentError(msg) from err
+            response_text = json_module.dumps(json, ensure_ascii=False)
+            raise ParsePaymentError(msg, response_text=response_text) from err
 
     @classmethod
     def _parse_datetime(cls, string: str) -> datetime.datetime:
@@ -143,9 +143,9 @@ class Refund:
                 refund_reason=json.get("refundReason"),
             )
         except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing refund failed", json=json)
             msg = f"Could not parse refund: {err!s}"
-            raise ParseRefundError(msg) from err
+            response_text = json_module.dumps(json, ensure_ascii=False)
+            raise ParseRefundError(msg, response_text=response_text) from err
 
 
 @dataclass(frozen=True)
@@ -171,6 +171,6 @@ class RefundStatusResult:
                 created_at=parse_datetime(json["createdAt"]),
             )
         except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing refund status failed", json=json)
             msg = f"Could not parse refund status: {err!s}"
-            raise ParseRefundStatusError(msg) from err
+            response_text = json_module.dumps(json, ensure_ascii=False)
+            raise ParseRefundStatusError(msg, response_text=response_text) from err

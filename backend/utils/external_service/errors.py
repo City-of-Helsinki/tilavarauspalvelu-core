@@ -3,8 +3,6 @@ from typing import TYPE_CHECKING
 
 from rest_framework.exceptions import ValidationError
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
-
 if TYPE_CHECKING:
     from collections.abc import Generator
 
@@ -16,20 +14,17 @@ class ExternalServiceError(Exception):
 
 
 class ExternalServiceRequestError(ExternalServiceError):
-    """Exception for when a request to an external service fails with a 5xx status code."""
+    """Exception for when an external service request fails."""
 
     def __init__(self, response: Response, service_name: str) -> None:
-        method = response.request.method or "UNKNOWN"
+        self.service_name = service_name
+        self.response_text = response.text
+        self.method = response.request.method or "UNKNOWN"
+        self.url = response.url
+        self.status_code = response.status_code
         error_message = (
-            f"{method.upper()} request to {service_name.upper()} ({response.url}) "
-            f"failed with status {response.status_code}."
-        )
-
-        # Log the response body to Sentry
-        SentryLogger.log_message(
-            f"{service_name.capitalize()}: {error_message}",
-            details=f"Response body: {response.text}",
-            level="error",
+            f"{self.method.upper()} request to {service_name.upper()} ({self.url}) "
+            f"failed with status {self.status_code}."
         )
 
         super().__init__(error_message)
@@ -44,4 +39,7 @@ def external_service_errors_as_validation_errors(*, code: str) -> Generator[None
     try:
         yield
     except ExternalServiceError as error:
+        from tilavarauspalvelu.integrations.sentry import SentryLogger
+
+        SentryLogger.log_exception(error, details=f"External service failed with code {code}")
         raise ValidationError(str(error), code=code) from error

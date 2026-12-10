@@ -53,7 +53,11 @@ def test_reservation_unit__update__send_resource_to_hauki_when_resource_id_exist
     assert as_mock(ReservationUnitHaukiExporter.send_reservation_unit_to_hauki).call_count == 1
 
 
-@patch_method(HaukiAPIClient.request, return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/"))
+@patch_method(
+    HaukiAPIClient.request,
+    return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/", text="upstream error body"),
+)
+@patch_method(SentryLogger.log_message)
 @patch_method(SentryLogger.log_exception)
 def test_reservation_unit__update__opening_hours_refetch_error_does_not_fail_mutation(
     graphql: GraphQLClient, settings: Settings
@@ -74,6 +78,7 @@ def test_reservation_unit__update__opening_hours_refetch_error_does_not_fail_mut
     reservation_unit.refresh_from_db()
     assert reservation_unit.name == "new name"
 
+    assert as_mock(SentryLogger.log_message).call_count == 0
     assert as_mock(SentryLogger.log_exception).call_count == 1
     error = as_mock(SentryLogger.log_exception).call_args.args[0]
     assert str(error) == "GET request to HAUKI (https://hauki.test/resource/) failed with status 503."

@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.management import BaseCommand, CommandError
 from django.db import models, transaction
 
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.merchants.types import CreateMerchantParams
 from tilavarauspalvelu.integrations.verkkokauppa.product.exceptions import CreateProductError
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
@@ -55,6 +56,11 @@ class Command(BaseCommand):
                 reservation_unit.actions.refresh_reservation_unit_product_mapping()
             except CreateProductError as error:
                 failed_pks.append(reservation_unit.pk)
+                SentryLogger.log_exception(
+                    error,
+                    details="Failed to create a Verkkokauppa product for reservation unit",
+                    reservation_unit_id=reservation_unit.pk,
+                )
                 self.stderr.write(f"Reservation unit {reservation_unit.pk}: {error}")
 
         self.stdout.write(f"Refreshed the products of {len(reservation_units) - len(failed_pks)} reservation units.")

@@ -5,7 +5,6 @@ import pytest
 from django.conf import settings
 from requests import Timeout
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.merchants.exceptions import (
     CreateMerchantError,
     GetMerchantError,
@@ -137,7 +136,6 @@ def test__create_merchant__raises_exception_if_merchant_id_is_invalid() -> None:
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_message)
 def test__create_merchant__raises_exception_if_status_code_is_not_201() -> None:
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
         status_code=500, json_data=mutation_merchant_response
@@ -145,8 +143,6 @@ def test__create_merchant__raises_exception_if_status_code_is_not_201() -> None:
 
     with pytest.raises(CreateMerchantError):
         VerkkokauppaAPIClient.create_merchant(params=create_merchant_params)
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(
@@ -210,7 +206,6 @@ def test__update_merchant__raises_exception_if_merchant_id_is_invalid() -> None:
 
 
 @patch_method(VerkkokauppaAPIClient.request)
-@patch_method(SentryLogger.log_message)
 def test__update_merchant__raises_exception_if_status_code_is_not_200() -> None:
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
         status_code=500, json_data=mutation_merchant_response
@@ -220,8 +215,6 @@ def test__update_merchant__raises_exception_if_status_code_is_not_200() -> None:
         VerkkokauppaAPIClient.update_merchant(
             merchant_uuid=uuid.UUID("7107df38-5985-39c9-8c83-ffe18bff24f5"), params=create_merchant_params
         )
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(

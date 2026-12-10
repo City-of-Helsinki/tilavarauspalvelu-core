@@ -46,9 +46,9 @@ class WebhookOrderPaidViewSet(viewsets.GenericViewSet):
 
         try:
             webshop_payment = VerkkokauppaAPIClient.get_payment(order_uuid=order_id)
-        except GetPaymentError:
+        except GetPaymentError as error:
             msg = "Could not get payment from verkkokauppa"
-            SentryLogger.log_message(f"Verkkokauppa: {msg}", details=serializer.validated_data)
+            SentryLogger.log_exception(error, details=f"Verkkokauppa: {msg}", webhook_data=serializer.validated_data)
             return Response(data={"message": msg}, status=500)
 
         if webshop_payment is None:
@@ -104,9 +104,9 @@ class WebhookOrderCancelViewSet(viewsets.ViewSet):
 
         try:
             webshop_order = VerkkokauppaAPIClient.get_order(order_uuid=order_id)
-        except GetOrderError:
+        except GetOrderError as error:
             msg = "Could not get order from verkkokauppa"
-            SentryLogger.log_message(f"Verkkokauppa: {msg}", details=serializer.validated_data)
+            SentryLogger.log_exception(error, details=f"Verkkokauppa: {msg}", webhook_data=serializer.validated_data)
             return Response(data={"message": msg}, status=500)
 
         if webshop_order is None:
@@ -164,9 +164,9 @@ class WebhookRefundViewSet(viewsets.ViewSet):
 
         try:
             refund_result = VerkkokauppaAPIClient.get_refund_status(order_uuid=order_id)
-        except GetRefundStatusError:
+        except GetRefundStatusError as error:
             msg = "Could not get refund status from verkkokauppa"
-            SentryLogger.log_message(f"Verkkokauppa: {msg}", details=serializer.validated_data)
+            SentryLogger.log_exception(error, details=f"Verkkokauppa: {msg}", webhook_data=serializer.validated_data)
             return Response(data={"message": msg}, status=500)
 
         if refund_result is None:
