@@ -203,6 +203,7 @@ class Query(graphene.ObjectType):
     tax_levels = TaxLevelNode.Connection()
     sales_items = SalesItemNode.Connection()
     pricing_group = PricingGroupNode.Node()
+    pricing_groups = PricingGroupNode.Connection()
     price_option = PriceOptionNode.Node()
     intended_uses = IntendedUseNode.Connection()
     #

@@ -406,6 +406,18 @@ type Query {
     """The ID of the object"""
     id: ID!
   ): PricingGroupNode
+  pricingGroups(
+    first: Int
+    last: Int
+    offset: Int
+    after: String
+    before: String
+    pk: [Int]
+    reservationUnit: Int
+
+    """Ordering"""
+    orderBy: [PricingGroupOrderingChoices]
+  ): PricingGroupNodeConnection
   priceOption(
     """The ID of the object"""
     id: ID!
@@ -2488,6 +2500,11 @@ type PricingGroupNode implements Node {
 
   """The ID of the object"""
   id: ID!
+
+  """
+  Whether a reservation unit uses the pricing group today or from a future date.
+  """
+  isInUse: Boolean!
   pk: Int
 }
 
@@ -2988,6 +3005,36 @@ enum SalesItemOrderingChoices {
   pkDesc
   nameAsc
   nameDesc
+}
+
+type PricingGroupNodeConnection {
+  """Pagination data for this connection."""
+  pageInfo: PageInfo!
+
+  """Contains the nodes in this connection."""
+  edges: [PricingGroupNodeEdge]!
+  totalCount: Int
+}
+
+"""A Relay edge containing a `PricingGroupNode` and its cursor."""
+type PricingGroupNodeEdge {
+  """The item at the end of the edge"""
+  node: PricingGroupNode
+
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+"""Ordering fields for the 'PricingGroup' model."""
+enum PricingGroupOrderingChoices {
+  pkAsc
+  pkDesc
+  nameFiAsc
+  nameFiDesc
+  nameEnAsc
+  nameEnDesc
+  nameSvAsc
+  nameSvDesc
 }
 
 type IntendedUseNodeConnection {
