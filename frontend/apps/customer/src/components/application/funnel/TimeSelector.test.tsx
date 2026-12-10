@@ -1248,3 +1248,16 @@ describe("TimeSelector with several reservation units", () => {
     expect(within(legend).getByText("application:TimeSelector.legend.unavailable")).toBeInTheDocument();
   });
 });
+
+describe("TimeSelector form focus", () => {
+  test.each([
+    [FORM_DAY, weekdayLabel(Weekday.Tuesday)],
+    [FORM_FROM, hhmm(9 * 60)],
+    [FORM_TO, hhmm(11 * 60)],
+  ])("keeps the focus on the %s select after a pick", async (label, option) => {
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const form = await openFormTab(view);
+    await selectOption(within(form), label, option);
+    expect(within(form).getByLabelText(label, { selector: "button" })).toHaveFocus();
+  });
+});
