@@ -167,7 +167,6 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "public_display_ends_at": _("Public display end date and time"),
             "handled_at": _("Handled date"),
             "sent_at": _("Sent date"),
-            "subscription_merchant": _("Subscription merchant"),
             "purposes": _("IntendedUses"),
             "application_form": _("Application form"),
             "terms_of_use": pgettext_lazy("ApplicationRound", "Terms of use"),
@@ -194,10 +193,6 @@ class ApplicationRoundAdminForm(forms.ModelForm):
             "public_display_ends_at": _("End date and time when application round is visible to public."),
             "handled_at": _("When the application round was handled."),
             "sent_at": _("When the application round applications were sent to applicants."),
-            "subscription_merchant": _(
-                "Payment merchant for the subscriptions of paid applications. "
-                "Required before the results of a paid round are sent."
-            ),
             "purposes": _("IntendedUses that are allowed in this application period."),
             "application_form": _(
                 "Which application form is used in this application round. "

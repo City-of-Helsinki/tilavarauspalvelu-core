@@ -743,10 +743,6 @@ msgid "Handled date"
 msgstr "Käsittelyn valmistumispäivä ja -aika"
 
 #: tilavarauspalvelu/admin/application_round/form.py
-msgid "Subscription merchant"
-msgstr "Tilauksen kauppias"
-
-#: tilavarauspalvelu/admin/application_round/form.py
 msgid "IntendedUses"
 msgstr "Varaustarkoitukset"
 
@@ -852,14 +848,6 @@ msgid "When the application round applications were sent to applicants."
 msgstr ""
 "Päivämäärä, jolloin kausivarauskierroksen hakemusten päätökset lähetettiin "
 "hakijoille."
-
-#: tilavarauspalvelu/admin/application_round/form.py
-msgid ""
-"Payment merchant for the subscriptions of paid applications. Required before "
-"the results of a paid round are sent."
-msgstr ""
-"Kauppias maksullisten hakemusten tilauksille. Pakollinen ennen kuin "
-"maksullisen kierroksen tulokset lähetetään."
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "IntendedUses that are allowed in this application period."
