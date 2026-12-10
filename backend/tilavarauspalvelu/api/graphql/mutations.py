@@ -82,6 +82,7 @@ from .types.reservation_series.mutations import (
 from .types.reservation_unit.mutations import (
     ReservationUnitArchiveMutation,
     ReservationUnitCreateMutation,
+    ReservationUnitPricingScheduleUpdateMutation,
     ReservationUnitUpdateMutation,
 )
 from .types.reservation_unit_image.mutations import (
@@ -153,6 +154,7 @@ __all__ = [
     "ReservationUnitImageDeleteMutation",
     "ReservationUnitImageUpdateMutation",
     "ReservationUnitOptionUpdateMutation",
+    "ReservationUnitPricingScheduleUpdateMutation",
     "ReservationUnitUpdateMutation",
     "ReservationUpdateMutation",
     "ReservationWorkingMemoMutation",
