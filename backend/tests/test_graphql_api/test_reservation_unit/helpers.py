@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 __all__ = [
     "ARCHIVE_MUTATION",
     "CREATE_MUTATION",
+    "SCHEDULE_PRICING_GROUPS_MUTATION",
     "UPDATE_MUTATION",
     "create_reservation_units_for_reservation_state_filtering",
     "create_reservation_units_for_reservation_unit_state_filtering",
@@ -51,6 +52,10 @@ reservation_units_all_query = partial(build_query, "reservationUnitsAll", connec
 CREATE_MUTATION = build_mutation("createReservationUnit", "ReservationUnitCreateMutation")
 UPDATE_MUTATION = build_mutation("updateReservationUnit", "ReservationUnitUpdateMutation")
 ARCHIVE_MUTATION = build_mutation("archiveReservationUnit", "ReservationUnitArchiveMutation")
+SCHEDULE_PRICING_GROUPS_MUTATION = build_mutation(
+    "updateReservationUnitPricingSchedule",
+    "ReservationUnitPricingScheduleUpdateMutation",
+)
 CREATE_MUTATION_WITH_HAUKI_EXPORT_FAILED = build_mutation(
     "createReservationUnit",
     "ReservationUnitCreateMutation",

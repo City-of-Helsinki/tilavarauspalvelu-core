@@ -23,9 +23,18 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraNotFoundError
 from tilavarauspalvelu.integrations.opening_hours.hauki_resource_hash_updater import HaukiResourceHashUpdater
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from tilavarauspalvelu.models import ReservationUnit, ReservationUnitAccessType, Resource, SalesItem, Space, TaxLevel
+from tilavarauspalvelu.models import (
+    PricingGroup,
+    ReservationUnit,
+    ReservationUnitAccessType,
+    Resource,
+    SalesItem,
+    Space,
+    TaxLevel,
+)
 from tilavarauspalvelu.services.pricing.own_pricing import OwnPricing, save_own_pricings
 from tilavarauspalvelu.services.pricing.sales_items import validate_sales_items_for_payment_type
+from tilavarauspalvelu.services.pricing.schedule import ScheduledPricingGroup, save_pricing_group_schedule
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date, local_datetime
 from utils.external_service.errors import ExternalServiceError
@@ -38,7 +47,9 @@ if TYPE_CHECKING:
 __all__ = [
     "OwnPricingInputSerializer",
     "ReservationUnitArchiveSerializer",
+    "ReservationUnitPricingScheduleSerializer",
     "ReservationUnitSerializer",
+    "ScheduledPricingGroupInputSerializer",
 ]
 
 
@@ -555,4 +566,37 @@ class ReservationUnitArchiveSerializer(NestingModelSerializer[ReservationUnit]):
         # Remove all logs related to the reservation unit
         LogEntry.objects.get_for_object(instance).delete()
 
+        return instance
+
+
+class ScheduledPricingGroupInputSerializer(serializers.Serializer):
+    """The pricing group that a reservation unit uses from the `begins` date onward."""
+
+    pricing_group = serializers.PrimaryKeyRelatedField(queryset=PricingGroup.objects.all())
+    begins = serializers.DateField()
+
+
+class ReservationUnitPricingScheduleSerializer(NestingModelSerializer[ReservationUnit]):
+    """
+    Replace the future pricing groups of a reservation unit.
+    The pricing group that the reservation unit uses today does not change.
+    """
+
+    instance: ReservationUnit
+
+    scheduled_pricing_groups = ScheduledPricingGroupInputSerializer(many=True, write_only=True)
+
+    class Meta:
+        model = ReservationUnit
+        fields = [
+            "pk",
+            "scheduled_pricing_groups",
+        ]
+
+    def update(self, instance: ReservationUnit, validated_data: dict[str, Any]) -> ReservationUnit:
+        scheduled_pricing_groups = [
+            ScheduledPricingGroup(pricing_group=data["pricing_group"], begins=data["begins"])
+            for data in validated_data["scheduled_pricing_groups"]
+        ]
+        save_pricing_group_schedule(reservation_unit=instance, scheduled_pricing_groups=scheduled_pricing_groups)
         return instance

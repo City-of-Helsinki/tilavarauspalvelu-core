@@ -21,6 +21,7 @@ __all__ = [
     "check_application_round_change",
     "check_price_option_change_keeps_round_options",
     "check_pricing_change_keeps_round_options",
+    "check_reservation_unit_schedule_keeps_round_options",
 ]
 
 
@@ -126,7 +127,7 @@ def check_pricing_change_keeps_round_options(
         ApplicationRound.objects
         .filter(pk__in=ApplicationRound.objects.filter(reservation_units__in=reservation_unit_pks).values("pk"))
         .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
-        # A handled round without allocations never becomes completed.
+        # A handled round without allocations does not get the completed status.
         .exclude(reservation_period_end_date__lt=local_date())
         .order_by("pk")
     )
@@ -191,7 +192,7 @@ def check_price_option_change_keeps_round_options(price_option: PriceOption) -> 
         ApplicationRound.objects
         .filter(pk__in=rounds_using_unit_groups.values("pk"))
         .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
-        # A handled round without allocations never becomes completed.
+        # A handled round without allocations does not get the completed status.
         .exclude(reservation_period_end_date__lt=local_date())
         .order_by("pk")
     )
@@ -232,6 +233,55 @@ def check_price_option_change_keeps_round_options(price_option: PriceOption) -> 
     return errors
 
 
+def check_reservation_unit_schedule_keeps_round_options(
+    *,
+    reservation_unit_pk: int,
+    rows: Iterable[ReservationUnitPricingGroup],
+) -> list[RoundOptionError]:
+    """
+    Check a new pricing group schedule of a reservation unit
+    against its application rounds whose reservations are not made yet.
+
+    Each such round must stay consistent and must not lose any of the options it offers.
+
+    :param reservation_unit_pk: The reservation unit whose schedule changes.
+    :param rows: All pricing group rows of the reservation unit after the change, saved or not.
+    """
+    rows = list(rows)
+    application_rounds = (
+        ApplicationRound.objects
+        .filter(reservation_units=reservation_unit_pk)
+        .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
+        .exclude(reservation_period_end_date__lt=local_date())
+        .order_by("pk")
+    )
+
+    errors: list[RoundOptionError] = []
+    for application_round in application_rounds:
+        round_reservation_unit_pks = list(application_round.reservation_units.values_list("pk", flat=True))
+        saved_pricing = _load_round_pricing(
+            reservation_unit_pks=round_reservation_unit_pks,
+            period_begin=application_round.reservation_period_begin_date,
+            period_end=application_round.reservation_period_end_date,
+        )
+
+        other_rows = [row for row in saved_pricing.rows if row.reservation_unit_id != reservation_unit_pk]
+        new_pricing = _build_round_pricing(
+            reservation_unit_pks=round_reservation_unit_pks,
+            period_begin=application_round.reservation_period_begin_date,
+            period_end=application_round.reservation_period_end_date,
+            rows=[*other_rows, *rows],
+        )
+
+        errors += _check_round_change(
+            round_name=application_round.name,
+            saved_pricing=saved_pricing,
+            new_pricing=new_pricing,
+        )
+
+    return errors
+
+
 # Internals
 
 
@@ -254,6 +304,21 @@ def _load_round_pricing(
     period_end: datetime.date,
 ) -> _RoundPricing:
     rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit__in=reservation_unit_pks))
+    return _build_round_pricing(
+        reservation_unit_pks=reservation_unit_pks,
+        period_begin=period_begin,
+        period_end=period_end,
+        rows=rows,
+    )
+
+
+def _build_round_pricing(
+    *,
+    reservation_unit_pks: Collection[int],
+    period_begin: datetime.date,
+    period_end: datetime.date,
+    rows: list[ReservationUnitPricingGroup],
+) -> _RoundPricing:
     pricing_group_pks = {row.pricing_group_id for row in rows}
 
     components = list(
