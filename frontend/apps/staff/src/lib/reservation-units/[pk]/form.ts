@@ -16,6 +16,7 @@ import {
   convertTime,
   filterNonNullable,
   formatWhitespace,
+  hasAtMostDecimals,
   stripHtml,
   toNumber,
 } from "ui/src/modules/helpers";
@@ -56,6 +57,8 @@ const PricingFormSchema = z.object({
   isReadOnly: z.boolean(),
   taxLevel: z.number(),
   salesItem: z.number().nullable(),
+  // The form can hide the price, so the paid price checks are in superRefine.
+  // A check here would block the save with an error on a field that the handler does not see.
   price: z.number({ error: "Required" }),
   priceUnit: z.enum(PriceUnit).nullable(),
   canApplyForDiscount: z.boolean(),
@@ -397,9 +400,17 @@ export const ReservationUnitEditSchema = z
     bufferTimeAfter: z.number(),
     bufferTimeBefore: z.number(),
     bufferType: bufferTimeSchema,
-    maxReservationsPerUser: z.number().nullable(),
-    maxPersons: z.number().min(0).nullable(),
-    minPersons: z.number().min(0).nullable(),
+    maxReservationsPerUser: z.number().int({ error: "integer" }).nullable(),
+    maxPersons: z
+      .number()
+      .int({ error: "integer" })
+      .min(0, { error: "Number must be greater than or equal to 0" })
+      .nullable(),
+    minPersons: z
+      .number()
+      .int({ error: "integer" })
+      .min(0, { error: "Number must be greater than or equal to 0" })
+      .nullable(),
     maxReservationDuration: z.number().nullable(),
     minReservationDuration: z.number().nullable(),
     pk: z.number(),
@@ -416,7 +427,7 @@ export const ReservationUnitEditSchema = z
     requireAdultReservee: z.boolean(),
     requireReservationHandling: z.boolean(),
     reservationStartInterval: z.enum(ReservationStartInterval),
-    reservationsMinDaysBefore: z.number({ error: "Required" }),
+    reservationsMinDaysBefore: z.number({ error: "Required" }).int({ error: "integer" }),
     reservationsMaxDaysBefore: z.number(),
     reservationKind: z.enum(ReservationKind),
     contactInformation: z.string().max(500, { message: "Too big. expected string to have <=500 characters" }),
@@ -500,7 +511,7 @@ export const ReservationUnitEditSchema = z
     cancellationTerms: z.string().prefault("").nonoptional(),
     serviceSpecificTerms: z.string().prefault("").nonoptional(),
     reservationForm: z.enum(ReservationFormType).optional(),
-    surfaceArea: z.number({ error: "Required" }),
+    surfaceArea: z.number({ error: "Required" }).int({ error: "integer" }),
     images: z.array(ImageFormSchema),
     // internal values
     isDraft: z.boolean(),
@@ -598,6 +609,13 @@ export const ReservationUnitEditSchema = z
       } else if (pricing.price <= 0) {
         ctx.addIssue({
           message: "Number must be greater than 0",
+          path: [`pricings.${i}.price`],
+          code: "custom",
+        });
+      } else if (!hasAtMostDecimals(pricing.price, 2)) {
+        // the backend saves the price with 2 decimals
+        ctx.addIssue({
+          message: "At most 2 decimals",
           path: [`pricings.${i}.price`],
           code: "custom",
         });

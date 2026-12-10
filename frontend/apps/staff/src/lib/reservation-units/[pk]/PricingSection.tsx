@@ -385,6 +385,7 @@ function PricingFields({
             tooltipText={t("tooltip.price")}
             helperText={netPrice !== "" ? t("label.netPrice", { price: netPrice }) : undefined}
             min={0}
+            isInteger={false}
             errorText={getTranslatedError(t, pricingErrors?.price?.message)}
           />
           <ControlledSelect

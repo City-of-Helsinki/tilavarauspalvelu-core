@@ -110,6 +110,9 @@
       "RESERVATION_WRONG_ACCESS_TYPE": "Toimintoa ei voida suorittaa, koska varaus ei käytä ovikoodia",
       "generic_validation_error": "Tapahtui virhe.",
       "invalid": "Virheellinen arvo.",
+      "max_decimal_places": "Hinnassa saa olla enintään kaksi desimaalia.",
+      "max_digits": "Hinta on liian suuri.",
+      "max_whole_digits": "Hinta on liian suuri.",
       "unique": "Nimi on jo käytössä."
     }
   }

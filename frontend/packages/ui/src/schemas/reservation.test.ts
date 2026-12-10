@@ -1,9 +1,9 @@
 import { addDays, subDays } from "date-fns";
 import { describe, test, expect } from "vitest";
-import { ReservationStartInterval, ReservationTypeChoice } from "../../gql/gql-types";
+import { ReservationFormType, ReservationStartInterval, ReservationTypeChoice } from "../../gql/gql-types";
 import { formatApiTimeUnsafe, formatDate } from "../modules/date-utils";
 import type { TimeStruct } from "../modules/date-utils/types";
-import { getCreateStaffReservationFormSchema } from "./reservation";
+import { getCreateStaffReservationFormSchema, getReservationFormSchema } from "./reservation";
 import type { CreateStaffReservationFormSchema } from "./reservation";
 
 function createInput({
@@ -124,6 +124,28 @@ function generateFuzzyIntegers(
     .map((_) => getRandomInt(start, end))
     .filter((x) => !set.has(x));
 }
+
+describe("number of persons", () => {
+  function numPersonsMessages(result: { error?: { issues: Array<{ path: PropertyKey[]; message: string }> } }) {
+    return (result.error?.issues ?? []).filter((x) => x.path.join(".") === "numPersons").map((x) => x.message);
+  }
+
+  test.for([ReservationFormType.ReserveeInfoForm, ReservationFormType.PurposeForm, ReservationFormType.AgeGroupForm])(
+    "the customer form %s refuses a decimal number",
+    (reservationForm) => {
+      const schema = getReservationFormSchema({ reservationForm, minPersons: 1, maxPersons: 10 });
+      expect(numPersonsMessages(schema.safeParse({ numPersons: 2.5 }))).toContain("integer");
+      expect(numPersonsMessages(schema.safeParse({ numPersons: 2 }))).toEqual([]);
+    }
+  );
+
+  test("the staff form refuses a decimal number", () => {
+    const schema = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes);
+    const input = createInput({ date: addDays(new Date(), 1) });
+    expect(numPersonsMessages(schema.safeParse({ ...input, numPersons: 2.5 }))).toEqual(["integer"]);
+    expect(schema.safeParse({ ...input, numPersons: 2 }).success).toBe(true);
+  });
+});
 
 function getRandomInt(min: number, max: number): number {
   const minCeiled = Math.ceil(min);
