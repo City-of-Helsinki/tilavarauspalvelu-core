@@ -107,7 +107,7 @@
     "maxPersons": "Enimmäishenkilömäärä lasketaan automaattisesti  varausyksikköön kuuluvien tilojen  henkilömäärien perusteella. Ilmoitetut henkilömäärät perustuvat paloturvallisuusmääräyksiin. Pienennä varausyksikön henkilömäärää tarvittaessa.",
     "minPersons": "Minimihenkilömäärä voidaan ilmoittaa, jos tilan käyttöä halutaan ohjata riittävän suuriin varauksiin. Esimerkki: 100hlö sali  halutaan tarjota vähintään 30hlön tilaisuuksiin tai yksin työskentelyä halutaan välttää ryhmätiloissa (min 2 hlö). Suositus: jätetään tyhjäksi",
     "reservationUnitType": "Valitse varausyksikköä parhaiten kuvaava tilatyyppi. Valinnalla on vaikutusta hakutulokseen.\nTILAT:\nValitse “MONITOIMITILA”, jos et löydä listalta sopivaa tyyppiä.\nLAITTEET:\nvalitse “Laitteet ja välineet”\nSOITTIMET:\nvalitse “soittimet”",
-    "purposes": "Valitse käyttötarkoitukset, joihin varausyksikkö aidosti sopii. Voit valita useita. Valinta vaikuttaa hakutuloksiin.\nLAITTEET:\nvalitse “Laitteiden käyttö”",
+    "intendedUses": "Valitse käyttötarkoitukset, joihin varausyksikkö aidosti sopii. Voit valita useita. Valinta vaikuttaa hakutuloksiin.\nLAITTEET:\nvalitse “Laitteiden käyttö”",
     "equipments": "Valitse varusteet, jotka ovat kaikkien käyttäjien saatavilla. Jos tiettyä varustusta voi käyttää vain erikseen kysymällä, sitä ei tule listata.\nTäydennyksiä varustelistaan voi pyytää ylläpidolta.",
     "description": "Kuvaus kirjoitetaan standardointipohjan mukaisesti.\nLisää linkkejä ulkoisille verkkosivuille kuten käyttöohjeisiin vain tarvittaessa. Tarkista linkkien toimivuus ja saavutettavuus säännöllisesti. Käytäthän muotoiluja harkiten.",
     "publishingSettings": "Voit ajastaa varausyksikön julkaistavaksi tai piilotettavaksi asiakkailta tiettynä ajankohtana.",

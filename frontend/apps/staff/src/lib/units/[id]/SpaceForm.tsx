@@ -32,7 +32,7 @@ const EditorRows = styled.div`
 `;
 
 export const SpaceUpdateSchema = z.object({
-  nameFi: z.string().max(80).min(1),
+  nameFi: z.string().max(80).min(1, { error: "Required" }),
   nameSv: z.string().max(80),
   nameEn: z.string().max(80),
   surfaceArea: z.number().min(1).nullish(),
