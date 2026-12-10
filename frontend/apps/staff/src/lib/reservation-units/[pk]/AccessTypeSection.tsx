@@ -6,7 +6,7 @@ import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { ControlledDateInput, ControlledSelect } from "ui/src/components/form";
 import { StatusLabel } from "ui/src/components/StatusLabel";
-import { formatDate, parseUIDate, parseValidDateObject } from "ui/src/modules/date-utils";
+import { formatDate, parseUIDate, parseApiDate } from "ui/src/modules/date-utils";
 import { AutoGrid, Flex, H6 } from "ui/src/styled";
 import { AccessType } from "@gql/gql-types";
 import type { ReservationUnitEditQuery } from "@gql/gql-types";
@@ -49,7 +49,7 @@ function CurrentAccessType({ currentAccessType }: { currentAccessType?: Node["ac
         </KVWrapper>
         <KVWrapper>
           <Label>{t("accessType:validity.activeFrom")}:</Label>
-          <Value>{beginDate ? formatDate(parseValidDateObject(beginDate)) : "-"}</Value>
+          <Value>{beginDate ? formatDate(parseApiDate(beginDate)) : "-"}</Value>
         </KVWrapper>
         <StatusLabel type={beginDate ? "success" : "error"}>
           {beginDate ? t(`accessType:status.active`) : t(`accessType:status.inactive`)}

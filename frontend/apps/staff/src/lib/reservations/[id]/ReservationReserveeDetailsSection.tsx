@@ -18,7 +18,7 @@ import styled from "styled-components";
 import { getApiErrors } from "@ui/modules/apollo/helpers";
 import { breakpoints } from "@ui/modules/const";
 import { formatErrorMessage } from "ui/src/hooks/useDisplayError";
-import { formatDate, parseValidDateObject } from "ui/src/modules/date-utils";
+import { formatDate, parseApiDate } from "ui/src/modules/date-utils";
 import { H5 } from "ui/src/styled";
 import {
   useReservationDateOfBirthQuery,
@@ -161,7 +161,7 @@ export function ReservationReserveeDetailsSection({
         {isBirthDateVisible && (
           <DataWrapper label={t("reservation:birthDate")} isLoading={isDateOfBirthLoading}>
             {dateOfBirthData?.reservation?.user?.dateOfBirth
-              ? formatDate(parseValidDateObject(dateOfBirthData?.reservation?.user?.dateOfBirth))
+              ? formatDate(parseApiDate(dateOfBirthData.reservation.user.dateOfBirth))
               : "-"}
           </DataWrapper>
         )}

@@ -3,9 +3,11 @@
  * Display formatting functions, with i18n.t and/or date-fns format
  */
 import { format, isBefore, isSameDay } from "date-fns";
+import { formatInTimeZone } from "date-fns-tz";
 import { enGB, fi, sv } from "date-fns/locale";
 import type { Locale, Day } from "date-fns";
 import type { TFunction } from "next-i18next/pages";
+import { EXPECTED_TIMEZONE } from "@ui/modules/const";
 import {
   dateToMinutes,
   isValidDate,
@@ -214,6 +216,8 @@ export function applicationReservationDateTime({
  * @example
  *   formatTimeRange(930, 1020) // "15:30–17:00"
  *   formatTimeRange(930, 1020, true) // "15:30–17:00"
+ *   formatTimeRange(1200, 0) // "20:00–24:00"
+ *   formatTimeRange(0, 0) // "0:00–24:00"
  */
 export function formatTimeRange(
   beginMins: number | null,
@@ -223,10 +227,15 @@ export function formatTimeRange(
   if (beginMins == null || beginMins < 0 || beginMins > 1440) {
     return "";
   }
-  if (!endMins || beginMins === endMins) {
+  if (endMins == null) {
     return minutesToHoursString(beginMins, trailingMinutes);
   }
-  return `${minutesToHoursString(beginMins, trailingMinutes)}–${minutesToHoursString(endMins, trailingMinutes)}`;
+  // An end at 0:00 is the midnight at the end of the day. So 0:00–0:00 is a whole day.
+  const endMinsOfDay = endMins === 0 ? 24 * 60 : endMins;
+  if (beginMins === endMinsOfDay) {
+    return minutesToHoursString(beginMins, trailingMinutes);
+  }
+  return `${minutesToHoursString(beginMins, trailingMinutes)}–${minutesToHoursString(endMinsOfDay, trailingMinutes)}`;
 }
 
 /**
@@ -420,6 +429,21 @@ export function formatApiDate(date: Date): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Converts an exact time to the API date (yyyy-MM-dd) of that moment in Helsinki.
+ * Use it to find the calendar day of a reservation from `beginsAt`.
+ * `formatApiDate` uses the zone of the browser, so it can give the day before or after outside Helsinki.
+ * @param date - Date object to convert
+ * @returns API date string or null if invalid
+ * @example formatApiDateInHelsinki(new Date("2026-05-31T22:30:00Z")) // "2026-06-01"
+ */
+export function formatApiDateInHelsinki(date: Date): string | null {
+  if (!date || !isValidDate(date)) {
+    return null;
+  }
+  return formatInTimeZone(date, EXPECTED_TIMEZONE, API_DATE_FORMAT);
 }
 
 /**

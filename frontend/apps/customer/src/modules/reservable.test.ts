@@ -1,6 +1,7 @@
 import { addDays, addHours, addMinutes, endOfDay, startOfDay, startOfToday } from "date-fns";
 import { vi, describe, test, expect, beforeEach, afterEach } from "vitest";
 import { formatApiDateUnsafe } from "ui/src/modules/date-utils";
+import { withTimeZone } from "ui/src/modules/date-utils/__test__/mocks";
 import { createNodeId, toNumber } from "ui/src/modules/helpers";
 import { ReservationStartInterval, ReservationStateChoice } from "@gql/gql-types";
 import type { BlockingReservationFieldsFragment, IsReservableFieldsFragment } from "@gql/gql-types";
@@ -17,16 +18,16 @@ import {
 } from "./reservable";
 import type { ReservableMap, RoundPeriod } from "./reservable";
 
-describe("generateReservableMap", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date(2024, 0, 1, 9, 0, 0),
-    });
+beforeEach(() => {
+  vi.useFakeTimers({
+    now: new Date(2024, 0, 1, 9, 0, 0),
   });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
+describe("generateReservableMap", () => {
   // Range format: { start: Date, end: Date }
   // the backend returns N of these ranges
   // they are always disjoint
@@ -266,15 +267,6 @@ describe("isStartTimeValid", () => {
 });
 
 describe("isRangeReservable", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date(2024, 0, 1, 9, 0, 0),
-    });
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   function createInput({
     start,
     end,
@@ -294,6 +286,7 @@ describe("isRangeReservable", () => {
     activeApplicationRounds?: RoundPeriod[];
     reservationsMinDaysBefore?: number;
     reservationsMaxDaysBefore?: number;
+    reservationEndsAt?: Date;
   }) {
     return {
       range: {
@@ -421,6 +414,36 @@ describe("isRangeReservable", () => {
       reservationsMinDaysBefore: 2,
     });
     expect(isRangeReservable(input)).toBe(false);
+  });
+
+  describe("minimum days before in New York", () => {
+    // 22:00 on 9 June in New York is 05:00 on 10 June in Helsinki.
+    // The backend counts the days from the start of today in Helsinki, so the first allowed start is 00:00 on 11 June.
+    function createNewYorkInput(start: Date) {
+      vi.setSystemTime(new Date("2026-06-10T02:00:00Z"));
+      return createInput({ start, end: addHours(start, 1), reservationsMinDaysBefore: 1 });
+    }
+
+    test("NO for 07:00 on 10 June in Helsinki", () => {
+      withTimeZone("America/New_York", () => {
+        const input = createNewYorkInput(new Date("2026-06-10T04:00:00Z"));
+        expect(isRangeReservable(input)).toBe(false);
+      });
+    });
+
+    test("NO for 23:00 on 10 June in Helsinki", () => {
+      withTimeZone("America/New_York", () => {
+        const input = createNewYorkInput(new Date("2026-06-10T20:00:00Z"));
+        expect(isRangeReservable(input)).toBe(false);
+      });
+    });
+
+    test("YES for 00:00 on 11 June in Helsinki", () => {
+      withTimeZone("America/New_York", () => {
+        const input = createNewYorkInput(new Date("2026-06-10T21:00:00Z"));
+        expect(isRangeReservable(input)).toBe(true);
+      });
+    });
   });
 
   test("NO if the range is after the maximum reservation date", () => {
@@ -683,6 +706,24 @@ describe("isRangeReservable", () => {
       });
       expect(isRangeReservable(input)).toBe(true);
     });
+  });
+  test("YES if the reservation begins before the reservation window ends and ends after it", () => {
+    const start = addHours(startOfDay(addDays(new Date(), 1)), 10);
+    const input = createInput({
+      start,
+      end: addHours(start, 2),
+      reservationEndsAt: addHours(start, 1),
+    });
+    expect(isRangeReservable(input)).toBe(true);
+  });
+  test("NO if the reservation begins when the reservation window ends", () => {
+    const start = addHours(startOfDay(addDays(new Date(), 1)), 10);
+    const input = createInput({
+      start,
+      end: addHours(start, 2),
+      reservationEndsAt: start,
+    });
+    expect(isRangeReservable(input)).toBe(false);
   });
   test("NO if the reservation would overlap with an application round", () => {
     const date = startOfDay(addDays(new Date(), 1));

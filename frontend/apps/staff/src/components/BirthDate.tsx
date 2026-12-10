@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
-import { formatDate, parseValidDateObject } from "ui/src/modules/date-utils";
+import { formatDate, parseApiDate } from "ui/src/modules/date-utils";
 import { createNodeId } from "ui/src/modules/helpers";
 import { Flex } from "ui/src/styled";
 import { useReservationDateOfBirthQuery, useApplicationDateOfBirthQuery } from "@gql/gql-types";
@@ -108,11 +108,7 @@ export function BirthDate(props: Props): React.ReactElement {
         <span>{t("common:error")}</span>
       ) : (
         <>
-          {visible ? (
-            <span>{dateOfBirth ? formatDate(parseValidDateObject(dateOfBirth)) : "-"}</span>
-          ) : (
-            <span>XX.XX.XXXX</span>
-          )}
+          {visible ? <span>{dateOfBirth ? formatDate(parseApiDate(dateOfBirth)) : "-"}</span> : <span>XX.XX.XXXX</span>}
           <Button type="button" onClick={() => setVisible(!visible)}>
             {visible ? hideLabel : showLabel}
           </Button>

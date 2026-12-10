@@ -22,7 +22,9 @@ import {
 import type { SlotProps } from "ui/src/components/calendar/Calendar";
 import { getIntervalMinutes } from "ui/src/modules/conversion";
 import {
+  formatApiDateInHelsinki,
   formatApiDateUnsafe,
+  parseApiDate,
   parseApiDateAsHelsinkiEndOfDay,
   parseApiDateAsHelsinkiStartOfDay,
 } from "ui/src/modules/date-utils";
@@ -130,10 +132,20 @@ export function isSlotWithinReservationTime({
   reservationBeginsAt?: Date;
   reservationEndsAt?: Date;
 }): boolean {
-  return (
-    (!reservationBeginsAt || isAfter(start, new Date(reservationBeginsAt))) &&
-    (!reservationEndsAt || isBefore(start, new Date(reservationEndsAt)))
-  );
+  // Same rule as `is_reservable_at` in the backend.
+  // If the window begins after it ends, the unit is closed between the two times.
+  const isAfterBegin = reservationBeginsAt == null || !isBefore(start, reservationBeginsAt);
+  const isBeforeEnd = reservationEndsAt == null || isBefore(start, reservationEndsAt);
+  if (reservationBeginsAt == null || reservationEndsAt == null) {
+    return isAfterBegin && isBeforeEnd;
+  }
+  if (reservationBeginsAt.getTime() === reservationEndsAt.getTime()) {
+    return false;
+  }
+  if (isBefore(reservationBeginsAt, reservationEndsAt)) {
+    return isAfterBegin && isBeforeEnd;
+  }
+  return isAfterBegin || isBeforeEnd;
 }
 
 export type ReservationUnitReservableProps = {
@@ -305,19 +317,18 @@ function isRangeReservable_({
     return false;
   }
 
-  const isSlotReservable = (slot: Date) => {
-    const isInFrame = isSlotWithinTimeframe(
-      slot,
-      reservationsMinDaysBefore,
-      reservationsMaxDaysBefore,
-      reservationBeginsAt,
-      reservationEndsAt
-    );
-    const collides = doesSlotCollideWithApplicationRounds(slot, activeApplicationRounds);
-    return isInFrame && !collides;
-  };
-
-  return range.every((slot) => isSlotReservable(slot));
+  // The backend checks the reservation window and the days before for the begin time only.
+  const isInFrame = isSlotWithinTimeframe(
+    start,
+    reservationsMinDaysBefore,
+    reservationsMaxDaysBefore,
+    reservationBeginsAt,
+    reservationEndsAt
+  );
+  // The end is checked too. A reservation that ends at midnight when a round begins is not reservable.
+  // The backend does the same: it compares the date of the end with the round days.
+  const collides = range.some((slot) => doesSlotCollideWithApplicationRounds(slot, activeApplicationRounds));
+  return isInFrame && !collides;
 }
 
 function getBufferedEventTimes(
@@ -395,6 +406,21 @@ function areReservableTimesAvailable(reservableTimes: ReservableMap, slotDate: D
   });
 }
 
+/**
+ * The start of the day in Helsinki, the given number of calendar days from today in Helsinki.
+ * The backend checks the min days before from the start of today in Helsinki (`validate_reservation_days_before`).
+ * So a browser in another zone must not use `startOfDay`.
+ */
+function helsinkiStartOfDayFromToday(days: number): Date {
+  const today = parseApiDate(formatApiDateInHelsinki(new Date()) ?? "");
+  if (today == null) {
+    return startOfDay(addDays(new Date(), days));
+  }
+  // Local midnight is only a carrier for the calendar day here. addDays keeps the day correct over DST changes.
+  const day = formatApiDateUnsafe(addDays(today, days));
+  return parseApiDateAsHelsinkiStartOfDay(day) ?? startOfDay(addDays(new Date(), days));
+}
+
 function isSlotWithinTimeframe(
   start: Date,
   minDaysBefore: number,
@@ -407,8 +433,7 @@ function isSlotWithinTimeframe(
   const maxDay = addDays(new Date(), maxDaysBefore);
   // if max days === 0 => latest = today
   const isBeforeMaxDaysBefore = maxDaysBefore === 0 || !isAfter(start, maxDay);
-  const minDay = addDays(new Date(), minDaysBefore);
-  const isAfterMinDaysBefore = !isBefore(start, startOfDay(minDay));
+  const isAfterMinDaysBefore = !isBefore(start, helsinkiStartOfDayFromToday(minDaysBefore));
   return isLegalTimeframe && isAfterMinDaysBefore && isBeforeMaxDaysBefore;
 }
 
