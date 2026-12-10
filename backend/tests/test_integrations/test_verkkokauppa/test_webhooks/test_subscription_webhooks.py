@@ -39,7 +39,7 @@ ORDER_ID = "6b5f8c9e-3c1d-4f0a-9a5e-2d7b8e4f1a20"
 SUBSCRIPTION_ID = "0f3a1b2c-4d5e-4f60-8a7b-9c0d1e2f3a4b"
 
 # Built from the webshop source code (verkkokauppa-core 00ebfcf, verkkokauppa-experience-api a99b90f).
-# They are not recorded from a real webshop yet.
+# They are not recorded from a real webshop.
 
 subscription_created_event: dict[str, Any] = {
     "subscriptionId": SUBSCRIPTION_ID,
