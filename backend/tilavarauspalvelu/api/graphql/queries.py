@@ -24,7 +24,7 @@ from .types.payment_order.types import PaymentOrderNode
 from .types.permissions.types import GeneralRoleNode, PermissionCheckerType, UnitRoleNode
 from .types.price_component.types import PriceComponentNode
 from .types.price_option.types import PriceOptionNode
-from .types.pricing_group.types import PricingGroupNode
+from .types.pricing_group.types import PricingGroupNode, PricingGroupPricePreviewType
 from .types.rejected_occurrence.types import RejectedOccurrenceNode
 from .types.reservation.types import ReservationNode
 from .types.reservation_cancel_reason.types import ReservationCancelReasonType
@@ -72,6 +72,7 @@ __all__ = [
     "PriceComponentNode",
     "PriceOptionNode",
     "PricingGroupNode",
+    "PricingGroupPricePreviewType",
     "RejectedOccurrenceNode",
     "ReservationCancelReasonType",
     "ReservationDenyReasonNode",

@@ -20,6 +20,7 @@ __all__ = [
     "PriceCalculation",
     "PriceCalculationLine",
     "PricingData",
+    "TaxRates",
     "calculate_price_with_data",
     "calculate_pricing_group_price",
     "load_pricing_data",
@@ -44,6 +45,27 @@ class PriceCalculation:
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class TaxRates:
+    """The rates of a set of tax levels, so that their tax percentages can be found without queries."""
+
+    rates: dict[int, list[TaxLevelRate]]
+    """The rates of each tax level, from the latest to the earliest."""
+
+    def tax_percentage(self, *, tax_level: TaxLevel, on_date: datetime.date) -> Decimal:
+        """
+        Return the percentage of the rate of the tax level that is in effect on the given date.
+
+        :raises PriceCalculationError: If the tax level has no rate on the date.
+        """
+        for rate in self.rates.get(tax_level.pk, []):
+            if rate.begins <= on_date:
+                return rate.percentage
+
+        msg = f"Tax level '{tax_level}' has no rate on {on_date.isoformat()}."
+        raise PriceCalculationError(msg)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class PricingData:
     """The pricing of a set of reservation units, so that their prices can be calculated without queries."""
 
@@ -53,8 +75,8 @@ class PricingData:
     components: dict[int, list[PriceComponent]]
     """The price components of each pricing group, ordered by their start date and primary key."""
 
-    tax_rates: dict[int, list[TaxLevelRate]]
-    """The rates of each tax level, from the latest to the earliest."""
+    tax_rates: TaxRates
+    """The rates of the tax levels of the components."""
 
     def pricing_group_row(self, *, reservation_unit_pk: int, on_date: datetime.date) -> ReservationUnitPricingGroup:
         """
@@ -67,19 +89,6 @@ class PricingData:
                 return row
 
         msg = f"Reservation unit has no pricing group on {on_date.isoformat()}."
-        raise PriceCalculationError(msg)
-
-    def tax_percentage(self, *, tax_level: TaxLevel, on_date: datetime.date) -> Decimal:
-        """
-        Return the percentage of the rate of the tax level that is in effect on the given date.
-
-        :raises PriceCalculationError: If the tax level has no rate on the date.
-        """
-        for rate in self.tax_rates.get(tax_level.pk, []):
-            if rate.begins <= on_date:
-                return rate.percentage
-
-        msg = f"Tax level '{tax_level}' has no rate on {on_date.isoformat()}."
         raise PriceCalculationError(msg)
 
 
@@ -112,13 +121,13 @@ def load_pricing_data(*, reservation_unit_pks: Collection[int]) -> PricingData:
     return PricingData(pricing_group_rows=pricing_group_rows, components=components, tax_rates=tax_rates)
 
 
-def load_tax_rates(*, tax_level_pks: Collection[int]) -> dict[int, list[TaxLevelRate]]:
+def load_tax_rates(*, tax_level_pks: Collection[int]) -> TaxRates:
     """Load the rates of the given tax levels, from the latest to the earliest, in one query."""
     rate_list = list(TaxLevelRate.objects.filter(tax_level__in=tax_level_pks).order_by("-begins"))
-    tax_rates: dict[int, list[TaxLevelRate]] = {}
+    rates: dict[int, list[TaxLevelRate]] = {}
     for rate in rate_list:
-        tax_rates.setdefault(rate.tax_level_id, []).append(rate)
-    return tax_rates
+        rates.setdefault(rate.tax_level_id, []).append(rate)
+    return TaxRates(rates=rates)
 
 
 def calculate_price_with_data(
