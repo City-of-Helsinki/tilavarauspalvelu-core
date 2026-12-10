@@ -84,6 +84,7 @@ from .mutations import (
     ReservationUnitImageDeleteMutation,
     ReservationUnitImageUpdateMutation,
     ReservationUnitOptionUpdateMutation,
+    ReservationUnitPricingScheduleUpdateMutation,
     ReservationUnitUpdateMutation,
     ReservationUpdateMutation,
     ReservationWorkingMemoMutation,
@@ -437,6 +438,7 @@ class Mutation(graphene.ObjectType):
     create_reservation_unit = ReservationUnitCreateMutation.Field()
     update_reservation_unit = ReservationUnitUpdateMutation.Field()
     archive_reservation_unit = ReservationUnitArchiveMutation.Field()
+    update_reservation_unit_pricing_schedule = ReservationUnitPricingScheduleUpdateMutation.Field()
     create_reservation_unit_image = ReservationUnitImageCreateMutation.Field()
     update_reservation_unit_image = ReservationUnitImageUpdateMutation.Field()
     delete_reservation_unit_image = ReservationUnitImageDeleteMutation.Field()

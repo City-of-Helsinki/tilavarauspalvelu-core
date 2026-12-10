@@ -3422,6 +3422,7 @@ type Mutation {
   createReservationUnit(input: ReservationUnitCreateMutationInput!): ReservationUnitCreateMutationPayload
   updateReservationUnit(input: ReservationUnitUpdateMutationInput!): ReservationUnitUpdateMutationPayload
   archiveReservationUnit(input: ReservationUnitArchiveMutationInput!): ReservationUnitArchiveMutationPayload
+  updateReservationUnitPricingSchedule(input: ReservationUnitPricingScheduleUpdateMutationInput!): ReservationUnitPricingScheduleUpdateMutationPayload
   createReservationUnitImage(input: ReservationUnitImageCreateMutationInput!): ReservationUnitImageCreateMutationPayload
   updateReservationUnitImage(input: ReservationUnitImageUpdateMutationInput!): ReservationUnitImageUpdateMutationPayload
   deleteReservationUnitImage(input: ReservationUnitImageDeleteMutationInput!): ReservationUnitImageDeleteMutationPayload
@@ -4464,6 +4465,20 @@ type ReservationUnitArchiveMutationPayload {
 
 input ReservationUnitArchiveMutationInput {
   pk: Int!
+}
+
+type ReservationUnitPricingScheduleUpdateMutationPayload {
+  pk: Int
+}
+
+input ReservationUnitPricingScheduleUpdateMutationInput {
+  pk: Int!
+  scheduledPricingGroups: [ScheduledPricingGroupInputSerializerInput]!
+}
+
+input ScheduledPricingGroupInputSerializerInput {
+  pricingGroup: Int!
+  begins: Date!
 }
 
 type ReservationUnitImageCreateMutationPayload {
