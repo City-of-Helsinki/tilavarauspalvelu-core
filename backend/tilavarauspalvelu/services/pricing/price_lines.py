@@ -76,41 +76,7 @@ def build_price_lines_with_data(
         begin=begin,
         end=end,
     )
-
-    today = local_date()
-
-    lines: list[ReservationPriceLine] = []
-    for calculation_line in calculation.lines:
-        component = calculation_line.component
-        tax_level = component.tax_level
-
-        # The calculation keeps only components with no option or with the selected option.
-        line_option = price_option if component.price_option_id is not None else None
-
-        line = ReservationPriceLine(
-            price_component=component,
-            description_fi=line_option.name_fi if line_option is not None else "",
-            description_en=line_option.name_en if line_option is not None else "",
-            description_sv=line_option.name_sv if line_option is not None else "",
-            material_price_description_fi=component.material_price_description_fi or "",
-            material_price_description_en=component.material_price_description_en or "",
-            material_price_description_sv=component.material_price_description_sv or "",
-            quantity=round_decimal(calculation_line.quantity, 4),
-            price_unit=component.price_unit,
-            can_apply_for_discount=component.can_apply_for_discount,
-            unit_amount=calculation_line.unit_amount,
-            amount_before_adjustment=calculation_line.amount,
-            adjustment_percentage=Decimal(0),
-            amount=calculation_line.amount,
-            override_amount=None,
-            sales_item=component.sales_item,
-            tax_level=tax_level,
-            tax_percentage=pricing_data.tax_percentage(tax_level=tax_level, on_date=today),
-            vat_code="",
-            payment_product=None,
-        )
-        lines.append(line)
-
+    lines = _build_lines(calculation=calculation, price_option=price_option, pricing_data=pricing_data)
     return PriceLines(lines=lines, calculation=calculation)
 
 
@@ -160,3 +126,50 @@ def set_price_line_taxes(*, reservation: Reservation, on_date: datetime.date) ->
     with transaction.atomic():
         for line in price_lines:
             line.save(update_fields=["tax_percentage"])
+
+
+# Internals
+
+
+def _build_lines(
+    *,
+    calculation: PriceCalculation,
+    price_option: PriceOption | None,
+    pricing_data: PricingData,
+) -> list[ReservationPriceLine]:
+    """Make the unsaved price lines of the calculation, with the tax percentages of today."""
+    today = local_date()
+
+    lines: list[ReservationPriceLine] = []
+    for calculation_line in calculation.lines:
+        component = calculation_line.component
+        tax_level = component.tax_level
+
+        # The calculation keeps only components with no option or with the selected option.
+        line_option = price_option if component.price_option_id is not None else None
+
+        line = ReservationPriceLine(
+            price_component=component,
+            description_fi=line_option.name_fi if line_option is not None else "",
+            description_en=line_option.name_en if line_option is not None else "",
+            description_sv=line_option.name_sv if line_option is not None else "",
+            material_price_description_fi=component.material_price_description_fi or "",
+            material_price_description_en=component.material_price_description_en or "",
+            material_price_description_sv=component.material_price_description_sv or "",
+            quantity=round_decimal(calculation_line.quantity, 4),
+            price_unit=component.price_unit,
+            can_apply_for_discount=component.can_apply_for_discount,
+            unit_amount=calculation_line.unit_amount,
+            amount_before_adjustment=calculation_line.amount,
+            adjustment_percentage=Decimal(0),
+            amount=calculation_line.amount,
+            override_amount=None,
+            sales_item=component.sales_item,
+            tax_level=tax_level,
+            tax_percentage=pricing_data.tax_percentage(tax_level=tax_level, on_date=today),
+            vat_code="",
+            payment_product=None,
+        )
+        lines.append(line)
+
+    return lines
