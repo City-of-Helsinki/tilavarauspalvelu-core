@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { vi, expect, test, describe } from "vitest";
-import { createMockApplicationFragment } from "@test/application.mocks";
+import { applicationFilledUpTo } from "@test/application.mocks";
+import type { ApplicationBuilder } from "@test/application.mocks";
 import { ApplicationFunnelWrapper } from ".";
 
 const { useRouter } = vi.hoisted(() => {
@@ -23,6 +24,14 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
+/// The application as the user sees it on `page`. On page 4 the user has sent it.
+function applicationOnPage({ page }: { page: "page1" | "page2" | "page3" | "page4" }): ApplicationBuilder {
+  if (page === "page4") {
+    return applicationFilledUpTo({ page: "page3" }).sent();
+  }
+  return applicationFilledUpTo({ page });
+}
+
 describe("Stepper when starting application", () => {
   test.for([
     ["page1", "application:Page1.subHeading"],
@@ -30,7 +39,7 @@ describe("Stepper when starting application", () => {
     ["page3", "application:Page3.subHeading"],
     ["page4", "application:preview.subHeading"],
   ] as const)("application %s title", ([page, subtitle]) => {
-    const application = createMockApplicationFragment({ page });
+    const application = applicationOnPage({ page }).build();
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -40,7 +49,7 @@ describe("Stepper when starting application", () => {
   });
 
   test.for([["page1"], ["page2"], ["page3"], ["page4"]] as const)("application %s breadcrumb", ([page]) => {
-    const application = createMockApplicationFragment({ page });
+    const application = applicationOnPage({ page }).build();
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -58,7 +67,7 @@ describe("Stepper when starting application", () => {
     ["page3", "DRAFT"],
     ["page4", "RECEIVED"],
   ] as const)("application %s status = %s", ([page, status]) => {
-    const application = createMockApplicationFragment({ page });
+    const application = applicationOnPage({ page }).build();
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -67,7 +76,7 @@ describe("Stepper when starting application", () => {
   });
 
   test.for([["page1"], ["page2"], ["page3"]] as const)("application %s notes when applying", ([page]) => {
-    const application = createMockApplicationFragment({ page });
+    const application = applicationOnPage({ page }).build();
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -80,7 +89,7 @@ describe("Stepper when starting application", () => {
   });
 
   test("application page4 NO notes when applying, when the round has notes", () => {
-    const application = createMockApplicationFragment({ page: "page4" });
+    const application = applicationOnPage({ page: "page4" }).build();
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page="page4" />
     );
@@ -89,10 +98,9 @@ describe("Stepper when starting application", () => {
   });
 
   test.for([["page1"], ["page2"], ["page3"], ["page4"]] as const)("application %s NO notes when applying", ([page]) => {
-    const application = createMockApplicationFragment({
-      page,
-      notesWhenApplying: null,
-    });
+    const application = applicationOnPage({ page })
+      .withRound((round) => round.withNotesWhenApplying(null))
+      .build();
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );

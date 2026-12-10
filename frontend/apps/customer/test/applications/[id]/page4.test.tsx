@@ -5,8 +5,8 @@ import { createNodeId } from "ui/src/modules/helpers";
 import { TermsOfUseTypeChoices } from "@gql/gql-types";
 import type { TermsOfUseFieldsFragment } from "@gql/gql-types";
 import Page4 from "@/pages/applications/[id]/page4";
-import { createMockApplicationViewFragment } from "@test/application.mocks";
-import type { CreateMockApplicationFragmentProps } from "@test/application.mocks";
+import { applicationFilledUpTo } from "@test/application.mocks";
+import type { ApplicationMock } from "@test/application.mocks";
 import { createGraphQLMocks } from "@test/gql.mocks";
 import { MockedGraphQLProvider } from "@test/test.react.utils";
 
@@ -50,11 +50,9 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-function customRender(props: CreateMockApplicationFragmentProps = {}): ReturnType<typeof render> {
-  if (props.page == null) {
-    props.page = "page3";
-  }
-  const application = createMockApplicationViewFragment(props);
+function customRender({
+  application = applicationFilledUpTo({ page: "page3" }).build(),
+}: { application?: ApplicationMock } = {}): ReturnType<typeof render> {
   const tos: TermsOfUseFieldsFragment = {
     id: createNodeId("TermsOfUseNode", 1),
     pk: null,
@@ -122,7 +120,7 @@ describe("Application Page4", () => {
 describe("Terms of Use", () => {
   test("should show terms of use", () => {
     const checkTerms = vi.fn();
-    const view = customRender({});
+    const view = customRender();
     // Check that we have the terms of use checkboxes
     expect(view.getByText("reservationCalendar:heading.cancellationPaymentTerms")).toBeInTheDocument();
     expect(view.getByText("reservationCalendar:heading.termsOfUse")).toBeInTheDocument();
