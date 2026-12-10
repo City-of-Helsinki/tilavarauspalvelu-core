@@ -15,14 +15,26 @@ The limits are from the [Figma rate limits page](https://developers.figma.com/do
 | Seat                | Tier 1 limit                                             |
 |---------------------|----------------------------------------------------------|
 | View, Collab, Guest | Up to 20 per month. Figma says it can be lower, as low as 6. |
-| Dev, Full           | 10 to 20 per minute or more, by the plan of the file.    |
+| Dev, Full           | 20 per minute or more.                                   |
 
-The rate limits page does not name the Guest seat. It behaves like a View seat.
+The City's Figma is on the Enterprise plan. A Guest seat gets the `low` limit, like a View seat.
+In December 2026, a Guest seat got 8 Tier 1 calls. The 9th call failed with a `Retry-After` of about 4.6 days.
 
 Most developers have a View or Guest seat. The designer has a Full seat.
 With a View or Guest seat, the API is enough for a few looks per month, not for frontend work.
 A developer who builds views from the designs needs a Dev or Full seat. Tell the user this when the limit stops them.
-The limit is per user, and the response does not show the seat or the limit until a call fails with HTTP 429.
+The limit is per user. A successful response does not show the seat or the limit.
+
+When the limit is hit, Figma returns HTTP 429 with the body `{"status":429,"err":"Rate limit exceeded"}` and these headers:
+
+| Header                    | Example                                      | Meaning                                  |
+|---------------------------|----------------------------------------------|------------------------------------------|
+| `Retry-After`             | `399330`                                     | Seconds until the next call can work.    |
+| `X-Figma-Rate-Limit-Type` | `low`                                        | `low` for View, Collab and Guest. `high` for Dev and Full. |
+| `X-Figma-Plan-Tier`       | `enterprise`                                 | The plan of the file.                    |
+| `X-Figma-Upgrade-Link`    | `https://www.figma.com/files?api_paywall=true` | Where to ask for a higher seat.        |
+
+The script prints these headers. Tell the user the time when the limit ends, from `Retry-After`. Do not try again before it.
 
 Keep the calls few:
 
