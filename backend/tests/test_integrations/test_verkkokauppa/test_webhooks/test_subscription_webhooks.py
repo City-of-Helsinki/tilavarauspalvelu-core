@@ -175,6 +175,30 @@ def test_subscription_webhook__cancelled_subscription(api_client: APIClient) -> 
     assert as_mock(SentryLogger.log_message).call_count == 1
 
 
+@patch_method(VerkkokauppaAPIClient.request)
+@patch_method(SentryLogger.log_message)
+def test_subscription_webhook__application_does_not_require_confirmation(api_client: APIClient) -> None:
+    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
+        status_code=200,
+        json_data=get_subscription_order_response,
+    )
+    application = create_application_with_price(amount=Decimal(0))
+    subscription = ApplicationSubscriptionFactory.create(application=application, remote_id=uuid.UUID(ORDER_ID))
+
+    response = api_client.post(reverse("subscription-list"), data=subscription_created_event, format="json")
+
+    assert response.status_code == 400, response.data
+    assert response.data == {
+        "message": "Verkkokauppa: Subscription was created for an application that does not require confirmation."
+    }
+
+    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+    assert subscription.subscription_id is None
+
+    assert as_mock(SentryLogger.log_message).call_count == 1
+
+
 # ── Invalid event ──
 
 
