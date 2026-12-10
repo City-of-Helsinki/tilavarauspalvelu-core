@@ -22,7 +22,6 @@ class ApplicationSubscriptionForm(forms.ModelForm):
         fields: list[str] = []  # Use fields from ModelAdmin
         labels = {
             "application": _("Application"),
-            "merchant": _("Merchant"),
             "remote_id": _("Remote order ID"),
             "subscription_id": _("Subscription ID"),
             "checkout_url": _("Checkout URL"),
@@ -32,7 +31,6 @@ class ApplicationSubscriptionForm(forms.ModelForm):
             "confirmed_at": _("Confirmed at"),
         }
         help_texts = {
-            "merchant": _("The merchant of the application round when the subscription was created"),
             "remote_id": _("eCommerce order ID"),
             "subscription_id": _("eCommerce subscription ID. Available only when the application is confirmed"),
         }
@@ -67,7 +65,6 @@ class ApplicationSubscriptionAdmin(TVPAuditlogHistoryAdminMixin, admin.ModelAdmi
     form = ApplicationSubscriptionForm
     fields = [
         "application",
-        "merchant",
         "remote_id",
         "subscription_id",
         "checkout_url",

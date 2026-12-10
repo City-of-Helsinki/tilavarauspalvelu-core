@@ -1138,10 +1138,6 @@ msgid "Application section cannot have both a sport and an other sport set."
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
-msgid "Merchant"
-msgstr ""
-
-#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Remote order ID"
 msgstr ""
@@ -1163,10 +1159,6 @@ msgstr ""
 #: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/reservation/form.py
 msgid "Confirmed at"
-msgstr ""
-
-#: tilavarauspalvelu/admin/application_subscription/admin.py
-msgid "The merchant of the application round when the subscription was created"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
