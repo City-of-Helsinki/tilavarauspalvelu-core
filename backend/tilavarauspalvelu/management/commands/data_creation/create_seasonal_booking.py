@@ -167,7 +167,6 @@ def _create_application_rounds(
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
         users=users,
-        payment_merchant=payment_merchant,
     )
 
 
@@ -434,7 +433,6 @@ def _create_paid_application_round_after_confirmation_deadline(
     reservation_purposes: list[ReservationPurpose],
     age_groups: list[AgeGroup],
     users: list[User],
-    payment_merchant: PaymentMerchant,
 ) -> None:
     """
     Create a paid application round where the confirmation deadline has passed,
@@ -459,7 +457,6 @@ def _create_paid_application_round_after_confirmation_deadline(
         handled_at=local_add_days(now, days=-12),
         sent_at=local_add_days(now, days=-11),
         confirmation_deadline=local_add_days(now, days=-1),
-        subscription_merchant=payment_merchant,
         #
         public_display_begins_at=local_add_days(now, days=-41),
         public_display_ends_at=local_add_days(now, days=720),
