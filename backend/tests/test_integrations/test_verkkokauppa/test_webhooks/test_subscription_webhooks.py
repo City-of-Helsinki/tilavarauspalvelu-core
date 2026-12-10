@@ -35,12 +35,10 @@ pytestmark = [
 
 # ── Helpers ──
 
-ORDER_ID = "6b5f8c9e-3c1d-4f0a-9a5e-2d7b8e4f1a20"
+ORDER_ID = "57869a32-4243-3c78-8289-3427d7cf3abb"
 SUBSCRIPTION_ID = "0f3a1b2c-4d5e-4f60-8a7b-9c0d1e2f3a4b"
 
-# Built from the webshop source code (verkkokauppa-core 00ebfcf, verkkokauppa-experience-api a99b90f).
-# They are not recorded from a real webshop.
-
+# Built from the webshop source code (verkkokauppa-core 00ebfcf). Not recorded from a real webshop.
 subscription_created_event: dict[str, Any] = {
     "subscriptionId": SUBSCRIPTION_ID,
     "orderId": ORDER_ID,
@@ -51,25 +49,31 @@ subscription_created_event: dict[str, Any] = {
     "eventTimestamp": "2026-12-10T12:00:01.234",
 }
 
+# Recorded from the webshop test environment on 2026-12-10, for an order without items.
+# The test webshop does not save the subscription type yet, so "namespace", "type" and "subscriptionId" are changed.
 get_subscription_order_response: dict[str, Any] = {
     "orderId": ORDER_ID,
     "namespace": "tilanvaraus",
-    "user": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
-    "createdAt": "2026-12-10T11:55:00.654321",
+    "user": "736a63a0-9644-4d47-8ae3-cdf0535e45ec",
+    "createdAt": "2026-12-10T10:58:27.935",
     "items": [],
     "status": "draft",
     "type": "subscription",
     "subscriptionId": SUBSCRIPTION_ID,
     "invoice": None,
-    "checkoutUrl": f"https://checkout.test.hel.ninja/{ORDER_ID}?user=b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
-    "receiptUrl": f"https://checkout.test.hel.ninja/{ORDER_ID}/receipt?user=b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
-    "loggedInCheckoutUrl": f"https://checkout.test.hel.ninja/profile/{ORDER_ID}",
-    "updateCardUrl": f"https://checkout.test.hel.ninja/{ORDER_ID}/update-card?user=b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
+    "checkoutUrl": f"https://checkout-test.test.hel.ninja/{ORDER_ID}?user=736a63a0-9644-4d47-8ae3-cdf0535e45ec",
+    "receiptUrl": f"https://checkout-test.test.hel.ninja/{ORDER_ID}/receipt?user=736a63a0-9644-4d47-8ae3-cdf0535e45ec",
+    "loggedInCheckoutUrl": f"https://checkout-test.test.hel.ninja/profile/{ORDER_ID}",
+    "updateCardUrl": f"https://checkout-test.test.hel.ninja/{ORDER_ID}/update-card?user=736a63a0-9644-4d47-8ae3-cdf0535e45ec",
     "flowSteps": None,
     "paymentMethod": None,
-    "incrementId": "1000123",
+    "incrementId": 1000008766,
+    "lastValidPurchaseDateTime": "2026-12-17T12:58:27.000Z",
     "isValidForCheckout": True,
-    "merchant": {},
+    "merchant": {
+        "merchantUrl": "https://varaamo.dev.hel.ninja/",
+        "merchantTermsOfServiceUrl": "https://varaamo.dev.hel.ninja/terms/general",
+    },
 }
 
 
