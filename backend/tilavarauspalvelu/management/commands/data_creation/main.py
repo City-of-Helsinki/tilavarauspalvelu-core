@@ -72,7 +72,6 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
     _create_application_rounds(
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
-        payment_merchant=payment_merchant,
     )
 
     _create_banner_notifications()
@@ -94,7 +93,6 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
     _create_paid_sports_application_round_with_results_sent(
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
-        payment_merchant=payment_merchant,
     )
 
     _create_reservation_price_lines()
