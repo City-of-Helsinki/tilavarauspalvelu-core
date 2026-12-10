@@ -326,17 +326,21 @@ class PermissionResolver:
 
     def can_manage_unit_group_pricing(self, unit_group_id: int) -> bool:
         """Whether the user can manage the shared pricing groups and the price options of the unit group."""
-        if self.user.is_anonymous or not self.user.is_active:
+        if self.can_manage_all_unit_group_pricing():
+            return True
+        return unit_group_id in self.unit_group_ids_where_can_manage_pricing()
+
+    def can_manage_all_unit_group_pricing(self) -> bool:
+        """Whether the user can manage the shared pricing groups and the price options of every unit group."""
+        if self.is_user_anonymous_or_inactive():
             return False
         if self.user.is_superuser:
             return True
+        return self.has_general_role(role_choices=UserRoleChoice.can_manage_reservation_units())
 
-        role_choices = UserRoleChoice.can_manage_reservation_units()
-        if self.has_general_role(role_choices=role_choices):
-            return True
-
-        roles = self.user.active_unit_group_roles.get(unit_group_id, [])
-        return any(role in role_choices for role in roles)
+    def unit_group_ids_where_can_manage_pricing(self) -> list[int]:
+        """List the unit groups where a unit group role lets the user manage pricing."""
+        return self.unit_group_ids_where_has_role(role_choices=UserRoleChoice.can_manage_reservation_units())
 
     def can_manage_pricing_group(self, pricing_group: PricingGroup) -> bool:
         """
