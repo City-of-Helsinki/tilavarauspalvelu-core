@@ -1,4 +1,6 @@
+import datetime
 import re
+import uuid
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -6,17 +8,38 @@ import pytest
 from django.urls import reverse
 from freezegun import freeze_time
 
-from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language
+from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language, ReservationStateChoice
+from tilavarauspalvelu.integrations.sentry import SentryLogger
+from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import ApplicationSubscription
 from utils.date_utils import local_datetime
 from utils.utils import get_query_params, update_query_params
 
-from tests.factories import ApplicationSubscriptionFactory, UserFactory
-from tests.test_rest_api.helpers import confirm_url, create_application, mock_checkout_url_pattern
+from tests.factories import (
+    ApplicationSectionFactory,
+    ApplicationSubscriptionFactory,
+    ReservationFactory,
+    ReservationSeriesFactory,
+    UserFactory,
+)
+from tests.factories.application import ApplicationBuilder
+from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.test_integrations.test_verkkokauppa.helpers import (
+    create_order_validation_error_response,
+    create_subscription_order_response,
+)
+from tests.test_rest_api.helpers import (
+    CONFIRMATION_DEADLINE,
+    confirm_url,
+    create_application,
+    mock_checkout_url_pattern,
+)
 
 if TYPE_CHECKING:
     from pytest_django import Settings
     from rest_framework.test import APIClient
+
+    from tilavarauspalvelu.models import Application
 
 
 pytestmark = [
@@ -33,6 +56,30 @@ def mock_verkkokauppa(settings: Settings) -> None:
     settings.CORS_ALLOWED_ORIGINS = ["https://fake.varaamo.hel.fi"]
     settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
     settings.MOCK_VERKKOKAUPPA_FRONTEND_URL = "https://fake.varaamo.hel.fi"
+
+
+def create_application_with_reservations(
+    *, states_by_begins_at: dict[datetime.datetime, ReservationStateChoice]
+) -> Application:
+    application = (
+        ApplicationBuilder()
+        .results_sent(sections=False)
+        .create(
+            application_round__confirmation_deadline=CONFIRMATION_DEADLINE,
+            application_round__sent_at=local_datetime(),
+        )
+    )
+    section = ApplicationSectionFactory.create(application=application)
+    series = ReservationSeriesFactory.create(allocated_time_slot__reservation_unit_option__application_section=section)
+    for begins_at, state in states_by_begins_at.items():
+        ReservationFactory.create(
+            reservation_series=series,
+            state=state,
+            begins_at=begins_at,
+            ends_at=begins_at + datetime.timedelta(hours=1),
+            price_lines__amount=Decimal(10),
+        )
+    return application
 
 
 # ── Confirm application ──
@@ -268,6 +315,11 @@ def test_confirm_application__confirmation_deadline_not_yet_passed(api_client: A
 
 
 @freeze_time("2024-01-01T12:00:00+02:00")
+@patch_method(
+    VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=400, json_data=create_order_validation_error_response),
+)
+@patch_method(SentryLogger.log_exception)
 def test_confirm_application__subscription_creation_failed(api_client: APIClient, settings: Settings) -> None:
     settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
     application = create_application()
@@ -283,3 +335,85 @@ def test_confirm_application__subscription_creation_failed(api_client: APIClient
 
     application.refresh_from_db()
     assert not hasattr(application, "subscription")
+
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+
+
+# ── Real webshop ──
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+@patch_method(
+    VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=201, json_data=create_subscription_order_response),
+)
+def test_confirm_application__creates_subscription_order_in_webshop(api_client: APIClient, settings: Settings) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_NEW_LOGIN = True
+    application = create_application_with_reservations(
+        states_by_begins_at={local_datetime(2024, 2, 5, 18, 0): ReservationStateChoice.CONFIRMED},
+    )
+    application.user.preferred_language = Language.SV
+    application.user.save(update_fields=["preferred_language"])
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+    assert response["Location"] == (
+        "https://checkout-test.test.hel.ninja/profile/57869a32-4243-3c78-8289-3427d7cf3abb/paymentmethod?lang=fi"
+    )
+
+    request_json = as_mock(VerkkokauppaAPIClient.request).call_args.kwargs["json"]
+    assert request_json == {
+        "namespace": settings.VERKKOKAUPPA_NAMESPACE,
+        "user": str(application.user.uuid),
+        "language": "sv",
+        "type": "subscription",
+        "invoicingDate": "2024-02-05",
+        "lastValidPurchaseDateTime": "2024-01-15T23:59:00",
+        "items": [],
+        "customer": {
+            "firstName": application.user.first_name or "-",
+            "lastName": application.user.last_name or "-",
+            "email": application.user.email,
+            "phone": "",
+        },
+    }
+
+    subscription = ApplicationSubscription.objects.get(application=application)
+    assert subscription.remote_id == uuid.UUID("57869a32-4243-3c78-8289-3427d7cf3abb")
+    assert subscription.checkout_url == (
+        "https://checkout-test.test.hel.ninja/profile/57869a32-4243-3c78-8289-3427d7cf3abb"
+    )
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+@patch_method(
+    VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=201, json_data=create_subscription_order_response),
+)
+def test_confirm_application__invoicing_date_is_last_reservation_of_first_month(
+    api_client: APIClient,
+    settings: Settings,
+) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    application = create_application_with_reservations(
+        states_by_begins_at={
+            local_datetime(2024, 1, 29, 18, 0): ReservationStateChoice.CANCELLED,
+            local_datetime(2024, 2, 5, 18, 0): ReservationStateChoice.CONFIRMED,
+            local_datetime(2024, 2, 26, 18, 0): ReservationStateChoice.CONFIRMED,
+            local_datetime(2024, 2, 28, 18, 0): ReservationStateChoice.DENIED,
+            # 2024-02-29 22:30 in UTC, which is March in local time.
+            local_datetime(2024, 3, 1, 0, 30): ReservationStateChoice.CONFIRMED,
+        },
+    )
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+
+    request_json = as_mock(VerkkokauppaAPIClient.request).call_args.kwargs["json"]
+    assert request_json["invoicingDate"] == "2024-02-26"
