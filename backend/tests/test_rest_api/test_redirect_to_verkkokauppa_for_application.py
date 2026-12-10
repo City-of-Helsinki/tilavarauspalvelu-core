@@ -12,7 +12,7 @@ from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language, Res
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import ApplicationSubscription
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 from utils.utils import get_query_params, update_query_params
 
 from tests.factories import (
@@ -23,10 +23,12 @@ from tests.factories import (
     UserFactory,
 )
 from tests.factories.application import ApplicationBuilder
-from tests.helpers import ResponseMock, as_mock, patch_method
-from tests.test_integrations.test_verkkokauppa.helpers import (
+from tests.helpers import (
+    ResponseMock,
+    as_mock,
     create_order_validation_error_response,
     create_subscription_order_response,
+    patch_method,
 )
 from tests.test_rest_api.helpers import (
     CONFIRMATION_DEADLINE,
@@ -314,32 +316,6 @@ def test_confirm_application__confirmation_deadline_not_yet_passed(api_client: A
     assert re.fullmatch(mock_checkout_url_pattern(path=r"paymentmethod\?lang=fi"), response["Location"])
 
 
-@freeze_time("2024-01-01T12:00:00+02:00")
-@patch_method(
-    VerkkokauppaAPIClient.request,
-    return_value=ResponseMock(status_code=400, json_data=create_order_validation_error_response),
-)
-@patch_method(SentryLogger.log_exception)
-def test_confirm_application__subscription_creation_failed(api_client: APIClient, settings: Settings) -> None:
-    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
-    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
-    application = create_application()
-
-    api_client.force_login(application.user)
-    response = api_client.get(confirm_url(application))
-
-    assert response.status_code == 302
-    assert get_query_params(response["Location"]) == {
-        "error_message": "Subscription for application could not be created in verkkokauppa",
-        "error_code": "APPLICATION_SUBSCRIPTION_CREATION_FAILED",
-    }
-
-    application.refresh_from_db()
-    assert not hasattr(application, "subscription")
-
-    assert as_mock(SentryLogger.log_exception).call_count == 1
-
-
 # ── Real webshop ──
 
 
@@ -368,17 +344,53 @@ def test_confirm_application__subscription_orders_not_enabled(api_client: APICli
 @freeze_time("2024-01-01T12:00:00+02:00")
 @patch_method(
     VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=400, json_data=create_order_validation_error_response),
+)
+@patch_method(SentryLogger.log_exception)
+def test_confirm_application__subscription_creation_failed(api_client: APIClient, settings: Settings) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
+    application = create_application()
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+    assert get_query_params(response["Location"]) == {
+        "error_message": "Subscription for application could not be created in verkkokauppa",
+        "error_code": "APPLICATION_SUBSCRIPTION_CREATION_FAILED",
+    }
+
+    application.refresh_from_db()
+    assert not hasattr(application, "subscription")
+
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+@patch_method(
+    VerkkokauppaAPIClient.request,
     return_value=ResponseMock(status_code=201, json_data=create_subscription_order_response),
 )
 def test_confirm_application__creates_subscription_order_in_webshop(api_client: APIClient, settings: Settings) -> None:
     settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
     settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
     settings.VERKKOKAUPPA_NEW_LOGIN = True
+    settings.VERKKOKAUPPA_NAMESPACE = "tilanvaraus"
     application = create_application_with_reservations(
         states_by_begins_at={local_datetime(2024, 2, 5, 18, 0): ReservationStateChoice.CONFIRMED},
     )
+
+    application.user.uuid = uuid.UUID("736a63a0-9644-4d47-8ae3-cdf0535e45ec")
+    application.user.first_name = "Testi"
+    application.user.last_name = "Testaaja"
+    application.user.email = "testi.testaaja@example.com"
     application.user.preferred_language = Language.SV
-    application.user.save(update_fields=["preferred_language"])
+    application.user.save(update_fields=["uuid", "first_name", "last_name", "email", "preferred_language"])
+
+    # The deadline is on 2024-01-15 in UTC, but on 2024-01-16 in local time.
+    application.application_round.confirmation_deadline = utc_datetime(2024, 1, 15, 22, 30)
+    application.application_round.save(update_fields=["confirmation_deadline"])
 
     api_client.force_login(application.user)
     response = api_client.get(confirm_url(application))
@@ -390,17 +402,17 @@ def test_confirm_application__creates_subscription_order_in_webshop(api_client: 
 
     request_json = as_mock(VerkkokauppaAPIClient.request).call_args.kwargs["json"]
     assert request_json == {
-        "namespace": settings.VERKKOKAUPPA_NAMESPACE,
-        "user": str(application.user.uuid),
+        "namespace": "tilanvaraus",
+        "user": "736a63a0-9644-4d47-8ae3-cdf0535e45ec",
         "language": "sv",
         "type": "subscription",
         "invoicingDate": "2024-02-05",
-        "lastValidPurchaseDateTime": "2024-01-15T23:59:00",
+        "lastValidPurchaseDateTime": "2024-01-16T00:30:00",
         "items": [],
         "customer": {
-            "firstName": application.user.first_name or "-",
-            "lastName": application.user.last_name or "-",
-            "email": application.user.email,
+            "firstName": "Testi",
+            "lastName": "Testaaja",
+            "email": "testi.testaaja@example.com",
             "phone": "",
         },
     }
