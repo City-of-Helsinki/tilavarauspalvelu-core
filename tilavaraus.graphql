@@ -3379,6 +3379,8 @@ type Mutation {
   updateReservationUnitImage(input: ReservationUnitImageUpdateMutationInput!): ReservationUnitImageUpdateMutationPayload
   deleteReservationUnitImage(input: ReservationUnitImageDeleteMutationInput!): ReservationUnitImageDeleteMutationPayload
   updatePricingGroupComponents(input: PricingGroupComponentsUpdateMutationInput!): PricingGroupComponentsUpdateMutationPayload
+  createPriceOption(input: PriceOptionCreateMutationInput!): PriceOptionCreateMutationPayload
+  updatePriceOption(input: PriceOptionUpdateMutationInput!): PriceOptionUpdateMutationPayload
   createIntendedUse(input: IntendedUseCreateMutationInput!): IntendedUseCreateMutationPayload
   updateIntendedUse(input: IntendedUseUpdateMutationInput!): IntendedUseUpdateMutationPayload
   createReservation(input: ReservationCreateMutationInput!): ReservationCreateMutationPayload
@@ -4475,6 +4477,62 @@ input UpdatePriceComponentInputSerializerInput {
   materialPriceDescriptionSv: String
   taxLevel: Int
   salesItem: Int
+}
+
+type PriceOptionCreateMutationPayload {
+  pk: Int
+  name: String
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  description: String
+  descriptionFi: String
+  descriptionEn: String
+  descriptionSv: String
+  isSportsEvent: Boolean
+  unitGroup: Int
+}
+
+input PriceOptionCreateMutationInput {
+  pk: Int
+  name: String!
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  description: String
+  descriptionFi: String
+  descriptionEn: String
+  descriptionSv: String
+  isSportsEvent: Boolean
+  unitGroup: Int!
+}
+
+type PriceOptionUpdateMutationPayload {
+  pk: Int
+  name: String
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  description: String
+  descriptionFi: String
+  descriptionEn: String
+  descriptionSv: String
+  isActive: Boolean
+  isSportsEvent: Boolean
+}
+
+input PriceOptionUpdateMutationInput {
+  pk: Int!
+  name: String
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  description: String
+  descriptionFi: String
+  descriptionEn: String
+  descriptionSv: String
+  isActive: Boolean
+  isSportsEvent: Boolean
 }
 
 type IntendedUseCreateMutationPayload {

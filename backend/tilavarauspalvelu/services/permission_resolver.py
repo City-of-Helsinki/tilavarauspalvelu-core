@@ -324,6 +324,20 @@ class PermissionResolver:
             return True
         return self.has_general_role(role_choices=UserRoleChoice.can_manage_notifications())
 
+    def can_manage_unit_group_pricing(self, unit_group_id: int) -> bool:
+        """Whether the user can manage the shared pricing groups and the price options of the unit group."""
+        if self.user.is_anonymous or not self.user.is_active:
+            return False
+        if self.user.is_superuser:
+            return True
+
+        role_choices = UserRoleChoice.can_manage_reservation_units()
+        if self.has_general_role(role_choices=role_choices):
+            return True
+
+        roles = self.user.active_unit_group_roles.get(unit_group_id, [])
+        return any(role in role_choices for role in roles)
+
     def can_manage_pricing_group(self, pricing_group: PricingGroup) -> bool:
         """
         A shared pricing group is managed through its unit group.
@@ -339,8 +353,7 @@ class PermissionResolver:
             return True
 
         if pricing_group.unit_group_id is not None:
-            roles = self.user.active_unit_group_roles.get(pricing_group.unit_group_id, [])
-            return any(role in role_choices for role in roles)
+            return self.can_manage_unit_group_pricing(pricing_group.unit_group_id)
 
         from tilavarauspalvelu.models import Unit
 
