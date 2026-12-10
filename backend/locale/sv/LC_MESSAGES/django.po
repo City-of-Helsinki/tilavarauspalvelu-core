@@ -741,10 +741,6 @@ msgid "Handled date"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
-msgid "Subscription merchant"
-msgstr ""
-
-#: tilavarauspalvelu/admin/application_round/form.py
 msgid "IntendedUses"
 msgstr ""
 
@@ -846,12 +842,6 @@ msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py
 msgid "When the application round applications were sent to applicants."
-msgstr ""
-
-#: tilavarauspalvelu/admin/application_round/form.py
-msgid ""
-"Payment merchant for the subscriptions of paid applications. Required before "
-"the results of a paid round are sent."
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_round/form.py

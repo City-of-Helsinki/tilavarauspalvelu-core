@@ -41,9 +41,5 @@ class ApplicationRoundValidator:
             msg = "The confirmation deadline of the application round has passed."
             details.append(ErrorDetail(msg, code=error_codes.APPLICATION_ROUND_CONFIRMATION_DEADLINE_PASSED))
 
-        if self.application_round.subscription_merchant_id is None:
-            msg = "Application round has paid reservation units but no subscription merchant."
-            details.append(ErrorDetail(msg, code=error_codes.APPLICATION_ROUND_SUBSCRIPTION_MERCHANT_MISSING))
-
         if details:
             raise ValidationError(details)
