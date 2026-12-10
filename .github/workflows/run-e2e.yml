@@ -2,8 +2,21 @@ name: "E2E tests"
 # The notification suite always runs with one worker (pnpm test:notifications)
 run-name: "E2E tests: ${{ inputs.test_suite }}, ${{ inputs.execution_mode == 'sequential' && 'sequential' || inputs.test_suite == 'Tests_admin_notifications_serial' && '1 worker' || format('{0} workers', inputs.workers) }}"
 
-# Runs the e2e suite against the test environment (https://varaamo.test.hel.ninja/), only when started by hand
+# Runs the e2e suite against the test environment (https://varaamo.test.hel.ninja/).
+# Start it by hand, or the "Release e2e" workflow (release-e2e.yml) calls it after a release tag.
 on:
+  # The inputs are the same as in workflow_dispatch. A called workflow cannot have choice inputs.
+  workflow_call:
+    inputs:
+      test_suite:
+        required: true
+        type: string
+      execution_mode:
+        required: true
+        type: string
+      workers:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       test_suite:
@@ -39,9 +52,11 @@ on:
           - "4"
           - "5"
 
-# One run at a time: each run deletes and creates the shared test data again
+# One run at a time: each run deletes and creates the shared test data again.
+# The group has a fixed name. In a called workflow, github.workflow is the name of the caller,
+# so with it the release runs and the runs by hand could run at the same time.
 concurrency:
-  group: ${{ github.workflow }}
+  group: e2e-test-environment
   cancel-in-progress: false
 
 permissions:
