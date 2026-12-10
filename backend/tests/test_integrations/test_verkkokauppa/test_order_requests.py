@@ -435,6 +435,7 @@ def test_verkkokauppa__create_subscription_order__makes_valid_request(settings: 
     )
 
     assert returned_value.order_id == uuid.UUID("57869a32-4243-3c78-8289-3427d7cf3abb")
+    assert returned_value.type == "subscription"
     assert returned_value.items == []
     assert returned_value.price_total is None
     assert returned_value.customer is None
