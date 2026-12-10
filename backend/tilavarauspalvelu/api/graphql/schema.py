@@ -33,6 +33,7 @@ from tilavarauspalvelu.services.pricing.changes import preview_price_component_c
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines
 from tilavarauspalvelu.translation import translated
 from tilavarauspalvelu.typing import error_codes
+from utils.date_utils import datetime_difference
 
 from .mutations import (
     AllocatedTimeSlotCreateMutation,
@@ -346,7 +347,8 @@ class Query(graphene.ObjectType):
         price_option: int | None = None,
     ) -> PriceLines:
         # The price calculation loops once for each day, and this query is public.
-        if ends_at - begins_at > datetime.timedelta(days=366):
+        interval = datetime_difference(start_datetime=begins_at, end_datetime=ends_at)
+        if interval > datetime.timedelta(days=366):
             msg = "Reservation price can be calculated for at most 366 days."
             raise GQLCodeError(msg, code=error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG)
 
@@ -386,7 +388,8 @@ class Query(graphene.ObjectType):
         price_option: int | None = None,
     ) -> PricePreview:
         # The price calculation loops once for each day.
-        if ends_at - begins_at > datetime.timedelta(days=366):
+        interval = datetime_difference(start_datetime=begins_at, end_datetime=ends_at)
+        if interval > datetime.timedelta(days=366):
             msg = "Reservation price can be calculated for at most 366 days."
             raise GQLCodeError(msg, code=error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG)
 
