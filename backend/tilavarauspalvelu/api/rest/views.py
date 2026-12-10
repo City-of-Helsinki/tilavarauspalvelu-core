@@ -544,14 +544,10 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
 
         application_round = application.application_round
 
-        # Staff can remove the deadline and the merchant in the admin after the results are sent.
+        # Staff can remove the deadline in the admin after the results are sent.
         if application_round.confirmation_deadline is None:
             msg = "Application round has no confirmation deadline"
             raise ValidationError(msg, code="APPLICATION_ROUND_NO_CONFIRMATION_DEADLINE")
-
-        if application_round.subscription_merchant is None:
-            msg = "Application round has no subscription merchant"
-            raise ValidationError(msg, code="APPLICATION_ROUND_NO_SUBSCRIPTION_MERCHANT")
 
         if application_round.confirmation_deadline <= utc_datetime():
             msg = "Application can no longer be confirmed since its confirmation deadline has passed"
@@ -580,7 +576,6 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
         else:
             subscription = ApplicationSubscription.objects.create(
                 application=application,
-                merchant=application_round.subscription_merchant,
                 remote_id=verkkokauppa_order.order_id,
                 checkout_url=verkkokauppa_order.checkout_url,
                 status=ApplicationSubscriptionStatus.DRAFT,
