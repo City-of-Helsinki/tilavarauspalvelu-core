@@ -3378,6 +3378,8 @@ type Mutation {
   createReservationUnitImage(input: ReservationUnitImageCreateMutationInput!): ReservationUnitImageCreateMutationPayload
   updateReservationUnitImage(input: ReservationUnitImageUpdateMutationInput!): ReservationUnitImageUpdateMutationPayload
   deleteReservationUnitImage(input: ReservationUnitImageDeleteMutationInput!): ReservationUnitImageDeleteMutationPayload
+  createPricingGroup(input: PricingGroupCreateMutationInput!): PricingGroupCreateMutationPayload
+  updatePricingGroup(input: PricingGroupUpdateMutationInput!): PricingGroupUpdateMutationPayload
   updatePricingGroupComponents(input: PricingGroupComponentsUpdateMutationInput!): PricingGroupComponentsUpdateMutationPayload
   createPriceOption(input: PriceOptionCreateMutationInput!): PriceOptionCreateMutationPayload
   updatePriceOption(input: PriceOptionUpdateMutationInput!): PriceOptionUpdateMutationPayload
@@ -4446,6 +4448,40 @@ type ReservationUnitImageDeleteMutationPayload {
 
 input ReservationUnitImageDeleteMutationInput {
   pk: ID!
+}
+
+type PricingGroupCreateMutationPayload {
+  pk: Int
+  name: String
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  unitGroup: Int
+}
+
+input PricingGroupCreateMutationInput {
+  pk: Int
+  name: String!
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  unitGroup: Int!
+}
+
+type PricingGroupUpdateMutationPayload {
+  pk: Int
+  name: String
+  nameFi: String
+  nameEn: String
+  nameSv: String
+}
+
+input PricingGroupUpdateMutationInput {
+  pk: Int!
+  name: String
+  nameFi: String
+  nameEn: String
+  nameSv: String
 }
 
 type PricingGroupComponentsUpdateMutationPayload {

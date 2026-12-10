@@ -7,6 +7,7 @@ from tilavarauspalvelu.typing import AnyUser
 
 __all__ = [
     "PricingGroupPermission",
+    "SharedPricingGroupUpdatePermission",
 ]
 
 
@@ -16,5 +17,21 @@ class PricingGroupPermission(BasePermission[PricingGroup, AnyUser]):
         return True
 
     @classmethod
+    def has_create_permission(cls, user: AnyUser, input_data: dict[str, Any]) -> bool:
+        unit_group_id = input_data.get("unit_group")
+        if unit_group_id is None:
+            return False
+        return user.permissions.can_manage_unit_group_pricing(unit_group_id)
+
+    @classmethod
     def has_update_permission(cls, instance: PricingGroup, user: AnyUser, input_data: dict[str, Any]) -> bool:
+        return user.permissions.can_manage_pricing_group(instance)
+
+
+class SharedPricingGroupUpdatePermission(BasePermission[PricingGroup, AnyUser]):
+    @classmethod
+    def has_update_permission(cls, instance: PricingGroup, user: AnyUser, input_data: dict[str, Any]) -> bool:
+        # An own pricing group gets its name from its reservation unit.
+        if instance.unit_group_id is None:
+            return False
         return user.permissions.can_manage_pricing_group(instance)
