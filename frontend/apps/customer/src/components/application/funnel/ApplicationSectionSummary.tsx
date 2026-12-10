@@ -21,13 +21,19 @@ const Box = styled(Flex).attrs({
 type Props = {
   applicationSection: SectionFormValues | undefined;
   name: string;
+  /** The level of the title. It is one level below the heading of the part that shows the summary. */
+  headingLevel?: 3 | 4;
 };
 type SectionFormValues = Pick<
   ApplicationSectionPage1FormValues,
   "begin" | "end" | "appliedReservationsPerWeek" | "minDuration" | "maxDuration" | "numPersons"
 >;
 
-export function ApplicationSectionSummary({ applicationSection, name }: Props): React.ReactElement | null {
+export function ApplicationSectionSummary({
+  applicationSection,
+  name,
+  headingLevel = 3,
+}: Props): React.ReactElement | null {
   const { t } = useTranslation();
 
   if (!applicationSection) {
@@ -66,7 +72,7 @@ export function ApplicationSectionSummary({ applicationSection, name }: Props): 
 
   return (
     <>
-      <H4 as="h3">{t("applicationSectionSummary:title")}</H4>
+      <H4 as={`h${headingLevel}`}>{t("applicationSectionSummary:title")}</H4>
       <Box>
         <Message>
           <Trans
