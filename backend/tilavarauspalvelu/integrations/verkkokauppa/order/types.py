@@ -260,3 +260,28 @@ class CreateOrderParams:
             "priceTotal": str(self.price_total),
             "customer": self.customer.to_json(),
         }
+
+
+@dataclass(frozen=True)
+class CreateSubscriptionOrderParams:
+    """An order without items, with which the applicant confirms a paid application."""
+
+    namespace: str
+    user: uuid.UUID
+    language: str
+    customer: OrderCustomer
+    invoicing_date: datetime.date
+    last_valid_purchase_datetime: datetime.datetime
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "namespace": self.namespace,
+            "user": str(self.user),
+            "language": self.language,
+            "type": "subscription",
+            "invoicingDate": self.invoicing_date.isoformat(),
+            # Order Experience API does not support standard ISO 8601 format with UTC offset
+            "lastValidPurchaseDateTime": self.last_valid_purchase_datetime.strftime("%Y-%m-%dT%H:%M:%S"),
+            "items": [],
+            "customer": self.customer.to_json(),
+        }
