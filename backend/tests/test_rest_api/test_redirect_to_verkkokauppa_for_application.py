@@ -108,6 +108,7 @@ def test_confirm_application__creates_subscription_and_redirects_to_checkout(api
     assert subscription.subscription_id is None
     assert subscription.confirmed_at is None
     assert re.fullmatch(mock_checkout_url_pattern(), subscription.checkout_url)
+    assert subscription.expires_at == CONFIRMATION_DEADLINE
 
 
 @freeze_time("2024-01-01T12:00:00+02:00")
@@ -143,6 +144,32 @@ def test_confirm_application__draft_subscription_without_checkout_url_gets_new_o
     assert str(subscription.remote_id) == match["order_uuid"]
     assert subscription.remote_id != old_subscription.remote_id
     assert re.fullmatch(mock_checkout_url_pattern(), subscription.checkout_url)
+    assert subscription.expires_at == CONFIRMATION_DEADLINE
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_confirm_application__draft_subscription_for_moved_deadline_gets_new_order(api_client: APIClient) -> None:
+    application = create_application()
+    old_subscription = ApplicationSubscriptionFactory.create(
+        application=application,
+        checkout_url="https://fake.varaamo.hel.fi/checkout",
+        expires_at=local_datetime(2024, 1, 10, 23, 59),
+    )
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+    match = re.fullmatch(mock_checkout_url_pattern(path=r"paymentmethod\?lang=fi"), response["Location"])
+    assert match is not None
+
+    subscription = ApplicationSubscription.objects.get(application=application)
+    assert subscription.pk == old_subscription.pk
+    assert str(subscription.remote_id) == match["order_uuid"]
+    assert subscription.remote_id != old_subscription.remote_id
+    assert re.fullmatch(mock_checkout_url_pattern(), subscription.checkout_url)
+    assert subscription.expires_at == CONFIRMATION_DEADLINE
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
 
 
@@ -422,6 +449,7 @@ def test_confirm_application__creates_subscription_order_in_webshop(api_client: 
     assert subscription.checkout_url == (
         "https://checkout-test.test.hel.ninja/profile/57869a32-4243-3c78-8289-3427d7cf3abb"
     )
+    assert subscription.expires_at == application.application_round.confirmation_deadline
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
 
 

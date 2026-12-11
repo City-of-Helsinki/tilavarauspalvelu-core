@@ -527,8 +527,15 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
         if hasattr(application, "subscription"):
             subscription = application.subscription
 
-        # The webshop order is valid until the confirmation deadline.
-        if subscription is not None and is_valid_url(subscription.checkout_url):
+        confirmation_deadline = application.application_round.confirmation_deadline
+
+        # The webshop order is valid until the confirmation deadline that the round had when the order was made.
+        # Staff can move the deadline after that, and then the order needs to be made again.
+        if (
+            subscription is not None
+            and is_valid_url(subscription.checkout_url)
+            and subscription.expires_at == confirmation_deadline
+        ):
             return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
 
         try:
@@ -545,13 +552,15 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
         if subscription is not None:
             subscription.remote_id = verkkokauppa_order.order_id
             subscription.checkout_url = verkkokauppa_order.checkout_url
-            subscription.save(update_fields=["remote_id", "checkout_url"])
+            subscription.expires_at = confirmation_deadline
+            subscription.save(update_fields=["remote_id", "checkout_url", "expires_at"])
 
         else:
             subscription = ApplicationSubscription.objects.create(
                 application=application,
                 remote_id=verkkokauppa_order.order_id,
                 checkout_url=verkkokauppa_order.checkout_url,
+                expires_at=confirmation_deadline,
                 status=ApplicationSubscriptionStatus.DRAFT,
                 language=Language(application.user.get_preferred_language()),
             )
