@@ -252,7 +252,7 @@ def _create_reservation_price_lines() -> None:
 
 def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem) -> None:
     """
-    Make a shared pricing group with two price options and a price change in the future,
+    Make a shared pricing group with two price options, a price change in the future and a surcharge for both options,
     and move two paid reservation units of the first unit group from their own pricing groups to it.
     """
     unit_group = UnitGroup.objects.order_by("pk").first()
@@ -331,6 +331,17 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
             tax_level=tax_level,
             sales_item=sales_item,
             can_apply_for_discount=True,
+        ),
+        PriceComponent(
+            pricing_group=pricing_group,
+            kind=PriceComponentKind.SURCHARGE,
+            valid_from=begins,
+            valid_until=None,
+            price_option=None,
+            amount=Decimal(5),
+            price_unit=PriceUnit.PER_HOUR,
+            tax_level=tax_level,
+            sales_item=sales_item,
         ),
     ])
 
