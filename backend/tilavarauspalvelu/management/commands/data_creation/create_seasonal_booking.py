@@ -1,10 +1,13 @@
 import datetime
 import math
 import random
+import uuid
 from typing import TYPE_CHECKING
 
 from tilavarauspalvelu.enums import (
     ApplicationFormType,
+    ApplicationSubscriptionStatus,
+    Language,
     Priority,
     ReservationKind,
     ReserveeType,
@@ -16,16 +19,27 @@ from tilavarauspalvelu.models import (
     Application,
     ApplicationRoundTimeSlot,
     ApplicationSection,
+    ParticipantGender,
     ReservationUnit,
     ReservationUnitOption,
+    Sport,
     SuitableTimeRange,
     TermsOfUse,
     User,
 )
+from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
+from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_add_days, local_date, local_datetime
 
-from tests.factories import AllocatedTimeSlotFactory, ApplicationRoundTimeSlotFactory
+from tests.factories import (
+    AllocatedTimeSlotFactory,
+    ApplicationFactory,
+    ApplicationRoundTimeSlotFactory,
+    ApplicationSectionFactory,
+    ApplicationSubscriptionFactory,
+    ReservationUnitOptionFactory,
+)
 from tests.factories.application import ApplicationBuilder
 from tests.factories.application_round import ApplicationRoundBuilder
 from tests.factories.application_section import ApplicationSectionBuilder
@@ -51,7 +65,7 @@ from .utils import (
 if TYPE_CHECKING:
     from collections.abc import Generator
 
-    from tilavarauspalvelu.models import AgeGroup, ApplicationRound, ReservationPurpose
+    from tilavarauspalvelu.models import AgeGroup, ApplicationRound, PriceOption, ReservationPurpose
 
 
 @with_logs
@@ -75,11 +89,28 @@ def _create_application_rounds(
         ).order_by("pk")
     )
 
-    # The sports round has reservation units of its own, because their pricing group has price options.
+    # A round cannot have both paid and free reservation units, so the paid ones get a round of their own.
+    today = local_date()
+    paid_reservation_unit_pks = find_paid_reservation_unit_pks(
+        reservation_unit_pks=[reservation_unit.pk for reservation_unit in reservation_units],
+        period_begin=today,
+        period_end=today + datetime.timedelta(days=365),
+    )
+    paid_reservation_units = [
+        reservation_unit for reservation_unit in reservation_units if reservation_unit.pk in paid_reservation_unit_pks
+    ]
+    free_reservation_units = [
+        reservation_unit
+        for reservation_unit in reservation_units
+        if reservation_unit.pk not in paid_reservation_unit_pks
+    ]
+    assert paid_reservation_units, "No paid reservation units available for creating a paid application round."
+
+    # The sports rounds have reservation units of their own, because their pricing group has price options.
     # The other rounds use reservation units without price options.
-    half = len(reservation_units) // 2
-    sports_reservation_units = reservation_units[:half]
-    other_reservation_units = reservation_units[half:]
+    half = len(free_reservation_units) // 2
+    sports_reservation_units = free_reservation_units[:half]
+    other_reservation_units = free_reservation_units[half:]
     assert sports_reservation_units, "Not enough reservation units available for creating application rounds."
 
     # --- Create application rounds --------------------------------------------------------------------------------
@@ -118,6 +149,14 @@ def _create_application_rounds(
         terms_of_use,
         sports_reservation_units,
         reservation_purposes,
+    )
+
+    _create_paid_application_round_with_results_sent(
+        terms_of_use=terms_of_use,
+        reservation_units=paid_reservation_units,
+        reservation_purposes=reservation_purposes,
+        age_groups=age_groups,
+        users=users,
     )
 
 
@@ -248,6 +287,122 @@ def _create_handled_application_rounds(
     SuitableTimeRange.objects.bulk_create(suitable_time_ranges)
     ReservationUnitOption.objects.bulk_create(reservation_unit_options)
     AllocatedTimeSlot.objects.bulk_create(allocated_time_slots)
+
+
+@with_logs
+def _create_paid_sports_application_round_with_results_sent(
+    *,
+    reservation_purposes: list[ReservationPurpose],
+    age_groups: list[AgeGroup],
+) -> None:
+    """
+    Create a paid sports application round where the results are sent, and the applicants must confirm their
+    applications. It has the reservation units of the open sports round, which have a shared pricing group
+    with price options, like in the pilot round. The reservation period ends before the open sports round begins,
+    so that the rounds do not overlap.
+    """
+    now = local_datetime()
+    today = local_date()
+
+    terms_of_use = TermsOfUse.objects.filter(terms_type=TermsOfUseTypeChoices.RECURRING).first()
+    assert terms_of_use is not None, "No recurring terms of use available for creating application rounds."
+    users = list(User.objects.all())
+
+    reservation_units = list(
+        ReservationUnit.objects
+        .filter(application_rounds__application_form=ApplicationFormType.SPORTS_FORM)
+        .distinct()
+        .order_by("pk")
+    )
+    assert reservation_units, "No sports round reservation units available for creating a paid sports round."
+
+    paid_round = ApplicationRoundBuilder().create(
+        name="Liikunnan kausivarauskierros, tulokset lähetetty",
+        name_fi="Liikunnan kausivarauskierros, tulokset lähetetty",
+        name_en="Sports application round, results sent",
+        name_sv="Ansökningsomgång för idrott, resultat skickade",
+        #
+        application_form=ApplicationFormType.SPORTS_FORM,
+        #
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-10),
+        #
+        reservation_period_begin_date=today + datetime.timedelta(days=14),
+        reservation_period_end_date=today + datetime.timedelta(days=90),
+        #
+        handled_at=local_add_days(now, days=-2),
+        sent_at=local_add_days(now, days=-1),
+        confirmation_deadline=local_add_days(now, days=7),
+        #
+        public_display_begins_at=local_add_days(now, days=-31),
+        public_display_ends_at=local_add_days(now, days=720),
+        #
+        terms_of_use=terms_of_use,
+    )
+
+    paid_round.reservation_units.add(*reservation_units)
+    paid_round.purposes.add(*reservation_purposes)
+    price_options = application_round_price_options(paid_round)
+
+    _create_paid_applications_with_results_sent(
+        application_round=paid_round,
+        reservation_units=reservation_units,
+        price_options=price_options,
+        reservation_purposes=reservation_purposes,
+        age_groups=age_groups,
+        users=users,
+    )
+
+
+@with_logs
+def _create_paid_application_round_with_results_sent(
+    *,
+    terms_of_use: TermsOfUse,
+    reservation_units: list[ReservationUnit],
+    reservation_purposes: list[ReservationPurpose],
+    age_groups: list[AgeGroup],
+    users: list[User],
+) -> None:
+    """
+    Create a paid application round where the results are sent, and the applicants must confirm their applications.
+    The reservation units have their own pricing groups without price options.
+    """
+    now = local_datetime()
+    today = local_date()
+
+    paid_round = ApplicationRoundBuilder().create(
+        name="Maksullinen kausivarauskierros, tulokset lähetetty",
+        name_fi="Maksullinen kausivarauskierros, tulokset lähetetty",
+        name_en="Paid application round, results sent",
+        name_sv="Avgiftsbelagd ansökningsomgång, resultat skickade",
+        #
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-10),
+        #
+        reservation_period_begin_date=today + datetime.timedelta(days=14),
+        reservation_period_end_date=today + datetime.timedelta(days=90),
+        #
+        handled_at=local_add_days(now, days=-2),
+        sent_at=local_add_days(now, days=-1),
+        confirmation_deadline=local_add_days(now, days=7),
+        #
+        public_display_begins_at=local_add_days(now, days=-31),
+        public_display_ends_at=local_add_days(now, days=720),
+        #
+        terms_of_use=terms_of_use,
+    )
+
+    paid_round.reservation_units.add(*reservation_units)
+    paid_round.purposes.add(*reservation_purposes)
+
+    _create_paid_applications_with_results_sent(
+        application_round=paid_round,
+        reservation_units=reservation_units,
+        price_options=[],
+        reservation_purposes=reservation_purposes,
+        age_groups=age_groups,
+        users=users,
+    )
 
 
 @with_logs
@@ -637,6 +792,7 @@ def _create_open_sports_application_round(
         #
         handled_at=None,
         sent_at=None,
+        confirmation_deadline=local_add_days(now, days=60),
         #
         public_display_begins_at=now - datetime.timedelta(days=1),
         public_display_ends_at=now + datetime.timedelta(days=720),
@@ -648,6 +804,117 @@ def _create_open_sports_application_round(
 
     selected_purposes = random_subset(reservation_purposes, min_size=1, max_size=min(4, len(reservation_purposes)))
     sports_round.purposes.add(*selected_purposes)
+
+
+def _create_paid_applications_with_results_sent(
+    *,
+    application_round: ApplicationRound,
+    reservation_units: list[ReservationUnit],
+    price_options: list[PriceOption],
+    reservation_purposes: list[ReservationPurpose],
+    age_groups: list[AgeGroup],
+    users: list[User],
+) -> None:
+    """
+    Create one allocated application for each confirmation state, and the reservations of the allocations:
+
+    - Not started: no subscription
+    - Started, but not finished in the webshop: a draft subscription
+    - Confirmed: a confirmed subscription
+    - Cancelled in the webshop: a cancelled subscription
+    """
+    now = local_datetime()
+    begin_date = application_round.reservation_period_begin_date
+    weekday = Weekday.from_iso_week_day(begin_date.isoweekday())
+
+    # The subscription status, and the Finnish name of the confirmation state for the section name.
+    subscription_statuses: dict[ApplicationSubscriptionStatus | None, str] = {
+        None: "ei vahvistusta",
+        ApplicationSubscriptionStatus.DRAFT: "vahvistus kesken",
+        ApplicationSubscriptionStatus.CONFIRMED: "vahvistettu",
+        ApplicationSubscriptionStatus.CANCELLED: "peruttu",
+    }
+
+    # A sports form application must have a sport, like the send mutation requires.
+    is_sports_form = application_round.application_form == ApplicationFormType.SPORTS_FORM
+    sport = Sport.objects.order_by("pk").first() if is_sports_form else None
+    participant_gender = ParticipantGender.objects.order_by("pk").first() if is_sports_form else None
+    assert not is_sports_form or sport is not None, "No sports available for creating sports form applications."
+
+    for index, (subscription_status, status_name) in enumerate(subscription_statuses.items()):
+        # Each application gets its own time, so that the reservations do not overlap.
+        begin_time = datetime.time(8 + 2 * index, 0, tzinfo=DEFAULT_TIMEZONE)
+        end_time = datetime.time(10 + 2 * index, 0, tzinfo=DEFAULT_TIMEZONE)
+
+        price_option = price_options[index % len(price_options)] if price_options else None
+
+        application = ApplicationFactory.create(
+            application_round=application_round,
+            user=users[index % len(users)],
+            applicant_type=ReserveeType.NONPROFIT,
+            sent_at=local_add_days(application_round.application_period_ends_at, days=-1),
+            in_allocation_notification_sent_at=application_round.application_period_ends_at,
+            results_ready_notification_sent_at=application_round.sent_at,
+        )
+        section = ApplicationSectionFactory.create(
+            application=application,
+            name=f"Maksullinen vuoro, {status_name}",
+            applied_reservations_per_week=1,
+            reservation_min_duration=datetime.timedelta(hours=2),
+            reservation_max_duration=datetime.timedelta(hours=2),
+            purpose=reservation_purposes[index % len(reservation_purposes)],
+            age_group=age_groups[index % len(age_groups)],
+            price_option=price_option,
+            sport=sport,
+            participant_gender=participant_gender,
+        )
+        # The send mutation requires a suitable time. The allocation is inside it.
+        SuitableTimeRangeBuilder().create(
+            application_section=section,
+            priority=Priority.PRIMARY,
+            day_of_the_week=weekday,
+            begin_time=begin_time,
+            end_time=end_time,
+        )
+        option = ReservationUnitOptionFactory.create(
+            application_section=section,
+            reservation_unit=reservation_units[index % len(reservation_units)],
+            preferred_order=0,
+        )
+        AllocatedTimeSlotFactory.create(
+            reservation_unit_option=option,
+            day_of_the_week=weekday,
+            begin_time=begin_time,
+            end_time=end_time,
+        )
+
+        if subscription_status is None:
+            continue
+
+        is_confirmed = subscription_status == ApplicationSubscriptionStatus.CONFIRMED
+        ApplicationSubscriptionFactory.create(
+            application=application,
+            status=subscription_status,
+            language=Language.FI,
+            subscription_id=uuid.uuid4() if is_confirmed else None,
+            confirmed_at=now if is_confirmed else None,
+        )
+
+    # The action asks Hauki for the closed opening hours of each reservation unit that has a Hauki resource.
+    # The test data has no Hauki, so the reservation units are without their resources while the action runs.
+    hauki_resource_id_by_reservation_unit_pk = {
+        reservation_unit.pk: reservation_unit.origin_hauki_resource_id for reservation_unit in reservation_units
+    }
+    ReservationUnit.objects.filter(pk__in=hauki_resource_id_by_reservation_unit_pk.keys()).update(
+        origin_hauki_resource=None
+    )
+
+    try:
+        application_round.actions.generate_reservations_from_allocations()
+    finally:
+        for reservation_unit in reservation_units:
+            reservation_unit.origin_hauki_resource_id = hauki_resource_id_by_reservation_unit_pk[reservation_unit.pk]
+        ReservationUnit.objects.bulk_update(reservation_units, fields=["origin_hauki_resource"])
 
 
 @with_logs
