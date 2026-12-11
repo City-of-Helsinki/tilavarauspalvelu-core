@@ -72,6 +72,9 @@ class ApplicationRound(models.Model):
     handled_at = models.DateTimeField(null=True, blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
 
+    # When applicants must confirm their paid applications at the latest
+    confirmation_deadline = models.DateTimeField(null=True, blank=True)
+
     application_form = TextChoicesField(
         enum=ApplicationFormType,
         default=ApplicationFormType.DEFAULT_FORM,
