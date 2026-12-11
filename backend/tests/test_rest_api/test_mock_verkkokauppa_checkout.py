@@ -122,6 +122,22 @@ def test_mock_checkout__application_subscription__success_for_cancelled_subscrip
     assert subscription.status == ApplicationSubscriptionStatus.CANCELLED
 
 
+@freeze_time("2024-01-01T12:00:00+02:00")
+def test_mock_checkout__application_subscription__success_after_deadline(client: Client) -> None:
+    application = create_application(confirmation_deadline=local_datetime(2024, 1, 1, 12))
+    subscription = ApplicationSubscriptionFactory.create(application=application)
+
+    url = reverse("mock_verkkokauppa:checkout", args=[subscription.remote_id])
+    response = client.post(url, data={"payment_success": ""})
+
+    assert response.status_code == 400
+    assert response.content.decode() == "Order has expired."
+
+    subscription.refresh_from_db()
+    assert subscription.status == ApplicationSubscriptionStatus.DRAFT
+    assert subscription.confirmed_at is None
+
+
 def test_mock_checkout__order_not_found(client: Client) -> None:
     url = reverse("mock_verkkokauppa:checkout", args=["a3fbd5b0-9e5a-4bb7-a6ed-07e1e0b6d4f2"])
     response = client.get(url)
