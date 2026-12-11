@@ -21,7 +21,6 @@ from import_export.formats.base_formats import JSON
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from tilavarauspalvelu.enums import (
-    ApplicationStatusChoice,
     ApplicationSubscriptionStatus,
     Language,
     OrderStatus,
@@ -504,7 +503,7 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
 
 @require_GET
 @redirect_back_on_error
-def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, pk: int) -> HttpResponseRedirect:  # noqa: PLR0912
+def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, pk: int) -> HttpResponseRedirect:
     with transaction.atomic():
         # Two clicks at the same time must not create two orders for the same application.
         application: Application | None = (
@@ -522,36 +521,11 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
             msg = "Application is not owned by the requesting user"
             raise ValidationError(msg, code="APPLICATION_NOT_OWNED_BY_USER")
 
-        if application.status != ApplicationStatusChoice.RESULTS_SENT:
-            msg = "The results of the application have not been sent"
-            raise ValidationError(msg, code="APPLICATION_RESULTS_NOT_SENT")
-
-        if not application.requires_confirmation:
-            msg = "Application does not require confirmation"
-            raise ValidationError(msg, code="APPLICATION_DOES_NOT_REQUIRE_CONFIRMATION")
+        application.validators.validate_can_be_confirmed()
 
         subscription: ApplicationSubscription | None = None
         if hasattr(application, "subscription"):
             subscription = application.subscription
-
-        if subscription is not None and subscription.status == ApplicationSubscriptionStatus.CONFIRMED:
-            msg = "Application has already been confirmed"
-            raise ValidationError(msg, code="APPLICATION_ALREADY_CONFIRMED")
-
-        if subscription is not None and subscription.status == ApplicationSubscriptionStatus.CANCELLED:
-            msg = "The confirmation of the application has been cancelled"
-            raise ValidationError(msg, code="APPLICATION_SUBSCRIPTION_CANCELLED")
-
-        application_round = application.application_round
-
-        # Staff can remove the deadline in the admin after the results are sent.
-        if application_round.confirmation_deadline is None:
-            msg = "Application round has no confirmation deadline"
-            raise ValidationError(msg, code="APPLICATION_ROUND_NO_CONFIRMATION_DEADLINE")
-
-        if application_round.confirmation_deadline <= utc_datetime():
-            msg = "Application can no longer be confirmed since its confirmation deadline has passed"
-            raise ValidationError(msg, code="APPLICATION_CONFIRMATION_DEADLINE_PASSED")
 
         # The webshop order is valid until the confirmation deadline.
         if subscription is not None and is_valid_url(subscription.checkout_url):
