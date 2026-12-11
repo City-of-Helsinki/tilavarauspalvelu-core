@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING, Any
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse, HttpResponseRedirect
-from django.shortcuts import get_object_or_404
 from django.views.generic import TemplateView
 
 from tilavarauspalvelu.enums import OrderStatus, PaymentType
-from tilavarauspalvelu.models import PaymentOrder
-from utils.date_utils import local_datetime
+from tilavarauspalvelu.exceptions import ApplicationSubscriptionConfirmError
+from tilavarauspalvelu.models import ApplicationSubscription, PaymentOrder
+from utils.date_utils import local_datetime, utc_datetime
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
@@ -22,17 +22,25 @@ __all__ = [
 class MockVerkkokauppaView(TemplateView):
     template_name = "mock_verkkokauppa/index.html"
 
-    def get_payment_order(self, order_uuid: str | None) -> PaymentOrder:
+    def get_order(self, order_uuid: str | None) -> PaymentOrder | ApplicationSubscription:
         if order_uuid is None:
             msg = "Order UUID is missing."
             raise Http404(msg)
 
         try:
-            payment_order = get_object_or_404(PaymentOrder, remote_id=order_uuid)
+            payment_order = PaymentOrder.objects.filter(remote_id=order_uuid).first()
+            if payment_order is not None:
+                return payment_order
+
+            application_subscription = ApplicationSubscription.objects.filter(remote_id=order_uuid).first()
         except (ValueError, ValidationError) as err:  # Catch invalid UUIDs
             raise Http404(str(err)) from err
 
-        return payment_order
+        if application_subscription is None:
+            msg = "Order not found."
+            raise Http404(msg)
+
+        return application_subscription
 
     def handle_payment_success(self, payment_order: PaymentOrder) -> None:
         if payment_order.payment_type == PaymentType.ONLINE_OR_INVOICE:
@@ -47,24 +55,42 @@ class MockVerkkokauppaView(TemplateView):
         # Update the reservation state to CONFIRMED
         payment_order.actions.complete_payment()
 
-    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
-        payment_order = self.get_payment_order(order_uuid=kwargs.get("order_uuid"))
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        order = self.get_order(order_uuid=kwargs.get("order_uuid"))
 
-        context = {
-            "payment_order": payment_order,
-            "reservation": payment_order.reservation,
-        }
-        return super().get(request, *args, **kwargs, **context)
+        if isinstance(order, ApplicationSubscription):
+            context["application_subscription"] = order
+            context["application"] = order.application
+            return context
+
+        context["payment_order"] = order
+        context["reservation"] = order.reservation
+        return context
 
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseRedirect | HttpResponse:
-        payment_order = self.get_payment_order(order_uuid=kwargs.get("order_uuid"))
+        order = self.get_order(order_uuid=kwargs.get("order_uuid"))
         frontend_url = settings.MOCK_VERKKOKAUPPA_FRONTEND_URL.strip("/")
 
         if "payment_success" in request.POST:
-            self.handle_payment_success(payment_order=payment_order)
-            return HttpResponseRedirect(f"{frontend_url}/success?orderId={payment_order.remote_id}")
+            if isinstance(order, ApplicationSubscription):
+                # The webshop order is valid until the confirmation deadline of the round.
+                confirmation_deadline = order.application.application_round.confirmation_deadline
+                if confirmation_deadline is not None and confirmation_deadline <= utc_datetime():
+                    return HttpResponse("Order has expired.", status=400)
+
+                try:
+                    order.actions.confirm(subscription_id=uuid.uuid4())
+                except ApplicationSubscriptionConfirmError as error:
+                    return HttpResponse(str(error), status=400)
+            else:
+                self.handle_payment_success(payment_order=order)
+
+            return HttpResponseRedirect(f"{frontend_url}/success?orderId={order.remote_id}")
+
         if "payment_cancelled" in request.POST:
-            # Return user to cancel page on the Frontend, which then sends a GQL request to cancel the reservation.
-            return HttpResponseRedirect(f"{frontend_url}/reservation/cancel?orderId={payment_order.remote_id}")
+            # The cancel page on the frontend deletes a reservation that waits for payment.
+            # An application subscription stays in draft, so the applicant can try again until the deadline.
+            return HttpResponseRedirect(f"{frontend_url}/reservation/cancel?orderId={order.remote_id}")
 
         return HttpResponse("Invalid POST request.", 400)

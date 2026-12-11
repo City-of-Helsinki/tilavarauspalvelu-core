@@ -1,9 +1,14 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
+from django.conf import settings
+
+from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError
+from tilavarauspalvelu.integrations.verkkokauppa.helpers import create_mock_verkkokauppa_subscription_order
 from tilavarauspalvelu.models import AllocatedTimeSlot, ReservationUnitOption
 
 if TYPE_CHECKING:
+    from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order
     from tilavarauspalvelu.models import Application
     from tilavarauspalvelu.typing import AnyUser
 
@@ -38,3 +43,15 @@ class ApplicationActions:
 
         self.application.sent_at = None
         self.application.save(update_fields=["sent_at", "updated_at"])
+
+    def create_subscription_order_in_verkkokauppa(self) -> Order:
+        """
+        Create the webshop order with which the applicant confirms this paid application.
+
+        :raises ApplicationSubscriptionOrderCreationError: The order could not be created.
+        """
+        if settings.MOCK_VERKKOKAUPPA_API_ENABLED:
+            return create_mock_verkkokauppa_subscription_order(self.application)
+
+        msg = "Paid applications can be confirmed only with the mock webshop."
+        raise ApplicationSubscriptionOrderCreationError(msg)
