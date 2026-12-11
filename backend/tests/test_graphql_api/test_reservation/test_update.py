@@ -35,7 +35,7 @@ def test_reservation__update(graphql: GraphQLClient) -> None:
 
 
 def test_reservation__update__with_additional_data(graphql: GraphQLClient) -> None:
-    reservation = ReservationFactory.create_for_update(price_lines__price_component__can_apply_for_discount=True)
+    reservation = ReservationFactory.create_for_update(price_lines__can_apply_for_discount=True)
 
     age_group = AgeGroupFactory.create(minimum=18, maximum=30)
     purpose = ReservationPurposeFactory.create(name="Test purpose")
@@ -245,7 +245,7 @@ def test_reservation__update__already_has_max_reservations_per_user(graphql: Gra
 def test_reservation__update__require_free_of_charge_reason_if_applying_for_free_of_charge(
     graphql: GraphQLClient,
 ) -> None:
-    reservation = ReservationFactory.create_for_update(price_lines__price_component__can_apply_for_discount=True)
+    reservation = ReservationFactory.create_for_update(price_lines__can_apply_for_discount=True)
 
     graphql.login_with_superuser()
     data = get_update_data(reservation, applyingForFreeOfCharge=True)

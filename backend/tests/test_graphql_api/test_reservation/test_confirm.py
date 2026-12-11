@@ -116,7 +116,7 @@ def test_reservation__confirm__changes_state_to_requires_handling_on_subsidy_req
     graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
     reservation = ReservationFactory.create_for_confirmation(
-        price_lines__price_component__can_apply_for_discount=True,
+        price_lines__can_apply_for_discount=True,
         applying_for_free_of_charge=True,
         free_of_charge_reason="foo",
     )

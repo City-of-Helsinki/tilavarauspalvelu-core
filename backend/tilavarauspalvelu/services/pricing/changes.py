@@ -33,7 +33,8 @@ def save_price_component_changes(
     Save a batch of changes to the components of a pricing group.
 
     The batch is merged with the saved components of the group, and the result must have full coverage.
-    Past components cannot change. Active components can only get a new `valid_until` in the future.
+    Past components cannot change. Active components can change everything except `valid_from` and `kind`.
+    A new `valid_until` of an active component must be in the future.
     Future components can change freely. New components must begin in the future,
     unless the group has no saved components yet.
 

@@ -176,6 +176,7 @@ class ReservationPriceLineInline(admin.TabularInline):
         "description",
         "quantity",
         "price_unit",
+        "can_apply_for_discount",
         "unit_amount",
         "amount",
         "override_amount",
