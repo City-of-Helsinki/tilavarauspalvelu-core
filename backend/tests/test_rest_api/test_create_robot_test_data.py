@@ -194,6 +194,7 @@ def test_create_robot_test_data() -> None:
     assert ReservationUnitPricingGroup.objects.count() == 26
     assert PricingGroup.objects.count() == 26
     assert PriceComponent.objects.count() == 26
+    assert PaymentProduct.objects.count() == 11
     assert ReservationUnitAccessType.objects.count() == 26
     assert User.objects.count() == 42
     assert ApplicationRound.objects.count() == 1
@@ -444,6 +445,7 @@ def test_remove_existing_data() -> None:
 
     assert Unit.objects.count() == 0
     assert ReservationUnit.objects.count() == 0
+    assert PaymentProduct.objects.count() == 0
     assert Space.objects.count() == 0
     assert ReservationUnitPricingGroup.objects.count() == 0
     assert PricingGroup.objects.count() == 0
@@ -464,7 +466,6 @@ def test_remove_existing_data() -> None:
     assert TaxLevel.objects.count() == 3
     assert TaxLevelRate.objects.count() == 6
     assert OriginHaukiResource.objects.count() == 14
-    assert PaymentProduct.objects.count() == 5
     assert PaymentAccounting.objects.count() == 1
     assert User.objects.count() == 42  # Users are not removed
 
