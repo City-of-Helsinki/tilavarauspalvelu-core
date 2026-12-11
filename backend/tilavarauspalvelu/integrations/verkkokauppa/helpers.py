@@ -10,6 +10,7 @@ from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.integrations.verkkokauppa.exceptions import UnsupportedMetaKeyError
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     CreateOrderParams,
+    CreateSubscriptionOrderParams,
     Order,
     OrderCustomer,
     OrderItemMetaParams,
@@ -201,6 +202,33 @@ def create_mock_verkkokauppa_order(reservation: Reservation) -> Order:
         type="order",
         checkout_url=f"{base_url}/{mock_verkkokauppa_checkout_url}/",
         receipt_url=f"{base_url}/{admin_url}/?",
+    )
+
+
+def get_verkkokauppa_subscription_order_params(
+    application: Application,
+    *,
+    invoicing_date: datetime.date,
+) -> CreateSubscriptionOrderParams:
+    """The order with which the applicant confirms the application before the confirmation deadline of its round."""
+    confirmation_deadline = application.application_round.confirmation_deadline
+
+    if confirmation_deadline is None:
+        msg = "The application round is validated to have a confirmation deadline."
+        raise MissingValueError(msg)
+
+    return CreateSubscriptionOrderParams(
+        namespace=settings.VERKKOKAUPPA_NAMESPACE,
+        user=application.user.uuid,
+        language=application.user.get_preferred_language(),
+        customer=OrderCustomer(
+            first_name=application.user.first_name,
+            last_name=application.user.last_name,
+            email=application.user.email,
+            phone="",
+        ),
+        invoicing_date=invoicing_date,
+        last_valid_purchase_datetime=confirmation_deadline.astimezone(DEFAULT_TIMEZONE),
     )
 
 
