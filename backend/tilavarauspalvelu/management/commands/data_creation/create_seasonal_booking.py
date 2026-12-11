@@ -342,11 +342,12 @@ def _create_paid_sports_application_round_with_results_sent(
 
     paid_round.reservation_units.add(*reservation_units)
     paid_round.purposes.add(*reservation_purposes)
+    price_options = application_round_price_options(paid_round)
 
     _create_paid_applications_with_results_sent(
         application_round=paid_round,
         reservation_units=reservation_units,
-        price_options=application_round_price_options(paid_round),
+        price_options=price_options,
         reservation_purposes=reservation_purposes,
         age_groups=age_groups,
         users=users,
