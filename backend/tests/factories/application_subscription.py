@@ -21,6 +21,7 @@ class ApplicationSubscriptionFactory(GenericDjangoModelFactory[ApplicationSubscr
     remote_id = factory.LazyFunction(uuid.uuid4)
     subscription_id = None
     checkout_url = ""
+    expires_at = None
     status = ApplicationSubscriptionStatus.DRAFT
     language = Language.FI
 

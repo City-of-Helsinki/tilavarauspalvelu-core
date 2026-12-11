@@ -1164,6 +1164,10 @@ msgid "Checkout URL"
 msgstr "Kassan URL"
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "Checkout expires at"
+msgstr "Kassa vanhenee"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Language"
 msgstr "Kieli"
@@ -1184,6 +1188,10 @@ msgid ""
 msgstr ""
 "Verkkokaupan kestotilauksen tunnus. Saatavilla vain, kun hakemus on "
 "vahvistettu"
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "The checkout URL can be used until this time"
+msgstr "Kassan URL:ia voi käyttää tähän asti"
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
 msgid ""

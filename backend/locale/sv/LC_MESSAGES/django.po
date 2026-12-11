@@ -1152,6 +1152,10 @@ msgid "Checkout URL"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "Checkout expires at"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Language"
 msgstr ""
@@ -1169,6 +1173,10 @@ msgstr ""
 #: tilavarauspalvelu/admin/application_subscription/admin.py
 msgid ""
 "eCommerce subscription ID. Available only when the application is confirmed"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "The checkout URL can be used until this time"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application_subscription/admin.py

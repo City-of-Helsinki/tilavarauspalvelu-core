@@ -20,6 +20,7 @@ class Migration(migrations.Migration):
                 ('remote_id', models.UUIDField(unique=True)),
                 ('subscription_id', models.UUIDField(blank=True, null=True, unique=True)),
                 ('checkout_url', models.CharField(blank=True, default='', max_length=512)),
+                ('expires_at', models.DateTimeField(blank=True, null=True)),
                 ('status', utils.fields.model.TextChoicesField(choices=[('DRAFT', 'Draft'), ('CONFIRMED', 'Confirmed'), ('CANCELLED', 'Cancelled')], default='DRAFT', enum=tilavarauspalvelu.enums.ApplicationSubscriptionStatus, max_length=9)),
                 ('language', utils.fields.model.TextChoicesField(choices=[('fi', 'Finnish'), ('sv', 'Swedish'), ('en', 'English')], enum=tilavarauspalvelu.enums.Language, max_length=2)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
