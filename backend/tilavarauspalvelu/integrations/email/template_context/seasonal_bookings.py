@@ -41,6 +41,7 @@ if TYPE_CHECKING:
 __all__ = [
     "get_context_for_seasonal_booking_access_code_changed",
     "get_context_for_seasonal_booking_access_type_changed",
+    "get_context_for_seasonal_booking_application_confirmed",
     "get_context_for_seasonal_booking_application_received",
     "get_context_for_seasonal_booking_application_round_handled",
     "get_context_for_seasonal_booking_application_round_in_allocation",
@@ -147,6 +148,27 @@ def get_context_for_seasonal_booking_access_type_changed(
             access_code=data["access_code"],
             access_code_validity_period="",  # Allocations have different validity periods, not used here.
         ),
+    }
+
+
+@get_translated
+def get_context_for_seasonal_booking_application_confirmed(
+    *,
+    language: Lang,
+) -> Annotated[EmailContext, EmailType.SEASONAL_BOOKING_APPLICATION_CONFIRMED]:
+    link = get_my_applications_ext_link(language=language)
+    text = pgettext("Email", "My applications")
+
+    body = pgettext("Email", "You can view your confirmed application on the %(my_applications)s page")
+    body_html = body % {"my_applications": create_anchor_tag(link=link, text=f"{text!r}")}
+    body_text = body % {"my_applications": f"{text!r}"} + f": {link}"
+
+    return {
+        "title": pgettext("Email", "Your application has been confirmed"),
+        "text_application_confirmed": pgettext("Email", "Thank you for confirming your application"),
+        "text_view_application_html": body_html,
+        "text_view_application": body_text,
+        **get_context_for_translations(language=language, email_recipient_name=None),
     }
 
 

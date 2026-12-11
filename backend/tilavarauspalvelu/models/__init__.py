@@ -5,6 +5,7 @@ from .application.model import Application
 from .application_round.model import ApplicationRound
 from .application_round_time_slot.model import ApplicationRoundTimeSlot
 from .application_section.model import ApplicationSection
+from .application_subscription.model import ApplicationSubscription
 from .banner_notification.model import BannerNotification
 from .email_message.model import EmailMessage
 from .equipment.model import Equipment
@@ -60,6 +61,7 @@ __all__ = [
     "ApplicationRound",
     "ApplicationRoundTimeSlot",
     "ApplicationSection",
+    "ApplicationSubscription",
     "BannerNotification",
     "EmailMessage",
     "Equipment",

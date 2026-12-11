@@ -126,6 +126,7 @@ msgstr ""
 #: tilavarauspalvelu/admin/allocated_timeslot/admin.py
 #: tilavarauspalvelu/admin/application/admin.py
 #: tilavarauspalvelu/admin/application_section/form.py
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/reservation_unit_option/admin.py
 msgid "Application"
 msgstr ""
@@ -302,6 +303,7 @@ msgid "Other"
 msgstr ""
 
 #: tilavarauspalvelu/admin/application/admin.py
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 #: tilavarauspalvelu/admin/log_entry/admin.py
 #: tilavarauspalvelu/admin/reservation/admin.py
 #: tilavarauspalvelu/admin/reservation/form.py
@@ -364,6 +366,7 @@ msgstr ""
 #: tilavarauspalvelu/admin/application/form.py
 #: tilavarauspalvelu/admin/application_round/form.py
 #: tilavarauspalvelu/admin/application_section/form.py
+#: tilavarauspalvelu/admin/application_subscription/admin.py
 msgid "Status"
 msgstr ""
 
@@ -1134,6 +1137,54 @@ msgstr ""
 msgid "Application section cannot have both a sport and an other sport set."
 msgstr ""
 
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "Remote order ID"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "Subscription ID"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "Checkout URL"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "Checkout expires at"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "Language"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/reservation/form.py
+msgid "Confirmed at"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+#: tilavarauspalvelu/admin/payment_order/admin.py
+msgid "eCommerce order ID"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid ""
+"eCommerce subscription ID. Available only when the application is confirmed"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid "The checkout URL can be used until this time"
+msgstr ""
+
+#: tilavarauspalvelu/admin/application_subscription/admin.py
+msgid ""
+"Search by Application Subscription ID, Application ID, Remote Order ID or "
+"Subscription ID"
+msgstr ""
+
 #: tilavarauspalvelu/admin/banner_notification/admin.py
 msgid "Name of the notification. Should be unique."
 msgstr ""
@@ -1312,10 +1363,6 @@ msgid "Reservation"
 msgstr ""
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "Remote order ID"
-msgstr ""
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Payment ID"
 msgstr ""
 
@@ -1349,15 +1396,7 @@ msgid "Processed at"
 msgstr ""
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "Language"
-msgstr ""
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "Reservation user UUID"
-msgstr ""
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "Checkout URL"
 msgstr ""
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
@@ -1370,10 +1409,6 @@ msgstr ""
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
 msgid "The reservation associated with this payment order"
-msgstr ""
-
-#: tilavarauspalvelu/admin/payment_order/admin.py
-msgid "eCommerce order ID"
 msgstr ""
 
 #: tilavarauspalvelu/admin/payment_order/admin.py
@@ -1520,10 +1555,6 @@ msgstr ""
 
 #: tilavarauspalvelu/admin/reservation/form.py
 msgid "Handled at"
-msgstr ""
-
-#: tilavarauspalvelu/admin/reservation/form.py
-msgid "Confirmed at"
 msgstr ""
 
 #: tilavarauspalvelu/admin/reservation/form.py
@@ -2655,6 +2686,21 @@ msgid "Free"
 msgstr ""
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Draft"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Confirmed"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
+msgctxt "ApplicationSubscriptionStatus"
+msgid "Cancelled"
+msgstr ""
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ResourceLocationType"
 msgid "Fixed"
 msgstr ""
@@ -3719,6 +3765,22 @@ msgstr "Tillträde till utrymmet"
 #: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
 #, python-format
 msgctxt "Email"
+msgid "You can view your confirmed application on the %(my_applications)s page"
+msgstr "Du kan se din bekräftade ansökan på sidan %(my_applications)s"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Your application has been confirmed"
+msgstr "Din ansökan har bekräftats"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Thank you for confirming your application"
+msgstr "Tack för att du bekräftade din ansökan"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
 msgid ""
 "You can edit your application on the %(my_applications)s page until the "
 "application deadline"
@@ -3897,6 +3959,11 @@ msgstr ""
 
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"
+msgid "Seasonal booking application confirmed"
+msgstr ""
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
 msgid "Seasonal booking application received"
 msgstr ""
 
@@ -4042,6 +4109,14 @@ msgstr ""
 msgid ""
 "Reservation min and max durations must be multiples of 15 minutes, up to a "
 "maximum of 24 hours."
+msgstr ""
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscription"
+msgstr ""
+
+#: tilavarauspalvelu/models/application_subscription/model.py
+msgid "application subscriptions"
 msgstr ""
 
 #: tilavarauspalvelu/models/banner_notification/model.py

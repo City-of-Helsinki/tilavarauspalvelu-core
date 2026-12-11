@@ -7,6 +7,7 @@ from tilavarauspalvelu.enums import ApplicationFormType
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
     ApplicationRound,
+    ApplicationSubscription,
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
@@ -22,6 +23,8 @@ if TYPE_CHECKING:
     from pytest_django import Settings
 
 models_that_should_be_empty: list[type[models.Model]] = [
+    # Only paid applications with sent results have subscriptions, and the test data has no such applications.
+    ApplicationSubscription,
     EmailMessage,
     PersonalInfoViewLog,
     ReservationStatistic,
