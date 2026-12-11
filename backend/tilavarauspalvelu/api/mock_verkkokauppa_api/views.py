@@ -9,7 +9,7 @@ from django.views.generic import TemplateView
 from tilavarauspalvelu.enums import OrderStatus, PaymentType
 from tilavarauspalvelu.exceptions import ApplicationSubscriptionConfirmError
 from tilavarauspalvelu.models import ApplicationSubscription, PaymentOrder
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 
 if TYPE_CHECKING:
     from django.http import HttpRequest
@@ -74,6 +74,11 @@ class MockVerkkokauppaView(TemplateView):
 
         if "payment_success" in request.POST:
             if isinstance(order, ApplicationSubscription):
+                # The webshop order is valid until the confirmation deadline of the round.
+                confirmation_deadline = order.application.application_round.confirmation_deadline
+                if confirmation_deadline is not None and confirmation_deadline <= utc_datetime():
+                    return HttpResponse("Order has expired.", status=400)
+
                 try:
                     order.actions.confirm(subscription_id=uuid.uuid4())
                 except ApplicationSubscriptionConfirmError as error:
