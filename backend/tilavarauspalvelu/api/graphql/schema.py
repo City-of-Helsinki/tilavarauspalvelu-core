@@ -242,13 +242,20 @@ class Query(graphene.ObjectType):
     reservation_deny_reasons = ReservationDenyReasonNode.Connection()
     reservation_purposes = ReservationPurposeNode.Connection()
     age_groups = AgeGroupNode.Connection()
-    order = Field(PaymentOrderNode, order_uuid=graphene.String(required=True))
+    order = Field(
+        PaymentOrderNode,
+        order_uuid=graphene.UUID(required=True),
+        description=(
+            "Find the payment order of a reservation by the order ID that the webshop returns. "
+            "Returns null if no reservation has this order ID."
+        ),
+    )
     application_subscription = Field(
         ApplicationSubscriptionNode,
         order_uuid=graphene.UUID(required=True),
         description=(
             "Find the webshop subscription of a paid application by the order ID that the webshop returns. "
-            "Only the owner of the application can see it."
+            "Only the owner of the application can see it. Returns null if no application has this order ID."
         ),
     )
     #
@@ -294,12 +301,13 @@ class Query(graphene.ObjectType):
         application_pk: int | None = kwargs.get("application_pk")
         return HelsinkiProfileDataNode.get_data(info, application_pk=application_pk, reservation_pk=reservation_pk)
 
-    def resolve_order(root: object, info: GQLInfo, *, order_uuid: str, **kwargs: Any) -> PaymentOrder | None:
+    def resolve_order(root: object, info: GQLInfo, *, order_uuid: uuid.UUID, **kwargs: Any) -> PaymentOrder | None:
+        # The webshop returns reservations and applications to the same page,
+        # so the page asks for both kinds of order in one request.
         queryset = optimize(PaymentOrder.objects.filter(remote_id=order_uuid, reservation__isnull=False), info)
         order = next(iter(queryset), None)  # Avoids adding additional ordering.
         if order is None:
-            msg = f"PaymentOrder-object with orderUuid='{order_uuid}' does not exist."
-            raise GQLNotFoundError(msg)
+            return None
 
         if PaymentOrderPermission.has_node_permission(order, info.context.user, {}):
             return order
@@ -315,8 +323,7 @@ class Query(graphene.ObjectType):
         queryset = optimize(ApplicationSubscription.objects.filter(remote_id=order_uuid), info)
         subscription = next(iter(queryset), None)
         if subscription is None:
-            msg = f"ApplicationSubscription-object with orderUuid='{order_uuid}' does not exist."
-            raise GQLNotFoundError(msg)
+            return None
 
         if ApplicationSubscriptionPermission.has_node_permission(subscription, info.context.user, {}):
             return subscription

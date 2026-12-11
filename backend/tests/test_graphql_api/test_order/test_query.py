@@ -134,6 +134,17 @@ def test_order__query__reservation_is_deleted__nothing_returned(graphql: GraphQL
     query = order_query(order_uuid=order.remote_id)
     response = graphql(query)
 
-    assert response.has_errors is True
-    assert response.error_message() == f"PaymentOrder-object with orderUuid='{order.remote_id}' does not exist."
+    assert response.has_errors is False
+    assert response.first_query_object is None
     assert PaymentOrder.objects.filter(remote_id=order.remote_id).exists() is True  # Order still exists in DB
+
+
+def test_order__query__order_uuid_not_a_uuid(graphql: GraphQLClient) -> None:
+    graphql.login_with_superuser()
+    query = order_query(order_uuid="not-a-uuid")
+    response = graphql(query)
+
+    assert response.has_errors is True
+    assert response.error_message() == (
+        "Expected value of type 'UUID!', found \"not-a-uuid\"; badly formed hexadecimal UUID string"
+    )
