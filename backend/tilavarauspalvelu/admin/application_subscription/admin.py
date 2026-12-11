@@ -25,6 +25,7 @@ class ApplicationSubscriptionForm(forms.ModelForm):
             "remote_id": _("Remote order ID"),
             "subscription_id": _("Subscription ID"),
             "checkout_url": _("Checkout URL"),
+            "expires_at": _("Checkout expires at"),
             "status": _("Status"),
             "language": _("Language"),
             "created_at": _("Created at"),
@@ -33,6 +34,7 @@ class ApplicationSubscriptionForm(forms.ModelForm):
         help_texts = {
             "remote_id": _("eCommerce order ID"),
             "subscription_id": _("eCommerce subscription ID. Available only when the application is confirmed"),
+            "expires_at": _("The checkout URL can be used until this time"),
         }
 
 
@@ -68,6 +70,7 @@ class ApplicationSubscriptionAdmin(TVPAuditlogHistoryAdminMixin, admin.ModelAdmi
         "remote_id",
         "subscription_id",
         "checkout_url",
+        "expires_at",
         "status",
         "language",
         "created_at",
