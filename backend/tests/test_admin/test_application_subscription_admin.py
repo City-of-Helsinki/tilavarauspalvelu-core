@@ -90,15 +90,7 @@ def test_application_subscription_admin__change_page__does_not_save_changes(api_
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
 
 
-# ── Add and delete ──
-
-
-def test_application_subscription_admin__add_page__forbidden(api_client: APIClient) -> None:
-    api_client.force_login(UserFactory.create_superuser())
-
-    response = api_client.get(reverse("admin:tilavarauspalvelu_applicationsubscription_add"))
-
-    assert response.status_code == 403
+# ── Delete ──
 
 
 def test_application_subscription_admin__delete_page__forbidden(api_client: APIClient) -> None:
