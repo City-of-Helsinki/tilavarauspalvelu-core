@@ -24,7 +24,9 @@ class UnitGroupNode(DjangoNode[UnitGroup, AnyUser]):
         fields = [
             "pk",
             "name",
+            "is_used_for_pricing",
             "units",
+            "price_options",
         ]
         permission_classes = [UnitGroupPermission]
         filterset_class = UnitGroupFilterSet

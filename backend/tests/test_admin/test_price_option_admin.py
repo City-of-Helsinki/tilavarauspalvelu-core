@@ -34,7 +34,9 @@ JAN_1 = datetime.date(2027, 1, 1)
 # ── Helpers ──
 
 
-def option_form_data(*, name: str, unit_group_pk: int, is_active: bool) -> dict[str, Any]:
+def option_form_data(
+    *, name: str, unit_group_pk: int, is_active: bool, is_sports_event: bool = False
+) -> dict[str, Any]:
     data = {
         "name_fi": name,
         "name_en": "",
@@ -46,6 +48,8 @@ def option_form_data(*, name: str, unit_group_pk: int, is_active: bool) -> dict[
     }
     if is_active:
         data["is_active"] = "on"
+    if is_sports_event:
+        data["is_sports_event"] = "on"
     return data
 
 
@@ -151,6 +155,56 @@ def test_price_option_admin__new_option_that_makes_round_inconsistent_is_rejecte
         },
     ]
     assert not PriceOption.objects.filter(name_fi="Juniors").exists()
+
+
+def test_price_option_admin__new_sports_event_option_keeps_round_consistent(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
+
+    explicit_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=explicit_group, price_option=adults, valid_from=JAN_1)
+    implicit_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=implicit_group, price_option=None, valid_from=JAN_1)
+    create_round([create_unit_using(explicit_group), create_unit_using(implicit_group)])
+
+    url = reverse("admin:tilavarauspalvelu_priceoption_add")
+    data = option_form_data(name="Events", unit_group_pk=unit_group.pk, is_active=True, is_sports_event=True)
+    response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 302, response.content
+    assert PriceOption.objects.filter(name_fi="Events", is_sports_event=True).exists()
+
+
+def test_price_option_admin__marking_implicit_option_of_round_as_sports_event_is_rejected(
+    api_client: APIClient,
+) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    unit_group = UnitGroupFactory.create()
+    adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
+    pricing_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=pricing_group, price_option=None, valid_from=JAN_1)
+    create_round([create_unit_using(pricing_group)])
+
+    url = reverse("admin:tilavarauspalvelu_priceoption_change", args=[adults.pk])
+    data = option_form_data(name="Adults", unit_group_pk=unit_group.pk, is_active=True, is_sports_event=True)
+
+    errors: list[dict[str, Any]] = []
+    with collect_admin_form_errors(errors):
+        response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 200
+    assert errors == [
+        {
+            "code": "",
+            "message": (
+                "Application round 'Kesä': The change removes price options 'Adults' from the application round. "
+                "Applicants can select them until the reservations of the round are made."
+            ),
+        },
+    ]
+    adults.refresh_from_db()
+    assert adults.is_sports_event is False
 
 
 def test_price_option_admin__deactivating_implicit_option_of_round_is_rejected(api_client: APIClient) -> None:
