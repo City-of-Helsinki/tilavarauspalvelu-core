@@ -586,10 +586,14 @@ type Query {
     orderBy: [ReservationPurposeOrderingChoices]
   ): ReservationPurposeNodeConnection
   ageGroups(first: Int, last: Int, offset: Int, after: String, before: String): AgeGroupNodeConnection
-  order(orderUuid: String!): PaymentOrderNode
 
   """
-  Find the webshop subscription of a paid application by the order ID that the webshop returns. Only the owner of the application can see it.
+  Find the payment order of a reservation by the order ID that the webshop returns. Returns null if no reservation has this order ID.
+  """
+  order(orderUuid: UUID!): PaymentOrderNode
+
+  """
+  Find the webshop subscription of a paid application by the order ID that the webshop returns. Only the owner of the application can see it. Returns null if no application has this order ID.
   """
   applicationSubscription(orderUuid: UUID!): ApplicationSubscriptionNode
   currentUser: UserNode

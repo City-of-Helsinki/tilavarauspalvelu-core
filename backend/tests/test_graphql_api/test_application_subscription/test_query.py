@@ -9,6 +9,7 @@ from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSubscriptionFactory
+from tests.test_graphql_api.test_order.helpers import get_order
 
 if TYPE_CHECKING:
     from tests.helpers import GraphQLClient
@@ -31,6 +32,13 @@ application_subscription_query = partial(
         confirmedAt
     """,
 )
+
+RETURN_PAGE_QUERY = """
+    query ($orderUuid: UUID!) {
+        order(orderUuid: $orderUuid) { reservation { pk } }
+        applicationSubscription(orderUuid: $orderUuid) { applicationPk }
+    }
+"""
 
 
 # ── Query ──
@@ -64,8 +72,8 @@ def test_application_subscription__query__not_found(graphql: GraphQLClient) -> N
     query = application_subscription_query(order_uuid=order_uuid)
     response = graphql(query)
 
-    assert response.has_errors is True
-    assert response.error_message() == f"ApplicationSubscription-object with orderUuid='{order_uuid}' does not exist."
+    assert response.has_errors is False
+    assert response.first_query_object is None
 
 
 def test_application_subscription__query__order_uuid_not_a_uuid(graphql: GraphQLClient) -> None:
@@ -79,15 +87,31 @@ def test_application_subscription__query__order_uuid_not_a_uuid(graphql: GraphQL
     )
 
 
-def test_application_subscription__query__order_query_does_not_find_it(graphql: GraphQLClient) -> None:
+def test_application_subscription__query__with_order_query__subscription_order_id(graphql: GraphQLClient) -> None:
     subscription = ApplicationSubscriptionFactory.create()
 
     graphql.force_login(subscription.application.user)
-    query = build_query("order", fields="orderUuid", order_uuid=subscription.remote_id)
-    response = graphql(query)
+    response = graphql(RETURN_PAGE_QUERY, variables={"orderUuid": str(subscription.remote_id)})
 
-    assert response.has_errors is True
-    assert response.error_message() == f"PaymentOrder-object with orderUuid='{subscription.remote_id}' does not exist."
+    assert response.has_errors is False
+    assert response.json["data"] == {
+        "order": None,
+        "applicationSubscription": {"applicationPk": subscription.application.pk},
+    }
+
+
+def test_application_subscription__query__with_order_query__reservation_order_id(graphql: GraphQLClient) -> None:
+    order = get_order()
+
+    graphql.login_with_superuser()
+    response = graphql(RETURN_PAGE_QUERY, variables={"orderUuid": str(order.remote_id)})
+
+    assert order.reservation is not None
+    assert response.has_errors is False
+    assert response.json["data"] == {
+        "order": {"reservation": {"pk": order.reservation.pk}},
+        "applicationSubscription": None,
+    }
 
 
 # ── Permissions ──
