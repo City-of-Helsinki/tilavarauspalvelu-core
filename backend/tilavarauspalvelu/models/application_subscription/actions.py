@@ -2,12 +2,14 @@ import dataclasses
 from functools import partial
 from typing import TYPE_CHECKING
 
+from django.conf import settings
 from django.db import transaction
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
 from tilavarauspalvelu.exceptions import (
     ApplicationDoesNotRequireConfirmationError,
     ApplicationSubscriptionCancelledError,
+    ApplicationSubscriptionOrderCancellationError,
 )
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
@@ -78,3 +80,28 @@ class ApplicationSubscriptionActions:
                 EmailService.send_seasonal_booking_application_confirmed_email, application=application
             )
             transaction.on_commit(send_email)
+
+    def cancel(self) -> None:
+        """
+        Cancel the webshop order of this draft subscription, and mark the subscription as cancelled.
+        Does nothing if the subscription is not a draft.
+
+        :raises ApplicationSubscriptionOrderCancellationError: The order could not be cancelled.
+        """
+        subscription = self.application_subscription
+
+        with transaction.atomic():
+            # The webshop can confirm the subscription while it is cancelled.
+            locked_subscriptions = ApplicationSubscription.objects.select_for_update()
+            subscription.refresh_from_db(from_queryset=locked_subscriptions)
+
+            if subscription.status != ApplicationSubscriptionStatus.DRAFT:
+                return
+
+            # Only the mock webshop creates subscription orders, so there is no real order to cancel yet.
+            if not settings.MOCK_VERKKOKAUPPA_API_ENABLED:
+                msg = "Application subscription orders can be cancelled only with the mock webshop."
+                raise ApplicationSubscriptionOrderCancellationError(msg)
+
+            subscription.status = ApplicationSubscriptionStatus.CANCELLED
+            subscription.save(update_fields=["status"])

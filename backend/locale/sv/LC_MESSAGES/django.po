@@ -3019,6 +3019,11 @@ msgstr ""
 "angiven tid."
 
 #: tilavarauspalvelu/enums.py
+msgctxt "ReservationCancelReason"
+msgid "The application was not confirmed by the deadline."
+msgstr "Ansökan bekräftades inte inom utsatt tid."
+
+#: tilavarauspalvelu/enums.py
 msgctxt "ReservationKind"
 msgid "Direct"
 msgstr ""
@@ -3781,6 +3786,25 @@ msgstr "Tack för att du bekräftade din ansökan"
 #: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
 #, python-format
 msgctxt "Email"
+msgid "You can view your application on the %(my_applications)s page"
+msgstr "Du kan se din ansökan på sidan %(my_applications)s"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "Your application has been cancelled"
+msgstr "Din ansökan har annullerats"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid ""
+"Your application was not confirmed by the deadline, so its reservations have "
+"been cancelled"
+msgstr ""
+"Din ansökan bekräftades inte inom utsatt tid, så dess bokningar har avbokats"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
 msgid ""
 "You can edit your application on the %(my_applications)s page until the "
 "application deadline"
@@ -3960,6 +3984,11 @@ msgstr ""
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"
 msgid "Seasonal booking application confirmed"
+msgstr ""
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
+msgid "Seasonal booking application not confirmed"
 msgstr ""
 
 #: tilavarauspalvelu/integrations/email/typing.py

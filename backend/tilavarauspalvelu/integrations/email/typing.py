@@ -24,6 +24,7 @@ from .template_context import (
     get_context_for_seasonal_booking_access_code_changed,
     get_context_for_seasonal_booking_access_type_changed,
     get_context_for_seasonal_booking_application_confirmed,
+    get_context_for_seasonal_booking_application_not_confirmed,
     get_context_for_seasonal_booking_application_received,
     get_context_for_seasonal_booking_application_round_handled,
     get_context_for_seasonal_booking_application_round_in_allocation,
@@ -545,6 +546,11 @@ class EmailType(_EmailTypeOptions):
     SEASONAL_BOOKING_APPLICATION_CONFIRMED = EmailTemplateType(
         label=pgettext_lazy("EmailType", "Seasonal booking application confirmed"),
         get_email_context=get_context_for_seasonal_booking_application_confirmed,
+        context_variables=[],
+    )
+    SEASONAL_BOOKING_APPLICATION_NOT_CONFIRMED = EmailTemplateType(
+        label=pgettext_lazy("EmailType", "Seasonal booking application not confirmed"),
+        get_email_context=get_context_for_seasonal_booking_application_not_confirmed,
         context_variables=[],
     )
     SEASONAL_BOOKING_APPLICATION_RECEIVED = EmailTemplateType(

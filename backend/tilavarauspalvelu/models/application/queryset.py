@@ -4,14 +4,19 @@ from typing import Literal, Self, TypeVar
 from django.conf import settings
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import models
-from django.db.models import Subquery
+from django.db.models import Exists, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from lookup_property import L
 
-from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice
-from tilavarauspalvelu.models import Application, ApplicationSection, Unit
+from tilavarauspalvelu.enums import (
+    ApplicationRoundStatusChoice,
+    ApplicationStatusChoice,
+    ApplicationSubscriptionStatus,
+    ReservationStateChoice,
+)
+from tilavarauspalvelu.models import Application, ApplicationSection, Reservation, Unit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
-from utils.date_utils import local_date
+from utils.date_utils import local_date, local_datetime, utc_datetime
 from utils.mixins import SerializableModelManagerMixin
 
 __all__ = [
@@ -107,7 +112,37 @@ class ApplicationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
         ).delete()
 
 
-class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application, ApplicationQuerySet]): ...
+class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application, ApplicationQuerySet]):
+    def cancel_reservations_of_unconfirmed_applications(self) -> None:
+        """
+        Cancel the future reservations of paid applications that the applicants did not confirm
+        before the confirmation deadline of their round.
+        """
+        # The past paid reservations of a cancelled application still require confirmation.
+        # Without this filter, the task would check the application again on every run.
+        application_pk = OuterRef("pk")
+        future_reservations = Reservation.objects.filter(
+            reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=application_pk,
+            begins_at__gt=local_datetime(),
+            state__in=ReservationStateChoice.states_going_to_occur,
+        )
+
+        applications = (
+            self
+            .filter(
+                L(requires_confirmation=True),
+                Exists(future_reservations),
+                application_round__confirmation_deadline__lte=utc_datetime(),
+            )
+            .filter(
+                models.Q(subscription__isnull=True)
+                | models.Q(subscription__status=ApplicationSubscriptionStatus.CANCELLED),
+            )
+            .select_related("application_round")
+        )
+
+        for application in applications:
+            application.actions.cancel_reservations_if_not_confirmed()
 
 
 def add_units_for_permissions(applications: list[Application]) -> None:

@@ -1628,6 +1628,7 @@ enum ReservationCancelReasonChoice {
   PROCESSING_TIME_TOO_LONG
   OTHER
   NOT_PAID
+  NOT_CONFIRMED
 }
 
 """An enumeration."""
