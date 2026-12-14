@@ -83,6 +83,29 @@ def create_application_with_reservation(
     return application
 
 
+def paid_email_text_en(*, application_pk: int) -> str:
+    body = (
+        "Your application has been processed. "
+        "Your application has paid reservations. "
+        "Confirm your application by 15.1.2024 12:00. "
+        "If you do not confirm it by the deadline, its reservations will be cancelled."
+    )
+    link = f"https://fake.varaamo.hel.fi/en/applications/{application_pk}/view"
+
+    return cleandoc(
+        f"""
+        Hi
+
+        {body}
+
+        You can view and confirm your application at: {link}
+
+        Thank you for choosing Varaamo!
+        {EMAIL_CLOSING_TEXT_EN}
+        """
+    )
+
+
 # ── Context ──
 
 
@@ -266,8 +289,7 @@ def test_seasonal_booking_application_round_handled_paid__send_email(
     assert outbox[0].subject == "Your application has been processed"
     assert application.contact_person_email is not None
     assert sorted(outbox[0].bcc) == sorted([application.user.email, application.contact_person_email])
-    assert f"https://fake.varaamo.hel.fi/en/applications/{application.pk}/view" in outbox[0].body
-    assert "Confirm your application by 15.1.2024 12:00." in outbox[0].body
+    assert outbox[0].body == paid_email_text_en(application_pk=application.pk)
 
     application.refresh_from_db()
     assert application.results_ready_notification_sent_at == NOW
@@ -288,9 +310,32 @@ def test_seasonal_booking_application_round_handled_paid__send_email__applicant_
 
     assert len(outbox) == 1
 
+    body = (
+        "Hakemuksesi on käsitelty. "
+        "Hakemuksessasi on maksullisia varauksia. "
+        "Vahvista hakemuksesi viimeistään 15.1.2024 12:00. "
+        "Jos et vahvista hakemusta määräaikaan mennessä, sen varaukset perutaan."
+    )
+    link = f"https://fake.varaamo.hel.fi/applications/{application.pk}/view"
+
     assert outbox[0].subject == "Hakemuksesi on käsitelty"
-    assert f"https://fake.varaamo.hel.fi/applications/{application.pk}/view" in outbox[0].body
-    assert "Vahvista hakemuksesi viimeistään 15.1.2024 12:00." in outbox[0].body
+    assert outbox[0].body == cleandoc(
+        f"""
+        Hei
+
+        {body}
+
+        Voit tarkastella ja vahvistaa hakemuksesi osoitteessa: {link}
+
+        Kiitos, kun käytit Varaamoa!
+        Ystävällisin terveisin
+        Varaamo
+
+        Tämä on automaattinen viesti, johon ei voi vastata. Ota yhteyttä: https://fake.varaamo.hel.fi/feedback?lang=fi.
+
+        Varaa kaupungin tiloja ja laitteita käyttöösi helposti osoitteessa https://fake.varaamo.hel.fi.
+        """
+    )
 
 
 @pytest.mark.django_db
@@ -311,13 +356,21 @@ def test_seasonal_booking_application_round_handled_paid__send_email__free_and_p
     assert outbox[0].subject == "Your application has been processed"
     assert free_application.contact_person_email is not None
     assert sorted(outbox[0].bcc) == sorted([free_application.user.email, free_application.contact_person_email])
-    assert "'My applications' page: https://fake.varaamo.hel.fi/en/applications." in outbox[0].body
-    assert "Confirm your application" not in outbox[0].body
+    assert outbox[0].body == cleandoc(
+        f"""
+        Hi
+
+        Your application has been processed. You can view the result of the processing on the 'My applications' page: https://fake.varaamo.hel.fi/en/applications.
+
+        Thank you for choosing Varaamo!
+        {EMAIL_CLOSING_TEXT_EN}
+        """
+    )
 
     assert outbox[1].subject == "Your application has been processed"
     assert paid_application.contact_person_email is not None
     assert sorted(outbox[1].bcc) == sorted([paid_application.user.email, paid_application.contact_person_email])
-    assert f"https://fake.varaamo.hel.fi/en/applications/{paid_application.pk}/view" in outbox[1].body
+    assert outbox[1].body == paid_email_text_en(application_pk=paid_application.pk)
 
     sent_at = Application.objects.values_list("results_ready_notification_sent_at", flat=True)
     assert list(sent_at) == [NOW, NOW]
