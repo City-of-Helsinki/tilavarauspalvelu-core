@@ -5,7 +5,7 @@ from django.utils.translation import pgettext
 from tilavarauspalvelu.enums import ReservationCancelReasonChoice, ReservationStateChoice, Weekday
 from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.translation import get_attr_by_language, get_translated
-from utils.date_utils import local_time_string
+from utils.date_utils import local_datetime_string, local_time_string
 
 from .common import (
     create_anchor_tag,
@@ -27,6 +27,7 @@ if TYPE_CHECKING:
         EmailType,
         SeasonalBookingAccessCodeChangedContext,
         SeasonalBookingAccessTypeChangedContext,
+        SeasonalBookingApplicationRoundHandledPaidContext,
         SeasonalBookingCancelledAllContext,
         SeasonalBookingCancelledAllStaffNotificationContext,
         SeasonalBookingCancelledSingleContext,
@@ -35,7 +36,7 @@ if TYPE_CHECKING:
         SeasonalBookingRescheduledSeriesContext,
         SeasonalBookingRescheduledSingleContext,
     )
-    from tilavarauspalvelu.models import ApplicationSection, Reservation, ReservationSeries
+    from tilavarauspalvelu.models import Application, ApplicationSection, Reservation, ReservationSeries
     from tilavarauspalvelu.typing import EmailContext, Lang
 
 __all__ = [
@@ -45,6 +46,7 @@ __all__ = [
     "get_context_for_seasonal_booking_application_not_confirmed",
     "get_context_for_seasonal_booking_application_received",
     "get_context_for_seasonal_booking_application_round_handled",
+    "get_context_for_seasonal_booking_application_round_handled_paid",
     "get_context_for_seasonal_booking_application_round_in_allocation",
     "get_context_for_seasonal_booking_cancelled_all",
     "get_context_for_seasonal_booking_cancelled_all_staff_notification",
@@ -238,6 +240,45 @@ def get_context_for_seasonal_booking_application_round_handled(
         "text_application_handled": pgettext("Email", "Your application has been processed"),
         "text_view_application_html": body_html,
         "text_view_application": body_text,
+        **get_context_for_translations(language=language, email_recipient_name=None),
+    }
+
+
+@get_translated
+def get_context_for_seasonal_booking_application_round_handled_paid(
+    application: Application | None = None,
+    *,
+    language: Lang,
+    **data: Unpack[SeasonalBookingApplicationRoundHandledPaidContext],
+) -> Annotated[EmailContext, EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED_PAID]:
+    if application is not None:
+        confirmation_deadline = application.application_round.confirmation_deadline
+        if confirmation_deadline is None:
+            msg = "The application round of a paid application has a confirmation deadline."
+            raise MissingValueError(msg)
+
+        data["application_id"] = application.pk
+        data["confirmation_deadline"] = confirmation_deadline
+
+    my_applications_link = get_my_applications_ext_link(language=language)
+    application_link = f"{my_applications_link}/{data['application_id']}/view"
+
+    confirm_application = pgettext(
+        "Email",
+        # NOTE: Must format like this so that Django can discover the translation.
+        "Your application has paid reservations. "
+        "Confirm your application by %(confirmation_deadline)s. "
+        "If you do not confirm it by the deadline, its reservations will be cancelled.",
+    )
+    confirmation_deadline_string = local_datetime_string(data["confirmation_deadline"])
+
+    return {
+        "title": pgettext("Email", "Your application has been processed"),
+        "text_application_handled": pgettext("Email", "Your application has been processed"),
+        "text_confirm_application": confirm_application % {"confirmation_deadline": confirmation_deadline_string},
+        "confirm_application_url_text": pgettext("Email", "You can view and confirm your application at"),
+        "confirm_application_url_html": create_anchor_tag(link=application_link, text="varaamo.hel.fi"),
+        "confirm_application_url": application_link,
         **get_context_for_translations(language=language, email_recipient_name=None),
     }
 
