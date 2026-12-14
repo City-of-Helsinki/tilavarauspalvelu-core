@@ -26,10 +26,9 @@ base_branch="$(gh api "repos/$repo/pulls/$number" --jq .base.ref)"
 head_ref="refs/pr/$number/head"
 base_ref="refs/pr/$number/base"
 
-# Fetch with gh as the credential helper, so that the same token works for git.
+# The repository is public, so the fetch needs no credentials.
 # The refs are outside refs/heads and refs/remotes, so they do not show up as branches.
-git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
-  fetch --quiet --force --no-tags "https://github.com/$repo.git" \
+git fetch --quiet --force --no-tags "https://github.com/$repo.git" \
   "+refs/pull/$number/head:$head_ref" \
   "+refs/heads/$base_branch:$base_ref"
 
