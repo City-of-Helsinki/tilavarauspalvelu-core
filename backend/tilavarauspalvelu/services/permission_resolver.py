@@ -373,6 +373,35 @@ class PermissionResolver:
             require_all=True,
         )
 
+    def can_view_pricing_group(self, pricing_group: PricingGroup) -> bool:
+        """
+        Whether the user can see the pricing group and its components.
+        A user who can manage a unit in the unit group of a shared pricing group can see the group,
+        because the reservation units of that unit can use it.
+        A user who can manage the unit of a reservation unit that uses the group now or later can also see it,
+        because the Django admin lets a reservation unit use a shared group outside its unit group.
+        """
+        if self.is_user_anonymous_or_inactive():
+            return False
+        if self.can_manage_pricing_group(pricing_group):
+            return True
+        if pricing_group.unit_group_id is None:
+            return False
+
+        from tilavarauspalvelu.models import ReservationUnitPricingGroup, Unit
+
+        role_choices = UserRoleChoice.can_manage_reservation_units()
+        unit_ids = self.unit_ids_where_has_role(role_choices=role_choices)
+        unit_group_ids = self.unit_group_ids_where_has_role(role_choices=role_choices)
+
+        active_and_future_rows = ReservationUnitPricingGroup.objects.exclude_past().filter(pricing_group=pricing_group)
+        units_of_pricing_group = Unit.objects.filter(
+            Q(unit_groups=pricing_group.unit_group_id)
+            | Q(reservation_units__reservation_unit_pricing_groups__in=active_and_future_rows)
+        )
+        managed_units = units_of_pricing_group.filter(Q(pk__in=unit_ids) | Q(unit_groups__in=unit_group_ids))
+        return managed_units.exists()
+
     def can_manage_reservation(
         self,
         reservation: Reservation,
