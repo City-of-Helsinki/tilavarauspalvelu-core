@@ -572,11 +572,23 @@ def test_create_paid_manual_test_round_in_allocation__round_can_be_handled(
     )
     assert studio_amounts == [Decimal("24.00")] * 6 + [Decimal("30.00")] * 7
 
-    assert len(outbox) == 1
-    assert sorted(outbox[0].bcc) == [
-        "iiris.manuaalitestaaja@example.com",
-        "pirkko.manuaalitestaaja@example.com",
-        "tuomas.manuaalitestaaja@example.com",
+    applications = Application.objects.filter(application_round=application_round).select_related("user")
+    expected_emails = sorted(
+        (
+            [application.user.email],
+            f"You can view and confirm your application at: https://fake.varaamo.hel.fi/applications/{application.pk}/view",
+        )
+        for application in applications
+    )
+    sent_emails = sorted(
+        (message.bcc, next(line for line in message.body.splitlines() if line.startswith("You can view and confirm")))
+        for message in outbox
+    )
+    assert sent_emails == expected_emails
+    assert [email[0] for email in sent_emails] == [
+        ["iiris.manuaalitestaaja@example.com"],
+        ["pirkko.manuaalitestaaja@example.com"],
+        ["tuomas.manuaalitestaaja@example.com"],
     ]
 
 
