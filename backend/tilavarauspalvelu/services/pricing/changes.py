@@ -27,8 +27,8 @@ if TYPE_CHECKING:
 __all__ = [
     "PricePreview",
     "PricePreviewError",
-    "build_price_components",
     "preview_price_component_changes",
+    "save_price_component_batch",
     "save_price_component_changes",
 ]
 
@@ -74,53 +74,45 @@ def save_price_component_changes(
         # Lock the group, so that two batches for the same group cannot both pass the coverage check.
         PricingGroup.objects.select_for_update().get(pk=pricing_group.pk)
 
-        saved_component_queryset = PriceComponent.objects.filter(pricing_group=pricing_group).select_related(
-            "price_option"
-        )
-        saved_components = {component.pk: component for component in saved_component_queryset}
-
-        _validate_component_edits(
+        saved_components = _load_saved_components(pricing_group=pricing_group)
+        _save_component_changes(
             pricing_group=pricing_group,
             components=components,
             deleted_component_pks=deleted_component_pks,
             saved_components=saved_components,
         )
 
-        all_components = _merge_components(
-            saved_components=saved_components,
-            changed_components=[component for component in components if component.pk is not None],
-            new_components=[component for component in components if component.pk is None],
-            deleted_component_pks=deleted_component_pks,
-        )
-        group_errors = _pricing_group_errors(pricing_group=pricing_group, components=all_components)
-        if group_errors:
-            details = [ErrorDetail(error.message, code=error.code) for error in group_errors]
-            raise ValidationError(details)
 
-        PriceComponent.objects.filter(pk__in=deleted_component_pks).delete()
-        # Save one by one, so that the audit log gets an entry for every component.
-        for component in components:
-            component.save()
-
-        pricing_group.actions.refresh_reservation_unit_payment_products()
-
-
-def build_price_components(
+def save_price_component_batch(
     *,
     pricing_group: PricingGroup,
     component_data: list[dict[str, Any]],
-) -> list[PriceComponent]:
+    deleted_component_pks: Collection[int],
+) -> None:
     """
-    Make the unsaved components of a batch of changes from the validated input.
+    Save a batch of changes to the components of a pricing group from the validated input of the batch mutation.
+    A field that is left out of a changed component keeps its saved value.
+    The rules are the same as in `save_price_component_changes`.
 
-    :raises ValidationError: If a component with a pk does not belong to the pricing group.
+    :raises ValidationError: If a component with a pk does not belong to the pricing group,
+                             or if a rule of `save_price_component_changes` fails. Nothing is saved then.
     """
-    saved_components = _load_saved_components(pricing_group=pricing_group)
-    return _build_components(
-        pricing_group=pricing_group,
-        component_data=component_data,
-        saved_components=saved_components,
-    )
+    with transaction.atomic():
+        # Lock the group, so that two batches for the same group cannot both pass the coverage check.
+        PricingGroup.objects.select_for_update().get(pk=pricing_group.pk)
+
+        saved_components = _load_saved_components(pricing_group=pricing_group)
+        components = _build_components(
+            pricing_group=pricing_group,
+            component_data=component_data,
+            saved_components=saved_components,
+        )
+        _save_component_changes(
+            pricing_group=pricing_group,
+            components=components,
+            deleted_component_pks=deleted_component_pks,
+            saved_components=saved_components,
+        )
 
 
 def preview_price_component_changes(
@@ -200,6 +192,39 @@ def preview_price_component_changes(
 
 
 # Internals
+
+
+def _save_component_changes(
+    *,
+    pricing_group: PricingGroup,
+    components: Collection[PriceComponent],
+    deleted_component_pks: Collection[int],
+    saved_components: dict[int, PriceComponent],
+) -> None:
+    _validate_component_edits(
+        pricing_group=pricing_group,
+        components=components,
+        deleted_component_pks=deleted_component_pks,
+        saved_components=saved_components,
+    )
+
+    all_components = _merge_components(
+        saved_components=saved_components,
+        changed_components=[component for component in components if component.pk is not None],
+        new_components=[component for component in components if component.pk is None],
+        deleted_component_pks=deleted_component_pks,
+    )
+    group_errors = _pricing_group_errors(pricing_group=pricing_group, components=all_components)
+    if group_errors:
+        details = [ErrorDetail(error.message, code=error.code) for error in group_errors]
+        raise ValidationError(details)
+
+    PriceComponent.objects.filter(pk__in=deleted_component_pks).delete()
+    # Save one by one, so that the audit log gets an entry for every component.
+    for component in components:
+        component.save()
+
+    pricing_group.actions.refresh_reservation_unit_payment_products()
 
 
 def _load_saved_components(*, pricing_group: PricingGroup) -> dict[int, PriceComponent]:
