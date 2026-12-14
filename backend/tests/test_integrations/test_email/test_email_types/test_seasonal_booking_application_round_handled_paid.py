@@ -35,6 +35,8 @@ from tests.test_integrations.test_email.helpers import (
 )
 
 if TYPE_CHECKING:
+    import datetime
+
     from pytest_django import Settings
 
     from tilavarauspalvelu.typing import Lang
@@ -47,13 +49,19 @@ NOW = local_datetime(2024, 1, 1, 12)
 CONFIRMATION_DEADLINE = local_datetime(2024, 1, 15, 12)
 
 
-def create_application_with_reservation(*, amount: Decimal, section_count: int = 1, **kwargs: object) -> Application:
+def create_application_with_reservation(
+    *,
+    amount: Decimal,
+    section_count: int = 1,
+    confirmation_deadline: datetime.datetime | None = CONFIRMATION_DEADLINE,
+    **kwargs: object,
+) -> Application:
     application = (
         ApplicationBuilder()
         .results_sent(sections=False)
         .create(
             results_ready_notification_sent_at=None,
-            application_round__confirmation_deadline=CONFIRMATION_DEADLINE,
+            application_round__confirmation_deadline=confirmation_deadline,
             **kwargs,
         )
     )
@@ -362,3 +370,27 @@ def test_seasonal_booking_application_round_handled_paid__send_email__no_recipie
 
     application.refresh_from_db()
     assert application.results_ready_notification_sent_at == NOW
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+@patch_method(SentryLogger.log_message)
+def test_seasonal_booking_application_round_handled_paid__send_email__no_confirmation_deadline(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    application = create_application_with_reservation(amount=Decimal(10), confirmation_deadline=None)
+
+    EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    assert len(outbox) == 0
+
+    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_args.args[0] == (
+        "No confirmation deadline for the 'seasonal booking application round handled paid' email"
+    )
+
+    application.refresh_from_db()
+    assert application.results_ready_notification_sent_at is None

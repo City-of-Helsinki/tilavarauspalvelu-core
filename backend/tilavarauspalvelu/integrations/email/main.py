@@ -564,6 +564,7 @@ class EmailService:
             return
 
         emails: list[EmailData] = []
+        handled_application_pks: list[int] = []
 
         free_applications = [application for application in applications if not application.is_paid]
         if free_applications:
@@ -587,22 +588,27 @@ class EmailService:
                 )
                 emails.append(email)
 
+            handled_application_pks.extend(application.pk for application in free_applications)
+
         paid_applications = [application for application in applications if application.is_paid]
         paid_email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED_PAID
 
         for application in paid_applications:
-            application_recipients = get_application_email_recipients(application=application)
-            if not application_recipients:
-                SentryLogger.log_message(
-                    "No recipients for the 'seasonal booking application round handled paid' email",
-                    details={"application": application.pk},
-                )
-                continue
-
+            # A later run of this task can send the email after staff set the deadline.
             confirmation_deadline = application.application_round.confirmation_deadline
             if confirmation_deadline is None:
                 SentryLogger.log_message(
                     "No confirmation deadline for the 'seasonal booking application round handled paid' email",
+                    details={"application": application.pk},
+                )
+                continue
+
+            handled_application_pks.append(application.pk)
+
+            application_recipients = get_application_email_recipients(application=application)
+            if not application_recipients:
+                SentryLogger.log_message(
+                    "No recipients for the 'seasonal booking application round handled paid' email",
                     details={"application": application.pk},
                 )
                 continue
@@ -620,8 +626,7 @@ class EmailService:
         if emails:
             send_multiple_emails_in_batches_task.delay(emails=emails)
 
-        application_pks = [application.pk for application in applications]
-        handled_applications = Application.objects.filter(pk__in=application_pks)
+        handled_applications = Application.objects.filter(pk__in=handled_application_pks)
         handled_applications.update(results_ready_notification_sent_at=local_datetime())
 
     @staticmethod
