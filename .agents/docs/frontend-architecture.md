@@ -112,7 +112,6 @@ The schema is `tilavaraus.graphql` in the repository root. The backend generates
 
 - The customer app has `fi`, `en` and `sv`. Add each new key to all three.
 - The staff app has `fi` only.
-- Read [`frontend-glossary.md`](./frontend-glossary.md) before you write text that a user reads.
 
 ## Environment
 
