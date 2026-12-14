@@ -27,6 +27,7 @@ from .template_context import (
     get_context_for_seasonal_booking_application_not_confirmed,
     get_context_for_seasonal_booking_application_received,
     get_context_for_seasonal_booking_application_round_handled,
+    get_context_for_seasonal_booking_application_round_handled_paid,
     get_context_for_seasonal_booking_application_round_in_allocation,
     get_context_for_seasonal_booking_cancelled_all,
     get_context_for_seasonal_booking_cancelled_all_staff_notification,
@@ -66,6 +67,7 @@ __all__ = [
     "ReservationRescheduledContext",
     "SeasonalBookingAccessCodeChangedContext",
     "SeasonalBookingAccessTypeChangedContext",
+    "SeasonalBookingApplicationRoundHandledPaidContext",
     "SeasonalBookingCancelledAllContext",
     "SeasonalBookingCancelledAllStaffNotificationContext",
     "SeasonalBookingCancelledSingleContext",
@@ -294,6 +296,11 @@ class SeasonalBookingAccessCodeChangedContext(TypedDict, total=False):
     access_code_is_used: bool
     access_code: str
     allocations: list[dict[str, Any]]
+
+
+class SeasonalBookingApplicationRoundHandledPaidContext(TypedDict, total=False):
+    application_id: int
+    confirmation_deadline: datetime.datetime
 
 
 class SeasonalBookingCancelledAllContext(TypedDict, total=False):
@@ -562,6 +569,13 @@ class EmailType(_EmailTypeOptions):
         label=pgettext_lazy("EmailType", "Seasonal booking application round handled"),
         get_email_context=get_context_for_seasonal_booking_application_round_handled,
         context_variables=[],
+    )
+    SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED_PAID = EmailTemplateType(
+        label=pgettext_lazy("EmailType", "Seasonal booking application round handled for a paid application"),
+        get_email_context=get_context_for_seasonal_booking_application_round_handled_paid,
+        context_variables=list(
+            get_annotations(SeasonalBookingApplicationRoundHandledPaidContext, format=Format.STRING)
+        ),
     )
     SEASONAL_BOOKING_APPLICATION_ROUND_IN_ALLOCATION = EmailTemplateType(
         label=pgettext_lazy("EmailType", "Seasonal booking application round in allocation"),

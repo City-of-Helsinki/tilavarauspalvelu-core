@@ -119,6 +119,9 @@ def get_email_tester_form_fields() -> dict[str, Any]:
         "applying_for_free_of_charge": forms.BooleanField(initial=initial["applying_for_free_of_charge"]),
         "begin_datetime": forms.SplitDateTimeField(initial=initial["begin_datetime"], widget=datetime_widget),
         "cancel_reason": forms.CharField(initial=initial["cancel_reason"], widget=text_widget),
+        "confirmation_deadline": forms.SplitDateTimeField(
+            initial=initial["confirmation_deadline"], widget=datetime_widget
+        ),
         "email_recipient_name": forms.CharField(initial=initial["email_recipient_name"], widget=text_widget),
         "end_datetime": forms.SplitDateTimeField(initial=initial["end_datetime"], widget=datetime_widget),
         "instructions_cancelled": forms.CharField(initial=initial["instructions_cancelled"], widget=text_area_widget),
