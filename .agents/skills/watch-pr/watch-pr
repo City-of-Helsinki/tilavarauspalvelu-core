@@ -21,7 +21,7 @@ repo="$owner/$name"
 command="$1"
 if [[ "$2" =~ ^([0-9]+)$ ]]; then
   number="${BASH_REMATCH[1]}"
-elif [[ "$2" =~ ^https://github\.com/City-of-Helsinki/tilavarauspalvelu-core/pull/([0-9]+)([/?#].*)?$ ]]; then
+elif [[ "$2" =~ ^https://github\.com/City-of-Helsinki/tilavarauspalvelu/pull/([0-9]+)([/?#].*)?$ ]]; then
   number="${BASH_REMATCH[1]}"
 else
   echo "Not a pull request number or URL: $2" >&2

@@ -24,7 +24,7 @@ EOF
 
 # The script shows only your own work or the team totals, not the work of another person.
 # The team agreed on this. Do not add an option for another person.
-repo="City-of-Helsinki/tilavarauspalvelu-core"
+repo="City-of-Helsinki/tilavarauspalvelu"
 team=false
 since=""
 until_date=""
