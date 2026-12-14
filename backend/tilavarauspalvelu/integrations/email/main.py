@@ -579,7 +579,12 @@ class EmailService:
 
             for language, recipients in recipients_by_language.items():
                 context = email_type.get_email_context(language=language)
-                email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+                email = EmailData.build(
+                    recipients=recipients,
+                    context=context,
+                    email_type=email_type,
+                    valid_until=valid_until,
+                )
                 emails.append(email)
 
         paid_applications = [application for application in applications if application.is_paid]
@@ -604,7 +609,12 @@ class EmailService:
 
             language = get_application_email_language(application=application)
             context = paid_email_type.get_email_context(application, language=language)
-            email = EmailData.build(application_recipients, context, paid_email_type, valid_until=confirmation_deadline)
+            email = EmailData.build(
+                recipients=application_recipients,
+                context=context,
+                email_type=paid_email_type,
+                valid_until=confirmation_deadline,
+            )
             emails.append(email)
 
         if emails:
