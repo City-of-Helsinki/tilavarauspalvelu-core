@@ -9,16 +9,19 @@ from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
 from tilavarauspalvelu.enums import ReservationStateChoice
+from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.email.rendering import render_html, render_text
 from tilavarauspalvelu.integrations.email.template_context import (
     get_context_for_seasonal_booking_application_round_handled_paid,
 )
 from tilavarauspalvelu.integrations.email.typing import EmailType
+from tilavarauspalvelu.integrations.sentry import SentryLogger
+from tilavarauspalvelu.models import Application
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory
 from tests.factories.application import ApplicationBuilder
-from tests.helpers import TranslationsFromPOFiles
+from tests.helpers import TranslationsFromPOFiles, as_mock, patch_method
 from tests.test_integrations.test_email.helpers import (
     BASE_TEMPLATE_CONTEXT_EN,
     BASE_TEMPLATE_CONTEXT_FI,
@@ -30,7 +33,9 @@ from tests.test_integrations.test_email.helpers import (
 )
 
 if TYPE_CHECKING:
-    from tilavarauspalvelu.models import Application
+    from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
+
     from tilavarauspalvelu.typing import Lang
 
 
@@ -220,3 +225,123 @@ def test_seasonal_booking_application_round_handled_paid__render__html() -> None
         {EMAIL_CLOSING_HTML_EN}
         """  # noqa: E501
     )
+
+
+# ── Send emails ──
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+def test_seasonal_booking_application_round_handled_paid__send_email(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    application = create_application_with_reservation(amount=Decimal(10), user__preferred_language="en")
+
+    EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    assert len(outbox) == 1
+
+    assert outbox[0].subject == "Your application has been processed"
+    assert application.contact_person_email is not None
+    assert sorted(outbox[0].bcc) == sorted([application.user.email, application.contact_person_email])
+    assert f"https://fake.varaamo.hel.fi/en/applications/{application.pk}/view" in outbox[0].body
+    assert "Confirm your application by 15.1.2024 12:00." in outbox[0].body
+
+    application.refresh_from_db()
+    assert application.results_ready_notification_sent_at == NOW
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+def test_seasonal_booking_application_round_handled_paid__send_email__applicant_language(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    application = create_application_with_reservation(amount=Decimal(10), user__preferred_language="fi")
+
+    with TranslationsFromPOFiles():
+        EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    assert len(outbox) == 1
+
+    assert outbox[0].subject == "Hakemuksesi on käsitelty"
+    assert f"https://fake.varaamo.hel.fi/applications/{application.pk}/view" in outbox[0].body
+    assert "Vahvista hakemuksesi viimeistään 15.1.2024 12:00." in outbox[0].body
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+def test_seasonal_booking_application_round_handled_paid__send_email__free_and_paid(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    free_application = create_application_with_reservation(amount=Decimal(0), user__preferred_language="en")
+    paid_application = create_application_with_reservation(amount=Decimal(10), user__preferred_language="en")
+
+    EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    assert len(outbox) == 2
+
+    assert outbox[0].subject == "Your application has been processed"
+    assert free_application.contact_person_email is not None
+    assert sorted(outbox[0].bcc) == sorted([free_application.user.email, free_application.contact_person_email])
+    assert "'My applications' page: https://fake.varaamo.hel.fi/en/applications." in outbox[0].body
+    assert "Confirm your application" not in outbox[0].body
+
+    assert outbox[1].subject == "Your application has been processed"
+    assert paid_application.contact_person_email is not None
+    assert sorted(outbox[1].bcc) == sorted([paid_application.user.email, paid_application.contact_person_email])
+    assert f"https://fake.varaamo.hel.fi/en/applications/{paid_application.pk}/view" in outbox[1].body
+
+    sent_at = Application.objects.values_list("results_ready_notification_sent_at", flat=True)
+    assert list(sent_at) == [NOW, NOW]
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+def test_seasonal_booking_application_round_handled_paid__send_email__many_sections(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    create_application_with_reservation(amount=Decimal(10), section_count=2)
+
+    EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    assert len(outbox) == 1
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+@patch_method(SentryLogger.log_message)
+def test_seasonal_booking_application_round_handled_paid__send_email__no_recipients(
+    outbox: list[EmailMultiAlternatives],
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    application = create_application_with_reservation(
+        amount=Decimal(10),
+        user__email="",
+        contact_person_email="",
+    )
+
+    EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    assert len(outbox) == 0
+
+    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_args.args[0] == (
+        "No recipients for the 'seasonal booking application round handled paid' email"
+    )
+
+    application.refresh_from_db()
+    assert application.results_ready_notification_sent_at == NOW
