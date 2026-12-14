@@ -21,9 +21,8 @@ else
 fi
 
 # Block commands that name the skill secret files. Only the skill scripts read them.
-# The gh token is not a skill secret. Other tools in the container use it.
 secret_dir="/run/secrets"
-if [[ "${command//$secret_dir\/gh\//}" == *"$secret_dir"* ]]; then
+if [[ "$command" == *"$secret_dir"* ]]; then
   echo "Blocked: do not read the secret files yourself. Use the skill scripts." >&2
   exit 2
 fi

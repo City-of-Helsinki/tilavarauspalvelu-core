@@ -16,11 +16,7 @@ How to fetch a GitHub pull request to show its details or review comments.
 
 Use `gh` CLI. If `gh` is not installed, stop and ask the user to install it.
 
-If the file `/run/secrets/gh/token` exists, the script gives `gh` the token from it.
-Use this in a container. Then `gh auth status` says that `gh` is not logged in. This is fine.
-Never print the token or read the file yourself. Use only the script.
-
-If the file does not exist, check auth once, before anything else:
+Check auth once, before anything else:
 
 ```bash
 gh auth status

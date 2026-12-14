@@ -11,11 +11,7 @@ How to fetch a GitHub Actions job or run to diagnose a failure or check status.
 
 Use `gh` CLI. If `gh` is not installed, stop and ask the user to install it.
 
-If the file `/run/secrets/gh/token` exists, the script gives `gh` the token from it.
-Use this in a container. Then `gh auth status` says that `gh` is not logged in. This is fine.
-Never print the token or read the file yourself. Use only the script.
-
-If the file does not exist, check auth once, before anything else:
+Check auth once, before anything else:
 
 ```bash
 gh auth status
@@ -44,7 +40,7 @@ To find runs of a workflow, for example to check if a failure repeats, list its 
 Give the workflow file name from `.github/workflows/` and an optional limit (default 10):
 
 ```bash
-.agents/skills/github-job/github-job runs ci.yml
+.agents/skills/github-job/github-job runs test-backend.yml
 .agents/skills/github-job/github-job runs mirror-base-images.yml 20
 ```
 
