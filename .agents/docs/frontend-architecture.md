@@ -70,11 +70,10 @@ Next.js Pages Router. One file under `pages/` for each route.
 
 - A page file has the default export `Page`, `getServerSideProps`, and the page query.
 - Every page exports `getServerSideProps`, so the server loads the environment. `src/pages.test.ts` checks this.
-- `getServerSideProps` loads translations with `serverSideTranslations`, and fetches the first data with
-  `createClient(apiBaseUrl, req)`. Return `notFound` when the data is not found.
-  The staff app has `NOT_FOUND_SSR_VALUE` for this.
+- `getServerSideProps` loads translations with `serverSideTranslations`, and fetches the first data with Apollo client.
+  Return `NOT_FOUND_SSR_VALUE` when the data is not found.
 - Put the components for one route in `lib/<route>/`, at the same path as the route.
-  Export them from `lib/<route>/index.ts`. The staff app imports them with `@lib/`, the customer app with `@/lib/`.
+  Export them from `lib/<route>/index.ts`. The app imports them with `@lib/`.
 
 ## Components
 
