@@ -7,7 +7,16 @@ The test scripts set `TZ=Europe/Helsinki`. Run tests through them, so dates matc
 
 ## General rules
 
-The `General rules` in [backend testing](./backend-testing.md) apply here too.
+Tests verify behavior through public interfaces, not implementation details. A good test survives when the code
+underneath changes and breaks when the user behavior changes.
+
+Prefer integration-style tests that exercise real code paths through public interfaces only. A test describes what the
+system does, not how it does it. If you cannot test an internal detail through the public interface, simplify instead of
+testing internals.
+
+Never widen a module's public interface to make it testable. Never export a function only for testing.
+Reach the behavior through the public interface that already exists, or change the design until the behavior has one.
+
 Test what the user sees and does through the rendered component, not the internal state or hook calls.
 
 ## Location
