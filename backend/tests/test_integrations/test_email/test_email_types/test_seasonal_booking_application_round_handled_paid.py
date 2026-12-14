@@ -11,6 +11,7 @@ from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
 from tilavarauspalvelu.enums import ReservationStateChoice
+from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.email.rendering import render_html, render_text
 from tilavarauspalvelu.integrations.email.template_context import (
@@ -23,7 +24,7 @@ from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory
 from tests.factories.application import ApplicationBuilder
-from tests.helpers import TranslationsFromPOFiles, as_mock, patch_method
+from tests.helpers import TranslationsFromPOFiles, as_mock, exact, patch_method
 from tests.test_integrations.test_email.helpers import (
     BASE_TEMPLATE_CONTEXT_EN,
     BASE_TEMPLATE_CONTEXT_FI,
@@ -176,6 +177,15 @@ def test_seasonal_booking_application_round_handled_paid__get_context__instance(
         "confirm_application_url": link,
         "confirm_application_url_html": f'<a href="{link}">varaamo.hel.fi</a>',
     }
+
+
+@pytest.mark.django_db
+def test_seasonal_booking_application_round_handled_paid__get_context__instance__no_confirmation_deadline() -> None:
+    application = create_application_with_reservation(amount=Decimal(10), confirmation_deadline=None)
+
+    msg = "The application round of a paid application has a confirmation deadline."
+    with pytest.raises(MissingValueError, match=exact(msg)):
+        get_context_for_seasonal_booking_application_round_handled_paid(application, language="en")
 
 
 # ── Render text ──
