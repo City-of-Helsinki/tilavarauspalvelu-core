@@ -2,9 +2,11 @@
 
 from decimal import Decimal
 from inspect import cleandoc
+from smtplib import SMTPException
 from typing import TYPE_CHECKING
 
 import pytest
+from django.core.mail import EmailMultiAlternatives
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
@@ -16,7 +18,7 @@ from tilavarauspalvelu.integrations.email.template_context import (
 )
 from tilavarauspalvelu.integrations.email.typing import EmailType
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from tilavarauspalvelu.models import Application
+from tilavarauspalvelu.models import Application, EmailMessage
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory
@@ -33,7 +35,6 @@ from tests.test_integrations.test_email.helpers import (
 )
 
 if TYPE_CHECKING:
-    from django.core.mail import EmailMultiAlternatives
     from pytest_django import Settings
 
     from tilavarauspalvelu.typing import Lang
@@ -302,6 +303,22 @@ def test_seasonal_booking_application_round_handled_paid__send_email__free_and_p
 
     sent_at = Application.objects.values_list("results_ready_notification_sent_at", flat=True)
     assert list(sent_at) == [NOW, NOW]
+
+
+@pytest.mark.django_db
+@freeze_time(NOW)
+@patch_method(EmailMultiAlternatives.send, side_effect=SMTPException())
+def test_seasonal_booking_application_round_handled_paid__send_email__valid_until_confirmation_deadline(
+    settings: Settings,
+) -> None:
+    settings.SEND_EMAILS = True
+
+    create_application_with_reservation(amount=Decimal(10))
+
+    EmailService.send_seasonal_booking_application_round_handled_emails()
+
+    email_message = EmailMessage.objects.get()
+    assert email_message.valid_until == CONFIRMATION_DEADLINE
 
 
 @pytest.mark.django_db
