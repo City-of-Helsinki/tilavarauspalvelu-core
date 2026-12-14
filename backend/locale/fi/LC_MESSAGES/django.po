@@ -3911,6 +3911,23 @@ msgstr "Hakemuksesi on käsitelty"
 #, python-format
 msgctxt "Email"
 msgid ""
+"Your application has paid reservations. Confirm your application by "
+"%(confirmation_deadline)s. If you do not confirm it by the deadline, its "
+"reservations will be cancelled."
+msgstr ""
+"Hakemuksessasi on maksullisia varauksia. Vahvista hakemuksesi viimeistään "
+"%(confirmation_deadline)s. Jos et vahvista hakemusta määräaikaan mennessä, "
+"sen varaukset perutaan."
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "You can view and confirm your application at"
+msgstr "Voit tarkastella ja vahvistaa hakemuksesi osoitteessa"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
+msgid ""
 "You can view the application you have sent on the %(my_applications)s page"
 msgstr "Voit tarkastella lähettämääsi hakemusta %(my_applications)s -sivulla"
 
@@ -4072,6 +4089,11 @@ msgstr "Kausivaraushakemus vastaanotettu"
 msgctxt "EmailType"
 msgid "Seasonal booking application round handled"
 msgstr "Kausivarauskierros käsitelty"
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
+msgid "Seasonal booking application round handled for a paid application"
+msgstr "Kausivarauskierros käsitelty, maksullinen hakemus"
 
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"

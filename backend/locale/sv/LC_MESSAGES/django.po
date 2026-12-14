@@ -3838,6 +3838,23 @@ msgstr "Din ansökan har behandlats"
 #, python-format
 msgctxt "Email"
 msgid ""
+"Your application has paid reservations. Confirm your application by "
+"%(confirmation_deadline)s. If you do not confirm it by the deadline, its "
+"reservations will be cancelled."
+msgstr ""
+"Din ansökan har avgiftsbelagda bokningar. Bekräfta din ansökan senast "
+"%(confirmation_deadline)s. Om du inte bekräftar den inom utsatt tid avbokas "
+"dess bokningar."
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+msgctxt "Email"
+msgid "You can view and confirm your application at"
+msgstr "Du kan se och bekräfta din ansökan på"
+
+#: tilavarauspalvelu/integrations/email/template_context/seasonal_bookings.py
+#, python-format
+msgctxt "Email"
+msgid ""
 "You can view the application you have sent on the %(my_applications)s page"
 msgstr "Du kan se den ansökan du har skickat på sidan %(my_applications)s"
 
@@ -3999,6 +4016,11 @@ msgstr ""
 #: tilavarauspalvelu/integrations/email/typing.py
 msgctxt "EmailType"
 msgid "Seasonal booking application round handled"
+msgstr ""
+
+#: tilavarauspalvelu/integrations/email/typing.py
+msgctxt "EmailType"
+msgid "Seasonal booking application round handled for a paid application"
 msgstr ""
 
 #: tilavarauspalvelu/integrations/email/typing.py
