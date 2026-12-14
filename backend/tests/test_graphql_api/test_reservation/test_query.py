@@ -173,6 +173,29 @@ def test_reservation__query__single(graphql: GraphQLClient) -> None:
     assert response.first_query_object["pk"] == reservation.pk
 
 
+def test_reservation__query__plain_text_fields_are_returned_as_saved(graphql: GraphQLClient) -> None:
+    text = "Tytöt & pojat <18v> <b>ei lihavoitu</b>"
+    ReservationFactory.create(
+        cancel_details=text,
+        free_of_charge_reason=text,
+        handling_details=text,
+        working_memo=text,
+    )
+
+    graphql.login_with_superuser()
+    query = reservations_query(fields="cancelDetails freeOfChargeReason handlingDetails workingMemo")
+
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.node(0) == {
+        "cancelDetails": text,
+        "freeOfChargeReason": text,
+        "handlingDetails": text,
+        "workingMemo": text,
+    }
+
+
 def test_reservation__query__reservee_name_for_individual_reservee(graphql: GraphQLClient) -> None:
     reservation = ReservationFactory.create(
         reservee_type=ReserveeType.INDIVIDUAL,
