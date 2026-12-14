@@ -551,11 +551,12 @@ class EmailService:
         Sends an email to all applicants when an application round has its allocation results available.
         Each paid application gets its own email that asks the applicant to confirm the application.
         """
-        applications = (
+        applications = list(
             Application.objects
             .order_by("created_at")
             .should_send_handled_email()
             .select_related("user", "application_round")
+            .annotate(is_paid=L("requires_confirmation"))
         )
         if not applications:
             msg = "Zero applications require the 'seasonal booking application round handled email' to be sent"
@@ -564,7 +565,7 @@ class EmailService:
 
         emails: list[EmailData] = []
 
-        free_applications = list(applications.filter(L(requires_confirmation=False)))
+        free_applications = [application for application in applications if not application.is_paid]
         if free_applications:
             recipients_by_language = get_recipients_for_applications_by_language(free_applications)
             if not recipients_by_language:
@@ -581,7 +582,7 @@ class EmailService:
                 email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
                 emails.append(email)
 
-        paid_applications = applications.filter(L(requires_confirmation=True))
+        paid_applications = [application for application in applications if application.is_paid]
         paid_email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED_PAID
 
         for application in paid_applications:
@@ -609,7 +610,9 @@ class EmailService:
         if emails:
             send_multiple_emails_in_batches_task.delay(emails=emails)
 
-        applications.update(results_ready_notification_sent_at=local_datetime())
+        application_pks = [application.pk for application in applications]
+        handled_applications = Application.objects.filter(pk__in=application_pks)
+        handled_applications.update(results_ready_notification_sent_at=local_datetime())
 
     @staticmethod
     def send_seasonal_booking_cancelled_all_email(
