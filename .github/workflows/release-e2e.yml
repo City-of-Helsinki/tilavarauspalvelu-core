@@ -122,5 +122,5 @@ jobs:
     with:
       test_suite: "All Tests"
       execution_mode: "parallel"
-      workers: "3"
+      workers: "5"
     secrets: inherit
