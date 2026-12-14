@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 from tilavarauspalvelu.api.graphql.types.price_component.serializers import PriceComponentInputSerializer
 from tilavarauspalvelu.models import PricingGroup
-from tilavarauspalvelu.services.pricing.changes import build_price_components, save_price_component_changes
+from tilavarauspalvelu.services.pricing.changes import save_price_component_batch
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import UnitGroup
@@ -71,11 +71,9 @@ class PricingGroupComponentsSerializer(NestingModelSerializer[PricingGroup]):
         component_data: list[dict[str, Any]] = validated_data.pop("components", [])
         deleted_component_pks: list[int] = validated_data.pop("deleted_components", [])
 
-        components = build_price_components(pricing_group=instance, component_data=component_data)
-
-        save_price_component_changes(
+        save_price_component_batch(
             pricing_group=instance,
-            components=components,
+            component_data=component_data,
             deleted_component_pks=deleted_component_pks,
         )
         return instance
