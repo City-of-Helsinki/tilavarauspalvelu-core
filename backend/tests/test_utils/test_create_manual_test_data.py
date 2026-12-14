@@ -585,11 +585,6 @@ def test_create_paid_manual_test_round_in_allocation__round_can_be_handled(
         for message in outbox
     )
     assert sent_emails == expected_emails
-    assert [email[0] for email in sent_emails] == [
-        ["iiris.manuaalitestaaja@example.com"],
-        ["pirkko.manuaalitestaaja@example.com"],
-        ["tuomas.manuaalitestaaja@example.com"],
-    ]
 
 
 def test_create_paid_manual_test_round_in_allocation__hall_and_its_halves_block_each_other(
