@@ -67,8 +67,8 @@ done
 load_token
 
 if $list_events; then
-  # Sentry gives 100 events on a page. Stop after max_pages, so that a large issue does not run for long.
-  max_pages=20
+  # With full=true, Sentry gives 10 events on a page. Stop after max_pages, so that a large issue does not run for long.
+  max_pages=200
   keys=("$@")
   [[ ${#keys[@]} -gt 0 ]] || keys=(environment url transaction release)
 
