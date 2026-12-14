@@ -563,7 +563,6 @@ class EmailService:
             return
 
         emails: list[EmailData] = []
-        valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_HANDLED_EMAIL_VALID_DAYS)
 
         free_applications = list(applications.filter(L(requires_confirmation=False)))
         if free_applications:
@@ -575,6 +574,7 @@ class EmailService:
                 )
 
             email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED
+            valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_HANDLED_EMAIL_VALID_DAYS)
 
             for language, recipients in recipients_by_language.items():
                 context = email_type.get_email_context(language=language)
@@ -593,9 +593,17 @@ class EmailService:
                 )
                 continue
 
+            confirmation_deadline = application.application_round.confirmation_deadline
+            if confirmation_deadline is None:
+                SentryLogger.log_message(
+                    "No confirmation deadline for the 'seasonal booking application round handled paid' email",
+                    details={"application": application.pk},
+                )
+                continue
+
             language = get_application_email_language(application=application)
             context = paid_email_type.get_email_context(application, language=language)
-            email = EmailData.build(application_recipients, context, paid_email_type, valid_until=valid_until)
+            email = EmailData.build(application_recipients, context, paid_email_type, valid_until=confirmation_deadline)
             emails.append(email)
 
         if emails:
