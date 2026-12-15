@@ -53,8 +53,8 @@ importers:
         specifier: ^7.0.1
         version: 7.0.1(graphql@17.1.0)
       '@graphql-codegen/typescript-operations':
-        specifier: ^7.0.3
-        version: 7.0.3(graphql@17.1.0)
+        specifier: ^7.0.4
+        version: 7.0.4(graphql@17.1.0)
       '@graphql-codegen/typescript-react-apollo':
         specifier: ^6.0.1
         version: 6.0.1(graphql@17.1.0)
@@ -713,6 +713,9 @@ packages:
   '@babel/runtime@8.1.4':
     resolution: {integrity: sha512-bJicjBos1Jtm3LT39yhIHiG9aI2MSwnUnRdZi/yms/QfJ4Jl53MzwmvZsdn04RwBhi9Re6Ot8vt5QZTThC5vQA==}
 
+  '@babel/runtime@8.1.5':
+    resolution: {integrity: sha512-XR0q8unX25uRjgbf0N34x/Tn8KCOkRnipHql9RNQZZ9pAgkmrps/C/sdnKPeNj9jIXQjE/cwQOBXRXB8b/LtRA==}
+
   '@babel/template@7.29.7':
     resolution: {integrity: sha512-puq+Gf35oI24FeN11LkoUQFqv9uwNeWpxXZi/Ji3rRIoKAzKnxRaZ+Gkj0vKS9ZCiTESfng1N9LyOyXvo+m+Gg==}
     engines: {node: '>=6.9.0'}
@@ -876,8 +879,8 @@ packages:
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
 
-  '@graphql-codegen/typescript-operations@7.0.3':
-    resolution: {integrity: sha512-V7q39rKqDCtfijBOJCEu64T4yX+OhTDzUUkRehv0TYYrfZnoiFs+B/qYM1qG1ciyG7cxHmpk8C/o/ygAr3TZEw==}
+  '@graphql-codegen/typescript-operations@7.0.4':
+    resolution: {integrity: sha512-8oKudfOms7FEUM6HBLwUXaH8zGZlKkJs0azZ08iuKvT3CjMwErU/H4QvLiICfA+dAmIYa09OAKo3gwo7BQ/E+Q==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
@@ -904,8 +907,8 @@ packages:
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
 
-  '@graphql-codegen/visitor-plugin-common@8.0.3':
-    resolution: {integrity: sha512-mSZcWdWoLrelb4NsBANHGYl9MpI8KNLyP9Lrhjr4gyMAd2pDA0/0sJcFbndJ+RJOs+Cj1j/5Vi96hjW8AXF7CQ==}
+  '@graphql-codegen/visitor-plugin-common@8.0.4':
+    resolution: {integrity: sha512-rscRNqf9c2IPbQzabnZxAoYkMZ+wLw6ddBub2D6OqFYILXwxl2lGMZmbY2CQpUssXa08rh09yh4yTTyXmcjIPA==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
@@ -5527,7 +5530,7 @@ snapshots:
 
   '@ardatan/relay-compiler@13.0.4(graphql@17.1.0)':
     dependencies:
-      '@babel/runtime': 8.1.4
+      '@babel/runtime': 8.1.5
       graphql: 17.1.0
       immutable: 5.2.1
       invariant: 2.2.4
@@ -5697,6 +5700,8 @@ snapshots:
   '@babel/runtime@7.29.7': {}
 
   '@babel/runtime@8.1.4': {}
+
+  '@babel/runtime@8.1.5': {}
 
   '@babel/template@7.29.7':
     dependencies:
@@ -5878,8 +5883,8 @@ snapshots:
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.1.0)
       '@graphql-codegen/typed-document-node': 8.0.0(graphql@17.1.0)
       '@graphql-codegen/typescript': 7.0.1(graphql@17.1.0)
-      '@graphql-codegen/typescript-operations': 7.0.3(graphql@17.1.0)
-      '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@17.1.0)
+      '@graphql-codegen/typescript-operations': 7.0.4(graphql@17.1.0)
+      '@graphql-codegen/visitor-plugin-common': 8.0.4(graphql@17.1.0)
       '@graphql-tools/documents': 2.0.0(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       '@graphql-typed-document-node/core': 3.2.0(graphql@17.1.0)
@@ -5897,7 +5902,7 @@ snapshots:
   '@graphql-codegen/gql-tag-operations@7.0.0(graphql@17.1.0)':
     dependencies:
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.1.0)
-      '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@17.1.0)
+      '@graphql-codegen/visitor-plugin-common': 8.0.4(graphql@17.1.0)
       auto-bind: 5.0.1
       graphql: 17.1.0
       tslib: 2.9.1
@@ -5921,17 +5926,17 @@ snapshots:
   '@graphql-codegen/typed-document-node@8.0.0(graphql@17.1.0)':
     dependencies:
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.1.0)
-      '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@17.1.0)
+      '@graphql-codegen/visitor-plugin-common': 8.0.4(graphql@17.1.0)
       auto-bind: 5.0.1
       change-case-all: 2.2.0
       graphql: 17.1.0
       tslib: 2.9.1
 
-  '@graphql-codegen/typescript-operations@7.0.3(graphql@17.1.0)':
+  '@graphql-codegen/typescript-operations@7.0.4(graphql@17.1.0)':
     dependencies:
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.1.0)
       '@graphql-codegen/schema-ast': 7.0.0(graphql@17.1.0)
-      '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@17.1.0)
+      '@graphql-codegen/visitor-plugin-common': 8.0.4(graphql@17.1.0)
       auto-bind: 5.0.1
       graphql: 17.1.0
       tslib: 2.9.1
@@ -5968,7 +5973,7 @@ snapshots:
       parse-filepath: 1.0.2
       tslib: 2.8.1
 
-  '@graphql-codegen/visitor-plugin-common@8.0.3(graphql@17.1.0)':
+  '@graphql-codegen/visitor-plugin-common@8.0.4(graphql@17.1.0)':
     dependencies:
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.1.0)
       '@graphql-tools/optimize': 3.0.0(graphql@17.1.0)
@@ -6196,7 +6201,7 @@ snapshots:
   '@graphql-tools/optimize@3.0.0(graphql@17.1.0)':
     dependencies:
       graphql: 17.1.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/relay-operation-optimizer@8.0.10(graphql@17.1.0)':
     dependencies:
@@ -6210,7 +6215,7 @@ snapshots:
       '@ardatan/relay-compiler': 13.0.3(graphql@17.1.0)
       '@graphql-tools/utils': 13.2.3(graphql@17.1.0)
       graphql: 17.1.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@graphql-tools/schema@10.1.5(graphql@17.1.0)':
     dependencies:
@@ -7754,7 +7759,7 @@ snapshots:
 
   '@wry/context@0.7.4':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@wry/equality@0.5.7':
     dependencies:
@@ -8394,7 +8399,7 @@ snapshots:
   graphql-tag@2.12.7(graphql@17.1.0):
     dependencies:
       graphql: 17.1.0
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   graphql-ws@6.4.2(graphql@17.1.0)(ws@8.23.0):
     dependencies:
