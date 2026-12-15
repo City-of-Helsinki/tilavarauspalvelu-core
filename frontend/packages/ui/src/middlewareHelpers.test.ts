@@ -153,9 +153,10 @@ describe("linkPreviewResponse", () => {
     expect(html).toContain('<meta property="og:url" content="http://localhost:3000/search?a=1&amp;b=2">');
   });
 
-  it("escapes html in the url", async () => {
-    const req = createRequest('http://localhost:3000/search?q="><script>');
-    const html = await linkPreviewResponse(req, "Tilavarauspalvelu").text();
+  it("escapes html in the title", async () => {
+    const req = createRequest("http://localhost:3000/search");
+    const html = await linkPreviewResponse(req, '"><script>').text();
+    expect(html).toContain("&quot;&gt;&lt;script&gt;");
     expect(html).not.toContain("<script>");
   });
 });
