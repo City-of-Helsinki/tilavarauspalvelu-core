@@ -1,7 +1,7 @@
 import React from "react";
 import { Calendar as BigCalendar, dateFnsLocalizer } from "react-big-calendar";
 import type { ToolbarProps } from "react-big-calendar";
-import { addHours, endOfMonth, format, startOfWeek, getDay, startOfDay, parseISO } from "date-fns";
+import { endOfMonth, format, startOfWeek, getDay, startOfDay, parseISO, setHours } from "date-fns";
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { enGB } from "date-fns/locale/en-GB";
@@ -593,7 +593,7 @@ export function Calendar<T extends Record<string, unknown>>({
       onNavigate={onNavigate}
       view={viewType}
       onView={onView}
-      min={min || addHours(startOfDay(begin), 6)}
+      min={min || setHours(startOfDay(begin), 6)}
       max={max || endOfMonth(begin)}
       localizer={localizer(culture)}
       toolbar={showToolbar}
