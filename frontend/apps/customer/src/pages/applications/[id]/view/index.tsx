@@ -7,6 +7,7 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/router";
 import styled from "styled-components";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { useToastIfQueryParam } from "ui/src/hooks";
 import { formatDateTime } from "ui/src/modules/date-utils";
 import { createNodeId, getLocalizationLang, getTranslation, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
@@ -155,16 +156,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { query } = ctx;
   const pk = toNumber(ignoreMaybeArray(query.id));
 
-  const notFound = {
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-    notFound: true,
-  };
-
   if (pk == null || pk <= 0) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const { data } = await apolloClient.query<ApplicationViewQuery, ApplicationViewQueryVariables>({
@@ -174,7 +167,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const { application } = data;
   if (application == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const tos = await getGenericTerms(apolloClient);

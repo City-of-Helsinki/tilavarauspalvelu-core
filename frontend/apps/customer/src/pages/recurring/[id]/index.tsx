@@ -6,6 +6,7 @@ import { Notification, NotificationSize } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useSearchParams } from "next/navigation";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import {
   createNodeId,
   filterNonNullable,
@@ -148,15 +149,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const pk = toNumber(ignoreMaybeArray(params?.id));
   const isPostLogin = query.isPostLogin === "true";
 
-  const notFound = {
-    notFound: true,
-    props: {
-      ...(await serverSideTranslations(locale ?? "fi")),
-      notFound: true,
-    },
-  };
   if (pk == null || pk <= 0) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
   const { data } = await apolloClient.query<ApplicationRoundQuery, ApplicationRoundQueryVariables>({
     query: ApplicationRoundDocument,
@@ -166,7 +160,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   });
   const { applicationRound } = data;
   if (applicationRound == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
   if (applicationRound.status !== ApplicationRoundStatusChoice.Open) {
     return {

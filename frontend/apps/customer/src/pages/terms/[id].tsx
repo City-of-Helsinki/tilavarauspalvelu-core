@@ -2,6 +2,7 @@ import React from "react";
 import type { GetServerSidePropsContext } from "next";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { Sanitize } from "ui/src/components/Sanitize";
 import { getLocalizationLang, getTranslation, ignoreMaybeArray } from "ui/src/modules/helpers";
 import { H1 } from "ui/src/styled";
@@ -27,13 +28,7 @@ export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
   const genericTerms = data.termsOfUse?.edges?.map((n) => n?.node).find(() => true) ?? null;
 
   if (genericTerms == null) {
-    return {
-      props: {
-        notFound: true,
-        ...(await serverSideTranslations(locale ?? "fi")),
-      },
-      notFound: true,
-    };
+    return NOT_FOUND_SSR_VALUE;
   }
   return {
     props: {

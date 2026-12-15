@@ -7,6 +7,7 @@ import { addYears } from "date-fns";
 import { StepState } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { formatApiDate } from "ui/src/modules/date-utils";
 import { createNodeId, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { H1 } from "ui/src/styled";
@@ -124,57 +125,49 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const client = createApolloClient(ctx);
 
-  const notFound = {
-    notFound: true,
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
+  if (pk == null || pk < 1) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+
+  const { data } = await client.query<ReservationEditPageQuery, ReservationEditPageQueryVariables>({
+    query: ReservationEditPageDocument,
+    variables: {
+      id: createNodeId("ReservationNode", pk),
+      beginDate: formatApiDate(new Date()) ?? "",
+      endDate: formatApiDate(addYears(new Date(), 2)) ?? "",
     },
-  };
+  });
+  const { reservation } = data;
 
-  if (pk != null && pk > 0) {
-    const { data } = await client.query<ReservationEditPageQuery, ReservationEditPageQueryVariables>({
-      query: ReservationEditPageDocument,
-      variables: {
-        id: createNodeId("ReservationNode", pk),
-        beginDate: formatApiDate(new Date()) ?? "",
-        endDate: formatApiDate(addYears(new Date(), 2)) ?? "",
-      },
-    });
-    const { reservation } = data;
+  if (reservation == null) {
+    return NOT_FOUND_SSR_VALUE;
+  }
 
-    if (reservation == null) {
-      return notFound;
-    }
-
-    if (!isReservationEditable(reservation)) {
-      return {
-        redirect: {
-          permanent: false,
-          destination: getReservationPath(reservation.pk),
-        },
-        props: {
-          notFound: true, // for prop narrowing
-        },
-      };
-    }
-
-    if (reservation.reservationUnit.pk == null) {
-      return notFound;
-    }
-
-    const options = await queryOptions(client, locale ?? "");
-
+  if (!isReservationEditable(reservation)) {
     return {
+      redirect: {
+        permanent: false,
+        destination: getReservationPath(reservation.pk),
+      },
       props: {
-        ...(await serverSideTranslations(locale ?? "fi")),
-        reservation,
-        options,
+        notFound: true, // for prop narrowing
       },
     };
   }
 
-  return notFound;
+  if (reservation.reservationUnit.pk == null) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+
+  const options = await queryOptions(client, locale ?? "");
+
+  return {
+    props: {
+      ...(await serverSideTranslations(locale ?? "fi")),
+      reservation,
+      options,
+    },
+  };
 }
 
 // NOTE fragment input parameters lack documentation IsReservableFields requires $beginDate and $endDate

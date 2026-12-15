@@ -7,9 +7,9 @@ import NextError from "next/error";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/router";
 import styled from "styled-components";
+import { breakpoints, NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { Sanitize } from "ui/src/components/Sanitize";
 import { TimeZoneNotification } from "ui/src/components/TimeZoneNotification";
-import { breakpoints } from "ui/src/modules/const";
 import { createNodeId, getLocalizationLang, getTranslation, toNumber } from "ui/src/modules/helpers";
 import { H1, H4 } from "ui/src/styled";
 import {
@@ -228,14 +228,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const isInvalidPath = isInvalidReservationUnitPk || isInvalidReservationPk || path !== "reservation";
 
   if (isInvalidPath) {
-    return {
-      props: {
-        // have to double up notFound inside the props to get TS types dynamically
-        notFound: true,
-        ...(await serverSideTranslations(locale ?? "fi")),
-      },
-      notFound: true,
-    };
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const { data: resData } = await apolloClient.query<ReservationQuery, ReservationQueryVariables>({

@@ -38,3 +38,10 @@ export const breakpoints = {
 export const pixel = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 
 export const EXPECTED_TIMEZONE = "Europe/Helsinki";
+
+export const NOT_FOUND_SSR_VALUE = {
+  notFound: true,
+  props: {
+    notFound: true,
+  },
+};

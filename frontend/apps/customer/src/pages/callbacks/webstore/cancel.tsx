@@ -3,6 +3,7 @@ import type { GetServerSidePropsContext } from "next";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { getApiErrors } from "@ui/modules/apollo/helpers";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { ignoreMaybeArray } from "ui/src/modules/helpers";
 import { H1 } from "ui/src/styled";
 import { DeleteReservationDocument, ReservationStateChoice } from "@gql/gql-types";
@@ -44,16 +45,8 @@ function Cancel({ state }: NarrowedProps): React.ReactElement {
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
   const orderId = ignoreMaybeArray(query.orderId);
-
-  const notFoundValue = {
-    notFound: true,
-    props: {
-      notFound: true,
-    },
-  };
-
   if (!orderId) {
-    return notFoundValue;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const apolloClient = createApolloClient(ctx);
@@ -61,7 +54,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     const reservation = await getReservationByOrderUuid(apolloClient, orderId);
 
     if (reservation?.pk == null) {
-      return notFoundValue;
+      return NOT_FOUND_SSR_VALUE;
     }
 
     if (reservation?.state !== ReservationStateChoice.WaitingForPayment) {

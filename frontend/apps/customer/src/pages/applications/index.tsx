@@ -3,6 +3,7 @@ import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { errorToast, successToast } from "ui/src/components/toast";
 import { filterNonNullable } from "ui/src/modules/helpers";
 import { H1 } from "ui/src/styled";
@@ -133,14 +134,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const { currentUser: user } = userData;
 
-  if (!user?.pk) {
-    return {
-      notFound: true,
-      props: {
-        notFound: true,
-        ...(await serverSideTranslations(locale ?? "fi")),
-      },
-    };
+  if (user?.pk == null) {
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const { data: appData } = await client.query<ApplicationsQuery, ApplicationsQueryVariables>({

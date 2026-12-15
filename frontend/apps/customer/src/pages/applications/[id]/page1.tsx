@@ -8,6 +8,7 @@ import { uniq } from "lodash-es";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { useDisplayError } from "ui/src/hooks";
 import { parseApiDate } from "ui/src/modules/date-utils";
 import {
@@ -172,15 +173,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
   const pk = toNumber(ignoreMaybeArray(query.id));
 
-  const notFound = {
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-    notFound: true,
-  };
   if (pk == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const client = createApolloClient(ctx);
@@ -192,7 +186,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   });
   const { application, sports, participantGenders } = data;
   if (application == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
   const searchOptionsPromise = getSearchOptions(client, "seasonal", locale ?? "fi");
   const roundPriceOptionListPromise = getApplicationRoundPriceOptions(client, application.applicationRound.pk);
