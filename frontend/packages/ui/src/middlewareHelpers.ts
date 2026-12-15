@@ -60,6 +60,40 @@ export function isLinkPreviewBot(req: NextRequest): boolean {
   return LINK_PREVIEW_BOT_USER_AGENT.test(req.headers.get("user-agent") ?? "");
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/// Returns a small page with the title and the url for a link preview bot.
+/// Use it when the bot has no csrftoken cookie. The bot does not follow the csrf redirect,
+/// and the server side queries of the page fail without the cookie.
+/// @param req - NextRequest
+/// @param title - Title of the app
+export function linkPreviewResponse(req: NextRequest, title: string): Response {
+  const url = escapeHtml(getClientUrl(req).href);
+  const safeTitle = escapeHtml(title);
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${safeTitle}</title>
+<meta property="og:title" content="${safeTitle}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="https://www.hel.fi/static/public/helsinki_tunnus_musta.png">
+</head>
+<body></body>
+</html>`;
+  return new Response(html, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+}
+
 /// check if csrftoken is missing and construct redirect url for it
 /// if we should redirect then construct the backend url with (original) req url as the return address
 /// The backend is at getBrowserApiBaseUrl. When it is empty, the backend is on the same origin as the client.

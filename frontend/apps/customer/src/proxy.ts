@@ -8,6 +8,7 @@ import {
   gqlQueryFetch,
   isLinkPreviewBot,
   isPageRequest,
+  linkPreviewResponse,
   redirectCsrfToken,
 } from "ui/src/middlewareHelpers";
 import type { GqlQuery } from "ui/src/middlewareHelpers";
@@ -268,11 +269,13 @@ async function handleRequest(req: NextRequest) {
 
   const csrfRedirectUrl = redirectCsrfToken(req);
   if (csrfRedirectUrl) {
+    // Link preview bots do not keep cookies, so the page queries would fail without the csrftoken cookie
+    if (isLinkPreviewBot(req)) {
+      return linkPreviewResponse(req, "Tilavarauspalvelu");
+    }
     // block infinite redirect loop (there is no graceful way to handle this)
     if (req.url.includes("redirect_to")) {
-      if (!isLinkPreviewBot(req)) {
-        logError(`Middleware: Infinite redirect loop detected at ${req.url}`);
-      }
+      logError(`Middleware: Infinite redirect loop detected at ${req.url}`);
       return NextResponse.next();
     }
     return NextResponse.redirect(csrfRedirectUrl);
