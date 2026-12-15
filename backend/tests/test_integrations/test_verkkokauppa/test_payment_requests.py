@@ -11,6 +11,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import (
     GetPaymentError,
     GetRefundStatusError,
+    OrderAlreadyRefundedError,
     RefundPaymentError,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.payment.types import (
@@ -310,6 +311,31 @@ def test_verkkokauppa__refund_order__raises_exception_on_multi_refund_response()
 
     assert str(err.value) == "Refund response refund count expected to be 1 but was 2"
     assert as_mock(SentryLogger.log_message).call_count == 1
+
+
+@patch_method(SentryLogger.log_message)
+@patch_method(VerkkokauppaAPIClient.request)
+def test_verkkokauppa__refund_order__raises_already_refunded_error() -> None:
+    order_uuid = uuid.UUID(refund_response["refunds"][0]["orderId"])
+
+    response = {
+        "refunds": [],
+        "errors": [
+            {
+                "code": "request-validation-failed",
+                "message": (
+                    "refunded quantity (now: 1, previously: 1) cannot exceed "
+                    "orderItem 42571b34-7f84-4040-bbdf-97712769e110 quantity 1"
+                ),
+            },
+        ],
+    }
+    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
+
+    with pytest.raises(OrderAlreadyRefundedError):
+        VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
+
+    assert as_mock(SentryLogger.log_message).call_count == 0
 
 
 @patch_method(VerkkokauppaAPIClient.request)
