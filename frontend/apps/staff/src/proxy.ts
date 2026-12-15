@@ -56,7 +56,6 @@ async function handleRequest(req: NextRequest) {
   }
   const csrfRedirectUrl = redirectCsrfToken(req);
   if (csrfRedirectUrl) {
-    // Link preview bots do not keep cookies, so the page queries would fail without the csrftoken cookie
     if (isLinkPreviewBot(req)) {
       return linkPreviewResponse(req, "Tilavarauskäsittely");
     }
