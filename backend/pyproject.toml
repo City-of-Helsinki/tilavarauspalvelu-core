@@ -47,7 +47,7 @@ python-dateutil = "2.9.0.post0"
 redis = { version = "6.4.0", extras = ["hiredis"] }
 requests = "2.34.2"
 sentry-sdk = "3.0.0"
-social-auth-app-django = "8.2.0"
+social-auth-app-django = "8.3.0"
 social-auth-core = "7.4.0"
 stamina = "26.2.0"
 # Skip installation on Windows as uWSGI does not support it without Cygwin.
@@ -88,7 +88,7 @@ pytest = "9.2.0"
 pytest-cov = "7.1.0"
 pytest-django = "4.14.0"
 pytest-split = "0.11.0"
-pytest-xdist = "3.8.0"
+pytest-xdist = "3.9.0"
 responses = "0.26.3"
 
 [tool.poetry.group.lint.dependencies]
