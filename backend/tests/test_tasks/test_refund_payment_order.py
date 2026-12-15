@@ -3,7 +3,7 @@ import uuid
 import pytest
 
 from tilavarauspalvelu.enums import OrderStatus
-from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import RefundPaymentError
+from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import OrderAlreadyRefundedError, RefundPaymentError
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.tasks import refund_payment_order_for_webshop_task
 
@@ -59,6 +59,26 @@ def test_refund_payment_order_for_webshop__not_refunded_on_verkkokauppa_error() 
 
     payment_order.refresh_from_db()
     assert payment_order.refund_id is None
+    assert payment_order.status == OrderStatus.PAID
+
+
+@patch_method(VerkkokauppaAPIClient.refund_order, side_effect=OrderAlreadyRefundedError("Error"))
+def test_refund_payment_order_for_webshop__does_not_fail_when_already_refunded_in_verkkokauppa() -> None:
+    reservation = ReservationFactory.create()
+    payment_order = PaymentOrderFactory.create(
+        reservation=reservation,
+        remote_id=uuid.uuid4(),
+        status=OrderStatus.PAID,
+    )
+
+    refund_payment_order_for_webshop_task(payment_order.pk)
+
+    assert as_mock(VerkkokauppaAPIClient.refund_order).call_count == 1
+
+    payment_order.refresh_from_db()
+    assert payment_order.refund_id is None
+
+    # Status will change when refund webhook is received
     assert payment_order.status == OrderStatus.PAID
 
 

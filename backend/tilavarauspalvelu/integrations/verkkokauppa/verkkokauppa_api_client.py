@@ -25,6 +25,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order
 from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import (
     GetPaymentError,
     GetRefundStatusError,
+    OrderAlreadyRefundedError,
     ParsePaymentError,
     ParseRefundError,
     ParseRefundStatusError,
@@ -230,6 +231,12 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             refund_count = len(response_json["refunds"]) if "refunds" in response_json else 0
             if refund_count == 1:
                 return Refund.from_json(response_json["refunds"][0])
+
+            # Webshop rejects a new refund when the order items have already been refunded.
+            if refund_count == 0 and cls._is_already_refunded_error(response_json):
+                msg = f"{action_fail}: order '{order_uuid}' has already been refunded"
+                raise OrderAlreadyRefundedError(msg)
+
             SentryLogger.log_message(
                 message="Call to Payment Experience API refund endpoint failed, wrong amount of refunds in response.",
                 details=f"Response contains {refund_count} refunds instead of one. Response body: {response.text}",
@@ -242,6 +249,16 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             SentryLogger.log_exception(err, details=action_fail, order_id=order_uuid)
             msg = f"{action_fail}: {err!s}"
             raise RefundPaymentError(msg) from err
+
+    @staticmethod
+    def _is_already_refunded_error(response_json: dict[str, Any]) -> bool:
+        errors = response_json.get("errors") or []
+        return any(
+            error.get("code") == "request-validation-failed"
+            and "refunded quantity" in error.get("message", "")
+            and "cannot exceed" in error.get("message", "")
+            for error in errors
+        )
 
     ############
     # Merchant #
