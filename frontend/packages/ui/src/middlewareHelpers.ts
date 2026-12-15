@@ -70,7 +70,7 @@ function escapeHtml(text: string): string {
 }
 
 /// Returns a small page with the title and the url for a link preview bot.
-/// Use it when the bot has no csrftoken cookie. The bot does not follow the csrf redirect,
+/// Use it when the bot has no csrftoken cookie. Link preview bots do not keep cookies,
 /// and the server side queries of the page fail without the cookie.
 /// @param req - NextRequest
 /// @param title - Title of the app
