@@ -6,6 +6,7 @@ import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { ErrorText } from "ui/src/components/ErrorText";
 import { useDisplayError } from "ui/src/hooks";
@@ -134,15 +135,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { query } = ctx;
   const pk = toNumber(ignoreMaybeArray(query.id));
 
-  const notFound = {
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-    notFound: true,
-  };
   if (pk == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const { data } = await apolloClient.query<ApplicationPage4Query, ApplicationPage4QueryVariables>({
@@ -151,7 +145,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   });
   const { application } = data;
   if (application == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const priceOptionList = await getApplicationRoundPriceOptions(apolloClient, application.applicationRound.pk);

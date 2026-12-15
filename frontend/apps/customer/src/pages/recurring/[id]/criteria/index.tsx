@@ -5,7 +5,7 @@ import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import styled from "styled-components";
 import { Sanitize } from "@ui/components/Sanitize";
-import { breakpoints } from "@ui/modules/const";
+import { breakpoints, NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import {
   createNodeId,
   capitalize,
@@ -94,16 +94,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const pk = toNumber(ignoreMaybeArray(params?.id));
   const apolloClient = createApolloClient(ctx);
 
-  const notFound = {
-    notFound: true,
-    props: {
-      ...(await serverSideTranslations(locale ?? "fi")),
-      notFound: true,
-    },
-  };
-
   if (pk == null || !(pk > 0)) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
   const { data } = await apolloClient.query<ApplicationRoundCriteriaQuery, ApplicationRoundCriteriaQueryVariables>({
     query: ApplicationRoundCriteriaDocument,
@@ -114,7 +106,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const { applicationRound } = data;
   if (applicationRound == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
   return {
     props: {

@@ -3,7 +3,8 @@ import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
-import { getLocalizationLang, getTranslation } from "@ui/modules/helpers";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
+import { getLocalizationLang, getTranslation, ignoreMaybeArray, toNumber } from "@ui/modules/helpers";
 import { H1 } from "ui/src/styled";
 import { ApplicationSectionViewDocument, ApplicationStatusChoice } from "@gql/gql-types";
 import type { ApplicationSectionViewQuery, ApplicationSectionViewQueryVariables } from "@gql/gql-types";
@@ -69,25 +70,15 @@ export const APPLICATION_SECTION_VIEW_QUERY = gql`
 `;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
-  const { locale } = ctx;
+  const { query, locale } = ctx;
   const apolloClient = createApolloClient(ctx);
 
-  const { query } = ctx;
   const { section } = query;
 
-  const pkstring = Array.isArray(section) ? section[0] : section;
-  const pk = Number.isNaN(Number(pkstring)) ? undefined : Number(pkstring);
+  const pk = toNumber(ignoreMaybeArray(section));
 
-  const notFoundRetvalue = {
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-    notFound: true,
-  };
-
-  if (pk == null) {
-    return notFoundRetvalue;
+  if (pk == null || pk < 1) {
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const { data } = await apolloClient.query<ApplicationSectionViewQuery, ApplicationSectionViewQueryVariables>({
@@ -97,12 +88,12 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const applicationSection = data?.applicationSections?.edges[0]?.node;
   if (!applicationSection) {
-    return notFoundRetvalue;
+    return NOT_FOUND_SSR_VALUE;
   }
   const { application } = applicationSection;
   const showReservations = application.status === ApplicationStatusChoice.ResultsSent;
   if (!showReservations) {
-    return notFoundRetvalue;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   return {

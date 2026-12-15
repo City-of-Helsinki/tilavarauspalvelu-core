@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as Sentry from "@sentry/nextjs";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { useDisplayError } from "ui/src/hooks";
 import { createNodeId, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { ApplicationPage2Document, useUpdateApplicationMutation } from "@gql/gql-types";
@@ -102,15 +103,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
   const pk = toNumber(ignoreMaybeArray(query.id));
 
-  const notFound = {
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-    notFound: true,
-  };
   if (pk == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const client = createApolloClient(ctx);
@@ -122,7 +116,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   });
   const { application } = data;
   if (application == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const priceOptionList = await getApplicationRoundPriceOptions(client, application.applicationRound.pk);

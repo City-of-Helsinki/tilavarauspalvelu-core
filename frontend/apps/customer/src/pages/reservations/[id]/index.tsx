@@ -8,11 +8,11 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import styled from "styled-components";
+import { breakpoints, NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { IconButton } from "ui/src/components/IconButton";
 import { AccessCodeStatusLabel, OrderStatusLabel, ReservationStatusLabel } from "ui/src/components/statuses";
 import { useToastIfQueryParam } from "ui/src/hooks";
-import { breakpoints } from "ui/src/modules/const";
 import { formatDateTimeRange } from "ui/src/modules/date-utils";
 import {
   createNodeId,
@@ -415,69 +415,62 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const pk = toNumber(ignoreMaybeArray(params?.id));
   const apolloClient = createApolloClient(ctx);
 
-  const notFound = {
-    notFound: true,
-    props: {
-      // have to double up notFound inside the props to get TS types dynamically
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-  };
-
-  if (pk != null && pk > 0) {
-    const bookingTerms = await getGenericTerms(apolloClient);
-
-    // NOTE errors will fallback to 404
-    const { data } = await apolloClient.query<ReservationPageQuery, ReservationPageQueryVariables>({
-      query: ReservationPageDocument,
-      fetchPolicy: "no-cache",
-      variables: { id: createNodeId("ReservationNode", pk) },
-    });
-
-    const { reservation } = data ?? {};
-
-    if (reservation?.reservationSeries != null) {
-      const recurringId = reservation.reservationSeries.id;
-      const { data: recurringData } = await apolloClient.query<
-        ApplicationReservationSeriesQuery,
-        ApplicationReservationSeriesQueryVariables
-      >({
-        query: ApplicationReservationSeriesDocument,
-        variables: { id: recurringId },
-      });
-      const applicationPk =
-        recurringData?.reservationSeries?.allocatedTimeSlot?.reservationUnitOption?.applicationSection?.application?.pk;
-      return {
-        redirect: {
-          permanent: true,
-          destination: getApplicationPath(applicationPk, "view"),
-        },
-        props: {
-          notFound: true, // for prop narrowing
-        },
-      };
-    } else if (reservation != null) {
-      const options = await queryOptions(apolloClient, locale ?? "");
-      return {
-        props: {
-          ...(await serverSideTranslations(locale ?? "fi")),
-          options: {
-            ...options,
-            municipality: Object.values(MunicipalityChoice).map((value) => ({
-              label: value.toString(),
-              value: value,
-            })),
-          },
-          reservation,
-          termsOfUse: {
-            genericTerms: bookingTerms ?? null,
-          },
-        },
-      };
-    }
+  if (pk == null || pk < 1) {
+    return NOT_FOUND_SSR_VALUE;
   }
 
-  return notFound;
+  const bookingTerms = await getGenericTerms(apolloClient);
+
+  const { data } = await apolloClient.query<ReservationPageQuery, ReservationPageQueryVariables>({
+    query: ReservationPageDocument,
+    fetchPolicy: "no-cache",
+    variables: { id: createNodeId("ReservationNode", pk) },
+  });
+
+  const { reservation } = data;
+
+  if (reservation == null) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+  if (reservation.reservationSeries != null) {
+    const recurringId = reservation.reservationSeries.id;
+    const { data: recurringData } = await apolloClient.query<
+      ApplicationReservationSeriesQuery,
+      ApplicationReservationSeriesQueryVariables
+    >({
+      query: ApplicationReservationSeriesDocument,
+      variables: { id: recurringId },
+    });
+    const applicationPk =
+      recurringData?.reservationSeries?.allocatedTimeSlot?.reservationUnitOption?.applicationSection?.application?.pk;
+    return {
+      redirect: {
+        permanent: true,
+        destination: getApplicationPath(applicationPk, "view"),
+      },
+      props: {
+        notFound: true, // for prop narrowing
+      },
+    };
+  }
+
+  const options = await queryOptions(apolloClient, locale ?? "");
+  return {
+    props: {
+      ...(await serverSideTranslations(locale ?? "fi")),
+      options: {
+        ...options,
+        municipality: Object.values(MunicipalityChoice).map((value) => ({
+          label: value.toString(),
+          value: value,
+        })),
+      },
+      reservation,
+      termsOfUse: {
+        genericTerms: bookingTerms ?? null,
+      },
+    },
+  };
 }
 
 export const GET_APPLICATION_RESERVATION_SERIES_QUERY = gql`

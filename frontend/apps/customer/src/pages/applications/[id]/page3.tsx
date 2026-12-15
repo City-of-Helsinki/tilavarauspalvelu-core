@@ -7,6 +7,7 @@ import { Button, ButtonSize, ButtonVariant, IconArrowLeft, IconArrowRight } from
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { useDisplayError } from "ui/src/hooks";
 import { createNodeId, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { AutoGrid, ButtonContainer, Flex } from "ui/src/styled";
@@ -183,15 +184,8 @@ type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
   const pk = toNumber(ignoreMaybeArray(query.id));
-  const notFound = {
-    notFound: true,
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-  };
   if (pk == null || !(pk > 0)) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const apolloClient = createApolloClient(ctx);
@@ -201,7 +195,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   });
   const { application } = data;
   if (application == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const priceOptionList = await getApplicationRoundPriceOptions(apolloClient, application.applicationRound.pk);

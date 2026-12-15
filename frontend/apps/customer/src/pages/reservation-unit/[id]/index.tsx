@@ -12,12 +12,12 @@ import { useRouter } from "next/router";
 import styled from "styled-components";
 import { NETWORK_ERROR_TOAST_ID, getApiErrors, logGraphQLQuery } from "@ui/modules/apollo/helpers";
 import type { ApiError } from "@ui/modules/apollo/helpers";
+import { breakpoints, NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { Sanitize } from "ui/src/components/Sanitize";
 import { TimeZoneNotification } from "ui/src/components/TimeZoneNotification";
 import { errorToast } from "ui/src/components/toast";
 import { useDisplayError, useToastIfQueryParam } from "ui/src/hooks";
 import { formatErrorMessage } from "ui/src/hooks/useDisplayError";
-import { breakpoints } from "ui/src/modules/const";
 import { formatDate, formatTime, parseUIDate, isValidDate, formatApiDate } from "ui/src/modules/date-utils";
 import {
   capitalize,
@@ -460,107 +460,100 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const uuid = query.ru;
   const apolloClient = createApolloClient(ctx);
 
-  const notFound = {
-    props: {
-      ...(await serverSideTranslations(locale ?? "fi")),
-      notFound: true, // required for type narrowing
-    },
-    notFound: true,
-  };
+  if (pk == null || pk < 1) {
+    return NOT_FOUND_SSR_VALUE;
+  }
 
   const startTime = performance.now();
 
   let mutationErrors: ApiError[] | null = null;
-  if (pk != null && pk > 0) {
-    const beginsAt = ignoreMaybeArray(query.begin);
-    const endsAt = ignoreMaybeArray(query.end);
-    const isPostLogin = query.isPostLogin === "true";
 
-    if (isPostLogin && beginsAt != null && endsAt != null) {
-      const input: ReservationCreateMutationInput = {
-        beginsAt,
-        endsAt,
-        reservationUnit: pk,
-      };
+  const beginsAt = ignoreMaybeArray(query.begin);
+  const endsAt = ignoreMaybeArray(query.end);
+  const isPostLogin = query.isPostLogin === "true";
 
-      try {
-        const res = await apolloClient.mutate<CreateReservationMutation, CreateReservationMutationVariables>({
-          mutation: CreateReservationDocument,
-          variables: {
-            input,
-          },
-        });
-        const { pk: reservationPk } = res.data?.createReservation ?? {};
-        return {
-          redirect: {
-            destination: getReservationInProgressPath(pk, reservationPk),
-            permanent: false,
-          },
-          props: {
-            notFound: true, // required for type narrowing
-          },
-        };
-      } catch (err) {
-        // Format errors so we can JSON.stringify them and toast them on client
-        mutationErrors = getApiErrors(err);
-      }
-    }
-
-    const today = new Date();
-    const startDate = today;
-    const endDate = addYears(today, 2);
-
-    const { data: reservationUnitData } = await apolloClient.query<
-      ReservationUnitPageQuery,
-      ReservationUnitPageQueryVariables
-    >({
-      query: ReservationUnitPageDocument,
-      variables: {
-        id: createNodeId("ReservationUnitNode", pk),
-        beginDate: formatApiDate(startDate) ?? "",
-        endDate: formatApiDate(endDate) ?? "",
-      },
-    });
-
-    logGraphQLQuery(performance.now() - startTime, req.url, ReservationUnitPageDocument);
-
-    const { reservationUnit } = reservationUnitData;
-
-    if (reservationUnit == null) {
-      return notFound;
-    }
-
-    const previewPass = uuid === reservationUnitData.reservationUnit?.extUuid;
-    if (!isReservationUnitPublished(reservationUnit) && !previewPass) {
-      return notFound;
-    }
-
-    const isDraft = reservationUnit?.isDraft;
-
-    if (isDraft && !previewPass) {
-      return notFound;
-    }
-
-    const queryParams = new URLSearchParams(query as Record<string, string>);
-    const searchDate = queryParams.get("date") ?? null;
-    const searchTime = queryParams.get("time") ?? null;
-    const searchDuration = toNumber(ignoreMaybeArray(queryParams.get("duration")));
-
-    return {
-      props: {
-        ...(await serverSideTranslations(locale ?? "fi")),
-        reservationUnit,
-        queryParams: {
-          searchDuration,
-          searchDate,
-          searchTime,
-        },
-        mutationErrors,
-      },
+  if (isPostLogin && beginsAt != null && endsAt != null) {
+    const input: ReservationCreateMutationInput = {
+      beginsAt,
+      endsAt,
+      reservationUnit: pk,
     };
+
+    try {
+      const res = await apolloClient.mutate<CreateReservationMutation, CreateReservationMutationVariables>({
+        mutation: CreateReservationDocument,
+        variables: {
+          input,
+        },
+      });
+      const { pk: reservationPk } = res.data?.createReservation ?? {};
+      return {
+        redirect: {
+          destination: getReservationInProgressPath(pk, reservationPk),
+          permanent: false,
+        },
+        props: {
+          notFound: true, // required for type narrowing
+        },
+      };
+    } catch (err) {
+      // Format errors so we can JSON.stringify them and toast them on client
+      mutationErrors = getApiErrors(err);
+    }
   }
 
-  return notFound;
+  const today = new Date();
+  const startDate = today;
+  const endDate = addYears(today, 2);
+
+  const { data: reservationUnitData } = await apolloClient.query<
+    ReservationUnitPageQuery,
+    ReservationUnitPageQueryVariables
+  >({
+    query: ReservationUnitPageDocument,
+    variables: {
+      id: createNodeId("ReservationUnitNode", pk),
+      beginDate: formatApiDate(startDate) ?? "",
+      endDate: formatApiDate(endDate) ?? "",
+    },
+  });
+
+  logGraphQLQuery(performance.now() - startTime, req.url, ReservationUnitPageDocument);
+
+  const { reservationUnit } = reservationUnitData;
+
+  if (reservationUnit == null) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+
+  const previewPass = uuid === reservationUnitData.reservationUnit?.extUuid;
+  if (!isReservationUnitPublished(reservationUnit) && !previewPass) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+
+  const isDraft = reservationUnit?.isDraft;
+
+  if (isDraft && !previewPass) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+
+  const queryParams = new URLSearchParams(query as Record<string, string>);
+  const searchDate = queryParams.get("date") ?? null;
+  const searchTime = queryParams.get("time") ?? null;
+  const searchDuration = toNumber(ignoreMaybeArray(queryParams.get("duration")));
+
+  return {
+    props: {
+      ...(await serverSideTranslations(locale ?? "fi")),
+      reservationUnit,
+      queryParams: {
+        searchDuration,
+        searchDate,
+        searchTime,
+      },
+      mutationErrors,
+    },
+  };
 }
 
 export default ReservationUnitWrapped;

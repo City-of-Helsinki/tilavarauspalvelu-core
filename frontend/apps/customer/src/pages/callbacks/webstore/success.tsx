@@ -3,6 +3,7 @@ import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { ignoreMaybeArray } from "ui/src/modules/helpers";
 import { CenterSpinner } from "ui/src/styled";
 import { OrderStatus, useReservationStateQuery } from "@gql/gql-types";
@@ -18,24 +19,15 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
 
   const orderId = ignoreMaybeArray(query.orderId);
-  const notFoundValue = {
-    notFound: true,
-    props: {
-      ...(await serverSideTranslations(locale ?? "fi")),
-      notFound: true,
-    },
-  };
-
   if (!orderId) {
-    return notFoundValue;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const apolloClient = createApolloClient(ctx);
   // The reservation exists already if the orderUuid is valid
   const reservation = await getReservationByOrderUuid(apolloClient, orderId);
-
   if (reservation == null) {
-    return notFoundValue;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const destination = getWebstoreSuccessRedirectUrl(reservation);

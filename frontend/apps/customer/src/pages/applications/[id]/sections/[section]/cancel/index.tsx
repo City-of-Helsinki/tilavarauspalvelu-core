@@ -6,10 +6,10 @@ import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
 import styled from "styled-components";
+import { breakpoints, NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { Card } from "ui/src/components";
 import { ConfirmationDialog } from "ui/src/components/ConfirmationDialog";
 import { useDisplayError } from "ui/src/hooks";
-import { breakpoints } from "ui/src/modules/const";
 import { parseApiDate, formatDateRange } from "ui/src/modules/date-utils";
 import {
   createNodeId,
@@ -218,34 +218,27 @@ type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, params } = ctx;
 
-  const client = createApolloClient(ctx);
-
   const pk = toNumber(ignoreMaybeArray(params?.section));
-  if (Number.isFinite(Number(pk))) {
-    const { data } = await client.query<ApplicationSectionCancelQuery, ApplicationSectionCancelQueryVariables>({
-      query: ApplicationSectionCancelDocument,
-      fetchPolicy: "no-cache",
-      variables: { id: createNodeId("ApplicationSectionNode", pk ?? 0) },
-    });
-    const { applicationSection } = data || {};
-    const section = applicationSection;
+  if (pk == null || pk < 1) {
+    return NOT_FOUND_SSR_VALUE;
+  }
 
-    const canCancel = section != null;
-    if (canCancel) {
-      return {
-        props: {
-          ...(await serverSideTranslations(locale ?? "fi")),
-          applicationSection: section,
-        },
-      };
-    }
+  const client = createApolloClient(ctx);
+  const { data } = await client.query<ApplicationSectionCancelQuery, ApplicationSectionCancelQueryVariables>({
+    query: ApplicationSectionCancelDocument,
+    fetchPolicy: "no-cache",
+    variables: { id: createNodeId("ApplicationSectionNode", pk) },
+  });
+  const { applicationSection } = data || {};
+
+  if (applicationSection == null) {
+    return NOT_FOUND_SSR_VALUE;
   }
 
   return {
-    notFound: true,
     props: {
-      notFound: true,
       ...(await serverSideTranslations(locale ?? "fi")),
+      applicationSection,
     },
   };
 }

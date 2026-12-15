@@ -4,6 +4,8 @@ import { env } from "@/env.mjs";
 export { isBrowser } from "ui/src/modules/helpers";
 export { getSignOutUrl } from "ui/src/modules/urlBuilder";
 
+export { NOT_FOUND_SSR_VALUE } from "ui/src/modules/const";
+
 export const PUBLIC_URL = env.NEXT_PUBLIC_BASE_URL ?? "";
 
 export const LIST_PAGE_SIZE = 50;
@@ -35,10 +37,3 @@ export const VALID_ALLOCATION_APPLICATION_STATUSES = [
   ApplicationStatusChoice.Handled,
   ApplicationStatusChoice.ResultsSent,
 ];
-
-export const NOT_FOUND_SSR_VALUE = {
-  notFound: true,
-  props: {
-    notFound: true,
-  },
-};

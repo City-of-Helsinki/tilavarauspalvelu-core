@@ -5,6 +5,7 @@ import { IconAngleRight } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import styled from "styled-components";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { createNodeId, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { H1 } from "ui/src/styled";
@@ -61,16 +62,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
   const pk = toNumber(ignoreMaybeArray(query.id));
   const apolloClient = createApolloClient(ctx);
-  const notFound = {
-    notFound: true,
-    props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
-    },
-  };
-
   if (pk == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   const { data } = await apolloClient.query<ApplicationSentPageQuery>({
@@ -79,15 +72,14 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   });
 
   if (data.application == null) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
   const { status } = data.application;
   if (!isSent(status)) {
-    return notFound;
+    return NOT_FOUND_SSR_VALUE;
   }
 
   return {
-    notFound: pk == null,
     props: {
       pk,
       ...(await serverSideTranslations(locale ?? "fi")),

@@ -18,8 +18,7 @@ import type { Priority, Weekday } from "@gql/gql-types";
  * so every rule below can be read and tested on its own.
  *
  * Demand is how many Application Sections still want a time, an Allocation is a time staff gave a section on the shown
- * reservation unit, and an Affecting Allocation takes
- * a time away from that unit.
+ * reservation unit, and an Affecting Allocation takes a time away from that unit.
  */
 
 /** The grid granularity. 15 minutes for every reservation unit, so a quarter hour request is drawn where it is. */

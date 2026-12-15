@@ -4,6 +4,7 @@ import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import type { TFunction } from "i18next";
+import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
 import { createNodeId, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { ReservationCancelPageDocument } from "@gql/gql-types";
 import type { ReservationCancelPageQuery, ReservationCancelPageQueryVariables } from "@gql/gql-types";
@@ -68,40 +69,37 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const client = createApolloClient(ctx);
 
   const pk = toNumber(ignoreMaybeArray(params?.id));
-  if (Number.isFinite(Number(pk))) {
-    const { data } = await client.query<ReservationCancelPageQuery, ReservationCancelPageQueryVariables>({
-      query: ReservationCancelPageDocument,
-      fetchPolicy: "no-cache",
-      variables: { id: createNodeId("ReservationNode", pk ?? 0) },
-    });
-    const { reservation } = data || {};
+  if (pk == null || pk < 1) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+  const { data } = await client.query<ReservationCancelPageQuery, ReservationCancelPageQueryVariables>({
+    query: ReservationCancelPageDocument,
+    fetchPolicy: "no-cache",
+    variables: { id: createNodeId("ReservationNode", pk) },
+  });
+  const { reservation } = data || {};
 
-    const canCancel = reservation != null && isReservationCancellable(reservation);
-    if (canCancel) {
-      return {
-        props: {
-          reservation: reservation,
-          ...(await serverSideTranslations(locale ?? "fi")),
-        },
-      };
-    } else if (reservation != null) {
-      return {
-        redirect: {
-          permanent: false,
-          destination: getReservationPath(reservation.pk),
-        },
-        props: {
-          notFound: true, // for prop narrowing
-        },
-      };
-    }
+  if (reservation == null) {
+    return NOT_FOUND_SSR_VALUE;
+  }
+
+  const canCancel = isReservationCancellable(reservation);
+  if (canCancel) {
+    return {
+      props: {
+        reservation: reservation,
+        ...(await serverSideTranslations(locale ?? "fi")),
+      },
+    };
   }
 
   return {
-    notFound: true,
+    redirect: {
+      permanent: false,
+      destination: getReservationPath(reservation.pk),
+    },
     props: {
-      notFound: true,
-      ...(await serverSideTranslations(locale ?? "fi")),
+      notFound: true, // for prop narrowing
     },
   };
 }
