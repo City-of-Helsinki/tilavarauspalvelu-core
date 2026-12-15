@@ -218,7 +218,7 @@ def test_refresh_reservation_unit_accounting__capture_error__api_errors(
 
 
 @patch_method(SentryLogger.log_message)
-def test_refresh_reservation_unit_accounting__capture_error__reservation_unit_does_not_exist() -> None:
+def test_refresh_reservation_unit_accounting__reservation_unit_does_not_exist() -> None:
     refresh_reservation_unit_accounting_task(0)
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_count == 0

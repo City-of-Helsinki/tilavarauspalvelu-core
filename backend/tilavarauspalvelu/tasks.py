@@ -360,12 +360,9 @@ def refresh_reservation_unit_product_mapping_task(reservation_unit_pk: int) -> N
 )
 def refresh_reservation_unit_accounting_task(reservation_unit_pk: int) -> None:
     reservation_unit: ReservationUnit | None = ReservationUnit.objects.filter(pk=reservation_unit_pk).first()
+    # The reservation unit can be deleted before the task runs, for example when deleting it
+    # cascades to its pricing groups. A deleted reservation unit has no accounting to refresh.
     if reservation_unit is None:
-        SentryLogger.log_message(
-            message=f"Unable to refresh reservation unit ({reservation_unit_pk}) accounting data.",
-            details=f"Reservation unit ({reservation_unit_pk}) not found.",
-            level="warning",
-        )
         return
 
     reservation_unit.actions.refresh_reservation_unit_accounting()
