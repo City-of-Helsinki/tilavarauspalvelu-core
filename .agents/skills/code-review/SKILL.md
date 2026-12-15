@@ -29,8 +29,8 @@ Split the changed files by area. Do each step that has files.
   It also invokes `backend-orm-review`. For a pull request, give it the `merge_base` and `head_ref`
   from `github-pr-fetch`. Do not write throwaway tests for a pull request,
   because the code that runs is not the code of the pull request. Write "not measured" on such a finding.
-- **`frontend/`.** The project has no frontend review rules yet. Look only for correctness bugs.
-  Read `.agents/docs/frontend-architecture.md` if you need to understand the code.
+- **`frontend/`.** Invoke the `frontend-review` skill with the same target.
+  For a pull request, give it the `merge_base` and `head_ref` from `github-pr-fetch`.
 
 Read the full changed files, not only the diff, and the code that the changes call.
 For a pull request, read the files with `git show <head_ref>:<path>`.
