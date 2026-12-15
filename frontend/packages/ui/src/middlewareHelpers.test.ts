@@ -6,6 +6,7 @@ import {
   getClientUrl,
   isLinkPreviewBot,
   isPageRequest,
+  linkPreviewResponse,
   redirectCsrfToken,
 } from "./middlewareHelpers";
 
@@ -138,6 +139,24 @@ describe("isLinkPreviewBot", () => {
 
   it("is false without a user agent", () => {
     expect(isLinkPreviewBot(createRequest("http://localhost:3000/"))).toBe(false);
+  });
+});
+
+describe("linkPreviewResponse", () => {
+  it("returns a page with the title and the client url", async () => {
+    const req = createRequest("http://0.0.0.0:3000/search?a=1&b=2", {}, { host: "localhost:3000" });
+    const res = linkPreviewResponse(req, "Tilavarauspalvelu");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    const html = await res.text();
+    expect(html).toContain("<title>Tilavarauspalvelu</title>");
+    expect(html).toContain('<meta property="og:url" content="http://localhost:3000/search?a=1&amp;b=2">');
+  });
+
+  it("escapes html in the url", async () => {
+    const req = createRequest('http://localhost:3000/search?q="><script>');
+    const html = await linkPreviewResponse(req, "Tilavarauspalvelu").text();
+    expect(html).not.toContain("<script>");
   });
 });
 
