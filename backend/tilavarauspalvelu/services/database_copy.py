@@ -1,3 +1,4 @@
+import dataclasses
 import secrets
 
 from auditlog.context import disable_auditlog
@@ -29,7 +30,7 @@ from tilavarauspalvelu.models import (
     UnitRole,
     User,
 )
-from tilavarauspalvelu.services.personal_data import SHORT_LIVED_MODELS, AnonymizedModel
+from tilavarauspalvelu.services.personal_data import SHORT_LIVED_MODELS
 
 __all__ = [
     "COPY_FIRST_NAME",
@@ -37,6 +38,7 @@ __all__ = [
     "EMPTIED_MODELS",
     "KEPT_USER_MODELS",
     "KEPT_USER_RELATION_MODELS",
+    "CopyFields",
     "scrub_database_copy",
 ]
 
@@ -56,11 +58,20 @@ EMPTIED_MODELS: frozenset[type[models.Model]] = frozenset({
 """Models whose rows are all deleted from the copy."""
 
 
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class CopyFields:
+    scrubbed_fields: frozenset[str]
+    """Fields that `scrub_database_copy` replaces or clears."""
+
+    kept_fields: frozenset[str]
+    """Fields that the copy keeps as they are, including the relations to users."""
+
+
 # The copy keeps the users and their roles, so that the data keeps the shape of production.
 # The rows of one person stay linked through their user, so the copy is pseudonymous, not anonymous.
-KEPT_USER_MODELS: dict[type[models.Model], AnonymizedModel] = {
-    User: AnonymizedModel(
-        personal_fields=frozenset({
+KEPT_USER_MODELS: dict[type[models.Model], CopyFields] = {
+    User: CopyFields(
+        scrubbed_fields=frozenset({
             "date_of_birth",
             "department_name",
             "email",
@@ -73,7 +84,7 @@ KEPT_USER_MODELS: dict[type[models.Model], AnonymizedModel] = {
             # Kept for staff users, so that they can log in to the copy with their roles.
             "uuid",
         }),
-        other_fields=frozenset({
+        kept_fields=frozenset({
             "date_joined",
             "id",
             "is_active",
@@ -87,9 +98,9 @@ KEPT_USER_MODELS: dict[type[models.Model], AnonymizedModel] = {
             "sent_email_about_deactivating_permissions",
         }),
     ),
-    UnitRole: AnonymizedModel(
-        personal_fields=frozenset(),
-        other_fields=frozenset({
+    UnitRole: CopyFields(
+        scrubbed_fields=frozenset(),
+        kept_fields=frozenset({
             "assigner",
             "created_at",
             "id",
@@ -100,9 +111,9 @@ KEPT_USER_MODELS: dict[type[models.Model], AnonymizedModel] = {
             "user",
         }),
     ),
-    GeneralRole: AnonymizedModel(
-        personal_fields=frozenset(),
-        other_fields=frozenset({
+    GeneralRole: CopyFields(
+        scrubbed_fields=frozenset(),
+        kept_fields=frozenset({
             "assigner",
             "created_at",
             "id",

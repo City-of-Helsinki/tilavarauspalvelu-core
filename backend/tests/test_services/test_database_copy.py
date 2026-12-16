@@ -103,9 +103,9 @@ def test_database_copy__every_field_of_kept_user_models_is_classified(model: typ
     fields = KEPT_USER_MODELS[model]
     concrete_fields = {field.name for field in model._meta.concrete_fields}
 
-    assert fields.personal_fields & fields.other_fields == set()
-    assert concrete_fields - fields.personal_fields - fields.other_fields == set()
-    assert (fields.personal_fields | fields.other_fields) - concrete_fields == set()
+    assert fields.scrubbed_fields & fields.kept_fields == set()
+    assert concrete_fields - fields.scrubbed_fields - fields.kept_fields == set()
+    assert (fields.scrubbed_fields | fields.kept_fields) - concrete_fields == set()
 
 
 # ── Scrub ──
@@ -177,7 +177,7 @@ def test_database_copy__every_personal_field_changes() -> None:
         )
         for instance in instances
     }
-    personal_fields[User] = KEPT_USER_MODELS[User].personal_fields
+    personal_fields[User] = KEPT_USER_MODELS[User].scrubbed_fields
 
     values_before: dict[str, Any] = {}
     for instance in [*instances, user]:
