@@ -393,6 +393,10 @@ DELETED_MODELS: frozenset[type[models.Model]] = frozenset({
 SHORT_LIVED_MODELS: frozenset[type[models.Model]] = frozenset({
     # Deleted after sending, or when `valid_until` passes.
     EmailMessage,
+    # A failed task stores its exception message, which can contain personal data.
+    # Task arguments are not stored, because `CELERY_RESULT_EXTENDED` is not set.
+    # The `celery.backend_cleanup` task of the beat scheduler deletes results after `result_expires` (one day).
+    TaskResult,
 })
 """Models with personal data that a retention rule deletes soon after it is created."""
 
@@ -457,8 +461,6 @@ MODELS_WITHOUT_PERSONAL_DATA: frozenset[type[models.Model]] = frozenset({
     Space,
     Sport,
     SuitableTimeRange,
-    # Task arguments are not stored, because `CELERY_RESULT_EXTENDED` is not set.
-    TaskResult,
     TaxLevel,
     TaxLevelRate,
     TaxPercentage,
