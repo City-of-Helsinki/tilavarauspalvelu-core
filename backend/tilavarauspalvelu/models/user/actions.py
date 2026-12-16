@@ -337,7 +337,9 @@ class UserActions:
         reservation_pks = list(statistics.exclude(reservation=None).values_list("reservation", flat=True))
 
         # Statistics of deleted reservations are kept too, so they cannot be built again from a reservation.
+        # The statistics API filters on `updated_at`, so its clients find the anonymized rows.
         statistics.update(
+            updated_at=local_datetime(),
             reservee_uuid="",
             reservee_language="",
             reservee_address_zip="",

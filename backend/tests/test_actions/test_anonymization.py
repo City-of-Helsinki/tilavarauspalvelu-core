@@ -494,6 +494,21 @@ def test_anonymization__reservation_statistic__without_reservation() -> None:
     assert statistic.reservee_address_zip == ""
 
 
+def test_anonymization__reservation_statistic__without_reservation__updated_at_is_set() -> None:
+    user = create_user_to_anonymize()
+    with freeze_time("2024-01-01"):
+        reservation = ReservationFactory.create(user=user)
+        statistic = ReservationStatistic.for_reservation(reservation, save=True)
+    reservation.delete()
+
+    with freeze_time("2024-02-01"):
+        user.actions.anonymize()
+        anonymized_at = local_datetime()
+
+    statistic = ReservationStatistic.objects.get(pk=statistic.pk)
+    assert statistic.updated_at == anonymized_at
+
+
 def test_anonymization__personal_info_view_log() -> None:
     user = create_user_to_anonymize()
     other_user = UserFactory.create(first_name="other")
