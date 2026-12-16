@@ -313,7 +313,11 @@ class UserActions:
         )
 
     def anonymize_user_payment_orders(self) -> None:
-        PaymentOrder.objects.filter(reservation__user=self.user).update(reservation_user_uuid=None)
+        PaymentOrder.objects.filter(reservation__user=self.user).update(
+            reservation_user_uuid=None,
+            checkout_url="",
+            receipt_url="",
+        )
 
     def anonymize_user_personal_info_view_logs(self) -> None:
         PersonalInfoViewLog.objects.filter(viewer_user=self.user).update(

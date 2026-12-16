@@ -237,10 +237,12 @@ ANONYMIZED_MODELS: dict[type[models.Model], AnonymizedModel] = {
     ),
     PaymentOrder: AnonymizedModel(
         personal_fields=frozenset({
+            # Verkkokauppa adds the user ID to the URLs as the `user` query parameter.
+            "checkout_url",
+            "receipt_url",
             "reservation_user_uuid",
         }),
         other_fields=frozenset({
-            "checkout_url",
             "created_at",
             "handled_payment_due_by",
             "id",
@@ -251,7 +253,6 @@ ANONYMIZED_MODELS: dict[type[models.Model], AnonymizedModel] = {
             "price_total",
             "price_vat",
             "processed_at",
-            "receipt_url",
             "refund_id",
             "remote_id",
             "reservation",

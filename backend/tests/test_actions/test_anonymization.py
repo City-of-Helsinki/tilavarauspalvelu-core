@@ -214,7 +214,12 @@ def test_anonymization__every_personal_field_changes() -> None:
         sport_other="Kabaddi",
         league_level="Division 3",
     )
-    payment_order = PaymentOrderFactory.create(reservation=reservation, reservation_user_uuid=user.uuid)
+    payment_order = PaymentOrderFactory.create(
+        reservation=reservation,
+        reservation_user_uuid=user.uuid,
+        checkout_url=f"https://checkout.example.com/order?user={user.uuid}",
+        receipt_url=f"https://checkout.example.com/order/receipt?user={user.uuid}",
+    )
     statistic = ReservationStatistic.for_reservation(reservation, save=True)
     view_log = PersonalInfoViewLog.objects.create(
         user=user,
@@ -415,12 +420,19 @@ def test_anonymization__application() -> None:
 
 def test_anonymization__payment_order() -> None:
     user = create_user_to_anonymize()
-    payment_order = PaymentOrderFactory.create(reservation__user=user, reservation_user_uuid=user.uuid)
+    payment_order = PaymentOrderFactory.create(
+        reservation__user=user,
+        reservation_user_uuid=user.uuid,
+        checkout_url=f"https://checkout.example.com/order?user={user.uuid}",
+        receipt_url=f"https://checkout.example.com/order/receipt?user={user.uuid}",
+    )
 
     user.actions.anonymize()
 
     payment_order = PaymentOrder.objects.get(pk=payment_order.pk)
     assert payment_order.reservation_user_uuid is None
+    assert payment_order.checkout_url == ""
+    assert payment_order.receipt_url == ""
 
 
 def test_anonymization__reservation_statistic() -> None:
