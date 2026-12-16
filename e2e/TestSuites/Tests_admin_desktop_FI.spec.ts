@@ -6,6 +6,7 @@ import {
   ADMIN_ROLE_NOTIFICATION_MANAGER,
   ADMIN_ROLE_RESERVER,
   ADMIN_ROLE_VIEWER,
+  PAID_ROUNDS_IN_ALLOCATION,
   UNIT_LOCATION,
   URL_ADMIN,
   URL_DJANGO_ADMIN,
@@ -332,6 +333,22 @@ test.describe(
           await appAdmin.adminClicksMakeReservationAndChecksDialogOpens();
           await adminReservations.adminClosesDialogModal();
         });
+      }
+    );
+
+    test(
+      "Admin allocates a paid seasonal application round, ends its handling and sends the results",
+      { tag: ["@admin-test-data-set-5", "@admin-suite"] },
+      async ({ appAdmin, appCommon }) => {
+        // Each attempt has a round of its own, because an earlier attempt can leave its round half handled
+        const round = PAID_ROUNDS_IN_ALLOCATION[test.info().retry];
+        if (round === undefined) {
+          throw new Error(`PAID_ROUNDS_IN_ALLOCATION has no round for retry ${test.info().retry}`);
+        }
+
+        await appCommon.adminLogsInWithSuomiFi();
+        await appAdmin.adminAllocatesTheSectionOfTheApplicationRound(round);
+        await appAdmin.adminEndsTheHandlingAndSendsTheResultsOfTheApplicationRound(round);
       }
     );
   }

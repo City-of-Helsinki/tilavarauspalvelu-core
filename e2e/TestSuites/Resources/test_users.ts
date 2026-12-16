@@ -497,6 +497,21 @@ export const ADMIN_DATA_SETS: Record<string, AdminDataSet> = {
       djangoUsername: "u-lloau4zl65c3lpbpgamxa3edoa",
     },
   },
+  // TEST: "Admin allocates a paid seasonal application round, ends its handling and sends the results"
+  // DESCRIPTION: Handling of a paid seasonal application round
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-5": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
 };
 
 /** The data sets of the combined tests, by their `@combined-test-data-set-N` tag */

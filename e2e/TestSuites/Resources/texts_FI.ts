@@ -212,6 +212,30 @@ export const ADMIN_EDITOR_HAS_MATERIAL_FEE = "Varaukseen liittyy materiaalimaksu
 export const ADMIN_EDITOR_MATERIAL_FEE_FI = "Materiaalimaksun tiedot suomeksi";
 export const ADMIN_EDITOR_MATERIAL_FEE_SV = "Materiaalimaksun tiedot ruotsiksi";
 export const ADMIN_EDITOR_MATERIAL_FEE_EN = "Materiaalimaksun tiedot englanniksi";
+// A seasonal application round: the view link of its card on the list of rounds, and on its page the link to its
+// allocation view, the buttons that end its handling and send its results, their dialogs' headings and accept buttons,
+// the button that replaces them when the reservations can't be made, and the tab of the made reservations. The send
+// dialog's heading and accept button have the send button's name. The round's status shows on its card and its page.
+export const ADMIN_ROUND_VIEW = "Näytä";
+export const ADMIN_ROUND_ALLOCATE = "Jaa vuoroja";
+export const ADMIN_ROUND_END_HANDLING = "Päätä käsittely";
+export const ADMIN_ROUND_END_HANDLING_DIALOG = "Oletko varma, että haluat päättää käsittelyn";
+export const ADMIN_ROUND_END_HANDLING_ACCEPT = "Päätä käsittely ja luo varaukset";
+export const ADMIN_ROUND_SEND_RESULTS = "Lähetä varausvahvistukset";
+export const ADMIN_ROUND_CREATION_FAILED = "Varausten luonti epäonnistui";
+export const ADMIN_ROUND_MADE_RESERVATIONS_TAB = "Varatut vuorot";
+export const ADMIN_ROUND_STATUS_IN_ALLOCATION = "Käsittelyssä";
+export const ADMIN_ROUND_STATUS_RESULTS_SENT = "Lähetetty";
+// The allocation view: the selects of the form that picks the time, the button that gives a 2-hour time to the section
+// that asks for it, and the button that removes an allocation. The toast of an allocation has the section's name in
+// quotes between the start and the end.
+export const ADMIN_ALLOCATION_WEEKDAY = "Viikonpäivä";
+export const ADMIN_ALLOCATION_BEGINS = "Aloitusaika";
+export const ADMIN_ALLOCATION_ENDS = "Päättymisaika";
+export const ADMIN_ALLOCATION_ACCEPT_2_HOURS = "Jaa 2 t vuoro";
+export const ADMIN_ALLOCATION_REMOVE = "Poista";
+export const ADMIN_TOAST_ALLOCATING_START = "Vuoroa varaukselle";
+export const ADMIN_TOAST_ALLOCATING_END = "jaetaan.";
 // The opening hours service (Aukiolosovellus): the name of a new opening period's group of weekdays (ma–pe), the labels
 // of its fields, the labels of a time field's hours and minutes, and the toast after a save
 export const OPENING_HOURS_WEEKDAYS = "Maanantai-Perjantai aukioloajat";
