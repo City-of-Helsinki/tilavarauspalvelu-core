@@ -83,10 +83,10 @@ class ApplicationSubscriptionActions:
 
     def cancel(self) -> None:
         """
-        Cancel the webshop order of this draft subscription, and mark the subscription as cancelled.
+        Mark this draft subscription as cancelled. Works only with the mock webshop.
         Does nothing if the subscription is not a draft.
 
-        :raises ApplicationSubscriptionOrderCancellationError: The order could not be cancelled.
+        :raises ApplicationSubscriptionOrderCancellationError: The mock webshop is not enabled.
         """
         subscription = self.application_subscription
 
