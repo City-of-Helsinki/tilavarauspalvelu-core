@@ -33,8 +33,6 @@ from tilavarauspalvelu.models import (
 from tilavarauspalvelu.services.personal_data import SHORT_LIVED_MODELS
 
 __all__ = [
-    "COPY_FIRST_NAME",
-    "COPY_USERNAME_PREFIX",
     "EMPTIED_MODELS",
     "KEPT_USER_MODELS",
     "KEPT_USER_RELATION_MODELS",
@@ -44,8 +42,8 @@ __all__ = [
 
 
 # Not the names of `UserActions.anonymize`, because `reanonymize_users` and the inactivity rules look for those.
-COPY_USERNAME_PREFIX = "copy-user-"
-COPY_FIRST_NAME = "User"
+_COPY_USERNAME_PREFIX = "copy-user-"
+_COPY_FIRST_NAME = "User"
 
 
 EMPTIED_MODELS: frozenset[type[models.Model]] = frozenset({
@@ -181,8 +179,8 @@ def _scrub_users(*, secret: str) -> int:
     user_pk = Cast("pk", output_field=models.CharField())
 
     return users.update(
-        username=Concat(models.Value(COPY_USERNAME_PREFIX), user_pk, output_field=models.CharField()),
-        first_name=COPY_FIRST_NAME,
+        username=Concat(models.Value(_COPY_USERNAME_PREFIX), user_pk, output_field=models.CharField()),
+        first_name=_COPY_FIRST_NAME,
         last_name=user_pk,
         email="",
         password=make_password(None),

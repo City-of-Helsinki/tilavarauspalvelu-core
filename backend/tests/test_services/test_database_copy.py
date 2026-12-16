@@ -27,13 +27,7 @@ from tilavarauspalvelu.models import (
     UnitRole,
     User,
 )
-from tilavarauspalvelu.services.database_copy import (
-    COPY_FIRST_NAME,
-    COPY_USERNAME_PREFIX,
-    EMPTIED_MODELS,
-    KEPT_USER_MODELS,
-    KEPT_USER_RELATION_MODELS,
-)
+from tilavarauspalvelu.services.database_copy import EMPTIED_MODELS, KEPT_USER_MODELS, KEPT_USER_RELATION_MODELS
 from tilavarauspalvelu.services.personal_data import ANONYMIZED_MODELS, DELETED_MODELS, SHORT_LIVED_MODELS
 
 from tests.factories import (
@@ -259,8 +253,8 @@ def test_database_copy__users_and_roles_are_kept() -> None:
     scrub_database_copy()
 
     customer_after = User.objects.get(pk=customer.pk)
-    assert customer_after.username == f"{COPY_USERNAME_PREFIX}{customer.pk}"
-    assert customer_after.first_name == COPY_FIRST_NAME
+    assert customer_after.username == f"copy-user-{customer.pk}"
+    assert customer_after.first_name == "User"
     assert customer_after.last_name == str(customer.pk)
     assert customer_after.email == ""
     assert customer_after.has_usable_password() is False
