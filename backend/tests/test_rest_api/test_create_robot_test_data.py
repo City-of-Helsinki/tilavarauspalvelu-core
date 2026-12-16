@@ -1,4 +1,6 @@
+import datetime
 from contextlib import contextmanager
+from decimal import Decimal
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 from unittest.mock import patch
@@ -10,9 +12,10 @@ from django.db import DEFAULT_DB_ALIAS, connections
 from django.urls import reverse
 from freezegun import freeze_time
 
-from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
+from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice, Weekday
 from tilavarauspalvelu.management.commands.data_creation.create_robot_test_data import remove_existing_data
 from tilavarauspalvelu.models import (
+    AllocatedTimeSlot,
     Application,
     ApplicationRound,
     Equipment,
@@ -30,8 +33,10 @@ from tilavarauspalvelu.models import (
     ReservationUnitAccessType,
     ReservationUnitCancellationRule,
     ReservationUnitHierarchy,
+    ReservationUnitOption,
     ReservationUnitPricingGroup,
     Space,
+    SuitableTimeRange,
     TaxLevel,
     TaxLevelRate,
     TermsOfUse,
@@ -40,6 +45,7 @@ from tilavarauspalvelu.models import (
     UnitRole,
     User,
 )
+from tilavarauspalvelu.services.pricing.application_round_prices import check_application_round_prices
 from tilavarauspalvelu.tasks import create_robot_test_data_task
 from utils.date_utils import local_date, local_datetime
 from utils.db import advisory_lock_is_held, advisory_transaction_lock
@@ -189,16 +195,16 @@ def test_create_robot_test_data() -> None:
 
     assert Unit.objects.count() == 1
     assert UnitGroup.objects.count() == 1
-    assert ReservationUnit.objects.count() == 26
-    assert Space.objects.count() == 27
-    assert ReservationUnitPricingGroup.objects.count() == 26
-    assert PricingGroup.objects.count() == 26
-    assert PriceComponent.objects.count() == 26
-    assert ReservationUnitAccessType.objects.count() == 26
-    assert User.objects.count() == 42
-    assert ApplicationRound.objects.count() == 1
+    assert ReservationUnit.objects.count() == 27
+    assert Space.objects.count() == 28
+    assert ReservationUnitPricingGroup.objects.count() == 27
+    assert PricingGroup.objects.count() == 27
+    assert PriceComponent.objects.count() == 27
+    assert ReservationUnitAccessType.objects.count() == 27
+    assert User.objects.count() == 44
+    assert ApplicationRound.objects.count() == 3
     assert Reservation.objects.count() == 2
-    assert UnitRole.objects.count() == 2
+    assert UnitRole.objects.count() == 3
     assert GeneralRole.objects.count() == 1
 
 
@@ -269,6 +275,54 @@ def test_create_robot_test_data__application_round_is_open() -> None:
 
 @pytest.mark.slow
 @pytest.mark.django_db
+@freeze_time(local_datetime(2030, 1, 1, 12))
+def test_create_robot_test_data__paid_application_rounds_are_in_allocation() -> None:
+    create_robot_test_data_task.delay()
+
+    application_rounds = list(
+        ApplicationRound.objects.filter(name__startswith="Maksullinen kausivaraus käsittelyyn").order_by("name")
+    )
+    begin_times = [datetime.time(10), datetime.time(12)]
+    assert len(application_rounds) == len(begin_times)
+
+    for application_round, begin_time in zip(application_rounds, begin_times, strict=True):
+        assert application_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION
+
+        # Ten Tuesdays
+        assert application_round.reservation_period_begin_date == local_date(2030, 2, 5)
+        assert application_round.reservation_period_end_date == local_date(2030, 4, 15)
+
+        application = application_round.applications.get()
+        assert application.status == ApplicationStatusChoice.IN_ALLOCATION
+
+        option = ReservationUnitOption.objects.get(application_section__application=application)
+        time_range = SuitableTimeRange.objects.get(application_section__application=application)
+        assert time_range.day_of_the_week == Weekday.TUESDAY
+        assert time_range.begin_time == begin_time
+
+        # An allocation at the wished time passes the price check of ending the handling,
+        # and each of its reservations costs 40 euros.
+        AllocatedTimeSlot.objects.create(
+            reservation_unit_option=option,
+            day_of_the_week=time_range.day_of_the_week,
+            begin_time=time_range.begin_time,
+            end_time=time_range.end_time,
+        )
+        assert check_application_round_prices(application_round) == []
+
+        application_round.handled_at = local_datetime()
+        application_round.save(update_fields=["handled_at"])
+        application_round.actions.generate_reservations_from_allocations()
+
+        reservations = list(
+            Reservation.objects.filter(reservation_series__allocated_time_slot__reservation_unit_option=option)
+        )
+        assert len(reservations) == 10
+        assert [reservation.total_price for reservation in reservations] == [Decimal("40.00")] * 10
+
+
+@pytest.mark.slow
+@pytest.mark.django_db
 def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
     # Unit is recreated
     harakka = UnitFactory.create(name="Harakka, piilokoju", tprek_id="71677")
@@ -293,14 +347,14 @@ def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
     create_robot_test_data_task.delay()
 
     assert Unit.objects.count() == 1 + 1  # +1 unit for 'other_reservation'
-    assert ReservationUnit.objects.count() == 26 + 1  # +1 reservation unit for 'other_reservation'
-    assert Space.objects.count() == 27
-    assert ReservationUnitPricingGroup.objects.count() == 26
-    assert PricingGroup.objects.count() == 26
-    assert PriceComponent.objects.count() == 26
-    assert ReservationUnitAccessType.objects.count() == 26
-    assert User.objects.count() == 42 + 1  # +1 user for other entities
-    assert ApplicationRound.objects.count() == 1 + 1  # +1 application round for 'other_application'
+    assert ReservationUnit.objects.count() == 27 + 1  # +1 reservation unit for 'other_reservation'
+    assert Space.objects.count() == 28
+    assert ReservationUnitPricingGroup.objects.count() == 27
+    assert PricingGroup.objects.count() == 27
+    assert PriceComponent.objects.count() == 27
+    assert ReservationUnitAccessType.objects.count() == 27
+    assert User.objects.count() == 44 + 1  # +1 user for other entities
+    assert ApplicationRound.objects.count() == 3 + 1  # +1 application round for 'other_application'
     assert Reservation.objects.count() == 2 + 1  # +1 reservation for 'other_reservation'
 
     # Reservations in other units are not deleted
@@ -308,6 +362,44 @@ def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
 
     # Reservations in other application rounds are not deleted
     assert Application.objects.filter(pk=other_application.pk).exists()
+
+
+@pytest.mark.slow
+@pytest.mark.django_db
+def test_create_robot_test_data__remove_handled_paid_application_round_between_runs() -> None:
+    round_name = "Maksullinen kausivaraus käsittelyyn 1 (AUTOMAATIOTESTI ÄLÄ POISTA)"
+
+    create_robot_test_data_task.delay()
+
+    application_round = ApplicationRound.objects.get(name=round_name)
+    option = ReservationUnitOption.objects.get(application_section__application__application_round=application_round)
+    time_range = SuitableTimeRange.objects.get(application_section__application__application_round=application_round)
+    AllocatedTimeSlot.objects.create(
+        reservation_unit_option=option,
+        day_of_the_week=time_range.day_of_the_week,
+        begin_time=time_range.begin_time,
+        end_time=time_range.end_time,
+    )
+    application_round.handled_at = local_datetime()
+    application_round.save(update_fields=["handled_at"])
+    application_round.actions.generate_reservations_from_allocations()
+    application_round.sent_at = local_datetime()
+    application_round.save(update_fields=["sent_at"])
+
+    handled_reservations = Reservation.objects.filter(
+        reservation_series__allocated_time_slot__reservation_unit_option=option,
+    )
+    handled_reservation_pks = list(handled_reservations.values_list("pk", flat=True))
+    assert len(handled_reservation_pks) == 10
+
+    create_robot_test_data_task.delay()
+
+    application_round = ApplicationRound.objects.get(name=round_name)
+    assert application_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION
+    assert application_round.applications.get().status == ApplicationStatusChoice.IN_ALLOCATION
+    assert Reservation.objects.filter(pk__in=handled_reservation_pks).exists() is False
+    assert ReservationSeries.objects.count() == 0
+    assert AllocatedTimeSlot.objects.count() == 0
 
 
 @pytest.mark.slow
@@ -344,7 +436,7 @@ def test_create_robot_test_data__users_can_exist_before_run() -> None:
 
     create_robot_test_data_task.delay()
 
-    assert User.objects.count() == 42
+    assert User.objects.count() == 44
 
 
 @pytest.mark.slow
@@ -357,7 +449,7 @@ def test_create_robot_test_data__users_have_the_robot_password(settings: Setting
         user.username for user in users if not user.check_password(settings.ROBOT_TEST_DATA_USER_PASSWORD)
     ]
 
-    assert len(users) == 42
+    assert len(users) == 44
     assert users_without_robot_password == []
 
 
@@ -412,8 +504,8 @@ def test_create_robot_test_data__each_space_outside_the_hierarchies_is_its_own_t
     tree_fields = list(other_spaces.values_list("parent", "lft", "rght", "level"))
     tree_ids = set(other_spaces.values_list("tree_id", flat=True))
 
-    assert tree_fields == [(None, 1, 2, 0)] * 23
-    assert len(tree_ids) == 23
+    assert tree_fields == [(None, 1, 2, 0)] * 24
+    assert len(tree_ids) == 24
 
 
 @pytest.mark.slow
@@ -432,7 +524,7 @@ def test_create_robot_test_data__reservation_units_have_search_vectors() -> None
         )
     ]
 
-    assert len(reservation_units) == 26
+    assert len(reservation_units) == 27
     assert reservation_units_without_search_vectors == []
 
 
@@ -466,7 +558,7 @@ def test_remove_existing_data() -> None:
     assert OriginHaukiResource.objects.count() == 14
     assert PaymentProduct.objects.count() == 5
     assert PaymentAccounting.objects.count() == 1
-    assert User.objects.count() == 42  # Users are not removed
+    assert User.objects.count() == 44  # Users are not removed
 
 
 # Helpers
