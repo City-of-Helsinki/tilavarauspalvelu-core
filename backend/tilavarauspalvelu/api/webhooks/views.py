@@ -253,4 +253,12 @@ class WebhookSubscriptionViewSet(viewsets.ViewSet):
         except ApplicationSubscriptionConfirmError as error:
             return Response(data={"message": str(error)}, status=400)
 
-        return Response(data={"message": "Application subscription confirmed successfully"}, status=200)
+        msg = "Application subscription confirmed successfully"
+
+        # 'confirm()' refreshes the subscription from the database.
+        # Another subscription ID means that the application was confirmed with another subscription earlier.
+        # 'confirm()' logs the error, and a success response stops the webshop from sending the event again.
+        if application_subscription.subscription_id != subscription_id:
+            msg = "Application subscription is already confirmed with another subscription"
+
+        return Response(data={"message": msg}, status=200)
