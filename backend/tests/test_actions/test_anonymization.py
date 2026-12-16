@@ -418,6 +418,19 @@ def test_anonymization__application() -> None:
     assert application_without_identifier.organisation_identifier == ""
 
 
+def test_anonymization__application__updated_at_is_set() -> None:
+    user = create_user_to_anonymize()
+    with freeze_time("2024-01-01"):
+        application = ApplicationFactory.create(user=user)
+
+    with freeze_time("2024-02-01"):
+        user.actions.anonymize()
+        anonymized_at = local_datetime()
+
+    application = Application.objects.get(pk=application.pk)
+    assert application.updated_at == anonymized_at
+
+
 def test_anonymization__payment_order() -> None:
     user = create_user_to_anonymize()
     payment_order = PaymentOrderFactory.create(

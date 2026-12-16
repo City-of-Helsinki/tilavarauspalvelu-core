@@ -259,6 +259,7 @@ class UserActions:
         )
 
         applications.update(
+            updated_at=local_datetime(),
             additional_information=SENSITIVE_APPLICATION,
             working_memo=SENSITIVE_APPLICATION,
             contact_person_first_name=ANONYMIZED_FIRST_NAME,
