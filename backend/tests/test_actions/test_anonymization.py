@@ -47,6 +47,7 @@ from tilavarauspalvelu.models import (
     UnitRole,
     User,
 )
+from tilavarauspalvelu.models.user.actions import UserActions
 from tilavarauspalvelu.services.personal_data import (
     ANONYMIZED_MODELS,
     DELETED_MODELS,
@@ -66,6 +67,7 @@ from tests.factories import (
     UserSocialAuthFactory,
 )
 from tests.factories.application import ApplicationBuilder
+from tests.helpers import patch_method
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -888,3 +890,24 @@ def test_anonymization__reanonymize_users_command__dry_run() -> None:
 
     assert output.getvalue() == "Found 1 anonymized users.\n"
     assert User.objects.filter(pk=old_anonymized_user.pk).exists() is True
+
+
+def test_anonymization__reanonymize_users_command__continues_after_a_failing_user() -> None:
+    first_user = UserFactory.create(
+        username="anonymized-first", first_name=ANONYMIZED_FIRST_NAME, last_name=ANONYMIZED_LAST_NAME
+    )
+    second_user = UserFactory.create(username="anonymized-second", first_name="other", last_name="name")
+    User.objects.filter(pk=second_user.pk).update(first_name=ANONYMIZED_FIRST_NAME, last_name=ANONYMIZED_LAST_NAME)
+    output = io.StringIO()
+    errors = io.StringIO()
+
+    with patch_method(UserActions.anonymize, side_effect=RuntimeError("anony.mous@foo.com")):
+        call_command("reanonymize_users", stdout=output, stderr=errors)
+
+    assert errors.getvalue() == (
+        f"Failed to anonymize user {first_user.pk}: RuntimeError\n"
+        f"Failed to anonymize user {second_user.pk}: RuntimeError\n"
+    )
+    assert output.getvalue() == (
+        f"Found 2 anonymized users.\nDone. Anonymized 0 of 2 users.\nFailed users: {first_user.pk}, {second_user.pk}\n"
+    )
