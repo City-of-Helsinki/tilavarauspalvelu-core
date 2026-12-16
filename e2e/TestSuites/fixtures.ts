@@ -107,6 +107,12 @@ export const test = base.extend<
   state: async ({ pages }, use) => {
     await use(pages.state);
   },
+  adminAllocation: async ({ pages }, use) => {
+    await use(pages.adminAllocation);
+  },
+  adminApplicationRounds: async ({ pages }, use) => {
+    await use(pages.adminApplicationRounds);
+  },
   adminLandingpage: async ({ pages }, use) => {
     await use(pages.adminLandingpage);
   },

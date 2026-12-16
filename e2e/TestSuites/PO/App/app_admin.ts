@@ -4,6 +4,7 @@ import { NewReservationUnit } from "../../reservation-unit";
 import {
   ADMIN_REASON_REJECTED,
   ADMIN_REFUND_CHOICE_ALWAYS_REQUESTED_UNIT,
+  ADMIN_ROUND_STATUS_IN_ALLOCATION,
   ADMIN_STATUS_PROCESSED,
   ADMIN_TOAST_ACCESS_CODE_CHANGED,
   ADMIN_TOAST_APPROVED,
@@ -60,6 +61,7 @@ import {
   SINGLEBOOKING_SUBVENTED_PRICE_ADMIN_SIDE,
 } from "../../Resources/texts_FI";
 import { ALWAYS_PAID_UNIT_SUBVENTED_WITH_UNIT_LOCATION, TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
+import type { PaidRoundInAllocation } from "../../Resources/variables";
 
 /** The admin UI's top navigation links, which the permission checks look for */
 const ADMIN_LINKS = {
@@ -374,6 +376,35 @@ export class AppAdmin extends PageObject {
     );
     await editor.adminAddsAMaterialFeeToTheFuturePrice(CHANGED_FUTURE_PRICE_MATERIAL_FEE);
     await editor.adminPublishesTheReservationUnit();
+  }
+
+  // Seasonal application rounds
+  /**
+   * Opens the round from the list of rounds, and in its allocation view gives the round's only section the time that
+   * the section asks for. The section's application is then handled.
+   */
+  @step("app_admin.Admin Allocates The Section Of The Application Round")
+  async adminAllocatesTheSectionOfTheApplicationRound(round: PaidRoundInAllocation) {
+    const [weekday, begins, ends] = round.time;
+    await this.pages.adminNavigationMenu.adminNavigatesToApplicationRounds();
+    await this.pages.adminApplicationRounds.adminOpensTheApplicationRound(round.name, ADMIN_ROUND_STATUS_IN_ALLOCATION);
+    await this.pages.adminApplicationRounds.adminOpensTheAllocationOfTheRound();
+    await this.pages.adminAllocation.adminSelectsTheTime(weekday, begins, ends);
+    await this.pages.adminAllocation.adminAllocatesTheTimeToTheSection(round.section);
+  }
+
+  /**
+   * Opens the allocated round from the list of rounds, where it is still in allocation, ends its handling, which makes
+   * the section's reservations, and sends the results to the applicant. Then checks the made reservations' tab.
+   */
+  @step("app_admin.Admin Ends The Handling And Sends The Results Of The Application Round")
+  async adminEndsTheHandlingAndSendsTheResultsOfTheApplicationRound(round: PaidRoundInAllocation) {
+    const rounds = this.pages.adminApplicationRounds;
+    await this.pages.adminNavigationMenu.adminNavigatesToApplicationRounds();
+    await rounds.adminOpensTheApplicationRound(round.name, ADMIN_ROUND_STATUS_IN_ALLOCATION);
+    await rounds.adminEndsTheHandlingOfTheRound();
+    await rounds.adminSendsTheResultsOfTheRound(round.name);
+    await rounds.adminChecksTheMadeReservationsOfTheSection(round.section, round.madeTime);
   }
 
   // Access code

@@ -3,6 +3,8 @@
  * (`this.pages.customKeywords`). The tests get them as fixtures (`TestSuites/fixtures.ts`).
  */
 import type { Session } from "../lib/session";
+import { AdminAllocation } from "./PO/Admin/admin_allocation";
+import { AdminApplicationRounds } from "./PO/Admin/admin_application_rounds";
 import { AdminLandingpage } from "./PO/Admin/admin_landingpage";
 import { AdminMyUnits } from "./PO/Admin/admin_my_units";
 import { AdminNavigationMenu } from "./PO/Admin/admin_navigation_menu";
@@ -58,6 +60,8 @@ export class Pages {
     readonly state = new TestState()
   ) {}
 
+  readonly adminAllocation = new AdminAllocation(this);
+  readonly adminApplicationRounds = new AdminApplicationRounds(this);
   readonly adminLandingpage = new AdminLandingpage(this);
   readonly adminMyUnits = new AdminMyUnits(this);
   readonly adminNavigationMenu = new AdminNavigationMenu(this);

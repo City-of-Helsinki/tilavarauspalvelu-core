@@ -56,6 +56,25 @@ export const LINKED_UNIT_BOOKING_TIMES = [
 ] as const;
 export const RECURRING_UNIT_MALMI = "KAUSIVARAUS yksikkö Malmi (AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const RECURRING_UNIT_KESKUSTA = "KAUSIVARAUS yksikkö Keskusta (AUTOMAATIOTESTI ÄLÄ POISTA)";
+// The paid seasonal application rounds in allocation, one for each attempt of the admin's allocation test. A round has
+// one application, whose one section asks for a 2-hour time on Tuesdays, and the round's table of made reservations
+// writes the time with a short weekday. The rounds share their reservation unit, so each round has its own time, which
+// an earlier attempt's reservations don't block. The two rounds cover 1 retry (RETRIES).
+export const PAID_ROUNDS_IN_ALLOCATION = [
+  {
+    name: "Maksullinen kausivaraus käsittelyyn 1 (AUTOMAATIOTESTI ÄLÄ POISTA)",
+    section: "Tiistain vuoro 1",
+    time: ["Tiistai", "10:00", "12:00"],
+    madeTime: "Ti 10:00–12:00",
+  },
+  {
+    name: "Maksullinen kausivaraus käsittelyyn 2 (AUTOMAATIOTESTI ÄLÄ POISTA)",
+    section: "Tiistain vuoro 2",
+    time: ["Tiistai", "12:00", "14:00"],
+    madeTime: "Ti 12:00–14:00",
+  },
+] as const;
+export type PaidRoundInAllocation = (typeof PAID_ROUNDS_IN_ALLOCATION)[number];
 export const UNIT_LOCATION = "Harakka, piilokoju";
 export const UNIT_NAME_FOR_PICTURE_TEST = "Maksuton Mankeli";
 // The space of the reservation unit that the admin creates: the part space of the test data's space hierarchy.
