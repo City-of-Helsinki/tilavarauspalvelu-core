@@ -22,7 +22,7 @@ from .create_reservation_related_things import (
 from .create_reservation_units import _create_reservation_units
 from .create_reservations import _create_reservation_series, _create_reservations
 from .create_seasonal_booking import _create_application_rounds
-from .create_users import _create_users
+from .create_users import _create_anonymized_user_data, _create_users
 from .utils import defer_reservation_unit_create_operations, with_logs
 
 
@@ -87,6 +87,7 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
     _set_user_roles()
 
     _create_shared_pricing_group(tax_levels=tax_levels)
+    _create_anonymized_user_data()
     _create_reservation_price_lines()
 
     # One merchant for every unit, so that one merchant in Verkkokauppa is enough for all paid reservation units.
