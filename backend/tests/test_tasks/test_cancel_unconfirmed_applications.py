@@ -30,7 +30,7 @@ from tests.helpers import as_mock, patch_method
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
-    from pytest_django import Settings
+    from pytest_django import DjangoAssertNumQueries, Settings
 
     from tilavarauspalvelu.models import Application
 
@@ -239,6 +239,30 @@ def test_cancel_unconfirmed_applications__free_application(
     assert reservation.state == ReservationStateChoice.CONFIRMED
 
     assert len(outbox) == 0
+
+
+@freeze_time(NOW)
+def test_cancel_unconfirmed_applications__no_future_reservations_are_not_checked(
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    application = create_application_with_reservation(
+        confirmation_deadline=DEADLINE_PASSED,
+        begins_at=local_datetime(2024, 1, 1, 10),
+    )
+    series = ReservationSeriesFactory.create(
+        allocated_time_slot__reservation_unit_option__application_section__application=application,
+    )
+    ReservationFactory.create(
+        reservation_series=series,
+        state=ReservationStateChoice.CANCELLED,
+        begins_at=FUTURE_RESERVATION_BEGINS_AT,
+        ends_at=FUTURE_RESERVATION_BEGINS_AT + datetime.timedelta(hours=1),
+        price_lines__amount=Decimal(10),
+    )
+
+    # One query cancels the draft subscriptions, and one query finds the applications to check.
+    with django_assert_num_queries(2):
+        cancel_unconfirmed_applications_task()
 
 
 @patch_method(SentryLogger.log_exception)
