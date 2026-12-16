@@ -1,5 +1,6 @@
 import contextlib
 import datetime
+import io
 import uuid
 from typing import TYPE_CHECKING, Any
 
@@ -10,6 +11,7 @@ from django.apps import apps
 from django.contrib.admin.models import CHANGE
 from django.contrib.admin.models import LogEntry as AdminLogEntry
 from django.contrib.contenttypes.models import ContentType
+from django.core.management import call_command
 from django.db import models
 from django.test import override_settings
 from freezegun import freeze_time
@@ -828,3 +830,61 @@ def test_anonymization__anonymize_inactive_users__skips_anonymized_user() -> Non
     User.objects.anonymize_inactive_users()
 
     assert User.objects.filter(pk=anonymized_user.pk).exists() is True
+
+
+# ── Reanonymize command ──
+
+
+def test_anonymization__reanonymize_users_command() -> None:
+    # The factory gets an existing user by name, so make the old user before the shared one.
+    old_anonymized_user = UserFactory.create(
+        username=f"anonymized-{uuid.uuid4()}",
+        first_name=ANONYMIZED_FIRST_NAME,
+        last_name=ANONYMIZED_LAST_NAME,
+        email="ANON.ANONYMIZED@anonymized.net",
+        is_active=False,
+    )
+    anonymized_user = User.objects.get_anonymized_user()
+    reservation = ReservationFactory.create(
+        user=old_anonymized_user,
+        reservee_identifier="1234567-8",
+        reservee_organisation_name="Anony Oy",
+    )
+    old_role_log_entry = LogEntry.objects.create(
+        content_type=ContentType.objects.get_for_model(UnitRole),
+        object_pk="999",
+        object_id=999,
+        object_repr="Unit Role 'ADMIN' for anony mous (anony.mous@foo.com)",
+        action=LogEntry.Action.CREATE,
+        changes={"user": ["None", str(old_anonymized_user.pk)]},
+    )
+    other_user = UserFactory.create(first_name="other")
+
+    call_command("reanonymize_users", stdout=io.StringIO())
+
+    assert User.objects.filter(pk=old_anonymized_user.pk).exists() is False
+    assert User.objects.filter(pk=anonymized_user.pk).exists() is True
+    assert User.objects.filter(pk=other_user.pk).exists() is True
+
+    reservation = Reservation.objects.get(pk=reservation.pk)
+    assert reservation.user == anonymized_user
+    assert reservation.reservee_identifier == ANONYMIZED
+    assert reservation.reservee_organisation_name == ANONYMIZED
+
+    old_role_log_entry = LogEntry.objects.get(pk=old_role_log_entry.pk)
+    assert old_role_log_entry.object_repr == ANONYMIZED
+    assert old_role_log_entry.changes == {}
+
+
+def test_anonymization__reanonymize_users_command__dry_run() -> None:
+    old_anonymized_user = UserFactory.create(
+        username=f"anonymized-{uuid.uuid4()}",
+        first_name=ANONYMIZED_FIRST_NAME,
+        last_name=ANONYMIZED_LAST_NAME,
+    )
+    output = io.StringIO()
+
+    call_command("reanonymize_users", "--dry-run", stdout=output)
+
+    assert output.getvalue() == "Found 1 anonymized users.\n"
+    assert User.objects.filter(pk=old_anonymized_user.pk).exists() is True
