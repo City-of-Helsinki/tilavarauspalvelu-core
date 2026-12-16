@@ -613,6 +613,8 @@ class Common(Environment):
     PRUNE_RESERVATIONS_OLDER_THAN_MINUTES = 10
     REMOVE_RESERVATION_STATS_OLDER_THAN_YEARS = 5
     REMOVE_EXPIRED_APPLICATIONS_OLDER_THAN_DAYS = 365
+    # Longer than the lifetime of any access token. helusers checks the events only for tokens that have not expired.
+    REMOVE_OIDC_LOGOUT_EVENTS_OLDER_THAN_DAYS = 30
     TEXT_SEARCH_CACHE_TIME_DAYS = 30
     USER_IS_ADULT_AT_AGE = 18
     MAXIMUM_SECTIONS_PER_APPLICATION = 100

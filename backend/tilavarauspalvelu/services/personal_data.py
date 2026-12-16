@@ -377,7 +377,6 @@ ANONYMIZED_MODELS: dict[type[models.Model], AnonymizedModel] = {
 
 DELETED_MODELS: frozenset[type[models.Model]] = frozenset({
     GeneralRole,
-    OIDCBackChannelLogoutEvent,
     ProfileUser,
     UnitRole,
     UnitRole.unit_groups.through,
@@ -394,6 +393,8 @@ DELETED_MODELS: frozenset[type[models.Model]] = frozenset({
 SHORT_LIVED_MODELS: frozenset[type[models.Model]] = frozenset({
     # Deleted after sending, or when `valid_until` passes.
     EmailMessage,
+    # `delete_old_oidc_logout_events_task` deletes old rows. `UserActions.anonymize` deletes the rows of the user.
+    OIDCBackChannelLogoutEvent,
     # A failed task stores its exception message, which can contain personal data.
     # Task arguments are not stored, because `CELERY_RESULT_EXTENDED` is not set.
     # The `celery.backend_cleanup` task of the beat scheduler deletes results after `result_expires` (one day).
