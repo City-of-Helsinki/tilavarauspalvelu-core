@@ -1,6 +1,7 @@
 import datetime
 import io
 from decimal import Decimal
+from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
@@ -574,17 +575,38 @@ def test_create_paid_manual_test_round_in_allocation__round_can_be_handled(
 
     applications = Application.objects.filter(application_round=application_round).select_related("user")
     expected_emails = sorted(
-        (
-            [application.user.email],
-            f"You can view and confirm your application at: https://fake.varaamo.hel.fi/applications/{application.pk}/view",
-        )
-        for application in applications
+        ([application.user.email], paid_email_text(application_pk=application.pk)) for application in applications
     )
-    sent_emails = sorted(
-        (message.bcc, next(line for line in message.body.splitlines() if line.startswith("You can view and confirm")))
-        for message in outbox
-    )
+    sent_emails = sorted((message.bcc, message.body) for message in outbox)
     assert sent_emails == expected_emails
+
+
+def paid_email_text(*, application_pk: int) -> str:
+    body = (
+        "Your application has been processed. "
+        "Your application has paid reservations. "
+        "Confirm your application by 31.1.2030 12:00. "
+        "If you do not confirm it by the deadline, its reservations will be cancelled."
+    )
+    link = f"https://fake.varaamo.hel.fi/applications/{application_pk}/view"
+
+    return cleandoc(
+        f"""
+        Hi
+
+        {body}
+
+        You can view and confirm your application at: {link}
+
+        Thank you for choosing Varaamo!
+        Kind regards
+        Varaamo
+
+        This is an automated message, please do not reply. Contact us: https://fake.varaamo.hel.fi/feedback?lang=fi.
+
+        Book the city's premises and equipment for your use at https://fake.varaamo.hel.fi.
+        """
+    )
 
 
 def test_create_paid_manual_test_round_in_allocation__hall_and_its_halves_block_each_other(
