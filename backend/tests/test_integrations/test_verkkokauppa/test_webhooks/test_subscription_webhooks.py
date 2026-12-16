@@ -156,6 +156,44 @@ def test_subscription_webhook__repeated_event_does_nothing(
 
 @patch_method(VerkkokauppaAPIClient.request)
 @patch_method(SentryLogger.log_message)
+def test_subscription_webhook__second_subscription_for_confirmed_application(
+    api_client: APIClient,
+    settings: Settings,
+    outbox: list[EmailMultiAlternatives],
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    settings.SEND_EMAILS = True
+    as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
+        status_code=200,
+        json_data=get_subscription_order_response,
+    )
+    confirmed_at = local_datetime()
+    confirmed_subscription_id = uuid.uuid4()
+    subscription = create_draft_subscription()
+    subscription.status = ApplicationSubscriptionStatus.CONFIRMED
+    subscription.subscription_id = confirmed_subscription_id
+    subscription.confirmed_at = confirmed_at
+    subscription.save(update_fields=["status", "subscription_id", "confirmed_at"])
+
+    with django_capture_on_commit_callbacks(execute=True):
+        response = api_client.post(reverse("subscription-list"), data=subscription_created_event, format="json")
+
+    assert response.status_code == 200, response.data
+    assert response.data == {"message": "Application subscription is already confirmed with another subscription"}
+
+    subscription = ApplicationSubscription.objects.get(pk=subscription.pk)
+    assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
+    assert subscription.subscription_id == confirmed_subscription_id
+    assert subscription.confirmed_at == confirmed_at
+
+    assert len(outbox) == 0
+
+    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_args.kwargs["level"] == "error"
+
+
+@patch_method(VerkkokauppaAPIClient.request)
+@patch_method(SentryLogger.log_message)
 def test_subscription_webhook__cancelled_subscription(api_client: APIClient) -> None:
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(
         status_code=200,
