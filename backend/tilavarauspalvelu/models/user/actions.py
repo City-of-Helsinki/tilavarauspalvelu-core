@@ -1,53 +1,54 @@
 import dataclasses
 import operator
-import uuid
 from functools import reduce
-from typing import TYPE_CHECKING
 
+from auditlog.context import disable_auditlog
 from auditlog.models import LogEntry
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
-from django.db import models
+from django.contrib.admin.models import LogEntry as AdminLogEntry
+from django.contrib.contenttypes.models import ContentType
+from django.db import models, transaction
 from django.db.models.functions import Upper
+from helusers.models import OIDCBackChannelLogoutEvent
 from lookup_property import L
-from social_django.models import UserSocialAuth
 
+from tilavarauspalvelu.constants import (
+    ANONYMIZED,
+    ANONYMIZED_FIRST_NAME,
+    ANONYMIZED_LAST_NAME,
+    ANONYMIZED_USER_USERNAME,
+    SENSITIVE_APPLICATION,
+    SENSITIVE_RESERVATION,
+)
 from tilavarauspalvelu.enums import (
     ApplicationStatusChoice,
     OrderStatus,
-    ReservationNotification,
     ReservationStateChoice,
     ReservationTypeChoice,
     UserRoleChoice,
 )
+from tilavarauspalvelu.exceptions import AnonymizedUserError
 from tilavarauspalvelu.models import (
     Application,
     ApplicationSection,
     GeneralRole,
+    PaymentOrder,
+    PersonalInfoViewLog,
     Reservation,
     ReservationSeries,
+    ReservationStatistic,
     Unit,
     UnitRole,
+    User,
 )
+from tilavarauspalvelu.services.personal_data import ANONYMIZED_MODELS
 from tilavarauspalvelu.typing import UserAnonymizationInfo
 from utils.date_utils import local_date, local_datetime
-
-if TYPE_CHECKING:
-    from collections.abc import Iterable
-
-    from .model import User
-
 
 __all__ = [
     "UserActions",
 ]
-
-
-ANONYMIZED_FIRST_NAME = "ANON"
-ANONYMIZED_LAST_NAME = "ANONYMIZED"
-ANONYMIZED = "Anonymized"
-SENSITIVE_RESERVATION = "Sensitive data of this reservation has been anonymized by a script"
-SENSITIVE_APPLICATION = "Sensitive data of this application has been anonymized by a script"
 
 
 @dataclasses.dataclass(slots=True, frozen=True)
@@ -55,103 +56,304 @@ class UserActions:
     user: User
 
     def anonymize(self) -> None:
-        self.anonymize_user()
-        self.anonymize_user_applications()
-        self.anonymize_user_reservations()
+        """Remove the personal data of the user. See `.agents/docs/backend-gdpr.md`."""
+        if self.user.username == ANONYMIZED_USER_USERNAME:
+            msg = "The shared anonymized user cannot be anonymized."
+            raise AnonymizedUserError(msg)
 
-    def anonymize_user(self) -> None:
-        self.user.first_name = ANONYMIZED_FIRST_NAME
-        self.user.last_name = ANONYMIZED_LAST_NAME
-        self.user.email = f"{self.user.first_name}.{self.user.last_name}@anonymized.net"
-        self.user.uuid = uuid.uuid4()
-        self.user.username = f"anonymized-{self.user.uuid}"
-        self.user.date_of_birth = None
-        self.user.reservation_notification = ReservationNotification.NONE
-        self.user.is_active = False
-        self.user.is_superuser = False
-        self.user.is_staff = False
-        self.user.profile_id = ""
-        self.user.save()
+        with transaction.atomic():
+            anonymized_user = User.objects.get_anonymized_user()
 
-        self.user.ad_groups.clear()
+            self.anonymize_user_audit_logs(anonymized_user=anonymized_user)
+            self.log_anonymization()
+            self.anonymize_user_applications()
+            self.anonymize_user_reservations()
+            self.anonymize_user_payment_orders()
+            self.anonymize_user_personal_info_view_logs()
+            self.move_user_rows_to_anonymized_user(anonymized_user=anonymized_user)
+            self.anonymize_user_statistics()
+            self.delete_user()
 
-        GeneralRole.objects.filter(user=self.user).delete()
-        UnitRole.objects.filter(user=self.user).delete()
-        UserSocialAuth.objects.filter(user=self.user).delete()
-
-    def anonymize_user_reservations(self) -> None:
-        reservations: Iterable[Reservation] = Reservation.objects.filter(user=self.user).exclude(
-            type__in=ReservationTypeChoice.should_not_anonymize,
+    def anonymize_user_audit_logs(self, *, anonymized_user: User) -> None:
+        reservations = Reservation.objects.filter(user=self.user)
+        anonymized_reservations = reservations.exclude(type__in=ReservationTypeChoice.should_not_anonymize)
+        staff_reservations = reservations.filter(type__in=ReservationTypeChoice.should_not_anonymize)
+        reservation_series = ReservationSeries.objects.filter(user=self.user)
+        anonymized_reservation_series = reservation_series.filter(
+            pk__in=anonymized_reservations.values("reservation_series"),
         )
-        reservation_series = ReservationSeries.objects.filter(reservations__in=reservations)
+        staff_reservation_series = reservation_series.exclude(pk__in=anonymized_reservation_series)
+        applications = Application.objects.filter(user=self.user)
+        application_sections = ApplicationSection.objects.filter(application__user=self.user)
+        payment_orders = PaymentOrder.objects.filter(reservation__user=self.user)
 
-        for reservation in reservations:
-            reservation.name = ANONYMIZED
-            reservation.description = ANONYMIZED
-            reservation.reservee_first_name = self.user.first_name
-            reservation.reservee_last_name = self.user.last_name
-            reservation.reservee_email = self.user.email
-            reservation.reservee_phone = ""
-            reservation.reservee_address_zip = "99999"
-            reservation.working_memo = ""
-            reservation.free_of_charge_reason = SENSITIVE_RESERVATION
-            reservation.cancel_details = SENSITIVE_RESERVATION
-            reservation.handling_details = SENSITIVE_RESERVATION
-
-        for series in reservation_series:
-            series.name = ANONYMIZED
-            series.description = ANONYMIZED
-
-        Reservation.objects.bulk_update(
-            reservations,
-            [
-                "name",
-                "description",
-                "reservee_first_name",
-                "reservee_last_name",
-                "reservee_email",
-                "reservee_phone",
-                "reservee_address_zip",
-                "working_memo",
-                "free_of_charge_reason",
-                "cancel_details",
-                "handling_details",
-            ],
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(anonymized_reservations),
+            personal_fields=ANONYMIZED_MODELS[Reservation].personal_fields,
+        )
+        # Staff and blocked reservations keep their content, so only the link to the user is removed from their logs.
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(staff_reservations),
+            personal_fields=frozenset({"user"}),
+        )
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(anonymized_reservation_series),
+            personal_fields=ANONYMIZED_MODELS[ReservationSeries].personal_fields,
+        )
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(staff_reservation_series),
+            personal_fields=frozenset({"user"}),
+        )
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(applications),
+            personal_fields=ANONYMIZED_MODELS[Application].personal_fields,
+        )
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(application_sections),
+            personal_fields=ANONYMIZED_MODELS[ApplicationSection].personal_fields,
+        )
+        _remove_personal_data_from_log_entries(
+            log_entries=LogEntry.objects.get_for_objects(payment_orders),
+            personal_fields=ANONYMIZED_MODELS[PaymentOrder].personal_fields,
         )
 
-        ReservationSeries.objects.bulk_update(
-            reservation_series,
-            [
-                "name",
-                "description",
-            ],
+        # A role can be deleted already, and the resilient logger deletes sent log rows, such as creation rows.
+        # So find the roles both from the current rows and from the creation logs.
+        unit_role_log_entries = LogEntry.objects.filter(content_type=ContentType.objects.get_for_model(UnitRole))
+        unit_role_creation_log_entries = unit_role_log_entries.filter(changes__user__contains=[str(self.user.pk)])
+        unit_role_pks = {
+            *UnitRole.objects.filter(user=self.user).values_list("pk", flat=True),
+            *unit_role_creation_log_entries.values_list("object_id", flat=True),
+        }
+        _remove_personal_data_from_log_entries(
+            log_entries=unit_role_log_entries.filter(object_id__in=unit_role_pks),
+            personal_fields=frozenset({"user"}),
         )
 
-        LogEntry.objects.get_for_objects(reservations).delete()
-        LogEntry.objects.get_for_objects(reservation_series).delete()
+        general_role_log_entries = LogEntry.objects.filter(content_type=ContentType.objects.get_for_model(GeneralRole))
+        general_role_creation_log_entries = general_role_log_entries.filter(
+            changes__user__contains=[str(self.user.pk)],
+        )
+        general_role_pks = {
+            *GeneralRole.objects.filter(user=self.user).values_list("pk", flat=True),
+            *general_role_creation_log_entries.values_list("object_id", flat=True),
+        }
+        _remove_personal_data_from_log_entries(
+            log_entries=general_role_log_entries.filter(object_id__in=general_role_pks),
+            personal_fields=frozenset({"user"}),
+        )
+
+        # The roles of other users keep their content. Only the link to this user as the assigner is removed.
+        _remove_assigner_from_log_entries(
+            log_entries=unit_role_log_entries.filter(changes__assigner__contains=[str(self.user.pk)]),
+        )
+        _remove_assigner_from_log_entries(
+            log_entries=general_role_log_entries.filter(changes__assigner__contains=[str(self.user.pk)]),
+        )
+
+        LogEntry.objects.filter(actor=self.user).update(
+            actor=anonymized_user,
+            actor_email="",
+            remote_addr=None,
+            remote_port=None,
+        )
+
+        _remove_personal_data_from_admin_log_entries(model=User, object_pks={self.user.pk})
+        _remove_personal_data_from_admin_log_entries(
+            model=Reservation,
+            object_pks=set(anonymized_reservations.values_list("pk", flat=True)),
+        )
+        _remove_personal_data_from_admin_log_entries(
+            model=ReservationSeries,
+            object_pks=set(anonymized_reservation_series.values_list("pk", flat=True)),
+        )
+        _remove_personal_data_from_admin_log_entries(
+            model=Application,
+            object_pks=set(applications.values_list("pk", flat=True)),
+        )
+        _remove_personal_data_from_admin_log_entries(model=UnitRole, object_pks=unit_role_pks)
+        _remove_personal_data_from_admin_log_entries(model=GeneralRole, object_pks=general_role_pks)
+        AdminLogEntry.objects.filter(user=self.user).update(user=anonymized_user)
+
+    def log_anonymization(self) -> None:
+        """Write an audit log entry for each changed or deleted object. The entries name the fields, not the values."""
+        reservations = Reservation.objects.filter(user=self.user)
+        anonymized_reservations = reservations.exclude(type__in=ReservationTypeChoice.should_not_anonymize)
+        staff_reservations = reservations.filter(type__in=ReservationTypeChoice.should_not_anonymize)
+        reservation_series = ReservationSeries.objects.filter(user=self.user)
+        anonymized_reservation_series = reservation_series.filter(
+            pk__in=anonymized_reservations.values("reservation_series"),
+        )
+        staff_reservation_series = reservation_series.exclude(pk__in=anonymized_reservation_series)
+        applications = Application.objects.filter(user=self.user)
+        application_sections = ApplicationSection.objects.filter(application__user=self.user)
+        payment_orders = PaymentOrder.objects.filter(reservation__user=self.user)
+        unit_roles = UnitRole.objects.filter(user=self.user)
+        general_roles = GeneralRole.objects.filter(user=self.user)
+
+        log_entries = [
+            *_build_anonymization_log_entries(
+                queryset=anonymized_reservations,
+                action=LogEntry.Action.UPDATE,
+                fields=ANONYMIZED_MODELS[Reservation].personal_fields,
+            ),
+            *_build_anonymization_log_entries(
+                queryset=staff_reservations,
+                action=LogEntry.Action.UPDATE,
+                fields=frozenset({"user"}),
+            ),
+            *_build_anonymization_log_entries(
+                queryset=anonymized_reservation_series,
+                action=LogEntry.Action.UPDATE,
+                fields=ANONYMIZED_MODELS[ReservationSeries].personal_fields,
+            ),
+            *_build_anonymization_log_entries(
+                queryset=staff_reservation_series,
+                action=LogEntry.Action.UPDATE,
+                fields=frozenset({"user"}),
+            ),
+            *_build_anonymization_log_entries(
+                queryset=applications,
+                action=LogEntry.Action.UPDATE,
+                fields=ANONYMIZED_MODELS[Application].personal_fields,
+            ),
+            *_build_anonymization_log_entries(
+                queryset=application_sections,
+                action=LogEntry.Action.UPDATE,
+                fields=ANONYMIZED_MODELS[ApplicationSection].personal_fields,
+            ),
+            *_build_anonymization_log_entries(
+                queryset=payment_orders,
+                action=LogEntry.Action.UPDATE,
+                fields=ANONYMIZED_MODELS[PaymentOrder].personal_fields,
+            ),
+            *_build_anonymization_log_entries(
+                queryset=unit_roles,
+                action=LogEntry.Action.DELETE,
+                fields=frozenset(),
+            ),
+            *_build_anonymization_log_entries(
+                queryset=general_roles,
+                action=LogEntry.Action.DELETE,
+                fields=frozenset(),
+            ),
+        ]
+
+        LogEntry.objects.bulk_create(log_entries, batch_size=1000)
 
     def anonymize_user_applications(self) -> None:
-        application_sections = ApplicationSection.objects.filter(application__user=self.user)
         applications = Application.objects.filter(user=self.user)
+        application_sections = ApplicationSection.objects.filter(application__user=self.user)
 
         application_sections.update(
             name=SENSITIVE_APPLICATION,
             multiple_reservations_per_day_wish=SENSITIVE_APPLICATION,
+            sport_other=models.Case(
+                models.When(sport_other="", then=models.Value("")),
+                default=models.Value(ANONYMIZED),
+            ),
+            league_level=models.Case(
+                models.When(league_level="", then=models.Value("")),
+                default=models.Value(ANONYMIZED),
+            ),
         )
+
         applications.update(
             additional_information=SENSITIVE_APPLICATION,
             working_memo=SENSITIVE_APPLICATION,
-            contact_person_first_name=self.user.first_name,
-            contact_person_last_name=self.user.last_name,
-            contact_person_email=self.user.email,
+            contact_person_first_name=ANONYMIZED_FIRST_NAME,
+            contact_person_last_name=ANONYMIZED_LAST_NAME,
+            contact_person_email=None,
             contact_person_phone_number="",
             billing_street_address=ANONYMIZED,
             billing_post_code="99999",
             billing_city=ANONYMIZED,
+            organisation_name=ANONYMIZED,
+            organisation_email=None,
+            # Keep an empty identifier empty. Reports use it to tell unregistered associations apart.
+            organisation_identifier=models.Case(
+                models.When(organisation_identifier="", then=models.Value("")),
+                default=models.Value(ANONYMIZED),
+            ),
+            organisation_core_business=SENSITIVE_APPLICATION,
+            organisation_street_address=ANONYMIZED,
+            organisation_post_code="99999",
+            organisation_city=ANONYMIZED,
         )
 
-        LogEntry.objects.get_for_objects(application_sections).delete()
-        LogEntry.objects.get_for_objects(applications).delete()
+    def anonymize_user_reservations(self) -> None:
+        reservations = Reservation.objects.filter(user=self.user).exclude(
+            type__in=ReservationTypeChoice.should_not_anonymize,
+        )
+        reservation_series = ReservationSeries.objects.filter(pk__in=reservations.values("reservation_series"))
+
+        reservations.update(
+            name=ANONYMIZED,
+            description=ANONYMIZED,
+            reservee_first_name=ANONYMIZED_FIRST_NAME,
+            reservee_last_name=ANONYMIZED_LAST_NAME,
+            reservee_email=None,
+            reservee_phone="",
+            reservee_address_zip="99999",
+            reservee_organisation_name=ANONYMIZED,
+            # Keep an empty identifier empty. Statistics use it to tell unregistered associations apart.
+            reservee_identifier=models.Case(
+                models.When(reservee_identifier="", then=models.Value("")),
+                default=models.Value(ANONYMIZED),
+            ),
+            working_memo="",
+            free_of_charge_reason=SENSITIVE_RESERVATION,
+            cancel_details=SENSITIVE_RESERVATION,
+            handling_details=SENSITIVE_RESERVATION,
+        )
+
+        reservation_series.update(
+            name=ANONYMIZED,
+            description=ANONYMIZED,
+        )
+
+    def anonymize_user_payment_orders(self) -> None:
+        PaymentOrder.objects.filter(reservation__user=self.user).update(reservation_user_uuid=None)
+
+    def anonymize_user_personal_info_view_logs(self) -> None:
+        PersonalInfoViewLog.objects.filter(viewer_user=self.user).update(
+            viewer_username=ANONYMIZED,
+            viewer_user_email="",
+            viewer_user_full_name=ANONYMIZED,
+        )
+
+    def move_user_rows_to_anonymized_user(self, *, anonymized_user: User) -> None:
+        Reservation.objects.filter(user=self.user).update(user=anonymized_user)
+        ReservationSeries.objects.filter(user=self.user).update(user=anonymized_user)
+        Application.objects.filter(user=self.user).update(user=anonymized_user)
+
+    def anonymize_user_statistics(self) -> None:
+        statistics = ReservationStatistic.objects.filter(reservee_uuid=str(self.user.tvp_uuid))
+        reservation_pks = list(statistics.exclude(reservation=None).values_list("reservation", flat=True))
+
+        # Statistics of deleted reservations are kept too, so they cannot be built again from a reservation.
+        statistics.update(
+            reservee_uuid="",
+            reservee_language="",
+            reservee_address_zip="",
+            reservee_id=models.Case(
+                models.When(reservee_id="", then=models.Value("")),
+                default=models.Value(ANONYMIZED),
+            ),
+            reservee_organisation_name=models.Case(
+                models.When(reservee_organisation_name="", then=models.Value("")),
+                default=models.Value(ANONYMIZED),
+            ),
+        )
+
+        Reservation.objects.filter(pk__in=reservation_pks).upsert_statistics()
+
+    def delete_user(self) -> None:
+        OIDCBackChannelLogoutEvent.objects.filter(sub=str(self.user.uuid)).delete()
+
+        # `log_anonymization` already logged the role deletions without personal data.
+        with disable_auditlog():
+            self.user.delete()
 
     def can_anonymize(self) -> UserAnonymizationInfo:
         month_ago = local_datetime() - relativedelta(months=1)
@@ -311,3 +513,75 @@ class UserActions:
 
         if role_units_to_add:
             UnitRoleUnit.objects.bulk_create(role_units_to_add)
+
+
+# Internals
+
+
+def _remove_personal_data_from_log_entries(
+    *,
+    log_entries: models.QuerySet[LogEntry],
+    personal_fields: frozenset[str],
+) -> None:
+    entries_to_update: list[LogEntry] = []
+
+    for log_entry in log_entries:
+        if isinstance(log_entry.changes, dict):
+            log_entry.changes = {
+                field_name: change
+                for field_name, change in log_entry.changes.items()
+                if field_name not in personal_fields
+            }
+
+        log_entry.object_repr = ANONYMIZED
+        log_entry.changes_text = ""
+        log_entry.serialized_data = None
+        entries_to_update.append(log_entry)
+
+    LogEntry.objects.bulk_update(
+        entries_to_update,
+        fields=["changes", "object_repr", "changes_text", "serialized_data"],
+        batch_size=1000,
+    )
+
+
+def _remove_personal_data_from_admin_log_entries(*, model: type[models.Model], object_pks: set[int]) -> None:
+    content_type = ContentType.objects.get_for_model(model)
+    object_ids = [str(pk) for pk in object_pks]
+
+    AdminLogEntry.objects.filter(content_type=content_type, object_id__in=object_ids).update(
+        object_repr=ANONYMIZED,
+        change_message="",
+    )
+
+
+def _remove_assigner_from_log_entries(*, log_entries: models.QuerySet[LogEntry]) -> None:
+    entries_to_update: list[LogEntry] = []
+
+    for log_entry in log_entries:
+        if isinstance(log_entry.changes, dict):
+            log_entry.changes.pop("assigner", None)
+            entries_to_update.append(log_entry)
+
+    LogEntry.objects.bulk_update(entries_to_update, fields=["changes"], batch_size=1000)
+
+
+def _build_anonymization_log_entries(
+    *,
+    queryset: models.QuerySet,
+    action: int,
+    fields: frozenset[str],
+) -> list[LogEntry]:
+    content_type = ContentType.objects.get_for_model(queryset.model)
+
+    return [
+        LogEntry(
+            content_type=content_type,
+            object_pk=str(pk),
+            object_id=pk,
+            object_repr=ANONYMIZED,
+            action=action,
+            additional_data={"reason": "gdpr_anonymization", "anonymized_fields": sorted(fields)},
+        )
+        for pk in queryset.values_list("pk", flat=True)
+    ]

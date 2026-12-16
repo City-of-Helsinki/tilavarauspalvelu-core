@@ -5,9 +5,10 @@ from django.conf import settings
 from django.contrib.auth.models import UserManager as DjangoUserManager
 from django.db import models
 
+from tilavarauspalvelu.constants import ANONYMIZED_FIRST_NAME, ANONYMIZED_LAST_NAME, ANONYMIZED_USER_USERNAME
+from tilavarauspalvelu.enums import ReservationNotification
 from tilavarauspalvelu.models import GeneralRole, UnitRole, User
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
-from tilavarauspalvelu.models.user.actions import ANONYMIZED_FIRST_NAME, ANONYMIZED_LAST_NAME
 from utils.date_utils import local_date
 from utils.mixins import SerializableModelManagerMixin
 
@@ -117,6 +118,20 @@ class UserQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
 class UserManager(DjangoUserManager, ModelManager[User, UserQuerySet]):
     use_in_migrations = True
+
+    def get_anonymized_user(self) -> User:
+        """See `ANONYMIZED_USER_USERNAME`."""
+        user, _ = self.get_or_create(
+            username=ANONYMIZED_USER_USERNAME,
+            defaults={
+                "first_name": ANONYMIZED_FIRST_NAME,
+                "last_name": ANONYMIZED_LAST_NAME,
+                "email": "",
+                "is_active": False,
+                "reservation_notification": ReservationNotification.NONE,
+            },
+        )
+        return user
 
 
 class ProfileUserManager(SerializableModelManagerMixin, UserManager): ...
