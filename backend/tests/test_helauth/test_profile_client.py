@@ -9,6 +9,7 @@ from graphene_django_extensions.testing import parametrize_helper
 
 from tilavarauspalvelu.enums import MunicipalityChoice
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
+from tilavarauspalvelu.integrations.helsinki_profile.exceptions import HelsinkiProfileError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 from utils.external_service.errors import (
@@ -356,6 +357,30 @@ def test_helsinki_profile_client__prefill_info__contains_errors() -> None:
         HelsinkiProfileClient.get_reservation_prefill_info(user=user, session={})
 
     assert as_mock(SentryLogger.log_message).call_count == 1
+
+
+@patch_method(HelsinkiProfileClient.request)
+@patch_method(HelsinkiProfileClient.get_token, return_value="foo")
+@patch_method(SentryLogger.log_message)
+def test_helsinki_profile_client__user_profile_info__permission_denied_not_logged() -> None:
+    errors = [
+        {
+            "message": "You do not have permission to perform this action.",
+            "extensions": {"code": "PERMISSION_DENIED_ERROR"},
+            "path": ["profile"],
+        },
+    ]
+    as_mock(HelsinkiProfileClient.request).return_value = ResponseMock(
+        json_data={"data": {"profile": None}, "errors": errors},
+    )
+
+    user = UserFactory.create(profile_id="foo")
+
+    with pytest.raises(HelsinkiProfileError) as error:
+        HelsinkiProfileClient.get_user_profile_info(user=user, request_user=user, session={}, fields=["email"])
+
+    assert error.value.extra_data == errors
+    assert as_mock(SentryLogger.log_message).call_count == 0
 
 
 @patch_method(HelsinkiProfileClient.request)
