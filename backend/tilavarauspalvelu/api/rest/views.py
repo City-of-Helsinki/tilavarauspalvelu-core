@@ -544,6 +544,8 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
             msg = "The earlier subscription order of the application cannot be replaced"
             raise ValidationError(msg, code="APPLICATION_SUBSCRIPTION_CREATION_FAILED")
 
+        # The webshop call is inside the lock. If the save below fails, the applicant never gets the checkout URL,
+        # and the order expires at the deadline.
         try:
             verkkokauppa_order = application.actions.create_subscription_order_in_verkkokauppa()
         except ApplicationSubscriptionOrderCreationError as error:
