@@ -305,6 +305,7 @@ export function createMockApplicationRound({
     applicationForm,
     reservationUnits,
     applicationsCount: 0, // Scalars["Int"]["output"];
+    confirmationDeadline: null, // Maybe<Scalars["DateTime"]["output"]>;
     criteriaEn: null, // Maybe<Scalars["String"]["output"]>;
     criteriaFi: null, // Maybe<Scalars["String"]["output"]>;
     criteriaSv: null, // Maybe<Scalars["String"]["output"]>;
