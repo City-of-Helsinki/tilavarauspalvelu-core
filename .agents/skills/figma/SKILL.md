@@ -48,8 +48,9 @@ Keep the calls few:
 
 The script reads the personal access token with `op read` from 1Password. 1Password asks the user to unlock. Wait for it.
 
-By default, it reads the `credential` field of the item `Figma API Key` in the `Employee` vault of the `vincit.1password.eu` account.
-The variables `FIGMA_OP_ACCOUNT`, `FIGMA_OP_VAULT` and `FIGMA_OP_ITEM` change these.
+By default, it reads the `credential` field of the item `Figma API Key` in the `Employee` vault.
+The variables `FIGMA_OP_VAULT` and `FIGMA_OP_ITEM` change these.
+If the user has more than one 1Password account, `FIGMA_OP_ACCOUNT` selects the account, for example `example.1password.eu`.
 The token needs the scope `file_content:read`. The user makes it in Figma under Settings → Security → Personal access tokens.
 If the read fails or the token is not valid, stop and tell the user. Never print the token or call `op` for it yourself.
 
@@ -71,6 +72,10 @@ Each fetch can take a minute. It is fine for the shell to move to the background
 | `--refresh`     | Fetch again, also when the node is in the cache.              |
 
 The cache is in `~/.cache/figma/<file key>/`, or `$FIGMA_CACHE_DIR`. `calls.log` in that directory lists every API call.
+A call that timed out or failed on the network has the status `000` in the log. It counts in `tier1_calls_this_month`.
+For a branch URL (`/design/<file key>/branch/<branch key>/...`), the script uses the branch key.
+
+If the PNG download fails, the script keeps the render response. Run it again to retry the download with no new call.
 
 The script prints JSON with the file paths, `from_cache`, `tier1_calls_this_month` and a summary of the node:
 the name, type, size, counts of node types, component names, style names and all texts.

@@ -25,11 +25,19 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$url" ]] || usage
 [[ "$want_json" == true || "$want_image" == true ]] || { echo "Use only one of --json-only and --image-only." >&2; exit 2; }
-[[ "$scale" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Not a scale: $scale" >&2; exit 2; }
+if [[ ! "$scale" =~ ^[0-9]+(\.[0-9]+)?$ ]] || ! awk -v s="$scale" 'BEGIN { exit !(s >= 0.01 && s <= 4) }'; then
+  echo "Not a scale from 0.01 to 4: $scale" >&2
+  exit 2
+fi
 
-if [[ "$url" =~ ^https://(www\.)?figma\.com/(design|file|proto)/([A-Za-z0-9]+)(/[^?#]*)?\?(.*\&)?node-id=([0-9]+)[-:]([0-9]+)([\&#].*)?$ ]]; then
-  file_key="${BASH_REMATCH[3]}"
-  node_id="${BASH_REMATCH[6]}:${BASH_REMATCH[7]}"
+# Old shared links encode the colon of the node id.
+url="${url//%3A/:}"
+url="${url//%3a/:}"
+
+# A branch URL has the form /design/<main file key>/branch/<branch key>/<name>. Use the branch key.
+if [[ "$url" =~ ^https://(www\.)?figma\.com/(design|file|proto)/([A-Za-z0-9]+)(/branch/([A-Za-z0-9]+))?(/[^?#]*)?\?(.*\&)?node-id=([0-9]+)[-:]([0-9]+)([\&#].*)?$ ]]; then
+  file_key="${BASH_REMATCH[5]:-${BASH_REMATCH[3]}}"
+  node_id="${BASH_REMATCH[8]}:${BASH_REMATCH[9]}"
 else
   echo "Not a Figma URL with a node-id: $url" >&2
   usage
@@ -40,6 +48,8 @@ node_dir="$cache_dir/$file_key"
 base="$node_dir/${node_id/:/-}"
 if [[ "$scale" == 1 ]]; then png="$base.png"; else png="$base@${scale}x.png"; fi
 json="$base.json"
+# The images response of a render that is not downloaded yet. It is kept so that a retry makes no new call.
+render="$png.render.json"
 log="$cache_dir/calls.log"
 mkdir -p "$node_dir"
 touch "$log"
@@ -54,23 +64,30 @@ month_calls() {
   awk -F'\t' -v m="$(date -u +%Y-%m)" 'substr($1, 1, 7) == m && ($2 == "nodes" || $2 == "images")' "$log" | wc -l
 }
 
-if [[ "$need_json" == true || "$need_image" == true ]]; then
-  account="${FIGMA_OP_ACCOUNT:-vincit.1password.eu}"
+if [[ "$need_json" == true || ( "$need_image" == true && ( "$refresh" == true || ! -s "$render" ) ) ]]; then
   vault="${FIGMA_OP_VAULT:-Employee}"
   item="${FIGMA_OP_ITEM:-Figma API Key}"
-  token="$(op read --account "$account" "op://$vault/$item/credential")"
+  op_args=()
+  [[ -z "${FIGMA_OP_ACCOUNT:-}" ]] || op_args=(--account "$FIGMA_OP_ACCOUNT")
+  token="$(op read "${op_args[@]}" "op://$vault/$item/credential")"
   [[ "$token" == figd_* ]] || { echo "The credential field of \"$item\" in the $vault vault is not a Figma token (figd_...)." >&2; exit 1; }
   curl_config="header = \"X-Figma-Token: $token\""
 fi
 
 # Call a Tier 1 endpoint. Arguments: endpoint name for the log, API path, output file.
 api() {
-  local name="$1" path="$2" out="$3" headers status
+  local name="$1" path="$2" out="$3" headers status ok=true
   headers="$(mktemp)"
   status="$(printf '%s\n' "$curl_config" \
     | curl --silent --show-error --max-time 300 --config - --dump-header "$headers" --output "$out" \
-      --write-out '%{http_code}' "https://api.figma.com/v1/$path")" || { rm -f "$headers"; echo "The request to $path failed." >&2; exit 1; }
-  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name" "$file_key" "$node_id" "$status" >>"$log"
+      --write-out '%{http_code}' "https://api.figma.com/v1/$path")" || ok=false
+  # Log also a call that timed out or failed on the network. Figma can count it. curl gives the status 000 then.
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name" "$file_key" "$node_id" "${status:-000}" >>"$log"
+  if [[ "$ok" == false ]]; then
+    rm -f "$headers" "$out"
+    echo "The request to $path failed." >&2
+    exit 1
+  fi
   if [[ "$status" != 200 ]]; then
     echo "Figma returned HTTP $status for $path:" >&2
     grep -i '^\(retry-after\|x-figma-rate-limit-type\|x-figma-plan-tier\|x-figma-upgrade-link\):' "$headers" >&2 || true
@@ -89,12 +106,20 @@ if [[ "$need_json" == true ]]; then
 fi
 
 if [[ "$need_image" == true ]]; then
-  api images "images/$file_key?ids=$node_id&format=png&scale=$scale" "$png.part.json"
-  image_url="$(jq -r --arg id "$node_id" '.images[$id] // empty' "$png.part.json")"
-  rm -f "$png.part.json"
-  [[ "$image_url" == https://* ]] || { echo "Figma rendered no image for node $node_id." >&2; exit 1; }
-  curl --silent --show-error --fail --max-time 120 --output "$png.part" "$image_url"
+  if [[ "$refresh" == true || ! -s "$render" ]]; then
+    api images "images/$file_key?ids=$node_id&format=png&scale=$scale" "$render.part"
+    mv "$render.part" "$render"
+  fi
+  image_url="$(jq -r --arg id "$node_id" '.images[$id] // empty' "$render")"
+  [[ "$image_url" == https://* ]] || { rm -f "$render"; echo "Figma rendered no image for node $node_id." >&2; exit 1; }
+  curl --silent --show-error --fail --max-time 120 --output "$png.part" "$image_url" || {
+    rm -f "$png.part"
+    echo "The download of the PNG failed. Run the script again to retry the download with no new call." >&2
+    echo "If the retry fails too, the image URL can be expired. Then delete $render to render again." >&2
+    exit 1
+  }
   mv "$png.part" "$png"
+  rm -f "$render"
 fi
 
 summary='{}'
@@ -113,10 +138,11 @@ if [[ -s "$json" ]]; then
   }' "$json")"
 fi
 
-jq --null-input --argjson s "$summary" \
+# Give the summary on stdin. A large summary as an argument fails with "Argument list too long".
+printf '%s' "$summary" | jq \
   --arg json "$([[ "$want_json" == true ]] && echo "$json")" \
   --arg png "$([[ "$want_image" == true ]] && echo "$png")" \
   --argjson fetched "$([[ "$need_json" == true || "$need_image" == true ]] && echo true || echo false)" \
   --argjson calls "$(month_calls)" \
-  '{json_file: ($json | select(. != "")), png_file: ($png | select(. != "")),
-    from_cache: ($fetched | not), tier1_calls_this_month: $calls} + $s'
+  '(if $json != "" then {json_file: $json} else {} end) + (if $png != "" then {png_file: $png} else {} end)
+    + {from_cache: ($fetched | not), tier1_calls_this_month: $calls} + .'
