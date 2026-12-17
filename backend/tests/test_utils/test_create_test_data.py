@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 import django.apps
 import pytest
+from django.db import connection
 
 from tilavarauspalvelu.enums import ApplicationFormType
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
@@ -44,6 +45,11 @@ def test_create_test_data(settings: Settings) -> None:
         assert not model._default_manager.exists(), f"Model {model.__name__} is not empty"
 
     create_test_data(flush=False, number_of_days_that_have_reservations=3)
+
+    # Autovacuum does not count the rows of this open transaction, so it can record the tables as empty.
+    # ANALYZE sees these rows, so the queries below get plans for the real table sizes and do not run for hours.
+    with connection.cursor() as cursor:
+        cursor.execute("ANALYZE")
 
     for model in all_models:
         if model in models_that_should_be_empty:
