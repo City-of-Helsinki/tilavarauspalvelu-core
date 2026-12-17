@@ -2652,9 +2652,7 @@ type ApplicationSectionNodeEdge {
   cursor: String!
 }
 
-"""
-Options for dropdowns. Archived sports are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived sports."""
 type SportAllNode implements Node {
   rank: Int!
   nameFi: String
@@ -2678,9 +2676,7 @@ enum SportOrderingChoices {
   nameSvDesc
 }
 
-"""
-Options for dropdowns. Archived participant genders are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived participant genders."""
 type ParticipantGenderAllNode implements Node {
   rank: Int!
   nameFi: String
@@ -2809,7 +2805,7 @@ type EquipmentNodeEdge {
 }
 
 """
-Options for dropdowns. Archived equipments are hidden here, but relations to them still show them.
+Options for dropdowns, without archived equipments.
 This Node should be kept to the bare minimum and never expose any relations to avoid performance issues.
 """
 type EquipmentAllNode implements Node {
@@ -2877,9 +2873,7 @@ type ReservationUnitAllNode implements Node {
   pk: Int
 }
 
-"""
-Options for dropdowns. Archived reservation unit types are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived reservation unit types."""
 type ReservationUnitTypeAllNode implements Node {
   rank: Int!
   nameFi: String
@@ -2903,9 +2897,7 @@ enum ReservationUnitTypeOrderingChoices {
   nameSvDesc
 }
 
-"""
-Options for dropdowns. Archived cancellation rules are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived cancellation rules."""
 type ReservationUnitCancellationRuleAllNode implements Node {
   nameFi: String
   nameEn: String
@@ -2922,9 +2914,7 @@ enum ReservationUnitCancellationRuleOrderingChoices {
   pkDesc
 }
 
-"""
-Options for dropdowns. Archived tax levels are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived tax levels."""
 type TaxLevelAllNode implements Node {
   nameFi: String
   nameEn: String
@@ -2942,9 +2932,7 @@ enum TaxLevelOrderingChoices {
   pkDesc
 }
 
-"""
-Options for dropdowns. Archived sales items are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived sales items."""
 type SalesItemAllNode implements Node {
   name: String!
   taxLevel: TaxLevelNode!
@@ -2962,9 +2950,7 @@ enum SalesItemOrderingChoices {
   nameDesc
 }
 
-"""
-Options for dropdowns. Archived intended uses are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived intended uses."""
 type IntendedUseAllNode implements Node {
   rank: Int!
   nameFi: String
@@ -3090,9 +3076,7 @@ type ReservationCancelReasonType {
   reasonSv: String!
 }
 
-"""
-Options for dropdowns. Archived deny reasons are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived deny reasons."""
 type ReservationDenyReasonAllNode implements Node {
   reasonFi: String
   reasonEn: String
@@ -3110,9 +3094,7 @@ enum ReservationDenyReasonOrderingChoices {
   rankDesc
 }
 
-"""
-Options for dropdowns. Archived reservation purposes are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived reservation purposes."""
 type ReservationPurposeAllNode implements Node {
   rank: Int!
   nameFi: String
@@ -3124,9 +3106,7 @@ type ReservationPurposeAllNode implements Node {
   pk: Int
 }
 
-"""
-Options for dropdowns. Archived age groups are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived age groups."""
 type AgeGroupAllNode implements Node {
   minimum: Int!
   maximum: Int
@@ -3190,9 +3170,7 @@ enum TermsOfUseOrderingChoices {
   pkDesc
 }
 
-"""
-Options for dropdowns. Archived terms of use are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived terms of use."""
 type TermsOfUseAllNode implements Node {
   nameFi: String
   nameEn: String
@@ -3288,9 +3266,7 @@ enum BannerNotificationOrderingChoices {
   targetDesc
 }
 
-"""
-Options for dropdowns. Archived unit groups are hidden here, but relations to them still show them.
-"""
+"""Options for dropdowns, without archived unit groups."""
 type UnitGroupAllNode implements Node {
   nameFi: String
   nameEn: String
