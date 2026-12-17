@@ -56,3 +56,4 @@ that a new maintainer can read. When a pattern exists to survive a scale this se
 - [`Frontend architecture`](.agents/docs/frontend-architecture.md). Read if you need to understand the code under `frontend/`.
 - [`Frontend code style`](.agents/docs/frontend-code-style.md). Read before writing or editing code under `frontend/`.
 - [`Frontend testing`](.agents/docs/frontend-testing.md). Read before writing or editing tests under `frontend/`.
+- [`Agent identity`](.agents/docs/agent-identity.md). Read before you commit, or post anything on GitHub.
