@@ -527,10 +527,25 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
         if hasattr(application, "subscription"):
             subscription = application.subscription
 
-        # The webshop order is valid until the confirmation deadline.
-        if subscription is not None and is_valid_url(subscription.checkout_url):
+        confirmation_deadline = application.application_round.confirmation_deadline
+
+        # The webshop order is valid until the confirmation deadline that the round had when the order was made.
+        # Staff can move the deadline after that, and then the order needs to be made again.
+        if (
+            subscription is not None
+            and is_valid_url(subscription.checkout_url)
+            and subscription.expires_at == confirmation_deadline
+        ):
             return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
 
+        # A new order replaces 'remote_id', so the webhook could not find the old order if the applicant pays it.
+        # The old order must be cancelled in the webshop first, and that is not supported yet.
+        if subscription is not None and not settings.MOCK_VERKKOKAUPPA_API_ENABLED:
+            msg = "The earlier subscription order of the application cannot be replaced"
+            raise ValidationError(msg, code="APPLICATION_SUBSCRIPTION_CREATION_FAILED")
+
+        # The webshop call is inside the lock. If the save below fails, the applicant never gets the checkout URL,
+        # and the order expires at the deadline.
         try:
             verkkokauppa_order = application.actions.create_subscription_order_in_verkkokauppa()
         except ApplicationSubscriptionOrderCreationError as error:
@@ -545,13 +560,15 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
         if subscription is not None:
             subscription.remote_id = verkkokauppa_order.order_id
             subscription.checkout_url = verkkokauppa_order.checkout_url
-            subscription.save(update_fields=["remote_id", "checkout_url"])
+            subscription.expires_at = confirmation_deadline
+            subscription.save(update_fields=["remote_id", "checkout_url", "expires_at"])
 
         else:
             subscription = ApplicationSubscription.objects.create(
                 application=application,
                 remote_id=verkkokauppa_order.order_id,
                 checkout_url=verkkokauppa_order.checkout_url,
+                expires_at=confirmation_deadline,
                 status=ApplicationSubscriptionStatus.DRAFT,
                 language=Language(application.user.get_preferred_language()),
             )
