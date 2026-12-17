@@ -57,7 +57,7 @@ ARG DEPS=main,admin,celery
 # - build-essential: for building uWSGI
 # - curl: for installing poetry
 # - libpcre2-dev: for uWSGI internal routing support
-# - libpq-dev: for building psycopg2
+# - libpq-dev: for building psycopg
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
       curl \
