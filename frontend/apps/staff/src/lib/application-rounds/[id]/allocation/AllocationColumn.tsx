@@ -1,4 +1,5 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { IconCross, Select } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
@@ -131,14 +132,31 @@ type FormProps = {
  */
 function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: FormProps): React.ReactElement {
   const { t } = useTranslation();
+  // Every field needs a stable id, or the HDS Select makes a new one on each render.
+  const weekdayId = useId();
   const startTimeId = useId();
   const endTimeId = useId();
+  const weekdayRef = useRef<HTMLButtonElement>(null);
+  const startTimeRef = useRef<HTMLButtonElement>(null);
+  const endTimeRef = useRef<HTMLButtonElement>(null);
+  // HDS Select builds its state again when its value changes, and this drops the focus that it gives back to the
+  // field after a pick. So the field that wrote the Selection takes the focus back after the render.
+  const fieldToFocusRef = useRef<RefObject<HTMLButtonElement | null> | null>(null);
+  useEffect(() => {
+    const field = fieldToFocusRef.current;
+    if (field != null) {
+      fieldToFocusRef.current = null;
+      field.current?.focus();
+    }
+  });
   const [selection, setSelection] = useSlotSelection();
   // The span this form wrote last. The status line speaks for a change made here and stays quiet for one made in
   // the grid, which announces its own changes. A change from the grid is another span, so it does not match.
   const [formSelection, setFormSelection] = useState<WeekdayInterval | null>(null);
 
-  const write = (next: WeekdayInterval): void => {
+  /** Writes the Selection from one of the fields. Only a pick that writes moves the focus, so no later render can. */
+  const write = (next: WeekdayInterval, field: RefObject<HTMLButtonElement | null>): void => {
+    fieldToFocusRef.current = field;
     setSelection(next);
     setFormSelection(next);
   };
@@ -159,11 +177,11 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
     // time the grid draws and is one step long, and the two time fields then say what the time really is.
     if (selection == null) {
       const beginMinutes = extent.beginMinutes;
-      write({ weekday, beginMinutes, endMinutes: beginMinutes + ALLOCATION_STEP_MINUTES });
+      write({ weekday, beginMinutes, endMinutes: beginMinutes + ALLOCATION_STEP_MINUTES }, weekdayRef);
       return;
     }
     // A new weekday keeps the times, because the time is the part the user has already said.
-    write({ ...selection, weekday });
+    write({ ...selection, weekday }, weekdayRef);
   };
 
   const onBeginTimeChange = (selected: Option[]): void => {
@@ -173,7 +191,7 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
     }
     // A begin time at or after the end time pushes the end one step on, so the Selection is never empty.
     const endMinutes = Math.max(selection.endMinutes, beginMinutes + ALLOCATION_STEP_MINUTES);
-    write({ ...selection, beginMinutes, endMinutes });
+    write({ ...selection, beginMinutes, endMinutes }, startTimeRef);
   };
 
   const onEndTimeChange = (selected: Option[]): void => {
@@ -185,7 +203,7 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
     if (endMinutes <= selection.beginMinutes) {
       return;
     }
-    write({ ...selection, endMinutes });
+    write({ ...selection, endMinutes }, endTimeRef);
   };
 
   // What the form says back after a change of its own. The grid says its own changes, so a span that the form did
@@ -203,6 +221,8 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
     <>
       <FormFields>
         <Select
+          id={weekdayId}
+          ref={weekdayRef}
           texts={{
             label: t("allocation:form.weekday"),
           }}
@@ -213,6 +233,7 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
         />
         <Select
           id={startTimeId}
+          ref={startTimeRef}
           texts={{
             label: t("allocation:startingTime"),
           }}
@@ -224,6 +245,7 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
         />
         <Select
           id={endTimeId}
+          ref={endTimeRef}
           texts={{
             label: t("allocation:endingTime"),
           }}
