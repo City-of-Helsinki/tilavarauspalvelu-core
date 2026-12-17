@@ -59,3 +59,5 @@ that a new maintainer can read. When a pattern exists to survive a scale this se
 - [`Agent identity`](.agents/docs/agent-identity.md). Read before you commit, or post anything on GitHub.
 - [`Stacked branches`](.agents/docs/stacked-branches.md). Read before you rebase a branch with stacked branches on it,
   or open a pull request on top of another one.
+- [`Staging and production`](.agents/docs/staging-and-production.md). Read before any action on staging or production,
+  and before you write a script or snippet for a server.
