@@ -7,7 +7,7 @@ from factory import fuzzy
 from tilavarauspalvelu.enums import ApplicationStatusChoice, MunicipalityChoice, Priority, ReserveeType, Weekday
 from tilavarauspalvelu.models import Application, ReservationUnit
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime, local_time
+from utils.date_utils import local_datetime, local_time
 
 from ._base import FakerFI, ForeignKeyFactory, GenericDjangoModelFactory, ModelFactoryBuilder, ReverseForeignKeyFactory
 
@@ -285,8 +285,8 @@ class ApplicationFactory(GenericDjangoModelFactory[Application]):
                 application_section=application_section,
                 priority=Priority.PRIMARY,
                 day_of_the_week=day_of_the_week,
-                begin_time=datetime.time(10, 0, tzinfo=DEFAULT_TIMEZONE),
-                end_time=datetime.time(14, 0, tzinfo=DEFAULT_TIMEZONE),
+                begin_time=datetime.time(10, 0),
+                end_time=datetime.time(14, 0),
             )
             if not pre_allocated:
                 continue
@@ -294,8 +294,8 @@ class ApplicationFactory(GenericDjangoModelFactory[Application]):
             AllocatedTimeSlotFactory.create(
                 reservation_unit_option=reservation_unit_option,
                 day_of_the_week=day_of_the_week,
-                begin_time=datetime.time(10, 0, tzinfo=DEFAULT_TIMEZONE),
-                end_time=datetime.time(10 + max_duration_hours, 0, tzinfo=DEFAULT_TIMEZONE),
+                begin_time=datetime.time(10, 0),
+                end_time=datetime.time(10 + max_duration_hours, 0),
             )
 
         return application

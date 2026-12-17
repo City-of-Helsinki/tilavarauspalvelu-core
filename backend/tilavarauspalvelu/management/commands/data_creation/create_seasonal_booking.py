@@ -23,7 +23,7 @@ from tilavarauspalvelu.models import (
     User,
 )
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_datetime
+from utils.date_utils import get_time_range, local_datetime
 
 from tests.factories import AllocatedTimeSlotFactory, ApplicationRoundTimeSlotFactory
 from tests.factories.application import ApplicationBuilder
@@ -816,7 +816,7 @@ def _create_suitable_time_ranges_for_section(
 ) -> Generator[SuitableTimeRange]:
     weekday: Weekday
     for weekday in Weekday:
-        begin_time = datetime.time(hour=random.randint(8, 12), tzinfo=DEFAULT_TIMEZONE)
+        begin_time = datetime.time(hour=random.randint(8, 12))
 
         if weekday in suitable_time_info.primary_applied_weekdays:
             end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
