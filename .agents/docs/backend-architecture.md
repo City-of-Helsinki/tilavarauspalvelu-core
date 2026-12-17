@@ -125,6 +125,11 @@ Do not import models inside functions in these modules.
 Add each new model to `models/__init__.py`.
 Add translated fields to `translation.py`. Add choice enums to `enums.py`.
 
+The app write paths keep the invariants: the admin, the API, background tasks and migrations.
+If one of them lets a bad state happen, that is a bug. Add the missing check.
+A state that only a hand edit of the database can make is not a gap.
+Add no guard or fallback for it, and do not list it as a risk.
+
 ## API layer
 
 Outside interface. Keep it thin.
