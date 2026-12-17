@@ -19,6 +19,11 @@ A script does all the polling. It wakes you only with news: a check failed, the 
 someone commented or reviewed, or the branch fell behind its base or started to conflict. Between wakes, end your turn.
 The script spends about 30 GraphQL points per hour on an active pull request.
 
+If the user's environment has `WATCH_PR_EVENTS=1`, the script waits for GitHub events instead of a pass every 2 minutes.
+A pass still runs every 10 minutes, for plain comments and a base branch that moved.
+The user sets this variable to test the mode. Do not set it yourself.
+The limits of events are in "Event subscriptions" in `github-api-budget.md`.
+
 ## When a pull request is done
 
 A pull request is done when all of these are true:
