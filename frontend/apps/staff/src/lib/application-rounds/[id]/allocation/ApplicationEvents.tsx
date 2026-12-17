@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { LoadingSpinner } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import type { ApolloQueryResult } from "@apollo/client";
@@ -49,6 +50,27 @@ const Content = styled.div`
       grid-column: auto;
     }
   }
+`;
+
+/* Covers the old content while the data of another reservation unit loads. */
+const LoadingCover = styled.div`
+  position: relative;
+`;
+
+const LoadingOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: color-mix(in srgb, var(--color-white) 70%, transparent);
+`;
+
+/* The content is taller than the screen, so the spinner stays in view while the page scrolls. */
+const StickySpinner = styled(LoadingSpinner)`
+  position: sticky;
+  top: 40vh;
+  margin-top: var(--spacing-2-xl);
 `;
 
 const StyledAccordion = styled(Accordion)<{ $fontLarge?: boolean }>`
@@ -105,6 +127,8 @@ type ApplicationEventsProps = {
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
   applicationRoundStatus: ApplicationRoundStatusChoice;
   relatedAllocations: Array<Pick<AllocatedTimeSlotNodeT, "dayOfTheWeek" | "beginTime" | "endTime">>;
+  /** True while the data of the shown reservation unit loads. The props then still hold the data of the old one. */
+  isLoading: boolean;
 };
 
 export function AllocationPageContent(props: ApplicationEventsProps): React.ReactElement {
@@ -125,7 +149,9 @@ function AllocationContent({
   refetchApplicationEvents,
   applicationRoundStatus,
   relatedAllocations,
+  isLoading,
 }: ApplicationEventsProps): React.ReactElement {
+  const { t } = useTranslation();
   const { priorityFilter } = useGetFilterSearchParams();
   const { selection } = useSelectedSlots();
   const [focusedSection] = useFocusApplicationEvent();
@@ -162,24 +188,35 @@ function AllocationContent({
   });
 
   return (
-    <Content>
-      <ApplicationSectionColumn
-        applicationSections={applicationSections}
-        reservationUnit={reservationUnit}
-        refetchApplicationEvents={refetchApplicationEvents}
-      />
-      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={formId} />
-      <AllocationColumn
-        applicationSections={aesForThisUnit}
-        reservationUnit={reservationUnit}
-        refetchApplicationEvents={refetchApplicationEvents}
-        applicationRoundStatus={applicationRoundStatus}
-        affecting={relatedAllocations}
-        priorityFilter={priorityFilter}
-        extent={extent}
-        formId={formId}
-      />
-    </Content>
+    <LoadingCover aria-busy={isLoading}>
+      {/* The old content keeps its place, so the page does not jump. It takes no input while it is out of date. */}
+      <Content inert={isLoading}>
+        <ApplicationSectionColumn
+          applicationSections={applicationSections}
+          reservationUnit={reservationUnit}
+          refetchApplicationEvents={refetchApplicationEvents}
+        />
+        <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={formId} />
+        <AllocationColumn
+          applicationSections={aesForThisUnit}
+          reservationUnit={reservationUnit}
+          refetchApplicationEvents={refetchApplicationEvents}
+          applicationRoundStatus={applicationRoundStatus}
+          affecting={relatedAllocations}
+          priorityFilter={priorityFilter}
+          extent={extent}
+          formId={formId}
+        />
+      </Content>
+      {isLoading && (
+        <LoadingOverlay>
+          <StickySpinner
+            loadingText={t("allocation:loadingReservationUnit")}
+            loadingFinishedText={t("allocation:reservationUnitLoaded")}
+          />
+        </LoadingOverlay>
+      )}
+    </LoadingCover>
   );
 }
 
