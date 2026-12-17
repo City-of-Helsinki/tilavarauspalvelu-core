@@ -32,6 +32,8 @@ class UnitGroup(models.Model):
         related_name="unit_groups",
     )
 
+    is_archived = models.BooleanField(default=False)
+
     # Translated field hints
     name_fi: str | None
     name_sv: str | None

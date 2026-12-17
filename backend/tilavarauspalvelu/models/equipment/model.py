@@ -29,6 +29,8 @@ class Equipment(models.Model):
         on_delete=models.CASCADE,
     )
 
+    is_archived = models.BooleanField(default=False)
+
     # Translated field hints
     name_fi: str | None
     name_sv: str | None

@@ -26,6 +26,8 @@ class ReservationUnitType(models.Model):
 
     name = models.CharField(max_length=255)
 
+    is_archived = models.BooleanField(default=False)
+
     # Translated field hints
     name_fi: str | None
     name_sv: str | None
