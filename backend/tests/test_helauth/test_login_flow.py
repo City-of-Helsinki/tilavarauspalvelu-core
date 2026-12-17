@@ -1,3 +1,4 @@
+import datetime
 import uuid
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlsplit
@@ -6,8 +7,10 @@ import pytest
 from django.conf import settings
 from django.contrib import auth
 from django.test import Client
+from freezegun import freeze_time
 
 from tilavarauspalvelu.models import User
+from utils.date_utils import DEFAULT_TIMEZONE
 
 from tests.factories import UserFactory
 from tests.factories.helsinki_profile import MyProfileDataFactory
@@ -172,6 +175,24 @@ def test_login_flow__admin__staff_member_logs_in_to_admin(keycloak: FakeKeycloak
     logged_in_user = auth.get_user(client)
     assert isinstance(logged_in_user, User)
     assert logged_in_user.uuid == uuid.UUID(STAFF_MEMBER.sub)
+
+
+# ── Session expiry ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+@freeze_time("2026-01-10T12:00:00+02:00")
+def test_login_flow__session_expiry__staff_password_login_expires_next_morning() -> None:
+    user = UserFactory.create_with_general_role(username="staff", is_staff=True)
+    user.set_password("password")
+    user.save()
+    client = Client()
+
+    response = client.post("/admin/login/?next=/admin/", data={"username": "staff", "password": "password"})
+
+    assert response.status_code == 302
+
+    expected = datetime.datetime(2026, 1, 11, 5, 0, tzinfo=DEFAULT_TIMEZONE)
+    assert client.session.get_expiry_date() == expected.astimezone(datetime.UTC)
 
 
 # ── Logout ──────────────────────────────────────────────────────────────────────────────────────────────────────────
