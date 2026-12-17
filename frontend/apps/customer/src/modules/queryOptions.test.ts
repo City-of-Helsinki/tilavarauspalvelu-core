@@ -65,4 +65,35 @@ describe("queryOptions", () => {
 
     expect(result.purpose).toEqual([{ label: "Foo", value: 0 }]);
   });
+
+  test("keeps the current archived values of the reservation as options", async () => {
+    const client = createMockApolloClient(createOptionsData());
+    const result = await queryOptions(client, "fi", {
+      purpose: { id: "p-3", pk: 3, nameFi: "Arkistoitu", nameEn: "Archived", nameSv: "Arkiverad" },
+      ageGroup: { id: "a-3", pk: 3, minimum: 31, maximum: 64 },
+    });
+
+    expect(result.purpose).toEqual([
+      { label: "Kokous", value: 2 },
+      { label: "Liikunta", value: 1 },
+      { label: "Arkistoitu", value: 3 },
+    ]);
+    expect(result.ageGroup).toEqual([
+      { label: "1 - 17", value: 2 },
+      { label: "18 - 30", value: 1 },
+      { label: "31 - 64", value: 3 },
+    ]);
+  });
+
+  test("does not repeat a current value that is already an option", async () => {
+    const client = createMockApolloClient(createOptionsData());
+    const result = await queryOptions(client, "fi", {
+      purpose: { id: "p-1", pk: 1, nameFi: "Liikunta", nameEn: "Sports", nameSv: "Sport" },
+    });
+
+    expect(result.purpose).toEqual([
+      { label: "Kokous", value: 2 },
+      { label: "Liikunta", value: 1 },
+    ]);
+  });
 });

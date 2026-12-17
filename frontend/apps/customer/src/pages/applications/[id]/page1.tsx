@@ -4,7 +4,7 @@ import type { FieldErrors, Resolver, UseFormReturn } from "react-hook-form";
 import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { uniq } from "lodash-es";
+import { uniq, uniqBy } from "lodash-es";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
@@ -72,9 +72,25 @@ function Page1({
   const resUnitPks = applicationRound.reservationUnits?.map((resUnit) => resUnit.unit?.pk);
   const unitsInApplicationRound = filterNonNullable(uniq(resUnitPks));
 
+  // The values that the sections have now stay options, even when they are archived.
+  const sectionList = application.applicationSections ?? [];
+  const currentAgeGroupOptions = filterNonNullable(sectionList.map((section) => section.ageGroup)).map((ageGroup) => ({
+    value: ageGroup.pk ?? 0,
+    label: `${ageGroup.minimum} - ${ageGroup.maximum ?? ""}`,
+  }));
+  const sportList = uniqBy(
+    filterNonNullable([...sports, ...sectionList.map((section) => section.sport)]),
+    (sport) => sport.pk
+  );
+  const participantGenderList = uniqBy(
+    filterNonNullable([...participantGenders, ...sectionList.map((section) => section.participantGender)]),
+    (gender) => gender.pk
+  );
+
   const options = {
     ...optionsOrig,
     units: optionsOrig.units.filter((u) => unitsInApplicationRound.includes(u.value)),
+    ageGroups: uniqBy([...optionsOrig.ageGroups, ...currentAgeGroupOptions], (option) => option.value),
   };
   // The reservation units selected on the round page come only from the URL, and they are saved only on submit.
   // Do not keep them in localStorage or similar, because that state goes stale and its bugs are hard to track.
@@ -82,13 +98,13 @@ function Page1({
 
   const isSportsForm = applicationRound.applicationForm === ApplicationFormType.SportsForm;
   const lang = getLocalizationLang(i18n.language);
-  const participantGenderOptions = participantGenders.map((gender) => ({
+  const participantGenderOptions = participantGenderList.map((gender) => ({
     value: gender.pk ?? 0,
     label: getTranslation(gender, "name", lang),
   }));
   const sportsFormOptions = {
     sports: [
-      ...sports.map((sport) => ({ value: sport.pk ?? 0, label: getTranslation(sport, "name", lang) })),
+      ...sportList.map((sport) => ({ value: sport.pk ?? 0, label: getTranslation(sport, "name", lang) })),
       { value: SPORT_OTHER_OPTION_VALUE, label: t("application:Page1.sportOtherOption") },
     ],
     participantGenders: participantGenderOptions,

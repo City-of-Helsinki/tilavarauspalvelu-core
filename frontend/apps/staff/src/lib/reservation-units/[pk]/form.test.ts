@@ -41,8 +41,8 @@ function createPriceComponent(overrides: Partial<OwnPriceComponent> = {}): OwnPr
     materialPriceDescriptionFi: "",
     materialPriceDescriptionEn: "",
     materialPriceDescriptionSv: "",
-    taxLevel: { id: "TaxLevelNode:1", pk: 1 },
-    salesItem: { id: "SalesItemNode:5", pk: 5 },
+    taxLevel: { id: "TaxLevelNode:1", pk: 1, nameFi: "Yleinen", currentPercentage: "25.50" },
+    salesItem: { id: "SalesItemNode:5", pk: 5, name: "Tilavuokrat", taxLevel: { id: "TaxLevelNode:1", pk: 1 } },
     ...overrides,
   };
 }

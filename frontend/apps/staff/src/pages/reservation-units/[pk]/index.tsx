@@ -4,6 +4,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { GetServerSidePropsContext } from "next";
 import { ApolloError, gql } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { uniqBy } from "lodash-es";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useSearchParams } from "next/navigation";
@@ -67,6 +68,9 @@ import type {
 } from "@lib/reservation-units/[pk]/";
 
 type QueryData = ReservationUnitEditQuery["reservationUnit"];
+type TermsOfUseOptionNode = NonNullable<ReservationUnitEditorParametersQuery["termsOfUseAll"]>[number];
+type TaxLevelOptionNode = NonNullable<ReservationUnitEditorParametersQuery["taxLevelsAll"]>[number];
+type SalesItemOptionNode = NonNullable<ReservationUnitEditorParametersQuery["salesItemsAll"]>[number];
 type Node = NonNullable<QueryData>;
 
 // Override the Accordion style: force border even if the accordion is open
@@ -85,11 +89,8 @@ const StyledContainerMedium = styled(Flex)`
 `;
 
 // Terms PK is not a number but any valid string
-function makeTermsOptions(
-  parameters: ReservationUnitEditorParametersQuery | undefined,
-  termsType: TermsOfUseTypeChoices
-) {
-  return filterNonNullable(parameters?.termsOfUseAll)
+function makeTermsOptions(termsList: ReadonlyArray<TermsOfUseOptionNode>, termsType: TermsOfUseTypeChoices) {
+  return termsList
     .filter((tou) => termsType === tou?.termsType)
     .map((tou) => {
       return {
@@ -100,9 +101,9 @@ function makeTermsOptions(
 }
 
 // The pricing mutation rejects a tax level that has no rate in effect today, so it is not an option
-function makeTaxLevelOptions(parameters: ReservationUnitEditorParametersQuery | undefined): TaxLevelOption[] {
+function makeTaxLevelOptions(taxLevelList: ReadonlyArray<TaxLevelOptionNode>): TaxLevelOption[] {
   const formatters = getFormatters("fi");
-  return filterNonNullable(parameters?.taxLevelsAll).flatMap((n) => {
+  return taxLevelList.flatMap((n) => {
     const percentage = toNumber(n.currentPercentage);
     if (n.pk == null || percentage == null) {
       return [];
@@ -117,8 +118,8 @@ function makeTaxLevelOptions(parameters: ReservationUnitEditorParametersQuery | 
   });
 }
 
-function makeSalesItemOptions(parameters: ReservationUnitEditorParametersQuery | undefined): SalesItemOption[] {
-  return filterNonNullable(parameters?.salesItemsAll).flatMap((n) => {
+function makeSalesItemOptions(salesItemList: ReadonlyArray<SalesItemOptionNode>): SalesItemOption[] {
+  return salesItemList.flatMap((n) => {
     if (n.pk == null || n.taxLevel.pk == null) {
       return [];
     }
@@ -271,15 +272,57 @@ function ReservationUnitEditor({
 
   // ----------------------------- Constants ---------------------------------
 
-  const taxLevelOptions = makeTaxLevelOptions(parametersData);
-  const salesItemOptions = makeSalesItemOptions(parametersData);
-  const pricingTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Pricing);
+  // The values that the reservation unit has now stay options, even when they are archived.
+  const componentList = (reservationUnit?.reservationUnitPricingGroups ?? []).flatMap(
+    (group) => group.pricingGroup.components
+  );
+  const taxLevelList = uniqBy(
+    filterNonNullable([...(parametersData?.taxLevelsAll ?? []), ...componentList.map((c) => c.taxLevel)]),
+    (n) => n.pk
+  );
+  const salesItemList = uniqBy(
+    filterNonNullable([...(parametersData?.salesItemsAll ?? []), ...componentList.map((c) => c.salesItem)]),
+    (n) => n.pk
+  );
+  const termsList = uniqBy(
+    filterNonNullable([
+      ...(parametersData?.termsOfUseAll ?? []),
+      reservationUnit?.pricingTerms,
+      reservationUnit?.serviceSpecificTerms,
+      reservationUnit?.paymentTerms,
+      reservationUnit?.cancellationTerms,
+    ]),
+    (n) => n.pk
+  );
+  const cancellationRuleList = uniqBy(
+    filterNonNullable([
+      ...(parametersData?.reservationUnitCancellationRulesAll ?? []),
+      reservationUnit?.cancellationRule,
+    ]),
+    (n) => n.pk
+  );
+  const equipmentList = uniqBy(
+    filterNonNullable([...(parametersData?.equipmentsAll ?? []), ...(reservationUnit?.equipments ?? [])]),
+    (n) => n.pk
+  );
+  const intendedUseList = uniqBy(
+    filterNonNullable([...(parametersData?.intendedUsesAll ?? []), ...(reservationUnit?.intendedUses ?? [])]),
+    (n) => n.pk
+  );
+  const reservationUnitTypeList = uniqBy(
+    filterNonNullable([...(parametersData?.reservationUnitTypesAll ?? []), reservationUnit?.reservationUnitType]),
+    (n) => n.pk
+  );
 
-  const serviceSpecificTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Service);
-  const paymentTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Payment);
-  const cancellationTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Cancellation);
+  const taxLevelOptions = makeTaxLevelOptions(taxLevelList);
+  const salesItemOptions = makeSalesItemOptions(salesItemList);
+  const pricingTermsOptions = makeTermsOptions(termsList, TermsOfUseTypeChoices.Pricing);
 
-  const cancellationRuleOptions = filterNonNullable(parametersData?.reservationUnitCancellationRulesAll).map((n) => ({
+  const serviceSpecificTermsOptions = makeTermsOptions(termsList, TermsOfUseTypeChoices.Service);
+  const paymentTermsOptions = makeTermsOptions(termsList, TermsOfUseTypeChoices.Payment);
+  const cancellationTermsOptions = makeTermsOptions(termsList, TermsOfUseTypeChoices.Cancellation);
+
+  const cancellationRuleOptions = cancellationRuleList.map((n) => ({
     value: n?.pk ?? -1,
     label: n?.nameFi ?? "no-name",
   }));
@@ -357,9 +400,9 @@ function ReservationUnitEditor({
         <BasicSection form={form} spaces={unit?.spaces ?? []} />
         <DescriptionSection
           form={form}
-          equipments={parametersData?.equipmentsAll}
-          intendedUses={parametersData?.intendedUsesAll}
-          reservationUnitTypes={parametersData?.reservationUnitTypesAll}
+          equipments={equipmentList}
+          intendedUses={intendedUseList}
+          reservationUnitTypes={reservationUnitTypeList}
         />
         <ReservationUnitSettingsSection form={form} cancellationRuleOptions={cancellationRuleOptions} />
         <PricingSection
@@ -512,6 +555,7 @@ export const RESERVATION_UNIT_EDIT_QUERY = gql`
       cancellationRule {
         id
         pk
+        nameFi
       }
       requireReservationHandling
       nameFi
@@ -537,6 +581,8 @@ export const RESERVATION_UNIT_EDIT_QUERY = gql`
       pricingTerms {
         id
         pk
+        nameFi
+        termsType
       }
       reservationUnitType {
         id
@@ -581,14 +627,20 @@ export const RESERVATION_UNIT_EDIT_QUERY = gql`
       paymentTerms {
         id
         pk
+        nameFi
+        termsType
       }
       cancellationTerms {
         id
         pk
+        nameFi
+        termsType
       }
       serviceSpecificTerms {
         id
         pk
+        nameFi
+        termsType
       }
       reservationBlockWholeDay
       bufferTimeBefore

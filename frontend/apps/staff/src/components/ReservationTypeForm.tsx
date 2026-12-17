@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { gql } from "@apollo/client";
 import { Notification, RadioButton, SelectionGroup, TextArea } from "hds-react";
+import { uniqBy } from "lodash-es";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { ShowAllContainer } from "@ui/components";
@@ -78,6 +79,8 @@ type ReservationTypeFormProps = {
   children?: React.ReactNode;
   disableBufferToggle?: boolean;
   disableTypeSelect?: boolean;
+  // The values that the reservation has now. They stay options, even when they are archived.
+  currentOptions?: Partial<OptionsRecord>;
 };
 
 export function ReservationTypeForm({
@@ -85,6 +88,7 @@ export function ReservationTypeForm({
   children,
   disableBufferToggle,
   disableTypeSelect,
+  currentOptions,
 }: ReservationTypeFormProps): ReactElement | null {
   const { t } = useTranslation();
 
@@ -98,8 +102,8 @@ export function ReservationTypeForm({
   const { ageGroups, reservationPurposes } = useFilterOptions();
 
   const options: OptionsRecord = {
-    ageGroup: ageGroups,
-    purpose: reservationPurposes,
+    ageGroup: uniqBy([...ageGroups, ...(currentOptions?.ageGroup ?? [])], (option) => option.value),
+    purpose: uniqBy([...reservationPurposes, ...(currentOptions?.purpose ?? [])], (option) => option.value),
   };
 
   const showAuthWarning =
