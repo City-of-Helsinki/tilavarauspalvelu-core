@@ -24,6 +24,8 @@ type Props = {
   extent: VisibleHours;
   /** The spans to outline, which are one Application Section's times or one Allocation. */
   highlights: ReadonlyArray<AllocationHighlight>;
+  /** The id of the form that does the same task. The grid's skip link moves the focus there. */
+  formId: string;
 };
 
 /** Every cell of the allocation grid is open. Staff may select an allocated or a taken time to read its cards. */
@@ -81,7 +83,7 @@ function renderCellContent(cell: WeeklyPatternCellInfo<AllocationCellData>): Rea
  * The allocation grid. It is the shared calendar in select mode, so this file only turns the cell states into
  * words, icons and data attributes. The states themselves are resolved by the builder, one per cell.
  */
-export function AllocationCalendar({ pattern, extent, highlights }: Props): React.ReactElement {
+export function AllocationCalendar({ pattern, extent, highlights, formId }: Props): React.ReactElement {
   const { t } = useTranslation();
   const { selection, setSelection } = useSelectedSlots();
 
@@ -130,6 +132,7 @@ export function AllocationCalendar({ pattern, extent, highlights }: Props): Reac
           getStateLabel={getStateLabel}
           getCellProps={getCellProps}
           renderCellContent={renderCellContent}
+          alternative={{ id: formId, label: t("allocation:calendar.skipToForm") }}
           aria-label={t("allocation:calendar.label")}
         />
       </Grid>

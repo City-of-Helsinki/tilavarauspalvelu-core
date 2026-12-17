@@ -16,8 +16,16 @@ const pattern: WeeklyPatternValue<AllocationCellData> = [
   { weekday: Weekday.Wednesday, beginMinutes: 600, endMinutes: 630, data: { state: "affecting" } },
 ];
 
+const FORM_ID = "allocation-form";
+
 function renderCalendar(highlights: ReadonlyArray<AllocationHighlight> = []) {
-  return render(<AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} />);
+  // The form is in another column of the page. A stand-in is enough, so the skip link has a target.
+  return render(
+    <>
+      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={FORM_ID} />
+      <fieldset id={FORM_ID} tabIndex={-1} />
+    </>
+  );
 }
 
 describe("AllocationCalendar", () => {
@@ -54,6 +62,12 @@ describe("AllocationCalendar", () => {
         name: "common:weekdayLongEnum.MONDAY, 10:00–11:00, allocation:calendar.state.demand, allocation:calendar.state.highlighted",
       })
     ).toBeInTheDocument();
+  });
+
+  it("offers a skip link to the form, which does the same task", () => {
+    renderCalendar();
+
+    expect(screen.getByRole("link", { name: "allocation:calendar.skipToForm" })).toHaveAttribute("href", `#${FORM_ID}`);
   });
 
   it("gives every Demand bucket, icon and frame a legend row", () => {
