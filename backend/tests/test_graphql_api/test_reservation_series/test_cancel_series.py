@@ -356,7 +356,7 @@ def test_reservation_series__cancel_section_series__cancellation_rule(graphql: G
     assert response.first_query_object == {"cancelled": 4, "future": 5}
     assert reservation_series.reservations.count() == 9
 
-    future_reservations = reservation_series.reservations.filter(begins_at__date__gte=local_date()).iterator()
+    future_reservations = iter(reservation_series.reservations.filter(begins_at__date__gte=local_date()))
 
     reservation_1 = next(future_reservations)
     assert reservation_1.begins_at.date() == datetime.date(2024, 1, 1)
