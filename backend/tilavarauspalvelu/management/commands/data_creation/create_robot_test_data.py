@@ -2981,7 +2981,6 @@ def create_reservation_units() -> None:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
