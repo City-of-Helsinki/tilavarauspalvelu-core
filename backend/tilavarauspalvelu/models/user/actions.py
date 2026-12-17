@@ -210,12 +210,6 @@ class UserActions:
         return self.user.email.endswith("@edu.hel.fi") or self.user.email.endswith("@hel.fi")
 
     def get_session_expiry(self) -> datetime.datetime:
-        """
-        Get the time when a session that starts now should expire.
-
-        Staff sessions expire at the next session expiry time.
-        Other sessions expire at the last session expiry time before the end of the session cookie age.
-        """
         now = local_datetime()
 
         if self.user.permissions.has_any_role():

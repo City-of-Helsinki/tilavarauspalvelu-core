@@ -333,17 +333,14 @@ class ProfileUser(SerializableModelMixin, User):
 class ProxyUserSocialAuth(UserSocialAuth):
     """
     Sets the session expiry on social login.
-    'social_django' calls 'session.set_expiry()' after 'login()', so it overwrites
-    the session expiry that the 'user_logged_in' signal sets.
-    `ProxyDjangoStorage` points to this.
+    'social_django' calls 'session.set_expiry()' after 'login()',
+    which overwrites the value from the 'user_logged_in' signal.
     """
 
     class Meta:
         proxy = True
 
     def expiration_datetime(self) -> datetime.timedelta:
-        # 'social_django' calls this when 'SESSION_EXPIRATION' is enabled.
-        # The base class aliases this to 'expiration_timedelta', which also decides
-        # when the provider's access token is expired, so that method is not overridden.
+        # Not 'expiration_timedelta', because social auth also uses that for the access token expiry.
         session_expiry = self.user.actions.get_session_expiry()
         return datetime_difference(start_datetime=local_datetime(), end_datetime=session_expiry)
