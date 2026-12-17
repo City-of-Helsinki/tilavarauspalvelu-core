@@ -123,8 +123,8 @@ updates:
           - "@vitejs-*"
           - "vite-*"
 
-  # Update Poetry dependencies
-  - package-ecosystem: "pip" # yes, this is correct
+  # Update Python dependencies in pyproject.toml and uv.lock
+  - package-ecosystem: "uv"
     directory: "/backend/"
     schedule:
       interval: "daily"
