@@ -1,5 +1,6 @@
 import datetime
 import json
+from contextlib import closing
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -326,41 +327,43 @@ class FirstReservableTimeHelper:
             self.chunk_size = self.stop_offset
 
         results: int = 0
-        for reservation_unit in qs.hooked_iterator(self._get_affecting_time_spans, chunk_size=self.chunk_size):
-            helper = ReservationUnitFirstReservableTimeHelper(parent=self, reservation_unit=reservation_unit)
-            try:
-                is_closed, first_reservable_time = helper.calculate_first_reservable_time()
-            except FirstReservableTimeError as error:
-                # One reservation unit with inconsistent data should not fail the whole search.
-                # The error is raised only after the hard closed time spans are removed, so the unit is open.
-                SentryLogger.log_exception(
-                    error,
-                    details="Failed to calculate first reservable time for a reservation unit.",
-                    reservation_unit_pk=reservation_unit.pk,
-                )
-                is_closed = False
-                first_reservable_time = None
+        reservation_units = qs.hooked_iterator(self._get_affecting_time_spans, chunk_size=self.chunk_size)
+        with closing(reservation_units):
+            for reservation_unit in reservation_units:
+                helper = ReservationUnitFirstReservableTimeHelper(parent=self, reservation_unit=reservation_unit)
+                try:
+                    is_closed, first_reservable_time = helper.calculate_first_reservable_time()
+                except FirstReservableTimeError as error:
+                    # One reservation unit with inconsistent data should not fail the whole search.
+                    # The error is raised only after the hard closed time spans are removed, so the unit is open.
+                    SentryLogger.log_exception(
+                        error,
+                        details="Failed to calculate first reservable time for a reservation unit.",
+                        reservation_unit_pk=reservation_unit.pk,
+                    )
+                    is_closed = False
+                    first_reservable_time = None
 
-            frt_access_type = helper.get_access_type_for_date(is_closed, first_reservable_time)
+                frt_access_type = helper.get_access_type_for_date(is_closed, first_reservable_time)
 
-            self.reservation_unit_closed_statuses[reservation_unit.pk] = is_closed
-            self.first_reservable_times[reservation_unit.pk] = first_reservable_time
-            self.first_reservable_times_access_type[reservation_unit.pk] = frt_access_type
+                self.reservation_unit_closed_statuses[reservation_unit.pk] = is_closed
+                self.first_reservable_times[reservation_unit.pk] = first_reservable_time
+                self.first_reservable_times_access_type[reservation_unit.pk] = frt_access_type
 
-            # If we should only show reservable reservation units, then we should count the result for the
-            # current page only if there is a first reservable time.
-            if not self.show_only_reservable or first_reservable_time is not None:
-                # Start offset should exist only if we need to recalculate previous pages.
-                # -> Don't count the result for the current page.
-                if self.start_offset > 0:
-                    self.start_offset -= 1
-                    continue
-                results += 1
+                # If we should only show reservable reservation units, then we should count the result for the
+                # current page only if there is a first reservable time.
+                if not self.show_only_reservable or first_reservable_time is not None:
+                    # Start offset should exist only if we need to recalculate previous pages.
+                    # -> Don't count the result for the current page.
+                    if self.start_offset > 0:
+                        self.start_offset -= 1
+                        continue
+                    results += 1
 
-            # This only really matters when showing only reservable reservation units,
-            # since we might need to fetch more than the first chunk size.
-            if results >= self.needed_reservation_units:
-                break
+                # This only really matters when showing only reservable reservation units,
+                # since we might need to fetch more than the first chunk size.
+                if results >= self.needed_reservation_units:
+                    break
 
         self._cache_results()
 

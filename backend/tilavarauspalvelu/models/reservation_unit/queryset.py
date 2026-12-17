@@ -131,10 +131,15 @@ class ReservationUnitQuerySet(TranslatedModelQuerySet[_TModel_co, _TRow_co]):
         iterable = self._iterable_class(self, chunked_fetch=chunked_fetch, chunk_size=chunk_size)
         iterator = iter(iterable)  # type: ignore[call-overload]
 
-        while results := list(islice(iterator, chunk_size)):
-            prefetch_related_objects(results, *self._prefetch_related_lookups)  # type: ignore[attr-defined]
-            hook(results)
-            yield from results
+        # Close the server-side cursor when the caller stops early. If garbage collection closes it later,
+        # the CLOSE can run in a later transaction on the same connection, fail, and abort that transaction.
+        try:
+            while results := list(islice(iterator, chunk_size)):
+                prefetch_related_objects(results, *self._prefetch_related_lookups)  # type: ignore[attr-defined]
+                hook(results)
+                yield from results
+        finally:
+            iterator.close()
 
     def with_publishing_state_in(self, states: list[str]) -> Self:
         return self.filter(L(publishing_state__in=states))
