@@ -96,11 +96,12 @@ class ApplicationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
     def should_send_handled_email(self) -> Self:
         """Get all applications that need the "application handled" notification to be sent."""
+        sections = ApplicationSection.objects.filter(application=OuterRef("pk"))
         return self.filter(
             L(application_round__status=ApplicationRoundStatusChoice.RESULTS_SENT.value),
             L(status=ApplicationStatusChoice.RESULTS_SENT.value),
+            Exists(sections),
             results_ready_notification_sent_at__isnull=True,
-            application_sections__isnull=False,
         )
 
     def delete_expired_applications(self) -> None:

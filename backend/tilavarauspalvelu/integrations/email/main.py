@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.db import models
+from lookup_property import L
 
 from tilavarauspalvelu.enums import AccessType, ApplicationStatusChoice, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.sentry import SentryLogger
@@ -546,32 +547,87 @@ class EmailService:
 
     @staticmethod
     def send_seasonal_booking_application_round_handled_emails() -> None:
-        """Sends an email to all applicants when an application round has its allocation results available."""
-        applications = Application.objects.order_by("created_at").should_send_handled_email()
+        """
+        Sends an email to all applicants when an application round has its allocation results available.
+        Each paid application gets its own email that asks the applicant to confirm the application.
+        """
+        applications = list(
+            Application.objects
+            .order_by("created_at")
+            .should_send_handled_email()
+            .select_related("user", "application_round")
+            .annotate(is_paid=L("requires_confirmation"))
+        )
         if not applications:
             msg = "Zero applications require the 'seasonal booking application round handled email' to be sent"
             SentryLogger.log_message(msg)
             return
 
-        recipients_by_language = get_recipients_for_applications_by_language(applications)
-        if not recipients_by_language:
-            SentryLogger.log_message(
-                "No recipients for the 'send seasonal booking application round handled emails' email",
-                details={"applications": ",".join(str(application.pk) for application in applications)},
-            )
-            return
-
         emails: list[EmailData] = []
-        email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED
-        valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_HANDLED_EMAIL_VALID_DAYS)
+        handled_application_pks: list[int] = []
 
-        for language, recipients in recipients_by_language.items():
-            context = email_type.get_email_context(language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        free_applications = [application for application in applications if not application.is_paid]
+        if free_applications:
+            recipients_by_language = get_recipients_for_applications_by_language(free_applications)
+            if not recipients_by_language:
+                SentryLogger.log_message(
+                    "No recipients for the 'send seasonal booking application round handled emails' email",
+                    details={"applications": ",".join(str(application.pk) for application in free_applications)},
+                )
+
+            email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED
+            valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_HANDLED_EMAIL_VALID_DAYS)
+
+            for language, recipients in recipients_by_language.items():
+                context = email_type.get_email_context(language=language)
+                email = EmailData.build(
+                    recipients=recipients,
+                    context=context,
+                    email_type=email_type,
+                    valid_until=valid_until,
+                )
+                emails.append(email)
+
+            handled_application_pks.extend(application.pk for application in free_applications)
+
+        paid_applications = [application for application in applications if application.is_paid]
+        paid_email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED_PAID
+
+        for application in paid_applications:
+            # Leave the application unhandled. The task runs again only when the results of a round are sent.
+            confirmation_deadline = application.application_round.confirmation_deadline
+            if confirmation_deadline is None:
+                SentryLogger.log_message(
+                    "No confirmation deadline for the 'seasonal booking application round handled paid' email",
+                    details={"application": application.pk},
+                )
+                continue
+
+            handled_application_pks.append(application.pk)
+
+            application_recipients = get_application_email_recipients(application=application)
+            if not application_recipients:
+                SentryLogger.log_message(
+                    "No recipients for the 'seasonal booking application round handled paid' email",
+                    details={"application": application.pk},
+                )
+                continue
+
+            language = get_application_email_language(application=application)
+            context = paid_email_type.get_email_context(application, language=language)
+            email = EmailData.build(
+                recipients=application_recipients,
+                context=context,
+                email_type=paid_email_type,
+                valid_until=confirmation_deadline,
+            )
             emails.append(email)
 
-        send_multiple_emails_in_batches_task.delay(emails=emails)
-        applications.update(results_ready_notification_sent_at=local_datetime())
+        if emails:
+            send_multiple_emails_in_batches_task.delay(emails=emails)
+
+        handled_applications = Application.objects.filter(pk__in=handled_application_pks)
+        handled_applications.update(results_ready_notification_sent_at=local_datetime())
 
     @staticmethod
     def send_seasonal_booking_cancelled_all_email(
