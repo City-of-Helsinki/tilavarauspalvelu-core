@@ -4,7 +4,7 @@ from factory import fuzzy
 
 from tilavarauspalvelu.enums import ReserveeType, Weekday
 from tilavarauspalvelu.models import AllocatedTimeSlot
-from utils.date_utils import DEFAULT_TIMEZONE, local_start_of_day
+from utils.date_utils import local_start_of_day
 
 from ._base import ForeignKeyFactory, GenericDjangoModelFactory, ReverseOneToOneFactory
 
@@ -18,8 +18,8 @@ class AllocatedTimeSlotFactory(GenericDjangoModelFactory[AllocatedTimeSlot]):
         model = AllocatedTimeSlot
 
     day_of_the_week = fuzzy.FuzzyChoice(choices=Weekday.values)
-    begin_time = datetime.time(12, 0, tzinfo=DEFAULT_TIMEZONE)
-    end_time = datetime.time(14, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin_time = datetime.time(12, 0)
+    end_time = datetime.time(14, 0)
 
     reservation_unit_option = ForeignKeyFactory("tests.factories.ReservationUnitOptionFactory")
     reservation_series = ReverseOneToOneFactory("tests.factories.ReservationSeriesFactory")
@@ -57,8 +57,8 @@ class AllocatedTimeSlotFactory(GenericDjangoModelFactory[AllocatedTimeSlot]):
 
         return cls.create(
             day_of_the_week=Weekday.from_iso_week_day(start_of_today.isoweekday()),
-            begin_time=start_time or datetime.time(12, 0, tzinfo=DEFAULT_TIMEZONE),
-            end_time=end_time or datetime.time(14, 0, tzinfo=DEFAULT_TIMEZONE),
+            begin_time=start_time or datetime.time(12, 0),
+            end_time=end_time or datetime.time(14, 0),
             reservation_unit_option__reservation_unit=reservation_unit,
             reservation_unit_option__application_section__application__application_round=application_round,
             reservation_unit_option__application_section__application__applicant_type=applicant_type,

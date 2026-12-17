@@ -4,7 +4,6 @@ from factory import fuzzy
 
 from tilavarauspalvelu.enums import Priority, Weekday
 from tilavarauspalvelu.models import SuitableTimeRange
-from utils.date_utils import DEFAULT_TIMEZONE
 
 from ._base import ForeignKeyFactory, GenericDjangoModelFactory, ModelFactoryBuilder
 
@@ -19,8 +18,8 @@ class SuitableTimeRangeFactory(GenericDjangoModelFactory[SuitableTimeRange]):
 
     priority = fuzzy.FuzzyChoice(choices=Priority.values)
     day_of_the_week = fuzzy.FuzzyChoice(choices=Weekday.values)
-    begin_time = datetime.time(12, 0, tzinfo=DEFAULT_TIMEZONE)
-    end_time = datetime.time(14, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin_time = datetime.time(12, 0)
+    end_time = datetime.time(14, 0)
 
     application_section = ForeignKeyFactory("tests.factories.ApplicationSectionFactory")
 
