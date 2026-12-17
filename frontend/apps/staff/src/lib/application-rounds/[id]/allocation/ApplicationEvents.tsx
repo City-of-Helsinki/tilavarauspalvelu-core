@@ -231,7 +231,7 @@ function ApplicationSectionColumn({
 
   return (
     <Flex $gap="s">
-      <StyledAccordion initiallyOpen $fontLarge headingLevel="h3" heading={t("allocation:inAllocationHeader")}>
+      <StyledAccordion initiallyOpen $fontLarge headingLevel="h2" heading={t("allocation:inAllocationHeader")}>
         <p>{t("allocation:selectApplicant")}</p>
         <EventGroupList
           applicationSections={unallocatedApplicationEvents}
