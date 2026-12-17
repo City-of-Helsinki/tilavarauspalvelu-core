@@ -35,6 +35,9 @@ if (env.SENTRY_DSN) {
       // hds-react cookie consent monitor reads the bare `indexedDB` global on a timer. Safari throws this
       // when that global is missing. Match the exact type and value.
       /^ReferenceError: Can't find variable: indexedDB$/,
+      // Chrome throws this when the user blocks site storage and the hds-react cookie consent monitor reads
+      // `caches`. Our code does not use CacheStorage. Match the exact type and value.
+      /^SecurityError: Failed to execute 'keys' on 'CacheStorage': An attempt was made to break through the security policy of the user agent\.$/,
     ],
     tracesSampleRate: parseSampleRate(env.SENTRY_TRACES_SAMPLE_RATE),
     tracePropagationTargets: env.SENTRY_TRACE_PROPAGATION_TARGETS
