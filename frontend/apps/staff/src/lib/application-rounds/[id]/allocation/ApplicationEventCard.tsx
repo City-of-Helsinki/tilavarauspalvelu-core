@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { gql } from "@apollo/client";
 import { IconAngleDown, IconAngleUp, IconLinkExternal, IconSize, RadioButton } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
@@ -135,6 +135,7 @@ export function ApplicationSectionCard({
   const { t } = useTranslation();
 
   const [isExpanded, setIsExpanded] = useState(false);
+  const detailsId = useId();
   const [focused, setFocusedApplicationSection] = useFocusApplicationEvent();
   const isActive = applicationSection.pk === focused;
 
@@ -167,14 +168,20 @@ export function ApplicationSectionCard({
           $topPadding
           disabled={type === "declined"}
         />
-        <ToggleButton onClick={() => setIsExpanded(!isExpanded)}>
-          {isExpanded ? <IconAngleUp /> : <IconAngleDown />}
+        <ToggleButton
+          type="button"
+          aria-label={t("allocation:sectionDetails", { name: applicationSection.name })}
+          aria-expanded={isExpanded}
+          aria-controls={detailsId}
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          {isExpanded ? <IconAngleUp aria-hidden /> : <IconAngleDown aria-hidden />}
         </ToggleButton>
       </TitleWrapper>
       <Applicant>
         {applicationSection.pk}, {applicantName}
       </Applicant>
-      <Details $hidden={!isExpanded}>
+      <Details id={detailsId} $hidden={!isExpanded}>
         <SchedulesList
           section={applicationSection}
           currentReservationUnit={reservationUnit}
