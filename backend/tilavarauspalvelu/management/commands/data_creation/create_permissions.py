@@ -59,7 +59,4 @@ def _create_unit_groups() -> list[UnitGroup]:
     unit_group_1.units.add(*units[: len(units) // 2])
     unit_group_2.units.add(*units[len(units) // 2 :])
 
-    archived_unit_group = UnitGroupFactory.create(is_archived=True)
-    archived_unit_group.units.add(*units[:1])
-
     return [unit_group_1, unit_group_2]
