@@ -128,12 +128,14 @@ export function TimeSelectorForm({
   const formId = `time-selector__form-${index}`;
 
   // HDS Tabs keeps the active tab to itself and renders only the panel of that tab.
-  // So the skip link opens the form tab with a click on it, and then moves the focus to the panel that the click shows.
+  // So the skip link opens the form tab with a click on it, and then moves the focus to the first field of the form.
   const rootRef = useRef<HTMLDivElement>(null);
   const showForm = () => {
     const formTab = rootRef.current?.querySelectorAll<HTMLElement>('[role="tab"]')[1];
     flushSync(() => formTab?.click());
-    rootRef.current?.querySelector<HTMLElement>('[role="tabpanel"]')?.focus();
+    // The day field. HDS marks a disabled select only with aria-disabled, so it takes the focus even when no weekday
+    // is open, and a screen reader then says that it is disabled.
+    rootRef.current?.querySelector<HTMLElement>(`#${formId} button`)?.focus();
   };
 
   const isCopyTimesEnabled = filterNonNullable(applicationSections).length > 1 && getCopiedTimes().length > 0;

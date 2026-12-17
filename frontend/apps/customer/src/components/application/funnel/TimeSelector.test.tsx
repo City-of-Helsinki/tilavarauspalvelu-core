@@ -1008,7 +1008,7 @@ function getPickedLabel(form: HTMLElement, label: string): string {
 }
 
 describe("TimeSelector form alternative", () => {
-  test("has a skip link from the calendar that opens the form tab and moves the focus to it", async () => {
+  test("has a skip link from the calendar that opens the form tab and moves the focus to its first field", async () => {
     const user = userEvent.setup();
     const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
     expect(view.queryByTestId("time-selector__form-0")).not.toBeInTheDocument();
@@ -1021,8 +1021,22 @@ describe("TimeSelector form alternative", () => {
       "aria-selected",
       "true"
     );
-    expect(view.getByRole("tabpanel")).toHaveFocus();
-    expect(within(view.getByRole("tabpanel")).getByTestId("time-selector__form-0")).toBeInTheDocument();
+    const form = within(view.getByRole("tabpanel")).getByTestId("time-selector__form-0");
+    expect(within(form).getByLabelText(FORM_DAY, { selector: "button" })).toHaveFocus();
+  });
+
+  test("moves the focus to the day field also when it is disabled, because no weekday is open", async () => {
+    const user = userEvent.setup();
+    const view = customRender({
+      application: applicationFilledUpTo({ page: "page2" }).build(),
+      reservationUnitOpeningHours: [],
+    });
+
+    await user.click(view.getByRole("link", { name: "application:TimeSelector.skipToForm" }));
+
+    const dayField = within(view.getByTestId("time-selector__form-0")).getByLabelText(FORM_DAY, { selector: "button" });
+    expect(dayField).toHaveAttribute("aria-disabled", "true");
+    expect(dayField).toHaveFocus();
   });
 
   test("names the priority and the problem of each listed time in text, not only in colour", async () => {
