@@ -57,8 +57,10 @@ const Tab = styled(Tabs.Tab)`
   }
 `;
 
-const NumberOfResultsContainer = styled.div`
+/* Hidden and not removed, so the content under it does not jump while it loads. */
+const NumberOfResultsContainer = styled.div<{ $isHidden: boolean }>`
   --color-focus-outline: #0072c6;
+  visibility: ${({ $isHidden }) => ($isHidden ? "hidden" : "visible")};
   display: flex;
   gap: var(--spacing-s);
 
@@ -203,6 +205,9 @@ function ApplicationRoundAllocation({
   }, [refreshedData, fetchMore]);
 
   const data = refreshedData ?? previousData;
+  // A poll keeps the data. Only a change of the variables, such as another tab or filter, empties it until the new
+  // result comes. Until then the view still holds the data of the old variables.
+  const isLoadingNewData = loading && refreshedData == null;
 
   const selectedReservationUnit = queryVariables.reservationUnit;
   if (selectedReservationUnit === 0) {
@@ -235,6 +240,8 @@ function ApplicationRoundAllocation({
     logError(msg, "warning");
   }
   const totalNumberOfEvents = totalCount;
+  // The count of the old tab is not shown, because it would read as the count of the new one.
+  const isCountOutOfDate = isLoadingNewData || allEventsData == null;
 
   const appEventsData = data ?? previousData;
 
@@ -331,7 +338,7 @@ function ApplicationRoundAllocation({
           <Tabs.TabPanel />
         </Tabs>
       </TabWrapper>
-      <NumberOfResultsContainer>
+      <NumberOfResultsContainer $isHidden={isCountOutOfDate}>
         {applicationSections.length === totalNumberOfEvents ? (
           t("allocation:countAllResults", { count: totalNumberOfEvents })
         ) : (
@@ -353,6 +360,7 @@ function ApplicationRoundAllocation({
           relatedAllocations={affectingAllocations}
           refetchApplicationEvents={handleRefetchApplicationEvents}
           applicationRoundStatus={applicationRoundStatus}
+          isLoading={isLoadingNewData}
         />
       ) : loading ? (
         <CenterSpinner />

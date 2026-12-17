@@ -87,5 +87,7 @@
     "selectionOutsideOfRequestedTimes": "Valittu aika on toiveiden ulkopuolella.",
     "selectionBeginTimeNotAllowed": "Aloitusaika ei kelpaa tälle tilalle."
   },
-  "sectionDetails": "Lisätiedot: {{name}}"
+  "sectionDetails": "Lisätiedot: {{name}}",
+  "loadingReservationUnit": "Ladataan tilan tietoja",
+  "reservationUnitLoaded": "Tilan tiedot ladattu"
 }
