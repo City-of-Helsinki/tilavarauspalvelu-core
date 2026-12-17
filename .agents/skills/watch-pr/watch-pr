@@ -4,6 +4,7 @@
 #
 # Usage: watch-pr start|wait|stop <number or URL>
 #   start  Start a watch from now. Only news after this wakes the agent.
+#          An old watch of the same pull request is replaced, and its wait process is stopped.
 #   wait   Poll until there is news. Exit 0 with the news, or exit 3 when the watch ended.
 #   stop   Stop the watch.
 set -euo pipefail
@@ -43,6 +44,8 @@ MARKER="<!-- watch-pr:agent -->"
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/watch-pr"
 state_file="$state_dir/$owner-$name-$number.json"
+# The process ID of the wait that runs for this pull request.
+pid_file="$state_file.pid"
 
 now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 log() { echo "$(now_iso) $*" >&2; }
@@ -424,12 +427,33 @@ pass() {
   exit 0
 }
 
+# Stops the wait process of an earlier watch. The user never watches one pull request in two sessions,
+# so such a process belongs to a session that ended or to an agent that lost track of it.
+stop_old_wait() {
+  local pid
+  [[ -f "$pid_file" ]] || return 0
+  pid="$(cat "$pid_file")"
+  rm -f "$pid_file"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 0
+  # The ID can belong to another process after a reboot, so check the command first.
+  [[ "$(ps -p "$pid" -o command= 2>/dev/null)" == *"watch-pr wait"* ]] || return 0
+  # Stop the children first. A running sleep keeps the lock open after its parent ends.
+  pkill -P "$pid" 2>/dev/null || true
+  kill "$pid" 2>/dev/null || true
+  for _ in 1 2 3 4 5; do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 1
+  done
+  echo "Stopped an old watch-pr wait (process $pid) for pull request #$number."
+}
+
 case "$command" in
   start)
     mkdir -p "$state_dir"
+    stop_old_wait
     if [[ -f "$state_file" ]]; then
-      echo "Already watching pull request #$number as $(jq -r .viewer "$state_file")."
-      exit 0
+      rm -f "$state_file"
+      echo "Replaced the old watch of pull request #$number."
     fi
     fingerprint="$(read_fingerprint)" || { echo "Could not read pull request #$number." >&2; exit 1; }
     state="$(jq -r .state <<< "$fingerprint")"
@@ -451,13 +475,15 @@ case "$command" in
     [[ -f "$state_file" ]] || { echo "Not watching pull request #$number. Run watch-pr start first." >&2; exit 2; }
     # One wait per pull request, so two processes do not report the same news.
     exec 9> "$state_file.lock"
-    flock -n 9 || { echo "Another watch-pr wait already runs for pull request #$number." >&2; exit 2; }
+    flock -n 9 || { echo "Another watch-pr wait already runs for pull request #$number. Run watch-pr start to replace it." >&2; exit 2; }
+    echo "$$" > "$pid_file"
     while true; do
       pass
       sleep "$SWEEP_SECONDS"
     done
     ;;
   stop)
+    stop_old_wait
     rm -f "$state_file" "$state_file.lock"
     echo "Stopped watching pull request #$number."
     ;;
