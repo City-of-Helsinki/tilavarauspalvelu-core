@@ -291,6 +291,13 @@ def _create_free_reservation_units(
         name_en="Free",
         name_sv="Gratis",
     )
+    ReservationUnitTypeFactory.create(
+        name="Arkistoitu",
+        name_fi="Arkistoitu",
+        name_en="Archived",
+        name_sv="Arkiverad",
+        is_archived=True,
+    )
 
     # One shared unit for all free reservation units
     unit = UnitFactory.create(

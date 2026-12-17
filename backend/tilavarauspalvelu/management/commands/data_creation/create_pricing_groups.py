@@ -123,6 +123,12 @@ def create_own_prices(prices: list[OwnPrice]) -> None:
 def _create_shared_pricing_group(*, tax_levels: dict[TaxLevelKey, TaxLevel]) -> None:
     general_tax_level = tax_levels["general"]
     sales_item = get_or_create_sales_item(tax_level=general_tax_level)
+    SalesItem.objects.create(
+        name="Arkistoitu myyntinimike",
+        main_ledger_account="340025",
+        tax_level=general_tax_level,
+        is_archived=True,
+    )
     _move_to_shared_pricing_group(tax_level=general_tax_level, sales_item=sales_item)
     _move_sports_round_to_shared_pricing_group(tax_level=general_tax_level, sales_item=sales_item)
 

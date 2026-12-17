@@ -6,14 +6,27 @@ import pytest
 from tilavarauspalvelu.enums import ApplicationFormType
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
+    AgeGroup,
     ApplicationRound,
     EmailMessage,
+    Equipment,
+    IntendedUse,
+    ParticipantGender,
     PersonalInfoViewLog,
     PriceComponent,
+    ReservationDenyReason,
+    ReservationPurpose,
     ReservationStatistic,
+    ReservationUnitCancellationRule,
     ReservationUnitImage,
     ReservationUnitPricing,
+    ReservationUnitType,
+    SalesItem,
+    Sport,
+    TaxLevel,
     TaxPercentage,
+    TermsOfUse,
+    UnitGroup,
 )
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
 
@@ -29,6 +42,22 @@ models_that_should_be_empty: list[type[models.Model]] = [
     # The old pricing models are not used. They are removed in TILA-4558.
     ReservationUnitPricing,
     TaxPercentage,
+]
+
+models_with_archived_options: list[type[models.Model]] = [
+    AgeGroup,
+    Equipment,
+    IntendedUse,
+    ParticipantGender,
+    ReservationDenyReason,
+    ReservationPurpose,
+    ReservationUnitCancellationRule,
+    ReservationUnitType,
+    SalesItem,
+    Sport,
+    TaxLevel,
+    TermsOfUse,
+    UnitGroup,
 ]
 
 
@@ -55,6 +84,10 @@ def test_create_test_data(settings: Settings) -> None:
     )
     assert paid_components_with_material_price.exists()
     assert paid_components_with_material_price.filter(material_price_description_fi__contains="<ul>").exists()
+
+    for model in models_with_archived_options:
+        assert model._default_manager.filter(is_archived=True).exists(), f"Model {model.__name__} has no archived rows"
+        assert model._default_manager.filter(is_archived=False).exists(), f"Model {model.__name__} has no active rows"
 
     for application_round in ApplicationRound.objects.all():
         option_names = [option.name for option in application_round_price_options(application_round)]

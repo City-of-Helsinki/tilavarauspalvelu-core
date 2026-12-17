@@ -65,6 +65,7 @@ def _create_equipments() -> list[Equipment]:
     equipment_categories = [EquipmentCategoryFactory.build() for _ in range(10)]
     equipment_categories = EquipmentCategory.objects.bulk_create(equipment_categories)
     equipments = [EquipmentFactory.build(category=random.choice(equipment_categories)) for _ in range(30)]
+    equipments.append(EquipmentFactory.build(category=equipment_categories[0], is_archived=True))
     return Equipment.objects.bulk_create(equipments)
 
 
@@ -208,6 +209,15 @@ def _create_intended_uses() -> list[IntendedUse]:
         )
         intended_uses.append(intended_use)
 
+    archived_intended_use = IntendedUseFactory.build(
+        name="Arkistoitu käyttötarkoitus",
+        name_fi="Arkistoitu käyttötarkoitus",
+        name_en="Archived intended use",
+        name_sv="Arkiverat användningsområde",
+        is_archived=True,
+    )
+    intended_uses.append(archived_intended_use)
+
     return IntendedUse.objects.bulk_create(intended_uses)
 
 
@@ -216,6 +226,13 @@ def _create_tax_levels() -> dict[TaxLevelKey, TaxLevel]:
     general = TaxLevelFactory.create(name="Yleinen", name_en="General", name_sv="Allmän", rates=[])
     reduced = TaxLevelFactory.create(name="Alennettu", name_en="Reduced", name_sv="Reducerad", rates=[])
     tax_free = TaxLevelFactory.create(name="Veroton", name_en="Tax free", name_sv="Skattefri", rates=[])
+    archived = TaxLevelFactory.create(
+        name="Arkistoitu",
+        name_en="Archived",
+        name_sv="Arkiverad",
+        rates=[],
+        is_archived=True,
+    )
 
     TaxLevelRate.objects.bulk_create([
         TaxLevelRateFactory.build(tax_level=general, begins=datetime.date(2000, 1, 1), percentage=Decimal(24)),
@@ -239,6 +256,7 @@ def _create_tax_levels() -> dict[TaxLevelKey, TaxLevel]:
             percentage=Decimal(0),
             vat_code="4U",
         ),
+        TaxLevelRateFactory.build(tax_level=archived, begins=datetime.date(2000, 1, 1), percentage=Decimal(10)),
     ])
 
     return {"general": general, "reduced": reduced, "tax_free": tax_free}
@@ -327,6 +345,17 @@ def _create_specific_terms_of_use() -> dict[TermsOfUseTypeChoices, TermsOfUse]:
         )
         terms_of_use.append(terms)
 
+    archived_terms = TermsOfUseFactory.build(
+        id="service_archived",
+        name="Arkistoidut ehdot",
+        name_fi="Arkistoidut ehdot",
+        name_sv="Arkiverade villkor",
+        name_en="Archived terms",
+        terms_type=TermsOfUseTypeChoices.SERVICE,
+        is_archived=True,
+    )
+    TermsOfUse.objects.bulk_create([archived_terms])
+
     return {term.terms_type: term for term in TermsOfUse.objects.bulk_create(terms_of_use)}
 
 
@@ -338,6 +367,12 @@ def _create_cancellation_rules() -> list[ReservationUnitCancellationRule]:
         )
         for i in range(2)
     ]
+    non_handling_rules.append(
+        ReservationUnitCancellationRuleFactory.build(
+            can_be_cancelled_time_before=datetime.timedelta(days=7),
+            is_archived=True,
+        )
+    )
     return ReservationUnitCancellationRule.objects.bulk_create(non_handling_rules)
 
 
@@ -347,6 +382,7 @@ def _create_reservation_purposes() -> list[ReservationPurpose]:
         ReservationPurposeFactory.build()  #
         for _ in range(10)
     ]
+    reservation_purposes.append(ReservationPurposeFactory.build(is_archived=True))
     return ReservationPurpose.objects.bulk_create(reservation_purposes)
 
 
@@ -356,6 +392,7 @@ def _create_deny_reasons() -> list[ReservationDenyReason]:
         ReservationDenyReasonFactory.build()  #
         for _ in range(10)
     ]
+    deny_reasons.append(ReservationDenyReasonFactory.build(is_archived=True))
     return ReservationDenyReason.objects.bulk_create(deny_reasons)
 
 
@@ -378,6 +415,7 @@ def _create_age_groups() -> list[AgeGroup]:
         )
         for minimum, maximum in combinations
     ]
+    age_groups.append(AgeGroupFactory.build(minimum=13, maximum=19, is_archived=True))
 
     return AgeGroup.objects.bulk_create(age_groups)
 
@@ -407,6 +445,15 @@ def _create_sports() -> list[Sport]:
         )
         for rank, (name_fi, name_en, name_sv) in enumerate(names)
     ]
+    archived_sport = SportFactory.build(
+        rank=len(names),
+        name="Pesäpallo",
+        name_fi="Pesäpallo",
+        name_en="Finnish baseball",
+        name_sv="Boboll",
+        is_archived=True,
+    )
+    sports.append(archived_sport)
 
     return Sport.objects.bulk_create(sports)
 
@@ -430,6 +477,15 @@ def _create_participant_genders() -> list[ParticipantGender]:
         )
         for rank, (name_fi, name_en, name_sv) in enumerate(names)
     ]
+    archived_participant_gender = ParticipantGenderFactory.build(
+        rank=len(names),
+        name="Sekajoukkueille",
+        name_fi="Sekajoukkueille",
+        name_en="For mixed teams",
+        name_sv="För blandade lag",
+        is_archived=True,
+    )
+    participant_genders.append(archived_participant_gender)
 
     return ParticipantGender.objects.bulk_create(participant_genders)
 
