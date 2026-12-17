@@ -387,7 +387,7 @@ def test_reservation_series__reschedule_series__details_from_reservation__next_i
 ) -> None:
     reservation_series = create_reservation_series(reservations__name="foo")
 
-    future_reservations = reservation_series.reservations.filter(begins_at__date__gte=local_date()).iterator()
+    future_reservations = iter(reservation_series.reservations.filter(begins_at__date__gte=local_date()))
 
     # The next reservation is cancelled, so we shouldn't use its details.
     reservation = next(future_reservations)
