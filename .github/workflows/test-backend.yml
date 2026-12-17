@@ -128,6 +128,8 @@ jobs:
   test:
     name: "Run tests (${{ matrix.group }}/8)"
     runs-on: ubuntu-latest
+    # A group takes a few minutes. Stop a hung test here, not at the GitHub limit of 6 hours.
+    timeout-minutes: 20
     needs: ci-image
     permissions:
       actions: read
