@@ -10,21 +10,22 @@ from django.utils.translation import gettext_lazy as _
 from helusers.models import AbstractUser
 from lazy_managers import LazyModelAttribute, LazyModelManager
 from lookup_property import lookup_property
+from social_django.models import UserSocialAuth
 
 from tilavarauspalvelu.dataclasses import IDToken
 from tilavarauspalvelu.enums import Language, ReservationNotification, UserRoleChoice
 from tilavarauspalvelu.services.permission_resolver import PermissionResolver
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference, local_datetime
 from utils.fields.model import TextChoicesField
 from utils.mixins import SerializableModelMixin
 from utils.utils import get_jwt_payload
 
 if TYPE_CHECKING:
+    import datetime
     from collections.abc import Iterable
 
     from django.db.models import QuerySet
     from lazy_managers import LazyAttribute
-    from social_django.models import UserSocialAuth
 
     from tilavarauspalvelu.enums import UserPermissionChoice
     from tilavarauspalvelu.models import (
@@ -51,6 +52,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "ProfileUser",
+    "ProxyUserSocialAuth",
     "User",
 ]
 
@@ -326,3 +328,20 @@ class ProfileUser(SerializableModelMixin, User):
     def user(self) -> User:
         """Needed for GDPR API"""
         return self
+
+
+class ProxyUserSocialAuth(UserSocialAuth):
+    """
+    Social auth model that sets the length of the login session.
+    `ProxyDjangoStorage` points to this.
+    """
+
+    class Meta:
+        proxy = True
+
+    def expiration_datetime(self) -> datetime.timedelta:
+        # 'social_django' calls this when 'SESSION_EXPIRATION' is enabled.
+        # The base class aliases this to 'expiration_timedelta', which also decides
+        # when the provider's access token is expired, so that method is not overridden.
+        session_expiry = self.user.actions.get_session_expiry()
+        return datetime_difference(start_datetime=local_datetime(), end_datetime=session_expiry)

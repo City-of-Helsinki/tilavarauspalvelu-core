@@ -50,7 +50,7 @@ from .terms_of_use.model import TermsOfUse
 from .unit.model import Unit
 from .unit_group.model import UnitGroup
 from .unit_role.model import UnitRole
-from .user.model import ProfileUser, User
+from .user.model import ProfileUser, ProxyUserSocialAuth, User
 
 __all__ = [
     "AffectingTimeSpan",
@@ -77,6 +77,7 @@ __all__ = [
     "PriceOption",
     "PricingGroup",
     "ProfileUser",
+    "ProxyUserSocialAuth",
     "RejectedOccurrence",
     "ReservableTimeSpan",
     "Reservation",

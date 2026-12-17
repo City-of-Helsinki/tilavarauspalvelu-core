@@ -4,8 +4,9 @@ from typing import TYPE_CHECKING, Any
 from django.conf import settings
 from helusers.auth import HelusersModelBackend
 from helusers.tunnistamo_oidc import TunnistamoOIDCAuth
+from social_django.models import DjangoStorage
 
-from tilavarauspalvelu.models import User
+from tilavarauspalvelu.models import ProxyUserSocialAuth, User
 from utils.utils import update_query_params
 
 if TYPE_CHECKING:
@@ -13,6 +14,7 @@ if TYPE_CHECKING:
     from tilavarauspalvelu.typing import WSGIRequest
 
 __all__ = [
+    "ProxyDjangoStorage",
     "ProxyModelBackend",
     "ProxyTunnistamoOIDCAuthBackend",
 ]
@@ -104,6 +106,15 @@ class ProxyModelBackend(HelusersModelBackend):
 
     def get_user(self, user_id: Any = None) -> User | None:
         return get_user(user_id) if user_id is not None else None
+
+
+class ProxyDjangoStorage(DjangoStorage):
+    """
+    Enables configuring the social auth storage directly.
+    `SOCIAL_AUTH_STORAGE` setting points to this.
+    """
+
+    user = ProxyUserSocialAuth
 
 
 def get_user(pk: int) -> User | None:

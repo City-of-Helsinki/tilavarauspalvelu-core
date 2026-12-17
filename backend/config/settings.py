@@ -377,6 +377,10 @@ class Common(Environment):
     SOCIAL_AUTH_TUNNISTAMO_SECRET = values.StringValue(env_name="TUNNISTAMO_ADMIN_SECRET")
     SOCIAL_AUTH_TUNNISTAMO_SCOPE = values.ListValue(env_name="TUNNISTAMO_SCOPE", default=[])
 
+    # Sets the session expiry from 'ProxyUserSocialAuth.expiration_datetime' on login.
+    SOCIAL_AUTH_STORAGE = "config.auth.ProxyDjangoStorage"
+    SOCIAL_AUTH_TUNNISTAMO_SESSION_EXPIRATION = True
+
     SOCIAL_AUTH_TUNNISTAMO_LOGIN_ERROR_URL = "/admin/"
     SOCIAL_AUTH_TUNNISTAMO_INACTIVE_USER_URL = values.StringValue(
         env_name="TUNNISTAMO_INACTIVE_USER_URL",

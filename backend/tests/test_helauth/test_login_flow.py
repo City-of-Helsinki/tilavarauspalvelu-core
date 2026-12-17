@@ -181,6 +181,39 @@ def test_login_flow__admin__staff_member_logs_in_to_admin(keycloak: FakeKeycloak
 
 
 @freeze_time("2026-01-10T12:00:00+02:00")
+def test_login_flow__session_expiry__customer_session_expires_after_two_weeks(
+    keycloak: FakeKeycloak,
+    requests_mock: RequestsMock,
+    settings: Settings,
+) -> None:
+    settings.SOCIAL_AUTH_TUNNISTAMO_ALLOWED_REDIRECT_HOSTS = [FRONTEND_HOST]
+    mock_helsinki_profile(requests_mock, profile_id="fake-profile-id")
+    client = Client(enforce_csrf_checks=True)
+
+    response = browse(client, method="GET", url="/helauth/login/?ui=customer&lang=fi")
+    callback_url = keycloak.log_in(authorization_url=response["Location"], user=CUSTOMER)
+    browse(client, method="GET", url=callback_url)
+
+    expected = datetime.datetime(2026, 1, 24, 5, 0, tzinfo=DEFAULT_TIMEZONE)
+    assert client.session.get_expiry_date() == expected.astimezone(datetime.UTC)
+
+
+@freeze_time("2026-01-10T12:00:00+02:00")
+def test_login_flow__session_expiry__staff_session_expires_next_morning(keycloak: FakeKeycloak) -> None:
+    UserFactory.create_with_general_role(uuid=STAFF_MEMBER.sub, email=STAFF_MEMBER.email, is_staff=True)
+    client = Client(enforce_csrf_checks=True)
+
+    login_page = client.get("/admin/login/?next=/admin/")
+    button = find_helsinki_login_button(login_page.content.decode())
+    response = browse(client, method=button.method, url=button.action, data=button.data)
+    callback_url = keycloak.log_in(authorization_url=response["Location"], user=STAFF_MEMBER)
+    browse(client, method="GET", url=callback_url)
+
+    expected = datetime.datetime(2026, 1, 11, 5, 0, tzinfo=DEFAULT_TIMEZONE)
+    assert client.session.get_expiry_date() == expected.astimezone(datetime.UTC)
+
+
+@freeze_time("2026-01-10T12:00:00+02:00")
 def test_login_flow__session_expiry__staff_password_login_expires_next_morning() -> None:
     user = UserFactory.create_with_general_role(username="staff", is_staff=True)
     user.set_password("password")
