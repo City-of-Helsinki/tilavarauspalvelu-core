@@ -1005,14 +1005,14 @@ Django = ">=4.2"
 
 [[package]]
 name = "django-auditlog"
-version = "3.4.2"
+version = "3.4.3"
 description = "Audit log app for Django"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "django_auditlog-3.4.2-py3-none-any.whl", hash = "sha256:7fa9db632da82d617dd51060736c436aa607c5a7f8cf180fec08a17ebbefa01d"},
-    {file = "django_auditlog-3.4.2.tar.gz", hash = "sha256:c4682982f2a7e18867a0893b4242fcc1608ed8256a1ddf885b5f80120addc2a3"},
+    {file = "django_auditlog-3.4.3-py3-none-any.whl", hash = "sha256:7cf0b778da96e40708221e0aae8a04eb490d0b8370261a007d018e97cc3e00b0"},
+    {file = "django_auditlog-3.4.3.tar.gz", hash = "sha256:c1dd5c312ca5cca9612dfea200ce4ebc1e3b1fba7aad99688d9bd5c0a6badd17"},
 ]
 
 [package.dependencies]
@@ -4123,4 +4123,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "e08a9a68f8cfddd3b5194bfe5977f58b3337f6d5217dc0067729cef317e83ef9"
+content-hash = "e18dafad240b108697defbd3582fcb52ebd7c9655a4c7a5ca38d02ed07aafa27"
