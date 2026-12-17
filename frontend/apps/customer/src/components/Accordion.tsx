@@ -35,34 +35,6 @@ const HeadingButton = styled.button<{ theme: Theme }>`
     gap: var(--spacing-s);
     align-items: center;
 
-    span {
-      ${({ theme }) => {
-        switch (theme) {
-          case "thin":
-            return `
-              font-size: var(--fontsize-heading-m);
-              font-family: var(--font-medium);
-              font-weight: 500;
-            `;
-          case "default":
-            return `
-              font-size: var(--fontsize-heading-m);
-              font-family: var(--font-bold);
-              font-weight: 700;
-            `;
-        }
-      }};
-
-      color: var(--color);
-      padding: 0;
-      margin: 0;
-      margin-right: auto;
-    }
-
-    > div {
-      margin-right: 0;
-    }
-
     :focus {
       outline: 2px solid var(--color-coat-of-arms);
     }
@@ -72,6 +44,14 @@ const HeadingButton = styled.button<{ theme: Theme }>`
     }
   }
 `;
+
+/* The heading holds the button, so the heading stays in the screen reader's list of headings. */
+const Heading = styled.h2`
+  margin: 0;
+`;
+
+/* The text keeps the look of an H4, which is what the accordion has always shown. */
+const HeadingText = styled(H4).attrs({ as: "span" })``;
 
 const Content = styled.div<{ $open: boolean }>`
   display: ${({ $open }) => ($open ? "block" : "none")};
@@ -106,10 +86,12 @@ export function Accordion({
 
   return (
     <AccordionElement id={id} {...rest} $noBottomMargin={disableBottomMargin}>
-      <HeadingButton onClick={onToggle} theme={theme} type="button">
-        {icon}
-        <H4 as={`h${headingLevel}`}>{heading}</H4>
-      </HeadingButton>
+      <Heading as={`h${headingLevel}`}>
+        <HeadingButton onClick={onToggle} theme={theme} type="button" aria-expanded={isOpen}>
+          {icon}
+          <HeadingText>{heading}</HeadingText>
+        </HeadingButton>
+      </Heading>
       <Content $open={isOpen}>{children}</Content>
     </AccordionElement>
   );
