@@ -38,7 +38,7 @@ def test_get_access_code__reservation() -> None:
 
     data = default_reservation_response(
         begin=reservation.begins_at.isoformat(),
-        end=reservation.ends_at.isoformat(),
+        end=(reservation.ends_at + datetime.timedelta(minutes=5)).isoformat(),
         access_code_valid_minutes_before=10,
         access_code_valid_minutes_after=5,
     )
@@ -59,6 +59,30 @@ def test_get_access_code__reservation() -> None:
     )
 
 
+def test_get_access_code__reservation__pindora_end_without_minutes_after() -> None:
+    reservation = ReservationFactory.create(
+        reservation_series=None,
+        begins_at=local_datetime(2024, 1, 1, 12),
+        ends_at=local_datetime(2024, 1, 1, 13),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+
+    data = default_reservation_response(
+        begin=reservation.begins_at.isoformat(),
+        end=reservation.ends_at.isoformat(),
+        access_code_valid_minutes_before=10,
+        access_code_valid_minutes_after=5,
+    )
+
+    with patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)):
+        response = PindoraService.get_access_code(obj=reservation)
+
+    assert response.access_code_begins_at == reservation.begins_at - datetime.timedelta(minutes=10)
+    assert response.access_code_ends_at == reservation.ends_at + datetime.timedelta(minutes=5)
+
+
 def test_get_access_code__reservation__in_series() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -75,7 +99,7 @@ def test_get_access_code__reservation__in_series() -> None:
         reservation_unit_code_validity=[
             {
                 "begin": reservation.begins_at.isoformat(),
-                "end": reservation.ends_at.isoformat(),
+                "end": (reservation.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
@@ -122,13 +146,13 @@ def test_get_access_code__reservation__in_series__pick_correct_reservation() -> 
         reservation_unit_code_validity=[
             {
                 "begin": reservation_1.begins_at.isoformat(),
-                "end": reservation_1.ends_at.isoformat(),
+                "end": (reservation_1.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
             {
                 "begin": reservation_2.begins_at.isoformat(),
-                "end": reservation_2.ends_at.isoformat(),
+                "end": (reservation_2.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
@@ -201,7 +225,7 @@ def test_get_access_code__reservation__in_series__in_seasonal_booking() -> None:
             {
                 "reservation_unit_id": str(series.reservation_unit.ext_uuid),
                 "begin": reservation.begins_at.isoformat(),
-                "end": reservation.ends_at.isoformat(),
+                "end": (reservation.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
@@ -240,7 +264,7 @@ def test_get_access_code__series() -> None:
         reservation_unit_code_validity=[
             {
                 "begin": reservation.begins_at.isoformat(),
-                "end": reservation.ends_at.isoformat(),
+                "end": (reservation.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
@@ -267,43 +291,6 @@ def test_get_access_code__series() -> None:
             )
         ],
     )
-
-
-def test_get_access_code__series__pindora_end_differs_from_reservation_end() -> None:
-    series = ReservationSeriesFactory.create()
-    reservation = ReservationFactory.create(
-        reservation_series=series,
-        begins_at=local_datetime(2024, 1, 1, 12),
-        ends_at=local_datetime(2024, 1, 1, 13),
-        access_type=AccessType.ACCESS_CODE,
-        state=ReservationStateChoice.CONFIRMED,
-        type=ReservationTypeChoice.NORMAL,
-    )
-
-    pindora_end = reservation.ends_at + datetime.timedelta(minutes=30)
-    data = default_reservation_series_response(
-        reservation_unit_id=str(series.reservation_unit.ext_uuid),
-        reservation_unit_code_validity=[
-            {
-                "begin": reservation.begins_at.isoformat(),
-                "end": pindora_end.isoformat(),
-                "access_code_valid_minutes_before": 10,
-                "access_code_valid_minutes_after": 30,
-            },
-        ],
-    )
-
-    with patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)):
-        response = PindoraService.get_access_code(obj=series)
-
-    assert response.access_code_validity == [
-        PindoraValidityInfoData(
-            reservation_id=reservation.pk,
-            reservation_series_id=series.pk,
-            access_code_begins_at=reservation.begins_at - datetime.timedelta(minutes=10),
-            access_code_ends_at=pindora_end + datetime.timedelta(minutes=30),
-        )
-    ]
 
 
 def test_get_access_code__series__in_seasonal_booking() -> None:
@@ -325,7 +312,7 @@ def test_get_access_code__series__in_seasonal_booking() -> None:
             {
                 "reservation_unit_id": str(series.reservation_unit.ext_uuid),
                 "begin": reservation.begins_at.isoformat(),
-                "end": reservation.ends_at.isoformat(),
+                "end": (reservation.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
@@ -354,7 +341,7 @@ def test_get_access_code__series__in_seasonal_booking() -> None:
     )
 
 
-def test_get_access_code__series__in_seasonal_booking__pindora_end_differs_from_reservation_end() -> None:
+def test_get_access_code__series__in_seasonal_booking__pindora_end_without_minutes_after() -> None:
     section = ApplicationSectionFactory.create()
     series = ReservationSeriesFactory.create(
         allocated_time_slot__reservation_unit_option__application_section=section,
@@ -368,15 +355,14 @@ def test_get_access_code__series__in_seasonal_booking__pindora_end_differs_from_
         type=ReservationTypeChoice.NORMAL,
     )
 
-    pindora_end = reservation.ends_at + datetime.timedelta(minutes=30)
     data = default_seasonal_booking_response(
         reservation_unit_code_validity=[
             {
                 "reservation_unit_id": str(series.reservation_unit.ext_uuid),
                 "begin": reservation.begins_at.isoformat(),
-                "end": pindora_end.isoformat(),
+                "end": reservation.ends_at.isoformat(),
                 "access_code_valid_minutes_before": 10,
-                "access_code_valid_minutes_after": 30,
+                "access_code_valid_minutes_after": 5,
             },
         ],
     )
@@ -389,7 +375,7 @@ def test_get_access_code__series__in_seasonal_booking__pindora_end_differs_from_
             reservation_id=reservation.pk,
             reservation_series_id=series.pk,
             access_code_begins_at=reservation.begins_at - datetime.timedelta(minutes=10),
-            access_code_ends_at=pindora_end + datetime.timedelta(minutes=30),
+            access_code_ends_at=reservation.ends_at + datetime.timedelta(minutes=5),
         )
     ]
 
@@ -426,14 +412,14 @@ def test_get_access_code__series__in_seasonal_booking__remove_other_series_value
             {
                 "reservation_unit_id": str(series_1.reservation_unit.ext_uuid),
                 "begin": reservation_1.begins_at.isoformat(),
-                "end": reservation_1.ends_at.isoformat(),
+                "end": (reservation_1.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
             {
                 "reservation_unit_id": str(series_2.reservation_unit.ext_uuid),
                 "begin": reservation_2.begins_at.isoformat(),
-                "end": reservation_2.ends_at.isoformat(),
+                "end": (reservation_2.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },
@@ -481,7 +467,7 @@ def test_get_access_code__seasonal_booking() -> None:
             {
                 "reservation_unit_id": str(series.reservation_unit.ext_uuid),
                 "begin": reservation.begins_at.isoformat(),
-                "end": reservation.ends_at.isoformat(),
+                "end": (reservation.ends_at + datetime.timedelta(minutes=5)).isoformat(),
                 "access_code_valid_minutes_before": 10,
                 "access_code_valid_minutes_after": 5,
             },

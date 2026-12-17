@@ -122,7 +122,7 @@ class PindoraService:
             case Reservation():
                 if obj.reservation_series is None:
                     reservation_response = PindoraClient.get_reservation(obj)
-                    period = cls._parse_code_valid_period(reservation_response)
+                    period = cls._calculate_access_code_period(reservation=obj, validity=reservation_response)
                     return PindoraReservationInfoData(
                         access_code=reservation_response["access_code"],
                         access_code_generated_at=reservation_response["access_code_generated_at"],
@@ -703,11 +703,11 @@ class PindoraService:
         """
         # Match on begin time only, since Pindora can return an end time that includes
         # the access code validity minutes after the reservation.
-        reservations_by_begin: dict[tuple[datetime.datetime, uuid.UUID], int] = {}
+        reservations_by_begin: dict[tuple[datetime.datetime, uuid.UUID], Reservation] = {}
 
         for reservation in series.reservations.requires_active_access_code():
             begin = reservation.begins_at.astimezone(DEFAULT_TIMEZONE)
-            reservations_by_begin[begin, series.reservation_unit.ext_uuid] = reservation.pk
+            reservations_by_begin[begin, series.reservation_unit.ext_uuid] = reservation
 
         access_code_validity: list[PindoraValidityInfoData] = []
         for validity in validities:
@@ -716,18 +716,18 @@ class PindoraService:
             else:
                 reservation_unit_uuid = series.reservation_unit.ext_uuid
             key = (validity["begin"], reservation_unit_uuid)
-            reservation_id = reservations_by_begin.get(key)
+            matching_reservation = reservations_by_begin.get(key)
 
             # This will filter out other series' reservations in case info is from an application section
             # (although it might filter out legitimate reservations in this series if begin times don't match exactly).
-            if reservation_id is None:
+            if matching_reservation is None:
                 continue
 
-            period = cls._parse_code_valid_period(validity)
+            period = cls._calculate_access_code_period(reservation=matching_reservation, validity=validity)
 
             access_code_validity.append(
                 PindoraValidityInfoData(
-                    reservation_id=reservation_id,
+                    reservation_id=matching_reservation.pk,
                     reservation_series_id=series.pk,
                     access_code_begins_at=period["access_code_begins_at"],
                     access_code_ends_at=period["access_code_ends_at"],
@@ -737,10 +737,17 @@ class PindoraService:
         return access_code_validity
 
     @classmethod
-    def _parse_code_valid_period(cls, validity: PindoraAccessCodeValidity) -> PindoraAccessCodePeriod:
-        """Calculate access code validity time based on reservation start time and validity buffers."""
-        begin = validity["begin"]
-        end = validity["end"]
+    def _calculate_access_code_period(
+        cls,
+        *,
+        reservation: Reservation,
+        validity: PindoraAccessCodeValidity,
+    ) -> PindoraAccessCodePeriod:
+        """Calculate access code validity time based on the reservation's times and Pindora's validity minutes."""
+        # Use the reservation's own times. Pindora's end time includes the validity minutes after
+        # the reservation for some reservations but not for others, depending on when Pindora saved them.
+        begin = reservation.begins_at
+        end = reservation.ends_at
         access_code_valid_minutes_before = validity["access_code_valid_minutes_before"]
         access_code_valid_minutes_after = validity["access_code_valid_minutes_after"]
         begin_utc = begin.astimezone(datetime.UTC)
