@@ -14,8 +14,8 @@ export async function queryOptions(
     fetchPolicy: "no-cache",
   });
 
-  const reservationPurposes = filterNonNullable(data.reservationPurposes?.edges?.map((e) => e?.node));
-  const ageGroups = filterNonNullable(data.ageGroups?.edges?.map((e) => e?.node));
+  const reservationPurposes = filterNonNullable(data.reservationPurposesAll);
+  const ageGroups = filterNonNullable(data.ageGroupsAll);
   if (!ageGroups || ageGroups.length === 0) {
     logError("No ageGroups received!", "warning");
   }

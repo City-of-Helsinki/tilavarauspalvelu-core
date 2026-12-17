@@ -218,22 +218,20 @@ export async function getSearchOptions(
     },
   });
 
-  const reservationUnitTypes = filterNonNullable(
-    optionsData?.reservationUnitTypes?.edges?.map((edge) => edge?.node)
-  ).map((n) => translateOption(n, lang));
-  const intendedUses = filterNonNullable(optionsData?.intendedUses?.edges?.map((edge) => edge?.node)).map((n) =>
+  const reservationUnitTypes = filterNonNullable(optionsData?.reservationUnitTypesAll).map((n) =>
     translateOption(n, lang)
   );
+  const intendedUses = filterNonNullable(optionsData?.intendedUsesAll).map((n) => translateOption(n, lang));
 
   const equipments = filterNonNullable(optionsData?.equipmentsAll).map((n) => translateOption(n, lang));
   const units = filterNonNullable(optionsData?.unitsAll).map((n) => translateOption(n, lang));
-  const ageGroupNodes = filterNonNullable(optionsData.ageGroups?.edges?.map((edge) => edge?.node));
+  const ageGroupNodes = filterNonNullable(optionsData.ageGroupsAll);
   const ageGroups = sortAgeGroups(ageGroupNodes).map((n) => ({
     value: n.pk ?? 0,
     label: `${n.minimum} - ${n.maximum ?? ""}`,
   }));
-  const reservationPurposes = filterNonNullable(optionsData?.reservationPurposes?.edges?.map((edge) => edge?.node)).map(
-    (n) => translateOption(n, lang)
+  const reservationPurposes = filterNonNullable(optionsData?.reservationPurposesAll).map((n) =>
+    translateOption(n, lang)
   );
 
   const municipalities = Object.values(MunicipalityChoice).map((value) => ({
@@ -263,48 +261,32 @@ export const OPTIONS_QUERY = gql`
     $onlyDirectBookable: Boolean
     $onlySeasonalBookable: Boolean
   ) {
-    reservationUnitTypes(orderBy: $reservationUnitTypesOrderBy) {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-          nameEn
-          nameSv
-        }
-      }
+    reservationUnitTypesAll(orderBy: $reservationUnitTypesOrderBy) {
+      id
+      pk
+      nameFi
+      nameEn
+      nameSv
     }
-    intendedUses(orderBy: $intendedUseOrderBy) {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-          nameEn
-          nameSv
-        }
-      }
+    intendedUsesAll(orderBy: $intendedUseOrderBy) {
+      id
+      pk
+      nameFi
+      nameEn
+      nameSv
     }
-    reservationPurposes(orderBy: $reservationPurposesOrderBy) {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-          nameEn
-          nameSv
-        }
-      }
+    reservationPurposesAll(orderBy: $reservationPurposesOrderBy) {
+      id
+      pk
+      nameFi
+      nameEn
+      nameSv
     }
-    ageGroups {
-      edges {
-        node {
-          id
-          pk
-          minimum
-          maximum
-        }
-      }
+    ageGroupsAll {
+      id
+      pk
+      minimum
+      maximum
     }
     equipmentsAll(orderBy: $equipmentsOrderBy) {
       id

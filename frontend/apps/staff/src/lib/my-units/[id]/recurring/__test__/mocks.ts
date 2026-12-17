@@ -142,18 +142,10 @@ const AdminUserMock: CurrentUserQuery = {
 };
 
 const OptionsMock: FilterOptionsQuery = {
-  reservationPurposes: {
-    edges: [],
-  },
-  ageGroups: {
-    edges: [],
-  },
-  unitGroups: {
-    edges: [],
-  },
-  reservationUnitTypes: {
-    edges: [],
-  },
+  reservationPurposesAll: [],
+  ageGroupsAll: [],
+  unitGroupsAll: [],
+  reservationUnitTypesAll: [],
   reservationUnitsAll: [],
   unitsAll: [],
 };

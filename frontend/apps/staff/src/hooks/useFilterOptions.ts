@@ -24,17 +24,15 @@ export function getFilterOptions(
   queryResult: NonNullable<ReturnType<typeof useFilterOptionsQuery>["data"]> | null
 ): TagOptionsList {
   const data = queryResult;
-  const reservationUnitTypes = filterNonNullable(data?.reservationUnitTypes?.edges.map((e) => e?.node)).map((type) => ({
+  const reservationUnitTypes = filterNonNullable(data?.reservationUnitTypesAll).map((type) => ({
     label: type.nameFi ?? "",
     value: type.pk ?? 0,
   }));
-  const reservationPurposes = filterNonNullable(data?.reservationPurposes?.edges.map((e) => e?.node)).map(
-    (purpose) => ({
-      label: purpose.nameFi ?? "",
-      value: purpose.pk ?? 0,
-    })
-  );
-  const ageGroupNodes = filterNonNullable(data?.ageGroups?.edges.map((e) => e?.node));
+  const reservationPurposes = filterNonNullable(data?.reservationPurposesAll).map((purpose) => ({
+    label: purpose.nameFi ?? "",
+    value: purpose.pk ?? 0,
+  }));
+  const ageGroupNodes = filterNonNullable(data?.ageGroupsAll);
   const ageGroups = sortAgeGroups(ageGroupNodes).map((group) => ({
     label: `${group.minimum} - ${group.maximum ?? ""}`,
     value: group.pk ?? 0,
@@ -47,7 +45,7 @@ export function getFilterOptions(
     label: n.nameFi ?? "",
     value: n.pk ?? 0,
   }));
-  const unitGroups = filterNonNullable(data?.unitGroups?.edges.map((e) => e?.node)).map((group) => ({
+  const unitGroups = filterNonNullable(data?.unitGroupsAll).map((group) => ({
     label: group.nameFi ?? "",
     value: group.pk ?? 0,
   }));
@@ -142,7 +140,7 @@ export function useFilterOptions(unitFilter?: number[]): TagOptionsList {
 
 /// Safe (never throw) variant of filter options query
 /// Used to fetch possible options for selects in SSR. Failure is non critical and we never want SSR to have uncaught exceptions.
-/// SSR runs also when the session has expired. Then `unitGroups` gives FILTER_PERMISSION_DENIED.
+/// SSR runs also when the session has expired. Then `unitGroupsAll` gives FILTER_PERMISSION_DENIED.
 /// The page shows the login page in that case, so the error is not sent to Sentry.
 export async function fetchFilterOptionsSafe(
   client: ReturnType<typeof createClient>,
@@ -170,33 +168,21 @@ export const FILTER_OPTIONS_QUERY = gql`
     $unit: [Int]
     $applicationRound: Int
   ) {
-    reservationUnitTypes(orderBy: $orderReservationUnitTypeBy) {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-        }
-      }
+    reservationUnitTypesAll(orderBy: $orderReservationUnitTypeBy) {
+      id
+      pk
+      nameFi
     }
-    reservationPurposes(orderBy: $orderReservationPurposesBy) {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-        }
-      }
+    reservationPurposesAll(orderBy: $orderReservationPurposesBy) {
+      id
+      pk
+      nameFi
     }
-    ageGroups {
-      edges {
-        node {
-          id
-          pk
-          minimum
-          maximum
-        }
-      }
+    ageGroupsAll {
+      id
+      pk
+      minimum
+      maximum
     }
     unitsAll(onlyWithPermission: true, orderBy: $orderUnitsBy) {
       id
@@ -208,14 +194,10 @@ export const FILTER_OPTIONS_QUERY = gql`
       nameFi
       pk
     }
-    unitGroups(onlyWithPermission: true, applicationRound: $applicationRound) {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-        }
-      }
+    unitGroupsAll(onlyWithPermission: true, applicationRound: $applicationRound) {
+      id
+      pk
+      nameFi
     }
   }
 `;

@@ -184,7 +184,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       id: createNodeId("ApplicationNode", pk),
     },
   });
-  const { application, sports, participantGenders } = data;
+  const { application, sportsAll, participantGendersAll } = data;
   if (application == null) {
     return NOT_FOUND_SSR_VALUE;
   }
@@ -202,8 +202,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       options: searchOptionsList,
       priceOptionList: roundPriceOptionList.map((priceOption) => translateOption(priceOption, lang)),
       offeredPriceOptionPkList: toPriceOptionPkList(roundPriceOptionList),
-      sports: sports ?? [],
-      participantGenders: participantGenders ?? [],
+      sports: sportsAll ?? [],
+      participantGenders: participantGendersAll ?? [],
       ...(await serverSideTranslations(locale ?? "fi")),
     },
   };
@@ -216,14 +216,14 @@ export const APPLICATION_PAGE1_QUERY = gql`
     application(id: $id) {
       ...ApplicationForm
     }
-    sports(orderBy: [rankAsc]) {
+    sportsAll(orderBy: [rankAsc]) {
       id
       pk
       nameFi
       nameEn
       nameSv
     }
-    participantGenders(orderBy: [rankAsc]) {
+    participantGendersAll(orderBy: [rankAsc]) {
       id
       pk
       nameFi

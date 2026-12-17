@@ -215,88 +215,41 @@ describe("getSearchOptions", () => {
   }
 
   const optionsData = {
-    reservationUnitTypes: {
-      edges: [
-        {
-          node: {
-            id: "ReservationUnitTypeNode:1",
-            pk: 1,
-            nameFi: "Tila",
-            nameEn: "Space",
-            nameSv: "Lokal",
-          },
-        },
-      ],
-      pageInfo: {
-        hasNextPage: false,
-        hasPreviousPage: false,
-        startCursor: null,
-        endCursor: null,
+    reservationUnitTypesAll: [
+      {
+        id: "ReservationUnitTypeNode:1",
+        pk: 1,
+        nameFi: "Tila",
+        nameEn: "Space",
+        nameSv: "Lokal",
       },
-      totalCount: 1,
-    },
-    intendedUses: {
-      edges: [
-        {
-          node: {
-            id: "IntendedUseNode:1",
-            pk: 2,
-            nameFi: "Harjoitus",
-            nameEn: "Practice",
-            nameSv: "Träning",
-            imageUrl: null,
-            smallUrl: null,
-            rank: 1,
-          },
-        },
-      ],
-      pageInfo: {
-        hasNextPage: false,
-        hasPreviousPage: false,
-        startCursor: null,
-        endCursor: null,
+    ],
+    intendedUsesAll: [
+      {
+        id: "IntendedUseNode:1",
+        pk: 2,
+        nameFi: "Harjoitus",
+        nameEn: "Practice",
+        nameSv: "Träning",
       },
-      totalCount: 1,
-    },
-    reservationPurposes: {
-      edges: [
-        {
-          node: {
-            id: "PurposeNode:1",
-            pk: 3,
-            nameFi: "Kokous",
-            nameEn: "Meeting",
-            nameSv: "Möte",
-          },
-        },
-      ],
-      pageInfo: {
-        hasNextPage: false,
-        hasPreviousPage: false,
-        startCursor: null,
-        endCursor: null,
+    ],
+    reservationPurposesAll: [
+      {
+        id: "PurposeNode:1",
+        pk: 3,
+        nameFi: "Kokous",
+        nameEn: "Meeting",
+        nameSv: "Möte",
       },
-      totalCount: 1,
-    },
-    ageGroups: {
-      edges: [
-        {
-          node: {
-            id: "AgeGroupNode:1",
-            pk: 1,
-            minimum: 10,
-            maximum: 12,
-          },
-        },
-      ],
-      pageInfo: {
-        hasNextPage: false,
-        hasPreviousPage: false,
-        startCursor: null,
-        endCursor: null,
+    ],
+    ageGroupsAll: [
+      {
+        id: "AgeGroupNode:1",
+        pk: 1,
+        minimum: 10,
+        maximum: 12,
       },
-      totalCount: 1,
-    },
+    ],
     equipmentsAll: [
       {
         id: "EquipmentNode:1",

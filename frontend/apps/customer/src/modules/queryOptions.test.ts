@@ -11,20 +11,16 @@ function createMockApolloClient(data: OptionsQuery): ApolloClient<unknown> {
 
 function createOptionsData(overrides: Partial<OptionsQuery> = {}): OptionsQuery {
   return {
-    reservationUnitTypes: { edges: [] },
-    intendedUses: { edges: [] },
-    reservationPurposes: {
-      edges: [
-        { node: { id: "p-2", pk: 2, nameFi: "Kokous", nameEn: "Meeting", nameSv: "Möte" } },
-        { node: { id: "p-1", pk: 1, nameFi: "Liikunta", nameEn: "Sports", nameSv: "Sport" } },
-      ],
-    },
-    ageGroups: {
-      edges: [
-        { node: { id: "a-1", pk: 1, minimum: 18, maximum: 30 } },
-        { node: { id: "a-2", pk: 2, minimum: 1, maximum: 17 } },
-      ],
-    },
+    reservationUnitTypesAll: [],
+    intendedUsesAll: [],
+    reservationPurposesAll: [
+      { id: "p-2", pk: 2, nameFi: "Kokous", nameEn: "Meeting", nameSv: "Möte" },
+      { id: "p-1", pk: 1, nameFi: "Liikunta", nameEn: "Sports", nameSv: "Sport" },
+    ],
+    ageGroupsAll: [
+      { id: "a-1", pk: 1, minimum: 18, maximum: 30 },
+      { id: "a-2", pk: 2, minimum: 1, maximum: 17 },
+    ],
     equipmentsAll: [],
     unitsAll: [],
     ...overrides,
@@ -53,7 +49,7 @@ describe("queryOptions", () => {
   });
 
   test("handles missing ageGroups without throwing", async () => {
-    const client = createMockApolloClient(createOptionsData({ ageGroups: { edges: [] } }));
+    const client = createMockApolloClient(createOptionsData({ ageGroupsAll: [] }));
     const result = await queryOptions(client, "fi");
 
     expect(result.ageGroup).toEqual([]);
@@ -62,9 +58,7 @@ describe("queryOptions", () => {
   test("falls back to 0 for missing purpose/ageGroup pks", async () => {
     const client = createMockApolloClient(
       createOptionsData({
-        reservationPurposes: {
-          edges: [{ node: { id: "p-1", pk: null, nameFi: "Foo", nameEn: "Foo", nameSv: "Foo" } }],
-        },
+        reservationPurposesAll: [{ id: "p-1", pk: null, nameFi: "Foo", nameEn: "Foo", nameSv: "Foo" }],
       })
     );
     const result = await queryOptions(client, "fi");

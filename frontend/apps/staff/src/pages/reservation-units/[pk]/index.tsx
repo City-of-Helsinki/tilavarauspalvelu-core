@@ -89,7 +89,7 @@ function makeTermsOptions(
   parameters: ReservationUnitEditorParametersQuery | undefined,
   termsType: TermsOfUseTypeChoices
 ) {
-  return filterNonNullable(parameters?.termsOfUse?.edges.map((e) => e?.node))
+  return filterNonNullable(parameters?.termsOfUseAll)
     .filter((tou) => termsType === tou?.termsType)
     .map((tou) => {
       return {
@@ -102,7 +102,7 @@ function makeTermsOptions(
 // The pricing mutation rejects a tax level that has no rate in effect today, so it is not an option
 function makeTaxLevelOptions(parameters: ReservationUnitEditorParametersQuery | undefined): TaxLevelOption[] {
   const formatters = getFormatters("fi");
-  return filterNonNullable(parameters?.taxLevels?.edges.map((e) => e?.node)).flatMap((n) => {
+  return filterNonNullable(parameters?.taxLevelsAll).flatMap((n) => {
     const percentage = toNumber(n.currentPercentage);
     if (n.pk == null || percentage == null) {
       return [];
@@ -118,7 +118,7 @@ function makeTaxLevelOptions(parameters: ReservationUnitEditorParametersQuery | 
 }
 
 function makeSalesItemOptions(parameters: ReservationUnitEditorParametersQuery | undefined): SalesItemOption[] {
-  return filterNonNullable(parameters?.salesItems?.edges.map((e) => e?.node)).flatMap((n) => {
+  return filterNonNullable(parameters?.salesItemsAll).flatMap((n) => {
     if (n.pk == null || n.taxLevel.pk == null) {
       return [];
     }
@@ -279,9 +279,7 @@ function ReservationUnitEditor({
   const paymentTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Payment);
   const cancellationTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Cancellation);
 
-  const cancellationRuleOptions = filterNonNullable(
-    parametersData?.reservationUnitCancellationRules?.edges.map((e) => e?.node)
-  ).map((n) => ({
+  const cancellationRuleOptions = filterNonNullable(parametersData?.reservationUnitCancellationRulesAll).map((n) => ({
     value: n?.pk ?? -1,
     label: n?.nameFi ?? "no-name",
   }));
@@ -360,8 +358,8 @@ function ReservationUnitEditor({
         <DescriptionSection
           form={form}
           equipments={parametersData?.equipmentsAll}
-          intendedUses={parametersData?.intendedUses}
-          reservationUnitTypes={parametersData?.reservationUnitTypes}
+          intendedUses={parametersData?.intendedUsesAll}
+          reservationUnitTypes={parametersData?.reservationUnitTypesAll}
         />
         <ReservationUnitSettingsSection form={form} cancellationRuleOptions={cancellationRuleOptions} />
         <PricingSection
@@ -664,65 +662,41 @@ export const RESERVATION_UNIT_EDITOR_PARAMETERS = gql`
       nameFi
       pk
     }
-    taxLevels {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-          currentPercentage
-        }
+    taxLevelsAll {
+      id
+      pk
+      nameFi
+      currentPercentage
+    }
+    salesItemsAll(orderBy: [nameAsc]) {
+      id
+      pk
+      name
+      taxLevel {
+        id
+        pk
       }
     }
-    salesItems(orderBy: [nameAsc]) {
-      edges {
-        node {
-          id
-          pk
-          name
-          taxLevel {
-            id
-            pk
-          }
-        }
-      }
+    intendedUsesAll {
+      id
+      pk
+      nameFi
     }
-    intendedUses {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-        }
-      }
+    reservationUnitTypesAll {
+      id
+      nameFi
+      pk
     }
-    reservationUnitTypes {
-      edges {
-        node {
-          id
-          nameFi
-          pk
-        }
-      }
+    termsOfUseAll {
+      id
+      pk
+      nameFi
+      termsType
     }
-    termsOfUse {
-      edges {
-        node {
-          id
-          pk
-          nameFi
-          termsType
-        }
-      }
-    }
-    reservationUnitCancellationRules {
-      edges {
-        node {
-          id
-          nameFi
-          pk
-        }
-      }
+    reservationUnitCancellationRulesAll {
+      id
+      nameFi
+      pk
     }
   }
 `;
