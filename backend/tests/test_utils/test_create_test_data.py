@@ -10,6 +10,7 @@ from tilavarauspalvelu.models import (
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
+    ProxyUserSocialAuth,
     ReservationStatistic,
     ReservationUnitImage,
     ReservationUnitPricing,
@@ -24,6 +25,8 @@ if TYPE_CHECKING:
 models_that_should_be_empty: list[type[models.Model]] = [
     EmailMessage,
     PersonalInfoViewLog,
+    # Test data has no social logins.
+    ProxyUserSocialAuth,
     ReservationStatistic,
     ReservationUnitImage,
     # The old pricing models are not used. They are removed in TILA-4558.
