@@ -176,6 +176,16 @@ This is a design choice. Tests mock an integration with `tests/helpers.py::patch
 It takes the method itself instead of a string path, so the type checker sees it and renames update it.
 It does not work on module-level functions.
 
+Facts about some services:
+
+- **Helsinki Tunnistus** (`helauth`) ignores `kc_idp_hint`. This is a known bug on their side.
+  So Keycloak shows the login method chooser, also when the backend sends the hint.
+  This is not a regression. Keep the hint in the login code, in case they fix the bug.
+- **Verkkokauppa** (the Talpa web shop) is open source. To learn how it works, clone its code with `git clone --depth 1` and read it.
+  [verkkokauppa-experience-api](https://github.com/City-of-Helsinki/verkkokauppa-experience-api) has the TypeScript APIs that we call.
+  [verkkokauppa-core](https://github.com/City-of-Helsinki/verkkokauppa-core) has the Java core services. The Paytrail calls are in `paymentapi`.
+  For the Paytrail API, download https://docs.paytrail.com/README.md and search it. The HTML page does not load for a fetch tool.
+
 ## Email
 
 `integrations/email/` builds and sends every email.
