@@ -23,7 +23,7 @@ Read the rules in `.agents/docs/backend-orm.md`.
 
 ## Throwaway tests
 
-- Put the test in `tests/test_orm_review_tmp.py`. Run only that file with `poetry run pytest`.
+- Put the test in `tests/test_orm_review_tmp.py`. Run only that file with `uv run pytest`.
 - Count queries with the `query_counter` fixture (`len(counter.queries)`, `counter.log`).
   For GraphQL, use `len(response.queries)` and `response.query_log`.
 - To find an N+1, run the same code with 2 rows and then with 3 rows.
