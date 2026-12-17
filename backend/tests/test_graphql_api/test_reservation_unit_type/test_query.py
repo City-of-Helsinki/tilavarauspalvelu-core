@@ -26,13 +26,13 @@ def test_reservation_unit_type__query(graphql: GraphQLClient) -> None:
         nameEn
         rank
     """
-    query = build_query("reservationUnitTypes", fields=fields, connection=True)
+    query = build_query("reservationUnitTypesAll", fields=fields)
     response = graphql(query)
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 1
-    assert response.node(0) == {
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {
         "pk": res_unit_type.pk,
         "nameFi": res_unit_type.name_fi,
         "nameSv": res_unit_type.name_sv,
@@ -48,15 +48,15 @@ def test_reservation_unit_type__order__by_name(graphql: GraphQLClient) -> None:
 
     graphql.login_with_superuser()
 
-    query = build_query("reservationUnitTypes", connection=True, order_by="nameFiAsc")
+    query = build_query("reservationUnitTypesAll", order_by="nameFiAsc")
     response = graphql(query)
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 3
-    assert response.node(0) == {"pk": res_unit_type_1.pk}
-    assert response.node(1) == {"pk": res_unit_type_3.pk}
-    assert response.node(2) == {"pk": res_unit_type_2.pk}
+    assert len(response.first_query_object) == 3
+    assert response.first_query_object[0] == {"pk": res_unit_type_1.pk}
+    assert response.first_query_object[1] == {"pk": res_unit_type_3.pk}
+    assert response.first_query_object[2] == {"pk": res_unit_type_2.pk}
 
 
 def test_reservation_unit_type__query__archived_types_are_excluded(graphql: GraphQLClient) -> None:

@@ -98,7 +98,6 @@ from .mutations import (
 )
 from .queries import (
     AgeGroupAllNode,
-    AgeGroupNode,
     AllocatedTimeSlotNode,
     ApplicationNode,
     ApplicationRoundNode,
@@ -109,9 +108,7 @@ from .queries import (
     EquipmentNode,
     HelsinkiProfileDataNode,
     IntendedUseAllNode,
-    IntendedUseNode,
     ParticipantGenderAllNode,
-    ParticipantGenderNode,
     PaymentOrderNode,
     PermissionCheckerType,
     PriceOptionNode,
@@ -119,31 +116,23 @@ from .queries import (
     RejectedOccurrenceNode,
     ReservationCancelReasonType,
     ReservationDenyReasonAllNode,
-    ReservationDenyReasonNode,
     ReservationNode,
     ReservationPriceType,
     ReservationPurposeAllNode,
-    ReservationPurposeNode,
     ReservationSeriesNode,
     ReservationUnitAllNode,
     ReservationUnitCancellationRuleAllNode,
-    ReservationUnitCancellationRuleNode,
     ReservationUnitNode,
     ReservationUnitTypeAllNode,
-    ReservationUnitTypeNode,
     ResourceNode,
     SalesItemAllNode,
-    SalesItemNode,
     SpaceNode,
     SportAllNode,
-    SportNode,
     TaxLevelAllNode,
-    TaxLevelNode,
     TermsOfUseAllNode,
     TermsOfUseNode,
     UnitAllNode,
     UnitGroupAllNode,
-    UnitGroupNode,
     UnitNode,
     UserNode,
 )
@@ -173,9 +162,7 @@ class Query(graphene.ObjectType):
     applications = ApplicationNode.Connection()
     application_section = ApplicationSectionNode.Node()
     application_sections = ApplicationSectionNode.Connection()
-    sports = SportNode.ListField()
     sports_all = SportAllNode.ListField()
-    participant_genders = ParticipantGenderNode.ListField()
     participant_genders_all = ParticipantGenderAllNode.ListField()
     allocated_time_slots = AllocatedTimeSlotNode.Connection()
     affecting_allocated_time_slots = DjangoListField(
@@ -208,17 +195,12 @@ class Query(graphene.ObjectType):
     reservation_unit = ReservationUnitNode.Node()
     reservation_units = ReservationUnitNode.Connection()
     reservation_units_all = ReservationUnitAllNode.ListField()
-    reservation_unit_types = ReservationUnitTypeNode.Connection()
     reservation_unit_types_all = ReservationUnitTypeAllNode.ListField()
-    reservation_unit_cancellation_rules = ReservationUnitCancellationRuleNode.Connection()
     reservation_unit_cancellation_rules_all = ReservationUnitCancellationRuleAllNode.ListField()
-    tax_levels = TaxLevelNode.Connection()
     tax_levels_all = TaxLevelAllNode.ListField()
-    sales_items = SalesItemNode.Connection()
     sales_items_all = SalesItemAllNode.ListField()
     pricing_group = PricingGroupNode.Node()
     price_option = PriceOptionNode.Node()
-    intended_uses = IntendedUseNode.Connection()
     intended_uses_all = IntendedUseAllNode.ListField()
     #
     # Reservations
@@ -253,11 +235,8 @@ class Query(graphene.ObjectType):
     rejected_occurrence = RejectedOccurrenceNode.Node()
     rejected_occurrences = RejectedOccurrenceNode.Connection()
     reservation_cancel_reasons = Field(graphene.List(graphene.NonNull(ReservationCancelReasonType)), required=True)
-    reservation_deny_reasons = ReservationDenyReasonNode.Connection()
     reservation_deny_reasons_all = ReservationDenyReasonAllNode.ListField()
-    reservation_purposes = ReservationPurposeNode.Connection()
     reservation_purposes_all = ReservationPurposeAllNode.ListField()
-    age_groups = AgeGroupNode.Connection()
     age_groups_all = AgeGroupAllNode.ListField()
     order = Field(PaymentOrderNode, order_uuid=graphene.String(required=True))
     #
@@ -286,7 +265,6 @@ class Query(graphene.ObjectType):
     terms_of_use_all = TermsOfUseAllNode.ListField()
     banner_notification = BannerNotificationNode.Node()
     banner_notifications = BannerNotificationNode.Connection()
-    unit_groups = UnitGroupNode.Connection()
     unit_groups_all = UnitGroupAllNode.ListField()
 
     def resolve_current_user(root: object, info: GQLInfo, **kwargs: Any) -> User | None:

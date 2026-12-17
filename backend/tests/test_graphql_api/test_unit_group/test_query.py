@@ -23,26 +23,14 @@ def test_unit_groups__query(graphql: GraphQLClient) -> None:
 
     graphql.login_user_with_role(role=UserRoleChoice.ADMIN)
 
-    fields = """
-        pk
-        nameFi
-        units {
-            pk
-            nameFi
-        }
-    """
-    query = build_query("unitGroups", fields=fields, connection=True)
+    query = build_query("unitGroupsAll", fields="pk nameFi")
     response = graphql(query)
 
     assert response.has_errors is False, response.errors
-    assert len(response.edges) == 1
-    assert response.node(0) == {
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {
         "pk": unit_group.pk,
         "nameFi": unit_group.name_fi,
-        "units": [
-            {"pk": unit_1.pk, "nameFi": unit_1.name_fi},
-            {"pk": unit_2.pk, "nameFi": unit_2.name_fi},
-        ],
     }
 
 
@@ -51,7 +39,7 @@ def test_unit_groups__query__regular_user(graphql: GraphQLClient) -> None:
 
     graphql.login_with_regular_user()
 
-    query = build_query("unitGroups", connection=True)
+    query = build_query("unitGroupsAll")
     response = graphql(query)
 
     assert response.has_errors is True, response
@@ -63,11 +51,11 @@ def test_unit_groups__query__unit_groups_with_no_units_are_excluded(graphql: Gra
 
     graphql.login_user_with_role(role=UserRoleChoice.ADMIN)
 
-    query = build_query("unitGroups", connection=True)
+    query = build_query("unitGroupsAll")
     response = graphql(query)
 
     assert response.has_errors is False, response.errors
-    assert len(response.edges) == 0
+    assert len(response.first_query_object) == 0
 
 
 def test_unit_groups__query__archived_unit_groups_are_excluded(graphql: GraphQLClient) -> None:

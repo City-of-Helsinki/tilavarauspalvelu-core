@@ -24,7 +24,7 @@ def test_participant_gender__query(graphql: GraphQLClient) -> None:
         nameEn
         rank
     """
-    query = build_query("participantGenders", fields=fields)
+    query = build_query("participantGendersAll", fields=fields)
     response = graphql(query)
 
     assert response.has_errors is False, response.errors
@@ -44,7 +44,7 @@ def test_participant_gender__order__by_rank(graphql: GraphQLClient) -> None:
     participant_gender_2 = ParticipantGenderFactory.create(rank=0)
     participant_gender_3 = ParticipantGenderFactory.create(rank=1)
 
-    query = build_query("participantGenders", order_by="rankAsc")
+    query = build_query("participantGendersAll", order_by="rankAsc")
     response = graphql(query)
 
     assert response.has_errors is False, response.errors

@@ -14,7 +14,7 @@ pytestmark = [
     pytest.mark.django_db,
 ]
 
-age_groups_query = partial(build_query, "ageGroups", connection=True)
+age_groups_query = partial(build_query, "ageGroupsAll")
 
 
 def test_age_group__query__all_fields(graphql: GraphQLClient) -> None:
@@ -38,13 +38,13 @@ def test_age_group__query__all_fields(graphql: GraphQLClient) -> None:
     # - The response contains no errors
     # - The response contains the two age groups
     assert response.has_errors is False, response
-    assert len(response.edges) == 2, response
-    assert response.node(0) == {
+    assert len(response.first_query_object) == 2, response
+    assert response.first_query_object[0] == {
         "pk": group_1.pk,
         "minimum": group_1.minimum,
         "maximum": group_1.maximum,
     }
-    assert response.node(1) == {
+    assert response.first_query_object[1] == {
         "pk": group_2.pk,
         "minimum": group_2.minimum,
         "maximum": group_2.maximum,
@@ -67,9 +67,9 @@ def test_age_group__query__regular_user(graphql: GraphQLClient) -> None:
     # - The response contains no errors
     # - The response contains the two age groups
     assert response.has_errors is False, response
-    assert len(response.edges) == 2, response
-    assert response.node(0) == {"pk": group_1.pk}
-    assert response.node(1) == {"pk": group_2.pk}
+    assert len(response.first_query_object) == 2, response
+    assert response.first_query_object[0] == {"pk": group_1.pk}
+    assert response.first_query_object[1] == {"pk": group_2.pk}
 
 
 def test_age_group__query__anonymous_user(graphql: GraphQLClient) -> None:
@@ -87,16 +87,16 @@ def test_age_group__query__anonymous_user(graphql: GraphQLClient) -> None:
     # - The response contains no errors
     # - The response contains the two age groups
     assert response.has_errors is False, response
-    assert len(response.edges) == 2, response
-    assert response.node(0) == {"pk": group_1.pk}
-    assert response.node(1) == {"pk": group_2.pk}
+    assert len(response.first_query_object) == 2, response
+    assert response.first_query_object[0] == {"pk": group_1.pk}
+    assert response.first_query_object[1] == {"pk": group_2.pk}
 
 
 def test_age_group__query__archived_age_groups_are_excluded(graphql: GraphQLClient) -> None:
     age_group = AgeGroupFactory.create()
     AgeGroupFactory.create(is_archived=True)
 
-    query = build_query("ageGroupsAll")
+    query = age_groups_query()
     response = graphql(query)
 
     assert response.has_errors is False, response.errors

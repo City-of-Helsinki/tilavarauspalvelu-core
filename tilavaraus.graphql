@@ -79,15 +79,6 @@ type Query {
     """Ordering"""
     orderBy: [ApplicationSectionOrderingChoices]
   ): ApplicationSectionNodeConnection
-  sports(
-    nameFi: String
-    nameEn: String
-    nameSv: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [SportOrderingChoices]
-  ): [SportNode!]
   sportsAll(
     nameFi: String
     nameEn: String
@@ -97,15 +88,6 @@ type Query {
     """Ordering"""
     orderBy: [SportOrderingChoices]
   ): [SportAllNode!]
-  participantGenders(
-    nameFi: String
-    nameEn: String
-    nameSv: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [ParticipantGenderOrderingChoices]
-  ): [ParticipantGenderNode!]
   participantGendersAll(
     nameFi: String
     nameEn: String
@@ -366,26 +348,6 @@ type Query {
     """Ordering"""
     orderBy: [ReservationUnitOrderingChoices]
   ): [ReservationUnitAllNode!]
-  reservationUnitTypes(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    nameFi: String
-    nameFi_Icontains: String
-    nameFi_Istartswith: String
-    nameSv: String
-    nameSv_Icontains: String
-    nameSv_Istartswith: String
-    nameEn: String
-    nameEn_Icontains: String
-    nameEn_Istartswith: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [ReservationUnitTypeOrderingChoices]
-  ): ReservationUnitTypeNodeConnection
   reservationUnitTypesAll(
     nameFi: String
     nameFi_Icontains: String
@@ -401,18 +363,6 @@ type Query {
     """Ordering"""
     orderBy: [ReservationUnitTypeOrderingChoices]
   ): [ReservationUnitTypeAllNode!]
-  reservationUnitCancellationRules(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    name: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [ReservationUnitCancellationRuleOrderingChoices]
-  ): ReservationUnitCancellationRuleNodeConnection
   reservationUnitCancellationRulesAll(
     name: String
     pk: [Int]
@@ -420,34 +370,12 @@ type Query {
     """Ordering"""
     orderBy: [ReservationUnitCancellationRuleOrderingChoices]
   ): [ReservationUnitCancellationRuleAllNode!]
-  taxLevels(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [TaxLevelOrderingChoices]
-  ): TaxLevelNodeConnection
   taxLevelsAll(
     pk: [Int]
 
     """Ordering"""
     orderBy: [TaxLevelOrderingChoices]
   ): [TaxLevelAllNode!]
-  salesItems(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [SalesItemOrderingChoices]
-  ): SalesItemNodeConnection
   salesItemsAll(
     pk: [Int]
 
@@ -462,20 +390,6 @@ type Query {
     """The ID of the object"""
     id: ID!
   ): PriceOptionNode
-  intendedUses(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    nameFi: String
-    nameEn: String
-    nameSv: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [IntendedUseOrderingChoices]
-  ): IntendedUseNodeConnection
   intendedUsesAll(
     nameFi: String
     nameEn: String
@@ -620,18 +534,6 @@ type Query {
     orderBy: [RejectedOccurrenceOrderingChoices]
   ): RejectedOccurrenceNodeConnection
   reservationCancelReasons: [ReservationCancelReasonType!]!
-  reservationDenyReasons(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    reason: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [ReservationDenyReasonOrderingChoices]
-  ): ReservationDenyReasonNodeConnection
   reservationDenyReasonsAll(
     reason: String
     pk: [Int]
@@ -639,20 +541,6 @@ type Query {
     """Ordering"""
     orderBy: [ReservationDenyReasonOrderingChoices]
   ): [ReservationDenyReasonAllNode!]
-  reservationPurposes(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    nameFi: String
-    nameEn: String
-    nameSv: String
-    pk: [Int]
-
-    """Ordering"""
-    orderBy: [ReservationPurposeOrderingChoices]
-  ): ReservationPurposeNodeConnection
   reservationPurposesAll(
     nameFi: String
     nameEn: String
@@ -662,7 +550,6 @@ type Query {
     """Ordering"""
     orderBy: [ReservationPurposeOrderingChoices]
   ): [ReservationPurposeAllNode!]
-  ageGroups(first: Int, last: Int, offset: Int, after: String, before: String): AgeGroupNodeConnection
   ageGroupsAll: [AgeGroupAllNode!]
   order(orderUuid: String!): PaymentOrderNode
   currentUser: UserNode
@@ -715,28 +602,6 @@ type Query {
     """Ordering"""
     orderBy: [BannerNotificationOrderingChoices]
   ): BannerNotificationNodeConnection
-  unitGroups(
-    first: Int
-    last: Int
-    offset: Int
-    after: String
-    before: String
-    nameFi: String
-    nameFi_Icontains: String
-    nameFi_Istartswith: String
-    nameSv: String
-    nameSv_Icontains: String
-    nameSv_Istartswith: String
-    nameEn: String
-    nameEn_Icontains: String
-    nameEn_Istartswith: String
-    pk: [Int]
-    onlyWithPermission: Boolean
-    applicationRound: Int
-
-    """Ordering"""
-    orderBy: [UnitGroupOrderingChoices]
-  ): UnitGroupNodeConnection
   unitGroupsAll(
     nameFi: String
     nameFi_Icontains: String
@@ -2787,18 +2652,6 @@ type ApplicationSectionNodeEdge {
   cursor: String!
 }
 
-"""Ordering fields for the 'Sport' model."""
-enum SportOrderingChoices {
-  rankAsc
-  rankDesc
-  nameFiAsc
-  nameFiDesc
-  nameEnAsc
-  nameEnDesc
-  nameSvAsc
-  nameSvDesc
-}
-
 """
 Options for dropdowns. Archived sports are hidden here, but relations to them still show them.
 """
@@ -2813,8 +2666,8 @@ type SportAllNode implements Node {
   pk: Int
 }
 
-"""Ordering fields for the 'ParticipantGender' model."""
-enum ParticipantGenderOrderingChoices {
+"""Ordering fields for the 'Sport' model."""
+enum SportOrderingChoices {
   rankAsc
   rankDesc
   nameFiAsc
@@ -2837,6 +2690,18 @@ type ParticipantGenderAllNode implements Node {
   """The ID of the object"""
   id: ID!
   pk: Int
+}
+
+"""Ordering fields for the 'ParticipantGender' model."""
+enum ParticipantGenderOrderingChoices {
+  rankAsc
+  rankDesc
+  nameFiAsc
+  nameFiDesc
+  nameEnAsc
+  nameEnDesc
+  nameSvAsc
+  nameSvDesc
 }
 
 type AllocatedTimeSlotNodeConnection {
@@ -3012,22 +2877,18 @@ type ReservationUnitAllNode implements Node {
   pk: Int
 }
 
-type ReservationUnitTypeNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
+"""
+Options for dropdowns. Archived reservation unit types are hidden here, but relations to them still show them.
+"""
+type ReservationUnitTypeAllNode implements Node {
+  rank: Int!
+  nameFi: String
+  nameEn: String
+  nameSv: String
 
-  """Contains the nodes in this connection."""
-  edges: [ReservationUnitTypeNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `ReservationUnitTypeNode` and its cursor."""
-type ReservationUnitTypeNodeEdge {
-  """The item at the end of the edge"""
-  node: ReservationUnitTypeNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
+  """The ID of the object"""
+  id: ID!
+  pk: Int
 }
 
 """Ordering fields for the 'ReservationUnitType' model."""
@@ -3043,46 +2904,6 @@ enum ReservationUnitTypeOrderingChoices {
 }
 
 """
-Options for dropdowns. Archived reservation unit types are hidden here, but relations to them still show them.
-"""
-type ReservationUnitTypeAllNode implements Node {
-  rank: Int!
-  nameFi: String
-  nameEn: String
-  nameSv: String
-
-  """The ID of the object"""
-  id: ID!
-  pk: Int
-}
-
-type ReservationUnitCancellationRuleNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [ReservationUnitCancellationRuleNodeEdge]!
-  totalCount: Int
-}
-
-"""
-A Relay edge containing a `ReservationUnitCancellationRuleNode` and its cursor.
-"""
-type ReservationUnitCancellationRuleNodeEdge {
-  """The item at the end of the edge"""
-  node: ReservationUnitCancellationRuleNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""Ordering fields for the 'ReservationUnitCancellationRule' model."""
-enum ReservationUnitCancellationRuleOrderingChoices {
-  pkAsc
-  pkDesc
-}
-
-"""
 Options for dropdowns. Archived cancellation rules are hidden here, but relations to them still show them.
 """
 type ReservationUnitCancellationRuleAllNode implements Node {
@@ -3095,26 +2916,8 @@ type ReservationUnitCancellationRuleAllNode implements Node {
   pk: Int
 }
 
-type TaxLevelNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [TaxLevelNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `TaxLevelNode` and its cursor."""
-type TaxLevelNodeEdge {
-  """The item at the end of the edge"""
-  node: TaxLevelNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""Ordering fields for the 'TaxLevel' model."""
-enum TaxLevelOrderingChoices {
+"""Ordering fields for the 'ReservationUnitCancellationRule' model."""
+enum ReservationUnitCancellationRuleOrderingChoices {
   pkAsc
   pkDesc
 }
@@ -3133,30 +2936,10 @@ type TaxLevelAllNode implements Node {
   pk: Int
 }
 
-type SalesItemNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [SalesItemNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `SalesItemNode` and its cursor."""
-type SalesItemNodeEdge {
-  """The item at the end of the edge"""
-  node: SalesItemNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""Ordering fields for the 'SalesItem' model."""
-enum SalesItemOrderingChoices {
+"""Ordering fields for the 'TaxLevel' model."""
+enum TaxLevelOrderingChoices {
   pkAsc
   pkDesc
-  nameAsc
-  nameDesc
 }
 
 """
@@ -3171,22 +2954,12 @@ type SalesItemAllNode implements Node {
   pk: Int
 }
 
-type IntendedUseNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [IntendedUseNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `IntendedUseNode` and its cursor."""
-type IntendedUseNodeEdge {
-  """The item at the end of the edge"""
-  node: IntendedUseNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
+"""Ordering fields for the 'SalesItem' model."""
+enum SalesItemOrderingChoices {
+  pkAsc
+  pkDesc
+  nameAsc
+  nameDesc
 }
 
 """
@@ -3317,30 +3090,6 @@ type ReservationCancelReasonType {
   reasonSv: String!
 }
 
-type ReservationDenyReasonNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [ReservationDenyReasonNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `ReservationDenyReasonNode` and its cursor."""
-type ReservationDenyReasonNodeEdge {
-  """The item at the end of the edge"""
-  node: ReservationDenyReasonNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""Ordering fields for the 'ReservationDenyReason' model."""
-enum ReservationDenyReasonOrderingChoices {
-  rankAsc
-  rankDesc
-}
-
 """
 Options for dropdowns. Archived deny reasons are hidden here, but relations to them still show them.
 """
@@ -3355,22 +3104,10 @@ type ReservationDenyReasonAllNode implements Node {
   pk: Int
 }
 
-type ReservationPurposeNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [ReservationPurposeNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `ReservationPurposeNode` and its cursor."""
-type ReservationPurposeNodeEdge {
-  """The item at the end of the edge"""
-  node: ReservationPurposeNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
+"""Ordering fields for the 'ReservationDenyReason' model."""
+enum ReservationDenyReasonOrderingChoices {
+  rankAsc
+  rankDesc
 }
 
 """
@@ -3385,24 +3122,6 @@ type ReservationPurposeAllNode implements Node {
   """The ID of the object"""
   id: ID!
   pk: Int
-}
-
-type AgeGroupNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [AgeGroupNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `AgeGroupNode` and its cursor."""
-type AgeGroupNodeEdge {
-  """The item at the end of the edge"""
-  node: AgeGroupNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
 }
 
 """
@@ -3567,24 +3286,6 @@ enum BannerNotificationOrderingChoices {
   stateDesc
   targetAsc
   targetDesc
-}
-
-type UnitGroupNodeConnection {
-  """Pagination data for this connection."""
-  pageInfo: PageInfo!
-
-  """Contains the nodes in this connection."""
-  edges: [UnitGroupNodeEdge]!
-  totalCount: Int
-}
-
-"""A Relay edge containing a `UnitGroupNode` and its cursor."""
-type UnitGroupNodeEdge {
-  """The item at the end of the edge"""
-  node: UnitGroupNode
-
-  """A cursor for use in pagination"""
-  cursor: String!
 }
 
 """

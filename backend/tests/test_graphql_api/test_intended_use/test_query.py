@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from graphene_django_extensions.testing import build_query
 
 from tests.factories import IntendedUseFactory
 
@@ -35,8 +34,8 @@ def test_intended_use__query(graphql: GraphQLClient) -> None:
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 1
-    assert response.node() == {
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {
         "pk": intended_use.pk,
         "nameFi": intended_use.name_fi,
         "nameEn": intended_use.name_en,
@@ -59,17 +58,17 @@ def test_intended_use__order__by_rank(graphql: GraphQLClient) -> None:
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 3
-    assert response.node(0) == {"pk": intended_use_2.pk}
-    assert response.node(1) == {"pk": intended_use_3.pk}
-    assert response.node(2) == {"pk": intended_use_1.pk}
+    assert len(response.first_query_object) == 3
+    assert response.first_query_object[0] == {"pk": intended_use_2.pk}
+    assert response.first_query_object[1] == {"pk": intended_use_3.pk}
+    assert response.first_query_object[2] == {"pk": intended_use_1.pk}
 
 
 def test_intended_use__query__archived_intended_uses_are_excluded(graphql: GraphQLClient) -> None:
     intended_use = IntendedUseFactory.create()
     IntendedUseFactory.create(is_archived=True)
 
-    query = build_query("intendedUsesAll")
+    query = intended_uses_query()
     response = graphql(query)
 
     assert response.has_errors is False, response.errors

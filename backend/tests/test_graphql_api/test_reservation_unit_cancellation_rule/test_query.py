@@ -25,13 +25,13 @@ def test_reservation_unit_cancellation_rules__query(graphql: GraphQLClient) -> N
         nameSv
         nameEn
     """
-    query = build_query("reservationUnitCancellationRules", fields=fields, connection=True)
+    query = build_query("reservationUnitCancellationRulesAll", fields=fields)
     response = graphql(query)
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 1
-    assert response.node() == {
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {
         "pk": rules.pk,
         "nameFi": rules.name_fi,
         "nameSv": rules.name_sv,
@@ -48,7 +48,7 @@ def test_reservation_unit_cancellation_rules__query__anonymous_user(graphql: Gra
         nameSv
         nameEn
     """
-    query = build_query("reservationUnitCancellationRules", fields=fields, connection=True)
+    query = build_query("reservationUnitCancellationRulesAll", fields=fields)
     response = graphql(query)
 
     assert response.error_message() == "No permission to access node."
