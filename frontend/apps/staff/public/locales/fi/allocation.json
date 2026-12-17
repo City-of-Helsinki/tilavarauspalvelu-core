@@ -42,7 +42,8 @@
       "demand_other": "{{count}} vuorotoivetta",
       "allocation_one": "1 jaettu vuoro",
       "allocation_other": "{{count}} jaettua vuoroa"
-    }
+    },
+    "legend": "Valittu aika"
   },
   "calendar": {
     "label": "Vuorojen jaon kalenteri",
@@ -68,7 +69,8 @@
       "selection": "Valittu aika",
       "highlightRange": "Hakijan vuorotoiveet",
       "highlightAllocation": "Hakijan jaettu vuoro"
-    }
+    },
+    "skipToForm": "Siirry valitsemaan aika lomakkeella"
   },
   "errors": {
     "accepting": {

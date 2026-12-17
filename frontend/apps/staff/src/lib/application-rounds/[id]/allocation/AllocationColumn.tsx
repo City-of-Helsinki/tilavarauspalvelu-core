@@ -6,6 +6,7 @@ import styled from "styled-components";
 import type { ApolloQueryResult } from "@apollo/client";
 import type { Option } from "hds-react";
 import type { TFunction } from "next-i18next/pages";
+import { HiddenText } from "@ui/components/CalendarGrid/styles";
 import type { VisibleHours, WeekdayInterval } from "@ui/components/WeeklyPatternCalendar/types";
 import { WEEKDAYS_SORTED } from "ui/src/modules/const";
 import { convertWeekday } from "ui/src/modules/conversion";
@@ -38,6 +39,8 @@ type Props = {
   priorityFilter: PriorityFilter;
   /** The hours the grid draws. The time options come from them, so both sides offer the same times. */
   extent: VisibleHours;
+  /** The id of the form, which the grid's skip link points to. */
+  formId: string;
 };
 
 const Wrapper = styled.div`
@@ -60,13 +63,17 @@ const CloseBtn = styled.button`
 `;
 
 /* The three fields of the form. The weekday is first and takes the whole row, because the column is narrow. */
-const FormFields = styled.div`
+const FormFields = styled.fieldset`
+  border: 0;
+  padding: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-xs);
-  margin-top: var(--spacing-s);
+  margin: var(--spacing-s) 0 0;
+  min-width: 0;
 
-  > *:first-child {
+  /* The weekday comes right after the hidden legend. */
+  > legend + * {
     grid-column: 1 / -1;
   }
 
@@ -118,6 +125,7 @@ function isSameInterval(a: WeekdayInterval, b: WeekdayInterval): boolean {
 
 type FormProps = {
   extent: VisibleHours;
+  formId: string;
   /** How many request cards the Selection has. The status line reads the number back. */
   requestCardCount: number;
   /** How many allocation cards the Selection has. */
@@ -127,10 +135,10 @@ type FormProps = {
 /**
  * The weekday, the begin time and the end time of the Selection, which is the same task the grid does with a drag.
  *
- * All three fields are always visible, and the grid's skip link lands on the first of them. The times come from the
+ * All three fields are always visible, and the grid's skip link lands on the fieldset around them. The times come from the
  * hours the grid draws, at the grid's own 15 minute step, so the two ways of saying a time offer the same times.
  */
-function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: FormProps): React.ReactElement {
+function AllocationTimeForm({ extent, formId, requestCardCount, allocationCardCount }: FormProps): React.ReactElement {
   const { t } = useTranslation();
   // Every field needs a stable id, or the HDS Select makes a new one on each render.
   const weekdayId = useId();
@@ -219,7 +227,9 @@ function AllocationTimeForm({ extent, requestCardCount, allocationCardCount }: F
 
   return (
     <>
-      <FormFields>
+      {/* The skip link of the grid lands here. The fieldset takes the focus, so the next Tab reaches the weekday. */}
+      <FormFields id={formId} tabIndex={-1}>
+        <HiddenText as="legend">{t("allocation:form.legend")}</HiddenText>
         <Select
           id={weekdayId}
           ref={weekdayRef}
@@ -274,6 +284,7 @@ export function AllocationColumn({
   affecting,
   priorityFilter,
   extent,
+  formId,
 }: Props): React.ReactElement | null {
   const { t } = useTranslation();
   const { selection, setSelection } = useSelectedSlots();
@@ -291,6 +302,7 @@ export function AllocationColumn({
       <TimeLabel>{selection != null ? getTimeLabel(selection, t) : ""}</TimeLabel>
       <AllocationTimeForm
         extent={extent}
+        formId={formId}
         requestCardCount={cards?.requested.length ?? 0}
         allocationCardCount={cards?.allocated.length ?? 0}
       />
@@ -371,7 +383,7 @@ function SelectionCards({
   refetchApplicationEvents,
   applicationRoundStatus,
   affecting,
-}: Omit<Props, "extent" | "priorityFilter"> & {
+}: Omit<Props, "extent" | "priorityFilter" | "formId"> & {
   cards: SelectionCardsData;
   selection: WeekdayInterval;
 }): React.ReactElement {

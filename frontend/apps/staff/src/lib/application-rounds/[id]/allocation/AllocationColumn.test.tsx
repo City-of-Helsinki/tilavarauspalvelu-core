@@ -135,6 +135,7 @@ function renderColumn({
           affecting={[]}
           priorityFilter={null}
           extent={extent}
+          formId="allocation-form"
         />
         <SelectionProbe grid={grid} />
       </SelectedSlotsContextProvider>
@@ -166,6 +167,15 @@ function statusLine(): HTMLElement {
 }
 
 describe("the allocation form", () => {
+  it("is the target of the grid's skip link", () => {
+    renderColumn();
+
+    const form = screen.getByRole("group", { name: "allocation:form.legend" });
+    expect(form).toHaveAttribute("id", "allocation-form");
+    // The link can only move the focus to an element that takes it.
+    expect(form).toHaveAttribute("tabindex", "-1");
+  });
+
   it("offers no time until a weekday says which day it is", () => {
     renderColumn();
 

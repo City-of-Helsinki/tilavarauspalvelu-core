@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import type { ApolloQueryResult } from "@apollo/client";
@@ -117,6 +117,7 @@ function AllocationContent({
   const { selection } = useSelectedSlots();
   const [focusedSection] = useFocusApplicationEvent();
   const [focusedAllocation] = useFocusAllocatedSlot();
+  const formId = useId();
 
   // NOTE left hand cards include other reservation units as well (if they are allocated)
   // remove those from the calendar and the right hand side
@@ -154,7 +155,7 @@ function AllocationContent({
         reservationUnit={reservationUnit}
         refetchApplicationEvents={refetchApplicationEvents}
       />
-      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} />
+      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={formId} />
       <AllocationColumn
         applicationSections={aesForThisUnit}
         reservationUnit={reservationUnit}
@@ -163,6 +164,7 @@ function AllocationContent({
         affecting={relatedAllocations}
         priorityFilter={priorityFilter}
         extent={extent}
+        formId={formId}
       />
     </Content>
   );
