@@ -701,12 +701,13 @@ class PindoraService:
         or an application section), construct a list of info objects for this reservation series with
         the pre-calculated access code validity times as well as the reservation and series ids.
         """
-        reservations_by_period: dict[tuple[datetime.datetime, datetime.datetime, uuid.UUID], int] = {}
+        # Match on begin time only, since Pindora can return an end time that includes
+        # the access code validity minutes after the reservation.
+        reservations_by_begin: dict[tuple[datetime.datetime, uuid.UUID], int] = {}
 
         for reservation in series.reservations.requires_active_access_code():
             begin = reservation.begins_at.astimezone(DEFAULT_TIMEZONE)
-            end = reservation.ends_at.astimezone(DEFAULT_TIMEZONE)
-            reservations_by_period[begin, end, series.reservation_unit.ext_uuid] = reservation.pk
+            reservations_by_begin[begin, series.reservation_unit.ext_uuid] = reservation.pk
 
         access_code_validity: list[PindoraValidityInfoData] = []
         for validity in validities:
@@ -714,11 +715,11 @@ class PindoraService:
                 reservation_unit_uuid = validity["reservation_unit_id"]
             else:
                 reservation_unit_uuid = series.reservation_unit.ext_uuid
-            key = (validity["begin"], validity["end"], reservation_unit_uuid)
-            reservation_id = reservations_by_period.get(key)
+            key = (validity["begin"], reservation_unit_uuid)
+            reservation_id = reservations_by_begin.get(key)
 
             # This will filter out other series' reservations in case info is from an application section
-            # (although it might filter out legitimate reservations in this series if dates don't match exactly).
+            # (although it might filter out legitimate reservations in this series if begin times don't match exactly).
             if reservation_id is None:
                 continue
 

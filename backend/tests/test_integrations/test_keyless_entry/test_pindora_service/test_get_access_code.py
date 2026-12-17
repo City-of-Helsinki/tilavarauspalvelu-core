@@ -269,6 +269,43 @@ def test_get_access_code__series() -> None:
     )
 
 
+def test_get_access_code__series__pindora_end_differs_from_reservation_end() -> None:
+    series = ReservationSeriesFactory.create()
+    reservation = ReservationFactory.create(
+        reservation_series=series,
+        begins_at=local_datetime(2024, 1, 1, 12),
+        ends_at=local_datetime(2024, 1, 1, 13),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+
+    pindora_end = reservation.ends_at + datetime.timedelta(minutes=30)
+    data = default_reservation_series_response(
+        reservation_unit_id=str(series.reservation_unit.ext_uuid),
+        reservation_unit_code_validity=[
+            {
+                "begin": reservation.begins_at.isoformat(),
+                "end": pindora_end.isoformat(),
+                "access_code_valid_minutes_before": 10,
+                "access_code_valid_minutes_after": 30,
+            },
+        ],
+    )
+
+    with patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)):
+        response = PindoraService.get_access_code(obj=series)
+
+    assert response.access_code_validity == [
+        PindoraValidityInfoData(
+            reservation_id=reservation.pk,
+            reservation_series_id=series.pk,
+            access_code_begins_at=reservation.begins_at - datetime.timedelta(minutes=10),
+            access_code_ends_at=pindora_end + datetime.timedelta(minutes=30),
+        )
+    ]
+
+
 def test_get_access_code__series__in_seasonal_booking() -> None:
     section = ApplicationSectionFactory.create()
     series = ReservationSeriesFactory.create(
@@ -315,6 +352,46 @@ def test_get_access_code__series__in_seasonal_booking() -> None:
             )
         ],
     )
+
+
+def test_get_access_code__series__in_seasonal_booking__pindora_end_differs_from_reservation_end() -> None:
+    section = ApplicationSectionFactory.create()
+    series = ReservationSeriesFactory.create(
+        allocated_time_slot__reservation_unit_option__application_section=section,
+    )
+    reservation = ReservationFactory.create(
+        reservation_series=series,
+        begins_at=local_datetime(2024, 1, 1, 12),
+        ends_at=local_datetime(2024, 1, 1, 13),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+
+    pindora_end = reservation.ends_at + datetime.timedelta(minutes=30)
+    data = default_seasonal_booking_response(
+        reservation_unit_code_validity=[
+            {
+                "reservation_unit_id": str(series.reservation_unit.ext_uuid),
+                "begin": reservation.begins_at.isoformat(),
+                "end": pindora_end.isoformat(),
+                "access_code_valid_minutes_before": 10,
+                "access_code_valid_minutes_after": 30,
+            },
+        ],
+    )
+
+    with patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)):
+        response = PindoraService.get_access_code(obj=series)
+
+    assert response.access_code_validity == [
+        PindoraValidityInfoData(
+            reservation_id=reservation.pk,
+            reservation_series_id=series.pk,
+            access_code_begins_at=reservation.begins_at - datetime.timedelta(minutes=10),
+            access_code_ends_at=pindora_end + datetime.timedelta(minutes=30),
+        )
+    ]
 
 
 def test_get_access_code__series__in_seasonal_booking__remove_other_series_values() -> None:
