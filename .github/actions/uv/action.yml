@@ -1,0 +1,21 @@
+name: "Install project dependencies"
+description: "Install project dependencies with uv. Run this in the CI image from 'build-ci-image.yml'."
+
+runs:
+  using: composite
+
+  steps:
+
+    - name: "Load cached virtualenv"
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: backend/.venv
+        key: cache-venv-${{ hashFiles('backend/docker/Dockerfile.ci') }}-${{ hashFiles('**/uv.lock') }}-v4
+
+    # The job that saves the cache imports only some packages. Without '--compile-bytecode',
+    # every other job compiles the rest of the packages again on import.
+    # '--locked' fails if uv.lock does not match pyproject.toml.
+    - name: "Install dependencies"
+      working-directory: backend
+      run: uv sync --locked --compile-bytecode
+      shell: bash

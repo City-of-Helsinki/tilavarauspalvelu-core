@@ -94,7 +94,7 @@ jobs:
               - '!**/AGENTS.md'
               - '!**/CLAUDE.md'
               - '!backend/**'
-              - '!.github/actions/poetry/**'
+              - '!.github/actions/uv/**'
               - '!.github/workflows/test-backend.yml'
               - '!.github/workflows/build-backend.yml'
               - '!.github/workflows/build-ci-image.yml'

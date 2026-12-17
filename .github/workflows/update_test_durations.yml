@@ -60,11 +60,11 @@ jobs:
           persist-credentials: false
 
       - name: "Install project dependencies"
-        uses: ./.github/actions/poetry
+        uses: ./.github/actions/uv
 
       - name: "Run pytest with coverage"
         working-directory: backend
-        run: poetry run pytest --disable-warnings --store-durations
+        run: uv run pytest --disable-warnings --store-durations
         env:
           DJANGO_SETTINGS_ENVIRONMENT: CITests
           DATABASE_URL: postgis://tvp:tvp@postgres:5432/tvp
