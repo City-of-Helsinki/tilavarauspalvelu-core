@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from graphene_django_extensions.testing import build_query
 
 from tests.factories import IntendedUseFactory
 
@@ -62,3 +63,14 @@ def test_intended_use__order__by_rank(graphql: GraphQLClient) -> None:
     assert response.node(0) == {"pk": intended_use_2.pk}
     assert response.node(1) == {"pk": intended_use_3.pk}
     assert response.node(2) == {"pk": intended_use_1.pk}
+
+
+def test_intended_use__query__archived_intended_uses_are_excluded(graphql: GraphQLClient) -> None:
+    intended_use = IntendedUseFactory.create()
+    IntendedUseFactory.create(is_archived=True)
+
+    query = build_query("intendedUsesAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": intended_use.pk}]

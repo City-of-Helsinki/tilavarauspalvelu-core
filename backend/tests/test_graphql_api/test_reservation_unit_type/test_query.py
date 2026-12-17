@@ -57,3 +57,14 @@ def test_reservation_unit_type__order__by_name(graphql: GraphQLClient) -> None:
     assert response.node(0) == {"pk": res_unit_type_1.pk}
     assert response.node(1) == {"pk": res_unit_type_3.pk}
     assert response.node(2) == {"pk": res_unit_type_2.pk}
+
+
+def test_reservation_unit_type__query__archived_types_are_excluded(graphql: GraphQLClient) -> None:
+    reservation_unit_type = ReservationUnitTypeFactory.create()
+    ReservationUnitTypeFactory.create(is_archived=True)
+
+    query = build_query("reservationUnitTypesAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": reservation_unit_type.pk}]

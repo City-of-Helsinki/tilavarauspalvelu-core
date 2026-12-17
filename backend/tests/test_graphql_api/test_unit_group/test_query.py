@@ -68,3 +68,17 @@ def test_unit_groups__query__unit_groups_with_no_units_are_excluded(graphql: Gra
 
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 0
+
+
+def test_unit_groups__query__archived_unit_groups_are_excluded(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    unit_group = UnitGroupFactory.create(units=[unit])
+    UnitGroupFactory.create(units=[unit], is_archived=True)
+
+    graphql.login_user_with_role(role=UserRoleChoice.ADMIN)
+
+    query = build_query("unitGroupsAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": unit_group.pk}]

@@ -28,3 +28,14 @@ def test_sales_items__query(graphql: GraphQLClient) -> None:
         "name": "Tilavuokra",
         "taxLevel": {"pk": sales_item.tax_level.pk},
     }
+
+
+def test_sales_items__query__archived_sales_items_are_excluded(graphql: GraphQLClient) -> None:
+    sales_item = SalesItemFactory.create()
+    SalesItemFactory.create(is_archived=True)
+
+    query = build_query("salesItemsAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": sales_item.pk}]

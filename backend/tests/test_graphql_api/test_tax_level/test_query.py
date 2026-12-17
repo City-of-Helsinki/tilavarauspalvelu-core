@@ -70,3 +70,14 @@ def test_tax_levels__query__no_rate_in_effect(graphql: GraphQLClient) -> None:
 
     assert len(response.edges) == 1
     assert response.node(0) == {"nameFi": "Uusi", "currentPercentage": None}
+
+
+def test_tax_levels__query__archived_tax_levels_are_excluded(graphql: GraphQLClient) -> None:
+    tax_level = TaxLevelFactory.create()
+    TaxLevelFactory.create(is_archived=True)
+
+    query = build_query("taxLevelsAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": tax_level.pk}]

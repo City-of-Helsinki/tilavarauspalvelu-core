@@ -72,3 +72,16 @@ def test_reservation_deny_reasons__order__by_rank(graphql: GraphQLClient) -> Non
     assert response.node(0) == {"pk": deny_reason_2.pk}
     assert response.node(1) == {"pk": deny_reason_3.pk}
     assert response.node(2) == {"pk": deny_reason_1.pk}
+
+
+def test_reservation_deny_reasons__query__archived_deny_reasons_are_excluded(graphql: GraphQLClient) -> None:
+    deny_reason = ReservationDenyReasonFactory.create()
+    ReservationDenyReasonFactory.create(is_archived=True)
+
+    graphql.login_with_superuser()
+
+    query = build_query("reservationDenyReasonsAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": deny_reason.pk}]

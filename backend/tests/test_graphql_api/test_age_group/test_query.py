@@ -90,3 +90,14 @@ def test_age_group__query__anonymous_user(graphql: GraphQLClient) -> None:
     assert len(response.edges) == 2, response
     assert response.node(0) == {"pk": group_1.pk}
     assert response.node(1) == {"pk": group_2.pk}
+
+
+def test_age_group__query__archived_age_groups_are_excluded(graphql: GraphQLClient) -> None:
+    age_group = AgeGroupFactory.create()
+    AgeGroupFactory.create(is_archived=True)
+
+    query = build_query("ageGroupsAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": age_group.pk}]

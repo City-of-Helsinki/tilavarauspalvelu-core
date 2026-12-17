@@ -75,3 +75,14 @@ def test_reservation_purpose__order__by_rank(graphql: GraphQLClient) -> None:
     assert response.node(0) == {"pk": res_purpose_2.pk}
     assert response.node(1) == {"pk": res_purpose_3.pk}
     assert response.node(2) == {"pk": res_purpose_1.pk}
+
+
+def test_reservation_purpose__query__archived_purposes_are_excluded(graphql: GraphQLClient) -> None:
+    purpose = ReservationPurposeFactory.create()
+    ReservationPurposeFactory.create(is_archived=True)
+
+    query = build_query("reservationPurposesAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": purpose.pk}]

@@ -53,3 +53,14 @@ def test_participant_gender__order__by_rank(graphql: GraphQLClient) -> None:
         {"pk": participant_gender_3.pk},
         {"pk": participant_gender_1.pk},
     ]
+
+
+def test_participant_gender__query__archived_genders_are_excluded(graphql: GraphQLClient) -> None:
+    participant_gender = ParticipantGenderFactory.create()
+    ParticipantGenderFactory.create(is_archived=True)
+
+    query = build_query("participantGendersAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": participant_gender.pk}]
