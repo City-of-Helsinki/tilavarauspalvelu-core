@@ -22,8 +22,10 @@ import { toAllocationPattern, toHighlightRanges } from "./modules/allocationPatt
 import type { AllocatedTimeSlotNodeT, SectionNodeT } from "./modules/applicationRoundAllocation";
 import { SelectedSlotsContextProvider, useSelectedSlots } from "./SelectedSlotsContext";
 
-// fit-content is rubbish (content change -> layout jumps),
-// fixed size is impossible unless we use calc
+/*
+  The applicant column, the grid and the form, in that order. The three fit side by side only on a wide screen.
+  Below that, the applicant column takes the first row, so the grid and the form keep the width they need.
+*/
 const Content = styled.div`
   font-size: var(--fontsize-body-s);
   line-height: var(--lineheight-xl);
@@ -31,10 +33,21 @@ const Content = styled.div`
   gap: var(--spacing-s);
   grid-template-columns: 1fr;
   @media (min-width: ${breakpoints.m}) {
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr;
+
+    > :first-child {
+      grid-column: 1 / -1;
+    }
   }
   @media (min-width: ${breakpoints.l}) {
     gap: var(--spacing-l);
+  }
+  @media (min-width: ${breakpoints.xl}) {
+    grid-template-columns: 1fr auto 1fr;
+
+    > :first-child {
+      grid-column: auto;
+    }
   }
 `;
 
