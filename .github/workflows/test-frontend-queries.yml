@@ -89,17 +89,18 @@ jobs:
       - name: "Install project dependencies"
         uses: ./.github/actions/poetry
 
-      - name: "Install pnpm"
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
+      # The pnpm installer runs 'npm', so Node must be installed first.
       - name: "Install Node"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache-dependency-path: frontend/pnpm-lock.yaml
-          cache: "pnpm"
+
+      - name: "Install pnpm"
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          cache: true
+          cache_dependency_path: frontend/pnpm-lock.yaml
 
       - name: "Install frontend dependencies"
         working-directory: frontend
