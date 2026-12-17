@@ -332,7 +332,9 @@ class ProfileUser(SerializableModelMixin, User):
 
 class ProxyUserSocialAuth(UserSocialAuth):
     """
-    Social auth model that sets the length of the login session.
+    Sets the session expiry on social login.
+    'social_django' calls 'session.set_expiry()' after 'login()', so it overwrites
+    the session expiry that the 'user_logged_in' signal sets.
     `ProxyDjangoStorage` points to this.
     """
 

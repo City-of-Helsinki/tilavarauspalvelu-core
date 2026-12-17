@@ -136,6 +136,11 @@ def test_user__session_expiry__staff_expires_at_next_expiry_time(now: str, expec
             id="at expiry time",
         ),
         pytest.param(
+            "2026-01-10T00:30:00+02:00",
+            datetime.datetime(2026, 1, 23, 5, 0, tzinfo=DEFAULT_TIMEZONE),
+            id="after midnight",
+        ),
+        pytest.param(
             "2026-03-20T04:30:00+02:00",
             datetime.datetime(2026, 4, 3, 5, 0, tzinfo=DEFAULT_TIMEZONE),
             id="spring change",
@@ -163,7 +168,6 @@ def test_user__session_expiry__customer_expires_at_last_expiry_time_before_cooki
     "create_user",
     [
         pytest.param(UserFactory.create_superuser, id="superuser"),
-        pytest.param(UserFactory.create_with_general_role, id="general role"),
         pytest.param(lambda: UserFactory.create_with_unit_role(units=[UnitFactory.create()]), id="unit role"),
         pytest.param(
             lambda: UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()]),

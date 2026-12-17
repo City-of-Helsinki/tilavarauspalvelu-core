@@ -295,6 +295,7 @@ def _reservation_unit_equipments_m2m(sender: Any, **kwargs: Unpack[M2MChangedKwa
 
 @receiver(user_logged_in, dispatch_uid="user_logged_in")
 def _user_logged_in(request: WSGIRequest, user: User, **kwargs: Any) -> None:
+    # Social login overwrites this, see 'ProxyUserSocialAuth'.
     session_expiry = user.actions.get_session_expiry()
     request.session.set_expiry(session_expiry)
 
