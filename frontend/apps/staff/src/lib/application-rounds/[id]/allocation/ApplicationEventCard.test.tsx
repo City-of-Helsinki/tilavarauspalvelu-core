@@ -163,6 +163,17 @@ describe("ApplicationSectionCard", () => {
     expect(screen.getByText("0/1")).toBeInTheDocument();
   });
 
+  it("tells a screen reader that the application opens in a new tab", async () => {
+    renderCard(createSection({ pk: 3, application: { ...createSection().application, pk: 5 } }), "unallocated");
+
+    await expandDetails();
+
+    expect(screen.getByRole("link", { name: "allocation:openApplication 5-3 (common:opensInNewTab)" })).toHaveAttribute(
+      "target",
+      "_blank"
+    );
+  });
+
   it("links to the application with the section anchor", async () => {
     const section = createSection({ pk: 3, application: { ...createSection().application, pk: 5 } });
     renderCard(section, "unallocated");
