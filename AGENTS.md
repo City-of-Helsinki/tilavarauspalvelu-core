@@ -61,3 +61,4 @@ that a new maintainer can read. When a pattern exists to survive a scale this se
   or open a pull request on top of another one.
 - [`Staging and production`](.agents/docs/staging-and-production.md). Read before any action on staging or production,
   and before you write a script or snippet for a server.
+- [`Infra`](.agents/docs/infra.md). Read for questions about deploys, pipelines, routes, env vars or volumes.
