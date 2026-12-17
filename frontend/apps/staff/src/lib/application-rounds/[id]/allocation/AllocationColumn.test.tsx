@@ -151,9 +151,13 @@ function formFields(): { weekday: HTMLElement; begin: HTMLElement; end: HTMLElem
   return { weekday, begin, end };
 }
 
+// HDS Select ignores a click on an option for a short time after the list opens.
+const HDS_SELECT_TOGGLE_DEBOUNCE_MS = 200;
+
 async function choose(user: ReturnType<typeof userEvent.setup>, field: HTMLElement, label: string): Promise<void> {
   await user.click(field);
   const option = within(screen.getByRole("listbox")).getByRole("option", { name: label });
+  await new Promise((resolve) => setTimeout(resolve, HDS_SELECT_TOGGLE_DEBOUNCE_MS + 1));
   await user.click(option);
 }
 
@@ -220,6 +224,20 @@ describe("the allocation form", () => {
     expect(statusLine()).toHaveTextContent(
       "translation:dayLong.0 10:30–11:30. allocation:form.status.demand:2, allocation:form.status.allocation:1."
     );
+  });
+
+  it("keeps the focus in the form after each choice", async () => {
+    const user = userEvent.setup();
+    renderColumn();
+
+    await choose(user, formFields().weekday, "translation:dayLong.0");
+    expect(formFields().weekday).toHaveFocus();
+
+    await choose(user, formFields().begin, "10:30");
+    expect(formFields().begin).toHaveFocus();
+
+    await choose(user, formFields().end, "11:30");
+    expect(formFields().end).toHaveFocus();
   });
 
   it("stays quiet when the grid is what changed, because the grid says it itself", async () => {
