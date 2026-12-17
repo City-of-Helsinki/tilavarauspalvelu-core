@@ -139,7 +139,7 @@ export async function getReservationByOrderUuid(
 
 // NOTE: Needs to match ReservationStateQuery
 export const GET_ORDER = gql`
-  query Order($orderUuid: String!) {
+  query Order($orderUuid: UUID!) {
     order(orderUuid: $orderUuid) {
       id
       reservation {

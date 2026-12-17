@@ -11,7 +11,7 @@ from django.apps import apps
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection, models
+from django.db import connection, models, transaction
 from django.http import FileResponse, HttpResponse, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.views.csrf import csrf_failure
@@ -20,10 +20,24 @@ from django.views.decorators.http import require_GET, require_POST
 from import_export.formats.base_formats import JSON
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from tilavarauspalvelu.enums import OrderStatus, PaymentType, ReservationStateChoice
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.enums import (
+    ApplicationSubscriptionStatus,
+    Language,
+    OrderStatus,
+    PaymentType,
+    ReservationStateChoice,
+)
+from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
 from tilavarauspalvelu.integrations.opening_hours.hauki_link_generator import generate_hauki_link
-from tilavarauspalvelu.models import ReservableTimeSpan, Reservation, ReservationStatistic, ReservationUnit, TermsOfUse
+from tilavarauspalvelu.models import (
+    Application,
+    ApplicationSubscription,
+    ReservableTimeSpan,
+    Reservation,
+    ReservationStatistic,
+    ReservationUnit,
+    TermsOfUse,
+)
 from tilavarauspalvelu.services.export import ReservationUnitExporter
 from tilavarauspalvelu.services.pdf import render_to_pdf
 from tilavarauspalvelu.tasks import create_robot_test_data_task
@@ -485,6 +499,64 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
     payment_order.save(update_fields=["remote_id", "checkout_url", "receipt_url", "created_at"])
 
     return HttpResponseRedirect(append_payment_method_to_checkout_url(payment_order.checkout_url, request))
+
+
+@require_GET
+@redirect_back_on_error
+def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, pk: int) -> HttpResponseRedirect:
+    with transaction.atomic():
+        # Two clicks at the same time must not create two orders for the same application.
+        application: Application | None = (
+            Application.objects
+            .select_for_update(of=("self",))
+            .select_related("application_round", "user", "subscription")
+            .filter(pk=pk)
+            .first()
+        )
+        if application is None:
+            msg = "Application not found"
+            raise ValidationError(msg, code="APPLICATION_NOT_FOUND")
+
+        if application.user != request.user:
+            msg = "Application is not owned by the requesting user"
+            raise ValidationError(msg, code="APPLICATION_NOT_OWNED_BY_USER")
+
+        application.validators.validate_can_be_confirmed()
+
+        subscription: ApplicationSubscription | None = None
+        if hasattr(application, "subscription"):
+            subscription = application.subscription
+
+        # The webshop order is valid until the confirmation deadline.
+        if subscription is not None and is_valid_url(subscription.checkout_url):
+            return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
+
+        try:
+            verkkokauppa_order = application.actions.create_subscription_order_in_verkkokauppa()
+        except ApplicationSubscriptionOrderCreationError as error:
+            msg = "Subscription for application could not be created in verkkokauppa"
+            raise ValidationError(msg, code="APPLICATION_SUBSCRIPTION_CREATION_FAILED") from error
+
+        # The order creation fails if Verkkokauppa returns no checkout URL.
+        if verkkokauppa_order.checkout_url is None:
+            msg = "A created order has a checkout URL."
+            raise MissingValueError(msg)
+
+        if subscription is not None:
+            subscription.remote_id = verkkokauppa_order.order_id
+            subscription.checkout_url = verkkokauppa_order.checkout_url
+            subscription.save(update_fields=["remote_id", "checkout_url"])
+
+        else:
+            subscription = ApplicationSubscription.objects.create(
+                application=application,
+                remote_id=verkkokauppa_order.order_id,
+                checkout_url=verkkokauppa_order.checkout_url,
+                status=ApplicationSubscriptionStatus.DRAFT,
+                language=Language(application.user.get_preferred_language()),
+            )
+
+    return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
 
 
 @require_GET
