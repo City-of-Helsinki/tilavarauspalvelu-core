@@ -38,7 +38,7 @@ class UnitGroupNode(DjangoNode[UnitGroup, AnyUser]):
 
 
 class UnitGroupAllNode(DjangoNode[UnitGroup, AnyUser]):
-    """Options for dropdowns. Archived unit groups are hidden here, but relations to them still show them."""
+    """Options for dropdowns, without archived unit groups."""
 
     class Meta:
         model = UnitGroup
@@ -52,6 +52,5 @@ class UnitGroupAllNode(DjangoNode[UnitGroup, AnyUser]):
 
     @classmethod
     def get_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
-        # The optimizer runs 'filter_queryset' only for the registered node of the model, so filter here.
         queryset = super().get_queryset(queryset, info)
         return queryset.filter(is_archived=False)

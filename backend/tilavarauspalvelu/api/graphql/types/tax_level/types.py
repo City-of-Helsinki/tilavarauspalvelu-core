@@ -37,7 +37,7 @@ class TaxLevelNode(DjangoNode[TaxLevel, AnyUser]):
 
 
 class TaxLevelAllNode(DjangoNode[TaxLevel, AnyUser]):
-    """Options for dropdowns. Archived tax levels are hidden here, but relations to them still show them."""
+    """Options for dropdowns, without archived tax levels."""
 
     current_percentage = AnnotatedField(graphene.Decimal, expression=L("current_percentage"))
 
@@ -54,6 +54,5 @@ class TaxLevelAllNode(DjangoNode[TaxLevel, AnyUser]):
 
     @classmethod
     def get_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
-        # The optimizer runs 'filter_queryset' only for the registered node of the model, so filter here.
         queryset = super().get_queryset(queryset, info)
         return queryset.filter(is_archived=False)

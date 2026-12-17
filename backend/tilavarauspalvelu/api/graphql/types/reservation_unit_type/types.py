@@ -32,7 +32,7 @@ class ReservationUnitTypeNode(DjangoNode[ReservationUnitType, AnyUser]):
 
 
 class ReservationUnitTypeAllNode(DjangoNode[ReservationUnitType, AnyUser]):
-    """Options for dropdowns. Archived reservation unit types are hidden here, but relations to them still show them."""
+    """Options for dropdowns, without archived reservation unit types."""
 
     class Meta:
         model = ReservationUnitType
@@ -47,6 +47,5 @@ class ReservationUnitTypeAllNode(DjangoNode[ReservationUnitType, AnyUser]):
 
     @classmethod
     def get_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
-        # The optimizer runs 'filter_queryset' only for the registered node of the model, so filter here.
         queryset = super().get_queryset(queryset, info)
         return queryset.filter(is_archived=False)

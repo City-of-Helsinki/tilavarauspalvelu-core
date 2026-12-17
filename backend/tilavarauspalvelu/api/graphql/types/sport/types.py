@@ -32,7 +32,7 @@ class SportNode(DjangoNode[Sport, AnyUser]):
 
 
 class SportAllNode(DjangoNode[Sport, AnyUser]):
-    """Options for dropdowns. Archived sports are hidden here, but relations to them still show them."""
+    """Options for dropdowns, without archived sports."""
 
     class Meta:
         model = Sport
@@ -47,6 +47,5 @@ class SportAllNode(DjangoNode[Sport, AnyUser]):
 
     @classmethod
     def get_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
-        # The optimizer runs 'filter_queryset' only for the registered node of the model, so filter here.
         queryset = super().get_queryset(queryset, info)
         return queryset.filter(is_archived=False)

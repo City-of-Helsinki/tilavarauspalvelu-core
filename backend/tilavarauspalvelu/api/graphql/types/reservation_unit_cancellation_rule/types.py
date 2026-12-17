@@ -32,7 +32,7 @@ class ReservationUnitCancellationRuleNode(DjangoNode[ReservationUnitCancellation
 
 
 class ReservationUnitCancellationRuleAllNode(DjangoNode[ReservationUnitCancellationRule, AnyUser]):
-    """Options for dropdowns. Archived cancellation rules are hidden here, but relations to them still show them."""
+    """Options for dropdowns, without archived cancellation rules."""
 
     class Meta:
         model = ReservationUnitCancellationRule
@@ -46,6 +46,5 @@ class ReservationUnitCancellationRuleAllNode(DjangoNode[ReservationUnitCancellat
 
     @classmethod
     def get_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
-        # The optimizer runs 'filter_queryset' only for the registered node of the model, so filter here.
         queryset = super().get_queryset(queryset, info)
         return queryset.filter(is_archived=False)
