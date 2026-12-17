@@ -181,6 +181,12 @@ read_detail() {
     '.behindBy = $behind | .requiredNames = $required' <<< "$detail"
 }
 
+# Runs "gh api" and drops the hint that gh prints on stderr when it sees a pull request read in a loop.
+# Other stderr lines stay.
+gh_rest() {
+  gh api "$@" 2> >(awk '/^hint:/ { hint = 1; next } hint && /^ / { next } { hint = 0; print }' >&2)
+}
+
 # Every comment, review comment, and review, through REST. REST has its own quota,
 # so this read does not spend GraphQL points. "at" is the last edit, so an edit is news.
 read_remarks() {
@@ -188,12 +194,12 @@ read_remarks() {
   issue_comments="$(gh api "repos/$repo/issues/$number/comments?per_page=100" --paginate \
     --jq '.[] | {id: "ic\(.id)", author: (.user.login // "ghost"), path: null, body: (.body // ""),
       at: .updated_at, url: .html_url, state: null}')" || return 1
-  review_comments="$(gh api "repos/$repo/pulls/$number/comments?per_page=100" --paginate \
+  review_comments="$(gh_rest "repos/$repo/pulls/$number/comments?per_page=100" --paginate \
     --jq '.[] | {id: "rc\(.id)", author: (.user.login // "ghost"),
       path: "\(.path):\(.line // .original_line // "")", body: (.body // ""),
       at: .updated_at, url: .html_url, state: null}')" || return 1
   # A review with no body and state COMMENTED only holds review comments, which are listed above.
-  reviews="$(gh api "repos/$repo/pulls/$number/reviews?per_page=100" --paginate \
+  reviews="$(gh_rest "repos/$repo/pulls/$number/reviews?per_page=100" --paginate \
     --jq '.[] | select(.state != "PENDING") | select((.body // "") != "" or .state != "COMMENTED")
       | {id: "rv\(.id)", author: (.user.login // "ghost"), path: null, body: (.body // ""),
       at: .submitted_at, url: .html_url, state: .state}')" || return 1
