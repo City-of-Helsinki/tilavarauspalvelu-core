@@ -15,7 +15,7 @@ requires-poetry = ">=2.0"
 
 [tool.poetry.dependencies]
 Django = "6.0.11"
-django-auditlog = "3.4.2"
+django-auditlog = "3.4.3"
 dj-database-url = "3.1.2"
 django-cors-headers = "4.9.0"
 django-environment-config = { version = "0.2.4", extras = ["db"] }
