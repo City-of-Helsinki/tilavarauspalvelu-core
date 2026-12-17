@@ -3,6 +3,7 @@ from typing import Any
 from django import forms
 from django.core.exceptions import ValidationError
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.models import PriceOption
 from tilavarauspalvelu.services.pricing.application_round_options import check_price_option_change_keeps_round_options
 
@@ -17,6 +18,10 @@ class PriceOptionAdminForm(forms.ModelForm):
     class Meta:
         model = PriceOption
         fields: list[str] = []  # Use fields from ModelAdmin
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["unit_group"])
 
     def clean(self) -> dict[str, Any]:
         super().clean()

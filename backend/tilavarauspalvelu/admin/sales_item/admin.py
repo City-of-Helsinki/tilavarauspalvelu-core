@@ -1,6 +1,9 @@
+from typing import Any
+
 from django import forms
 from django.contrib import admin
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.admin.log_entry.mixins import TVPAuditlogHistoryAdminMixin
 from tilavarauspalvelu.models import SalesItem
 
@@ -34,6 +37,10 @@ class SalesItemForm(forms.ModelForm):
             "tax_level": "Tax level of the product. The VAT percentage of the price comes from the rate of this level.",
             "is_archived": "Archived sales items are not shown as options in pricings.",
         }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["tax_level"])
 
 
 @admin.register(SalesItem)
