@@ -1,8 +1,7 @@
 import React, { useId, useState } from "react";
 import { gql } from "@apollo/client";
-import { IconAngleDown, IconAngleUp, IconLinkExternal, IconSize, RadioButton } from "hds-react";
+import { IconAngleDown, IconAngleUp, IconSize, RadioButton } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
-import Link from "next/link";
 import styled, { css } from "styled-components";
 import type { ApolloQueryResult } from "@apollo/client";
 import { PopupMenu } from "ui/src/components/PopupMenu";
@@ -12,6 +11,7 @@ import { filterNonNullable, truncate } from "ui/src/modules/helpers";
 import { fontMedium, SemiBold } from "ui/src/styled";
 import { useRejectRestMutation } from "@gql/gql-types";
 import type { ApplicationSectionAllocationsQuery, Maybe, ReservationUnitNode } from "@gql/gql-types";
+import { ExternalLink } from "@/components/ExternalLink";
 import { MAX_ALLOCATION_CARD_UNIT_NAME_LENGTH } from "@/modules/const";
 import { formatAgeGroup, getApplicantName } from "@/modules/helpers";
 import { getApplicationUrl } from "@/modules/urls";
@@ -109,21 +109,10 @@ const Details = styled.div<{ $hidden?: boolean }>`
   padding-top: var(--spacing-xs);
 `;
 
-const StyledLink = styled(Link)`
+const ApplicationLink = styled(ExternalLink)`
   color: var(--color-black);
-  text-decoration: none;
   font-size: var(--fontsize-body-s);
-  border: 0;
   margin-bottom: var(--spacing-2-xs);
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-  }
 `;
 
 export function ApplicationSectionCard({
@@ -188,17 +177,12 @@ export function ApplicationSectionCard({
           eventsPerWeek={applicationSection.appliedReservationsPerWeek}
           refetch={refetch}
         />
-        <StyledLink
-          href={getApplicationUrl(application.pk, applicationSection.pk)}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
+        <ApplicationLink href={getApplicationUrl(application.pk, applicationSection.pk)} size={IconSize.ExtraSmall}>
           {t("allocation:openApplication")}{" "}
           <b>
             {applicationSection.application.pk}-{applicationSection.pk}
           </b>
-          <IconLinkExternal size={IconSize.ExtraSmall} />
-        </StyledLink>
+        </ApplicationLink>
         <div>
           {t("allocation:ageGroup")}:{" "}
           <SemiBold>
