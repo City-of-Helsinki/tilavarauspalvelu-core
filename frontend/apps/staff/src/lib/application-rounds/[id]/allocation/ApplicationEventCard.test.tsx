@@ -90,11 +90,7 @@ function lastOrThrow<T>(items: ReadonlyArray<T>): T {
 
 async function expandDetails() {
   const user = userEvent.setup();
-  const [toggle] = screen.getAllByRole("button", { hidden: true });
-  if (!toggle) {
-    throw new Error("Expected the expand toggle button to be rendered");
-  }
-  await user.click(toggle);
+  await user.click(screen.getByRole("button", { name: "allocation:sectionDetails" }));
   return user;
 }
 
@@ -127,6 +123,17 @@ describe("ApplicationSectionCard", () => {
   it("disables the radio button for a declined section", () => {
     renderCard(createSection(), "declined");
     expect(screen.getByRole("radio")).toBeDisabled();
+  });
+
+  it("names the details button and tells whether the details are open", async () => {
+    renderCard(createSection(), "unallocated");
+
+    const toggle = screen.getByRole("button", { name: "allocation:sectionDetails" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    await expandDetails();
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
   });
 
   it("shows the desired reservation unit order and age group when expanded", async () => {
