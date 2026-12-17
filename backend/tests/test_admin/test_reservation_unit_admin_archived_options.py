@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.admin import AdminSite
+from django.forms import ModelMultipleChoiceField
 from django.test import RequestFactory
 
 from tilavarauspalvelu.admin.reservation_unit.admin import ReservationUnitAdmin
@@ -32,8 +33,14 @@ def test_reservation_unit_admin__archived_options__many_to_many_fields_keep_curr
     ReservationUnitModelForm = reservation_unit_admin.get_form(request, obj=reservation_unit)
     form = ReservationUnitModelForm(instance=reservation_unit)
 
-    intended_use_pks = sorted(intended_use.pk for intended_use in form.fields["intended_uses"].queryset)
+    intended_uses_field = form.fields["intended_uses"]
+    assert isinstance(intended_uses_field, ModelMultipleChoiceField)
+    assert intended_uses_field.queryset is not None
+    intended_use_pks = sorted(intended_use.pk for intended_use in intended_uses_field.queryset)
     assert intended_use_pks == sorted([current_intended_use.pk, other_intended_use.pk])
 
-    equipment_pks = sorted(equipment.pk for equipment in form.fields["equipments"].queryset)
+    equipments_field = form.fields["equipments"]
+    assert isinstance(equipments_field, ModelMultipleChoiceField)
+    assert equipments_field.queryset is not None
+    equipment_pks = sorted(equipment.pk for equipment in equipments_field.queryset)
     assert equipment_pks == sorted([current_equipment.pk, other_equipment.pk])
