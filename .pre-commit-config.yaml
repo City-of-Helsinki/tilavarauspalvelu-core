@@ -1,8 +1,8 @@
 ci:
   autofix_prs: false
   skip:
-    # Cannot access poetry on pre-commit.ci
-    - poetry-lock
+    # pre-commit.ci has no network access during the hooks
+    - uv-lock
 
 repos:
 
@@ -30,10 +30,9 @@ repos:
       - id: ruff-format
         entry: bash -c 'cd backend && ruff format --force-exclude'
 
-  - repo: https://github.com/python-poetry/poetry
-    rev: 2.5.1
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.9
     hooks:
-    -   id: poetry-check
+      - id: uv-lock
         args: ["--project=backend"]
-    -   id: poetry-lock
-        args: ["--project=backend"]
+        files: ^backend/(uv\.lock|pyproject\.toml)$
