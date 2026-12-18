@@ -125,7 +125,7 @@ def _create_archived_application_section_options() -> None:
         application=application,
         name="Pesäpallovuorot",
         purpose=sports_round.purposes.order_by("pk").first(),
-        age_group=AgeGroup.objects.filter(is_archived=False).order_by("pk").first(),
+        age_group=AgeGroup.objects.filter(is_archived=True).order_by("pk").first(),
         sport=sport,
         participant_gender=participant_gender,
         reservation_unit_options__reservation_unit=sports_round.reservation_units.order_by("pk").first(),

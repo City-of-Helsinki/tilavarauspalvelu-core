@@ -100,7 +100,11 @@ def test_create_test_data(settings: Settings) -> None:
         intended_uses__is_archived=True,
         equipments__is_archived=True,
     ).exists()
-    assert ApplicationSection.objects.filter(sport__is_archived=True, participant_gender__is_archived=True).exists()
+    assert ApplicationSection.objects.filter(
+        sport__is_archived=True,
+        participant_gender__is_archived=True,
+        age_group__is_archived=True,
+    ).exists()
     assert PriceComponent.objects.filter(tax_level__is_archived=True, sales_item__is_archived=True).exists()
 
     for application_round in ApplicationRound.objects.all():
