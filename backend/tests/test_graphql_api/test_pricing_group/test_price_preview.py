@@ -18,6 +18,7 @@ from tests.factories import (
     ReservationUnitFactory,
     ReservationUnitPricingGroupFactory,
     TaxLevelFactory,
+    UnitFactory,
     UnitGroupFactory,
     UserFactory,
 )
@@ -550,6 +551,23 @@ def test_pricing_group__price_preview__price_option_of_other_unit_group(graphql:
 def test_pricing_group__price_preview__other_unit_group_admin(graphql: GraphQLClient) -> None:
     pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
     user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    begins_at = local_datetime() + datetime.timedelta(days=1)
+    response = preview(
+        graphql,
+        pricing_group=pricing_group,
+        begins_at=begins_at,
+        ends_at=begins_at + datetime.timedelta(hours=1),
+    )
+
+    assert response.error_message() == "Pricing group not found, or no permission to view its price preview."
+
+
+def test_pricing_group__price_preview__admin_of_unit_in_unit_group(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[unit]))
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
     graphql.force_login(user)
 
     begins_at = local_datetime() + datetime.timedelta(days=1)

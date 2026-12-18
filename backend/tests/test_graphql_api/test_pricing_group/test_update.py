@@ -4,7 +4,7 @@ import pytest
 
 from tilavarauspalvelu.enums import UserRoleChoice
 
-from tests.factories import PricingGroupFactory, UnitGroupFactory, UserFactory
+from tests.factories import PricingGroupFactory, UnitFactory, UnitGroupFactory, UserFactory
 
 from .helpers import UPDATE_MUTATION
 
@@ -78,6 +78,19 @@ def test_pricing_group__update__unit_group_admin(graphql: GraphQLClient) -> None
 def test_pricing_group__update__other_unit_group_admin(graphql: GraphQLClient) -> None:
     pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(), name="Vanha")
     user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    response = graphql(UPDATE_MUTATION, input_data={"pk": pricing_group.pk, "nameFi": "Uusi"})
+
+    assert response.error_message() == "No permission to update."
+    pricing_group.refresh_from_db()
+    assert pricing_group.name_fi == "Vanha"
+
+
+def test_pricing_group__update__admin_of_unit_in_unit_group(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[unit]), name="Vanha")
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
     graphql.force_login(user)
 
     response = graphql(UPDATE_MUTATION, input_data={"pk": pricing_group.pk, "nameFi": "Uusi"})
