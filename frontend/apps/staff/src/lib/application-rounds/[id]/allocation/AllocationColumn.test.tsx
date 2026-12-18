@@ -315,3 +315,40 @@ describe("a second Allocation on the same day", () => {
     expect(screen.getAllByRole("button", { name: "allocation:removeAllocation" })).toHaveLength(2);
   });
 });
+
+describe("the heading outline", () => {
+  it("names the column by the Selection and puts the cards under it", async () => {
+    const user = userEvent.setup();
+    const allocation = {
+      pk: 5,
+      dayOfTheWeek: Weekday.Monday,
+      beginTime: "10:00:00",
+      endTime: "10:30:00",
+    } as AllocatedTimeSlotNodeT;
+    const section = createSection({
+      ...createRequesting(1),
+      status: ApplicationSectionStatusChoice.InAllocation,
+      appliedReservationsPerWeek: 2,
+      reservationUnitOptions: [createOption({ allocatedTimeSlots: [allocation] })],
+    });
+    renderColumn({ sections: [section], grid: { weekday: Weekday.Monday, beginMinutes: 600, endMinutes: 720 } });
+
+    await user.click(screen.getByRole("button", { name: "drag the grid" }));
+
+    const outline = screen
+      .getAllByRole("heading")
+      .map((heading) => `${heading.tagName} ${heading.textContent?.replaceAll(/\s+/g, " ").trim()}`);
+    expect(outline).toEqual([
+      "H2 allocation:form.legend: translation:dayLong.0 10:00–12:00",
+      "H3 Section name",
+      "H4 allocation:showTimeRequests",
+      "H3 Section name",
+    ]);
+  });
+
+  it("keeps the column heading when nothing is selected", () => {
+    renderColumn({ sections: [] });
+
+    expect(screen.getByRole("heading", { level: 2, name: "allocation:form.legend" })).toBeInTheDocument();
+  });
+});
