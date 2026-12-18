@@ -1,3 +1,5 @@
+import datetime
+
 # SRID 4326 - Spatial Reference System Identifier number 4326.
 # EPSG:4326 - It's the same thing, but EPSG is the name of the authority maintaining an SRID reference.
 # WGS 84 - World Geodetic System from 1984. It's the coordinate system used in GPS.
@@ -13,3 +15,6 @@ COORDINATE_SYSTEM_ID: int = 4326
 # Hash value for when there are never any opening hours
 # See https://github.com/City-of-Helsinki/hauki `hours.models.Resource._get_date_periods_as_hash`
 NEVER_ANY_OPENING_HOURS_HASH = "d41d8cd98f00b204e9800998ecf8427e"  # md5(b"").hexdigest()
+
+
+SESSION_EXPIRY_TIME = datetime.time(hour=5)
