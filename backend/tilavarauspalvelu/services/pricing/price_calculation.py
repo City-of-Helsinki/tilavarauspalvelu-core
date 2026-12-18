@@ -147,10 +147,7 @@ def calculate_price_with_data(
                                    pricing group, the price option belongs to another unit group,
                                    or there is no price on a date.
     """
-    # Python compares two datetimes with the same timezone in wall time, so compare in UTC.
-    if begin.astimezone(datetime.UTC) >= end.astimezone(datetime.UTC):
-        msg = "Reservation must end after it begins."
-        raise PriceCalculationError(msg)
+    _validate_reservation_ends_after_it_begins(begin=begin, end=end)
 
     begin_date = local_date_of(begin)
     reservation_unit_pricing_group = pricing_data.pricing_group_row(
@@ -158,10 +155,11 @@ def calculate_price_with_data(
         on_date=begin_date,
     )
     pricing_group = reservation_unit_pricing_group.pricing_group
+    components = pricing_data.components.get(pricing_group.pk, [])
 
     return calculate_pricing_group_price(
         pricing_group=pricing_group,
-        components=pricing_data.components.get(pricing_group.pk, []),
+        components=components,
         price_option=price_option,
         payment_type=reservation_unit.payment_type,
         begin=begin,
@@ -202,12 +200,11 @@ def calculate_pricing_group_price(
     :raises PriceCalculationError: If the reservation ends before it begins, the price option belongs to
                                    another unit group, or there is no price on a date.
     """
+    _validate_reservation_ends_after_it_begins(begin=begin, end=end)
+
     # Python counts the difference of two datetimes with the same timezone in wall time, so count in UTC.
     begin = begin.astimezone(datetime.UTC)
     end = end.astimezone(datetime.UTC)
-    if begin >= end:
-        msg = "Reservation must end after it begins."
-        raise PriceCalculationError(msg)
 
     if price_option is not None and price_option.unit_group_id != pricing_group.unit_group_id:
         msg = "Price option does not belong to the unit group of the pricing group."
@@ -254,6 +251,15 @@ def calculate_pricing_group_price(
 
 
 # Internals
+
+
+def _validate_reservation_ends_after_it_begins(*, begin: datetime.datetime, end: datetime.datetime) -> None:
+    # Python compares two datetimes with the same timezone in wall time, so compare in UTC.
+    begin_utc = begin.astimezone(datetime.UTC)
+    end_utc = end.astimezone(datetime.UTC)
+    if begin_utc >= end_utc:
+        msg = "Reservation must end after it begins."
+        raise PriceCalculationError(msg)
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
