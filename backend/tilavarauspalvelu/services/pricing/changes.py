@@ -393,6 +393,14 @@ def _validate_component_edits(
     deleted_component_pks: Collection[int],
     saved_components: dict[int, PriceComponent],
 ) -> None:
+    changed_component_pks = [component.pk for component in components if component.pk is not None]
+    given_pks: set[int] = set()
+    for pk in [*changed_component_pks, *deleted_component_pks]:
+        if pk in given_pks:
+            msg = f"Price component {pk} is given more than once."
+            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_GIVEN_TWICE)
+        given_pks.add(pk)
+
     for component in components:
         if component.pk is not None:
             _validate_changed_component(
