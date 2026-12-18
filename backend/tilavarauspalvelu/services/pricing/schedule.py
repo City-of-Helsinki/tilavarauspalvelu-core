@@ -170,7 +170,8 @@ def _validate_schedule(*, reservation_unit: ReservationUnit, rows: list[Reservat
     new_rows = [row for row in rows if row.pk is None]
     new_pricing_group_pks = {row.pricing_group_id for row in new_rows}
 
-    components = list(PriceComponent.objects.filter(pricing_group__in=new_pricing_group_pks).order_by("pk"))
+    component_queryset = PriceComponent.objects.filter(pricing_group__in=new_pricing_group_pks)
+    components = list(component_queryset.select_related("price_option").order_by("pk"))
     other_reservation_unit_rows = list(
         ReservationUnitPricingGroup.objects.filter(pricing_group__in=new_pricing_group_pks).exclude(
             reservation_unit=reservation_unit
