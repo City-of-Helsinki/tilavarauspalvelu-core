@@ -178,6 +178,11 @@ def _create_shared_pricing_group(*, tax_levels: dict[TaxLevelKey, TaxLevel]) -> 
     _move_sports_round_to_shared_pricing_group(tax_level=general_tax_level, sales_item=sales_item)
     _create_unused_shared_pricing_group(tax_level=general_tax_level, sales_item=sales_item)
     if shared_pricing_group is not None:
+        _move_from_shared_pricing_group_to_own_prices(
+            pricing_group=shared_pricing_group,
+            tax_level=general_tax_level,
+            sales_item=sales_item,
+        )
         _schedule_shared_pricing_group(pricing_group=shared_pricing_group)
 
 
@@ -554,6 +559,56 @@ def _get_or_create_age_price_options(*, unit_group: UnitGroup) -> AgePriceOption
     )
 
     return AgePriceOptions(adults=adults, juniors=juniors)
+
+
+def _move_from_shared_pricing_group_to_own_prices(
+    *,
+    pricing_group: PricingGroup,
+    tax_level: TaxLevel,
+    sales_item: SalesItem,
+) -> None:
+    """
+    Give one reservation unit of the shared pricing group its own prices from a future date,
+    so that the pricing configurator has a move from a shared group to own prices to show.
+    The own prices use the sales item of the shared group, so the payment product of the reservation unit still matches.
+    """
+    reservation_unit = (
+        ReservationUnit.objects
+        .filter(reservation_unit_pricing_groups__pricing_group=pricing_group)
+        # Own prices have no price options, so an application round would lose its options.
+        .exclude(application_rounds__isnull=False)
+        .order_by("pk")
+        .first()
+    )
+    if reservation_unit is None:
+        return
+
+    own_pricing_group = PricingGroup.objects.create(
+        name=reservation_unit.name,
+        name_fi=reservation_unit.name_fi,
+        name_en=reservation_unit.name_en,
+        name_sv=reservation_unit.name_sv,
+        unit_group=None,
+    )
+
+    begins = local_date() + datetime.timedelta(days=90)
+    PriceComponent.objects.create(
+        pricing_group=own_pricing_group,
+        kind=PriceComponentKind.BASE,
+        valid_from=begins,
+        valid_until=None,
+        price_option=None,
+        amount=Decimal(18),
+        price_unit=PriceUnit.PER_HOUR,
+        tax_level=tax_level,
+        sales_item=sales_item,
+    )
+
+    ReservationUnitPricingGroup.objects.create(
+        reservation_unit=reservation_unit,
+        pricing_group=own_pricing_group,
+        begins=begins,
+    )
 
 
 def _schedule_shared_pricing_group(*, pricing_group: PricingGroup) -> None:

@@ -113,3 +113,11 @@ def test_create_test_data(settings: Settings) -> None:
         begins__gt=local_date(),
     )
     assert future_shared_rows.exists()
+
+    future_own_rows_after_shared_group = ReservationUnitPricingGroup.objects.filter(
+        pricing_group__unit_group__isnull=True,
+        begins__gt=local_date(),
+        reservation_unit__reservation_unit_pricing_groups__pricing_group__unit_group=pricing_unit_group,
+        reservation_unit__reservation_unit_pricing_groups__begins__lte=local_date(),
+    )
+    assert future_own_rows_after_shared_group.exists()
