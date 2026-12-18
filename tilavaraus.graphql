@@ -422,7 +422,7 @@ type Query {
   """
   Calculate the price lines that a reservation with the given input would get from the pricing group with a batch of unsaved changes. Also give the coverage errors of the changed pricing group.
   """
-  pricingGroupPricePreview(changes: PricingGroupComponentsUpdateMutationInput!, priceOption: Int, beginsAt: DateTime!, endsAt: DateTime!): PricingGroupPricePreviewType
+  pricingGroupPricePreview(input: PricingGroupPricePreviewSerializerInput!): PricingGroupPricePreviewType
   priceOption(
     """The ID of the object"""
     id: ID!
@@ -3082,10 +3082,13 @@ type PricePreviewErrorType {
   end: Date
 }
 
-input PricingGroupComponentsUpdateMutationInput {
-  pk: Int!
+input PricingGroupPricePreviewSerializerInput {
+  pricingGroup: Int!
   components: [UpdatePriceComponentInputSerializerInput]
   deletedComponents: [Int]
+  priceOption: Int
+  beginsAt: DateTime!
+  endsAt: DateTime!
 }
 
 input UpdatePriceComponentInputSerializerInput {
@@ -4599,6 +4602,12 @@ input PricingGroupUpdateMutationInput {
 type PricingGroupComponentsUpdateMutationPayload {
   pk: Int
   components: [PriceComponentNode]
+}
+
+input PricingGroupComponentsUpdateMutationInput {
+  pk: Int!
+  components: [UpdatePriceComponentInputSerializerInput]
+  deletedComponents: [Int]
 }
 
 type PriceOptionCreateMutationPayload {

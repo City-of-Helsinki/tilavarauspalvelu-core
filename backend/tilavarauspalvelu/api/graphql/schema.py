@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 import graphene
 from django.contrib.auth import logout
 from graphene import Field
+from graphene_django.rest_framework.serializer_converter import convert_serializer_to_input_type
 from graphene_django_extensions.errors import (
     GQLCodeError,
     GQLNodePermissionDeniedError,
@@ -29,7 +30,6 @@ from tilavarauspalvelu.models import (
 )
 from tilavarauspalvelu.models.banner_notification.model import BannerNotification
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
-from tilavarauspalvelu.services.pricing.changes import preview_price_component_changes
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines
 from tilavarauspalvelu.translation import translated
 from tilavarauspalvelu.typing import error_codes
@@ -151,13 +151,13 @@ from .queries import (
     UserNode,
 )
 from .types.payment_order.permissions import PaymentOrderPermission
-from .types.price_component.serializers import build_price_component_inputs
+from .types.pricing_group.permissions import PricingGroupPermission
+from .types.pricing_group.serializers import PricingGroupPricePreviewSerializer
 from .types.reservation_cancel_reason.types import CancelReasonDict
 
 if TYPE_CHECKING:
     from django.db import models
 
-    from tilavarauspalvelu.api.graphql.types.pricing_group.serializers import PricingGroupComponentsSerializer
     from tilavarauspalvelu.integrations.helsinki_profile.typing import UserProfileInfo
     from tilavarauspalvelu.services.pricing.changes import PricePreview
     from tilavarauspalvelu.services.pricing.price_lines import PriceLines
@@ -220,13 +220,11 @@ class Query(graphene.ObjectType):
     pricing_groups = PricingGroupNode.Connection()
     pricing_group_price_preview = Field(
         PricingGroupPricePreviewType,
-        # The same input as the batch mutation of the components, so that a preview can use the unsaved batch.
-        changes=graphene.Argument(
-            PricingGroupComponentsUpdateMutation._meta.arguments["input"].get_type(), required=True
+        input_data=graphene.Argument(
+            convert_serializer_to_input_type(PricingGroupPricePreviewSerializer),
+            required=True,
+            name="input",
         ),
-        price_option=graphene.Int(),
-        begins_at=graphene.DateTime(required=True),
-        ends_at=graphene.DateTime(required=True),
         description=(
             "Calculate the price lines that a reservation with the given input would get from the pricing group "
             "with a batch of unsaved changes. Also give the coverage errors of the changed pricing group."
@@ -383,53 +381,28 @@ class Query(graphene.ObjectType):
         root: object,
         info: GQLInfo,
         *,
-        changes: dict[str, Any],
-        begins_at: datetime.datetime,
-        ends_at: datetime.datetime,
-        price_option: int | None = None,
+        input_data: dict[str, Any],
     ) -> PricePreview:
-        # The price calculation loops once for each day.
-        interval = datetime_difference(start_datetime=begins_at, end_datetime=ends_at)
-        if interval > datetime.timedelta(days=366):
-            msg = "Reservation price can be calculated for at most 366 days."
-            raise GQLCodeError(msg, code=error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG)
-
-        pricing_group = PricingGroup.objects.filter(pk=changes["pk"]).first()
-        if pricing_group is None:
-            msg = f"Pricing group with pk {changes['pk']} does not exist."
-            raise GQLNotFoundError(msg)
-
-        if not info.context.user.permissions.can_manage_pricing_group(pricing_group):
-            msg = "No permission to view the price preview of this pricing group."
+        # Check the permission before the input, so that the errors do not tell which pricing groups exist.
+        pricing_group = PricingGroup.objects.filter(pk=input_data["pricing_group"]).first()
+        if pricing_group is None or not PricingGroupPermission.has_price_preview_permission(
+            pricing_group, info.context.user
+        ):
+            msg = "Pricing group not found, or no permission to view its price preview."
             raise GQLNodePermissionDeniedError(msg)
 
-        price_option_instance: PriceOption | None = None
-        if price_option is not None:
-            price_option_instance = PriceOption.objects.filter(pk=price_option).first()
-            if price_option_instance is None:
-                msg = f"Price option with pk {price_option} does not exist."
-                raise GQLNotFoundError(msg)
-
-        # The batch mutation validates with a copy of its serializer that accepts the pk of a nested component.
-        serializer_class: type[PricingGroupComponentsSerializer] = (
-            PricingGroupComponentsUpdateMutation._meta.serializer_class  # type: ignore[assignment]
-        )
-        serializer = serializer_class(
+        serializer = PricingGroupPricePreviewSerializer(
             instance=pricing_group,
-            data=changes,
+            data=input_data,
             context={"request": info.context},
-            partial=True,
         )
         try:
             serializer.is_valid(raise_exception=True)
-            return preview_price_component_changes(
-                pricing_group=pricing_group,
-                component_inputs=build_price_component_inputs(serializer.validated_data.get("components", [])),
-                deleted_component_pks=serializer.validated_data.get("deleted_components", []),
-                price_option=price_option_instance,
-                begin=begins_at,
-                end=ends_at,
-            )
+        except ValidationError as error:
+            raise GQLValidationError(error) from error
+
+        try:
+            return serializer.preview()
         except ValidationError as error:
             raise GQLValidationError(error) from error
 
