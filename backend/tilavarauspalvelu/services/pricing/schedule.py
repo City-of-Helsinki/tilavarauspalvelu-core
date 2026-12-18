@@ -59,7 +59,8 @@ def save_pricing_group_schedule(
 
     with transaction.atomic():
         # Lock the reservation unit, so that two schedule changes cannot both pass the checks.
-        locked_reservation_unit = ReservationUnit.objects.select_for_update().get(pk=reservation_unit.pk)
+        # The lock lets other requests add rows that point to the reservation unit, such as reservations.
+        locked_reservation_unit = ReservationUnit.objects.select_for_update(no_key=True).get(pk=reservation_unit.pk)
 
         saved_rows = list(
             ReservationUnitPricingGroup.objects
