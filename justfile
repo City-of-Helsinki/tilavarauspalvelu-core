@@ -22,6 +22,10 @@ setup:
     @[ -f frontend/apps/customer/.env.local ] || cp frontend/apps/customer/.env.example frontend/apps/customer/.env.local
     @[ -f frontend/apps/staff/.env.local ] || cp frontend/apps/staff/.env.example frontend/apps/staff/.env.local
 
+# Clone the private context repo into .context, or update it if it is there
+context:
+    @if [ -e .context/.git ]; then git -C .context pull --ff-only; else git clone git@github.com:City-of-Helsinki/tilavarauspalvelu-context.git .context; fi
+
 # Create symlinks for Claude Code (AGENTS.md and skills)
 claude-setup: claude-hooks
     @ln -sf AGENTS.md CLAUDE.md

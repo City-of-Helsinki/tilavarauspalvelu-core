@@ -50,6 +50,8 @@ backend/pytest.ini
 .claude/
 CLAUDE.md
 .github/skills/
+# Private context repo clone. No slash, so a worktree symlink is also ignored.
+.context
 
 # misc
 **/.DS_Store
