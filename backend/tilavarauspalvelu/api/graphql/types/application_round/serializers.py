@@ -25,9 +25,7 @@ class SetApplicationRoundHandledSerializer(NestingModelSerializer[ApplicationRou
         ]
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        if self.instance.status != ApplicationRoundStatusChoice.IN_ALLOCATION:
-            msg = "Application round is not in allocation status."
-            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)
+        self.instance.validators.validate_in_allocation()
 
         if self.instance.applications.filter(L(status=ApplicationStatusChoice.IN_ALLOCATION)).exists():
             msg = "Application round has applications still in allocation."
