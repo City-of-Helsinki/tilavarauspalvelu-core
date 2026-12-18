@@ -594,9 +594,9 @@ class EmailService:
         paid_email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED_PAID
 
         for application in paid_applications:
-            # Leave the application unhandled. The task runs again only when the results of a round are sent.
             confirmation_deadline = application.application_round.confirmation_deadline
             if confirmation_deadline is None:
+                # Leave the application unhandled. The task runs again only when the results of a round are sent.
                 SentryLogger.log_message(
                     "No confirmation deadline for the 'seasonal booking application round handled paid' email",
                     details={"application": application.pk},
