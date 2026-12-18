@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 
 from rest_framework.exceptions import ValidationError
 
+from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
+from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import utc_datetime
 
 if TYPE_CHECKING:
@@ -28,3 +30,10 @@ class ApplicationRoundValidator:
 
         msg = "Application round is not open for applications"
         raise ValidationError(msg)
+
+    def validate_in_allocation(self) -> None:
+        if self.application_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION:
+            return
+
+        msg = "Application round is not in allocation status."
+        raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)

@@ -327,9 +327,8 @@ class RejectAllSectionOptionsSerializer(NestingModelSerializer[ApplicationSectio
         ]
 
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
-        if self.instance.application.application_round.status != ApplicationRoundStatusChoice.IN_ALLOCATION:
-            msg = "Application round is not in allocation status."
-            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)
+        application_round = self.instance.application.application_round
+        application_round.validators.validate_in_allocation()
 
         slots_exist = AllocatedTimeSlot.objects.filter(
             reservation_unit_option__application_section=self.instance,
@@ -356,9 +355,8 @@ class RestoreAllSectionOptionsSerializer(NestingModelSerializer[ApplicationSecti
         ]
 
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
-        if self.instance.application.application_round.status != ApplicationRoundStatusChoice.IN_ALLOCATION:
-            msg = "Application round is not in allocation status."
-            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)
+        application_round = self.instance.application.application_round
+        application_round.validators.validate_in_allocation()
 
         return data
 
