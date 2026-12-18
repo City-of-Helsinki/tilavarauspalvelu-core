@@ -113,6 +113,7 @@ def test_create_test_data(settings: Settings) -> None:
         begins__gt=local_date(),
     )
     assert future_shared_rows.exists()
+    assert not future_shared_rows.filter(reservation_unit__payment_type__isnull=True).exists()
 
     future_own_rows_after_shared_group = ReservationUnitPricingGroup.objects.filter(
         pricing_group__unit_group__isnull=True,

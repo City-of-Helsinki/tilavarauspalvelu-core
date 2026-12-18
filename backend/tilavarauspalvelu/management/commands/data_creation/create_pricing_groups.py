@@ -623,8 +623,9 @@ def _schedule_shared_pricing_group(*, pricing_group: PricingGroup) -> None:
             unit__unit_groups=pricing_group.unit_group,
             reservation_unit_pricing_groups__pricing_group__unit_group__isnull=True,
         )
-        # A reservation unit that is paid online would need verkkokauppa products for the sales items of the group.
-        .exclude(payment_type=PaymentType.ONLINE)
+        # The shared group has paid prices. A reservation unit that is paid online would need verkkokauppa products
+        # for the sales items of the group, and one without a payment type could not be booked.
+        .filter(payment_type=PaymentType.ON_SITE)
         .exclude(application_rounds__isnull=False)
         .order_by("pk")
         .first()
