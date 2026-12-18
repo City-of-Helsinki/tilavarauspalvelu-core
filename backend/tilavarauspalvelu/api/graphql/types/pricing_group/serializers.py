@@ -3,7 +3,10 @@ from typing import TYPE_CHECKING, Any
 from graphene_django_extensions import NestingModelSerializer
 from rest_framework import serializers
 
-from tilavarauspalvelu.api.graphql.types.price_component.serializers import PriceComponentInputSerializer
+from tilavarauspalvelu.api.graphql.types.price_component.serializers import (
+    PriceComponentInputSerializer,
+    build_price_component_inputs,
+)
 from tilavarauspalvelu.models import PricingGroup
 from tilavarauspalvelu.services.pricing.changes import save_price_component_batch
 
@@ -70,10 +73,11 @@ class PricingGroupComponentsSerializer(NestingModelSerializer[PricingGroup]):
     def update(self, instance: PricingGroup, validated_data: dict[str, Any]) -> PricingGroup:
         component_data: list[dict[str, Any]] = validated_data.pop("components", [])
         deleted_component_pks: list[int] = validated_data.pop("deleted_components", [])
+        component_inputs = build_price_component_inputs(component_data)
 
         save_price_component_batch(
             pricing_group=instance,
-            component_data=component_data,
+            component_inputs=component_inputs,
             deleted_component_pks=deleted_component_pks,
         )
         return instance
