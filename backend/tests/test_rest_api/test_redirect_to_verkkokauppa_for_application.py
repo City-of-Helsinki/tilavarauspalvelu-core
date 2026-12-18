@@ -370,7 +370,36 @@ def test_confirm_application__subscription_orders_not_enabled(api_client: APICli
 
 @freeze_time("2024-01-01T12:00:00+02:00")
 @patch_method(VerkkokauppaAPIClient.request)
-def test_confirm_application__draft_subscription_for_moved_deadline_keeps_old_order(
+def test_confirm_application__draft_subscription_for_moved_deadline__old_order_valid(
+    api_client: APIClient,
+    settings: Settings,
+) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED = True
+    application = create_application()
+    old_subscription = ApplicationSubscriptionFactory.create(
+        application=application,
+        checkout_url="https://fake.varaamo.hel.fi/checkout",
+        expires_at=local_datetime(2024, 1, 10, 23, 59),
+    )
+
+    api_client.force_login(application.user)
+    response = api_client.get(confirm_url(application))
+
+    assert response.status_code == 302
+    assert response["Location"].startswith("https://fake.varaamo.hel.fi/checkout/paymentmethod")
+
+    subscription = ApplicationSubscription.objects.get(application=application)
+    assert subscription.remote_id == old_subscription.remote_id
+    assert subscription.checkout_url == "https://fake.varaamo.hel.fi/checkout"
+    assert subscription.expires_at == local_datetime(2024, 1, 10, 23, 59)
+
+    assert as_mock(VerkkokauppaAPIClient.request).call_count == 0
+
+
+@freeze_time("2024-01-11T12:00:00+02:00")
+@patch_method(VerkkokauppaAPIClient.request)
+def test_confirm_application__draft_subscription_for_moved_deadline__old_order_expired(
     api_client: APIClient,
     settings: Settings,
 ) -> None:
