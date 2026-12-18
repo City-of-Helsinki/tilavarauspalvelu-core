@@ -2,6 +2,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from utils.date_utils import local_start_of_day
+
 from tests.factories import ApplicationFactory, ReservationUnitOptionFactory, UserFactory
 
 from .helpers import RESTORE_MUTATION
@@ -30,6 +32,38 @@ def test_application__restore_all_options(graphql: GraphQLClient) -> None:
 
     option.refresh_from_db()
     assert option.is_rejected is False
+
+
+def test_application__restore_all_options__round_handled(graphql: GraphQLClient) -> None:
+    application = ApplicationFactory.create_in_status_in_allocation(
+        application_round__handled_at=local_start_of_day(),
+        application_sections__reservation_unit_options__is_rejected=True,
+    )
+    option = application.application_sections.get().reservation_unit_options.get()
+
+    graphql.login_with_superuser()
+    response = graphql(RESTORE_MUTATION, input_data={"pk": application.pk})
+
+    assert response.field_error_messages() == ["Application round is not in allocation status."]
+
+    option.refresh_from_db()
+    assert option.is_rejected is True
+
+
+def test_application__restore_all_options__round_results_sent(graphql: GraphQLClient) -> None:
+    application = ApplicationFactory.create_in_status_in_allocation(
+        application_round__sent_at=local_start_of_day(),
+        application_sections__reservation_unit_options__is_rejected=True,
+    )
+    option = application.application_sections.get().reservation_unit_options.get()
+
+    graphql.login_with_superuser()
+    response = graphql(RESTORE_MUTATION, input_data={"pk": application.pk})
+
+    assert response.field_error_messages() == ["Application round is not in allocation status."]
+
+    option.refresh_from_db()
+    assert option.is_rejected is True
 
 
 def test_application__restore_all_options__general_admin(graphql: GraphQLClient) -> None:
