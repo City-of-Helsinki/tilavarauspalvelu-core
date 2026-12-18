@@ -59,11 +59,11 @@ def save_pricing_group_schedule(
 
     with transaction.atomic():
         # Lock the reservation unit, so that two schedule changes cannot both pass the checks.
-        ReservationUnit.objects.select_for_update().get(pk=reservation_unit.pk)
+        locked_reservation_unit = ReservationUnit.objects.select_for_update().get(pk=reservation_unit.pk)
 
         saved_rows = list(
             ReservationUnitPricingGroup.objects
-            .filter(reservation_unit=reservation_unit)
+            .filter(reservation_unit=locked_reservation_unit)
             .select_related("pricing_group")
             .order_by("begins")
         )
@@ -79,9 +79,9 @@ def save_pricing_group_schedule(
             if scheduled_pricing_group.pricing_group.unit_group_id is not None
         }
         usable_unit_group_pks = set(
-            UnitGroup.objects.filter(pk__in=scheduled_unit_group_pks, units=reservation_unit.unit_id).values_list(
-                "pk", flat=True
-            )
+            UnitGroup.objects.filter(
+                pk__in=scheduled_unit_group_pks, units=locked_reservation_unit.unit_id
+            ).values_list("pk", flat=True)
         )
         for scheduled_pricing_group in scheduled_pricing_groups:
             _validate_reservation_unit_can_use(
@@ -97,14 +97,14 @@ def save_pricing_group_schedule(
             row = saved_future_rows.get(key)
             if row is None:
                 row = ReservationUnitPricingGroup(
-                    reservation_unit=reservation_unit,
+                    reservation_unit=locked_reservation_unit,
                     pricing_group=scheduled_pricing_group.pricing_group,
                     begins=scheduled_pricing_group.begins,
                 )
             new_future_rows.append(row)
 
         _validate_schedule(
-            reservation_unit=reservation_unit,
+            reservation_unit=locked_reservation_unit,
             rows=[*past_rows, *new_future_rows],
         )
 
