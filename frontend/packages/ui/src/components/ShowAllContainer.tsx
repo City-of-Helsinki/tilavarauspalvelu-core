@@ -19,6 +19,9 @@ export interface ShowAllContainerProps extends Omit<HTMLAttributes<HTMLDivElemen
   renderAsUl?: boolean;
   // Should the component be open on initial render
   initiallyOpen?: boolean;
+  // Give isOpen and onIsOpenChange to control the open state from the parent
+  isOpen?: boolean;
+  onIsOpenChange?: (isOpen: boolean) => void;
   // Extra content to show next to the "Show all" button, e.g. checkbox filter
   extraShowMoreContent?: React.ReactElement;
   // All the elements to show, when "show all" is toggled
@@ -36,12 +39,19 @@ export function ShowAllContainer({
   alignButton = "left",
   renderAsUl = false,
   initiallyOpen = false,
+  isOpen,
+  onIsOpenChange,
   extraShowMoreContent,
   children,
   ...rest
 }: ShowAllContainerProps) {
   // Use initiallyOpen only when the component is rendered for the first time
-  const [showAll, setShowAll] = useState<boolean>(initiallyOpen);
+  const [showAllState, setShowAllState] = useState<boolean>(initiallyOpen);
+  const showAll = isOpen ?? showAllState;
+  const handleToggle = () => {
+    setShowAllState(!showAll);
+    onIsOpenChange?.(!showAll);
+  };
 
   const count = Array.isArray(children) ? children.length : 1;
   const content = showAll ? children : Array.isArray(children) ? children.slice(0, maximumNumber) : null;
@@ -79,7 +89,7 @@ export function ShowAllContainer({
           <IconButton
             label={showAll ? showLessLabel : showAllLabel}
             icon={showAll ? <IconAngleUp /> : <IconAngleDown />}
-            onClick={() => setShowAll((prev) => !prev)}
+            onClick={handleToggle}
             className="ShowAllContainer__ToggleButton"
             data-testid="show-all__toggle-button"
           />

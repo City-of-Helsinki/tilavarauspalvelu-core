@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "next-i18next/pages";
@@ -104,6 +104,7 @@ export function Filters({
   };
 
   const initiallyOpen =
+    defaultValues.dateGte != null ||
     defaultValues.dateLte != null ||
     defaultValues.unit.length > 0 ||
     defaultValues.reservationUnitType.length > 0 ||
@@ -114,13 +115,18 @@ export function Filters({
     defaultValues.createdAtLte != null ||
     defaultValues.recurring != null ||
     defaultValues.freeOfCharge != null;
+  const [isMoreOpen, setIsMoreOpen] = useState(initiallyOpen);
+  // The error can be on a field in the closed filters, so open them to show it
+  const onInvalid = () => setIsMoreOpen(true);
+
   return (
-    <Flex as="form" noValidate onSubmit={handleSubmit(onSubmit)} $direction="column" $gap="s">
+    <Flex as="form" noValidate onSubmit={handleSubmit(onSubmit, onInvalid)} $direction="column" $gap="s">
       <MoreWrapper
         showAllLabel={t("filters:moreFilters")}
         showLessLabel={t("filters:lessFilters")}
         maximumNumber={4}
-        initiallyOpen={initiallyOpen}
+        isOpen={isMoreOpen}
+        onIsOpenChange={setIsMoreOpen}
       >
         <ControlledMultiSelectFilter
           control={control}
