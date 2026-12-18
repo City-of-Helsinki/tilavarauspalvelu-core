@@ -540,7 +540,15 @@ def redirect_to_verkkokauppa_for_application_confirmation(request: WSGIRequest, 
 
         # A new order replaces 'remote_id', so the webhook could not find the old order if the applicant pays it.
         # The old order must be cancelled in the webshop first, and that is not supported yet.
+        # Until the old order expires, the applicant can still pay it.
         if subscription is not None and not settings.MOCK_VERKKOKAUPPA_API_ENABLED:
+            if (
+                is_valid_url(subscription.checkout_url)
+                and subscription.expires_at is not None
+                and subscription.expires_at > utc_datetime()
+            ):
+                return HttpResponseRedirect(append_payment_method_to_checkout_url(subscription.checkout_url, request))
+
             msg = "The earlier subscription order of the application cannot be replaced"
             raise ValidationError(msg, code="APPLICATION_SUBSCRIPTION_CREATION_FAILED")
 
