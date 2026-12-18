@@ -56,3 +56,4 @@ that a new maintainer can read. When a pattern exists to survive a scale this se
 - [`Frontend architecture`](.agents/docs/frontend-architecture.md). Read if you need to understand the code under `frontend/`.
 - [`Frontend code style`](.agents/docs/frontend-code-style.md). Read before writing or editing code under `frontend/`.
 - [`Frontend testing`](.agents/docs/frontend-testing.md). Read before writing or editing tests under `frontend/`.
+- [`Project context`](.context/AGENTS.md). Read if `.context/` exists and the task needs project facts that the code does not hold: domain terms, decisions, integrations, runbooks or meetings. Search it with an explicit path, such as `rg <pattern> .context/`. `just context` clones or updates it.

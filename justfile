@@ -22,6 +22,21 @@ setup:
     @[ -f frontend/apps/customer/.env.local ] || cp frontend/apps/customer/.env.example frontend/apps/customer/.env.local
     @[ -f frontend/apps/staff/.env.local ] || cp frontend/apps/staff/.env.example frontend/apps/staff/.env.local
 
+# Clone the private context repo into .context, or update it if it is there
+context:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The clone is in the main checkout. A linked worktree gets a symlink to it.
+    main_dir="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+    if [ -e "${main_dir}/.context/.git" ]; then
+        git -C "${main_dir}/.context" pull --ff-only
+    else
+        git clone git@github.com:City-of-Helsinki/tilavarauspalvelu-context.git "${main_dir}/.context"
+    fi
+    if [ ! -e .context ] && [ ! -L .context ]; then
+        ln -s "${main_dir}/.context" .context
+    fi
+
 # Create symlinks for Claude Code (AGENTS.md and skills)
 claude-setup: claude-hooks
     @ln -sf AGENTS.md CLAUDE.md
