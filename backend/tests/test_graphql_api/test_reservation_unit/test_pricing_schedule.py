@@ -183,6 +183,7 @@ def test_reservation_unit__pricing_schedule__deletes_own_group_without_rows(grap
 def test_reservation_unit__pricing_schedule__keeps_own_group_with_price_lines(graphql: GraphQLClient) -> None:
     today = local_date()
     reservation_unit = create_reservation_unit()
+    own_group = reservation_unit.reservation_unit_pricing_groups.get().pricing_group
     future_own_group = PricingGroupFactory.create(unit_group=None)
     component = PriceComponentFactory.create(
         pricing_group=future_own_group,
@@ -200,7 +201,7 @@ def test_reservation_unit__pricing_schedule__keeps_own_group_with_price_lines(gr
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == [(own_group.pk, datetime.date(2021, 1, 1))]
     assert PricingGroup.objects.filter(pk=future_own_group.pk).exists()
     price_line.refresh_from_db()
     assert price_line.price_component == component
@@ -216,11 +217,12 @@ def test_reservation_unit__pricing_schedule__begins_today(graphql: GraphQLClient
     graphql.login_with_superuser()
 
     input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, today)]}
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_messages() == [f"Pricing group must begin after today, not on {today.isoformat()}."]
     assert response.field_error_codes() == [error_codes.RESERVATION_UNIT_PRICING_GROUP_BEGINS_NOT_IN_FUTURE]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__same_begin_date_twice(graphql: GraphQLClient) -> None:
@@ -235,11 +237,12 @@ def test_reservation_unit__pricing_schedule__same_begin_date_twice(graphql: Grap
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [scheduled(group_1, switch_date), scheduled(group_2, switch_date)],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_messages() == [f"Two pricing groups begin on {switch_date.isoformat()}."]
     assert response.field_error_codes() == [error_codes.RESERVATION_UNIT_PRICING_GROUP_BEGINS_TWICE]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__unit_group_without_the_unit(graphql: GraphQLClient) -> None:
@@ -251,6 +254,7 @@ def test_reservation_unit__pricing_schedule__unit_group_without_the_unit(graphql
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [scheduled(shared_group, local_date() + datetime.timedelta(days=30))],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_messages() == [
@@ -260,7 +264,7 @@ def test_reservation_unit__pricing_schedule__unit_group_without_the_unit(graphql
         )
     ]
     assert response.field_error_codes() == [error_codes.RESERVATION_UNIT_CANNOT_USE_PRICING_GROUP]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__pricing_group_not_found(graphql: GraphQLClient) -> None:
@@ -274,12 +278,13 @@ def test_reservation_unit__pricing_schedule__pricing_group_not_found(graphql: Gr
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [{"pricingGroup": missing_pk, "begins": "2099-01-01"}],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_messages("scheduledPricingGroups.0.pricingGroup") == [
         f'Invalid pk "{missing_pk}" - object does not exist.'
     ]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__query_count(graphql: GraphQLClient) -> None:
@@ -312,10 +317,11 @@ def test_reservation_unit__pricing_schedule__own_group_of_other_reservation_unit
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [scheduled(other_own_group, local_date() + datetime.timedelta(days=30))],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_codes() == [error_codes.RESERVATION_UNIT_CANNOT_USE_PRICING_GROUP]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__group_has_no_prices_on_begin_date(graphql: GraphQLClient) -> None:
@@ -326,6 +332,7 @@ def test_reservation_unit__pricing_schedule__group_has_no_prices_on_begin_date(g
     graphql.login_with_superuser()
 
     input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, switch_date)]}
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_messages() == [
@@ -335,7 +342,7 @@ def test_reservation_unit__pricing_schedule__group_has_no_prices_on_begin_date(g
         )
     ]
     assert response.field_error_codes() == [error_codes.PRICING_GROUP_BEGINS_BEFORE_COMPONENTS]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__online_payment_needs_sales_items(graphql: GraphQLClient) -> None:
@@ -352,6 +359,7 @@ def test_reservation_unit__pricing_schedule__online_payment_needs_sales_items(gr
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [scheduled(shared_group, local_date() + datetime.timedelta(days=30))],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.field_error_messages() == [
@@ -361,7 +369,7 @@ def test_reservation_unit__pricing_schedule__online_payment_needs_sales_items(gr
         )
     ]
     assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_SALES_ITEM_MISSING]
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__past_component_needs_no_sales_item(graphql: GraphQLClient) -> None:
@@ -379,10 +387,11 @@ def test_reservation_unit__pricing_schedule__past_component_needs_no_sales_item(
 
     switch_date = today + datetime.timedelta(days=30)
     input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, switch_date)]}
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert schedule_rows(reservation_unit)[-1] == (shared_group.pk, switch_date)
+    assert schedule_rows(reservation_unit) == [*saved_rows, (shared_group.pk, switch_date)]
 
 
 def test_reservation_unit__pricing_schedule__component_that_ends_before_begin_needs_no_sales_item(
@@ -407,10 +416,11 @@ def test_reservation_unit__pricing_schedule__component_that_ends_before_begin_ne
 
     switch_date = today + datetime.timedelta(days=30)
     input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, switch_date)]}
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert schedule_rows(reservation_unit)[-1] == (shared_group.pk, switch_date)
+    assert schedule_rows(reservation_unit) == [*saved_rows, (shared_group.pk, switch_date)]
 
 
 def test_reservation_unit__pricing_schedule__on_site_payment_needs_no_sales_items(graphql: GraphQLClient) -> None:
@@ -420,14 +430,16 @@ def test_reservation_unit__pricing_schedule__on_site_payment_needs_no_sales_item
     PriceComponentFactory.create(pricing_group=shared_group, valid_from=datetime.date(2021, 1, 1), sales_item=None)
     graphql.login_with_superuser()
 
+    switch_date = local_date() + datetime.timedelta(days=30)
     input_data = {
         "pk": reservation_unit.pk,
-        "scheduledPricingGroups": [scheduled(shared_group, local_date() + datetime.timedelta(days=30))],
+        "scheduledPricingGroups": [scheduled(shared_group, switch_date)],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert len(schedule_rows(reservation_unit)) == 2
+    assert schedule_rows(reservation_unit) == [*saved_rows, (shared_group.pk, switch_date)]
 
 
 def test_reservation_unit__pricing_schedule__switch_during_round_removes_option(graphql: GraphQLClient) -> None:
@@ -478,10 +490,11 @@ def test_reservation_unit__pricing_schedule__anonymous_user(graphql: GraphQLClie
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [scheduled(shared_group, local_date() + datetime.timedelta(days=30))],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.error_message() == "No permission to update."
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__unit_admin(graphql: GraphQLClient) -> None:
@@ -490,14 +503,16 @@ def test_reservation_unit__pricing_schedule__unit_admin(graphql: GraphQLClient) 
     user = UserFactory.create_with_unit_role(units=[reservation_unit.unit], role=UserRoleChoice.ADMIN)
     graphql.force_login(user)
 
+    switch_date = local_date() + datetime.timedelta(days=30)
     input_data = {
         "pk": reservation_unit.pk,
-        "scheduledPricingGroups": [scheduled(shared_group, local_date() + datetime.timedelta(days=30))],
+        "scheduledPricingGroups": [scheduled(shared_group, switch_date)],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert len(schedule_rows(reservation_unit)) == 2
+    assert schedule_rows(reservation_unit) == [*saved_rows, (shared_group.pk, switch_date)]
 
 
 def test_reservation_unit__pricing_schedule__other_unit_admin(graphql: GraphQLClient) -> None:
@@ -510,10 +525,11 @@ def test_reservation_unit__pricing_schedule__other_unit_admin(graphql: GraphQLCl
         "pk": reservation_unit.pk,
         "scheduledPricingGroups": [scheduled(shared_group, local_date() + datetime.timedelta(days=30))],
     }
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.error_message() == "No permission to update."
-    assert len(schedule_rows(reservation_unit)) == 1
+    assert schedule_rows(reservation_unit) == saved_rows
 
 
 def test_reservation_unit__pricing_schedule__unit_group_admin(graphql: GraphQLClient) -> None:
@@ -525,10 +541,11 @@ def test_reservation_unit__pricing_schedule__unit_group_admin(graphql: GraphQLCl
 
     switch_date = local_date() + datetime.timedelta(days=30)
     input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, switch_date)]}
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert schedule_rows(reservation_unit)[-1] == (shared_group.pk, switch_date)
+    assert schedule_rows(reservation_unit) == [*saved_rows, (shared_group.pk, switch_date)]
 
 
 def test_reservation_unit__pricing_schedule__general_admin(graphql: GraphQLClient) -> None:
@@ -539,7 +556,8 @@ def test_reservation_unit__pricing_schedule__general_admin(graphql: GraphQLClien
 
     switch_date = local_date() + datetime.timedelta(days=30)
     input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, switch_date)]}
+    saved_rows = schedule_rows(reservation_unit)
     response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
 
     assert response.has_errors is False, response
-    assert schedule_rows(reservation_unit)[-1] == (shared_group.pk, switch_date)
+    assert schedule_rows(reservation_unit) == [*saved_rows, (shared_group.pk, switch_date)]
