@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
+from helusers.models import OIDCBackChannelLogoutEvent
 
 from config.celery import app
 from tilavarauspalvelu.enums import ReservationStateChoice, ReservationTypeChoice
@@ -48,6 +49,7 @@ __all__ = [
     "create_robot_test_data_task",
     "deactivate_old_permissions_task",
     "delete_expired_applications_task",
+    "delete_old_oidc_logout_events_task",
     "delete_pindora_reservation_task",
     "generate_reservation_series_from_allocations_task",
     "notify_reservation_on_access_type_change_task",
@@ -181,6 +183,21 @@ def save_personal_info_view_log_task(user_id: int, viewer_user_id: int, field: s
 def remove_old_personal_info_view_logs_task() -> None:
     remove_lt = local_datetime() - datetime.timedelta(days=365 * 2)
     PersonalInfoViewLog.objects.filter(access_time__lt=remove_lt).delete()
+
+
+@app.task(
+    name="delete_old_oidc_logout_events",
+    tvp_auto_create_name="Poista vanhat uloskirjautumistapahtumat",
+    tvp_auto_create_description=(
+        "Poistaa vanhat OIDC back channel -uloskirjautumistapahtumat (Tietomalli OIDCBackChannelLogoutEvent). "
+        "Tapahtuma estää uloskirjautuneen istunnon access tokenien käytön, joten sitä tarvitaan vain siihen asti, "
+        "kun tokenit vanhenevat. Aika on asetuksessa REMOVE_OIDC_LOGOUT_EVENTS_OLDER_THAN_DAYS."
+    ),
+    tvp_auto_create_schedule=CeleryAutoCreateTaskSchedule(hour="3", minute="30"),
+)
+def delete_old_oidc_logout_events_task() -> None:
+    cutoff = local_datetime() - datetime.timedelta(days=settings.REMOVE_OIDC_LOGOUT_EVENTS_OLDER_THAN_DAYS)
+    OIDCBackChannelLogoutEvent.objects.filter(created_at__lt=cutoff).delete()
 
 
 @app.task(

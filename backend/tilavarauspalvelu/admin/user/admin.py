@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from social_django.models import UserSocialAuth
 
+from tilavarauspalvelu.constants import ANONYMIZED_USER_USERNAME
 from tilavarauspalvelu.enums import LoginMethod
 from tilavarauspalvelu.models import GeneralRole, UnitRole, User
 from tilavarauspalvelu.tasks import save_personal_info_view_log_task
@@ -278,7 +279,7 @@ class UserAdmin(ExtraButtonsMixin, admin.ModelAdmin):
     @admin.action
     def anonymize_user_data(self, request: WSGIRequest, queryset: models.QuerySet) -> None:
         user: User
-        for user in queryset.all():
+        for user in queryset.exclude(username=ANONYMIZED_USER_USERNAME):
             user.actions.anonymize()
 
     @admin.display(description=_("Statistics UUID"))

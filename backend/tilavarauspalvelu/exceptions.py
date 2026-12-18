@@ -1,6 +1,10 @@
 from utils.external_service.errors import ExternalServiceError
 
 
+class AnonymizedUserError(Exception):
+    """Error when the shared anonymized user would be anonymized"""
+
+
 class ApplicationRoundExporterError(Exception):
     """Error when exporting application round data"""
 
