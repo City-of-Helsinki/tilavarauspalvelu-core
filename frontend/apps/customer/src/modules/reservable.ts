@@ -320,7 +320,7 @@ function isRangeReservable_({
   // The backend checks the reservation window and the days before for the begin time only.
   const isInFrame = isSlotWithinTimeframe(
     start,
-    reservationsMinDaysBefore,
+    helsinkiStartOfDayFromToday(reservationsMinDaysBefore),
     reservationsMaxDaysBefore,
     reservationBeginsAt,
     reservationEndsAt
@@ -421,9 +421,11 @@ function helsinkiStartOfDayFromToday(days: number): Date {
   return parseApiDateAsHelsinkiStartOfDay(day) ?? startOfDay(addDays(new Date(), days));
 }
 
+/// @param minStart the earliest allowed start, from `helsinkiStartOfDayFromToday`.
+/// Calculate it once for all slots, not for each slot.
 function isSlotWithinTimeframe(
   start: Date,
-  minDaysBefore: number,
+  minStart: Date,
   maxDaysBefore: number,
   reservationBeginsAt?: Date,
   reservationEndsAt?: Date
@@ -433,7 +435,7 @@ function isSlotWithinTimeframe(
   const maxDay = addDays(new Date(), maxDaysBefore);
   // if max days === 0 => latest = today
   const isBeforeMaxDaysBefore = maxDaysBefore === 0 || !isAfter(start, maxDay);
-  const isAfterMinDaysBefore = !isBefore(start, helsinkiStartOfDayFromToday(minDaysBefore));
+  const isAfterMinDaysBefore = !isBefore(start, minStart);
   return isLegalTimeframe && isAfterMinDaysBefore && isBeforeMaxDaysBefore;
 }
 
@@ -453,7 +455,7 @@ function doesSlotCollideWithApplicationRounds(slot: Date, rounds: ReadonlyArray<
 function areSlotsReservable(
   slots: Date[],
   reservableTimes: ReservableMap,
-  reservationsMinDaysBefore: number,
+  minStart: Date,
   reservationsMaxDaysBefore: number,
   reservationBeginsAt?: Date,
   reservationEndsAt?: Date,
@@ -462,13 +464,7 @@ function areSlotsReservable(
   return slots.every(
     (slotDate) =>
       // NOTE seems that the order of checks improves performance
-      isSlotWithinTimeframe(
-        slotDate,
-        reservationsMinDaysBefore,
-        reservationsMaxDaysBefore,
-        reservationBeginsAt,
-        reservationEndsAt
-      ) &&
+      isSlotWithinTimeframe(slotDate, minStart, reservationsMaxDaysBefore, reservationBeginsAt, reservationEndsAt) &&
       areReservableTimesAvailable(reservableTimes, slotDate) &&
       !doesSlotCollideWithApplicationRounds(slotDate, activeApplicationRounds)
   );
@@ -483,22 +479,25 @@ type PropGetterProps = {
   reservationBeginsAt?: Date;
   reservationEndsAt?: Date;
 };
-export const getSlotPropGetter =
-  ({
-    reservableTimes,
-    activeApplicationRounds,
-    reservationBeginsAt,
-    reservationEndsAt,
-    reservationsMinDaysBefore,
-    reservationsMaxDaysBefore,
-    customValidation,
-  }: PropGetterProps) =>
-  (date: Date): SlotProps => {
+export const getSlotPropGetter = ({
+  reservableTimes,
+  activeApplicationRounds,
+  reservationBeginsAt,
+  reservationEndsAt,
+  reservationsMinDaysBefore,
+  reservationsMaxDaysBefore,
+  customValidation,
+}: PropGetterProps) => {
+  // Calculate this once, not for each of the hundreds of calendar slots.
+  // The caller memoizes the getter. If the page stays open past midnight, the value is one day old.
+  // The backend still rejects a reservation that starts too early.
+  const minStart = helsinkiStartOfDayFromToday(reservationsMinDaysBefore);
+  return (date: Date): SlotProps => {
     if (
       areSlotsReservable(
         [date],
         reservableTimes,
-        reservationsMinDaysBefore,
+        minStart,
         reservationsMaxDaysBefore,
         reservationBeginsAt,
         reservationEndsAt,
@@ -513,6 +512,7 @@ export const getSlotPropGetter =
       className: "rbc-timeslot-inactive",
     };
   };
+};
 
 /// Clamp the user selected start time and duration to the nearest interval
 export function getBoundCheckedReservation({
