@@ -6,7 +6,7 @@ from tilavarauspalvelu.enums import UserRoleChoice
 from tilavarauspalvelu.models import PriceOption
 from tilavarauspalvelu.typing import error_codes
 
-from tests.factories import UnitGroupFactory, UserFactory
+from tests.factories import UnitFactory, UnitGroupFactory, UserFactory
 
 from .helpers import CREATE_MUTATION
 
@@ -106,6 +106,18 @@ def test_price_option__create__unit_group_viewer(graphql: GraphQLClient) -> None
 def test_price_option__create__other_unit_group_admin(graphql: GraphQLClient) -> None:
     unit_group = UnitGroupFactory.create(is_used_for_pricing=True)
     user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    response = graphql(CREATE_MUTATION, input_data=create_input(unit_group))
+
+    assert response.error_message() == "No permission to create."
+    assert not PriceOption.objects.exists()
+
+
+def test_price_option__create__admin_of_unit_in_unit_group(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    unit_group = UnitGroupFactory.create(is_used_for_pricing=True, units=[unit])
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
     graphql.force_login(user)
 
     response = graphql(CREATE_MUTATION, input_data=create_input(unit_group))

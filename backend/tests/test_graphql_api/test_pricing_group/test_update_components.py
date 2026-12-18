@@ -15,6 +15,7 @@ from tests.factories import (
     ReservationUnitFactory,
     ReservationUnitPricingGroupFactory,
     TaxLevelFactory,
+    UnitFactory,
     UnitGroupFactory,
     UserFactory,
 )
@@ -650,6 +651,20 @@ def test_pricing_group__update_components__shared_group__unit_group_admin(graphq
 def test_pricing_group__update_components__shared_group__other_unit_group_admin(graphql: GraphQLClient) -> None:
     pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
     user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+
+    graphql.force_login(user)
+
+    input_data = {"pk": pricing_group.pk, "components": [new_component_input()]}
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.error_message() == "No permission to update."
+    assert not PriceComponent.objects.filter(pricing_group=pricing_group).exists()
+
+
+def test_pricing_group__update_components__shared_group__admin_of_unit_in_unit_group(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[unit]))
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
 
     graphql.force_login(user)
 
