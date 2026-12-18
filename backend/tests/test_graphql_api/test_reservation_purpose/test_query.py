@@ -26,13 +26,13 @@ def test_reservation_purpose__query(graphql: GraphQLClient) -> None:
         nameEn
         rank
     """
-    query = build_query("reservationPurposes", fields=fields, connection=True)
+    query = build_query("reservationPurposesAll", fields=fields)
     response = graphql(query)
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 1
-    assert response.node() == {
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {
         "pk": res_purpose.pk,
         "nameFi": res_purpose.name_fi,
         "nameSv": res_purpose.name_sv,
@@ -48,15 +48,15 @@ def test_reservation_purpose__order__by_name(graphql: GraphQLClient) -> None:
 
     graphql.login_with_superuser()
 
-    query = build_query("reservationPurposes", order_by="nameFiDesc", connection=True)
+    query = build_query("reservationPurposesAll", order_by="nameFiDesc")
     response = graphql(query)
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 3
-    assert response.node(0) == {"pk": res_purpose_2.pk}
-    assert response.node(1) == {"pk": res_purpose_3.pk}
-    assert response.node(2) == {"pk": res_purpose_1.pk}
+    assert len(response.first_query_object) == 3
+    assert response.first_query_object[0] == {"pk": res_purpose_2.pk}
+    assert response.first_query_object[1] == {"pk": res_purpose_3.pk}
+    assert response.first_query_object[2] == {"pk": res_purpose_1.pk}
 
 
 def test_reservation_purpose__order__by_rank(graphql: GraphQLClient) -> None:
@@ -66,12 +66,23 @@ def test_reservation_purpose__order__by_rank(graphql: GraphQLClient) -> None:
 
     graphql.login_with_superuser()
 
-    query = build_query("reservationPurposes", order_by="rankDesc", connection=True)
+    query = build_query("reservationPurposesAll", order_by="rankDesc")
     response = graphql(query)
 
     assert response.has_errors is False
 
-    assert len(response.edges) == 3
-    assert response.node(0) == {"pk": res_purpose_2.pk}
-    assert response.node(1) == {"pk": res_purpose_3.pk}
-    assert response.node(2) == {"pk": res_purpose_1.pk}
+    assert len(response.first_query_object) == 3
+    assert response.first_query_object[0] == {"pk": res_purpose_2.pk}
+    assert response.first_query_object[1] == {"pk": res_purpose_3.pk}
+    assert response.first_query_object[2] == {"pk": res_purpose_1.pk}
+
+
+def test_reservation_purpose__query__archived_purposes_are_excluded(graphql: GraphQLClient) -> None:
+    purpose = ReservationPurposeFactory.create()
+    ReservationPurposeFactory.create(is_archived=True)
+
+    query = build_query("reservationPurposesAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": purpose.pk}]

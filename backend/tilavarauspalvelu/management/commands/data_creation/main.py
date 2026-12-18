@@ -4,6 +4,7 @@ from django.core.management import call_command
 
 from tilavarauspalvelu.models import Unit
 
+from .create_archived_options import _create_archived_options
 from .create_caisa import _create_caisa
 from .create_misc import _create_banner_notifications, _create_general_terms_of_use, _create_periodic_tasks
 from .create_permissions import _create_unit_groups, _set_user_group_permissions, _set_user_roles
@@ -87,6 +88,7 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
     _set_user_roles()
 
     _create_shared_pricing_group(tax_levels=tax_levels)
+    _create_archived_options()
     _create_reservation_price_lines()
 
     # One merchant for every unit, so that one merchant in Verkkokauppa is enough for all paid reservation units.

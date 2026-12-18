@@ -5,6 +5,7 @@ from django import forms
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.enums import Weekday
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import Reservation, ReservationSeries
@@ -80,6 +81,8 @@ class ReservationSeriesAdminForm(forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+
+        hide_archived_options(self, field_names=["age_group"])
 
         editing = getattr(self.instance, "pk", None) is not None
 

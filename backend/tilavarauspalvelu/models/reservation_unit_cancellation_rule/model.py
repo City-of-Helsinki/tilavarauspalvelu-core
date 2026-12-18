@@ -29,6 +29,8 @@ class ReservationUnitCancellationRule(models.Model):
         null=True,
     )
 
+    is_archived = models.BooleanField(default=False)
+
     # Translated field hints
     name_fi: str | None
     name_en: str | None

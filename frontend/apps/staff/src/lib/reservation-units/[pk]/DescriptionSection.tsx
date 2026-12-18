@@ -25,8 +25,8 @@ export function DescriptionSection({
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   equipments: ReservationUnitEditorParametersQuery["equipmentsAll"] | undefined;
-  intendedUses: ReservationUnitEditorParametersQuery["intendedUses"] | undefined;
-  reservationUnitTypes: ReservationUnitEditorParametersQuery["reservationUnitTypes"] | undefined;
+  intendedUses: ReservationUnitEditorParametersQuery["intendedUsesAll"] | undefined;
+  reservationUnitTypes: ReservationUnitEditorParametersQuery["reservationUnitTypesAll"] | undefined;
 }>) {
   const { t } = useTranslation();
   const { control, formState } = form;
@@ -37,11 +37,11 @@ export function DescriptionSection({
     label: n.nameFi ?? "no-name",
   }));
 
-  const intendedUsesOptions = filterNonNullable(intendedUses?.edges.map((n) => n?.node)).map((n) => ({
+  const intendedUsesOptions = filterNonNullable(intendedUses).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
-  const reservationUnitTypeOptions = filterNonNullable(reservationUnitTypes?.edges.map((n) => n?.node)).map((n) => ({
+  const reservationUnitTypeOptions = filterNonNullable(reservationUnitTypes).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
