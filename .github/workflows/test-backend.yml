@@ -82,44 +82,33 @@ jobs:
           persist-credentials: false
 
       - name: "Install project dependencies"
-        uses: ./.github/actions/poetry
+        uses: ./.github/actions/uv
 
       # The mypy Django plugin loads the settings, so this step needs the same settings as the management commands.
       - name: "Check types with mypy"
         working-directory: backend
-        run: poetry run mypy .
+        run: uv run mypy .
         env:
           DJANGO_SETTINGS_ENVIRONMENT: CI
           DATABASE_URL: postgis://tvp:tvp@postgres:5432/tvp
 
-      # Dependabot can write wrong dependency groups to the lock file. 'poetry check --lock' does not find them.
-      - name: "Test for outdated poetry.lock"
-        working-directory: backend
-        run: |
-          cp poetry.lock /tmp/poetry.lock.committed
-          poetry lock
-          if ! diff -u /tmp/poetry.lock.committed poetry.lock; then
-            echo "::error file=backend/poetry.lock::poetry.lock is outdated. Run 'poetry lock' in backend/ locally and commit the result."
-            exit 1
-          fi
-
       - name: "Test for migration issues"
         working-directory: backend
-        run: poetry run python manage.py makemigrations --check --no-color --no-input --dry-run
+        run: uv run python manage.py makemigrations --check --no-color --no-input --dry-run
         env:
           DJANGO_SETTINGS_ENVIRONMENT: CI
           DATABASE_URL: postgis://tvp:tvp@postgres:5432/tvp
 
       - name: "Test for missing translation"
         working-directory: backend
-        run: poetry run python -m config.hooks.translations_done
+        run: uv run python -m config.hooks.translations_done
         env:
           DJANGO_SETTINGS_ENVIRONMENT: CI
           DATABASE_URL: postgis://tvp:tvp@postgres:5432/tvp
 
       - name: "Test for outdated graphql schema file"
         working-directory: backend
-        run: poetry run python manage.py update_graphql_schema
+        run: uv run python manage.py update_graphql_schema
         env:
           DJANGO_SETTINGS_ENVIRONMENT: CITests
           DATABASE_URL: postgis://tvp:tvp@postgres:5432/tvp
@@ -178,7 +167,7 @@ jobs:
           persist-credentials: false
 
       - name: "Install project dependencies"
-        uses: ./.github/actions/poetry
+        uses: ./.github/actions/uv
 
       - name: "Download test durations artifact"
         uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
@@ -196,7 +185,7 @@ jobs:
           path: |
             backend/.test_database.dump
             backend/.pytest_cache/v/tilavarauspalvelu/test_database_schema_hash/main
-          key: test-database-pg17-${{ hashFiles('backend/**/model.py', 'backend/**/models.py', 'backend/**/migrations/**/*.py', 'backend/poetry.lock', '!backend/.venv/**') }}
+          key: test-database-pg17-${{ hashFiles('backend/**/model.py', 'backend/**/models.py', 'backend/**/migrations/**/*.py', 'backend/uv.lock', '!backend/.venv/**') }}
 
       - name: "Restore test database"
         if: steps.test-database.outputs.cache-hit == 'true'
@@ -211,7 +200,7 @@ jobs:
       - name: "Run pytest with coverage"
         working-directory: backend
         run: |
-          poetry run coverage run \
+          uv run coverage run \
             --branch \
             -m pytest \
               --disable-warnings \

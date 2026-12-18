@@ -248,7 +248,7 @@ For a command that has no recipe, use `just stack compose`.
 
 - The backend mounts `backend/` as `/tvp`. Django runserver reloads the code when a file changes.
 - The frontends mount `frontend/`. `next dev` reloads the code when a file changes.
-- Compose watch rebuilds the backend, the worker and the scheduler when `pyproject.toml` or `poetry.lock` changes.
+- Compose watch rebuilds the backend, the worker and the scheduler when `pyproject.toml` or `uv.lock` changes.
   Compose watch skips the files in `backend/.dockerignore`, which lists the Dockerfile. After a change to the Dockerfile, run `just stack build`.
 - Compose watch restarts the backend, the worker and the scheduler when `backend/.env.docker` changes. This needs Docker Compose 2.32 or later.
 - Celery does not reload code. After a change to task code, run `just stack restart worker scheduler`.
@@ -336,7 +336,7 @@ The proxy logs each drop and each injected error. They show in the output of `ju
 - [PostgreSQL] (with the [PostGIS] extension) for database needs
 - [Redis] for in-memory caching
 - [Celery] for scheduling and background task handling
-- [Poetry] for dependency management
+- [uv] for dependency management
 - [Django] as the web framework
 - [Graphene] as the GraphQL framework
 
@@ -344,7 +344,7 @@ The proxy logs each drop and each injected error. They show in the output of `ju
 [PostGIS]: https://postgis.net/
 [Redis]: https://redis.io/
 [Celery]: https://docs.celeryq.dev/en/stable/index.html
-[Poetry]: https://python-poetry.org/
+[uv]: https://docs.astral.sh/uv/
 [Django]: https://www.djangoproject.com/
 [Graphene]: https://github.com/graphql-python/graphene-django
 
@@ -380,8 +380,7 @@ This is mainly for backend developers, as it requires more dependencies and setu
 
 Requirements:
 
-- CPython (check `pyproject.toml` for version)
-- [Poetry] (latest version)
+- [uv] (latest version). It installs the CPython version from `pyproject.toml` if it is missing.
 - [PostgreSQL] (with the [PostGIS] extension) (version 13 or newer)
 - [Redis] (version 7 or newer)
 - [GDAL] (version compatible with Django, check their documentation for more info)
@@ -391,7 +390,7 @@ Requirements:
   - Ubuntu: `sudo apt-get install gettext`
   - Mac: `brew install gettext`
 
-[Poetry]: https://python-poetry.org/
+[uv]: https://docs.astral.sh/uv/
 [PostgreSQL]: https://www.postgresql.org/
 [PostGIS]: https://postgis.net/
 [Redis]: https://redis.io/
@@ -421,34 +420,34 @@ cp local_settings_example.py local_settings.py
 
 > These can be used to modify settings for local development without changing the main settings file.
 
-3. Create a virtual environment & install dependencies.
+3. Create a virtual environment in `.venv` & install dependencies.
 
 ```shell
-poetry install
+uv sync
 ```
 
 4. Add pre-commit hooks
 
 ```shell
-poetry run pre-commit install
+uv run pre-commit install
 ```
 
 5. Run migrations
 
 ```shell
-poetry run python manage.py migrate
+uv run python manage.py migrate
 ```
 
 6. Generate test data
 
 ```shell
-poetry run python manage.py create_test_data
+uv run python manage.py create_test_data
 ```
 
 7. Start the server
 
 ```shell
-poetry run manage.py runserver localhost:8000
+uv run python manage.py runserver localhost:8000
 ```
 
 Backend should now be running at `localhost:8000`.
@@ -489,31 +488,27 @@ You can use a `pytest.ini` file to set up flags for local development.
 
 ### Updating dependencies
 
-Dependencies are managed by [Poetry]. Normally, they are automatically updated by [dependabot]
+Dependencies are managed by [uv]. Normally, they are automatically updated by [dependabot]
 without any manual intervention (given updates don't fail any automated tests).
 
-[Poetry]: https://python-poetry.org/
+[uv]: https://docs.astral.sh/uv/
 [dependabot]: https://github.com/dependabot
 
 However, if you want to update them manually, you should first check all
-outdated dependencies by running:
+outdated top level dependencies by running:
 
 ```shell
-poetry show -o
+uv tree --outdated --depth 1
 ```
 
 Then pin the **_exact_** new versions for all outdated dependencies
-in the `pyproject.toml` file. Next, create a new lock file by running:
+in the `pyproject.toml` file. Finally, update the lock file and install the new versions by running:
 
 ```shell
-poetry lock
+uv sync
 ```
 
-And finally, update to the new versions by running:
-
-```shell
-poetry update
-```
+To update only the dependencies of the dependencies, run `uv lock --upgrade` and then `uv sync`.
 
 ### Background tasks
 

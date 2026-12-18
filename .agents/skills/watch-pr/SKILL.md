@@ -14,8 +14,8 @@ For the pull requests in this run, the skill gives you the right to do these rou
 - Check out the head branch of a pull request, if tracked files have no uncommitted changes.
 - Commit and push to the head branch. Rebase it, and push with `--force-with-lease`.
 - Post comments, reply to review comments, and resolve review threads.
-- Run `poetry sync` in `backend/` of the main checkout, so that the virtualenv matches the branch.
-  Never run it in a worktree. All worktrees share one virtualenv, and a sync there points it at the worktree.
+- Run `uv sync` in `backend/`, so that the virtualenv matches the branch. This is safe in a worktree too.
+  Each worktree has its own `backend/.venv`. The just recipes use it when no other virtualenv is active.
 - Run `pnpm install --frozen-lockfile` in `frontend/`, so that `node_modules` matches the branch. This is safe in a worktree too.
 - Restore a lockfile that a lint hook rewrote. Read its full `git diff` first. Restore it only if the hook made every change in it.
 - Wait for CI runs that are queued or not created yet.

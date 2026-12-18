@@ -35,11 +35,11 @@ coverage-missing:
 
 # Print outdated top level dependencies
 deps-out:
-    @poetry show --outdated --top-level
+    @uv tree --outdated --depth 1 | grep -F '(latest:' || echo "All top level dependencies are up to date"
 
 # Print all dependencies as a tree
 deps-tree:
-    @poetry show --tree
+    @uv tree
 
 # Run local backend
 dev:
@@ -59,7 +59,7 @@ hooks:
 
 # Install all dependencies and remove packages that are not in the lock file
 install:
-    @poetry sync
+    @uv sync
 
 # Run pre-commit hooks
 lint:
@@ -67,7 +67,7 @@ lint:
 
 # Update the lock file from pyproject.toml
 lock:
-    @poetry lock
+    @uv lock
 
 # Check types with mypy
 mypy:

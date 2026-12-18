@@ -87,7 +87,7 @@ jobs:
           persist-credentials: false
 
       - name: "Install project dependencies"
-        uses: ./.github/actions/poetry
+        uses: ./.github/actions/uv
 
       # The pnpm installer runs 'npm', so Node must be installed first.
       - name: "Install Node"
@@ -112,7 +112,7 @@ jobs:
 
       - name: "Defragment frontend queries"
         working-directory: backend
-        run: poetry run python manage.py defragment_frontend_queries
+        run: uv run python manage.py defragment_frontend_queries
         env:
           DJANGO_SETTINGS_ENVIRONMENT: CITests
           DATABASE_URL: postgis://tvp:tvp@postgres:5432/tvp
@@ -121,7 +121,7 @@ jobs:
       - name: "Run frontend query tests"
         working-directory: backend
         run: |
-          poetry run coverage run \
+          uv run coverage run \
             --branch \
             -m pytest \
               --disable-warnings \

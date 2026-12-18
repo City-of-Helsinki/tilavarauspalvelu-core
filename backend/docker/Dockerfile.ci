@@ -4,7 +4,6 @@ FROM ghcr.io/city-of-helsinki/tilavarauspalvelu-core-base:python-3.14-slim-trixi
 
 # Install system dependencies
 # - build-essential: for building uWSGI and psycopg2
-# - curl: for installing poetry
 # - gdal-bin: for GeoDjango
 # - gettext: for making translations
 # - git: for actions/checkout
@@ -14,7 +13,6 @@ FROM ghcr.io/city-of-helsinki/tilavarauspalvelu-core-base:python-3.14-slim-trixi
 # - postgresql-client: for saving and restoring the test database dump
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
-      curl \
       gdal-bin \
       gettext \
       git \
@@ -25,12 +23,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Setup environment variables for poetry.
-ENV POETRY_HOME=/opt/poetry
-ENV PATH=$POETRY_HOME/bin:$PATH
-ENV POETRY_VIRTUALENVS_IN_PROJECT=true
+# Install uv.
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /usr/local/bin/uv
 
-# Install poetry.
-RUN curl -fsSLo /tmp/install-poetry.py https://install.python-poetry.org \
-    && POETRY_VERSION=2.5.1 python /tmp/install-poetry.py \
-    && rm /tmp/install-poetry.py
+# Setup environment variables for uv.
+# - Use the Python of the base image.
+# - Copy the files, because the cached virtualenv moves between runners without the uv cache.
+ENV UV_PYTHON_DOWNLOADS=never \
+    UV_PYTHON=python \
+    UV_LINK_MODE=copy
