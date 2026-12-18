@@ -12,6 +12,7 @@ from tests.factories import (
     PriceOptionFactory,
     PricingGroupFactory,
     ReservationUnitPricingGroupFactory,
+    UnitFactory,
     UnitGroupFactory,
     UserFactory,
 )
@@ -156,6 +157,19 @@ def test_price_option__update__unit_group_admin(graphql: GraphQLClient) -> None:
 def test_price_option__update__other_unit_group_admin(graphql: GraphQLClient) -> None:
     option = PriceOptionFactory.create(is_active=True)
     user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    response = graphql(UPDATE_MUTATION, input_data={"pk": option.pk, "isActive": False})
+
+    assert response.error_message() == "No permission to update."
+    option.refresh_from_db()
+    assert option.is_active is True
+
+
+def test_price_option__update__admin_of_unit_in_unit_group(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    option = PriceOptionFactory.create(is_active=True, unit_group=UnitGroupFactory.create(units=[unit]))
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
     graphql.force_login(user)
 
     response = graphql(UPDATE_MUTATION, input_data={"pk": option.pk, "isActive": False})
