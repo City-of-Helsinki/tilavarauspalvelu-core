@@ -297,8 +297,8 @@ export function AllocationColumn({
 
   return (
     <Wrapper>
-      <CloseBtn type="button" onClick={() => setSelection(null)}>
-        <IconCross />
+      <CloseBtn type="button" aria-label={t("allocation:form.clearSelection")} onClick={() => setSelection(null)}>
+        <IconCross aria-hidden />
       </CloseBtn>
       {/* The heading of the column. The cards under it have h3 titles. */}
       <TimeLabel>
