@@ -352,3 +352,15 @@ describe("the heading outline", () => {
     expect(screen.getByRole("heading", { level: 2, name: "allocation:form.legend" })).toBeInTheDocument();
   });
 });
+
+describe("the close button", () => {
+  it("names the button that clears the Selection", async () => {
+    const user = userEvent.setup();
+    renderColumn();
+
+    await user.click(screen.getByRole("button", { name: "drag the grid" }));
+    await user.click(screen.getByRole("button", { name: "allocation:form.clearSelection" }));
+
+    expect(screen.getByRole("heading", { level: 2, name: "allocation:form.legend" })).toBeInTheDocument();
+  });
+});

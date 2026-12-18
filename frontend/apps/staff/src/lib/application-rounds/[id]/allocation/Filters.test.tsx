@@ -163,7 +163,8 @@ describe("application-rounds/[id]/allocation Filters", () => {
 
     render(<Filters hideSearchTags={[]} units={UNITS} />);
 
-    await user.click(screen.getByRole("combobox", { name: /filters:label.unit/ }));
+    // HDS adds the selected value to the name of the field
+    await user.click(screen.getByRole("combobox", { name: 'filters:label.unit. 1 valittu vaihtoehto: "Unit 2".' }));
     // HDS Select ignores a click on an option for 200ms after the list opens
     await new Promise((resolve) => setTimeout(resolve, 201));
     await user.click(screen.getByRole("option", { name: "Unit 1" }));

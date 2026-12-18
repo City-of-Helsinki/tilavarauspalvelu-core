@@ -43,7 +43,8 @@
       "allocation_one": "1 jaettu vuoro",
       "allocation_other": "{{count}} jaettua vuoroa"
     },
-    "legend": "Valittu aika"
+    "legend": "Valittu aika",
+    "clearSelection": "Tyhjennä valittu aika"
   },
   "calendar": {
     "label": "Vuorojen jaon kalenteri",
@@ -88,6 +89,6 @@
     "selectionBeginTimeNotAllowed": "Aloitusaika ei kelpaa tälle tilalle."
   },
   "sectionDetails": "Lisätiedot: {{name}}",
-  "loadingReservationUnit": "Ladataan tilan tietoja",
-  "reservationUnitLoaded": "Tilan tiedot ladattu"
+  "loadingApplications": "Ladataan hakemuksia",
+  "applicationsLoaded": "Hakemukset ladattu"
 }

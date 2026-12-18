@@ -52,7 +52,7 @@ const Content = styled.div`
   }
 `;
 
-/* Covers the old content while the data of another reservation unit loads. */
+/* Covers the old content while new data loads, after a change of the reservation unit or the filters. */
 const LoadingCover = styled.div`
   position: relative;
 `;
@@ -127,7 +127,7 @@ type ApplicationEventsProps = {
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
   applicationRoundStatus: ApplicationRoundStatusChoice;
   relatedAllocations: Array<Pick<AllocatedTimeSlotNodeT, "dayOfTheWeek" | "beginTime" | "endTime">>;
-  /** True while the data of the shown reservation unit loads. The props then still hold the data of the old one. */
+  /** True while new data loads, after a change of the reservation unit or the filters. The props then still hold the old data. */
   isLoading: boolean;
 };
 
@@ -211,8 +211,8 @@ function AllocationContent({
       {isLoading && (
         <LoadingOverlay>
           <StickySpinner
-            loadingText={t("allocation:loadingReservationUnit")}
-            loadingFinishedText={t("allocation:reservationUnitLoaded")}
+            loadingText={t("allocation:loadingApplications")}
+            loadingFinishedText={t("allocation:applicationsLoaded")}
           />
         </LoadingOverlay>
       )}

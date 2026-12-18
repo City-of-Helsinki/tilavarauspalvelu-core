@@ -50,7 +50,7 @@ describe("AllocationPageContent", () => {
   it("covers the old content with a spinner while another reservation unit loads", () => {
     renderContent({ isLoading: true });
 
-    expect(screen.getByText("allocation:loadingReservationUnit")).toBeInTheDocument();
+    expect(screen.getByText("allocation:loadingApplications")).toBeInTheDocument();
     // The old content takes no input, so no one can act on the cards of the old reservation unit.
     expect(screen.getByRole("grid", { hidden: true }).closest("[inert]")).not.toBeNull();
   });
@@ -58,7 +58,7 @@ describe("AllocationPageContent", () => {
   it("shows the content without a cover when the data is up to date", () => {
     renderContent();
 
-    expect(screen.queryByText("allocation:loadingReservationUnit")).not.toBeInTheDocument();
+    expect(screen.queryByText("allocation:loadingApplications")).not.toBeInTheDocument();
     expect(screen.getByRole("grid").closest("[inert]")).toBeNull();
   });
 });
