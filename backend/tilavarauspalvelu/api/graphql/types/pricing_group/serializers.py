@@ -49,12 +49,18 @@ class PricingGroupCreateSerializer(NestingModelSerializer[PricingGroup]):
 class PricingGroupUpdateSerializer(NestingModelSerializer[PricingGroup]):
     """The unit group of a pricing group cannot change."""
 
+    instance: PricingGroup
+
     class Meta:
         model = PricingGroup
         fields = [
             "pk",
             "name",
         ]
+
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        self.instance.validators.validate_can_be_renamed()
+        return data
 
 
 class PricingGroupComponentsSerializer(NestingModelSerializer[PricingGroup]):
