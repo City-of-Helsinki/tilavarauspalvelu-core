@@ -61,7 +61,10 @@ def test_price_option__update__unit_group_cannot_change(graphql: GraphQLClient) 
     input_data = {"pk": option.pk, "unitGroup": UnitGroupFactory.create().pk}
     response = graphql(UPDATE_MUTATION, input_data=input_data)
 
-    assert response.has_errors is True
+    assert response.error_message() == (
+        f"Variable '$input' got invalid value {{'pk': {option.pk}, 'unitGroup': {input_data['unitGroup']}}}; "
+        f"Field 'unitGroup' is not defined by type 'PriceOptionUpdateMutationInput'."
+    )
 
     option.refresh_from_db()
     assert option.unit_group == unit_group
