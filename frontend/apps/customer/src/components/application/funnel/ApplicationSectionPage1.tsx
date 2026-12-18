@@ -384,7 +384,6 @@ export function ApplicationSectionPage1(props: Props): React.ReactElement {
       onToggle={onToggleAccordion}
       open={shouldRenderInner}
       heading={eventName || t("application:Page1.defaultSectionName")}
-      theme="thin"
     >
       {/* Accordion doesn't remove from DOM on hide, but this is too slow if it's visible */}
       {shouldRenderInner && <ApplicationSectionInner {...props} />}
