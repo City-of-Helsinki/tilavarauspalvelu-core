@@ -50,6 +50,11 @@ const Content = styled.div`
       grid-column: auto;
     }
   }
+
+  /* Dim the old content while new data loads. Opacity works in all the browsers that Next.js targets. */
+  &[inert] {
+    opacity: 0.3;
+  }
 `;
 
 /* Covers the old content while new data loads, after a change of the reservation unit or the filters. */
@@ -63,7 +68,6 @@ const LoadingOverlay = styled.div`
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  background-color: color-mix(in srgb, var(--color-white) 70%, transparent);
 `;
 
 /* The content is taller than the screen, so the spinner stays in view while the page scrolls. */
