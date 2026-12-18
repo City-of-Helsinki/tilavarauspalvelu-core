@@ -263,6 +263,45 @@ def test_reservation_unit__pricing_schedule__unit_group_without_the_unit(graphql
     assert len(schedule_rows(reservation_unit)) == 1
 
 
+def test_reservation_unit__pricing_schedule__pricing_group_not_found(graphql: GraphQLClient) -> None:
+    reservation_unit = create_reservation_unit()
+    missing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[reservation_unit.unit]))
+    missing_pk = missing_group.pk
+    missing_group.delete()
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": reservation_unit.pk,
+        "scheduledPricingGroups": [{"pricingGroup": missing_pk, "begins": "2099-01-01"}],
+    }
+    response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
+
+    assert response.field_error_messages("scheduledPricingGroups.0.pricingGroup") == [
+        f'Invalid pk "{missing_pk}" - object does not exist.'
+    ]
+    assert len(schedule_rows(reservation_unit)) == 1
+
+
+def test_reservation_unit__pricing_schedule__query_count(graphql: GraphQLClient) -> None:
+    today = local_date()
+    reservation_unit = create_reservation_unit()
+    unit_group = UnitGroupFactory.create(units=[reservation_unit.unit])
+    shared_groups = [create_shared_group(unit_group) for _ in range(3)]
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": reservation_unit.pk,
+        "scheduledPricingGroups": [
+            scheduled(shared_group, today + datetime.timedelta(days=30 * (index + 1)))
+            for index, shared_group in enumerate(shared_groups)
+        ],
+    }
+    response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+    response.assert_query_count(14)
+
+
 def test_reservation_unit__pricing_schedule__own_group_of_other_reservation_unit(graphql: GraphQLClient) -> None:
     reservation_unit = create_reservation_unit()
     other_reservation_unit = create_reservation_unit()
