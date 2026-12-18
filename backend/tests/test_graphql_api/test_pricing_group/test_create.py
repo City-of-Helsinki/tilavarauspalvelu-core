@@ -68,7 +68,10 @@ def test_pricing_group__create__unit_group_is_required(graphql: GraphQLClient) -
 
     response = graphql(CREATE_MUTATION, input_data=create_input(None))
 
-    assert response.has_errors is True
+    assert response.error_message() == (
+        "Variable '$input' got invalid value None at 'input.unitGroup'; "
+        "Expected non-nullable type 'Int!' not to be None."
+    )
     assert not PricingGroup.objects.exists()
 
 
