@@ -88,7 +88,8 @@ const StatusLine = styled.div`
   font-size: var(--fontsize-body-s);
 `;
 
-const TimeLabel = styled.div`
+const TimeLabel = styled.h2`
+  margin: 0;
   background-color: var(--color-black-5);
   padding: var(--spacing-3-xs) var(--spacing-xs);
   ${fontMedium};
@@ -299,7 +300,14 @@ export function AllocationColumn({
       <CloseBtn type="button" onClick={() => setSelection(null)}>
         <IconCross />
       </CloseBtn>
-      <TimeLabel>{selection != null ? getTimeLabel(selection, t) : ""}</TimeLabel>
+      {/* The heading of the column. The cards under it have h3 titles. */}
+      <TimeLabel>
+        <HiddenText>
+          {t("allocation:form.legend")}
+          {selection != null ? ": " : ""}
+        </HiddenText>
+        {selection != null ? getTimeLabel(selection, t) : ""}
+      </TimeLabel>
       <AllocationTimeForm
         extent={extent}
         formId={formId}

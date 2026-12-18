@@ -33,7 +33,7 @@ function renderContent({ isLoading = false }: { isLoading?: boolean } = {}) {
 }
 
 describe("AllocationPageContent", () => {
-  it("orders the headings of the applicant column without a skipped level", () => {
+  it("orders the headings of the columns without a skipped level", () => {
     renderContent();
 
     const headingList = screen.getAllByRole("heading").map((heading) => `${heading.tagName} ${heading.textContent}`);
@@ -43,6 +43,7 @@ describe("AllocationPageContent", () => {
       "H3 allocation:partiallyAllocatedHeader",
       "H3 allocation:allocatedApplicants",
       "H3 allocation:declinedApplicants",
+      "H2 allocation:form.legend",
     ]);
   });
 
