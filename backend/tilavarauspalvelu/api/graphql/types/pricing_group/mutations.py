@@ -3,7 +3,7 @@ from graphene_django_extensions import CreateMutation, UpdateMutation
 from tilavarauspalvelu.models import PricingGroup
 from tilavarauspalvelu.typing import AnyUser
 
-from .permissions import PricingGroupPermission, SharedPricingGroupUpdatePermission
+from .permissions import PricingGroupPermission
 from .serializers import PricingGroupComponentsSerializer, PricingGroupCreateSerializer, PricingGroupUpdateSerializer
 
 __all__ = [
@@ -22,7 +22,7 @@ class PricingGroupCreateMutation(CreateMutation[PricingGroup, AnyUser]):
 class PricingGroupUpdateMutation(UpdateMutation[PricingGroup, AnyUser]):
     class Meta:
         serializer_class = PricingGroupUpdateSerializer
-        permission_classes = [SharedPricingGroupUpdatePermission]
+        permission_classes = [PricingGroupPermission]
 
 
 class PricingGroupComponentsUpdateMutation(UpdateMutation[PricingGroup, AnyUser]):

@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tilavarauspalvelu.enums import UserRoleChoice
+from tilavarauspalvelu.typing import error_codes
 
 from tests.factories import PricingGroupFactory, UnitFactory, UnitGroupFactory, UserFactory
 
@@ -106,7 +107,10 @@ def test_pricing_group__update__own_group_cannot_be_renamed(graphql: GraphQLClie
 
     response = graphql(UPDATE_MUTATION, input_data={"pk": pricing_group.pk, "nameFi": "Uusi"})
 
-    assert response.error_message() == "No permission to update."
+    assert response.field_error_messages() == [
+        "An own pricing group gets its name from its reservation unit, so it cannot be renamed."
+    ]
+    assert response.field_error_codes() == [error_codes.PRICING_GROUP_OWN_GROUP_RENAMED]
     pricing_group.refresh_from_db()
     assert pricing_group.name_fi == "Vanha"
 

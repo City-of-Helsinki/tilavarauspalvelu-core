@@ -10,7 +10,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "PricingGroupPermission",
-    "SharedPricingGroupUpdatePermission",
 ]
 
 
@@ -36,13 +35,4 @@ class PricingGroupPermission(BasePermission[PricingGroup, AnyUser]):
 
     @classmethod
     def has_price_preview_permission(cls, instance: PricingGroup, user: AnyUser) -> bool:
-        return user.permissions.can_manage_pricing_group(instance)
-
-
-class SharedPricingGroupUpdatePermission(BasePermission[PricingGroup, AnyUser]):
-    @classmethod
-    def has_update_permission(cls, instance: PricingGroup, user: AnyUser, input_data: dict[str, Any]) -> bool:
-        # An own pricing group gets its name from its reservation unit.
-        if instance.unit_group_id is None:
-            return False
         return user.permissions.can_manage_pricing_group(instance)
