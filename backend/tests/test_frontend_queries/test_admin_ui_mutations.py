@@ -37,7 +37,6 @@ from tests.factories import (
     ReservationSeriesFactory,
     ReservationUnitFactory,
     ReservationUnitImageFactory,
-    ReservationUnitOptionFactory,
     ResourceFactory,
     SpaceFactory,
     SuitableTimeRangeFactory,
@@ -744,7 +743,8 @@ def test_frontend_queries__admin_ui__RejectRest(graphql: GraphQLClient) -> None:
     assert len(factories) == 1
     query_info = factories[0]
 
-    option = ReservationUnitOptionFactory.create()
+    section = ApplicationSectionFactory.create_in_status_in_allocation()
+    option = section.reservation_unit_options.get()
 
     variables = deepcopy(query_info.variables)
     variables["input"] = {
