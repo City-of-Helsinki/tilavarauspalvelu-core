@@ -48,10 +48,12 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
     The pricings go to the own pricing group that the reservation unit uses on the date of the first pricing.
     If the reservation unit has no pricing group yet, or if it uses its last pricing group on that date
     and that group is shared, a new own group is made from the first pricing onward.
+    If the first pricing begins before all pricing groups of the reservation unit,
+    the first own pricing group moves to begin on the date of the first pricing.
 
     :raises ValidationError: If the reservation unit uses a shared pricing group on the date of the first pricing,
                              if a pricing begins when the next pricing group is in use,
-                             if a new own group breaks the price options of an application round,
+                             if a new or moved own group breaks the price options of an application round,
                              or if the changes are not valid.
     """
     if not pricings:
@@ -64,13 +66,13 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
         # Lock the reservation unit, so that two saves at the same time cannot both make a new own pricing group.
         ReservationUnit.objects.select_for_update().get(pk=reservation_unit.pk)
 
-        pricing_group = _own_pricing_group(
+        own_row = _own_pricing_group_row(
             reservation_unit=reservation_unit,
             first_pricing_begins=sorted_pricings[0].begins,
             last_pricing_begins=sorted_pricings[-1].begins,
             today=today,
         )
-        if pricing_group is None:
+        if own_row is None:
             pricing_group = PricingGroup.objects.create(
                 name=reservation_unit.name,
                 name_fi=reservation_unit.name_fi,
@@ -94,6 +96,23 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
             if round_errors:
                 details = [ErrorDetail(error.message, code=error.code) for error in round_errors]
                 raise ValidationError(details)
+        else:
+            pricing_group = own_row.pricing_group
+
+            if sorted_pricings[0].begins < own_row.begins:
+                own_row.begins = sorted_pricings[0].begins
+                own_row.save(update_fields=["begins"])
+
+                # The moved row puts the reservation unit in the own pricing group on more days,
+                # which can break the price options of its application rounds.
+                rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit))
+                round_errors = check_reservation_unit_schedule_keeps_round_options(
+                    reservation_unit_pk=reservation_unit.pk,
+                    rows=rows,
+                )
+                if round_errors:
+                    details = [ErrorDetail(error.message, code=error.code) for error in round_errors]
+                    raise ValidationError(details)
 
         valid_until_dates = [pricing.begins for pricing in sorted_pricings[1:]] + [None]
         components = [
@@ -134,15 +153,15 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
 # Internals
 
 
-def _own_pricing_group(
+def _own_pricing_group_row(
     *,
     reservation_unit: ReservationUnit,
     first_pricing_begins: datetime.date,
     last_pricing_begins: datetime.date,
     today: datetime.date,
-) -> PricingGroup | None:
+) -> ReservationUnitPricingGroup | None:
     """
-    Find the own pricing group of the active or future row that is in use on the date of the first pricing.
+    Find the active or future row of an own pricing group that is in use on the date of the first pricing.
     A pricing in the past uses the active row. A pricing before all rows uses the first row.
     None if the reservation unit has no such row, or if the row is the last one and uses a shared pricing group.
 
@@ -197,11 +216,10 @@ def _own_pricing_group(
         )
         raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_OWN_PRICING_BEGINS_IN_NEXT_PRICING_GROUP)
 
-    pricing_group = row.pricing_group
     reservation_unit_ids = list(
-        ReservationUnitPricingGroup.objects.filter(pricing_group=pricing_group).values_list(
+        ReservationUnitPricingGroup.objects.filter(pricing_group=row.pricing_group).values_list(
             "reservation_unit_id", flat=True
         )
     )
-    pricing_group.validators.validate_own_group_has_one_reservation_unit(reservation_unit_ids)
-    return pricing_group
+    row.pricing_group.validators.validate_own_group_has_one_reservation_unit(reservation_unit_ids)
+    return row

@@ -572,6 +572,119 @@ def test_reservation_unit__own_pricings__change_future_own_group_after_shared_gr
     assert own_component.amount == Decimal(30)
 
 
+def test_reservation_unit__own_pricings__first_pricing_moves_the_first_future_own_group(
+    graphql: GraphQLClient,
+) -> None:
+    today = local_date()
+    own_group_begins = today + datetime.timedelta(days=30)
+    first_pricing_begins = today + datetime.timedelta(days=10)
+    reservation_unit = ReservationUnitFactory.create(is_draft=True)
+    own_group = PricingGroupFactory.create(unit_group=None)
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=own_group,
+        begins=own_group_begins,
+    )
+    own_component = PriceComponentFactory.create(
+        pricing_group=own_group,
+        valid_from=own_group_begins,
+        amount=Decimal(20),
+    )
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": reservation_unit.pk,
+        "ownPricings": [
+            own_pricing_input(
+                pk=own_component.pk,
+                begins=first_pricing_begins,
+                amount="30.00",
+                tax_level=own_component.tax_level,
+            ),
+        ],
+    }
+    response = graphql(UPDATE_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+
+    rows = ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit)
+    assert [(row.pricing_group_id, row.begins) for row in rows] == [(own_group.pk, first_pricing_begins)]
+
+    components = list(PriceComponent.objects.filter(pricing_group=own_group))
+    assert components == [own_component]
+    assert components[0].valid_from == first_pricing_begins
+    assert components[0].amount == Decimal(30)
+
+
+def test_reservation_unit__own_pricings__first_pricing_cannot_move_own_group_into_application_round(
+    graphql: GraphQLClient,
+) -> None:
+    today = local_date()
+    own_group_begins = today + datetime.timedelta(days=60)
+    round_begins = today + datetime.timedelta(days=30)
+    reservation_unit = ReservationUnitFactory.create(is_draft=True)
+    other_reservation_unit = ReservationUnitFactory.create(is_draft=True, unit=reservation_unit.unit)
+    unit_group = UnitGroupFactory.create(units=[reservation_unit.unit])
+    adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
+    shared_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=shared_group, price_option=adults, valid_from=today)
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=other_reservation_unit,
+        pricing_group=shared_group,
+        begins=today,
+    )
+    own_group = PricingGroupFactory.create(unit_group=None)
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=own_group,
+        begins=own_group_begins,
+    )
+    own_component = PriceComponentFactory.create(
+        pricing_group=own_group,
+        valid_from=own_group_begins,
+        amount=Decimal(20),
+    )
+    ApplicationRoundFactory.create(
+        name="Kesä",
+        reservation_units=[reservation_unit, other_reservation_unit],
+        reservation_period_begin_date=round_begins,
+        reservation_period_end_date=today + datetime.timedelta(days=90),
+    )
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": reservation_unit.pk,
+        "ownPricings": [
+            own_pricing_input(
+                pk=own_component.pk,
+                begins=today + datetime.timedelta(days=10),
+                amount="30.00",
+                tax_level=own_component.tax_level,
+            ),
+        ],
+    }
+    response = graphql(UPDATE_MUTATION, input_data=input_data)
+
+    assert response.field_error_messages() == [
+        (
+            f"Application round 'Kesä': Reservation unit {other_reservation_unit.pk} has price options 'Adults' "
+            f"on {round_begins.isoformat()}, but reservation unit {reservation_unit.pk} has (none) "
+            f"on {round_begins.isoformat()}. "
+            f"All reservation units must have the same price options for the whole reservation period."
+        ),
+    ]
+    assert response.field_error_codes() == [error_codes.APPLICATION_ROUND_PRICE_OPTIONS_INCONSISTENT]
+
+    rows = ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit)
+    assert [(row.pricing_group_id, row.begins) for row in rows] == [(own_group.pk, own_group_begins)]
+
+    own_component.refresh_from_db()
+    assert own_component.valid_from == own_group_begins
+    assert own_component.amount == Decimal(20)
+
+
 def test_reservation_unit__own_pricings__cannot_begin_before_future_own_group(graphql: GraphQLClient) -> None:
     today = local_date()
     own_group_begins = today + datetime.timedelta(days=10)
