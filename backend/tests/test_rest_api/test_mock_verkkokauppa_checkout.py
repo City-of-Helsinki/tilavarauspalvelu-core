@@ -1,4 +1,5 @@
 import re
+import uuid
 from typing import TYPE_CHECKING
 
 import pytest
@@ -7,9 +8,11 @@ from django.utils.html import escape
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSubscriptionFactory
+from tests.helpers import patch_method
 from tests.test_rest_api.helpers import confirm_url, create_application
 
 if TYPE_CHECKING:
@@ -136,6 +139,33 @@ def test_mock_checkout__application_subscription__success_after_deadline(client:
     subscription.refresh_from_db()
     assert subscription.status == ApplicationSubscriptionStatus.DRAFT
     assert subscription.confirmed_at is None
+
+
+@freeze_time("2024-01-01T12:00:00+02:00")
+@patch_method(SentryLogger.log_message)
+def test_mock_checkout__application_subscription__success_for_confirmed_subscription(client: Client) -> None:
+    application = create_application()
+    subscription_id = uuid.uuid4()
+    confirmed_at = local_datetime(2023, 12, 31, 12)
+    subscription = ApplicationSubscriptionFactory.create(
+        application=application,
+        status=ApplicationSubscriptionStatus.CONFIRMED,
+        subscription_id=subscription_id,
+        confirmed_at=confirmed_at,
+    )
+
+    url = reverse("mock_verkkokauppa:checkout", args=[subscription.remote_id])
+    response = client.post(url, data={"payment_success": ""})
+
+    assert response.status_code == 400
+    assert response.content.decode() == "Order is already paid."
+
+    subscription.refresh_from_db()
+    assert subscription.status == ApplicationSubscriptionStatus.CONFIRMED
+    assert subscription.subscription_id == subscription_id
+    assert subscription.confirmed_at == confirmed_at
+
+    assert SentryLogger.log_message.call_count == 0
 
 
 def test_mock_checkout__order_not_found(client: Client) -> None:

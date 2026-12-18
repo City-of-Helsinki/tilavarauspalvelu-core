@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.views.generic import TemplateView
 
-from tilavarauspalvelu.enums import OrderStatus, PaymentType
+from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, OrderStatus, PaymentType
 from tilavarauspalvelu.exceptions import ApplicationSubscriptionConfirmError
 from tilavarauspalvelu.models import ApplicationSubscription, PaymentOrder
 from utils.date_utils import local_datetime, utc_datetime
@@ -78,6 +78,10 @@ class MockVerkkokauppaView(TemplateView):
                 confirmation_deadline = order.application.application_round.confirmation_deadline
                 if confirmation_deadline is not None and confirmation_deadline <= utc_datetime():
                     return HttpResponse("Order has expired.", status=400)
+
+                # The real webshop does not let the customer pay a paid order again.
+                if order.status == ApplicationSubscriptionStatus.CONFIRMED:
+                    return HttpResponse("Order is already paid.", status=400)
 
                 try:
                     order.actions.confirm(subscription_id=uuid.uuid4())

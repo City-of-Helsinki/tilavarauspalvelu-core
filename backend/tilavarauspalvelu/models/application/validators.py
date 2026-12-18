@@ -55,7 +55,7 @@ class ApplicationValidator:
         # Staff can remove the deadline in the admin after the results are sent.
         if confirmation_deadline is None:
             msg = "Application round has no confirmation deadline"
-            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NO_CONFIRMATION_DEADLINE)
+            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_CONFIRMATION_DEADLINE_MISSING)
 
         if confirmation_deadline <= utc_datetime():
             msg = "Application can no longer be confirmed since its confirmation deadline has passed"
