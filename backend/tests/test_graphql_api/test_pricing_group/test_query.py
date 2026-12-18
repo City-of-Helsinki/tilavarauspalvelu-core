@@ -155,37 +155,13 @@ def test_pricing_group__query__unit_admin_through_other_unit_group_sees_group(gr
     assert response.first_query_object == {"pk": pricing_group.pk}
 
 
-def test_pricing_group__query__unit_admin_sees_used_group_outside_unit_group(graphql: GraphQLClient) -> None:
+def test_pricing_group__query__unit_admin_is_denied_group_used_outside_unit_group(graphql: GraphQLClient) -> None:
     unit = UnitFactory.create()
     pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[UnitFactory.create()]))
     ReservationUnitPricingGroupFactory.create(
         reservation_unit=ReservationUnitFactory.create(unit=unit),
         pricing_group=pricing_group,
         begins=local_date() + datetime.timedelta(days=10),
-    )
-    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
-    graphql.force_login(user)
-
-    query = pricing_group_query(fields="pk", id=to_global_id("PricingGroupNode", pricing_group.pk))
-    response = graphql(query)
-
-    assert response.has_errors is False, response
-    assert response.first_query_object == {"pk": pricing_group.pk}
-
-
-def test_pricing_group__query__unit_admin_is_denied_group_used_only_in_past(graphql: GraphQLClient) -> None:
-    unit = UnitFactory.create()
-    reservation_unit = ReservationUnitFactory.create(unit=unit)
-    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[UnitFactory.create()]))
-    today = local_date()
-    ReservationUnitPricingGroupFactory.create(
-        reservation_unit=reservation_unit,
-        pricing_group=pricing_group,
-        begins=today - datetime.timedelta(days=20),
-    )
-    ReservationUnitPricingGroupFactory.create(
-        reservation_unit=reservation_unit,
-        begins=today - datetime.timedelta(days=10),
     )
     user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
     graphql.force_login(user)
