@@ -42,7 +42,9 @@
       "demand_other": "{{count}} vuorotoivetta",
       "allocation_one": "1 jaettu vuoro",
       "allocation_other": "{{count}} jaettua vuoroa"
-    }
+    },
+    "legend": "Valittu aika",
+    "clearSelection": "Tyhjennä valittu aika"
   },
   "calendar": {
     "label": "Vuorojen jaon kalenteri",
@@ -68,7 +70,8 @@
       "selection": "Valittu aika",
       "highlightRange": "Hakijan vuorotoiveet",
       "highlightAllocation": "Hakijan jaettu vuoro"
-    }
+    },
+    "skipToForm": "Siirry valitsemaan aika lomakkeella"
   },
   "errors": {
     "accepting": {
@@ -84,5 +87,8 @@
     "allocatedOutsideOfRequestedTimes": "Jaettu vuoro on toiveen ulkopuolella.",
     "selectionOutsideOfRequestedTimes": "Valittu aika on toiveiden ulkopuolella.",
     "selectionBeginTimeNotAllowed": "Aloitusaika ei kelpaa tälle tilalle."
-  }
+  },
+  "sectionDetails": "Lisätiedot: {{name}}",
+  "loadingApplications": "Ladataan hakemuksia",
+  "applicationsLoaded": "Hakemukset ladattu"
 }

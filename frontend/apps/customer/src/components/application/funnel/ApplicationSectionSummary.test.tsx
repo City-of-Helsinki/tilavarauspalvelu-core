@@ -65,4 +65,12 @@ describe("ApplicationSectionSummary", () => {
 
     expect(screen.getByText(weeklyDurationText('common:hour {"count":3}'))).toBeInTheDocument();
   });
+
+  it.each([3, 4] as const)("shows the title as a heading of level %i", (level) => {
+    render(
+      <ApplicationSectionSummary applicationSection={createApplicationSection()} name="Test" headingLevel={level} />
+    );
+
+    expect(screen.getByRole("heading", { name: "applicationSectionSummary:title", level })).toBeInTheDocument();
+  });
 });

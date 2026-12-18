@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { useController } from "react-hook-form";
 import type { Control, FieldValues, Path, UseControllerProps } from "react-hook-form";
 import { defaultFilter, Select, Tooltip } from "hds-react";
@@ -88,6 +88,17 @@ export function ControlledSelect<T extends FieldValues>({
     field: { value, onChange },
   } = useController({ name, control, rules: { required, validate } });
 
+  // HDS Select builds its state again when its props change, and a pick changes the value prop.
+  // This drops the focus that HDS moves back to the button after a pick. So move it back here after the render.
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const isFocusPendingRef = useRef(false);
+  useEffect(() => {
+    if (isFocusPendingRef.current) {
+      isFocusPendingRef.current = false;
+      buttonRef.current?.focus();
+    }
+  });
+
   const handleChange = (selection: Option[]) => {
     if (!clearable && selection.length === 0) {
       return;
@@ -108,6 +119,7 @@ export function ControlledSelect<T extends FieldValues>({
     } else if (Array.isArray(selection)) {
       const val = selection.find(() => true)?.value;
       const v = typeof options[0]?.value === "number" ? toNumber(val) : val;
+      isFocusPendingRef.current = true;
       onChange(v);
       afterChange?.(v ?? undefined);
     } else {
@@ -118,6 +130,7 @@ export function ControlledSelect<T extends FieldValues>({
   return (
     <StyledControlledSelect
       {...rest}
+      ref={buttonRef}
       id={id ?? generatedId}
       style={style}
       className={className}

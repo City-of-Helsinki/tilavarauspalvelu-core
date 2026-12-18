@@ -48,7 +48,6 @@ export function TermsInfoSection({
       {(paymentTermsContent || cancellationTermsContent) && (
         <Accordion
           heading={t(`reservationUnit:${paymentTermsContent ? "paymentAndCancellationTerms" : "cancellationTerms"}`)}
-          theme="thin"
           data-testid="reservation__payment-and-cancellation-terms"
         >
           {paymentTermsContent && <Sanitize html={paymentTermsContent} />}
@@ -56,11 +55,11 @@ export function TermsInfoSection({
         </Accordion>
       )}
       {shouldDisplayPricingTerms && pricingTermsContent && (
-        <Accordion heading={t("reservationUnit:pricingTerms")} theme="thin" data-testid="reservation__pricing-terms">
+        <Accordion heading={t("reservationUnit:pricingTerms")} data-testid="reservation__pricing-terms">
           <Sanitize html={pricingTermsContent} />
         </Accordion>
       )}
-      <Accordion heading={t("reservationUnit:termsOfUse")} theme="thin" data-testid="reservation__terms-of-use">
+      <Accordion heading={t("reservationUnit:termsOfUse")} data-testid="reservation__terms-of-use">
         {serviceSpecificTermsContent && <Sanitize html={serviceSpecificTermsContent} />}
         {termsOfUse?.genericTerms != null && <Sanitize html={getTranslation(termsOfUse.genericTerms, "text", lang)} />}
       </Accordion>

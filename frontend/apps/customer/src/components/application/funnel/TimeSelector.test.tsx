@@ -1008,6 +1008,37 @@ function getPickedLabel(form: HTMLElement, label: string): string {
 }
 
 describe("TimeSelector form alternative", () => {
+  test("has a skip link from the calendar that opens the form tab and moves the focus to its first field", async () => {
+    const user = userEvent.setup();
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    expect(view.queryByTestId("time-selector__form-0")).not.toBeInTheDocument();
+    const link = view.getByRole("link", { name: "application:TimeSelector.skipToForm" });
+    expect(link).toHaveAttribute("href", "#time-selector__form-0");
+
+    await user.click(link);
+
+    expect(view.getByRole("tab", { name: "application:TimeSelector.formLabel" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    const form = within(view.getByRole("tabpanel")).getByTestId("time-selector__form-0");
+    expect(within(form).getByLabelText(FORM_DAY, { selector: "button" })).toHaveFocus();
+  });
+
+  test("moves the focus to the day field also when it is disabled, because no weekday is open", async () => {
+    const user = userEvent.setup();
+    const view = customRender({
+      application: applicationFilledUpTo({ page: "page2" }).build(),
+      reservationUnitOpeningHours: [],
+    });
+
+    await user.click(view.getByRole("link", { name: "application:TimeSelector.skipToForm" }));
+
+    const dayField = within(view.getByTestId("time-selector__form-0")).getByLabelText(FORM_DAY, { selector: "button" });
+    expect(dayField).toHaveAttribute("aria-disabled", "true");
+    expect(dayField).toHaveFocus();
+  });
+
   test("names the priority and the problem of each listed time in text, not only in colour", async () => {
     const user = userEvent.setup();
     const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
@@ -1246,5 +1277,18 @@ describe("TimeSelector with several reservation units", () => {
 
     expect(within(legend).getByText("application:TimeSelector.legend.closed")).toBeInTheDocument();
     expect(within(legend).getByText("application:TimeSelector.legend.unavailable")).toBeInTheDocument();
+  });
+});
+
+describe("TimeSelector form focus", () => {
+  test.each([
+    [FORM_DAY, weekdayLabel(Weekday.Tuesday)],
+    [FORM_FROM, hhmm(9 * 60)],
+    [FORM_TO, hhmm(11 * 60)],
+  ])("keeps the focus on the %s select after a pick", async (label, option) => {
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const form = await openFormTab(view);
+    await selectOption(within(form), label, option);
+    expect(within(form).getByLabelText(label, { selector: "button" })).toHaveFocus();
   });
 });

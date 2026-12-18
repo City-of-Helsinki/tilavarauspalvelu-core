@@ -90,11 +90,7 @@ function lastOrThrow<T>(items: ReadonlyArray<T>): T {
 
 async function expandDetails() {
   const user = userEvent.setup();
-  const [toggle] = screen.getAllByRole("button", { hidden: true });
-  if (!toggle) {
-    throw new Error("Expected the expand toggle button to be rendered");
-  }
-  await user.click(toggle);
+  await user.click(screen.getByRole("button", { name: "allocation:sectionDetails" }));
   return user;
 }
 
@@ -129,6 +125,17 @@ describe("ApplicationSectionCard", () => {
     expect(screen.getByRole("radio")).toBeDisabled();
   });
 
+  it("names the details button and tells whether the details are open", async () => {
+    renderCard(createSection(), "unallocated");
+
+    const toggle = screen.getByRole("button", { name: "allocation:sectionDetails" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    await expandDetails();
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("shows the desired reservation unit order and age group when expanded", async () => {
     const section = createSection({
       reservationUnitOptions: [
@@ -154,6 +161,17 @@ describe("ApplicationSectionCard", () => {
     await expandDetails();
 
     expect(screen.getByText("0/1")).toBeInTheDocument();
+  });
+
+  it("tells a screen reader that the application opens in a new tab", async () => {
+    renderCard(createSection({ pk: 3, application: { ...createSection().application, pk: 5 } }), "unallocated");
+
+    await expandDetails();
+
+    expect(screen.getByRole("link", { name: "allocation:openApplication 5-3 (common:opensInNewTab)" })).toHaveAttribute(
+      "target",
+      "_blank"
+    );
   });
 
   it("links to the application with the section anchor", async () => {

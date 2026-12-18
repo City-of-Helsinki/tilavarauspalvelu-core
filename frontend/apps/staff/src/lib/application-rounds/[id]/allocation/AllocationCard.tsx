@@ -134,7 +134,7 @@ export function AllocatedCard({
       </H5>
       <Applicant>{applicantName}</Applicant>
       <AllocatedDetails allocatedTimeSlot={allocatedTimeSlot} />
-      <StyledAccordion heading={t("allocation:showTimeRequests")} headingLevel="h3">
+      <StyledAccordion heading={t("allocation:showTimeRequests")} headingLevel="h4">
         <TimeRequested applicationSection={applicationSection} />
       </StyledAccordion>
       {isTimeMismatch ? (

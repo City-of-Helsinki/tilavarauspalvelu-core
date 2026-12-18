@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useId } from "react";
+import { LoadingSpinner } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import type { ApolloQueryResult } from "@apollo/client";
@@ -22,8 +23,10 @@ import { toAllocationPattern, toHighlightRanges } from "./modules/allocationPatt
 import type { AllocatedTimeSlotNodeT, SectionNodeT } from "./modules/applicationRoundAllocation";
 import { SelectedSlotsContextProvider, useSelectedSlots } from "./SelectedSlotsContext";
 
-// fit-content is rubbish (content change -> layout jumps),
-// fixed size is impossible unless we use calc
+/*
+  The applicant column, the grid and the form, in that order. The three fit side by side only on a wide screen.
+  Below that, the applicant column takes the first row, so the grid and the form keep the width they need.
+*/
 const Content = styled.div`
   font-size: var(--fontsize-body-s);
   line-height: var(--lineheight-xl);
@@ -31,11 +34,47 @@ const Content = styled.div`
   gap: var(--spacing-s);
   grid-template-columns: 1fr;
   @media (min-width: ${breakpoints.m}) {
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr;
+
+    > :first-child {
+      grid-column: 1 / -1;
+    }
   }
   @media (min-width: ${breakpoints.l}) {
     gap: var(--spacing-l);
   }
+  @media (min-width: ${breakpoints.xl}) {
+    grid-template-columns: 1fr auto 1fr;
+
+    > :first-child {
+      grid-column: auto;
+    }
+  }
+
+  /* Dim the old content while new data loads. Opacity works in all the browsers that Next.js targets. */
+  &[inert] {
+    opacity: 0.3;
+  }
+`;
+
+/* Covers the old content while new data loads, after a change of the reservation unit or the filters. */
+const LoadingCover = styled.div`
+  position: relative;
+`;
+
+const LoadingOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+`;
+
+/* The content is taller than the screen, so the spinner stays in view while the page scrolls. */
+const StickySpinner = styled(LoadingSpinner)`
+  position: sticky;
+  top: 40vh;
+  margin-top: var(--spacing-2-xl);
 `;
 
 const StyledAccordion = styled(Accordion)<{ $fontLarge?: boolean }>`
@@ -92,6 +131,8 @@ type ApplicationEventsProps = {
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
   applicationRoundStatus: ApplicationRoundStatusChoice;
   relatedAllocations: Array<Pick<AllocatedTimeSlotNodeT, "dayOfTheWeek" | "beginTime" | "endTime">>;
+  /** True while new data loads, after a change of the reservation unit or the filters. The props then still hold the old data. */
+  isLoading: boolean;
 };
 
 export function AllocationPageContent(props: ApplicationEventsProps): React.ReactElement {
@@ -112,11 +153,14 @@ function AllocationContent({
   refetchApplicationEvents,
   applicationRoundStatus,
   relatedAllocations,
+  isLoading,
 }: ApplicationEventsProps): React.ReactElement {
+  const { t } = useTranslation();
   const { priorityFilter } = useGetFilterSearchParams();
   const { selection } = useSelectedSlots();
   const [focusedSection] = useFocusApplicationEvent();
   const [focusedAllocation] = useFocusAllocatedSlot();
+  const formId = useId();
 
   // NOTE left hand cards include other reservation units as well (if they are allocated)
   // remove those from the calendar and the right hand side
@@ -148,23 +192,35 @@ function AllocationContent({
   });
 
   return (
-    <Content>
-      <ApplicationSectionColumn
-        applicationSections={applicationSections}
-        reservationUnit={reservationUnit}
-        refetchApplicationEvents={refetchApplicationEvents}
-      />
-      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} />
-      <AllocationColumn
-        applicationSections={aesForThisUnit}
-        reservationUnit={reservationUnit}
-        refetchApplicationEvents={refetchApplicationEvents}
-        applicationRoundStatus={applicationRoundStatus}
-        affecting={relatedAllocations}
-        priorityFilter={priorityFilter}
-        extent={extent}
-      />
-    </Content>
+    <LoadingCover aria-busy={isLoading}>
+      {/* The old content keeps its place, so the page does not jump. It takes no input while it is out of date. */}
+      <Content inert={isLoading}>
+        <ApplicationSectionColumn
+          applicationSections={applicationSections}
+          reservationUnit={reservationUnit}
+          refetchApplicationEvents={refetchApplicationEvents}
+        />
+        <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={formId} />
+        <AllocationColumn
+          applicationSections={aesForThisUnit}
+          reservationUnit={reservationUnit}
+          refetchApplicationEvents={refetchApplicationEvents}
+          applicationRoundStatus={applicationRoundStatus}
+          affecting={relatedAllocations}
+          priorityFilter={priorityFilter}
+          extent={extent}
+          formId={formId}
+        />
+      </Content>
+      {isLoading && (
+        <LoadingOverlay>
+          <StickySpinner
+            loadingText={t("allocation:loadingApplications")}
+            loadingFinishedText={t("allocation:applicationsLoaded")}
+          />
+        </LoadingOverlay>
+      )}
+    </LoadingCover>
   );
 }
 
@@ -229,7 +285,7 @@ function ApplicationSectionColumn({
 
   return (
     <Flex $gap="s">
-      <StyledAccordion initiallyOpen $fontLarge headingLevel="h3" heading={t("allocation:inAllocationHeader")}>
+      <StyledAccordion initiallyOpen $fontLarge headingLevel="h2" heading={t("allocation:inAllocationHeader")}>
         <p>{t("allocation:selectApplicant")}</p>
         <EventGroupList
           applicationSections={unallocatedApplicationEvents}

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import { ShowAllContainer } from "ui/src/components";
 import { SearchButton, SearchButtonContainer } from "ui/src/components/SearchButton";
+import { toNumber } from "ui/src/modules/helpers";
 import { mapFormToSearchParams } from "ui/src/modules/search";
 import type { ApplicationRoundFilterUnitFragment, MunicipalityChoice, Priority, ReserveeType } from "@gql/gql-types";
 import {
@@ -18,6 +19,7 @@ import { useFilterOptions } from "@/hooks/useFilterOptions";
 import { getFilterSearchParams } from "@/hooks/useGetFilterSearchParams";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 import { translateTag } from "@/modules/search";
+import { clearHighlightParams } from "./hooks";
 
 type UnitFilterQueryType = ApplicationRoundFilterUnitFragment;
 
@@ -53,8 +55,24 @@ export function Filters({ hideSearchTags, units, isLoading }: FilterProps): Reac
     reset(newValues);
   }, [reset, searchParams, units]);
 
+  /**
+   * Replace only the filter params, so the view keeps the shown reservation unit and the Highlight.
+   *
+   * Those belong to the unit, so a new unit drops them and the view shows the first reservation unit of it.
+   */
   const onSubmit: (values: SearchFormValues) => Promise<void> = async (values) => {
-    await setSearchParams(mapFormToSearchParams(values));
+    const params = new URLSearchParams(searchParams);
+    for (const key of Object.keys(values)) {
+      params.delete(key);
+    }
+    if (toNumber(searchParams.get("unit")) !== values.unit) {
+      params.delete("reservationUnit");
+      clearHighlightParams(params);
+    }
+    for (const [key, value] of mapFormToSearchParams(values)) {
+      params.append(key, value);
+    }
+    await setSearchParams(params);
   };
 
   const originalOptions = useFilterOptions();

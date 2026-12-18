@@ -171,9 +171,11 @@ export type WeeklyPatternCalendarProps<TData extends CalendarData> = (
   renderCellContent?: (cell: WeeklyPatternCellInfo<TData>) => ReactNode;
   /**
    * The equal alternative for the same task, e.g. a form or a list of the times. A skip link to it is shown before the
-   * grid. Leave it out when the alternative is already as easy to reach, e.g. in a tab next to the calendar.
+   * grid. Leave it out when the alternative is already as easy to reach.
+   * Give `onFollow` when the alternative is not always on the page, e.g. in a tab next to the calendar.
+   * The link then calls it, instead of moving to `id`, so it can show the alternative and move the focus to it.
    */
-  alternative?: { id: string; label: string };
+  alternative?: { id: string; label: string; onFollow?: () => void };
 
   className?: string;
   style?: CSSProperties;

@@ -598,6 +598,15 @@ describe("WeeklyPatternCalendar", () => {
     expect(screen.getByRole("link", { name: "Skip to the time form" })).toHaveAttribute("href", "#form");
   });
 
+  test("a skip link calls onFollow instead of moving to the alternative, when it is given", async () => {
+    const user = userEvent.setup();
+    const onFollow = vi.fn();
+    render(<Harness alternative={{ id: "form", label: "Skip to the time form", onFollow }} />);
+    await user.click(screen.getByRole("link", { name: "Skip to the time form" }));
+    expect(onFollow).toHaveBeenCalledTimes(1);
+    expect(window.location.hash).not.toBe("#form");
+  });
+
   test("has no skip link without an alternative", () => {
     render(<Harness alternative={undefined} />);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();

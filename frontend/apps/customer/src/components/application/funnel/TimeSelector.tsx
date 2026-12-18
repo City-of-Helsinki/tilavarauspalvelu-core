@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Control } from "react-hook-form";
 import { Controller, useController, useFormContext, useWatch } from "react-hook-form";
 import { gql } from "@apollo/client";
@@ -126,6 +127,17 @@ export function TimeSelectorForm({
 
   const formId = `time-selector__form-${index}`;
 
+  // HDS Tabs keeps the active tab to itself and renders only the panel of that tab.
+  // So the skip link opens the form tab with a click on it, and then moves the focus to the first field of the form.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const showForm = () => {
+    const formTab = rootRef.current?.querySelectorAll<HTMLElement>('[role="tab"]')[1];
+    flushSync(() => formTab?.click());
+    // The day field. HDS marks a disabled select only with aria-disabled, so it takes the focus even when no weekday
+    // is open, and a screen reader then says that it is disabled.
+    rootRef.current?.querySelector<HTMLElement>(`#${formId} button`)?.focus();
+  };
+
   const isCopyTimesEnabled = filterNonNullable(applicationSections).length > 1 && getCopiedTimes().length > 0;
   const onChange = (pattern: WeeklyPatternValue<SuitableTimeData>) => {
     setValue(`applicationSections.${index}.suitableTimeRanges`, fromPattern(pattern), {
@@ -187,7 +199,7 @@ export function TimeSelectorForm({
   const getStateLabel = (cell: WeeklyPatternCellInfo<SuitableTimeData>) =>
     t(`application:TimeSelector.legend.${cell.data ? priorityKey(cell.data.priority) : cell.availability}`);
   return (
-    <TimeSelectorRoot>
+    <TimeSelectorRoot ref={rootRef}>
       <PrioritySelector index={index} control={control} />
       <Tabs>
         <Tabs.TabList>
@@ -226,6 +238,7 @@ export function TimeSelectorForm({
                     painted: t("application:TimeSelector.announcements.painted"),
                     erased: t("application:TimeSelector.announcements.erased"),
                   }}
+                  alternative={{ id: formId, label: t("application:TimeSelector.skipToForm"), onFollow: showForm }}
                   aria-label={t("application:TimeSelector.calendarLabel")}
                 />
               )}

@@ -132,4 +132,49 @@ describe("application-rounds/[id]/allocation Filters", () => {
     const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
     expect(params.get("unit")).toBe("2");
   });
+
+  it("keeps the shown reservation unit and the highlight when the filters change", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("unit=1&reservationUnit=5&aes=3&allocated=4&search=old"));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters hideSearchTags={[]} units={UNITS} />);
+
+    const search = screen.getByLabelText("filters:label.search");
+    await user.clear(search);
+    await user.type(search, "gym");
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(setSearchParams).toHaveBeenCalledTimes(1);
+    const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
+    expect(params.getAll("search")).toEqual(["gym"]);
+    expect(params.get("unit")).toBe("1");
+    expect(params.get("reservationUnit")).toBe("5");
+    expect(params.get("aes")).toBe("3");
+    expect(params.get("allocated")).toBe("4");
+  });
+
+  it("drops the reservation unit and the highlight when the unit changes", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("unit=2&reservationUnit=5&aes=3&allocated=4"));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters hideSearchTags={[]} units={UNITS} />);
+
+    // HDS adds the selected value to the name of the field
+    await user.click(screen.getByRole("combobox", { name: 'filters:label.unit. 1 valittu vaihtoehto: "Unit 2".' }));
+    // HDS Select ignores a click on an option for 200ms after the list opens
+    await new Promise((resolve) => setTimeout(resolve, 201));
+    await user.click(screen.getByRole("option", { name: "Unit 1" }));
+    await user.click(screen.getByTestId("searchButton"));
+
+    expect(setSearchParams).toHaveBeenCalledTimes(1);
+    const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
+    expect(params.get("unit")).toBe("1");
+    expect(params.has("reservationUnit")).toBe(false);
+    expect(params.has("aes")).toBe(false);
+    expect(params.has("allocated")).toBe(false);
+  });
 });

@@ -40,6 +40,14 @@ test("one week blocked reservation on a single day is valid", () => {
   expect(res.success).toBeTruthy();
 });
 
+test("no repeat days fails with a translation key", () => {
+  const res = getReservationSeriesSchema(interval).safeParse(createInput({ repeatOnDays: [] }));
+
+  expect(res.error?.issues).toEqual([
+    expect.objectContaining({ path: ["repeatOnDays"], message: "Array must contain at least 1 element(s)" }),
+  ]);
+});
+
 test("over 24h time should fail", () => {
   const res = getReservationSeriesSchema(interval).safeParse(
     createInput({

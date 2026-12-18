@@ -3,8 +3,6 @@ import { IconAngleDown, IconAngleUp, useAccordion } from "hds-react";
 import styled from "styled-components";
 import { H4 } from "ui/src/styled";
 
-type Theme = "default" | "thin";
-
 type Props = {
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -12,7 +10,6 @@ type Props = {
   children: React.ReactNode;
   onToggle?: () => void;
   id?: string;
-  theme?: Theme;
   disableBottomMargin?: boolean;
 };
 
@@ -24,7 +21,7 @@ const AccordionElement = styled.div<{ $noBottomMargin?: boolean }>`
   --accordion-border-color: var(--color-black-50);
 `;
 
-const HeadingButton = styled.button<{ theme: Theme }>`
+const HeadingButton = styled.button`
   --color: var(--color-black-90);
   & {
     width: 100%;
@@ -35,34 +32,6 @@ const HeadingButton = styled.button<{ theme: Theme }>`
     gap: var(--spacing-s);
     align-items: center;
 
-    span {
-      ${({ theme }) => {
-        switch (theme) {
-          case "thin":
-            return `
-              font-size: var(--fontsize-heading-m);
-              font-family: var(--font-medium);
-              font-weight: 500;
-            `;
-          case "default":
-            return `
-              font-size: var(--fontsize-heading-m);
-              font-family: var(--font-bold);
-              font-weight: 700;
-            `;
-        }
-      }};
-
-      color: var(--color);
-      padding: 0;
-      margin: 0;
-      margin-right: auto;
-    }
-
-    > div {
-      margin-right: 0;
-    }
-
     :focus {
       outline: 2px solid var(--color-coat-of-arms);
     }
@@ -72,6 +41,14 @@ const HeadingButton = styled.button<{ theme: Theme }>`
     }
   }
 `;
+
+/* The heading holds the button, so the heading stays in the screen reader's list of headings. */
+const Heading = styled.h2`
+  margin: 0;
+`;
+
+/* The text has the look of an H4 at any heading level. */
+const HeadingText = styled(H4).attrs({ as: "span" })``;
 
 const Content = styled.div<{ $open: boolean }>`
   display: ${({ $open }) => ($open ? "block" : "none")};
@@ -84,7 +61,6 @@ export function Accordion({
   children,
   onToggle,
   id,
-  theme = "default",
   disableBottomMargin,
   ...rest
 }: Props): React.ReactElement {
@@ -106,10 +82,12 @@ export function Accordion({
 
   return (
     <AccordionElement id={id} {...rest} $noBottomMargin={disableBottomMargin}>
-      <HeadingButton onClick={onToggle} theme={theme} type="button">
-        {icon}
-        <H4 as={`h${headingLevel}`}>{heading}</H4>
-      </HeadingButton>
+      <Heading as={`h${headingLevel}`}>
+        <HeadingButton onClick={onToggle} type="button" aria-expanded={isOpen}>
+          {icon}
+          <HeadingText>{heading}</HeadingText>
+        </HeadingButton>
+      </Heading>
       <Content $open={isOpen}>{children}</Content>
     </AccordionElement>
   );
