@@ -122,7 +122,7 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
 
 function SeriesPageInner({ pk }: { pk: number }) {
   const { t } = useTranslation();
-  const { data, refetch, error, loading } = useSeriesPageQuery({
+  const { data, error, loading } = useSeriesPageQuery({
     variables: { id: createNodeId("ReservationNode", pk) },
   });
   const { reservation } = data ?? {};
@@ -260,7 +260,6 @@ function SeriesPageInner({ pk }: { pk: number }) {
           reservationUnit: reservationUnit.nameFi,
         }),
       });
-      await refetch();
       await router.push(getReservationUrl(first.pk));
     } catch (err) {
       if (err instanceof ApolloError) {
