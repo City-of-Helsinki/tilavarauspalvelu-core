@@ -12,6 +12,12 @@
     "body": "Varauksesi peruuntuu automaattisesti, jos et viimestele sitä {{time}} minuutin kuluessa.",
     "continueButton": "Jatka varaamista"
   },
+  "draftExpiry": {
+    "title": "Viimeistele varaus ajoissa",
+    "body_one": "Aika on varattu sinulle vielä {{count}} minuutin ajan. Sen jälkeen varaus peruuntuu automaattisesti.",
+    "body_other": "Aika on varattu sinulle vielä {{count}} minuutin ajan. Sen jälkeen varaus peruuntuu automaattisesti.",
+    "expired": "Varauksen viimeistelyn aika on päättynyt. Varaus peruuntuu pian automaattisesti. Jos se on jo peruuntunut, tee uusi varaus."
+  },
   "timeZoneDeviation": {
     "title": "Käytät palvelua ulkomailta",
     "body": "Varauskalenterin ajat näytetään paikallisessa aikavyöhykkeessä ({{timeZone}}). Huomioithan aikaeron varausta tehdessäsi."
