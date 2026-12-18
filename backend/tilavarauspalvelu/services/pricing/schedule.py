@@ -187,8 +187,20 @@ def _validate_schedule(*, reservation_unit: ReservationUnit, rows: list[Reservat
         errors += check_pricing_group_coverage(components=group_components, reservation_unit_begin_dates=begin_dates)
 
     if reservation_unit.payment_type in PaymentType.requires_verkkokauppa:
+        # The reservation unit uses a component only if the component is valid on or after the date
+        # when the first new row of its pricing group begins.
+        first_begin_dates: dict[int, datetime.date] = {}
+        for row in new_rows:
+            first_begins = first_begin_dates.get(row.pricing_group_id, row.begins)
+            first_begin_dates[row.pricing_group_id] = min(first_begins, row.begins)
+
+        used_components = [
+            component
+            for component in components
+            if component.valid_until is None or component.valid_until > first_begin_dates[component.pricing_group_id]
+        ]
         errors += check_sales_items_for_online_payments(
-            components=components,
+            components=used_components,
             online_reservation_unit_names=[reservation_unit.name],
         )
 
