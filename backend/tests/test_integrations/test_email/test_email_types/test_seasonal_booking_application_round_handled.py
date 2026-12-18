@@ -233,11 +233,12 @@ def test_seasonal_booking_application_round_handled__send_email__wrong_status(
 @pytest.mark.django_db
 @override_settings(SEND_EMAILS=True)
 @patch_method(SentryLogger.log_message)
+@freeze_time("2024-01-01 12:00:00+02:00")
 def test_seasonal_booking_application_round_handled__send_email__no_recipients(
     outbox: list[EmailMultiAlternatives],
 ) -> None:
     application_round = ApplicationRoundFactory.create_in_status_results_sent()
-    ApplicationFactory.create_in_status_handled(
+    application = ApplicationFactory.create_in_status_handled(
         application_round=application_round, user__email="", contact_person_email=""
     )
 
@@ -249,3 +250,6 @@ def test_seasonal_booking_application_round_handled__send_email__no_recipients(
     assert as_mock(SentryLogger.log_message).call_args.args[0] == (
         "No recipients for the 'send seasonal booking application round handled emails' email"
     )
+
+    application.refresh_from_db()
+    assert application.results_ready_notification_sent_at == local_datetime(2024, 1, 1, 12)
