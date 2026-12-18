@@ -1,10 +1,11 @@
 import dataclasses
-from typing import TYPE_CHECKING, Any
+import enum
+from typing import TYPE_CHECKING
 
 from django.db import transaction
 from rest_framework.exceptions import ErrorDetail, ValidationError
 
-from tilavarauspalvelu.enums import PaymentType, PriceComponentKind
+from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.exceptions import PriceCalculationError
 from tilavarauspalvelu.models import PriceComponent, PricingGroup
 from tilavarauspalvelu.typing import error_codes
@@ -17,20 +18,70 @@ from .sales_items import check_sales_items_for_online_payments
 if TYPE_CHECKING:
     import datetime
     from collections.abc import Collection
+    from decimal import Decimal
 
-    from tilavarauspalvelu.models import PriceOption
+    from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
+    from tilavarauspalvelu.models import PriceOption, SalesItem, TaxLevel
 
     from .application_round_options import RoundOptionError
     from .price_lines import PriceLines
     from .sales_items import SalesItemError
 
 __all__ = [
+    "NewPriceComponentInput",
+    "PriceComponentUpdateInput",
     "PricePreview",
     "PricePreviewError",
+    "Unset",
     "preview_price_component_changes",
     "save_price_component_batch",
     "save_price_component_changes",
 ]
+
+
+class Unset(enum.Enum):
+    """The value of a field that is left out of an update. The field then keeps its saved value."""
+
+    UNSET = enum.auto()
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class NewPriceComponentInput:
+    kind: PriceComponentKind
+    valid_from: datetime.date
+    valid_until: datetime.date | None
+    price_option: PriceOption | None
+    amount: Decimal
+    price_unit: PriceUnit
+    can_apply_for_discount: bool
+    is_adjustable: bool
+    min_total_duration: datetime.timedelta | None
+    max_total_duration: datetime.timedelta | None
+    material_price_description_fi: str
+    material_price_description_en: str
+    material_price_description_sv: str
+    tax_level: TaxLevel
+    sales_item: SalesItem | None
+
+
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class PriceComponentUpdateInput:
+    pk: int
+    kind: PriceComponentKind | Unset
+    valid_from: datetime.date | Unset
+    valid_until: datetime.date | Unset | None
+    price_option: PriceOption | Unset | None
+    amount: Decimal | Unset
+    price_unit: PriceUnit | Unset
+    can_apply_for_discount: bool | Unset
+    is_adjustable: bool | Unset
+    min_total_duration: datetime.timedelta | Unset | None
+    max_total_duration: datetime.timedelta | Unset | None
+    material_price_description_fi: str | Unset | None
+    material_price_description_en: str | Unset | None
+    material_price_description_sv: str | Unset | None
+    tax_level: TaxLevel | Unset
+    sales_item: SalesItem | Unset | None
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -86,11 +137,11 @@ def save_price_component_changes(
 def save_price_component_batch(
     *,
     pricing_group: PricingGroup,
-    component_data: list[dict[str, Any]],
+    component_inputs: list[NewPriceComponentInput | PriceComponentUpdateInput],
     deleted_component_pks: Collection[int],
 ) -> None:
     """
-    Save a batch of changes to the components of a pricing group from the validated input of the batch mutation.
+    Save a batch of changes to the components of a pricing group.
     A field that is left out of a changed component keeps its saved value.
     The rules are the same as in `save_price_component_changes`.
 
@@ -104,7 +155,7 @@ def save_price_component_batch(
         saved_components = _load_saved_components(pricing_group=pricing_group)
         components = _build_components(
             pricing_group=pricing_group,
-            component_data=component_data,
+            component_inputs=component_inputs,
             saved_components=saved_components,
         )
         _save_component_changes(
@@ -118,7 +169,7 @@ def save_price_component_batch(
 def preview_price_component_changes(
     *,
     pricing_group: PricingGroup,
-    component_data: list[dict[str, Any]],
+    component_inputs: list[NewPriceComponentInput | PriceComponentUpdateInput],
     deleted_component_pks: Collection[int],
     price_option: PriceOption | None,
     begin: datetime.datetime,
@@ -130,7 +181,7 @@ def preview_price_component_changes(
     The preview also gives the errors that the save would give for the changed group as a whole,
     such as coverage errors.
 
-    :param component_data: The validated input of the changed and new components, as in a batch save.
+    :param component_inputs: The changed and new components, as in a batch save.
     :param deleted_component_pks: Primary keys of the components to leave out.
     :raises ValidationError: If a component with a pk does not belong to the pricing group,
                              or if a change breaks an edit rule of a component.
@@ -138,7 +189,7 @@ def preview_price_component_changes(
     saved_components = _load_saved_components(pricing_group=pricing_group)
     components = _build_components(
         pricing_group=pricing_group,
-        component_data=component_data,
+        component_inputs=component_inputs,
         saved_components=saved_components,
     )
     _validate_component_edits(
@@ -239,74 +290,100 @@ def _load_saved_components(*, pricing_group: PricingGroup) -> dict[int, PriceCom
 def _build_components(
     *,
     pricing_group: PricingGroup,
-    component_data: list[dict[str, Any]],
+    component_inputs: list[NewPriceComponentInput | PriceComponentUpdateInput],
     saved_components: dict[int, PriceComponent],
 ) -> list[PriceComponent]:
     components: list[PriceComponent] = []
-    for data in component_data:
-        pk: int | None = data.get("pk")
-        saved_component = saved_components.get(pk) if pk is not None else None
+    for component_input in component_inputs:
+        if isinstance(component_input, NewPriceComponentInput):
+            component = PriceComponent(
+                pricing_group=pricing_group,
+                kind=component_input.kind,
+                valid_from=component_input.valid_from,
+                valid_until=component_input.valid_until,
+                price_option=component_input.price_option,
+                amount=component_input.amount,
+                price_unit=component_input.price_unit,
+                can_apply_for_discount=component_input.can_apply_for_discount,
+                is_adjustable=component_input.is_adjustable,
+                min_total_duration=component_input.min_total_duration,
+                max_total_duration=component_input.max_total_duration,
+                material_price_description_fi=component_input.material_price_description_fi,
+                material_price_description_en=component_input.material_price_description_en,
+                material_price_description_sv=component_input.material_price_description_sv,
+                tax_level=component_input.tax_level,
+                sales_item=component_input.sales_item,
+            )
+            components.append(component)
+            continue
 
-        # The input validation checks the required fields only for a component without a pk.
-        if pk is not None and saved_component is None:
-            msg = f"Price component {pk} does not belong to this pricing group."
+        saved_component = saved_components.get(component_input.pk)
+        if saved_component is None:
+            msg = f"Price component {component_input.pk} does not belong to this pricing group."
             raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
 
-        # A field that is left out of an update keeps its saved value.
-        if saved_component is not None:
-            component = PriceComponent(
-                pk=saved_component.pk,
-                pricing_group=pricing_group,
-                kind=data.get("kind", saved_component.kind),
-                valid_from=data.get("valid_from", saved_component.valid_from),
-                valid_until=data.get("valid_until", saved_component.valid_until),
-                price_option=data.get("price_option", saved_component.price_option),
-                amount=data.get("amount", saved_component.amount),
-                price_unit=data.get("price_unit", saved_component.price_unit),
-                can_apply_for_discount=data.get("can_apply_for_discount", saved_component.can_apply_for_discount),
-                is_adjustable=data.get("is_adjustable", saved_component.is_adjustable),
-                min_total_duration=data.get("min_total_duration", saved_component.min_total_duration),
-                max_total_duration=data.get("max_total_duration", saved_component.max_total_duration),
-                material_price_description_fi=data.get(
-                    "material_price_description_fi",
-                    saved_component.material_price_description_fi,
-                ),
-                material_price_description_en=data.get(
-                    "material_price_description_en",
-                    saved_component.material_price_description_en,
-                ),
-                material_price_description_sv=data.get(
-                    "material_price_description_sv",
-                    saved_component.material_price_description_sv,
-                ),
-                tax_level=data.get("tax_level", saved_component.tax_level),
-                sales_item=data.get("sales_item", saved_component.sales_item),
-            )
+        kind = _given_or_saved(given=component_input.kind, saved=saved_component.kind)
+        valid_from = _given_or_saved(given=component_input.valid_from, saved=saved_component.valid_from)
+        valid_until = _given_or_saved(given=component_input.valid_until, saved=saved_component.valid_until)
+        price_option = _given_or_saved(given=component_input.price_option, saved=saved_component.price_option)
+        amount = _given_or_saved(given=component_input.amount, saved=saved_component.amount)
+        price_unit = _given_or_saved(given=component_input.price_unit, saved=saved_component.price_unit)
+        can_apply_for_discount = _given_or_saved(
+            given=component_input.can_apply_for_discount,
+            saved=saved_component.can_apply_for_discount,
+        )
+        is_adjustable = _given_or_saved(given=component_input.is_adjustable, saved=saved_component.is_adjustable)
+        min_total_duration = _given_or_saved(
+            given=component_input.min_total_duration,
+            saved=saved_component.min_total_duration,
+        )
+        max_total_duration = _given_or_saved(
+            given=component_input.max_total_duration,
+            saved=saved_component.max_total_duration,
+        )
+        material_price_description_fi = _given_or_saved(
+            given=component_input.material_price_description_fi,
+            saved=saved_component.material_price_description_fi,
+        )
+        material_price_description_en = _given_or_saved(
+            given=component_input.material_price_description_en,
+            saved=saved_component.material_price_description_en,
+        )
+        material_price_description_sv = _given_or_saved(
+            given=component_input.material_price_description_sv,
+            saved=saved_component.material_price_description_sv,
+        )
+        tax_level = _given_or_saved(given=component_input.tax_level, saved=saved_component.tax_level)
+        sales_item = _given_or_saved(given=component_input.sales_item, saved=saved_component.sales_item)
 
-        else:
-            component = PriceComponent(
-                pk=pk,
-                pricing_group=pricing_group,
-                kind=data.get("kind", PriceComponentKind.BASE),
-                valid_from=data["valid_from"],
-                valid_until=data.get("valid_until"),
-                price_option=data.get("price_option"),
-                amount=data["amount"],
-                price_unit=data["price_unit"],
-                can_apply_for_discount=data.get("can_apply_for_discount", False),
-                is_adjustable=data.get("is_adjustable", True),
-                min_total_duration=data.get("min_total_duration"),
-                max_total_duration=data.get("max_total_duration"),
-                material_price_description_fi=data.get("material_price_description_fi", ""),
-                material_price_description_en=data.get("material_price_description_en", ""),
-                material_price_description_sv=data.get("material_price_description_sv", ""),
-                tax_level=data["tax_level"],
-                sales_item=data.get("sales_item"),
-            )
-
+        component = PriceComponent(
+            pk=saved_component.pk,
+            pricing_group=pricing_group,
+            kind=kind,
+            valid_from=valid_from,
+            valid_until=valid_until,
+            price_option=price_option,
+            amount=amount,
+            price_unit=price_unit,
+            can_apply_for_discount=can_apply_for_discount,
+            is_adjustable=is_adjustable,
+            min_total_duration=min_total_duration,
+            max_total_duration=max_total_duration,
+            material_price_description_fi=material_price_description_fi,
+            material_price_description_en=material_price_description_en,
+            material_price_description_sv=material_price_description_sv,
+            tax_level=tax_level,
+            sales_item=sales_item,
+        )
         components.append(component)
 
     return components
+
+
+def _given_or_saved[T](*, given: T | Unset, saved: T) -> T:
+    if isinstance(given, Unset):
+        return saved
+    return given
 
 
 def _validate_component_edits(

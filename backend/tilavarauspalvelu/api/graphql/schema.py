@@ -151,6 +151,7 @@ from .queries import (
     UserNode,
 )
 from .types.payment_order.permissions import PaymentOrderPermission
+from .types.price_component.serializers import build_price_component_inputs
 from .types.reservation_cancel_reason.types import CancelReasonDict
 
 if TYPE_CHECKING:
@@ -423,7 +424,7 @@ class Query(graphene.ObjectType):
             serializer.is_valid(raise_exception=True)
             return preview_price_component_changes(
                 pricing_group=pricing_group,
-                component_data=serializer.validated_data.get("components", []),
+                component_inputs=build_price_component_inputs(serializer.validated_data.get("components", [])),
                 deleted_component_pks=serializer.validated_data.get("deleted_components", []),
                 price_option=price_option_instance,
                 begin=begins_at,
