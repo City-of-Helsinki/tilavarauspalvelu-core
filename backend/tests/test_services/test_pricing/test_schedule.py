@@ -1,10 +1,13 @@
 import datetime
+from typing import TYPE_CHECKING
 
 import pytest
+from auditlog.models import LogEntry
+from auditlog.registry import auditlog
 from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PaymentType
-from tilavarauspalvelu.models import ReservationUnit, ReservationUnitPricingGroup
+from tilavarauspalvelu.models import PricingGroup, ReservationUnit, ReservationUnitPricingGroup
 from tilavarauspalvelu.services.pricing.schedule import ScheduledPricingGroup, save_pricing_group_schedule
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
@@ -13,14 +16,60 @@ from tests.factories import (
     PriceComponentFactory,
     PricingGroupFactory,
     ReservationUnitFactory,
+    ReservationUnitPricingGroupFactory,
     UnitFactory,
     UnitGroupFactory,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from pytest_django import Settings
 
 # Applied to all tests
 pytestmark = [
     pytest.mark.django_db,
 ]
+
+
+# ── Helpers ──
+
+
+@pytest.fixture
+def pricing_group_audit_logging(settings: Settings) -> Generator[None]:
+    """Register pricing groups and their rows for audit logging, and unregister them after the test."""
+    settings.AUDIT_LOGGING_ENABLED = True
+    auditlog.register(PricingGroup)
+    auditlog.register(ReservationUnitPricingGroup)
+    try:
+        yield
+    finally:
+        auditlog.unregister(ReservationUnitPricingGroup)
+        auditlog.unregister(PricingGroup)
+
+
+# ── Removed rows ──
+
+
+@pytest.mark.usefixtures("pricing_group_audit_logging")
+def test_save_pricing_group_schedule__removed_row_and_unused_own_group_get_audit_log_entries() -> None:
+    reservation_unit = ReservationUnitFactory.create_paid_on_site(unit=UnitFactory.create())
+    future_own_group = PricingGroupFactory.create(unit_group=None)
+    future_row = ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=future_own_group,
+        begins=local_date() + datetime.timedelta(days=30),
+    )
+
+    save_pricing_group_schedule(reservation_unit=reservation_unit, scheduled_pricing_groups=[])
+
+    assert not ReservationUnitPricingGroup.objects.filter(pk=future_row.pk).exists()
+    assert not PricingGroup.objects.filter(pk=future_own_group.pk).exists()
+
+    row_entries = LogEntry.objects.get_for_object(future_row).filter(action=LogEntry.Action.DELETE)
+    assert row_entries.count() == 1
+    group_entries = LogEntry.objects.get_for_object(future_own_group).filter(action=LogEntry.Action.DELETE)
+    assert group_entries.count() == 1
 
 
 # ── Sales items ──

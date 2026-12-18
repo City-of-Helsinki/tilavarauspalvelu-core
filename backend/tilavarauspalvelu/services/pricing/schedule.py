@@ -124,9 +124,10 @@ def save_pricing_group_schedule(
         kept_row_pks = {row.pk for row in new_future_rows if row.pk is not None}
         removed_rows = [row for row in future_rows if row.pk not in kept_row_pks]
 
+        removed_row_pks = [row.pk for row in removed_rows]
+        ReservationUnitPricingGroup.objects.filter(pk__in=removed_row_pks).delete()
+
         # Save one by one, so that the audit log gets an entry for every row.
-        for row in removed_rows:
-            row.delete()
         for row in new_future_rows:
             if row.pk is None:
                 row.save()
@@ -234,6 +235,4 @@ def _delete_unused_own_pricing_groups(*, pricing_group_pks: set[int]) -> None:
         .exclude(models.Exists(rows))
         .exclude(models.Exists(price_lines))
     )
-    # Delete one by one, so that the audit log gets an entry for every group.
-    for pricing_group in unused_pricing_groups:
-        pricing_group.delete()
+    unused_pricing_groups.delete()
