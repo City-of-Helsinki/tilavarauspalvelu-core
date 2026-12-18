@@ -346,6 +346,34 @@ def test_reservation_unit__pricing_schedule__past_component_needs_no_sales_item(
     assert schedule_rows(reservation_unit)[-1] == (shared_group.pk, switch_date)
 
 
+def test_reservation_unit__pricing_schedule__component_that_ends_before_begin_needs_no_sales_item(
+    graphql: GraphQLClient,
+) -> None:
+    today = local_date()
+    reservation_unit = ReservationUnitFactory.create_paid_in_webshop(unit=UnitFactory.create())
+    shared_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[reservation_unit.unit]))
+    component_end = today + datetime.timedelta(days=10)
+    PriceComponentFactory.create(
+        pricing_group=shared_group,
+        valid_from=datetime.date(2021, 1, 1),
+        valid_until=component_end,
+        sales_item=None,
+    )
+    PriceComponentFactory.create(
+        pricing_group=shared_group,
+        valid_from=component_end,
+        sales_item=SalesItemFactory.create(),
+    )
+    graphql.login_with_superuser()
+
+    switch_date = today + datetime.timedelta(days=30)
+    input_data = {"pk": reservation_unit.pk, "scheduledPricingGroups": [scheduled(shared_group, switch_date)]}
+    response = graphql(SCHEDULE_PRICING_GROUPS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is False, response
+    assert schedule_rows(reservation_unit)[-1] == (shared_group.pk, switch_date)
+
+
 def test_reservation_unit__pricing_schedule__on_site_payment_needs_no_sales_items(graphql: GraphQLClient) -> None:
     reservation_unit = create_reservation_unit()
     assert reservation_unit.payment_type == PaymentType.ON_SITE
