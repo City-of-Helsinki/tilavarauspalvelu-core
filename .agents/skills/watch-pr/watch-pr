@@ -62,6 +62,8 @@ subscription_file="$state_file.subscription"
 events_file="$state_file.events"
 listener_log="$state_file.listener"
 listener_pid=""
+# The number of event lines before the last pass. Events after it wake the next wait.
+events_seen=0
 
 now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 log() { echo "$(now_iso) $*" >&2; }
@@ -520,10 +522,9 @@ delete_subscription() {
 
 # Waits for an event, or for EVENT_SWEEP_SECONDS. Returns 1 when the listener stopped and could not start again.
 wait_for_event() {
-  local seen deadline
+  local seen="$events_seen" deadline
   # "stop" removes the files. The next pass then ends the watch.
   [[ -f "$state_file" && -f "$events_file" ]] || return 0
-  seen="$(wc -l < "$events_file")"
   deadline=$(( $(date +%s) + EVENT_SWEEP_SECONDS ))
   while (( $(date +%s) < deadline )); do
     [[ -f "$state_file" && -f "$events_file" ]] || return 0
@@ -583,6 +584,11 @@ case "$command" in
       fi
     fi
     while true; do
+      # Count before the pass, so that an event during the pass wakes the next wait.
+      events_seen=0
+      if [[ -f "$events_file" ]]; then
+        events_seen="$(wc -l < "$events_file")"
+      fi
       pass
       if [[ "$events" == "1" ]]; then
         if ! wait_for_event; then
