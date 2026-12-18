@@ -67,6 +67,18 @@ def save_pricing_group_schedule(
             .select_related("pricing_group")
             .order_by("begins")
         )
+
+        # Lock the saved and the scheduled pricing groups, so that a batch save of their components
+        # cannot pass at the same time, and cannot save components to an own pricing group that this save deletes.
+        saved_pricing_group_pks = {row.pricing_group_id for row in saved_rows}
+        scheduled_pricing_group_pks = {
+            scheduled_pricing_group.pricing_group.pk for scheduled_pricing_group in scheduled_pricing_groups
+        }
+        locked_pricing_groups = PricingGroup.objects.select_for_update().filter(
+            pk__in=saved_pricing_group_pks | scheduled_pricing_group_pks
+        )
+        list(locked_pricing_groups.order_by("pk"))
+
         past_rows = [row for row in saved_rows if row.begins <= today]
         future_rows = [row for row in saved_rows if row.begins > today]
 
