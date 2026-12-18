@@ -95,6 +95,31 @@ def test_reservation_unit__query__unit_admin_sees_shared_pricing_group(graphql: 
     }
 
 
+def test_reservation_unit__query__shared_pricing_group_permissions_do_not_query_per_row(
+    graphql: GraphQLClient,
+) -> None:
+    today = local_date()
+    unit = UnitFactory.create()
+    reservation_unit = ReservationUnitFactory.create(unit=unit)
+    unit_group = UnitGroupFactory.create(units=[unit])
+    for days in [10, 20, 30]:
+        ReservationUnitPricingGroupFactory.create(
+            reservation_unit=reservation_unit,
+            pricing_group=PricingGroupFactory.create(unit_group=unit_group),
+            begins=today + datetime.timedelta(days=days),
+        )
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    fields = "reservationUnitPricingGroups { pricingGroup { pk } }"
+    query = reservation_unit_query(fields=fields, id=to_global_id("ReservationUnitNode", reservation_unit.pk))
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert len(response.first_query_object["reservationUnitPricingGroups"]) == 3
+    response.assert_query_count(9)
+
+
 def test_reservation_unit__query__anonymous_user_cannot_see_pricing_group(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create()
     ReservationUnitPricingGroupFactory.create(reservation_unit=reservation_unit)

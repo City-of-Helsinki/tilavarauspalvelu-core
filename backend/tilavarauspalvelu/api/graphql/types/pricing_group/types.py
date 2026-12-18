@@ -4,17 +4,16 @@ import graphene
 from django.db import models
 from graphene_django_extensions import DjangoNode
 from query_optimizer import ManuallyOptimizedField
+from query_optimizer.optimizer import QueryOptimizer
 
 from tilavarauspalvelu.api.graphql.types.reservation_price_line.types import ReservationPriceType
-from tilavarauspalvelu.models import PricingGroup, ReservationUnitPricingGroup
+from tilavarauspalvelu.models import PricingGroup, ReservationUnitPricingGroup, Unit, UnitGroup
 from tilavarauspalvelu.typing import AnyUser
 
 from .filtersets import PricingGroupFilterSet
 from .permissions import PricingGroupPermission
 
 if TYPE_CHECKING:
-    from query_optimizer.optimizer import QueryOptimizer
-
     from tilavarauspalvelu.services.pricing.changes import PricePreview, PricePreviewError
     from tilavarauspalvelu.services.pricing.price_lines import PriceLines
     from tilavarauspalvelu.typing import GQLInfo
@@ -45,6 +44,28 @@ class PricingGroupNode(DjangoNode[PricingGroup, AnyUser]):
         ]
         permission_classes = [PricingGroupPermission]
         filterset_class = PricingGroupFilterSet
+
+    @classmethod
+    def pre_optimization_hook(cls, queryset: models.QuerySet, optimizer: QueryOptimizer) -> models.QuerySet:
+        # The permission check reads the units of the unit group and their unit groups.
+        unit_group_optimizer = optimizer.get_or_set_child_optimizer(
+            name="unit_group",
+            optimizer=QueryOptimizer(UnitGroup, optimizer.info, name="unit_group", parent=optimizer),
+        )
+        unit_group_optimizer.only_fields.append("id")
+        units_optimizer = unit_group_optimizer.get_or_set_child_optimizer(
+            name="units",
+            optimizer=QueryOptimizer(Unit, optimizer.info, name="units", parent=unit_group_optimizer),
+            set_as="prefetch_related",
+        )
+        units_optimizer.only_fields.append("id")
+        unit_groups_optimizer = units_optimizer.get_or_set_child_optimizer(
+            name="unit_groups",
+            optimizer=QueryOptimizer(UnitGroup, optimizer.info, name="unit_groups", parent=units_optimizer),
+            set_as="prefetch_related",
+        )
+        unit_groups_optimizer.only_fields.append("id")
+        return queryset
 
     @staticmethod
     def optimize_is_in_use(queryset: models.QuerySet, optimizer: QueryOptimizer) -> models.QuerySet:
