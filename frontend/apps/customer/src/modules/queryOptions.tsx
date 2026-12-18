@@ -18,7 +18,7 @@ type CurrentOptionValues = Readonly<{
 export async function queryOptions(
   apolloClient: ApolloClient<unknown>,
   locale: string,
-  currentValues: CurrentOptionValues = {}
+  currentValueRecord: CurrentOptionValues = {}
 ): Promise<Readonly<OptionsRecord>> {
   const { data } = await apolloClient.query<OptionsQuery, OptionsQueryVariables>({
     query: OptionsDocument,
@@ -26,11 +26,11 @@ export async function queryOptions(
   });
 
   const reservationPurposes = uniqBy(
-    filterNonNullable([...(data.reservationPurposesAll ?? []), currentValues.purpose]),
+    filterNonNullable([...(data.reservationPurposesAll ?? []), currentValueRecord.purpose]),
     (purpose) => purpose.pk
   );
   const ageGroups = uniqBy(
-    filterNonNullable([...(data.ageGroupsAll ?? []), currentValues.ageGroup]),
+    filterNonNullable([...(data.ageGroupsAll ?? []), currentValueRecord.ageGroup]),
     (ageGroup) => ageGroup.pk
   );
   if (!ageGroups || ageGroups.length === 0) {

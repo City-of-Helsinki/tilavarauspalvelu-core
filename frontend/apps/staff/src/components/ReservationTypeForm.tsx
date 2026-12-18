@@ -80,7 +80,7 @@ type ReservationTypeFormProps = {
   disableBufferToggle?: boolean;
   disableTypeSelect?: boolean;
   // The values that the reservation has now. They stay options, even when they are archived.
-  currentOptions?: Partial<OptionsRecord>;
+  currentOptionRecord?: Partial<OptionsRecord>;
 };
 
 export function ReservationTypeForm({
@@ -88,7 +88,7 @@ export function ReservationTypeForm({
   children,
   disableBufferToggle,
   disableTypeSelect,
-  currentOptions,
+  currentOptionRecord,
 }: ReservationTypeFormProps): ReactElement | null {
   const { t } = useTranslation();
 
@@ -102,8 +102,8 @@ export function ReservationTypeForm({
   const { ageGroups, reservationPurposes } = useFilterOptions();
 
   const options: OptionsRecord = {
-    ageGroup: uniqBy([...ageGroups, ...(currentOptions?.ageGroup ?? [])], (option) => option.value),
-    purpose: uniqBy([...reservationPurposes, ...(currentOptions?.purpose ?? [])], (option) => option.value),
+    ageGroup: uniqBy([...ageGroups, ...(currentOptionRecord?.ageGroup ?? [])], (option) => option.value),
+    purpose: uniqBy([...reservationPurposes, ...(currentOptionRecord?.purpose ?? [])], (option) => option.value),
   };
 
   const showAuthWarning =

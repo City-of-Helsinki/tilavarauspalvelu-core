@@ -74,7 +74,7 @@ function Page1({
 
   // The values that the sections have now stay options, even when they are archived.
   const sectionList = application.applicationSections ?? [];
-  const currentAgeGroupOptions = filterNonNullable(sectionList.map((section) => section.ageGroup)).map((ageGroup) => ({
+  const currentAgeGroupOptionList = filterNonNullable(sectionList.map((section) => section.ageGroup)).map((ageGroup) => ({
     value: ageGroup.pk ?? 0,
     label: `${ageGroup.minimum} - ${ageGroup.maximum ?? ""}`,
   }));
@@ -90,7 +90,7 @@ function Page1({
   const options = {
     ...optionsOrig,
     units: optionsOrig.units.filter((u) => unitsInApplicationRound.includes(u.value)),
-    ageGroups: uniqBy([...optionsOrig.ageGroups, ...currentAgeGroupOptions], (option) => option.value),
+    ageGroups: uniqBy([...optionsOrig.ageGroups, ...currentAgeGroupOptionList], (option) => option.value),
   };
   // The reservation units selected on the round page come only from the URL, and they are saved only on submit.
   // Do not keep them in localStorage or similar, because that state goes stale and its bugs are hard to track.

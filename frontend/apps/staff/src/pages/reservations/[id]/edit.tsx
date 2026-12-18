@@ -103,7 +103,7 @@ function EditReservation({
 
   const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
   const { purpose, ageGroup } = reservation;
-  const currentOptions = {
+  const currentOptionRecord = {
     purpose: purpose != null ? [{ value: purpose.pk ?? 0, label: purpose.nameFi ?? "" }] : [],
     ageGroup:
       ageGroup != null ? [{ value: ageGroup.pk ?? 0, label: `${ageGroup.minimum} - ${ageGroup.maximum ?? ""}` }] : [],
@@ -114,7 +114,7 @@ function EditReservation({
       <Flex as="form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <ReservationTypeForm
           reservationUnit={reservationUnit}
-          currentOptions={currentOptions}
+          currentOptionRecord={currentOptionRecord}
           disableBufferToggle
           // backend doesn't allow changing type for series but does allow it for single reservations
           disableTypeSelect={reservation.reservationSeries?.pk != null}
