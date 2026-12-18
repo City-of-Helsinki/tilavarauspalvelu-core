@@ -227,3 +227,53 @@ def test_pricing_group__query__admin_of_other_unit_is_denied_own_group(graphql: 
     response = graphql(query)
 
     assert response.error_message() == "No permission to access node."
+
+
+def test_pricing_group__query__unit_group_admin_sees_own_group_of_reservation_unit(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    unit_group = UnitGroupFactory.create(units=[unit])
+    row = ReservationUnitPricingGroupFactory.create(reservation_unit=ReservationUnitFactory.create(unit=unit))
+    user = UserFactory.create_with_unit_role(unit_groups=[unit_group], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    query = pricing_group_query(fields="pk", id=to_global_id("PricingGroupNode", row.pricing_group.pk))
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert response.first_query_object == {"pk": row.pricing_group.pk}
+
+
+def test_pricing_group__query__unit_admin_sees_own_group_used_only_in_past(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    row = ReservationUnitPricingGroupFactory.create(
+        reservation_unit=ReservationUnitFactory.create(unit=unit),
+        begins=local_date() - datetime.timedelta(days=30),
+    )
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=row.reservation_unit,
+        begins=local_date() - datetime.timedelta(days=10),
+    )
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    query = pricing_group_query(fields="pk", id=to_global_id("PricingGroupNode", row.pricing_group.pk))
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert response.first_query_object == {"pk": row.pricing_group.pk}
+
+
+def test_pricing_group__query__unit_admin_is_denied_own_group_also_used_in_other_unit(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    row = ReservationUnitPricingGroupFactory.create(reservation_unit=ReservationUnitFactory.create(unit=unit))
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=ReservationUnitFactory.create(),
+        pricing_group=row.pricing_group,
+    )
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    query = pricing_group_query(fields="pk", id=to_global_id("PricingGroupNode", row.pricing_group.pk))
+    response = graphql(query)
+
+    assert response.error_message() == "No permission to access node."
