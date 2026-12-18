@@ -18,6 +18,7 @@ class PriceComponentFactory(GenericDjangoModelFactory[PriceComponent]):
 
     pricing_group = ForeignKeyFactory("tests.factories.PricingGroupFactory", required=True)
     kind = PriceComponentKind.BASE
+    description = ""
 
     valid_from = datetime.date(2021, 1, 1)
     valid_until = None
