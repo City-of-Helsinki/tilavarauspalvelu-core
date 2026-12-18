@@ -37,6 +37,7 @@ from tilavarauspalvelu.management.commands.data_creation.create_pricing_groups i
 from tilavarauspalvelu.management.commands.data_creation.utils import get_image_path, turn_off_signal_updates
 from tilavarauspalvelu.models import (
     AffectingTimeSpan,
+    AgeGroup,
     AllocatedTimeSlot,
     Application,
     ApplicationRound,
@@ -72,7 +73,14 @@ from tilavarauspalvelu.models import (
     User,
 )
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import local_add_days, local_date, local_date_of, local_datetime
+from utils.date_utils import (
+    local_add_days,
+    local_combine,
+    local_date,
+    local_date_of,
+    local_datetime,
+    next_date_matching_weekday,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -105,6 +113,8 @@ def create_robot_test_data() -> None:
         create_reservation_units()
         create_application_rounds()
         create_paid_application_rounds_in_allocation()
+        create_application_rounds_for_staff_tests()
+        create_handled_application_round()
         create_past_reservations()
         create_permissions()
 
@@ -113,7 +123,9 @@ def create_robot_test_data() -> None:
     ReservationUnitHierarchy.refresh()
     AffectingTimeSpan.refresh()
 
-    robot_reservation_units = ReservationUnit.objects.filter(unit__tprek_id="71677")
+    robot_reservation_units = ReservationUnit.objects.filter(
+        models.Q(unit__tprek_id="71677") | models.Q(unit__name_fi="Harakka, lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    )
     robot_reservation_units.update_search_vectors()
 
 
@@ -130,11 +142,18 @@ def remove_existing_data() -> None:
             "Kausivaraus (AUTOMAATIO TESTI ÄLÄ POISTA)",
             "Maksullinen kausivaraus käsittelyyn 1 (AUTOMAATIOTESTI ÄLÄ POISTA)",
             "Maksullinen kausivaraus käsittelyyn 2 (AUTOMAATIOTESTI ÄLÄ POISTA)",
+            "Kausivaraus käsittelyyn, suodattimet (AUTOMAATIOTESTI ÄLÄ POISTA)",
+            "Kausivaraus käsittelyyn, muutokset (AUTOMAATIOTESTI ÄLÄ POISTA)",
+            "Käsitelty kausivaraus (AUTOMAATIOTESTI ÄLÄ POISTA)",
         ]
     )
 
-    reservation_units = ReservationUnit.objects.filter(unit=harakka)
-    spaces = Space.objects.filter(unit=harakka)
+    # Lintutorni is a unit apart from Harakka, made and removed with it.
+    units = Unit.objects.filter(
+        models.Q(pk=harakka.pk) | models.Q(name_fi="Harakka, lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    )
+    reservation_units = ReservationUnit.objects.filter(unit__in=units)
+    spaces = Space.objects.filter(unit__in=units)
 
     sq = Subquery(reservation_units.values("id"))
     reservations = Reservation.objects.filter(reservation_unit__in=sq)
@@ -142,7 +161,7 @@ def remove_existing_data() -> None:
     allocation = AllocatedTimeSlot.objects.filter(reservation_unit_option__reservation_unit__in=sq)
     options = ReservationUnitOption.objects.filter(reservation_unit__in=sq)
 
-    # The applications that chose a Harakka reservation unit, and the applications of the e2e test rounds.
+    # The applications that chose one of these reservation units, and the applications of the e2e test rounds.
     # Collected before the options are deleted, since the filter goes through them.
     applications = Application.objects.filter(
         models.Q(application_sections__reservation_unit_options__reservation_unit__in=sq)
@@ -165,7 +184,7 @@ def remove_existing_data() -> None:
     application_rounds.delete()
     reservation_units.delete()
     PricingGroup.objects.filter(id__in=own_pricing_group_ids).delete()
-    harakka.delete()
+    units.delete()
 
     UnitGroup.objects.filter(name_fi="Automaatiotestit (Älä poista)").delete()
 
@@ -3041,7 +3060,7 @@ def create_reservation_units() -> None:
     # SEASONAL BOOKING, NOT USED BY E2E TESTS
     # ------------------------------------------------------------------------------------------------------------
 
-    # No application round in this file has these units.
+    # No application round in this file has this unit.
     _kausivarausyksikko_yrjo = ReservationUnit.objects.create(
         #
         # IDs
@@ -3196,6 +3215,11 @@ def create_reservation_units() -> None:
         reservable_times=[TimeSlotDB(begin="12:00:00", end="14:00:00")],
     )
 
+    # ------------------------------------------------------------------------------------------------------------
+    # SEASONAL BOOKING, E2E STAFF TESTS OF APPLICATION ROUNDS IN ALLOCATION
+    # ------------------------------------------------------------------------------------------------------------
+
+    # Kalevi, Piitu, Kalevin osa and Lintutorni are the units of the application rounds for the staff tests.
     _kausivarausyksikko_kalevi = ReservationUnit.objects.create(
         #
         # IDs
@@ -3503,6 +3527,348 @@ def create_reservation_units() -> None:
         is_closed=False,
         reservable_times=[TimeSlotDB(begin="16:00:00", end="18:00:00")],
     )
+
+    # Its space is a part of Kalevi's space, so an allocation in either one blocks the same time in the other.
+    _kausivarausyksikko_kalevin_osa = ReservationUnit.objects.create(
+        #
+        # IDs
+        ext_uuid="87ef9b9d-39ca-4a0b-8016-c35582759e16",
+        #
+        # Strings
+        name="KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        description="Kuvaus",
+        description_en="Kuvaus EN",
+        description_sv="Kuvaus SV",
+        contact_information="",
+        notes_when_applying="",
+        notes_when_applying_en="",
+        notes_when_applying_sv="",
+        reservation_pending_instructions="",
+        reservation_pending_instructions_en="",
+        reservation_pending_instructions_sv="",
+        reservation_confirmed_instructions="",
+        reservation_confirmed_instructions_en="",
+        reservation_confirmed_instructions_sv="",
+        reservation_cancelled_instructions="",
+        reservation_cancelled_instructions_en="",
+        reservation_cancelled_instructions_sv="",
+        #
+        # Integers
+        surface_area=30,
+        min_persons=1,
+        max_persons=10,
+        max_reservations_per_user=None,
+        reservations_min_days_before=0,
+        reservations_max_days_before=0,
+        #
+        # Datetime
+        reservation_begins_at=None,
+        reservation_ends_at=None,
+        publish_begins_at=None,
+        publish_ends_at=None,
+        min_reservation_duration=datetime.timedelta(),
+        max_reservation_duration=datetime.timedelta(),
+        buffer_time_before=datetime.timedelta(),
+        buffer_time_after=datetime.timedelta(),
+        #
+        # Booleans
+        is_draft=False,
+        is_archived=False,
+        require_adult_reservee=False,
+        require_reservation_handling=False,
+        reservation_block_whole_day=False,
+        payment_type=None,
+        #
+        # Enums
+        authentication=AuthenticationType.WEAK,
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        reservation_kind=ReservationKind.SEASON,
+        reservation_form=ReservationFormType.CONTACT_INFO_FORM,
+        #
+        # Lists
+        search_terms=[],
+        #
+        # Many-to-One related
+        unit=harakka,
+        origin_hauki_resource=None,
+        reservation_unit_type=kokoustila,
+        cancellation_rule=peruutus_alkuun_asti,
+        cancellation_terms=None,
+        service_specific_terms=None,
+        pricing_terms=None,
+        payment_terms=None,
+        payment_product=None,
+        payment_merchant=None,
+        payment_accounting=None,
+    )
+    _kausivarausyksikko_kalevin_osa_space = Space.objects.create(
+        name="KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=30,
+        max_persons=10,
+        parent=_kausivarausyksikko_kalevi_space,
+        unit=harakka,
+    )
+    _kausivarausyksikko_kalevin_osa.spaces.set([
+        _kausivarausyksikko_kalevin_osa_space,
+    ])
+    create_own_prices([
+        OwnPrice(
+            reservation_unit=_kausivarausyksikko_kalevin_osa,
+            begins=local_date(2025, 6, 12),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(0),
+            tax_level=veroton_verotaso,
+            can_apply_for_discount=False,
+        ),
+    ])
+    _kausivarausyksikko_kalevin_osa_access_type = ReservationUnitAccessType.objects.create(
+        reservation_unit=_kausivarausyksikko_kalevin_osa,
+        begin_date=local_date(2025, 6, 12),
+        access_type=AccessType.UNRESTRICTED,
+    )
+    for weekday in Weekday:
+        ApplicationRoundTimeSlot.objects.create(
+            reservation_unit=_kausivarausyksikko_kalevin_osa,
+            weekday=weekday,
+            is_closed=False,
+            reservable_times=[TimeSlotDB(begin="08:00:00", end="20:00:00")],
+        )
+
+    # A unit of its own, apart from Harakka. A handler whose role is only in Harakka
+    # doesn't see the applications that chose only this unit's reservation unit.
+    lintutorni = Unit.objects.create(
+        name="Harakka, lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        description="Lintutornista näkee saaren pesimälinnuston.",
+        address_street="Harakka",
+        address_zip="00140",
+        address_city="Helsinki",
+        allow_permissions_from_ad_groups=False,
+    )
+    _kausivarausyksikko_lintutorni = ReservationUnit.objects.create(
+        #
+        # IDs
+        ext_uuid="71491384-bee6-4506-bbd8-74710d0f0a12",
+        #
+        # Strings
+        name="KAUSIVARAUS yksikkö Lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="KAUSIVARAUS yksikkö Lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="KAUSIVARAUS yksikkö Lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        description="Kuvaus",
+        description_en="Kuvaus EN",
+        description_sv="Kuvaus SV",
+        contact_information="",
+        notes_when_applying="",
+        notes_when_applying_en="",
+        notes_when_applying_sv="",
+        reservation_pending_instructions="",
+        reservation_pending_instructions_en="",
+        reservation_pending_instructions_sv="",
+        reservation_confirmed_instructions="",
+        reservation_confirmed_instructions_en="",
+        reservation_confirmed_instructions_sv="",
+        reservation_cancelled_instructions="",
+        reservation_cancelled_instructions_en="",
+        reservation_cancelled_instructions_sv="",
+        #
+        # Integers
+        surface_area=20,
+        min_persons=1,
+        max_persons=10,
+        max_reservations_per_user=None,
+        reservations_min_days_before=0,
+        reservations_max_days_before=0,
+        #
+        # Datetime
+        reservation_begins_at=None,
+        reservation_ends_at=None,
+        publish_begins_at=None,
+        publish_ends_at=None,
+        min_reservation_duration=datetime.timedelta(),
+        max_reservation_duration=datetime.timedelta(),
+        buffer_time_before=datetime.timedelta(),
+        buffer_time_after=datetime.timedelta(),
+        #
+        # Booleans
+        is_draft=False,
+        is_archived=False,
+        require_adult_reservee=False,
+        require_reservation_handling=False,
+        reservation_block_whole_day=False,
+        payment_type=None,
+        #
+        # Enums
+        authentication=AuthenticationType.WEAK,
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        reservation_kind=ReservationKind.SEASON,
+        reservation_form=ReservationFormType.CONTACT_INFO_FORM,
+        #
+        # Lists
+        search_terms=[],
+        #
+        # Many-to-One related
+        unit=lintutorni,
+        origin_hauki_resource=None,
+        reservation_unit_type=kokoustila,
+        cancellation_rule=peruutus_alkuun_asti,
+        cancellation_terms=None,
+        service_specific_terms=None,
+        pricing_terms=None,
+        payment_terms=None,
+        payment_product=None,
+        payment_merchant=None,
+        payment_accounting=None,
+    )
+    _kausivarausyksikko_lintutorni_space = Space.objects.create(
+        name="KAUSIVARAUS yksikkö Lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="KAUSIVARAUS yksikkö Lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="KAUSIVARAUS yksikkö Lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=20,
+        max_persons=10,
+        unit=lintutorni,
+    )
+    _kausivarausyksikko_lintutorni.spaces.set([
+        _kausivarausyksikko_lintutorni_space,
+    ])
+    create_own_prices([
+        OwnPrice(
+            reservation_unit=_kausivarausyksikko_lintutorni,
+            begins=local_date(2025, 6, 12),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(0),
+            tax_level=veroton_verotaso,
+            can_apply_for_discount=False,
+        ),
+    ])
+    _kausivarausyksikko_lintutorni_access_type = ReservationUnitAccessType.objects.create(
+        reservation_unit=_kausivarausyksikko_lintutorni,
+        begin_date=local_date(2025, 6, 12),
+        access_type=AccessType.UNRESTRICTED,
+    )
+    for weekday in Weekday:
+        ApplicationRoundTimeSlot.objects.create(
+            reservation_unit=_kausivarausyksikko_lintutorni,
+            weekday=weekday,
+            is_closed=False,
+            reservable_times=[TimeSlotDB(begin="08:00:00", end="20:00:00")],
+        )
+
+    # ------------------------------------------------------------------------------------------------------------
+    # SEASONAL BOOKING, E2E TESTS AFTER THE RESULTS ARE SENT
+    # ------------------------------------------------------------------------------------------------------------
+
+    # The unit of the handled application round. It is free, so the customer can cancel its seasonal
+    # reservations. It has no Hauki resource, so no opening hours reject a date of its series.
+    _maksuton_kausivarausyksikko = ReservationUnit.objects.create(
+        #
+        # IDs
+        ext_uuid="cbd607b7-6684-4ec7-8bca-a085424db070",
+        #
+        # Strings
+        name="Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        description="Kuvaus",
+        description_en="Kuvaus EN",
+        description_sv="Kuvaus SV",
+        contact_information="",
+        notes_when_applying="",
+        notes_when_applying_en="",
+        notes_when_applying_sv="",
+        reservation_pending_instructions="",
+        reservation_pending_instructions_en="",
+        reservation_pending_instructions_sv="",
+        reservation_confirmed_instructions="",
+        reservation_confirmed_instructions_en="",
+        reservation_confirmed_instructions_sv="",
+        reservation_cancelled_instructions="",
+        reservation_cancelled_instructions_en="",
+        reservation_cancelled_instructions_sv="",
+        #
+        # Integers
+        surface_area=50,
+        min_persons=1,
+        max_persons=10,
+        max_reservations_per_user=None,
+        reservations_min_days_before=0,
+        reservations_max_days_before=0,
+        #
+        # Datetime
+        reservation_begins_at=None,
+        reservation_ends_at=None,
+        publish_begins_at=None,
+        publish_ends_at=None,
+        min_reservation_duration=datetime.timedelta(),
+        max_reservation_duration=datetime.timedelta(),
+        buffer_time_before=datetime.timedelta(),
+        buffer_time_after=datetime.timedelta(),
+        #
+        # Booleans
+        is_draft=False,
+        is_archived=False,
+        require_adult_reservee=False,
+        require_reservation_handling=False,
+        reservation_block_whole_day=False,
+        payment_type=None,
+        #
+        # Enums
+        authentication=AuthenticationType.WEAK,
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        reservation_kind=ReservationKind.SEASON,
+        reservation_form=ReservationFormType.CONTACT_INFO_FORM,
+        #
+        # Lists
+        search_terms=[],
+        #
+        # Many-to-One related
+        unit=harakka,
+        origin_hauki_resource=None,
+        reservation_unit_type=kokoustila,
+        cancellation_rule=peruutus_alkuun_asti,
+        cancellation_terms=None,
+        service_specific_terms=None,
+        pricing_terms=None,
+        payment_terms=None,
+        payment_product=None,
+        payment_merchant=None,
+        payment_accounting=None,
+    )
+    _maksuton_kausivarausyksikko_space = Space.objects.create(
+        name="Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        name_en="Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA) EN",
+        name_sv="Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA) SV",
+        surface_area=50,
+        max_persons=10,
+        unit=harakka,
+    )
+    _maksuton_kausivarausyksikko.spaces.set([
+        _maksuton_kausivarausyksikko_space,
+    ])
+    create_own_prices([
+        OwnPrice(
+            reservation_unit=_maksuton_kausivarausyksikko,
+            begins=local_date(2025, 6, 12),
+            price_unit=PriceUnit.PER_HOUR,
+            amount=Decimal(0),
+            tax_level=veroton_verotaso,
+            can_apply_for_discount=False,
+        ),
+    ])
+    _maksuton_kausivarausyksikko_access_type = ReservationUnitAccessType.objects.create(
+        reservation_unit=_maksuton_kausivarausyksikko,
+        begin_date=local_date(2025, 6, 12),
+        access_type=AccessType.UNRESTRICTED,
+    )
+    for weekday in Weekday:
+        ApplicationRoundTimeSlot.objects.create(
+            reservation_unit=_maksuton_kausivarausyksikko,
+            weekday=weekday,
+            is_closed=False,
+            reservable_times=[TimeSlotDB(begin="08:00:00", end="20:00:00")],
+        )
 
     # ------------------------------------------------------------------------------------------------------------
     # ANDROID
@@ -4242,6 +4608,25 @@ def create_users() -> None:
         },
     )
 
+    # Juha Heikkinen (The applicant of the handled application round)
+    User.objects.update_or_create(
+        username="u-inuxeh7p4jaohbnbfzmpqxrpxy",
+        defaults={
+            "first_name": "Juha",
+            "last_name": "Heikkinen",
+            "email": "qfaksi+juha@gmail.com",
+            "password": password,
+            "is_staff": False,
+            "is_active": True,
+            "is_superuser": False,
+            "uuid": "4369721f-efe2-40e3-85a1-2e58f85e2fbe",  # GDPR UUID
+            "tvp_uuid": "2c10566f-e10b-4a0d-9487-87d35eabdd70",  # Statistics UUID
+            "department_name": None,
+            "date_of_birth": local_datetime(1978, 9, 22),
+            "profile_id": "UHJvZmlsZU5vZGU6NjlhYTM0NDktY2ZkYi00NWY5LTk2NDYtYWM1NzljZThiYTZj",
+        },
+    )
+
     # admin-test-data-set-2: Marika Salminen (Permission target admin)
     _marika, _ = User.objects.update_or_create(
         username="u-ftm3qi35knfdxoysmn24qpz3ce",
@@ -4397,7 +4782,7 @@ def create_users() -> None:
         },
     )
 
-    # The applicant of the paid application rounds in allocation. Nobody logs in as this user.
+    # The applicant of the application rounds in allocation. Nobody logs in as this user.
     # The address is in the 'example.com' domain, so the results email reaches nobody.
     User.objects.update_or_create(
         username="automaatiotesti-hakija",
@@ -4576,6 +4961,759 @@ def create_paid_application_rounds_in_allocation() -> None:
             begin_time=begin_time,
             end_time=end_time,
         )
+
+
+def create_application_rounds_for_staff_tests() -> None:
+    kausivarausehto = TermsOfUse.objects.get(id="KUVAnupa")
+    harrastustoiminta = ReservationPurpose.objects.get(name="Harrastustoiminta, muu")
+    liikunta, _ = ReservationPurpose.objects.get_or_create(
+        name="Harrastustoiminta, tanssi ja liikunta",
+        defaults={
+            "name_fi": "Harrastustoiminta, tanssi ja liikunta",
+            "name_en": "Hobby / leisure activities, dance or sports",
+            "name_sv": "Hobby, dans eller träning",
+        },
+    )
+    musiikki, _ = ReservationPurpose.objects.get_or_create(
+        name="Harrastustoiminta, bändi ja musiikki",
+        defaults={
+            "name_fi": "Harrastustoiminta, bändi ja musiikki",
+            "name_en": "Hobby or leisure activities, band activities or music",
+            "name_sv": "Hobby, band eller musik",
+        },
+    )
+    ikaryhma_9_12, _ = AgeGroup.objects.get_or_create(minimum=9, maximum=12)
+    ikaryhma_29_64, _ = AgeGroup.objects.get_or_create(minimum=29, maximum=64)
+    ikaryhma_1_99, _ = AgeGroup.objects.get_or_create(minimum=1, maximum=99)
+
+    kalevi = ReservationUnit.objects.get(ext_uuid="b0dc03b7-19ef-4130-b0a2-b6f5827b0eb3")
+    piitu = ReservationUnit.objects.get(ext_uuid="d9085bea-4998-4b9b-a8b1-72c8069c6f63")
+    kalevin_osa = ReservationUnit.objects.get(ext_uuid="87ef9b9d-39ca-4a0b-8016-c35582759e16")
+    lintutorni = ReservationUnit.objects.get(ext_uuid="71491384-bee6-4506-bbd8-74710d0f0a12")
+    hakija = User.objects.get(username="automaatiotesti-hakija")
+
+    now = local_datetime()
+    today = local_date_of(now)
+    reservations_begin_date = today + datetime.timedelta(days=35)
+    reservations_end_date = reservations_begin_date + datetime.timedelta(days=69)
+
+    # Sent during the application period. The "in allocation" email is marked as sent,
+    # so that the daily email task does not send it.
+    sent_at = local_add_days(now, days=-10)
+
+    # Both rounds are in allocation: the application period has ended, and the round is not handled.
+    # The tests that only read use the first round, and the tests that change applications use the second.
+    application_rounds: list[ApplicationRound] = []
+    for name in [
+        "Kausivaraus käsittelyyn, suodattimet (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        "Kausivaraus käsittelyyn, muutokset (AUTOMAATIOTESTI ÄLÄ POISTA)",
+    ]:
+        application_round = ApplicationRound.objects.create(
+            name=name,
+            name_en=f"{name} EN",
+            name_sv=f"{name} SV",
+            criteria="Hakukriteerit (suomeksi)",
+            criteria_en="Hakukriteerit (englanniksi)",
+            criteria_sv="Hakukriteerit (ruotsiksi)",
+            notes_when_applying="Huomioi hakiessa (Suomeksi)",
+            notes_when_applying_en="Huomioi hakiessa (Englanniksi)",
+            notes_when_applying_sv="Huomioi hakiessa (Ruotsiksi)",
+            application_period_begins_at=local_add_days(now, days=-30),
+            application_period_ends_at=local_add_days(now, days=-1),
+            reservation_period_begin_date=reservations_begin_date,
+            reservation_period_end_date=reservations_end_date,
+            public_display_begins_at=local_add_days(now, days=-30),
+            public_display_ends_at=local_add_days(now, days=1827),
+            handled_at=None,
+            sent_at=None,
+            terms_of_use=kausivarausehto,
+        )
+        application_round.purposes.set([
+            harrastustoiminta,
+            liikunta,
+            musiikki,
+        ])
+        application_round.reservation_units.set([
+            kalevi,
+            piitu,
+            kalevin_osa,
+            lintutorni,
+        ])
+        application_rounds.append(application_round)
+
+    filter_round, change_round = application_rounds
+
+    # ------------------------------------------------------------------------------------------------------------
+    # The round of filters, overlapping allocations and unit permissions
+    # ------------------------------------------------------------------------------------------------------------
+
+    urheiluseura = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotestin urheiluseura ry",
+        organisation_core_business="Junioriliikunta",
+        organisation_year_established=1990,
+        organisation_street_address="Testikatu 1",
+        organisation_post_code="00100",
+        organisation_city="Helsinki",
+        municipality=MunicipalityChoice.HELSINKI,
+    )
+    yritys = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.COMPANY,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotesti Oy",
+        organisation_core_business="Ohjelmistotestaus",
+        organisation_identifier="0000000-0",
+        organisation_street_address="Testikatu 2",
+        organisation_post_code="00100",
+        organisation_city="Helsinki",
+    )
+    yksityishenkilo = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.INDIVIDUAL,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        billing_street_address="Testikatu 3",
+        billing_post_code="00100",
+        billing_city="Helsinki",
+        municipality=MunicipalityChoice.HELSINKI,
+    )
+    kuoro = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotestin kuoro ry",
+        organisation_core_business="Kuorolaulu",
+        organisation_year_established=1975,
+        organisation_street_address="Testikatu 4",
+        organisation_post_code="01300",
+        organisation_city="Vantaa",
+        municipality=MunicipalityChoice.OTHER,
+    )
+    tanssiseura = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotestin tanssiseura ry",
+        organisation_core_business="Lasten tanssi",
+        organisation_year_established=2005,
+        organisation_street_address="Testikatu 5",
+        organisation_post_code="00100",
+        organisation_city="Helsinki",
+        municipality=MunicipalityChoice.HELSINKI,
+    )
+    salibandyseura = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotestin salibandyseura ry",
+        organisation_core_business="Aikuisten salibandy",
+        organisation_year_established=2010,
+        organisation_street_address="Testikatu 6",
+        organisation_post_code="00100",
+        organisation_city="Helsinki",
+        municipality=MunicipalityChoice.HELSINKI,
+    )
+    koripalloseura = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotestin koripalloseura ry",
+        organisation_core_business="Aikuisten koripallo",
+        organisation_year_established=2012,
+        organisation_street_address="Testikatu 7",
+        organisation_post_code="00100",
+        organisation_city="Helsinki",
+        municipality=MunicipalityChoice.HELSINKI,
+    )
+    lintuyhdistys = Application.objects.create(
+        application_round=filter_round,
+        user=hakija,
+        applicant_type=ReserveeType.NONPROFIT,
+        sent_at=sent_at,
+        in_allocation_notification_sent_at=now,
+        contact_person_first_name="Hakija",
+        contact_person_last_name="Automaatiotesti",
+        contact_person_email="automaatiotesti.hakija@example.com",
+        contact_person_phone_number="+358 40 0000000",
+        organisation_name="Automaatiotestin lintuyhdistys ry",
+        organisation_core_business="Lintujen tarkkailu",
+        organisation_year_established=1980,
+        organisation_street_address="Testikatu 8",
+        organisation_post_code="00100",
+        organisation_city="Helsinki",
+        municipality=MunicipalityChoice.HELSINKI,
+    )
+
+    junioreiden_harjoitukset = ApplicationSection.objects.create(
+        application=urheiluseura,
+        name="Junioreiden harjoitukset",
+        num_persons=20,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=1, minutes=30),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=2,
+        purpose=liikunta,
+        age_group=ikaryhma_9_12,
+    )
+    virkistysvuoro = ApplicationSection.objects.create(
+        application=yritys,
+        name="Henkilöstön virkistysvuoro",
+        num_persons=8,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=1),
+        reservation_max_duration=datetime.timedelta(hours=1),
+        applied_reservations_per_week=1,
+        purpose=harrastustoiminta,
+        age_group=ikaryhma_29_64,
+    )
+    bandiharjoitukset = ApplicationSection.objects.create(
+        application=yksityishenkilo,
+        name="Bändiharjoitukset",
+        num_persons=5,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=1,
+        purpose=musiikki,
+        age_group=ikaryhma_29_64,
+    )
+    soittotunnit = ApplicationSection.objects.create(
+        application=yksityishenkilo,
+        name="Soittotunnit",
+        num_persons=2,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=1),
+        reservation_max_duration=datetime.timedelta(hours=1),
+        applied_reservations_per_week=1,
+        purpose=musiikki,
+        age_group=ikaryhma_9_12,
+    )
+    kuoroharjoitukset = ApplicationSection.objects.create(
+        application=kuoro,
+        name="Kuoroharjoitukset",
+        num_persons=25,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=1,
+        purpose=musiikki,
+        age_group=ikaryhma_29_64,
+    )
+    tanssiharjoitukset = ApplicationSection.objects.create(
+        application=tanssiseura,
+        name="Tanssiharjoitukset",
+        num_persons=15,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=1,
+        purpose=liikunta,
+        age_group=ikaryhma_9_12,
+    )
+    salibandyvuoro = ApplicationSection.objects.create(
+        application=salibandyseura,
+        name="Salibandyvuoro",
+        num_persons=12,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=1,
+        purpose=liikunta,
+        age_group=ikaryhma_29_64,
+    )
+    koripallovuoro = ApplicationSection.objects.create(
+        application=koripalloseura,
+        name="Koripallovuoro",
+        num_persons=12,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=1,
+        purpose=liikunta,
+        age_group=ikaryhma_29_64,
+    )
+    linturetket = ApplicationSection.objects.create(
+        application=lintuyhdistys,
+        name="Linturetket",
+        num_persons=10,
+        reservations_begin_date=reservations_begin_date,
+        reservations_end_date=reservations_end_date,
+        reservation_min_duration=datetime.timedelta(hours=2),
+        reservation_max_duration=datetime.timedelta(hours=2),
+        applied_reservations_per_week=1,
+        purpose=harrastustoiminta,
+        age_group=ikaryhma_1_99,
+    )
+
+    junioreiden_harjoitukset_piitu = ReservationUnitOption.objects.create(
+        application_section=junioreiden_harjoitukset,
+        reservation_unit=piitu,
+        preferred_order=1,
+    )
+    virkistysvuoro_piitu = ReservationUnitOption.objects.create(
+        application_section=virkistysvuoro,
+        reservation_unit=piitu,
+        preferred_order=0,
+    )
+    bandiharjoitukset_kalevi = ReservationUnitOption.objects.create(
+        application_section=bandiharjoitukset,
+        reservation_unit=kalevi,
+        preferred_order=0,
+    )
+    tanssiharjoitukset_kalevi = ReservationUnitOption.objects.create(
+        application_section=tanssiharjoitukset,
+        reservation_unit=kalevi,
+        preferred_order=1,
+    )
+    ReservationUnitOption.objects.bulk_create([
+        ReservationUnitOption(application_section=junioreiden_harjoitukset, reservation_unit=kalevi, preferred_order=0),
+        ReservationUnitOption(application_section=soittotunnit, reservation_unit=piitu, preferred_order=0),
+        # Every option of the choir is rejected, so its section is rejected.
+        ReservationUnitOption(
+            application_section=kuoroharjoitukset,
+            reservation_unit=kalevi,
+            preferred_order=0,
+            is_rejected=True,
+        ),
+        ReservationUnitOption(
+            application_section=kuoroharjoitukset,
+            reservation_unit=piitu,
+            preferred_order=1,
+            is_rejected=True,
+        ),
+        # The first choice of the dance club is rejected. Its second choice has the allocation.
+        ReservationUnitOption(
+            application_section=tanssiharjoitukset,
+            reservation_unit=piitu,
+            preferred_order=0,
+            is_rejected=True,
+        ),
+        ReservationUnitOption(application_section=salibandyvuoro, reservation_unit=kalevi, preferred_order=0),
+        ReservationUnitOption(application_section=koripallovuoro, reservation_unit=kalevin_osa, preferred_order=0),
+        ReservationUnitOption(application_section=linturetket, reservation_unit=lintutorni, preferred_order=0),
+    ])
+
+    # Each time range fits inside the reservable times of the section's reservation units.
+    SuitableTimeRange.objects.bulk_create([
+        SuitableTimeRange(
+            application_section=junioreiden_harjoitukset,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.TUESDAY,
+            begin_time=datetime.time(17, 0),
+            end_time=datetime.time(20, 0),
+        ),
+        SuitableTimeRange(
+            application_section=junioreiden_harjoitukset,
+            priority=Priority.SECONDARY,
+            day_of_the_week=Weekday.FRIDAY,
+            begin_time=datetime.time(16, 0),
+            end_time=datetime.time(19, 0),
+        ),
+        SuitableTimeRange(
+            application_section=virkistysvuoro,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.WEDNESDAY,
+            begin_time=datetime.time(12, 0),
+            end_time=datetime.time(14, 0),
+        ),
+        SuitableTimeRange(
+            application_section=virkistysvuoro,
+            priority=Priority.SECONDARY,
+            day_of_the_week=Weekday.MONDAY,
+            begin_time=datetime.time(12, 0),
+            end_time=datetime.time(14, 0),
+        ),
+        SuitableTimeRange(
+            application_section=bandiharjoitukset,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.TUESDAY,
+            begin_time=datetime.time(18, 0),
+            end_time=datetime.time(22, 0),
+        ),
+        SuitableTimeRange(
+            application_section=soittotunnit,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.FRIDAY,
+            begin_time=datetime.time(16, 0),
+            end_time=datetime.time(18, 0),
+        ),
+        SuitableTimeRange(
+            application_section=kuoroharjoitukset,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.MONDAY,
+            begin_time=datetime.time(14, 0),
+            end_time=datetime.time(16, 0),
+        ),
+        SuitableTimeRange(
+            application_section=tanssiharjoitukset,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.THURSDAY,
+            begin_time=datetime.time(16, 0),
+            end_time=datetime.time(18, 0),
+        ),
+        SuitableTimeRange(
+            application_section=salibandyvuoro,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.THURSDAY,
+            begin_time=datetime.time(16, 0),
+            end_time=datetime.time(18, 0),
+        ),
+        SuitableTimeRange(
+            application_section=koripallovuoro,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.THURSDAY,
+            begin_time=datetime.time(16, 0),
+            end_time=datetime.time(18, 0),
+        ),
+        SuitableTimeRange(
+            application_section=linturetket,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.SATURDAY,
+            begin_time=datetime.time(8, 0),
+            end_time=datetime.time(10, 0),
+        ),
+    ])
+
+    # Allocations of one reservation unit can't overlap in any round.
+    AllocatedTimeSlot.objects.create(
+        reservation_unit_option=virkistysvuoro_piitu,
+        day_of_the_week=Weekday.WEDNESDAY,
+        begin_time=datetime.time(12, 0),
+        end_time=datetime.time(13, 0),
+    )
+    AllocatedTimeSlot.objects.create(
+        reservation_unit_option=bandiharjoitukset_kalevi,
+        day_of_the_week=Weekday.TUESDAY,
+        begin_time=datetime.time(18, 0),
+        end_time=datetime.time(20, 0),
+    )
+    # One of the two weekly slots of the juniors is allocated.
+    AllocatedTimeSlot.objects.create(
+        reservation_unit_option=junioreiden_harjoitukset_piitu,
+        day_of_the_week=Weekday.TUESDAY,
+        begin_time=datetime.time(17, 0),
+        end_time=datetime.time(19, 0),
+    )
+    # Two applications without allocations want this time, one in Kalevi and one in Kalevin osa.
+    AllocatedTimeSlot.objects.create(
+        reservation_unit_option=tanssiharjoitukset_kalevi,
+        day_of_the_week=Weekday.THURSDAY,
+        begin_time=datetime.time(16, 0),
+        end_time=datetime.time(18, 0),
+    )
+
+    # ------------------------------------------------------------------------------------------------------------
+    # The round of rejecting, returning and allocating again
+    # ------------------------------------------------------------------------------------------------------------
+
+    # Each test that changes an application has one application for each attempt.
+    for number, begin_time, end_time in [
+        (1, datetime.time(10, 0), datetime.time(12, 0)),
+        (2, datetime.time(12, 0), datetime.time(14, 0)),
+    ]:
+        # The sections to reject and return to handling
+        hylkaysseura = Application.objects.create(
+            application_round=change_round,
+            user=hakija,
+            applicant_type=ReserveeType.NONPROFIT,
+            sent_at=sent_at,
+            in_allocation_notification_sent_at=now,
+            contact_person_first_name="Hakija",
+            contact_person_last_name="Automaatiotesti",
+            contact_person_email="automaatiotesti.hakija@example.com",
+            contact_person_phone_number="+358 40 0000000",
+            organisation_name=f"Automaatiotestin hylkäysseura {number} ry",
+            organisation_core_business="Harrastustoiminta",
+            organisation_year_established=2000,
+            organisation_street_address="Testikatu 1",
+            organisation_post_code="00100",
+            organisation_city="Helsinki",
+            municipality=MunicipalityChoice.HELSINKI,
+        )
+        maanantain_vuoro = ApplicationSection.objects.create(
+            application=hylkaysseura,
+            name=f"Maanantain vuoro {number}",
+            num_persons=10,
+            reservations_begin_date=reservations_begin_date,
+            reservations_end_date=reservations_end_date,
+            reservation_min_duration=datetime.timedelta(hours=2),
+            reservation_max_duration=datetime.timedelta(hours=2),
+            applied_reservations_per_week=1,
+            purpose=harrastustoiminta,
+        )
+        keskiviikon_vuoro = ApplicationSection.objects.create(
+            application=hylkaysseura,
+            name=f"Keskiviikon vuoro {number}",
+            num_persons=10,
+            reservations_begin_date=reservations_begin_date,
+            reservations_end_date=reservations_end_date,
+            reservation_min_duration=datetime.timedelta(hours=2),
+            reservation_max_duration=datetime.timedelta(hours=2),
+            applied_reservations_per_week=1,
+            purpose=harrastustoiminta,
+        )
+        ReservationUnitOption.objects.bulk_create([
+            ReservationUnitOption(application_section=maanantain_vuoro, reservation_unit=kalevi, preferred_order=0),
+            ReservationUnitOption(application_section=maanantain_vuoro, reservation_unit=piitu, preferred_order=1),
+            ReservationUnitOption(application_section=keskiviikon_vuoro, reservation_unit=piitu, preferred_order=0),
+        ])
+        SuitableTimeRange.objects.bulk_create([
+            SuitableTimeRange(
+                application_section=maanantain_vuoro,
+                priority=Priority.PRIMARY,
+                day_of_the_week=Weekday.MONDAY,
+                begin_time=datetime.time(14, 0),
+                end_time=datetime.time(16, 0),
+            ),
+            SuitableTimeRange(
+                application_section=keskiviikon_vuoro,
+                priority=Priority.PRIMARY,
+                day_of_the_week=Weekday.WEDNESDAY,
+                begin_time=datetime.time(14, 0),
+                end_time=datetime.time(16, 0),
+            ),
+        ])
+
+        # The allocation to remove and make again
+        uudelleenjakoseura = Application.objects.create(
+            application_round=change_round,
+            user=hakija,
+            applicant_type=ReserveeType.NONPROFIT,
+            sent_at=sent_at,
+            in_allocation_notification_sent_at=now,
+            contact_person_first_name="Hakija",
+            contact_person_last_name="Automaatiotesti",
+            contact_person_email="automaatiotesti.hakija@example.com",
+            contact_person_phone_number="+358 40 0000000",
+            organisation_name=f"Automaatiotestin uudelleenjakoseura {number} ry",
+            organisation_core_business="Harrastustoiminta",
+            organisation_year_established=2000,
+            organisation_street_address="Testikatu 1",
+            organisation_post_code="00100",
+            organisation_city="Helsinki",
+            municipality=MunicipalityChoice.HELSINKI,
+        )
+        perjantain_vuoro = ApplicationSection.objects.create(
+            application=uudelleenjakoseura,
+            name=f"Perjantain vuoro {number}",
+            num_persons=10,
+            reservations_begin_date=reservations_begin_date,
+            reservations_end_date=reservations_end_date,
+            reservation_min_duration=datetime.timedelta(hours=2),
+            reservation_max_duration=datetime.timedelta(hours=2),
+            applied_reservations_per_week=1,
+            purpose=harrastustoiminta,
+        )
+        perjantain_vuoro_piitu = ReservationUnitOption.objects.create(
+            application_section=perjantain_vuoro,
+            reservation_unit=piitu,
+            preferred_order=0,
+        )
+        SuitableTimeRange.objects.create(
+            application_section=perjantain_vuoro,
+            priority=Priority.PRIMARY,
+            day_of_the_week=Weekday.FRIDAY,
+            begin_time=begin_time,
+            end_time=end_time,
+        )
+        AllocatedTimeSlot.objects.create(
+            reservation_unit_option=perjantain_vuoro_piitu,
+            day_of_the_week=Weekday.FRIDAY,
+            begin_time=begin_time,
+            end_time=end_time,
+        )
+
+
+def create_handled_application_round() -> None:
+    kausivarausehto = TermsOfUse.objects.get(id="KUVAnupa")
+    harrastustoiminta = ReservationPurpose.objects.get(name="Harrastustoiminta, muu")
+    maksuton_kausivarausyksikko = ReservationUnit.objects.get(ext_uuid="cbd607b7-6684-4ec7-8bca-a085424db070")
+    juha = User.objects.get(username="u-inuxeh7p4jaohbnbfzmpqxrpxy")
+    johanna = User.objects.get(username="u-g4he4jzpobhzrfulqgxslzph2m")
+
+    now = local_datetime()
+    today = local_date_of(now)
+
+    # 28 days have four of each weekday, so each series gets four reservations.
+    reservations_begin_date = today + datetime.timedelta(days=35)
+    reservations_end_date = reservations_begin_date + datetime.timedelta(days=27)
+
+    # Handled, and the results are sent.
+    name = "Käsitelty kausivaraus (AUTOMAATIOTESTI ÄLÄ POISTA)"
+    application_round = ApplicationRound.objects.create(
+        name=name,
+        name_en=f"{name} EN",
+        name_sv=f"{name} SV",
+        criteria="Hakukriteerit (suomeksi)",
+        criteria_en="Hakukriteerit (englanniksi)",
+        criteria_sv="Hakukriteerit (ruotsiksi)",
+        notes_when_applying="Huomioi hakiessa (Suomeksi)",
+        notes_when_applying_en="Huomioi hakiessa (Englanniksi)",
+        notes_when_applying_sv="Huomioi hakiessa (Ruotsiksi)",
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-3),
+        reservation_period_begin_date=reservations_begin_date,
+        reservation_period_end_date=reservations_end_date,
+        public_display_begins_at=local_add_days(now, days=-30),
+        public_display_ends_at=local_add_days(now, days=1827),
+        handled_at=local_add_days(now, days=-2),
+        sent_at=local_add_days(now, days=-1),
+        terms_of_use=kausivarausehto,
+    )
+    application_round.purposes.set([
+        harrastustoiminta,
+    ])
+    application_round.reservation_units.set([
+        maksuton_kausivarausyksikko,
+    ])
+
+    # Each series has a weekday and a morning time of its own, so the afternoons are free for moving reservations.
+    series_times = [
+        # For the customer's view of the results
+        (1, "Maanantain vuoro 1", Weekday.MONDAY, datetime.time(8, 0), datetime.time(10, 0)),
+        # For moving a reservation and the series, one application for each attempt
+        (2, "Maanantain vuoro 2", Weekday.MONDAY, datetime.time(10, 0), datetime.time(12, 0)),
+        (3, "Tiistain vuoro 3", Weekday.TUESDAY, datetime.time(8, 0), datetime.time(10, 0)),
+        # For rejecting a reservation and the series
+        (4, "Tiistain vuoro 4", Weekday.TUESDAY, datetime.time(10, 0), datetime.time(12, 0)),
+        (5, "Keskiviikon vuoro 5", Weekday.WEDNESDAY, datetime.time(8, 0), datetime.time(10, 0)),
+        # For the customer's cancellation of one reservation
+        (6, "Keskiviikon vuoro 6", Weekday.WEDNESDAY, datetime.time(10, 0), datetime.time(12, 0)),
+        (7, "Torstain vuoro 7", Weekday.THURSDAY, datetime.time(8, 0), datetime.time(10, 0)),
+        # For the customer's cancellation of all the reservations
+        (8, "Torstain vuoro 8", Weekday.THURSDAY, datetime.time(10, 0), datetime.time(12, 0)),
+        (9, "Perjantain vuoro 9", Weekday.FRIDAY, datetime.time(8, 0), datetime.time(10, 0)),
+    ]
+    # Applications, sections and allocations are created one by one, since a bulk write skips their audit log.
+    sections: list[ApplicationSection] = []
+    for number, section_name, _, _, _ in series_times:
+        # Sent during the application period. The "in allocation" and the results emails are marked as sent,
+        # so that the email tasks do not send them.
+        application = Application.objects.create(
+            application_round=application_round,
+            user=juha,
+            applicant_type=ReserveeType.NONPROFIT,
+            sent_at=local_add_days(now, days=-10),
+            in_allocation_notification_sent_at=now,
+            results_ready_notification_sent_at=now,
+            contact_person_first_name="Juha",
+            contact_person_last_name="Heikkinen",
+            contact_person_email="qfaksi+juha@gmail.com",
+            contact_person_phone_number="+358 40 0000000",
+            organisation_name=f"Automaatiotestin kerho {number} ry",
+            organisation_core_business="Harrastustoiminta",
+            organisation_year_established=2000,
+            organisation_street_address="Testikatu 1",
+            organisation_post_code="00100",
+            organisation_city="Helsinki",
+            municipality=MunicipalityChoice.HELSINKI,
+        )
+        section = ApplicationSection.objects.create(
+            application=application,
+            name=section_name,
+            num_persons=10,
+            reservations_begin_date=reservations_begin_date,
+            reservations_end_date=reservations_end_date,
+            reservation_min_duration=datetime.timedelta(hours=2),
+            reservation_max_duration=datetime.timedelta(hours=2),
+            applied_reservations_per_week=1,
+            purpose=harrastustoiminta,
+        )
+        sections.append(section)
+
+    options = ReservationUnitOption.objects.bulk_create([
+        ReservationUnitOption(
+            application_section=section,
+            reservation_unit=maksuton_kausivarausyksikko,
+            preferred_order=0,
+        )
+        for section in sections
+    ])
+    SuitableTimeRange.objects.bulk_create([
+        SuitableTimeRange(
+            application_section=section,
+            priority=Priority.PRIMARY,
+            day_of_the_week=weekday,
+            begin_time=begin_time,
+            end_time=end_time,
+        )
+        for section, (_, _, weekday, begin_time, end_time) in zip(sections, series_times, strict=True)
+    ])
+    for option, (_, _, weekday, begin_time, end_time) in zip(options, series_times, strict=True):
+        AllocatedTimeSlot.objects.create(
+            reservation_unit_option=option,
+            day_of_the_week=weekday,
+            begin_time=begin_time,
+            end_time=end_time,
+        )
+
+    # A blocked reservation on the second Monday morning gives the first series one rejected date.
+    blocked_date = next_date_matching_weekday(reservations_begin_date, Weekday.MONDAY) + datetime.timedelta(days=7)
+    Reservation.objects.create(
+        user=johanna,
+        reservation_unit=maksuton_kausivarausyksikko,
+        begins_at=local_combine(blocked_date, datetime.time(8, 0)),
+        ends_at=local_combine(blocked_date, datetime.time(10, 0)),
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.BLOCKED,
+    )
+
+    # The reservations are made as when the handling ends. The overlap check reads
+    # the reservation unit hierarchy, so it is refreshed for the new reservation units first.
+    ReservationUnitHierarchy.refresh()
+    application_round.actions.generate_reservations_from_allocations()
 
 
 def create_past_reservations() -> None:

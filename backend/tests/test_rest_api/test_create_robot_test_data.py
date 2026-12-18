@@ -12,12 +12,19 @@ from django.db import DEFAULT_DB_ALIAS, connections
 from django.urls import reverse
 from freezegun import freeze_time
 
-from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice, Weekday
+from tilavarauspalvelu.enums import (
+    ApplicationRoundStatusChoice,
+    ApplicationSectionStatusChoice,
+    ApplicationStatusChoice,
+    RejectionReadinessChoice,
+    Weekday,
+)
 from tilavarauspalvelu.management.commands.data_creation.create_robot_test_data import remove_existing_data
 from tilavarauspalvelu.models import (
     AllocatedTimeSlot,
     Application,
     ApplicationRound,
+    ApplicationSection,
     Equipment,
     EquipmentCategory,
     GeneralRole,
@@ -27,6 +34,7 @@ from tilavarauspalvelu.models import (
     PaymentProduct,
     PriceComponent,
     PricingGroup,
+    RejectedOccurrence,
     Reservation,
     ReservationSeries,
     ReservationUnit,
@@ -193,17 +201,17 @@ def test_robot_test_data_create_view__lock(api_client: APIClient, settings: Sett
 def test_create_robot_test_data() -> None:
     create_robot_test_data_task.delay()
 
-    assert Unit.objects.count() == 1
+    assert Unit.objects.count() == 2
     assert UnitGroup.objects.count() == 1
-    assert ReservationUnit.objects.count() == 27
-    assert Space.objects.count() == 28
-    assert ReservationUnitPricingGroup.objects.count() == 27
-    assert PricingGroup.objects.count() == 27
-    assert PriceComponent.objects.count() == 27
-    assert ReservationUnitAccessType.objects.count() == 27
-    assert User.objects.count() == 44
-    assert ApplicationRound.objects.count() == 3
-    assert Reservation.objects.count() == 2
+    assert ReservationUnit.objects.count() == 30
+    assert Space.objects.count() == 31
+    assert ReservationUnitPricingGroup.objects.count() == 30
+    assert PricingGroup.objects.count() == 30
+    assert PriceComponent.objects.count() == 30
+    assert ReservationUnitAccessType.objects.count() == 30
+    assert User.objects.count() == 45
+    assert ApplicationRound.objects.count() == 6
+    assert Reservation.objects.count() == 38
     assert UnitRole.objects.count() == 3
     assert GeneralRole.objects.count() == 1
 
@@ -346,16 +354,16 @@ def test_create_robot_test_data__remove_existing_data_between_runs() -> None:
 
     create_robot_test_data_task.delay()
 
-    assert Unit.objects.count() == 1 + 1  # +1 unit for 'other_reservation'
-    assert ReservationUnit.objects.count() == 27 + 1  # +1 reservation unit for 'other_reservation'
-    assert Space.objects.count() == 28
-    assert ReservationUnitPricingGroup.objects.count() == 27
-    assert PricingGroup.objects.count() == 27
-    assert PriceComponent.objects.count() == 27
-    assert ReservationUnitAccessType.objects.count() == 27
-    assert User.objects.count() == 44 + 1  # +1 user for other entities
-    assert ApplicationRound.objects.count() == 3 + 1  # +1 application round for 'other_application'
-    assert Reservation.objects.count() == 2 + 1  # +1 reservation for 'other_reservation'
+    assert Unit.objects.count() == 2 + 1  # +1 unit for 'other_reservation'
+    assert ReservationUnit.objects.count() == 30 + 1  # +1 reservation unit for 'other_reservation'
+    assert Space.objects.count() == 31
+    assert ReservationUnitPricingGroup.objects.count() == 30
+    assert PricingGroup.objects.count() == 30
+    assert PriceComponent.objects.count() == 30
+    assert ReservationUnitAccessType.objects.count() == 30
+    assert User.objects.count() == 45 + 1  # +1 user for other entities
+    assert ApplicationRound.objects.count() == 6 + 1  # +1 application round for 'other_application'
+    assert Reservation.objects.count() == 38 + 1  # +1 reservation for 'other_reservation'
 
     # Reservations in other units are not deleted
     assert Reservation.objects.filter(pk=other_reservation.pk).exists()
@@ -374,7 +382,7 @@ def test_create_robot_test_data__remove_handled_paid_application_round_between_r
     application_round = ApplicationRound.objects.get(name=round_name)
     option = ReservationUnitOption.objects.get(application_section__application__application_round=application_round)
     time_range = SuitableTimeRange.objects.get(application_section__application__application_round=application_round)
-    AllocatedTimeSlot.objects.create(
+    allocation = AllocatedTimeSlot.objects.create(
         reservation_unit_option=option,
         day_of_the_week=time_range.day_of_the_week,
         begin_time=time_range.begin_time,
@@ -390,6 +398,8 @@ def test_create_robot_test_data__remove_handled_paid_application_round_between_r
         reservation_series__allocated_time_slot__reservation_unit_option=option,
     )
     handled_reservation_pks = list(handled_reservations.values_list("pk", flat=True))
+    handled_series = ReservationSeries.objects.filter(allocated_time_slot=allocation)
+    handled_series_pks = list(handled_series.values_list("pk", flat=True))
     assert len(handled_reservation_pks) == 10
 
     create_robot_test_data_task.delay()
@@ -398,8 +408,121 @@ def test_create_robot_test_data__remove_handled_paid_application_round_between_r
     assert application_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION
     assert application_round.applications.get().status == ApplicationStatusChoice.IN_ALLOCATION
     assert Reservation.objects.filter(pk__in=handled_reservation_pks).exists() is False
-    assert ReservationSeries.objects.count() == 0
-    assert AllocatedTimeSlot.objects.count() == 0
+    assert ReservationSeries.objects.filter(pk__in=handled_series_pks).exists() is False
+    assert AllocatedTimeSlot.objects.filter(pk=allocation.pk).exists() is False
+
+
+@pytest.mark.slow
+@pytest.mark.django_db
+def test_create_robot_test_data__application_rounds_for_staff_tests_are_in_allocation() -> None:
+    create_robot_test_data_task.delay()
+
+    filter_round = ApplicationRound.objects.get(
+        name="Kausivaraus käsittelyyn, suodattimet (AUTOMAATIOTESTI ÄLÄ POISTA)"
+    )
+    change_round = ApplicationRound.objects.get(name="Kausivaraus käsittelyyn, muutokset (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    assert filter_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION
+    assert change_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION
+
+    sections = {
+        section.name: section
+        for section in ApplicationSection.objects.filter(application__application_round=filter_round)
+    }
+    assert {name: section.status for name, section in sections.items()} == {
+        "Junioreiden harjoitukset": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Henkilöstön virkistysvuoro": ApplicationSectionStatusChoice.HANDLED,
+        "Bändiharjoitukset": ApplicationSectionStatusChoice.HANDLED,
+        "Soittotunnit": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Kuoroharjoitukset": ApplicationSectionStatusChoice.REJECTED,
+        "Tanssiharjoitukset": ApplicationSectionStatusChoice.HANDLED,
+        "Salibandyvuoro": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Koripallovuoro": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Linturetket": ApplicationSectionStatusChoice.IN_ALLOCATION,
+    }
+    # An application is handled once none of its sections is in allocation.
+    assert {name: section.application.status for name, section in sections.items()} == {
+        "Junioreiden harjoitukset": ApplicationStatusChoice.IN_ALLOCATION,
+        "Henkilöstön virkistysvuoro": ApplicationStatusChoice.HANDLED,
+        "Bändiharjoitukset": ApplicationStatusChoice.IN_ALLOCATION,
+        "Soittotunnit": ApplicationStatusChoice.IN_ALLOCATION,
+        "Kuoroharjoitukset": ApplicationStatusChoice.HANDLED,
+        "Tanssiharjoitukset": ApplicationStatusChoice.HANDLED,
+        "Salibandyvuoro": ApplicationStatusChoice.IN_ALLOCATION,
+        "Koripallovuoro": ApplicationStatusChoice.IN_ALLOCATION,
+        "Linturetket": ApplicationStatusChoice.IN_ALLOCATION,
+    }
+
+    # Kalevi's allocation blocks the wish in Kalevi and the wish in Kalevin osa, whose space is a part of Kalevi's.
+    for name in ["Salibandyvuoro", "Koripallovuoro"]:
+        section = sections[name]
+        time_range = section.suitable_time_ranges.get()
+        assert AllocatedTimeSlot.objects.has_overlapping_allocations(
+            reservation_unit_option=section.reservation_unit_options.get(),
+            begin_date=section.reservations_begin_date,
+            end_date=section.reservations_end_date,
+            day_of_the_week=time_range.day_of_the_week,
+            begin_time=time_range.begin_time,
+            end_time=time_range.end_time,
+        )
+
+    change_round_section_statuses = {
+        section.name: section.status
+        for section in ApplicationSection.objects.filter(application__application_round=change_round)
+    }
+    assert change_round_section_statuses == {
+        "Maanantain vuoro 1": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Keskiviikon vuoro 1": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Perjantain vuoro 1": ApplicationSectionStatusChoice.HANDLED,
+        "Maanantain vuoro 2": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Keskiviikon vuoro 2": ApplicationSectionStatusChoice.IN_ALLOCATION,
+        "Perjantain vuoro 2": ApplicationSectionStatusChoice.HANDLED,
+    }
+
+
+@pytest.mark.slow
+@pytest.mark.django_db
+def test_create_robot_test_data__handled_application_round_has_sent_results() -> None:
+    create_robot_test_data_task.delay()
+
+    application_round = ApplicationRound.objects.get(name="Käsitelty kausivaraus (AUTOMAATIOTESTI ÄLÄ POISTA)")
+    assert application_round.status == ApplicationRoundStatusChoice.RESULTS_SENT
+
+    applications = list(application_round.applications.all())
+    assert len(applications) == 9
+    for application in applications:
+        assert application.status == ApplicationStatusChoice.RESULTS_SENT
+        assert application.results_ready_notification_sent_at is not None
+
+    # Each series has four dates. A blocked reservation is on the second date of the first series.
+    sections = {
+        section.name: section
+        for section in ApplicationSection.objects.filter(application__application_round=application_round)
+    }
+    reservation_counts = {
+        name: Reservation.objects.for_application_section(section).count() for name, section in sections.items()
+    }
+    assert reservation_counts == {
+        "Maanantain vuoro 1": 3,
+        "Maanantain vuoro 2": 4,
+        "Tiistain vuoro 3": 4,
+        "Tiistain vuoro 4": 4,
+        "Keskiviikon vuoro 5": 4,
+        "Keskiviikon vuoro 6": 4,
+        "Torstain vuoro 7": 4,
+        "Torstain vuoro 8": 4,
+        "Perjantain vuoro 9": 4,
+    }
+    rejected_occurrence = RejectedOccurrence.objects.get(
+        reservation_series__allocated_time_slot__reservation_unit_option__application_section__in=sections.values(),
+    )
+    assert rejected_occurrence.reservation_series.name == "Maanantain vuoro 1"
+    assert rejected_occurrence.rejection_reason == RejectionReadinessChoice.OVERLAPPING_RESERVATIONS
+
+    # The customer can cancel each reservation.
+    for section in sections.values():
+        reservation_pks = set(Reservation.objects.for_application_section(section).values_list("pk", flat=True))
+        cancellable = Reservation.objects.cancellable_reservations_in_section(section)
+        assert set(cancellable.values_list("pk", flat=True)) == reservation_pks
 
 
 @pytest.mark.slow
@@ -436,7 +559,7 @@ def test_create_robot_test_data__users_can_exist_before_run() -> None:
 
     create_robot_test_data_task.delay()
 
-    assert User.objects.count() == 44
+    assert User.objects.count() == 45
 
 
 @pytest.mark.slow
@@ -449,7 +572,7 @@ def test_create_robot_test_data__users_have_the_robot_password(settings: Setting
         user.username for user in users if not user.check_password(settings.ROBOT_TEST_DATA_USER_PASSWORD)
     ]
 
-    assert len(users) == 44
+    assert len(users) == 45
     assert users_without_robot_password == []
 
 
@@ -498,14 +621,16 @@ def test_create_robot_test_data__each_space_outside_the_hierarchies_is_its_own_t
         "Hierarkiatilan osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
         "Linkitetty lato (AUTOMAATIOTESTI ÄLÄ POISTA)",
         "Linkitetyn ladon parvi (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        "KAUSIVARAUS yksikkö Kalevi (AUTOMAATIOTESTI ÄLÄ POISTA)",
+        "KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA)",
     ]
     other_spaces = Space.objects.exclude(name_fi__in=hierarchy_space_names)
 
     tree_fields = list(other_spaces.values_list("parent", "lft", "rght", "level"))
     tree_ids = set(other_spaces.values_list("tree_id", flat=True))
 
-    assert tree_fields == [(None, 1, 2, 0)] * 24
-    assert len(tree_ids) == 24
+    assert tree_fields == [(None, 1, 2, 0)] * 25
+    assert len(tree_ids) == 25
 
 
 @pytest.mark.slow
@@ -524,7 +649,7 @@ def test_create_robot_test_data__reservation_units_have_search_vectors() -> None
         )
     ]
 
-    assert len(reservation_units) == 27
+    assert len(reservation_units) == 30
     assert reservation_units_without_search_vectors == []
 
 
@@ -558,7 +683,7 @@ def test_remove_existing_data() -> None:
     assert OriginHaukiResource.objects.count() == 14
     assert PaymentProduct.objects.count() == 5
     assert PaymentAccounting.objects.count() == 1
-    assert User.objects.count() == 44  # Users are not removed
+    assert User.objects.count() == 45  # Users are not removed
 
 
 # Helpers
