@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.core.management import CommandError, call_command
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
@@ -879,7 +879,10 @@ def test_e2e_test_data__leaves_the_manual_test_rounds_alone() -> None:
     # The e2e test data removes its earlier data only when that data exists,
     # so it is made both before and after the manual test data.
     create_robot_test_data_task.delay()
-    first_e2e_unit = Unit.objects.get(tprek_id="71677")
+    first_e2e_units = Unit.objects.filter(
+        Q(tprek_id="71677") | Q(name_fi="Harakka, lintutorni (AUTOMAATIOTESTI ÄLÄ POISTA)"),
+    )
+    first_e2e_unit_pks = sorted(first_e2e_units.values_list("pk", flat=True))
 
     manual_open_round = create_open_manual_test_round()
     manual_round_in_allocation = create_manual_test_round_in_allocation()
@@ -893,7 +896,7 @@ def test_e2e_test_data__leaves_the_manual_test_rounds_alone() -> None:
         manual_open_paid_round.pk,
         manual_paid_round_in_allocation.pk,
     ]
-    manual_units = Unit.objects.exclude(pk=first_e2e_unit.pk)
+    manual_units = Unit.objects.exclude(pk__in=first_e2e_unit_pks)
     manual_reservation_units = ReservationUnit.objects.filter(unit__in=manual_units)
     manual_applications = Application.objects.filter(application_round__in=manual_round_pks)
     manual_unit_groups = UnitGroup.objects.filter(name_fi__startswith="Kausivaraus manuaalitestaukseen")
@@ -912,7 +915,8 @@ def test_e2e_test_data__leaves_the_manual_test_rounds_alone() -> None:
     remaining_application_pks = Application.objects.filter(pk__in=manual_application_pks).values_list("pk", flat=True)
     remaining_unit_group_pks = UnitGroup.objects.filter(pk__in=manual_unit_group_pks).values_list("pk", flat=True)
 
-    assert Unit.objects.filter(pk=first_e2e_unit.pk).exists() is False
+    assert len(first_e2e_unit_pks) == 2
+    assert Unit.objects.filter(pk__in=first_e2e_unit_pks).exists() is False
     assert sorted(remaining_unit_pks) == manual_unit_pks
     assert sorted(remaining_reservation_unit_pks) == manual_reservation_unit_pks
     assert sorted(remaining_application_pks) == manual_application_pks
