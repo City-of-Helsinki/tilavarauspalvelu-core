@@ -3,8 +3,6 @@ import { IconAngleDown, IconAngleUp, useAccordion } from "hds-react";
 import styled from "styled-components";
 import { H4 } from "ui/src/styled";
 
-type Theme = "default" | "thin";
-
 type Props = {
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -12,7 +10,6 @@ type Props = {
   children: React.ReactNode;
   onToggle?: () => void;
   id?: string;
-  theme?: Theme;
   disableBottomMargin?: boolean;
 };
 
@@ -24,7 +21,7 @@ const AccordionElement = styled.div<{ $noBottomMargin?: boolean }>`
   --accordion-border-color: var(--color-black-50);
 `;
 
-const HeadingButton = styled.button<{ theme: Theme }>`
+const HeadingButton = styled.button`
   --color: var(--color-black-90);
   & {
     width: 100%;
@@ -50,7 +47,7 @@ const Heading = styled.h2`
   margin: 0;
 `;
 
-/* The text keeps the look of an H4, which is what the accordion has always shown. */
+/* The text has the look of an H4 at any heading level. */
 const HeadingText = styled(H4).attrs({ as: "span" })``;
 
 const Content = styled.div<{ $open: boolean }>`
@@ -64,7 +61,6 @@ export function Accordion({
   children,
   onToggle,
   id,
-  theme = "default",
   disableBottomMargin,
   ...rest
 }: Props): React.ReactElement {
@@ -87,7 +83,7 @@ export function Accordion({
   return (
     <AccordionElement id={id} {...rest} $noBottomMargin={disableBottomMargin}>
       <Heading as={`h${headingLevel}`}>
-        <HeadingButton onClick={onToggle} theme={theme} type="button" aria-expanded={isOpen}>
+        <HeadingButton onClick={onToggle} type="button" aria-expanded={isOpen}>
           {icon}
           <HeadingText>{heading}</HeadingText>
         </HeadingButton>

@@ -162,7 +162,6 @@ function ApplicationSectionTimePicker({
       heading={aes.name}
       // The page subtitle above the sections is an h2.
       headingLevel={3}
-      theme="thin"
     >
       {/* Show the page 1 answers so the user does not need to go back to check them */}
       {section != null && (
