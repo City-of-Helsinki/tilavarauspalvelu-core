@@ -223,7 +223,7 @@ def test_confirm_application__application_round_has_no_confirmation_deadline(api
     assert response.status_code == 302
     assert get_query_params(response["Location"]) == {
         "error_message": "Application round has no confirmation deadline",
-        "error_code": "APPLICATION_ROUND_NO_CONFIRMATION_DEADLINE",
+        "error_code": "APPLICATION_ROUND_CONFIRMATION_DEADLINE_MISSING",
     }
 
 
