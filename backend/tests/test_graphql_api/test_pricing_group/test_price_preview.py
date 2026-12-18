@@ -43,18 +43,8 @@ LINE_FIELDS = (
 PRICE_FIELDS = f"lines {{ {LINE_FIELDS} }} total canApplyForDiscount paymentType"
 
 PREVIEW_QUERY = f"""
-    query (
-        $changes: PricingGroupComponentsUpdateMutationInput!
-        $priceOption: Int
-        $beginsAt: DateTime!
-        $endsAt: DateTime!
-    ) {{
-        pricingGroupPricePreview(
-            changes: $changes
-            priceOption: $priceOption
-            beginsAt: $beginsAt
-            endsAt: $endsAt
-        ) {{
+    query ($input: PricingGroupPricePreviewSerializerInput!) {{
+        pricingGroupPricePreview(input: $input) {{
             price {{ {PRICE_FIELDS} }}
             errors {{ code message begin end }}
         }}
@@ -72,19 +62,18 @@ def preview(
     deleted_components: list[int] | None = None,
     price_option: int | None = None,
 ) -> Any:
-    changes: dict[str, Any] = {"pk": pricing_group.pk}
-    if components is not None:
-        changes["components"] = components
-    if deleted_components is not None:
-        changes["deletedComponents"] = deleted_components
-
-    variables = {
-        "changes": changes,
+    input_data: dict[str, Any] = {
+        "pricingGroup": pricing_group.pk,
         "priceOption": price_option,
         "beginsAt": begins_at.isoformat(),
         "endsAt": ends_at.isoformat(),
     }
-    return graphql(PREVIEW_QUERY, variables=variables)
+    if components is not None:
+        input_data["components"] = components
+    if deleted_components is not None:
+        input_data["deletedComponents"] = deleted_components
+
+    return graphql(PREVIEW_QUERY, variables={"input": input_data})
 
 
 # ── Preview ──
@@ -480,8 +469,8 @@ def test_pricing_group__price_preview__interval_too_long(graphql: GraphQLClient)
         ends_at=begins_at + datetime.timedelta(days=367),
     )
 
-    assert response.error_message() == "Reservation price can be calculated for at most 366 days."
-    assert response.error_code() == error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG
+    assert response.field_error_messages() == ["Reservation price can be calculated for at most 366 days."]
+    assert response.field_error_codes() == [error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG]
 
 
 def test_pricing_group__price_preview__pricing_group_not_found(graphql: GraphQLClient) -> None:
@@ -491,16 +480,14 @@ def test_pricing_group__price_preview__pricing_group_not_found(graphql: GraphQLC
     graphql.login_with_superuser()
 
     begins_at = local_datetime() + datetime.timedelta(days=1)
-    variables = {
-        "changes": {"pk": missing_pk},
-        "priceOption": None,
+    input_data = {
+        "pricingGroup": missing_pk,
         "beginsAt": begins_at.isoformat(),
         "endsAt": (begins_at + datetime.timedelta(hours=1)).isoformat(),
     }
-    response = graphql(PREVIEW_QUERY, variables=variables)
+    response = graphql(PREVIEW_QUERY, variables={"input": input_data})
 
-    assert response.error_message() == f"Pricing group with pk {missing_pk} does not exist."
-    assert response.error_code() == "NOT_FOUND"
+    assert response.error_message() == "Pricing group not found, or no permission to view its price preview."
 
 
 def test_pricing_group__price_preview__price_option_not_found(graphql: GraphQLClient) -> None:
@@ -520,8 +507,7 @@ def test_pricing_group__price_preview__price_option_not_found(graphql: GraphQLCl
         ends_at=begins_at + datetime.timedelta(hours=1),
     )
 
-    assert response.error_message() == f"Price option with pk {missing_pk} does not exist."
-    assert response.error_code() == "NOT_FOUND"
+    assert response.field_error_messages("priceOption") == [f'Invalid pk "{missing_pk}" - object does not exist.']
 
 
 def test_pricing_group__price_preview__price_option_of_other_unit_group(graphql: GraphQLClient) -> None:
@@ -574,7 +560,39 @@ def test_pricing_group__price_preview__other_unit_group_admin(graphql: GraphQLCl
         ends_at=begins_at + datetime.timedelta(hours=1),
     )
 
-    assert response.error_message() == "No permission to view the price preview of this pricing group."
+    assert response.error_message() == "Pricing group not found, or no permission to view its price preview."
+
+
+def test_pricing_group__price_preview__anonymous_user(graphql: GraphQLClient) -> None:
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
+
+    begins_at = local_datetime() + datetime.timedelta(days=1)
+    response = preview(
+        graphql,
+        pricing_group=pricing_group,
+        begins_at=begins_at,
+        ends_at=begins_at + datetime.timedelta(hours=1),
+    )
+
+    assert response.error_message() == "Pricing group not found, or no permission to view its price preview."
+
+
+def test_pricing_group__price_preview__other_unit_group_admin__invalid_input(graphql: GraphQLClient) -> None:
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
+    other_component = PriceComponentFactory.create()
+    user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+    graphql.force_login(user)
+
+    begins_at = local_datetime() + datetime.timedelta(days=1)
+    response = preview(
+        graphql,
+        pricing_group=pricing_group,
+        begins_at=begins_at,
+        ends_at=begins_at + datetime.timedelta(hours=1),
+        deleted_components=[other_component.pk],
+    )
+
+    assert response.error_message() == "Pricing group not found, or no permission to view its price preview."
 
 
 def test_pricing_group__price_preview__unit_group_admin(graphql: GraphQLClient) -> None:
