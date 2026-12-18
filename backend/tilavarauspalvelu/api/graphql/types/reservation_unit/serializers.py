@@ -8,7 +8,7 @@ from graphene.utils.str_converters import to_camel_case
 from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.api.graphql.types.application_round_time_slot.serializers import (
     ApplicationRoundTimeSlotSerializer,
@@ -568,9 +568,12 @@ class ReservationUnitArchiveSerializer(NestingModelSerializer[ReservationUnit]):
 
 
 class ScheduledPricingGroupInputSerializer(serializers.Serializer):
-    """The pricing group that a reservation unit uses from the `begins` date onward."""
+    """
+    The pricing group that a reservation unit uses from the `begins` date onward.
+    `ReservationUnitPricingScheduleSerializer` loads the pricing groups of all rows in one query.
+    """
 
-    pricing_group = serializers.PrimaryKeyRelatedField(queryset=PricingGroup.objects.all())
+    pricing_group = serializers.IntegerField()
     begins = serializers.DateField()
 
 
@@ -590,6 +593,27 @@ class ReservationUnitPricingScheduleSerializer(NestingModelSerializer[Reservatio
             "pk",
             "scheduled_pricing_groups",
         ]
+
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        rows: list[dict[str, Any]] = data["scheduled_pricing_groups"]
+        pricing_group_pks = {row["pricing_group"] for row in rows}
+        pricing_groups = PricingGroup.objects.in_bulk(pricing_group_pks)
+
+        # Keyed by the index of the row, so that the error has the same field as the error of a related field.
+        row_errors: dict[str, dict[str, list[ErrorDetail]]] = {}
+        for index, row in enumerate(rows):
+            pk = row["pricing_group"]
+            if pk not in pricing_groups:
+                msg = f'Invalid pk "{pk}" - object does not exist.'
+                row_errors[str(index)] = {"pricing_group": [ErrorDetail(msg, code="does_not_exist")]}
+
+        if row_errors:
+            raise ValidationError({"scheduled_pricing_groups": row_errors})
+
+        data["scheduled_pricing_groups"] = [
+            {"pricing_group": pricing_groups[row["pricing_group"]], "begins": row["begins"]} for row in rows
+        ]
+        return data
 
     def update(self, instance: ReservationUnit, validated_data: dict[str, Any]) -> ReservationUnit:
         scheduled_pricing_groups = [
