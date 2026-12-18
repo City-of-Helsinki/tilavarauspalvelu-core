@@ -69,7 +69,7 @@ describe("reservation-units Filters", () => {
     render(<Filters options={EMPTY_OPTIONS} onChangedCriteria={onChangedCriteria} />);
 
     await user.type(screen.getByLabelText("filters:label.reservationUnit"), "sauna");
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
 
     expect(setSearchParams).toHaveBeenCalledTimes(1);
     const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
@@ -87,7 +87,7 @@ describe("reservation-units Filters", () => {
     const input = screen.getByPlaceholderText("filters:placeholder.maxPersonsGte");
     await user.type(input, "1.5,2");
     expect(input).toHaveValue(152);
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
 
     expect(setSearchParams).toHaveBeenCalledTimes(1);
     const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
@@ -104,7 +104,7 @@ describe("reservation-units Filters", () => {
 
       render(<Filters options={EMPTY_OPTIONS} onChangedCriteria={onChangedCriteria} />);
 
-      await user.click(screen.getByTestId("searchButton"));
+      await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
 
       expect(await screen.findByText("forms:errors.Max can't be less than min")).toBeInTheDocument();
       expect(setSearchParams).not.toHaveBeenCalled();

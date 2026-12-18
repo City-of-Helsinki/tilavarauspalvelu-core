@@ -51,7 +51,7 @@ describe("reservations Filters", () => {
     render(<Filters />);
 
     expect(screen.getByLabelText("filters:label.searchReservation")).toBeInTheDocument();
-    expect(screen.getByTestId("searchButton")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "filters:searchButton" })).toBeInTheDocument();
   });
 
   it("passes the unit search param through to useFilterOptions", () => {
@@ -79,7 +79,7 @@ describe("reservations Filters", () => {
     render(<Filters />);
 
     await user.type(screen.getByLabelText("filters:label.searchReservation"), "badminton");
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
 
     expect(setSearchParams).toHaveBeenCalledTimes(1);
     const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
@@ -110,7 +110,7 @@ describe("reservations Filters", () => {
     render(<Filters />);
 
     await user.type(screen.getByPlaceholderText("filters:placeholder.minPrice"), "6,5");
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
 
     expect(setSearchParams).toHaveBeenCalledTimes(1);
     const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
@@ -134,9 +134,25 @@ describe("reservations Filters", () => {
 
     render(<Filters />);
 
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
 
     expect(await screen.findByText(error)).toBeInTheDocument();
+    expect(setSearchParams).not.toHaveBeenCalled();
+  });
+
+  it("opens the more filters to show an error in a closed field", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
+    mockUseSearchParams.mockReturnValue(new URLSearchParams("minPrice=12&maxPrice=6"));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
+
+    render(<Filters />);
+
+    await user.click(screen.getByRole("button", { name: "filters:lessFilters" }));
+    expect(screen.queryByPlaceholderText("filters:placeholder.minPrice")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
+
+    expect(await screen.findByText("forms:errors.Max can't be less than min")).toBeInTheDocument();
     expect(setSearchParams).not.toHaveBeenCalled();
   });
 
@@ -147,7 +163,7 @@ describe("reservations Filters", () => {
 
     render(<Filters />);
 
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
     expect(await screen.findByText("forms:errors.Max can't be less than min")).toBeInTheDocument();
 
     const minPrice = screen.getByPlaceholderText("filters:placeholder.minPrice");
@@ -164,7 +180,7 @@ describe("reservations Filters", () => {
 
     render(<Filters />);
 
-    await user.click(screen.getByTestId("searchButton"));
+    await user.click(screen.getByRole("button", { name: "filters:searchButton" }));
     expect(await screen.findByText("forms:errors.End date can't be before begin date")).toBeInTheDocument();
 
     const dateGte = screen.getByPlaceholderText("filters:placeholder.dateGte");

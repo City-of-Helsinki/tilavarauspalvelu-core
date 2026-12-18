@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "next-i18next/pages";
@@ -88,11 +88,15 @@ export function Filters({
     defaultValues.maxPersonsLte != null ||
     defaultValues.surfaceAreaGte != null ||
     defaultValues.surfaceAreaLte != null;
+  const [isMoreOpen, setIsMoreOpen] = useState(initiallyOpen);
+  // The error can be on a field in the closed filters, so open them to show it
+  const onInvalid = () => setIsMoreOpen(true);
 
   return (
-    <Flex as="form" noValidate $gap="2-xs" onSubmit={handleSubmit(onSubmit)}>
+    <Flex as="form" noValidate $gap="2-xs" onSubmit={handleSubmit(onSubmit, onInvalid)}>
       <MoreWrapper
-        initiallyOpen={initiallyOpen}
+        isOpen={isMoreOpen}
+        onIsOpenChange={setIsMoreOpen}
         showAllLabel={t("filters:moreFilters")}
         showLessLabel={t("filters:lessFilters")}
         maximumNumber={4}

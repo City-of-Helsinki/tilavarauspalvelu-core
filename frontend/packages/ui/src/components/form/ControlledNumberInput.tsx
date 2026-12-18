@@ -153,12 +153,10 @@ function IntegerInput({
   };
 
   // NOTE the value must be "" for an empty field, otherwise it defaults to 0
-  // The HDS type leaves out placeholder, but the component gives it to the input element.
-  // The search filters need it, because their range inputs have no label text.
-  const inputProps = { placeholder };
   return (
     <NumberInput
-      {...inputProps}
+      // @ts-expect-error The HDS type leaves out placeholder, but the component gives it to the input element
+      placeholder={placeholder}
       value={value ?? ""}
       onChange={handleChange}
       onKeyDown={handleKeyDown}

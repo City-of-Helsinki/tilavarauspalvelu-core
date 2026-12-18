@@ -11,7 +11,6 @@ interface ControlledNumberFilterProps<T extends FieldValues> extends UseControll
   deps?: Array<FieldPath<T>>;
 }
 
-// The search filters do not accept negative numbers.
 export function ControlledNumberFilter<T extends FieldValues>({
   name,
   control,
