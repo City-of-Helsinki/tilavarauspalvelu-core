@@ -214,8 +214,6 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
         errors: dict[str, Any] | None = response_data.get("errors")
         if errors is not None:
             msg = f"{cls.SERVICE_NAME.capitalize()}: Response contains errors."
-            SentryLogger.log_message(message=msg, details=errors, level="warning")
-
             error_msg = f"{msg} {json.dumps(errors)}"
             raise HelsinkiProfileError(error_msg, extra_data=errors)
 

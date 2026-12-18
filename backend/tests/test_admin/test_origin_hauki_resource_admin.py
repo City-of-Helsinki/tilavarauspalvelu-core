@@ -87,7 +87,11 @@ def test_origin_hauki_resource_admin__never_any_opening_hours_note__not_shown_fo
 # ── Hauki errors ──
 
 
-@patch_method(HaukiAPIClient.request, return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/"))
+@patch_method(
+    HaukiAPIClient.request,
+    return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/", text="upstream error body"),
+)
+@patch_method(SentryLogger.log_message)
 @patch_method(SentryLogger.log_exception)
 def test_origin_hauki_resource_admin__update_all__hauki_error_shows_message(api_client: APIClient) -> None:
     user = UserFactory.create_superuser()
@@ -100,16 +104,23 @@ def test_origin_hauki_resource_admin__update_all__hauki_error_shows_message(api_
 
     assert response.status_code == 302, response.content
 
+    assert as_mock(SentryLogger.log_message).call_count == 0
     assert as_mock(SentryLogger.log_exception).call_count == 1
     error = as_mock(SentryLogger.log_exception).call_args.args[0]
     assert str(error) == "GET request to HAUKI (https://hauki.test/resource/) failed with status 503."
-    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {"details": "Hauki resources: all"}
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {
+        "details": "Hauki resources: all",
+    }
 
     errors = [str(message) for message in get_messages(response.wsgi_request) if message.level_tag == "error"]
     assert errors == [HAUKI_ERROR_MESSAGE]
 
 
-@patch_method(HaukiAPIClient.request, return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/"))
+@patch_method(
+    HaukiAPIClient.request,
+    return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/", text="upstream error body"),
+)
+@patch_method(SentryLogger.log_message)
 @patch_method(SentryLogger.log_exception)
 def test_origin_hauki_resource_admin__update_single__hauki_error_shows_message(api_client: APIClient) -> None:
     user = UserFactory.create_superuser()
@@ -125,6 +136,7 @@ def test_origin_hauki_resource_admin__update_single__hauki_error_shows_message(a
 
     assert response.status_code == 302, response.content
 
+    assert as_mock(SentryLogger.log_message).call_count == 0
     assert as_mock(SentryLogger.log_exception).call_count == 1
     error = as_mock(SentryLogger.log_exception).call_args.args[0]
     assert str(error) == "GET request to HAUKI (https://hauki.test/resource/) failed with status 503."
@@ -157,7 +169,11 @@ def test_origin_hauki_resource_admin__update_single__invalid_id_shows_message(ap
     assert errors == [HAUKI_ERROR_MESSAGE]
 
 
-@patch_method(HaukiAPIClient.request, return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/"))
+@patch_method(
+    HaukiAPIClient.request,
+    return_value=ResponseMock(status_code=503, url="https://hauki.test/resource/", text="upstream error body"),
+)
+@patch_method(SentryLogger.log_message)
 @patch_method(SentryLogger.log_exception)
 def test_origin_hauki_resource_admin__update_action__hauki_error_shows_message(api_client: APIClient) -> None:
     user = UserFactory.create_superuser()
@@ -175,6 +191,7 @@ def test_origin_hauki_resource_admin__update_action__hauki_error_shows_message(a
 
     assert response.status_code == 302, response.content
 
+    assert as_mock(SentryLogger.log_message).call_count == 0
     assert as_mock(SentryLogger.log_exception).call_count == 1
     error = as_mock(SentryLogger.log_exception).call_args.args[0]
     assert str(error) == "GET request to HAUKI (https://hauki.test/resource/) failed with status 503."

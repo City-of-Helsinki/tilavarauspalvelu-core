@@ -13,9 +13,10 @@ from tilavarauspalvelu.integrations.opening_hours.reservable_time_span_client im
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import ReservableTimeSpan
 from utils.date_utils import local_date, local_datetime
+from utils.external_service.errors import ExternalServiceRequestError
 
 from tests.factories import OriginHaukiResourceFactory, ReservableTimeSpanFactory
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, patch_method, use_retries
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import OriginHaukiResource, ReservationUnit
@@ -240,4 +241,34 @@ def test__HaukiResourceHashUpdater__failing_resource_does_not_stop_other_resourc
     error = as_mock(SentryLogger.log_exception).call_args.args[0]
     assert isinstance(error, HaukiAPIError)
     assert str(error) == "Hauki API returned status 404 for opening hours of '998'."
+    assert as_mock(SentryLogger.log_exception).call_args.kwargs == {"details": "Hauki resource: 998"}
+
+
+@freezegun.freeze_time("2020-01-01")
+@use_retries(attempts=3)
+@patch_method(
+    HaukiAPIClient.request,
+    side_effect=[
+        ResponseMock(
+            status_code=200,
+            json_data={"results": [{"id": 998, "date_periods_hash": "UPDATED"}]},
+        ),
+        ResponseMock(status_code=503, text="service unavailable"),
+        ResponseMock(status_code=503, text="service unavailable"),
+        ResponseMock(status_code=503, text="service unavailable"),
+    ],
+)
+@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
+def test__HaukiResourceHashUpdater__reports_opening_hours_request_once() -> None:
+    OriginHaukiResourceFactory.create(id=998, opening_hours_hash="OLD")
+
+    HaukiResourceHashUpdater([998]).run()
+
+    assert as_mock(HaukiAPIClient.request).call_count == 4
+    assert as_mock(SentryLogger.log_message).call_count == 0
+    assert as_mock(SentryLogger.log_exception).call_count == 1
+    error = as_mock(SentryLogger.log_exception).call_args.args[0]
+    assert isinstance(error, ExternalServiceRequestError)
+    assert error.response_text == "service unavailable"
     assert as_mock(SentryLogger.log_exception).call_args.kwargs == {"details": "Hauki resource: 998"}

@@ -1,8 +1,51 @@
+import pytest
+import requests
+
 from tilavarauspalvelu.integrations.tprek.tprek_api_client import TprekAPIClient
 from utils.date_utils import local_datetime
+from utils.external_service.errors import ExternalServiceRequestError
 
-from tests.helpers import ResponseMock, patch_method
+from tests.helpers import ResponseMock, as_mock, exact, patch_method, use_retries
 from tests.test_integrations.test_tprek.helpers import SINGLE_TPREK_UNIT_JSON
+
+# ── Request errors ──
+
+
+@patch_method(TprekAPIClient.request)
+def test_TprekAPIClient__get__raises_for_client_error() -> None:
+    url = "https://tprek.test/resource/"
+    response = requests.Response()
+    response.status_code = 400
+    response._content = b"bad request"
+    response.url = url
+    response.request = requests.Request("GET", url).prepare()
+
+    as_mock(TprekAPIClient.request).return_value = response
+
+    msg = "GET request to TPREK (https://tprek.test/resource/) failed with status 400."
+    with pytest.raises(ExternalServiceRequestError, match=exact(msg)) as exc_info:
+        TprekAPIClient.get(url=url)
+
+    assert exc_info.value.response_text == "bad request"
+
+
+@use_retries(attempts=3)
+@patch_method(TprekAPIClient.request)
+def test_TprekAPIClient__get__raises_for_server_error_after_retries() -> None:
+    url = "https://tprek.test/resource/"
+    response = requests.Response()
+    response.status_code = 503
+    response._content = b"service unavailable"
+    response.url = url
+    response.request = requests.Request("GET", url).prepare()
+    as_mock(TprekAPIClient.request).return_value = response
+
+    msg = f"GET request to TPREK ({url}) failed with status 503."
+    with pytest.raises(ExternalServiceRequestError, match=exact(msg)) as exc_info:
+        TprekAPIClient.get(url=url)
+
+    assert as_mock(TprekAPIClient.request).call_count == 3
+    assert exc_info.value.response_text == "service unavailable"
 
 
 @patch_method(

@@ -1,7 +1,6 @@
 import dataclasses
 import datetime
 import uuid
-from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
@@ -45,11 +44,7 @@ class PaymentOrderActions:
             webshop_payment = VerkkokauppaAPIClient.get_payment(order_uuid=self.payment_order.remote_id)
         except GetPaymentError as error:
             msg = "Verkkokauppa: Failed to fetch payment status from webshop"
-            details = {
-                "error": str(error),
-                "payment_order": self.payment_order.pk,
-            }
-            SentryLogger.log_message(msg, details=details)
+            SentryLogger.log_exception(error, details=msg, payment_order_id=self.payment_order.pk)
             raise
 
         if webshop_payment is None:
@@ -154,8 +149,10 @@ class PaymentOrderActions:
 
         if reservation.access_type == AccessType.ACCESS_CODE and not reservation.access_code_is_active:
             # Allow activation in Pindora to fail, will be handled by a background task.
-            with suppress(ExternalServiceError):
+            try:
                 PindoraService.activate_access_code(obj=reservation)
+            except ExternalServiceError as error:
+                SentryLogger.log_exception(error, details=f"Reservation: {reservation.pk}")
 
         if previous_state == ReservationStateChoice.WAITING_FOR_PAYMENT:
             EmailService.send_reservation_created_email(reservation=reservation)
@@ -187,12 +184,15 @@ class PaymentOrderActions:
             # If there is an unexpected response or error from verkkokauppa,
             # payment order should still be cancelled
             except CancelOrderError as error:
-                msg = "Verkkokauppa: Failed to cancel order"
-                details = {"payment_order": self.payment_order.remote_id, "error": str(error)}
-                SentryLogger.log_message(msg, details=details, level="warning")
-
                 if not cancel_on_error:
                     raise
+
+                SentryLogger.log_exception(
+                    error,
+                    details="Verkkokauppa: Failed to cancel order",
+                    payment_order_id=self.payment_order.pk,
+                    remote_order_id=str(self.payment_order.remote_id),
+                )
 
         self.payment_order.status = OrderStatus.CANCELLED
         self.payment_order.processed_at = local_datetime()

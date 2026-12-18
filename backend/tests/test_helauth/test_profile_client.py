@@ -316,7 +316,6 @@ def test_helsinki_profile_client__prefill_info__unknown_municipality_is_other() 
 
 @patch_method(HelsinkiProfileClient.request)
 @patch_method(HelsinkiProfileClient.get_token, return_value="foo")
-@patch_method(SentryLogger.log_message)
 @pytest.mark.parametrize("status_code", [400, 500])
 def test_helsinki_profile_client__prefill_info__non_200_response(status_code: int) -> None:
     response = MagicMock()
@@ -333,12 +332,9 @@ def test_helsinki_profile_client__prefill_info__non_200_response(status_code: in
     with pytest.raises(ExternalServiceRequestError, match=exact(msg)):
         HelsinkiProfileClient.get_reservation_prefill_info(user=user, session={})
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
-
 
 @patch_method(HelsinkiProfileClient.request)
 @patch_method(HelsinkiProfileClient.get_token, return_value="foo")
-@patch_method(SentryLogger.log_message)
 def test_helsinki_profile_client__prefill_info__contains_errors() -> None:
     profile_data = MyProfileDataFactory.create_basic()
 
@@ -354,8 +350,6 @@ def test_helsinki_profile_client__prefill_info__contains_errors() -> None:
     msg = 'Helsinki profile: Response contains errors. [{"message": "foo"}]'
     with pytest.raises(ExternalServiceError, match=exact(msg)):
         HelsinkiProfileClient.get_reservation_prefill_info(user=user, session={})
-
-    assert as_mock(SentryLogger.log_message).call_count == 1
 
 
 @patch_method(HelsinkiProfileClient.request)

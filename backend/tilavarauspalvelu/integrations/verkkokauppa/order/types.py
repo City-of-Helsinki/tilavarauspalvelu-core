@@ -1,3 +1,4 @@
+import json as json_module
 import uuid
 from dataclasses import dataclass
 from decimal import Decimal
@@ -6,7 +7,6 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from django.conf import settings
 
-from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import ParseOrderError
 from utils.decimal_utils import round_decimal
 
@@ -223,9 +223,9 @@ class Order:
                 type=json["type"],
             )
         except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing order failed", json=json)
             msg = f"Could not parse order: {err!s}"
-            raise ParseOrderError(msg) from err
+            response_text = json_module.dumps(json, ensure_ascii=False)
+            raise ParseOrderError(msg, response_text=response_text) from err
 
 
 @dataclass(frozen=True)

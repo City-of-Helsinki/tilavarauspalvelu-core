@@ -8,6 +8,7 @@ from tilavarauspalvelu.enums import LoginMethod
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
 from tilavarauspalvelu.integrations.helsinki_profile.exceptions import HelsinkiProfileError
 from tilavarauspalvelu.integrations.helsinki_profile.typing import UserProfileInfo
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Application, Reservation
 from tilavarauspalvelu.tasks import save_personal_info_view_log_task
 from tilavarauspalvelu.typing import error_codes
@@ -96,6 +97,11 @@ class HelsinkiProfileDataNode(graphene.ObjectType):
                 fields=fields,
             )
         except HelsinkiProfileError as e:
+            SentryLogger.log_exception(
+                e,
+                details="Failed to fetch Helsinki Profile data",
+                profile_errors=e.extra_data,
+            )
             if type(e.extra_data) is list and len(e.extra_data):
                 profile_error = e.extra_data[0]
                 if profile_error.get("extensions", {}).get("code") == "PERMISSION_DENIED_ERROR":
@@ -106,6 +112,7 @@ class HelsinkiProfileDataNode(graphene.ObjectType):
             raise GQLCodeError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from e
 
         except ExternalServiceError as e:
+            SentryLogger.log_exception(e, details="Failed to fetch Helsinki Profile data")
             msg = "Helsinki profile request failed."
             raise GQLCodeError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from e
 

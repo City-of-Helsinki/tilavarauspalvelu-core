@@ -1,10 +1,12 @@
 import datetime
+import re
 import uuid
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import freezegun
 import pytest
+import requests
 from django.db.models.signals import post_save
 from freezegun import freeze_time
 from graphene_django_extensions.testing import parametrize_helper
@@ -29,6 +31,7 @@ from tilavarauspalvelu.models import PriceComponent, Reservation, ReservationPri
 from tilavarauspalvelu.models.reservation.actions import ReservationActions
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, local_start_of_day, next_hour
+from utils.external_service.errors import ExternalServiceRequestError
 
 from tests.factories import (
     ApplicationRoundFactory,
@@ -1089,8 +1092,7 @@ def test_reservation__create__prefilled_with_profile_data__api_call_fails(
     assert reservation.reservee_address_zip == ""
     assert reservation.municipality is None
 
-    # External service call raises known exception, so no Sentry logging is done.
-    assert as_mock(SentryLogger.log_exception).call_count == 0
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(HelsinkiProfileClient.request, return_value=ResponseMock(status_code=500, json_data={}))
@@ -1655,6 +1657,7 @@ def test_reservation__create__access_type__changes_to_access_code_in_the_future(
 
 
 @patch_method(PindoraService.create_access_code, side_effect=PindoraAPIError("Pindora Error"))
+@patch_method(SentryLogger.log_exception)
 def test_reservation__create__access_type__access_code__no_reservation_on_pindora_failure(
     graphql: GraphQLClient,
 ) -> None:
@@ -1672,6 +1675,47 @@ def test_reservation__create__access_type__access_code__no_reservation_on_pindor
     assert response.field_error_messages() == ["Pindora Error"]
 
     assert Reservation.objects.exists() is False
+    assert as_mock(SentryLogger.log_exception).call_count == 0
+
+
+@patch_method(PindoraService.create_access_code)
+@patch_method(SentryLogger.log_exception)
+def test_reservation__create__access_type__access_code__reports_request_error(
+    graphql: GraphQLClient,
+) -> None:
+    reservation_unit = ReservationUnitFactory.create_reservable_now(
+        access_types__access_type=AccessType.ACCESS_CODE,
+    )
+    url = "https://pindora.test/reservations"
+    request_response = requests.Response()
+    request_response.status_code = 503
+    request_response._content = b"service unavailable"
+    request_response.url = url
+    request_response.request = requests.Request("POST", url).prepare()
+    pindora_error = ExternalServiceRequestError(
+        response=request_response,
+        service_name="Pindora",
+    )
+    as_mock(PindoraService.create_access_code).side_effect = pindora_error
+
+    graphql.login_with_regular_user()
+
+    data = get_create_data(reservation_unit)
+    response = graphql(CREATE_MUTATION, input_data=data)
+
+    assert response.has_errors is True
+    assert response.error_message() == "Mutation was unsuccessful."
+    assert response.field_error_messages() == [
+        "POST request to PINDORA (https://pindora.test/reservations) failed with status 503."
+    ]
+    assert Reservation.objects.exists() is False
+
+    sentry_call = as_mock(SentryLogger.log_exception).call_args
+    assert sentry_call is not None
+    error = sentry_call.args[0]
+    assert isinstance(error, ExternalServiceRequestError)
+    assert error.response_text == "service unavailable"
+    assert re.fullmatch(r"Reservation: \d+", sentry_call.kwargs["details"]) is not None
 
 
 def test_reservation__create__two_overlapping_reservation_created_at_the_same_time(graphql: GraphQLClient) -> None:

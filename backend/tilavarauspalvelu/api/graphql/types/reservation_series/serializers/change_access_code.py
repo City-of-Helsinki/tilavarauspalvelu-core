@@ -58,6 +58,10 @@ class ReservationSeriesChangeAccessCodeSerializer(NestingModelSerializer[Reserva
             return instance
 
         except ExternalServiceError as error:
+            SentryLogger.log_exception(
+                error,
+                details=f"Reservation series: {instance.pk}",
+            )
             raise ValidationError(str(error), code=error_codes.PINDORA_ERROR) from error
 
         access_code_is_active = response["access_code_is_active"]

@@ -1,5 +1,7 @@
 class VerkkokauppaError(Exception):
-    pass
+    def __init__(self, *args: object, response_text: str | None = None) -> None:
+        self.response_text = response_text
+        super().__init__(*args)
 
 
 class VerkkokauppaConfigurationError(VerkkokauppaError):

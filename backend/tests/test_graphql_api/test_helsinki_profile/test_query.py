@@ -269,7 +269,7 @@ def test_helsinki_profile_data__query__no_token(graphql: GraphQLClient) -> None:
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
 @patch_method(HelsinkiProfileClient.request)
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_helsinki_profile_data__query__profile_request_has_errors(graphql: GraphQLClient) -> None:
     user = UserFactory.create_profile_user()
     application = ApplicationFactory.create(user=user)
@@ -284,12 +284,12 @@ def test_helsinki_profile_data__query__profile_request_has_errors(graphql: Graph
     assert response.error_message() == "Helsinki profile request failed."
     assert response.errors[0]["extensions"]["code"] == error_codes.UPSTREAM_CALL_FAILED
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
 @patch_method(HelsinkiProfileClient.request)
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_helsinki_profile_data__query__profile_request_permission_denied(graphql: GraphQLClient) -> None:
     user = UserFactory.create_profile_user()
     application = ApplicationFactory.create(user=user)
@@ -306,12 +306,12 @@ def test_helsinki_profile_data__query__profile_request_permission_denied(graphql
     assert response.error_message() == "No permission to view the Helsinki profile data."
     assert response.errors[0]["extensions"]["code"] == error_codes.HELSINKI_PROFILE_PERMISSION_DENIED
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
 @patch_method(HelsinkiProfileClient.request)
-@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
 def test_helsinki_profile_data__query__profile_request_fails(graphql: GraphQLClient) -> None:
     user = UserFactory.create_profile_user()
     application = ApplicationFactory.create(user=user)
@@ -326,11 +326,12 @@ def test_helsinki_profile_data__query__profile_request_fails(graphql: GraphQLCli
     assert response.error_message() == "Helsinki profile request failed."
     assert response.errors[0]["extensions"]["code"] == error_codes.UPSTREAM_CALL_FAILED
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
 @patch_method(HelsinkiProfileClient.request, side_effect=ExternalServiceError)
+@patch_method(SentryLogger.log_exception)
 def test_helsinki_profile_data__query__profile_request_connection_fails(graphql: GraphQLClient) -> None:
     user = UserFactory.create_profile_user()
     application = ApplicationFactory.create(user=user)
@@ -342,6 +343,7 @@ def test_helsinki_profile_data__query__profile_request_connection_fails(graphql:
     assert as_mock(HelsinkiProfileClient.request).call_count == 1
     assert response.error_message() == "Helsinki profile request failed."
     assert response.errors[0]["extensions"]["code"] == error_codes.UPSTREAM_CALL_FAILED
+    assert as_mock(SentryLogger.log_exception).call_count == 1
 
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
