@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Self
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from utils.date_utils import utc_datetime
@@ -359,19 +359,50 @@ class PermissionResolver:
         if pricing_group.unit_group_id is not None:
             return self.can_manage_unit_group_pricing(pricing_group.unit_group_id)
 
-        from tilavarauspalvelu.models import Unit
+        return pricing_group.pk in self.own_pricing_group_ids_where_can_manage()
 
-        units = (
-            Unit.objects
-            .filter(reservation_units__reservation_unit_pricing_groups__pricing_group=pricing_group)
-            .prefetch_related("unit_groups")
-            .distinct()
+    def own_pricing_group_ids_where_can_manage(self) -> set[int]:
+        """
+        List the own pricing groups that the user can manage through unit or unit group roles.
+        The user must be able to manage the units of all reservation units that use the group, also in the past.
+        The result is kept on the user, so the query runs once for each request.
+        """
+        if self.user.is_anonymous or not self.user.is_active:
+            return set()
+
+        if hasattr(self.user, "cached_own_pricing_group_ids_where_can_manage"):
+            return self.user.cached_own_pricing_group_ids_where_can_manage
+
+        role_choices = UserRoleChoice.can_manage_reservation_units()
+        unit_ids = self.unit_ids_where_has_role(role_choices=role_choices)
+        unit_group_ids = self.unit_group_ids_where_has_role(role_choices=role_choices)
+
+        pricing_group_ids: set[int] = set()
+        if unit_ids or unit_group_ids:
+            pricing_group_ids = self._query_own_pricing_group_ids_where_can_manage(
+                unit_ids=unit_ids,
+                unit_group_ids=unit_group_ids,
+            )
+
+        self.user.cached_own_pricing_group_ids_where_can_manage = pricing_group_ids
+        return pricing_group_ids
+
+    @staticmethod
+    def _query_own_pricing_group_ids_where_can_manage(*, unit_ids: list[int], unit_group_ids: list[int]) -> set[int]:
+        from tilavarauspalvelu.models import PricingGroup, ReservationUnitPricingGroup, Unit
+
+        managed_units = Unit.objects.filter(Q(pk__in=unit_ids) | Q(unit_groups__pk__in=unit_group_ids))
+        rows_of_group = ReservationUnitPricingGroup.objects.filter(pricing_group=OuterRef("pk"))
+        unmanaged_rows_of_group = rows_of_group.exclude(reservation_unit__unit__in=managed_units)
+
+        pricing_group_ids = (
+            PricingGroup.objects
+            .filter(unit_group__isnull=True)
+            .filter(Exists(rows_of_group))
+            .exclude(Exists(unmanaged_rows_of_group))
+            .values_list("pk", flat=True)
         )
-        return self.has_role_for_units_or_their_unit_groups(
-            units=units,
-            role_choices=role_choices,
-            require_all=True,
-        )
+        return set(pricing_group_ids)
 
     def can_view_pricing_group(self, pricing_group: PricingGroup) -> bool:
         """
