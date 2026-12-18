@@ -177,7 +177,7 @@ def _validate_reservation_unit_can_use(
 
 def _validate_schedule(*, reservation_unit: ReservationUnit, rows: list[ReservationUnitPricingGroup]) -> None:
     """
-    Check the pricing groups of the new rows. The saved rows passed these checks when they were saved.
+    Check the pricing groups of the new rows, and the application rounds of the reservation unit with all rows.
 
     :param rows: All pricing group rows of the reservation unit after the change.
     """
