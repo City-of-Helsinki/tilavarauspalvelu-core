@@ -237,12 +237,16 @@ evaluate() {
     | (if $moved then [] else $watch.failedChecks end) as $failedBefore
     | (if $moved then false else $watch.passed end) as $passedBefore
     | (if $moved then [] else $watch.passedChecks end) as $passedChecksBefore
+    # UNKNOWN means GitHub is still computing after a push. Only a clean answer clears a conflict.
+    | (if $detail.mergeable == "UNKNOWN" then $watch.conflicting else $detail.mergeable == "CONFLICTING" end) as $conflicting
     # An empty list keeps the last state. GitHub can answer with one while checks are created.
     | (if ($detail.checks | length) == 0 then
         {failedChecks: $failedBefore, passed: $passedBefore, passedChecks: $passedChecksBefore, changes: []}
       else
         ($detail.checks | map(select(.status == "failed"))) as $failed
-        | ($failed | map(select(has($failedBefore; .name) | not))) as $newlyFailed
+        # A conflict stops the checks that need a merge commit, such as Azure Pipelines and pre-commit.ci.
+        # They show as failed with no log. The conflict wake covers them, so failures are not reported during a conflict.
+        | (if $conflicting then [] else $failed | map(select(has($failedBefore; .name) | not)) end) as $newlyFailed
         | ($detail.checks | map(select(.required))) as $required
         | (if ($required | length) > 0 then $required else $detail.checks end) as $gate
         # A required check that is not on the commit yet is still to come.
@@ -254,7 +258,7 @@ evaluate() {
         | (($required | length) > 0 and ($gateNames | any(has($passedChecksBefore; .) | not))) as $gateGrew
         | {
             # A check that runs again leaves the list, so a rerun that fails again is reported.
-            failedChecks: ($failed | map(.name)),
+            failedChecks: (if $conflicting then $failedBefore else $failed | map(.name) end),
             passed: $passedNow,
             passedChecks: (if $passedNow then $gateNames else [] end),
             changes: (
@@ -275,8 +279,6 @@ evaluate() {
     | (if $latest == $watch.remarksThrough then $watch.remarkIds else [] end
       + ($fresh | map(select(.at == $latest) | .id))) as $remarkIds
     | (if $detail.mergeable == "CONFLICTING" and ($watch.conflicting | not) then [{kind: "conflicting"}] else [] end) as $conflict
-    # UNKNOWN means GitHub is still computing after a push. Only a clean answer clears a conflict.
-    | (if $detail.mergeable == "UNKNOWN" then $watch.conflicting else $detail.mergeable == "CONFLICTING" end) as $conflicting
     # Linear history is required, so a branch behind its base cannot merge. Report it once
     # for each new base tip. A failed compare keeps the last state.
     | ($detail.behindBy != null) as $compared
@@ -332,7 +334,7 @@ message() {
           elif .kind == "behind" then
             "- The branch is \(.count) commit\(if .count == 1 then "" else "s" end) behind \($detail.baseRef)."
           else
-            "- The branch now conflicts with \($detail.baseRef)."
+            "- The branch now conflicts with \($detail.baseRef). Checks that need a merge commit do not run until you rebase."
           end),
         "",
         if $report.exhausted then
