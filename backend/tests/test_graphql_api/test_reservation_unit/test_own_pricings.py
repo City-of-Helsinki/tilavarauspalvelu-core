@@ -5,12 +5,14 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tilavarauspalvelu.enums import PaymentType, PriceComponentKind, PriceUnit
-from tilavarauspalvelu.models import PriceComponent, ReservationUnit, ReservationUnitPricingGroup
+from tilavarauspalvelu.models import PriceComponent, PricingGroup, ReservationUnit, ReservationUnitPricingGroup
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
 
 from tests.factories import (
+    ApplicationRoundFactory,
     PriceComponentFactory,
+    PriceOptionFactory,
     PricingGroupFactory,
     ReservationUnitFactory,
     ReservationUnitPricingGroupFactory,
@@ -491,6 +493,42 @@ def test_reservation_unit__own_pricings__switch_from_shared_group(graphql: Graph
     assert components[0].amount == Decimal(20)
 
     assert PriceComponent.objects.filter(pricing_group=shared_group).count() == 1
+
+
+def test_reservation_unit__own_pricings__switch_from_shared_group_during_application_round(
+    graphql: GraphQLClient,
+) -> None:
+    today = local_date()
+    reservation_unit = ReservationUnitFactory.create(is_draft=True)
+    unit_group = UnitGroupFactory.create(units=[reservation_unit.unit])
+    adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
+    shared_group = PricingGroupFactory.create(unit_group=unit_group)
+    PriceComponentFactory.create(pricing_group=shared_group, price_option=adults, valid_from=today)
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=shared_group,
+        begins=today,
+    )
+    ApplicationRoundFactory.create(
+        name="Kesä",
+        reservation_units=[reservation_unit],
+        reservation_period_begin_date=today + datetime.timedelta(days=30),
+        reservation_period_end_date=today + datetime.timedelta(days=90),
+    )
+
+    graphql.login_with_superuser()
+
+    own_prices_begin = today + datetime.timedelta(days=60)
+    input_data = {
+        "pk": reservation_unit.pk,
+        "ownPricings": [own_pricing_input(begins=own_prices_begin, amount="20.00", tax_level=TaxLevelFactory.create())],
+    }
+    response = graphql(UPDATE_MUTATION, input_data=input_data)
+
+    assert response.field_error_codes() == [error_codes.APPLICATION_ROUND_PRICE_OPTIONS_INCONSISTENT]
+    rows = ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit)
+    assert [(row.pricing_group_id, row.begins) for row in rows] == [(shared_group.pk, today)]
+    assert PricingGroup.objects.filter(unit_group=None).count() == 0
 
 
 def test_reservation_unit__own_pricings__change_future_own_group_after_shared_group(graphql: GraphQLClient) -> None:

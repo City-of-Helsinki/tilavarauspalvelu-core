@@ -2,13 +2,14 @@ import dataclasses
 from typing import TYPE_CHECKING
 
 from django.db import transaction
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PriceComponentKind
 from tilavarauspalvelu.models import PriceComponent, PricingGroup, ReservationUnit, ReservationUnitPricingGroup
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
 
+from .application_round_options import check_reservation_unit_schedule_keeps_round_options
 from .changes import save_price_component_changes
 
 if TYPE_CHECKING:
@@ -50,6 +51,7 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
 
     :raises ValidationError: If the reservation unit uses a shared pricing group on the date of the first pricing,
                              if a pricing begins when the next pricing group is in use,
+                             if a new own group breaks the price options of an application round,
                              or if the changes are not valid.
     """
     if not pricings:
@@ -81,6 +83,17 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
                 pricing_group=pricing_group,
                 begins=sorted_pricings[0].begins,
             )
+
+            # The new row moves the reservation unit away from a shared pricing group,
+            # so its application rounds can lose price options.
+            rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit))
+            round_errors = check_reservation_unit_schedule_keeps_round_options(
+                reservation_unit_pk=reservation_unit.pk,
+                rows=rows,
+            )
+            if round_errors:
+                details = [ErrorDetail(error.message, code=error.code) for error in round_errors]
+                raise ValidationError(details)
 
         valid_until_dates = [pricing.begins for pricing in sorted_pricings[1:]] + [None]
         components = [
