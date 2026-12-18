@@ -25,6 +25,7 @@ import { createNodeId, filterNonNullable, ignoreMaybeArray, toNumber } from "ui/
 import { CenterSpinner, Flex, fontMedium, H1, H3, H4, TitleSection } from "ui/src/styled";
 import {
   ApplicationFormType,
+  ApplicationRoundStatusChoice,
   ApplicationStatusChoice,
   ReserveeType,
   useApplicationAdminQuery,
@@ -112,13 +113,22 @@ function appEventDuration(min: number | undefined, max: number | undefined, t: T
   return trim(duration, ", ");
 }
 
+// An application can be handled while its round is still in allocation. So the round status decides.
+function canChangeReservationUnitOptions(application: ApplicationPageFieldsFragment): boolean {
+  const isRoundInAllocation = application.applicationRound.status === ApplicationRoundStatusChoice.InAllocation;
+  const isApplicationInAllocation =
+    application.status === ApplicationStatusChoice.InAllocation ||
+    application.status === ApplicationStatusChoice.Handled;
+  return isRoundInAllocation && isApplicationInAllocation;
+}
+
 function RejectOptionButton({
   option,
-  applicationStatus,
+  isChangeAllowed,
   refetch,
 }: {
   option: ReservationUnitOptionFieldsFragment;
-  applicationStatus: ApplicationStatusChoice;
+  isChangeAllowed: boolean;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
 }) {
   const [mutation, { loading }] = useRejectRestMutation();
@@ -159,10 +169,8 @@ function RejectOptionButton({
     return updateOption(option.pk, false);
   };
 
-  const isRejectionAllowed =
-    applicationStatus === ApplicationStatusChoice.InAllocation || applicationStatus === ApplicationStatusChoice.Handled;
   const hasAllocations = option.allocatedTimeSlots?.length > 0;
-  const isDisabled = !isRejectionAllowed || hasAllocations || !hasPermission || option.isLocked;
+  const isDisabled = !isChangeAllowed || hasAllocations || !hasPermission || option.isLocked;
   const isRejected = option.isRejected;
 
   if (!hasPermission) {
@@ -184,11 +192,11 @@ function RejectOptionButton({
 
 function RejectAllOptionsButton({
   section,
-  applicationStatus,
+  isChangeAllowed,
   refetch,
 }: {
   section: ApplicationPageSectionFragment;
-  applicationStatus: ApplicationStatusChoice;
+  isChangeAllowed: boolean;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
 }) {
   const { t } = useTranslation();
@@ -242,13 +250,11 @@ function RejectAllOptionsButton({
     logError(`section.allocations is null: ${JSON.stringify(section)}`);
   }
 
-  const inAllocation =
-    applicationStatus === ApplicationStatusChoice.InAllocation || applicationStatus === ApplicationStatusChoice.Handled;
   const isRejected = section.reservationUnitOptions.every((x) => x.isRejected || x.isLocked);
   // edge case: only locked options -> rejection has no effect
   const isAllLocked = section.reservationUnitOptions.every((x) => x.isLocked);
   const hasAllocations = section.allocations != null && section.allocations > 0;
-  const canReject = inAllocation && !hasAllocations;
+  const canReject = isChangeAllowed && !hasAllocations;
   const isDisabled = !canReject || !hasPermission || isAllLocked;
 
   if (!hasPermission) {
@@ -324,11 +330,11 @@ function isOptionFullyRejected(option: ReservationUnitOptionFieldsFragment): boo
 function ReservationUnitOptionsSection({
   section,
   refetch,
-  applicationStatus,
+  isChangeAllowed,
 }: {
   section: Pick<ApplicationPageSectionFragment, "reservationUnitOptions">;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
-  applicationStatus: ApplicationStatusChoice;
+  isChangeAllowed: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -357,7 +363,7 @@ function ReservationUnitOptionsSection({
     {
       key: "reject",
       transform: (option: ReservationUnitOptionFieldsFragment) => (
-        <RejectOptionButton option={option} applicationStatus={applicationStatus} refetch={refetch} />
+        <RejectOptionButton option={option} isChangeAllowed={isChangeAllowed} refetch={refetch} />
       ),
     },
   ];
@@ -398,6 +404,7 @@ function ApplicationSectionDetails({
   const { t } = useTranslation();
 
   const isSportsForm = application.applicationRound.applicationForm === ApplicationFormType.SportsForm;
+  const isChangeAllowed = canChangeReservationUnitOptions(application);
   const sport = section.sport?.nameFi || section.sportOther;
   const minDuration = section.reservationMinDuration;
   const maxDuration = section.reservationMaxDuration;
@@ -447,9 +454,9 @@ function ApplicationSectionDetails({
           </ApplicationDatas>
           <Flex $justifyContent="space-between" $direction="row" $alignItems="center">
             <H4 as="h3">{t("applicationSection:requestedReservationUnits")}</H4>
-            <RejectAllOptionsButton section={section} refetch={refetch} applicationStatus={application.status} />
+            <RejectAllOptionsButton section={section} refetch={refetch} isChangeAllowed={isChangeAllowed} />
           </Flex>
-          <ReservationUnitOptionsSection section={section} refetch={refetch} applicationStatus={application.status} />
+          <ReservationUnitOptionsSection section={section} refetch={refetch} isChangeAllowed={isChangeAllowed} />
           <H4 as="h3">{t("applicationSection:requestedTimes")}</H4>
           <TimeSection>
             <TimeSelector applicationSection={section} alternativeId={previewId} />
@@ -520,14 +527,12 @@ function RejectApplicationButton({
     return updateApplication(application.pk, false);
   };
 
-  const isInAllocation =
-    application.status === ApplicationStatusChoice.InAllocation ||
-    application.status === ApplicationStatusChoice.Handled;
+  const isChangeAllowed = canChangeReservationUnitOptions(application);
   const aes = application.applicationSections ?? [];
   const hasBeenAllocated = aes.some((section) =>
     section.reservationUnitOptions.some((option) => option.allocatedTimeSlots?.length > 0)
   );
-  const canReject = isInAllocation && !hasBeenAllocated;
+  const canReject = isChangeAllowed && !hasBeenAllocated;
   const isRejected = aes.every((section) =>
     section.reservationUnitOptions.every((option) => option.isRejected || option.isLocked)
   );
@@ -772,6 +777,7 @@ export const APPLICATION_PAGE_FRAGMENT = gql`
       pk
       nameFi
       applicationForm
+      status
     }
     applicationSections {
       ...ApplicationPageSection

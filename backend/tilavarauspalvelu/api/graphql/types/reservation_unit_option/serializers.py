@@ -1,7 +1,11 @@
+from typing import Any
+
 from graphene_django_extensions import NestingModelSerializer
 from rest_framework.exceptions import ValidationError
 
+from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
 from tilavarauspalvelu.models import ReservationUnitOption
+from tilavarauspalvelu.typing import error_codes
 
 
 class ReservationUnitOptionApplicantSerializer(NestingModelSerializer[ReservationUnitOption]):
@@ -30,3 +34,11 @@ class ReservationUnitOptionHandlerSerializer(NestingModelSerializer[ReservationU
             msg = "Cannot reject a reservation unit option with allocations"
             raise ValidationError(msg)
         return value
+
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        application_round = self.instance.application_section.application.application_round
+        if application_round.status != ApplicationRoundStatusChoice.IN_ALLOCATION:
+            msg = "Application round is not in allocation status."
+            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)
+
+        return data

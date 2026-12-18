@@ -13,7 +13,13 @@ from rest_framework.exceptions import ValidationError
 from tilavarauspalvelu.api.graphql.types.application_section.serializers import (
     ApplicationSectionForApplicationSerializer,
 )
-from tilavarauspalvelu.enums import ApplicationFormType, ApplicationStatusChoice, ReserveeType, Weekday
+from tilavarauspalvelu.enums import (
+    ApplicationFormType,
+    ApplicationRoundStatusChoice,
+    ApplicationStatusChoice,
+    ReserveeType,
+    Weekday,
+)
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.models import AllocatedTimeSlot, Application, ApplicationRoundTimeSlot, ReservationUnitOption
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
@@ -552,6 +558,10 @@ class RejectAllApplicationOptionsSerializer(NestingModelSerializer[Application])
         ]
 
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        if self.instance.application_round.status != ApplicationRoundStatusChoice.IN_ALLOCATION:
+            msg = "Application round is not in allocation status."
+            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)
+
         slots_exist = AllocatedTimeSlot.objects.filter(
             reservation_unit_option__application_section__application=self.instance,
         ).exists()
@@ -575,6 +585,13 @@ class RestoreAllApplicationOptionsSerializer(NestingModelSerializer[Application]
         fields = [
             "pk",
         ]
+
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        if self.instance.application_round.status != ApplicationRoundStatusChoice.IN_ALLOCATION:
+            msg = "Application round is not in allocation status."
+            raise ValidationError(msg, code=error_codes.APPLICATION_ROUND_NOT_IN_ALLOCATION)
+
+        return data
 
     def save(self, **kwargs: Any) -> Application:
         ReservationUnitOption.objects.filter(application_section__application=self.instance).update(is_rejected=False)
