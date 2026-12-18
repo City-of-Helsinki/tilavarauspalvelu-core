@@ -52,9 +52,18 @@ function useHasUserAcceptedStatistics() {
     // oxlint-disable-next-line react/set-state-in-effect -- hydration issues unless we add cookie check on SSR
     setAnalyticsAccepted(hasUserAcceptedStatistics());
   }, [setAnalyticsAccepted]);
+  const recheck = () => {
+    const isAccepted = hasUserAcceptedStatistics();
+    // A loaded tracking script keeps running, so a reload is the way to stop it after the user withdraws consent
+    if (analyticsAccepted && !isAccepted) {
+      window.location.reload();
+      return;
+    }
+    setAnalyticsAccepted(isAccepted);
+  };
   return {
     hasUserAcceptedStatistics: analyticsAccepted,
-    recheck: () => setAnalyticsAccepted(hasUserAcceptedStatistics()),
+    recheck,
   };
 }
 
@@ -82,7 +91,7 @@ function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.Reac
         <title>Tilavarauspalvelu</title>
         <meta name="version" content={envConfig.version} />
       </Head>
-      <TrackingWrapper matomoEnabled={enableMatomo}>
+      <TrackingWrapper isMatomoEnabled={enableMatomo}>
         <EnvContextProvider env={envConfig}>
           <ApolloProvider client={client}>
             <PageWrapper profileLink={envConfig.profileLink} feedbackUrl={envConfig.feedbackUrl}>
