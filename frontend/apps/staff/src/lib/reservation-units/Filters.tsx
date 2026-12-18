@@ -83,7 +83,7 @@ export function Filters({
     onChangedCriteria(); // can't have this in the dependency array, to stop infinite update loops
   }, [searchParams, reset]); // oxlint-disable-line exhaustive-deps
   const initiallyOpen =
-    defaultValues.unitGroup != null ||
+    defaultValues.unitGroup.length > 0 ||
     defaultValues.maxPersonsGte != null ||
     defaultValues.maxPersonsLte != null ||
     defaultValues.surfaceAreaGte != null ||
