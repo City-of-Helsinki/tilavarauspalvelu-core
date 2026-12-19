@@ -20,7 +20,6 @@ from tests.factories import (
     EquipmentFactory,
     IntendedUseFactory,
     PaymentMerchantFactory,
-    PaymentProductFactory,
     ReservationFactory,
     ReservationUnitCancellationRuleFactory,
     ReservationUnitFactory,
@@ -258,9 +257,6 @@ def test_reservation_unit__query__all_to_one_relations(graphql: GraphQLClient) -
         paymentTerms {
             termsType
         }
-        paymentProduct {
-            pk
-        }
         paymentMerchant {
             name
         }
@@ -272,7 +268,6 @@ def test_reservation_unit__query__all_to_one_relations(graphql: GraphQLClient) -
         service_specific_terms=TermsOfUseFactory.create(terms_type=TermsOfUseTypeChoices.SERVICE),
         pricing_terms=TermsOfUseFactory.create(terms_type=TermsOfUseTypeChoices.PRICING),
         payment_terms=TermsOfUseFactory.create(terms_type=TermsOfUseTypeChoices.PAYMENT),
-        payment_product=PaymentProductFactory.create(),
         payment_merchant=PaymentMerchantFactory.create(),
     )
     query = reservation_units_query(fields=fields)
@@ -286,7 +281,6 @@ def test_reservation_unit__query__all_to_one_relations(graphql: GraphQLClient) -
     assert reservation_unit.service_specific_terms is not None
     assert reservation_unit.pricing_terms is not None
     assert reservation_unit.payment_terms is not None
-    assert reservation_unit.payment_product is not None
     assert reservation_unit.payment_merchant is not None
     assert response.node(0) == {
         "pk": reservation_unit.pk,
@@ -310,9 +304,6 @@ def test_reservation_unit__query__all_to_one_relations(graphql: GraphQLClient) -
         },
         "paymentTerms": {
             "termsType": reservation_unit.payment_terms.terms_type.upper(),
-        },
-        "paymentProduct": {
-            "pk": str(reservation_unit.payment_product.pk),
         },
         "paymentMerchant": {
             "name": reservation_unit.payment_merchant.name,
@@ -689,27 +680,6 @@ def test_reservation_unit__query__payment_merchant__from_unit(graphql: GraphQLCl
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 1
     assert response.node(0) == {"paymentMerchant": {"name": merchant.name}}
-
-
-def test_reservation_unit__query__payment_product(graphql: GraphQLClient) -> None:
-    merchant = PaymentMerchantFactory.create()
-    product = PaymentProductFactory.create(merchant=merchant)
-    ReservationUnitFactory.create(payment_merchant=merchant, payment_product=product)
-
-    graphql.login_with_superuser()
-    query = reservation_units_query(fields="paymentProduct { pk merchant { pk } }")
-    response = graphql(query)
-
-    assert response.has_errors is False, response.errors
-    assert len(response.edges) == 1
-    assert response.node(0) == {
-        "paymentProduct": {
-            "pk": str(product.id),
-            "merchant": {
-                "pk": str(merchant.id),
-            },
-        },
-    }
 
 
 def test_reservation_unit__query__num_active_user_reservations(graphql: GraphQLClient) -> None:
