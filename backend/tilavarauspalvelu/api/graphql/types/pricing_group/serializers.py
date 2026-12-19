@@ -65,6 +65,8 @@ class PricingGroupComponentsSerializer(NestingModelSerializer[PricingGroup]):
                     price_unit=data.get("price_unit", saved_component.price_unit),
                     can_apply_for_discount=data.get("can_apply_for_discount", saved_component.can_apply_for_discount),
                     is_adjustable=data.get("is_adjustable", saved_component.is_adjustable),
+                    min_total_duration=data.get("min_total_duration", saved_component.min_total_duration),
+                    max_total_duration=data.get("max_total_duration", saved_component.max_total_duration),
                     material_price_description_fi=data.get(
                         "material_price_description_fi",
                         saved_component.material_price_description_fi,
@@ -93,6 +95,8 @@ class PricingGroupComponentsSerializer(NestingModelSerializer[PricingGroup]):
                     price_unit=data["price_unit"],
                     can_apply_for_discount=data.get("can_apply_for_discount", False),
                     is_adjustable=data.get("is_adjustable", True),
+                    min_total_duration=data.get("min_total_duration"),
+                    max_total_duration=data.get("max_total_duration"),
                     material_price_description_fi=data.get("material_price_description_fi", ""),
                     material_price_description_en=data.get("material_price_description_en", ""),
                     material_price_description_sv=data.get("material_price_description_sv", ""),
