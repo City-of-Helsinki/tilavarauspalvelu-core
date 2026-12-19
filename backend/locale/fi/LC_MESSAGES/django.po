@@ -4528,6 +4528,10 @@ msgstr "toimipisteryhmä"
 msgid "unit groups"
 msgstr "toimipisteryhmät"
 
+#: tilavarauspalvelu/models/unit_group/model.py
+msgid "Only one unit group can be used for pricing."
+msgstr "Vain yksi toimipisteryhmä voi olla hinnoittelun käytössä."
+
 #: tilavarauspalvelu/models/unit_role/model.py
 msgid "unit role"
 msgstr "toimipisterooli"
