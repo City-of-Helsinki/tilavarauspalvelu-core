@@ -70,7 +70,7 @@ agents:
 dependencies:
   - changed-files:
       - any-glob-to-any-file:
-          - "**/poetry.lock"
+          - "**/uv.lock"
           - "**/pnpm-lock.yaml"
   - head-branch:
       - '^dependabot'

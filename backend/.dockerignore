@@ -26,3 +26,6 @@ control/*
 .dockerignore
 docker/Dockerfile
 docker/Dockerfile.final
+
+# virtualenv
+.venv

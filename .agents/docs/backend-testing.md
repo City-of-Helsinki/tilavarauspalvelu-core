@@ -85,7 +85,7 @@ Set `TOX_PARALLEL_ENV=<name>` before `just be test`. The test database is then n
 Without it, two runs share `test_tvp` and one can drop the database under the other.
 
 Frontend query tests are skipped in a normal run. Run them as the CI does:
-run `just fe gql-pluck`, then `poetry run python manage.py defragment_frontend_queries`
+run `just fe gql-pluck`, then `uv run python manage.py defragment_frontend_queries`
 in `backend/`, then `just be test-frontend-query`.
 Old output from `gql-pluck` makes all of them fail. Run it again after you change a query.
 

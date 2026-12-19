@@ -15,7 +15,7 @@ x-backend: &backend
     context: backend
     dockerfile: docker/Dockerfile
     args:
-      DEPS: main,admin,celery,test,lint
+      DEPS: admin,celery,test,lint
       # Keep the virtualenv out of /tvp, because the source code mount hides /tvp.
       VENV_ROOT: /venv
   image: varaamo-dev-backend
@@ -49,7 +49,7 @@ x-backend: &backend
       - action: rebuild
         path: ./backend/pyproject.toml
       - action: rebuild
-        path: ./backend/poetry.lock
+        path: ./backend/uv.lock
       # Compose watch skips the files in backend/.dockerignore, which lists the Dockerfile.
       # After a change to the Dockerfile, run "just stack build".
 

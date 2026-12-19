@@ -51,44 +51,47 @@ FROM base AS builder
 # Old variables need to be redeclared after "from" statements so that defaults can be used.
 ARG PROJECT_ROOT=/tvp
 ARG VENV_ROOT=$PROJECT_ROOT/venv
-ARG DEPS=main,admin,celery
+# Comma-separated dependency groups from pyproject.toml. The main dependencies are always installed.
+ARG DEPS=admin,celery
 
 # Install build dependencies
 # - build-essential: for building uWSGI
-# - curl: for installing poetry
 # - libpcre2-dev: for uWSGI internal routing support
 # - libpq-dev: for building psycopg2
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
-      curl \
       git \
       libcurl4-openssl-dev \
       libpcre2-dev \
       libpq-dev \
     && apt-get clean
 
-# Setup environment variables for poetry.
-ENV POETRY_HOME=/usr/pypoetry
-ENV PATH=$POETRY_HOME/bin:$PATH
-ENV POETRY_VIRTUALENVS_IN_PROJECT=true
-# Disable parallel installer to avoid out-of-memory errors in Azure Pipelines.
-ENV POETRY_INSTALLER_PARALLEL=false
+# Install uv.
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /usr/local/bin/uv
 
-# Install poetry.
-RUN curl -sSL https://install.python-poetry.org | POETRY_VERSION=2.5.1 python -
+# Setup environment variables for uv.
+# - Install into the virtualenv at VENV_ROOT and use the Python of the base image.
+# - Copy the files, because the uv cache is not kept in the image.
+# - Install one package at a time to avoid out-of-memory errors in Azure Pipelines.
+ENV UV_PROJECT_ENVIRONMENT=$VENV_ROOT \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PYTHON=python \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    UV_CONCURRENT_INSTALLS=1
 
-# Copy poetry files.
-COPY poetry.lock pyproject.toml /
-
-# Create virtualenv.
-RUN python -m venv "$VENV_ROOT"
+# Copy uv files.
+COPY uv.lock pyproject.toml /
 
 # Activate virtualenv by setting some environment variables.
 ENV PATH=$VENV_ROOT/bin:$PATH \
     VIRTUAL_ENV=$VENV_ROOT
 
-# Install production dependencies (to previously created virtualenv).
-RUN poetry install --no-root --only "$DEPS"
+# Install the dependencies into the virtualenv. The project itself is not installed.
+RUN cd / \
+    && uv sync --locked --no-install-project --no-default-groups \
+      $(echo "$DEPS" | tr ',' '\n' | sed '/^$/d; s/^/--group /') \
+    && rm -rf /root/.cache/uv
 
 # Build the uWSGI Sentry alarm plugin against the installed uWSGI binary.
 RUN cd /tmp && "$VENV_ROOT/bin/uwsgi" --build-plugin https://github.com/City-of-Helsinki/uwsgi-sentry
