@@ -15,6 +15,7 @@ from tests.factories import (
     ReservationUnitFactory,
     ReservationUnitPricingGroupFactory,
     TaxLevelFactory,
+    UnitFactory,
     UnitGroupFactory,
     UserFactory,
 )
@@ -495,6 +496,59 @@ def test_pricing_group__update_components__component_of_another_group(graphql: G
     assert PriceComponent.objects.get(pk=other.pk).pricing_group != pricing_group
 
 
+def test_pricing_group__update_components__component_changed_and_deleted(graphql: GraphQLClient) -> None:
+    today = local_date()
+    change_date = today + datetime.timedelta(days=10)
+
+    pricing_group = PricingGroupFactory.create()
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=today - datetime.timedelta(days=10),
+        valid_until=change_date,
+    )
+    future = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=change_date, amount=Decimal(10))
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [{"pk": future.pk, "amount": "99.00"}],
+        "deletedComponents": [future.pk],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is True, response
+    assert response.field_error_messages() == [f"Price component {future.pk} is given more than once."]
+    assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_GIVEN_TWICE]
+
+    assert PriceComponent.objects.get(pk=future.pk).amount == Decimal(10)
+
+
+def test_pricing_group__update_components__component_changed_twice(graphql: GraphQLClient) -> None:
+    today = local_date()
+
+    pricing_group = PricingGroupFactory.create()
+    future = PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=today + datetime.timedelta(days=10),
+        amount=Decimal(10),
+    )
+
+    graphql.login_with_superuser()
+
+    input_data = {
+        "pk": pricing_group.pk,
+        "components": [{"pk": future.pk, "amount": "20.00"}, {"pk": future.pk, "amount": "30.00"}],
+    }
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.has_errors is True, response
+    assert response.field_error_messages() == [f"Price component {future.pk} is given more than once."]
+    assert response.field_error_codes() == [error_codes.PRICE_COMPONENT_GIVEN_TWICE]
+
+    assert PriceComponent.objects.get(pk=future.pk).amount == Decimal(10)
+
+
 def test_pricing_group__update_components__coverage_errors_are_returned(graphql: GraphQLClient) -> None:
     today = local_date()
     change_date = today + datetime.timedelta(days=10)
@@ -597,6 +651,20 @@ def test_pricing_group__update_components__shared_group__unit_group_admin(graphq
 def test_pricing_group__update_components__shared_group__other_unit_group_admin(graphql: GraphQLClient) -> None:
     pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
     user = UserFactory.create_with_unit_role(unit_groups=[UnitGroupFactory.create()], role=UserRoleChoice.ADMIN)
+
+    graphql.force_login(user)
+
+    input_data = {"pk": pricing_group.pk, "components": [new_component_input()]}
+    response = graphql(UPDATE_COMPONENTS_MUTATION, input_data=input_data)
+
+    assert response.error_message() == "No permission to update."
+    assert not PriceComponent.objects.filter(pricing_group=pricing_group).exists()
+
+
+def test_pricing_group__update_components__shared_group__admin_of_unit_in_unit_group(graphql: GraphQLClient) -> None:
+    unit = UnitFactory.create()
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create(units=[unit]))
+    user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.ADMIN)
 
     graphql.force_login(user)
 

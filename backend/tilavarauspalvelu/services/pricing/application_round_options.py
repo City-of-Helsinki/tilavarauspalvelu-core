@@ -21,6 +21,7 @@ __all__ = [
     "check_application_round_change",
     "check_price_option_change_keeps_round_options",
     "check_pricing_change_keeps_round_options",
+    "check_reservation_unit_schedule_keeps_round_options",
 ]
 
 
@@ -122,40 +123,70 @@ def check_pricing_change_keeps_round_options(
     reservation_unit_pks = {row.reservation_unit_id for row in saved_rows} | {
         row.reservation_unit_id for row in new_rows
     }
-    application_rounds = (
+    application_rounds = list(
         ApplicationRound.objects
         .filter(pk__in=ApplicationRound.objects.filter(reservation_units__in=reservation_unit_pks).values("pk"))
         .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
-        # A handled round without allocations never becomes completed.
+        # A handled round without allocations does not get the completed status.
         .exclude(reservation_period_end_date__lt=local_date())
+        .prefetch_related("reservation_units")
         .order_by("pk")
     )
+    if not application_rounds:
+        return []
+
+    all_reservation_unit_pks = {
+        reservation_unit.pk
+        for application_round in application_rounds
+        for reservation_unit in application_round.reservation_units.all()
+    }
+    all_saved_rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit__in=all_reservation_unit_pks))
+    first_period_begin = min(
+        application_round.reservation_period_begin_date for application_round in application_rounds
+    )
+    last_period_end = max(application_round.reservation_period_end_date for application_round in application_rounds)
+    saved_components = _load_base_components(
+        pricing_group_pks={row.pricing_group_id for row in all_saved_rows},
+        period_begin=first_period_begin,
+        period_end=last_period_end,
+    )
+    other_group_components = [
+        component for component in saved_components if component.pricing_group_id != pricing_group.pk
+    ]
+    changed_group_components = [component for component in components if component.kind == PriceComponentKind.BASE]
+    new_components = [*other_group_components, *changed_group_components]
+
+    saved_implicit_options = _load_implicit_options(saved_components)
+    saved_active_explicit_option_pks = _load_active_explicit_option_pks(saved_components)
+    new_implicit_options = _load_implicit_options(new_components)
+    new_active_explicit_option_pks = _load_active_explicit_option_pks(new_components)
 
     errors: list[RoundOptionError] = []
     for application_round in application_rounds:
-        round_reservation_unit_pks = set(application_round.reservation_units.values_list("pk", flat=True))
-        saved_pricing = _load_round_pricing(
+        round_reservation_unit_pks = sorted(
+            reservation_unit.pk for reservation_unit in application_round.reservation_units.all()
+        )
+        round_saved_rows = [row for row in all_saved_rows if row.reservation_unit_id in round_reservation_unit_pks]
+        other_group_rows = [row for row in round_saved_rows if row.pricing_group_id != pricing_group.pk]
+        changed_group_rows = [row for row in new_rows if row.reservation_unit_id in round_reservation_unit_pks]
+
+        saved_pricing = _RoundPricing(
             reservation_unit_pks=round_reservation_unit_pks,
             period_begin=application_round.reservation_period_begin_date,
             period_end=application_round.reservation_period_end_date,
+            rows=round_saved_rows,
+            components=saved_components,
+            implicit_options=saved_implicit_options,
+            active_explicit_option_pks=saved_active_explicit_option_pks,
         )
-
-        other_group_rows = [row for row in saved_pricing.rows if row.pricing_group_id != pricing_group.pk]
-        changed_group_rows = [row for row in new_rows if row.reservation_unit_id in round_reservation_unit_pks]
-        other_group_components = [
-            component for component in saved_pricing.components if component.pricing_group_id != pricing_group.pk
-        ]
-        changed_group_components = [component for component in components if component.kind == PriceComponentKind.BASE]
-        new_components = [*other_group_components, *changed_group_components]
-
         new_pricing = _RoundPricing(
-            reservation_unit_pks=saved_pricing.reservation_unit_pks,
-            period_begin=saved_pricing.period_begin,
-            period_end=saved_pricing.period_end,
+            reservation_unit_pks=round_reservation_unit_pks,
+            period_begin=application_round.reservation_period_begin_date,
+            period_end=application_round.reservation_period_end_date,
             rows=[*other_group_rows, *changed_group_rows],
             components=new_components,
-            implicit_options=_load_implicit_options(new_components),
-            active_explicit_option_pks=_load_active_explicit_option_pks(new_components),
+            implicit_options=new_implicit_options,
+            active_explicit_option_pks=new_active_explicit_option_pks,
         )
 
         errors += _check_round_change(
@@ -187,38 +218,147 @@ def check_price_option_change_keeps_round_options(price_option: PriceOption) -> 
     rounds_using_unit_groups = ApplicationRound.objects.filter(
         reservation_units__reservation_unit_pricing_groups__pricing_group__unit_group__in=unit_group_pks,
     )
-    application_rounds = (
+    application_rounds = list(
         ApplicationRound.objects
         .filter(pk__in=rounds_using_unit_groups.values("pk"))
         .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
-        # A handled round without allocations never becomes completed.
+        # A handled round without allocations does not get the completed status.
         .exclude(reservation_period_end_date__lt=local_date())
+        .prefetch_related("reservation_units")
         .order_by("pk")
     )
+    if not application_rounds:
+        return []
+
+    all_reservation_unit_pks = {
+        reservation_unit.pk
+        for application_round in application_rounds
+        for reservation_unit in application_round.reservation_units.all()
+    }
+    all_saved_rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit__in=all_reservation_unit_pks))
+    first_period_begin = min(
+        application_round.reservation_period_begin_date for application_round in application_rounds
+    )
+    last_period_end = max(application_round.reservation_period_end_date for application_round in application_rounds)
+    components = _load_base_components(
+        pricing_group_pks={row.pricing_group_id for row in all_saved_rows},
+        period_begin=first_period_begin,
+        period_end=last_period_end,
+    )
+    saved_implicit_options = _load_implicit_options(components)
+    saved_active_explicit_option_pks = _load_active_explicit_option_pks(components)
+
+    new_implicit_options = {
+        unit_group_pk: [option for option in options if option.pk != price_option.pk]
+        for unit_group_pk, options in saved_implicit_options.items()
+    }
+    is_offered = price_option.is_active and not price_option.is_sports_event
+    if is_offered and price_option.unit_group_id in new_implicit_options:
+        new_implicit_options[price_option.unit_group_id].append(price_option)
+
+    new_active_explicit_option_pks = saved_active_explicit_option_pks - {price_option.pk}
+    if is_offered and price_option.pk is not None:
+        new_active_explicit_option_pks |= {price_option.pk}
 
     errors: list[RoundOptionError] = []
     for application_round in application_rounds:
-        round_reservation_unit_pks = list(application_round.reservation_units.values_list("pk", flat=True))
-        saved_pricing = _load_round_pricing(
+        round_reservation_unit_pks = sorted(
+            reservation_unit.pk for reservation_unit in application_round.reservation_units.all()
+        )
+        round_saved_rows = [row for row in all_saved_rows if row.reservation_unit_id in round_reservation_unit_pks]
+
+        saved_pricing = _RoundPricing(
             reservation_unit_pks=round_reservation_unit_pks,
             period_begin=application_round.reservation_period_begin_date,
             period_end=application_round.reservation_period_end_date,
+            rows=round_saved_rows,
+            components=components,
+            implicit_options=saved_implicit_options,
+            active_explicit_option_pks=saved_active_explicit_option_pks,
         )
-
-        implicit_options = {
-            unit_group_pk: [option for option in options if option.pk != price_option.pk]
-            for unit_group_pk, options in saved_pricing.implicit_options.items()
-        }
-        is_offered = price_option.is_active and not price_option.is_sports_event
-        if is_offered and price_option.unit_group_id in implicit_options:
-            implicit_options[price_option.unit_group_id].append(price_option)
-
-        active_explicit_option_pks = saved_pricing.active_explicit_option_pks - {price_option.pk}
-        if is_offered and price_option.pk is not None:
-            active_explicit_option_pks |= {price_option.pk}
-
         new_pricing = dataclasses.replace(
             saved_pricing,
+            implicit_options=new_implicit_options,
+            active_explicit_option_pks=new_active_explicit_option_pks,
+        )
+
+        errors += _check_round_change(
+            round_name=application_round.name,
+            saved_pricing=saved_pricing,
+            new_pricing=new_pricing,
+        )
+
+    return errors
+
+
+def check_reservation_unit_schedule_keeps_round_options(
+    *,
+    reservation_unit_pk: int,
+    rows: Iterable[ReservationUnitPricingGroup],
+) -> list[RoundOptionError]:
+    """
+    Check a new pricing group schedule of a reservation unit
+    against its application rounds whose reservations are not made yet.
+
+    Each such round must stay consistent and must not lose any of the options it offers.
+
+    :param reservation_unit_pk: The reservation unit whose schedule changes.
+    :param rows: All pricing group rows of the reservation unit after the change, saved or not.
+    """
+    rows = list(rows)
+    application_rounds = list(
+        ApplicationRound.objects
+        .filter(reservation_units=reservation_unit_pk)
+        .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
+        # A handled round without allocations does not get the completed status.
+        .exclude(reservation_period_end_date__lt=local_date())
+        .prefetch_related("reservation_units")
+        .order_by("pk")
+    )
+    if not application_rounds:
+        return []
+
+    all_reservation_unit_pks = {
+        reservation_unit.pk
+        for application_round in application_rounds
+        for reservation_unit in application_round.reservation_units.all()
+    }
+    saved_rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit__in=all_reservation_unit_pks))
+    first_period_begin = min(
+        application_round.reservation_period_begin_date for application_round in application_rounds
+    )
+    last_period_end = max(application_round.reservation_period_end_date for application_round in application_rounds)
+    components = _load_base_components(
+        pricing_group_pks={row.pricing_group_id for row in [*saved_rows, *rows]},
+        period_begin=first_period_begin,
+        period_end=last_period_end,
+    )
+    implicit_options = _load_implicit_options(components)
+    active_explicit_option_pks = _load_active_explicit_option_pks(components)
+
+    errors: list[RoundOptionError] = []
+    for application_round in application_rounds:
+        round_reservation_unit_pks = sorted(
+            reservation_unit.pk for reservation_unit in application_round.reservation_units.all()
+        )
+        round_saved_rows = [row for row in saved_rows if row.reservation_unit_id in round_reservation_unit_pks]
+        other_rows = [row for row in round_saved_rows if row.reservation_unit_id != reservation_unit_pk]
+
+        saved_pricing = _RoundPricing(
+            reservation_unit_pks=round_reservation_unit_pks,
+            period_begin=application_round.reservation_period_begin_date,
+            period_end=application_round.reservation_period_end_date,
+            rows=round_saved_rows,
+            components=components,
+            implicit_options=implicit_options,
+            active_explicit_option_pks=active_explicit_option_pks,
+        )
+        new_pricing = _RoundPricing(
+            reservation_unit_pks=round_reservation_unit_pks,
+            period_begin=application_round.reservation_period_begin_date,
+            period_end=application_round.reservation_period_end_date,
+            rows=[*other_rows, *rows],
+            components=components,
             implicit_options=implicit_options,
             active_explicit_option_pks=active_explicit_option_pks,
         )
@@ -241,6 +381,8 @@ class _RoundPricing:
     period_begin: datetime.date
     period_end: datetime.date  # Inclusive
     rows: list[ReservationUnitPricingGroup]
+    # The components and options can be those of many rounds, so that the rounds can share them.
+    # The check of each day reads only those of the pricing group of its row that are valid on that day.
     components: list[PriceComponent]  # Base components
     # Offered options are active and not for sports events.
     implicit_options: dict[int, list[PriceOption]]  # Offered options by unit group, for components without an option
@@ -254,17 +396,10 @@ def _load_round_pricing(
     period_end: datetime.date,
 ) -> _RoundPricing:
     rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit__in=reservation_unit_pks))
-    pricing_group_pks = {row.pricing_group_id for row in rows}
-
-    components = list(
-        PriceComponent.objects
-        .filter(models.Q(valid_until__isnull=True) | models.Q(valid_until__gt=period_begin))
-        .filter(
-            pricing_group__in=pricing_group_pks,
-            kind=PriceComponentKind.BASE,
-            valid_from__lte=period_end,
-        )
-        .select_related("price_option", "pricing_group")
+    components = _load_base_components(
+        pricing_group_pks={row.pricing_group_id for row in rows},
+        period_begin=period_begin,
+        period_end=period_end,
     )
 
     return _RoundPricing(
@@ -275,6 +410,25 @@ def _load_round_pricing(
         components=components,
         implicit_options=_load_implicit_options(components),
         active_explicit_option_pks=_load_active_explicit_option_pks(components),
+    )
+
+
+def _load_base_components(
+    *,
+    pricing_group_pks: Collection[int],
+    period_begin: datetime.date,
+    period_end: datetime.date,
+) -> list[PriceComponent]:
+    """Load the base components of the pricing groups that are valid on some day of the period."""
+    return list(
+        PriceComponent.objects
+        .filter(models.Q(valid_until__isnull=True) | models.Q(valid_until__gt=period_begin))
+        .filter(
+            pricing_group__in=pricing_group_pks,
+            kind=PriceComponentKind.BASE,
+            valid_from__lte=period_end,
+        )
+        .select_related("price_option", "pricing_group")
     )
 
 
