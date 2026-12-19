@@ -306,7 +306,7 @@ def test_helsinki_profile_data__query__profile_request_permission_denied(graphql
     assert response.error_message() == "No permission to view the Helsinki profile data."
     assert response.errors[0]["extensions"]["code"] == error_codes.HELSINKI_PROFILE_PERMISSION_DENIED
 
-    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_message).call_count == 0
 
 
 @patch_method(HelsinkiProfileClient.get_token, return_value="token")
