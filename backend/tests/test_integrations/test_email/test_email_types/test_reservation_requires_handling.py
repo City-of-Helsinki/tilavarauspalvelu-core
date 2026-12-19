@@ -173,8 +173,7 @@ def test_reservation_requires_handling__get_context__get_mock_data__not_subsidis
 def test_reservation_requires_handling__get_context__instance__subsidised(email_reservation: Reservation) -> None:
     email_reservation.applying_for_free_of_charge = True
     email_reservation.save()
-    price_component = PriceComponentFactory.create(can_apply_for_discount=True)
-    email_reservation.price_lines.update(price_component=price_component)
+    email_reservation.price_lines.update(can_apply_for_discount=True)
 
     expected = {
         **LANGUAGE_CONTEXT["en"],
