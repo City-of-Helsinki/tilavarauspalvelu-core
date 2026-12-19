@@ -21,6 +21,10 @@ class RefundPaymentError(PaymentError):
     pass
 
 
+class OrderAlreadyRefundedError(RefundPaymentError):
+    pass
+
+
 class GetRefundStatusError(PaymentError):
     pass
 

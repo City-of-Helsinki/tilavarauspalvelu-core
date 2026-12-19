@@ -12,7 +12,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import WebShopOrderStatus
-from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import GetPaymentError
+from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import GetPaymentError, OrderAlreadyRefundedError
 from tilavarauspalvelu.integrations.verkkokauppa.payment.types import WebShopPaymentGateway, WebShopPaymentStatus
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from utils.date_utils import local_date, local_date_of, local_datetime
@@ -217,7 +217,12 @@ class PaymentOrderActions:
             self.payment_order.save(update_fields=["refund_id", "status", "processed_at"])
             return
 
-        refund = VerkkokauppaAPIClient.refund_order(order_uuid=self.payment_order.remote_id)
+        try:
+            refund = VerkkokauppaAPIClient.refund_order(order_uuid=self.payment_order.remote_id)
+        except OrderAlreadyRefundedError:
+            # A refund already exists in the webshop, for example from a parallel task.
+            # Retrying cannot succeed. 'status' and 'processed_at' are updated from the refund webhook.
+            return
 
         # 'status' and 'processed_at' are updated from the webshop webhooks
         self.payment_order.refund_id = refund.refund_id
