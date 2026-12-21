@@ -4,7 +4,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, ReservationNotification, ReservationStateChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
@@ -22,6 +21,7 @@ from .helpers import REQUIRE_HANDLING_MUTATION, get_require_handling_data
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
     from django.db.models import QuerySet
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -30,7 +30,6 @@ pytestmark = [
 ]
 
 
-@override_settings(SEND_EMAILS=True)
 @pytest.mark.parametrize(
     "state",
     [
@@ -40,8 +39,9 @@ pytestmark = [
 )
 @patch_method(PindoraService.deactivate_access_code)
 def test_reservation__requires_handling__allowed_states(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives], state: ReservationStateChoice
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives], state: ReservationStateChoice
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_requires_handling(state=state)
 
     # Admin will get notification

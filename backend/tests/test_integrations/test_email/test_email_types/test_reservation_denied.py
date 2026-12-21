@@ -4,7 +4,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data, get_mock_params
@@ -33,6 +32,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.models import Reservation
     from tilavarauspalvelu.typing import Lang
@@ -179,9 +179,9 @@ def test_reservation_denied__render__html() -> None:
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_reservation_denied__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_denied__send_email(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.DENIED,
         type=ReservationTypeChoice.NORMAL,
@@ -201,10 +201,12 @@ def test_reservation_denied__send_email(outbox: list[EmailMultiAlternatives]) ->
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 @patch_method(SentryLogger.log_message)
-def test_reservation_denied__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_denied__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.DENIED,
         type=ReservationTypeChoice.NORMAL,
@@ -224,9 +226,9 @@ def test_reservation_denied__send_email__no_recipients(outbox: list[EmailMultiAl
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_reservation_denied__send_email__wrong_state(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_denied__send_email__wrong_state(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.CANCELLED,
         type=ReservationTypeChoice.NORMAL,
@@ -243,9 +245,11 @@ def test_reservation_denied__send_email__wrong_state(outbox: list[EmailMultiAlte
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-02")
-def test_reservation_denied__send_email__reservation_in_the_past(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_denied__send_email__reservation_in_the_past(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.DENIED,
         type=ReservationTypeChoice.NORMAL,
@@ -262,9 +266,11 @@ def test_reservation_denied__send_email__reservation_in_the_past(outbox: list[Em
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_reservation_denied__send_email__no_normal_reservation(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_denied__send_email__no_normal_reservation(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.DENIED,
         type=ReservationTypeChoice.BEHALF,

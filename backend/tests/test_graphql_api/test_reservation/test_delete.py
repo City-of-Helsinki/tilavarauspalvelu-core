@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -25,6 +24,8 @@ from .helpers import DELETE_MUTATION, get_delete_data
 if TYPE_CHECKING:
     from collections.abc import Generator
     from unittest.mock import NonCallableMock
+
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -183,8 +184,8 @@ def test_reservation__delete__reservation_is_in_draft_state_but_paid_in_verkkoka
     assert as_mock(EmailService.send_reservation_created_email).called is True
 
 
-@override_settings(MOCK_VERKKOKAUPPA_API_ENABLED=True)
-def test_reservation__delete__mock_verkkokauppa(graphql: GraphQLClient) -> None:
+def test_reservation__delete__mock_verkkokauppa(settings: Settings, graphql: GraphQLClient) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
     reservation = ReservationFactory.create_for_delete(state=ReservationStateChoice.WAITING_FOR_PAYMENT)
     payment_order = PaymentOrderFactory.create(
         remote_id=uuid.uuid4(), reservation=reservation, status=OrderStatus.DRAFT

@@ -207,12 +207,12 @@ def test_date_utils__local_datetime_exists(value: datetime.datetime, exists: boo
 
 @freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_datetime() -> None:
-    assert utc_datetime() == datetime.datetime.now(tz=datetime.UTC)
+    assert utc_datetime() == datetime.datetime.now(tz=datetime.UTC)  # noqa: TID251
 
 
 @freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_date() -> None:
-    assert utc_date() == datetime.datetime.now(tz=datetime.UTC).date()
+    assert utc_date() == datetime.datetime.now(tz=datetime.UTC).date()  # noqa: TID251
 
 
 @freezegun.freeze_time(datetime.datetime(2024, 1, 1, 10, 15, tzinfo=datetime.UTC))

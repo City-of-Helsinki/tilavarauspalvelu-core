@@ -4,7 +4,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
@@ -31,6 +30,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.typing import Lang
 
@@ -173,9 +173,11 @@ def test_seasonal_booking_application_round_in_allocation__render__html() -> Non
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_seasonal_booking_application_round_in_allocation__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_application_round_in_allocation__send_email(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_in_allocation(in_allocation_notification_sent_at=None)
 
     EmailService.send_seasonal_booking_application_round_in_allocation_emails()
@@ -191,10 +193,11 @@ def test_seasonal_booking_application_round_in_allocation__send_email(outbox: li
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 def test_seasonal_booking_application_round_in_allocation__send_email__already_sent(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     ApplicationFactory.create_in_status_in_allocation()
 
     EmailService.send_seasonal_booking_application_round_in_allocation_emails()
@@ -203,10 +206,11 @@ def test_seasonal_booking_application_round_in_allocation__send_email__already_s
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 def test_seasonal_booking_application_round_in_allocation__send_email__multiple_languages(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     application_1 = ApplicationFactory.create_in_status_in_allocation(
         user__preferred_language="fi",
         in_allocation_notification_sent_at=None,
@@ -231,11 +235,12 @@ def test_seasonal_booking_application_round_in_allocation__send_email__multiple_
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @patch_method(SentryLogger.log_message)
 def test_seasonal_booking_application_round_in_allocation__send_email__wrong_status(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     ApplicationFactory.create_in_status_expired()
 
     EmailService.send_seasonal_booking_application_round_in_allocation_emails()
@@ -245,11 +250,12 @@ def test_seasonal_booking_application_round_in_allocation__send_email__wrong_sta
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @patch_method(SentryLogger.log_message)
 def test_seasonal_booking_application_round_in_allocation__send_email__no_recipients(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     ApplicationFactory.create_in_status_in_allocation(
         user__email="",
         contact_person_email="",

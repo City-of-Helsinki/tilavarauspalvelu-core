@@ -5,7 +5,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
@@ -31,6 +30,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.typing import Lang
 
@@ -164,12 +164,10 @@ def test_user_anonymization__render__html() -> None:
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     user = UserFactory.create(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -189,12 +187,12 @@ def test_user_anonymization__send_email(outbox: list[EmailMultiAlternatives]) ->
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         # User has no email, so we can't notify them (but we should still anonymize)
         email="",
@@ -209,12 +207,12 @@ def test_user_anonymization__send_email__no_recipients(outbox: list[EmailMultiAl
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email__logged_in_recently(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email__logged_in_recently(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -228,12 +226,12 @@ def test_user_anonymization__send_email__logged_in_recently(outbox: list[EmailMu
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email__going_to_be_old(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email__going_to_be_old(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -253,12 +251,12 @@ def test_user_anonymization__send_email__going_to_be_old(outbox: list[EmailMulti
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email__already_anonymized(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email__already_anonymized(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         first_name=ANONYMIZED_FIRST_NAME,
         last_name=ANONYMIZED_LAST_NAME,
@@ -274,12 +272,12 @@ def test_user_anonymization__send_email__already_anonymized(outbox: list[EmailMu
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email__multiple_languages(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email__multiple_languages(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         email="user1@email.com",
         preferred_language=Language.EN.value,
@@ -305,12 +303,12 @@ def test_user_anonymization__send_email__multiple_languages(outbox: list[EmailMu
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(
-    SEND_EMAILS=True,
-    ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10,
-    ANONYMIZATION_NOTIFICATION_BEFORE_DAYS=5,
-)
-def test_user_anonymization__send_email__email_already_sent(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_anonymization__send_email__email_already_sent(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
+    settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         email="user@email.com",
         preferred_language=Language.EN.value,

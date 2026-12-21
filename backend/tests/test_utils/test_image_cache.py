@@ -1,12 +1,15 @@
+from typing import TYPE_CHECKING
 from unittest import mock
 
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.integrations import image_cache
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 
 from tests.helpers import as_mock, exact, patch_method
+
+if TYPE_CHECKING:
+    from pytest_django import Settings
 
 
 @mock.patch("tilavarauspalvelu.integrations.image_cache.request")
@@ -15,24 +18,26 @@ def test_image_cache_purge__no_action_if_disabled(mock_request: mock.MagicMock) 
     assert mock_request.called is False
 
 
-@override_settings(IMAGE_CACHE_ENABLED=True, IMAGE_CACHE_VARNISH_HOST="")
-def test_image_cache_purge__error_if_cache_root_url_missing() -> None:
+def test_image_cache_purge__error_if_cache_root_url_missing(settings: Settings) -> None:
+    settings.IMAGE_CACHE_ENABLED = True
+    settings.IMAGE_CACHE_VARNISH_HOST = ""
     msg = "IMAGE_CACHE_VARNISH_HOST setting is not configured"
     with pytest.raises(image_cache.ImageCacheConfigurationError, match=exact(msg)):
         image_cache.purge("foo/bar.jpg")
 
 
-@override_settings(IMAGE_CACHE_ENABLED=True, IMAGE_CACHE_PURGE_KEY="")
-def test_image_cache_purge__error_if_cache_purge_key_missing() -> None:  # NOSONAR python:S4144
+def test_image_cache_purge__error_if_cache_purge_key_missing(settings: Settings) -> None:  # NOSONAR python:S4144
+    settings.IMAGE_CACHE_ENABLED = True
+    settings.IMAGE_CACHE_PURGE_KEY = ""
     msg = "IMAGE_CACHE_PURGE_KEY setting is not configured"
     with pytest.raises(image_cache.ImageCacheConfigurationError, match=exact(msg)):
         image_cache.purge("foo/bar.jpg")
 
 
-@override_settings(IMAGE_CACHE_ENABLED=True)
 @patch_method(SentryLogger.log_message)
 @mock.patch("tilavarauspalvelu.integrations.image_cache.request")
-def test_image_cache_purge__makes_correct_request(request: mock.MagicMock) -> None:
+def test_image_cache_purge__makes_correct_request(request: mock.MagicMock, settings: Settings) -> None:
+    settings.IMAGE_CACHE_ENABLED = True
     request.return_value = mock.MagicMock(status_code=200)
     image_cache.purge("foo/bar.jpg")
     request.assert_called_with(
@@ -44,10 +49,10 @@ def test_image_cache_purge__makes_correct_request(request: mock.MagicMock) -> No
     assert as_mock(SentryLogger.log_message).called is False
 
 
-@override_settings(IMAGE_CACHE_ENABLED=True)
 @patch_method(SentryLogger.log_message)
 @mock.patch("tilavarauspalvelu.integrations.image_cache.request")
-def test_image_cache_purge__logs_failed_requests(request: mock.MagicMock) -> None:
+def test_image_cache_purge__logs_failed_requests(request: mock.MagicMock, settings: Settings) -> None:
+    settings.IMAGE_CACHE_ENABLED = True
     request.return_value = mock.MagicMock(status_code=400)
 
     image_cache.purge("foo/bar.jpg")

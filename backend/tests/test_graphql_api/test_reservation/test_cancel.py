@@ -4,7 +4,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
@@ -29,6 +28,7 @@ from .helpers import CANCEL_MUTATION, get_cancel_data
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -247,10 +247,10 @@ def test_reservation__cancel__fails_if_no_cancellation_rule(graphql: GraphQLClie
     assert reservation.state == ReservationStateChoice.CONFIRMED
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__cancel__sends_email_notification(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_cancellation()
 
     graphql.login_with_superuser()
