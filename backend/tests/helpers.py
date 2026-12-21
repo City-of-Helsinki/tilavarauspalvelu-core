@@ -2,7 +2,7 @@ import re
 from contextlib import contextmanager
 from functools import wraps
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, Self, cast
+from typing import TYPE_CHECKING, Any, Self
 from unittest import mock
 from unittest.mock import patch
 
@@ -318,7 +318,8 @@ def anonymous_user() -> AnonymousUser:
     """
     from django.contrib.auth.models import AnonymousUser as DjangoAnonymousUser
 
-    return cast("AnonymousUser", DjangoAnonymousUser())
+    user: AnonymousUser = DjangoAnonymousUser()  # type: ignore[assignment]
+    return user
 
 
 def exact(msg: str) -> str:

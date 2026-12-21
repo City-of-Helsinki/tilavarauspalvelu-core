@@ -1,5 +1,5 @@
 from contextlib import ExitStack, nullcontext
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import pytest
 import stamina
@@ -36,7 +36,8 @@ def outbox() -> list[EmailMultiAlternatives]:
     from django.core import mail
 
     # The project sends only 'EmailMultiAlternatives'. Return the same list, so that tests see new emails.
-    return cast("list[EmailMultiAlternatives]", mail.outbox)
+    emails: list[EmailMultiAlternatives] = mail.outbox  # type: ignore[assignment]
+    return emails
 
 
 @pytest.fixture(autouse=True)

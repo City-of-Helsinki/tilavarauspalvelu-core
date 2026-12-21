@@ -6,7 +6,7 @@ import pytest
 from graphene_django.settings import graphene_settings
 
 from tilavarauspalvelu.enums import ReservationKind
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationUnitFactory, UnitFactory, UnitGroupFactory, UserFactory
 
@@ -88,7 +88,7 @@ def test_units__filter__by_published_reservation_units(graphql: GraphQLClient, g
     unit_3 = UnitFactory.create(name="3")
     unit_4 = UnitFactory.create(name="4")
 
-    publish_date = datetime.datetime.now(tz=DEFAULT_TIMEZONE)
+    publish_date = local_datetime()
 
     # Returned
     ReservationUnitFactory.create(unit=unit_1)

@@ -1,7 +1,6 @@
 import datetime
 from typing import TYPE_CHECKING, Any, Self
 
-from django.utils.timezone import now
 from factory import fuzzy
 
 from tilavarauspalvelu.enums import ApplicationStatusChoice, MunicipalityChoice, Priority, ReserveeType, Weekday
@@ -257,7 +256,7 @@ class ApplicationFactory(GenericDjangoModelFactory[Application]):
         elif reservation_unit not in application_round.reservation_units.all():
             application_round.reservation_units.add(reservation_unit)
 
-        this_moment = now()
+        this_moment = local_datetime()
         application = cls.create(
             cancelled_at=None,
             sent_at=this_moment - datetime.timedelta(days=2),
@@ -469,7 +468,7 @@ class ApplicationBuilder(ModelFactoryBuilder[Application]):
         from .application_round import ApplicationRoundBuilder
         from .application_section import ApplicationSectionBuilder
 
-        self.kwargs.setdefault("cancelled_at", now())
+        self.kwargs.setdefault("cancelled_at", local_datetime())
 
         for key, value in ApplicationRoundBuilder().open().kwargs.items():
             self.kwargs.setdefault(f"application_round__{key}", value)

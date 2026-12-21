@@ -1,4 +1,3 @@
-import datetime
 import uuid
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -11,7 +10,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import GetOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order, WebShopOrderStatus
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 
 from tests.factories import PaymentOrderFactory
 from tests.helpers import as_mock, patch_method
@@ -31,7 +30,7 @@ def _create_mock_order(order_id: uuid.UUID, status: str = "") -> Order:
         order_id=order_id,
         namespace="tilanvaraus",
         user=str(uuid.uuid4()),
-        created_at=datetime.datetime.now(tz=DEFAULT_TIMEZONE),
+        created_at=local_datetime(),
         items=[],
         price_net=Decimal(100),
         price_vat=Decimal(24),

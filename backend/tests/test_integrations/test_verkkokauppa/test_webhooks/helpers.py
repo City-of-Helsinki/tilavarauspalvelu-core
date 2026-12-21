@@ -1,4 +1,3 @@
-import datetime
 import uuid
 from decimal import Decimal
 
@@ -9,7 +8,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.payment.types import (
     WebShopPaymentStatus,
     WebShopRefundStatus,
 )
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 
 def get_mock_order_payment_api(
@@ -32,7 +31,7 @@ def get_mock_order_payment_api(
         description=None,
         additional_info='{"payment_method": "creditcards"}',
         token=str(uuid.uuid4()),
-        timestamp=datetime.datetime.now(tz=DEFAULT_TIMEZONE),
+        timestamp=local_datetime(),
         payment_method_label="Visa",
         payment_gateway=payment_gateway or WebShopPaymentGateway.PAYTRAIL.value,
     )
@@ -49,5 +48,5 @@ def get_mock_order_refund_api(
         refund_transaction_id=uuid.uuid4(),
         namespace="tilanvaraus",
         status=status or WebShopRefundStatus.PAID_ONLINE.value,
-        created_at=datetime.datetime.now(tz=DEFAULT_TIMEZONE),
+        created_at=local_datetime(),
     )

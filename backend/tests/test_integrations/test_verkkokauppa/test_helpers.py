@@ -17,7 +17,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.helpers import (
 )
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order, OrderCustomer, WebShopOrderStatus
 from tilavarauspalvelu.models import ReservationUnit
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 
 from tests.factories import PaymentMerchantFactory, PaymentProductFactory, ReservationFactory, ReservationUnitFactory
 from tests.helpers import exact
@@ -56,9 +56,8 @@ urlpatterns = [
         ("en", "Sa 5.11.2022 10:00-12:00"),
     ],
 )
-@freeze_time("2022-11-05T10:00:00")
 def test_get_formatted_reservation_time(language: Lang, result: str) -> None:
-    begin = datetime.datetime.now().astimezone(tz=DEFAULT_TIMEZONE)
+    begin = local_datetime(2022, 11, 5, 10)
     end = begin + datetime.timedelta(hours=2)
     reservation = ReservationFactory.create(begins_at=begin, ends_at=end, user__preferred_language=language)
     date = get_formatted_reservation_time(reservation)

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tilavarauspalvelu.enums import ReservationUnitReservationState
+from utils.date_utils import utc_datetime
 
 from tests.factories import PaymentProductFactory, ReservationUnitFactory
 
@@ -18,7 +19,7 @@ pytestmark = [
 
 def test_reservation_unit_get_state__scheduled_reservation() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_begins_at = now + datetime.timedelta(days=1)
     reservation_unit.reservation_ends_at = None
@@ -28,7 +29,7 @@ def test_reservation_unit_get_state__scheduled_reservation() -> None:
 
 def test_reservation_unit__get_state__scheduled_period() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now + datetime.timedelta(days=2)
     reservation_unit.reservation_begins_at = now + datetime.timedelta(days=1)
@@ -38,7 +39,7 @@ def test_reservation_unit__get_state__scheduled_period() -> None:
 
 def test_reservation_unit_get_state__reservable__free() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create(own_price__amount=Decimal(0))
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = None
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -48,7 +49,7 @@ def test_reservation_unit_get_state__reservable__free() -> None:
 
 def test_reservation_unit_get_state__reservable__paid() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = None
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -59,7 +60,7 @@ def test_reservation_unit_get_state__reservable__paid() -> None:
 
 def test_reservation_unit_get_state__not_reservable_due_to_missing_pricing() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = None
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -69,7 +70,7 @@ def test_reservation_unit_get_state__not_reservable_due_to_missing_pricing() -> 
 
 def test_reservation_unit_get_state__not_reservable_due_to_missing_payment_product() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = None
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -79,7 +80,7 @@ def test_reservation_unit_get_state__not_reservable_due_to_missing_payment_produ
 
 def test_reservation_unit_get_state__scheduled_closing__free() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create(own_price__amount=Decimal(0))
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now + datetime.timedelta(days=1)
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -89,7 +90,7 @@ def test_reservation_unit_get_state__scheduled_closing__free() -> None:
 
 def test_reservation_unit_get_state__scheduled_closing__paid() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now + datetime.timedelta(days=1)
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -100,7 +101,7 @@ def test_reservation_unit_get_state__scheduled_closing__paid() -> None:
 
 def test_reservation_unit_get_state__not_scheduled_due_to_missing_pricing() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now + datetime.timedelta(days=1)
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -110,7 +111,7 @@ def test_reservation_unit_get_state__not_scheduled_due_to_missing_pricing() -> N
 
 def test_reservation_unit_get_state__not_scheduled_due_to_no_payment_product() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now + datetime.timedelta(days=1)
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
@@ -120,7 +121,7 @@ def test_reservation_unit_get_state__not_scheduled_due_to_no_payment_product() -
 
 def test_reservation_unit_get_state__reservation_closed__begins_is_in_past() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now - datetime.timedelta(days=1)
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=2)
@@ -130,7 +131,7 @@ def test_reservation_unit_get_state__reservation_closed__begins_is_in_past() -> 
 
 def test_reservation_unit_get_state__reservation_closed__begins_is_none() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_ends_at = now - datetime.timedelta(days=1)
     reservation_unit.reservation_begins_at = None
@@ -140,7 +141,7 @@ def test_reservation_unit_get_state__reservation_closed__begins_is_none() -> Non
 
 def test_reservation_unit_get_state__reservation_closed__reservation_begin_and_end_now_same_value() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_begins_at = now
     reservation_unit.reservation_ends_at = reservation_unit.reservation_begins_at
@@ -150,7 +151,7 @@ def test_reservation_unit_get_state__reservation_closed__reservation_begin_and_e
 
 def test_reservation_unit_get_state__reservation_closed__reservation_begin_and_end_in_past_and_same_value() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_begins_at = now - datetime.timedelta(days=1)
     reservation_unit.reservation_ends_at = reservation_unit.reservation_begins_at
@@ -160,7 +161,7 @@ def test_reservation_unit_get_state__reservation_closed__reservation_begin_and_e
 
 def test_reservation_unit_get_state__reservation_closed__reservation_begin_and_end_in_future_and_same_value() -> None:
     reservation_unit: ReservationUnit = ReservationUnitFactory.create()
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
 
     reservation_unit.reservation_begins_at = now + datetime.timedelta(days=1)
     reservation_unit.reservation_ends_at = reservation_unit.reservation_begins_at
