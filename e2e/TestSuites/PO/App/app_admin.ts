@@ -390,7 +390,7 @@ export class AppAdmin extends PageObject {
     await this.pages.adminApplicationRounds.adminOpensTheApplicationRound(round.name, ADMIN_ROUND_STATUS_IN_ALLOCATION);
     await this.pages.adminApplicationRounds.adminOpensTheAllocationOfTheRound();
     await this.pages.adminAllocation.adminSelectsTheTime(weekday, begins, ends);
-    await this.pages.adminAllocation.adminAllocatesTheTimeToTheSection(round.section);
+    await this.pages.adminAllocation.adminAllocatesTheTimeToTheSection(round.section, weekday, begins, ends);
   }
 
   /**

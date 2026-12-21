@@ -227,13 +227,13 @@ export const ADMIN_ROUND_MADE_RESERVATIONS_TAB = "Varatut vuorot";
 export const ADMIN_ROUND_STATUS_IN_ALLOCATION = "Käsittelyssä";
 export const ADMIN_ROUND_STATUS_RESULTS_SENT = "Lähetetty";
 // The allocation view: the selects of the form that picks the time, the button that gives a 2-hour time to the section
-// that asks for it, and the button that removes an allocation. The toast of an allocation has the section's name in
-// quotes between the start and the end.
+// that asks for it, and the end of an allocated time's calendar cell name. The toast of an allocation has the section's
+// name in quotes between the start and the end.
 export const ADMIN_ALLOCATION_WEEKDAY = "Viikonpäivä";
 export const ADMIN_ALLOCATION_BEGINS = "Aloitusaika";
 export const ADMIN_ALLOCATION_ENDS = "Päättymisaika";
 export const ADMIN_ALLOCATION_ACCEPT_2_HOURS = "Jaa 2 t vuoro";
-export const ADMIN_ALLOCATION_REMOVE = "Poista";
+export const ADMIN_ALLOCATION_ALLOCATED = "Jaettu vuoro";
 export const ADMIN_TOAST_ALLOCATING_START = "Vuoroa varaukselle";
 export const ADMIN_TOAST_ALLOCATING_END = "jaetaan.";
 // The opening hours service (Aukiolosovellus): the name of a new opening period's group of weekdays (ma–pe), the labels
