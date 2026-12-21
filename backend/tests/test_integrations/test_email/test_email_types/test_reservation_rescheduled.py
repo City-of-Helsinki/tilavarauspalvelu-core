@@ -4,7 +4,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data, get_mock_params
@@ -48,6 +47,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.models import Reservation
     from tilavarauspalvelu.typing import Lang
@@ -357,9 +357,9 @@ def test_reservation_rescheduled__render__html__access_code() -> None:
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_reservation_rescheduled__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_rescheduled__send_email(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         reservee_email="reservee@email.com",
         user__email="user@email.com",
@@ -380,10 +380,12 @@ def test_reservation_rescheduled__send_email(outbox: list[EmailMultiAlternatives
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 @patch_method(SentryLogger.log_message)
-def test_reservation_rescheduled__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_rescheduled__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         reservee_email="",
         user__email="",
@@ -403,9 +405,11 @@ def test_reservation_rescheduled__send_email__no_recipients(outbox: list[EmailMu
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-02")
-def test_reservation_rescheduled__send_email__reservation_in_the_past(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_rescheduled__send_email__reservation_in_the_past(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         reservee_email="reservee@email.com",
         user__email="user@email.com",
@@ -420,9 +424,11 @@ def test_reservation_rescheduled__send_email__reservation_in_the_past(outbox: li
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_reservation_rescheduled__send_email__behalf_reservation(outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation_rescheduled__send_email__behalf_reservation(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create(
         type=ReservationTypeChoice.BEHALF,
         reservee_email="reservee@email.com",

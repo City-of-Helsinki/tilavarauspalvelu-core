@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.contrib.gis.geos import Point
-from django.test import override_settings
 from freezegun import freeze_time
 from icalendar import Calendar
 from rest_framework.reverse import reverse
@@ -21,9 +20,9 @@ pytestmark = [
 ]
 
 
-@override_settings(EMAIL_VARAAMO_EXT_LINK="https://fake.varaamo.hel.fi")
 @freeze_time(local_datetime(2023, 1, 1))
 def test_reservation_ical(api_client: APIClient, settings: Settings) -> None:
+    settings.EMAIL_VARAAMO_EXT_LINK = "https://fake.varaamo.hel.fi"
     user = UserFactory.create()
 
     api_client.force_authenticate(user=user)
@@ -118,9 +117,11 @@ def test_reservation_ical(api_client: APIClient, settings: Settings) -> None:
     assert str(event["GEO"].to_ical()) == "3.4;1.2"
 
 
-@override_settings(EMAIL_VARAAMO_EXT_LINK="https://fake.varaamo.hel.fi")
 @pytest.mark.parametrize("language", ["sv", "en"])
-def test_reservation_ical__description_links_to_user_language(api_client: APIClient, language: str) -> None:
+def test_reservation_ical__description_links_to_user_language(
+    settings: Settings, api_client: APIClient, language: str
+) -> None:
+    settings.EMAIL_VARAAMO_EXT_LINK = "https://fake.varaamo.hel.fi"
     user = UserFactory.create(preferred_language=language)
 
     api_client.force_authenticate(user=user)

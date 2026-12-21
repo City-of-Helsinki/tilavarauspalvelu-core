@@ -26,11 +26,11 @@ def setup_now_tt() -> None:
     class MockFreezeTime(_freeze_time):
         def start(self) -> Any:
             """Called when 'freeze_time' is started."""
-            from utils.db import NowTT
+            from utils.db import NowTT  # noqa: TID251
 
             # Calculate offset for time travel. Freezegun stores 'time_to_freeze' as naive UTC.
             time_to_freeze = self.time_to_freeze.replace(tzinfo=datetime.UTC)
-            delta = time_to_freeze - datetime.datetime.now(tz=datetime.UTC)
+            delta = time_to_freeze - datetime.datetime.now(tz=datetime.UTC)  # noqa: TID251
             offset = int(delta.total_seconds())
 
             # Set offset for to database, but ignore errors if test doesn't have database access.
@@ -44,7 +44,7 @@ def setup_now_tt() -> None:
 
         def stop(self) -> None:
             """Called when 'freeze_time' is stopped."""
-            from utils.db import NowTT
+            from utils.db import NowTT  # noqa: TID251
 
             # Remove the saved offset.
             del freezes[id(self)]

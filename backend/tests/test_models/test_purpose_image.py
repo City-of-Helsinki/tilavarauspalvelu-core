@@ -4,7 +4,6 @@ from unittest import mock
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
 from PIL import Image
 
 from tilavarauspalvelu.models import IntendedUse
@@ -19,7 +18,6 @@ pytestmark = [
 
 
 @mock.patch("tilavarauspalvelu.signals.purge_image_cache_task.delay")
-@override_settings()
 def test_purpose__image_purge_on_save(mock_purge_image_cache: mock.MagicMock, settings: Settings) -> None:
     mock_image_data = BytesIO()
     mock_image = Image.new("RGB", (100, 100))

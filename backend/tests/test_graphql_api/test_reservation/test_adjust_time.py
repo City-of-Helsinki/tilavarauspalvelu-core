@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 
 import freezegun
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.enums import AccessType, PriceUnit, ReservationStartInterval, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -30,6 +29,7 @@ from .helpers import ADJUST_MUTATION, get_adjust_data
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
     from django.db.models import QuerySet
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -497,10 +497,10 @@ def test_reservation__adjust_time__non_internal_ad_user__is_superuser(graphql: G
     assert response.has_errors is False, response.errors
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__adjust_time__needs_handling_after_time_change(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_time_adjustment(reservation_unit__require_reservation_handling=True)
     reservation_begin = reservation.begins_at
     reservation_end = reservation.ends_at

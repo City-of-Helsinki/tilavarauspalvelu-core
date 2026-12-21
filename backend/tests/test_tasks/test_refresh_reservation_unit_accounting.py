@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.product.exceptions import CreateOrUpdateAccountingError
@@ -26,7 +25,7 @@ from tests.factories import (
 from tests.helpers import as_mock, patch_method
 
 if TYPE_CHECKING:
-    from pytest_django import DjangoCaptureOnCommitCallbacks
+    from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
 
     from tilavarauspalvelu.models import SalesItem
 
@@ -52,12 +51,13 @@ def mock_create_product() -> Product:
     )
 
 
-@override_settings(UPDATE_PRODUCT_MAPPING=True)
 @patch_method(VerkkokauppaAPIClient.create_product, return_value=mock_create_product())
 @patch_method(VerkkokauppaAPIClient.create_or_update_accounting)
 def test_refresh_reservation_unit_accounting__is_called_on_reservation_unit_save(
+    settings: Settings,
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
+    settings.UPDATE_PRODUCT_MAPPING = True
     tax_level = TaxLevelFactory.create(rates__vat_code="48")
     sales_item = SalesItemFactory.create(tax_level=tax_level, material="10000116", main_ledger_account="350080")
     reservation_unit = ReservationUnitFactory.create(
@@ -100,12 +100,13 @@ def test_refresh_reservation_unit_accounting__is_called_on_reservation_unit_save
     )
 
 
-@override_settings(UPDATE_PRODUCT_MAPPING=True)
 @patch_method(VerkkokauppaAPIClient.create_product, return_value=mock_create_product())
 @patch_method(VerkkokauppaAPIClient.create_or_update_accounting)
 def test_refresh_reservation_unit_accounting__api_not_called_when_accounting_does_not_exist(
+    settings: Settings,
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
+    settings.UPDATE_PRODUCT_MAPPING = True
     sales_item = create_sales_item(vat_code="48")
     reservation_unit = ReservationUnitFactory.create(
         is_draft=False,
@@ -124,12 +125,13 @@ def test_refresh_reservation_unit_accounting__api_not_called_when_accounting_doe
     assert as_mock(VerkkokauppaAPIClient.create_or_update_accounting).called is False
 
 
-@override_settings(UPDATE_PRODUCT_MAPPING=True)
 @patch_method(VerkkokauppaAPIClient.create_product, return_value=mock_create_product())
 @patch_method(VerkkokauppaAPIClient.create_or_update_accounting)
 def test_refresh_reservation_unit_accounting__api_not_called_when_product_mapping_is_not_needed(
+    settings: Settings,
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
+    settings.UPDATE_PRODUCT_MAPPING = True
     reservation_unit = ReservationUnitFactory.create(is_draft=True, own_price__amount=Decimal(10))
     reservation_unit.payment_merchant = PaymentMerchantFactory.create()
     reservation_unit.payment_accounting = PaymentAccountingFactory.create()
@@ -193,13 +195,14 @@ def test_refresh_reservation_unit_accounting__api_not_called_when_product_mappin
     assert as_mock(VerkkokauppaAPIClient.create_or_update_accounting).called is False
 
 
-@override_settings(UPDATE_PRODUCT_MAPPING=True)
 @patch_method(VerkkokauppaAPIClient.create_product, return_value=mock_create_product())
 @patch_method(VerkkokauppaAPIClient.create_or_update_accounting, side_effect=CreateOrUpdateAccountingError("test"))
 @patch_method(SentryLogger.log_exception)
 def test_refresh_reservation_unit_accounting__capture_error__api_errors(
+    settings: Settings,
     django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
+    settings.UPDATE_PRODUCT_MAPPING = True
     sales_item = create_sales_item(vat_code="48")
     reservation_unit = ReservationUnitFactory.create(
         is_draft=False,

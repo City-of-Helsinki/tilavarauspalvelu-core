@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, TypeVar
 import requests
 from django.conf import settings
 from django.db import models
-from django.test import override_settings
+from django.test import override_settings  # noqa: TID251  # The command is not a test, so it has no settings fixture.
 
 from tilavarauspalvelu.enums import ReservationFormType
 from tilavarauspalvelu.models import AffectingTimeSpan, ReservationUnit, ReservationUnitHierarchy, Space

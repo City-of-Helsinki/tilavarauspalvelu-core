@@ -4,7 +4,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data, get_mock_params
@@ -34,6 +33,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.models import Reservation
     from tilavarauspalvelu.typing import Lang
@@ -179,9 +179,9 @@ def test_seasonal_booking_cancelled_all__render__html() -> None:
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_seasonal_booking_cancelled_all__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_cancelled_all__send_email(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_results_sent(
         user__email="user@email.com",
         contact_person_email="contact@email.com",
@@ -203,11 +203,12 @@ def test_seasonal_booking_cancelled_all__send_email(outbox: list[EmailMultiAlter
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 def test_seasonal_booking_cancelled_all__send_email__sent_when_last_reservation_is_denied(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_results_sent(user__email="user@email.com")
     application_section = application.application_sections.get()
 
@@ -230,9 +231,11 @@ def test_seasonal_booking_cancelled_all__send_email__sent_when_last_reservation_
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_seasonal_booking_cancelled_all__send_email__wrong_status(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_cancelled_all__send_email__wrong_status(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_handled(user__email="user@email.com")
     application_section = application.application_sections.get()
     create_reservation_series(
@@ -248,9 +251,11 @@ def test_seasonal_booking_cancelled_all__send_email__wrong_status(outbox: list[E
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_seasonal_booking_cancelled_all__send_email__no_reservations(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_cancelled_all__send_email__no_reservations(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_results_sent(user__email="user@email.com")
     application_section = application.application_sections.get()
 
@@ -260,10 +265,12 @@ def test_seasonal_booking_cancelled_all__send_email__no_reservations(outbox: lis
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 @patch_method(SentryLogger.log_message)
-def test_seasonal_booking_cancelled_all__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_cancelled_all__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_results_sent(
         user__email="",
         contact_person_email=None,

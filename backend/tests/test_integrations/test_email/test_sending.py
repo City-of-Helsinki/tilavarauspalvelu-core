@@ -1,7 +1,5 @@
 from typing import TYPE_CHECKING
 
-from django.test import override_settings
-
 from tilavarauspalvelu.integrations.email.sending import (
     send_emails_in_batches_task,
     send_multiple_emails_in_batches_task,
@@ -12,10 +10,11 @@ from utils.date_utils import local_datetime
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
 
-@override_settings(SEND_EMAILS=True)
-def test_send_emails_in_batches_task(outbox: list[EmailMultiAlternatives]) -> None:
+def test_send_emails_in_batches_task(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     send_emails_in_batches_task(
         EmailData(
             recipients=["user@example.com"],
@@ -34,8 +33,8 @@ def test_send_emails_in_batches_task(outbox: list[EmailMultiAlternatives]) -> No
     assert outbox[0].alternatives == [("<html>content</html>", "text/html")]
 
 
-@override_settings(SEND_EMAILS=False)
-def test_send_emails_in_batches_task__send_emails_off(outbox: list[EmailMultiAlternatives]) -> None:
+def test_send_emails_in_batches_task__send_emails_off(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = False
     send_emails_in_batches_task(
         EmailData(
             recipients=["user@example.com"],
@@ -49,8 +48,11 @@ def test_send_emails_in_batches_task__send_emails_off(outbox: list[EmailMultiAlt
     assert len(outbox) == 0
 
 
-@override_settings(SEND_EMAILS=True, EMAIL_MAX_RECIPIENTS=2)
-def test_send_emails_in_batches_task__multiple_batches(outbox: list[EmailMultiAlternatives]) -> None:
+def test_send_emails_in_batches_task__multiple_batches(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.EMAIL_MAX_RECIPIENTS = 2
     send_emails_in_batches_task(
         EmailData(
             recipients=["user1@example.com", "user2@example.com", "user3@example.com"],
@@ -74,8 +76,8 @@ def test_send_emails_in_batches_task__multiple_batches(outbox: list[EmailMultiAl
     assert outbox[1].alternatives == [("<html>content</html>", "text/html")]
 
 
-@override_settings(SEND_EMAILS=True)
-def test_send_emails_in_batches_task__attachments(outbox: list[EmailMultiAlternatives]) -> None:
+def test_send_emails_in_batches_task__attachments(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     send_emails_in_batches_task(
         EmailData(
             recipients=["user@example.com"],
@@ -92,8 +94,8 @@ def test_send_emails_in_batches_task__attachments(outbox: list[EmailMultiAlterna
     assert outbox[0].attachments == [("file.txt", "content", "text/plain")]
 
 
-@override_settings(SEND_EMAILS=True)
-def test_send_multiple_emails_in_batches_task(outbox: list[EmailMultiAlternatives]) -> None:
+def test_send_multiple_emails_in_batches_task(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     emails = [
         EmailData(
             recipients=["user1@example.com"],

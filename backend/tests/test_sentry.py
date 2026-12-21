@@ -12,7 +12,7 @@ from django.core.handlers.wsgi import WSGIHandler
 from django.core.signals import got_request_exception
 from django.db.models.signals import post_init
 from django.http import HttpRequest
-from django.test import Client, RequestFactory, override_settings
+from django.test import Client, RequestFactory
 from graphene_django import views as graphene_views
 from graphene_django_extensions.errors import GQLCodeError, GQLNotFoundError
 from sentry_sdk.integrations.django import DjangoIntegration
@@ -31,6 +31,7 @@ from tilavarauspalvelu.typing import error_codes
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterator
 
+    from pytest_django import Settings
     from sentry_sdk.envelope import Envelope
 
 # ── Helpers ──
@@ -183,13 +184,15 @@ def test_sentry_traces_sampler_respects_parent_sampling_decision() -> None:
     assert sentry_traces_sampler({"parent_sampled": False}) == 0.0
 
 
-@override_settings(SENTRY_TRACES_SAMPLE_RATE=None, SENTRY_TRACES_IGNORE_PATHS=["/healthz"])
-def test_sentry_traces_sampler_disables_sampling_by_default() -> None:
+def test_sentry_traces_sampler_disables_sampling_by_default(settings: Settings) -> None:
+    settings.SENTRY_TRACES_SAMPLE_RATE = None
+    settings.SENTRY_TRACES_IGNORE_PATHS = ["/healthz"]
     assert sentry_traces_sampler({"wsgi_environ": {"PATH_INFO": "/api/"}}) == 0.0
 
 
-@override_settings(SENTRY_TRACES_SAMPLE_RATE=0.25, SENTRY_TRACES_IGNORE_PATHS=["/healthz"])
-def test_sentry_traces_sampler_uses_configured_rate() -> None:
+def test_sentry_traces_sampler_uses_configured_rate(settings: Settings) -> None:
+    settings.SENTRY_TRACES_SAMPLE_RATE = 0.25
+    settings.SENTRY_TRACES_IGNORE_PATHS = ["/healthz"]
     assert sentry_traces_sampler({"wsgi_environ": {"PATH_INFO": "/api/"}}) == 0.25
 
 
@@ -203,9 +206,12 @@ def test_sentry_traces_sampler_uses_configured_rate() -> None:
         "/monitoring/system-status/",
     ],
 )
-def test_sentry_traces_sampler_excludes_health_checks(path: str) -> None:
-    with override_settings(SENTRY_TRACES_SAMPLE_RATE=0.25, SENTRY_TRACES_IGNORE_PATHS=[path]):
-        assert sentry_traces_sampler({"wsgi_environ": {"PATH_INFO": path}}) == 0.0
+def test_sentry_traces_sampler_excludes_health_checks(settings: Settings, path: str) -> None:
+    settings.SENTRY_TRACES_SAMPLE_RATE = 0.25
+    settings.SENTRY_TRACES_IGNORE_PATHS = [path]
+
+    sample_rate = sentry_traces_sampler({"wsgi_environ": {"PATH_INFO": path}})
+    assert sample_rate == 0.0
 
 
 @pytest.mark.parametrize("environment", [Docker, Platta])
@@ -332,10 +338,11 @@ def test_sentry_init_reports_error_logs_except_celery_worker_request_logs(
 
 
 @pytest.mark.django_db
-@override_settings(SENTRY_TRACES_SAMPLE_RATE=1.0)
 def test_sentry_request_span_has_only_allowlisted_headers_and_no_client_address(
+    settings: Settings,
     project_sentry_transport: EnvelopeCollector,
 ) -> None:
+    settings.SENTRY_TRACES_SAMPLE_RATE = 1.0
     request = RequestFactory().post(
         "/graphql/?token=secret",
         data={"query": "query FrontPage { __typename }", "variables": {"email": "secret@example.com"}},

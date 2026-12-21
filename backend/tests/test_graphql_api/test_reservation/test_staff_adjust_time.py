@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Any
 
 import freezegun
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.enums import AccessType, ReservationStartInterval, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
@@ -27,6 +26,7 @@ from .helpers import ADJUST_STAFF_MUTATION, get_staff_adjust_data
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
     from django.db.models import QuerySet
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -35,11 +35,14 @@ pytestmark = [
 ]
 
 
-@override_settings(SEND_EMAILS=True)
 @pytest.mark.parametrize("reservation_type", [ReservationTypeChoice.NORMAL, ReservationTypeChoice.SEASONAL])
 def test_reservation__staff_adjust_time__send_email_if_type_normal_or_seasonal(
-    graphql: GraphQLClient, reservation_type: ReservationTypeChoice, outbox: list[EmailMultiAlternatives]
+    settings: Settings,
+    graphql: GraphQLClient,
+    reservation_type: ReservationTypeChoice,
+    outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_time_adjustment(type=reservation_type)
 
     graphql.login_with_superuser()
@@ -55,10 +58,10 @@ def test_reservation__staff_adjust_time__send_email_if_type_normal_or_seasonal(
         assert outbox[0].subject == "The time of the space reservation included in your seasonal booking has changed"
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__staff_adjust_time__dont_send_email_to_staff_type_reservations(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_time_adjustment(type=ReservationTypeChoice.STAFF)
 
     graphql.login_with_superuser()

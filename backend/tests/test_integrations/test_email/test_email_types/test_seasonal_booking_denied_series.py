@@ -4,7 +4,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data, get_mock_params
@@ -34,6 +33,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.models import Reservation
     from tilavarauspalvelu.typing import Lang
@@ -205,9 +205,9 @@ def test_seasonal_booking_denied_series__render__html() -> None:
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_seasonal_booking_denied_series__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_denied_series__send_email(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
     user = UserFactory.create(email="user@email.com")
     application = ApplicationFactory.create(
         user=user,
@@ -230,11 +230,12 @@ def test_seasonal_booking_denied_series__send_email(outbox: list[EmailMultiAlter
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 def test_seasonal_booking_denied_series__send_email__series_not_from_application(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     series = create_reservation_series(
         user__email="user@email.com",
         reservations__type=ReservationTypeChoice.SEASONAL,
@@ -247,9 +248,11 @@ def test_seasonal_booking_denied_series__send_email__series_not_from_application
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
-def test_seasonal_booking_denied_series__send_email__no_reservations(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_denied_series__send_email__no_reservations(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     user = UserFactory.create(email="user@email.com")
     application = ApplicationFactory.create(
         user=user,
@@ -267,10 +270,12 @@ def test_seasonal_booking_denied_series__send_email__no_reservations(outbox: lis
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 @patch_method(SentryLogger.log_message)
-def test_seasonal_booking_denied_series__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_denied_series__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     application = ApplicationFactory.create(
         user__email="",
         contact_person_email=None,

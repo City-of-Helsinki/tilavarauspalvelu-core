@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 from graphene_django_extensions.testing import build_mutation
 
@@ -39,6 +38,7 @@ from .helpers import CONFIRM_MUTATION, get_confirm_data
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.integrations.verkkokauppa.order.types import CreateOrderParams
 
@@ -49,11 +49,11 @@ pytestmark = [
 ]
 
 
-@override_settings(SEND_EMAILS=True)
 @patch_method(PindoraService.activate_access_code)
 def test_reservation__confirm__changes_state__confirmed(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_confirmation()
 
     # Unit admin will get an email
@@ -80,10 +80,10 @@ def test_reservation__confirm__changes_state__confirmed(
     assert as_mock(PindoraService.activate_access_code).call_count == 0
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__confirm__changes_state__requires_handling(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_confirmation(reservation_unit__require_reservation_handling=True)
 
     # Unit admin will get an email
@@ -108,10 +108,10 @@ def test_reservation__confirm__changes_state__requires_handling(
     assert outbox[1].subject == f"New booking {reservation.id} requires handling at unit {unit_name}"
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__confirm__changes_state_to_requires_handling_on_subsidy_request(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_confirmation(
         price_lines__price_component__can_apply_for_discount=True,
         applying_for_free_of_charge=True,
