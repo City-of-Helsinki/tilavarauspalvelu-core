@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+Check the added backend lines for review rules that ruff does not have.
+
+Only lines that were added since the merge base with `main` are checked.
+The old code has many matches, so a check of the whole codebase is not useful.
+
+Rules:
+    inline-call   A function return value is passed as an argument or used in a comparison.
+                  See "Assign class instances and function return values to variables"
+                  in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    local-datetime  A local datetime is built with `datetime(..., tzinfo=DEFAULT_TIMEZONE)`.
+                  Use `local_datetime(...)`. See .agents/docs/backend-datetime.md.
+
+To allow a match, add the comment `# review-lint: ignore` to the line.
+
+Usage:
+    .agents/hooks/review-lint [--base <ref>] [--head <ref>] [path ...]
+    .agents/hooks/review-lint --hook   (Claude Code PostToolUse hook, reads the tool call from stdin)
+"""
+
+import argparse
+import ast
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+IGNORE_COMMENT = "# review-lint: ignore"
+
+# Calls that are values, not work. They can be passed inline.
+INLINE_ALLOWED = {
+    "bool",
+    "dict",
+    "float",
+    "frozenset",
+    "getattr",
+    "hasattr",
+    "int",
+    "isinstance",
+    "issubclass",
+    "len",
+    "list",
+    "range",
+    "repr",
+    "set",
+    "str",
+    "super",
+    "tuple",
+    "type",
+    "_",
+    "gettext",
+    "gettext_lazy",
+    "pgettext",
+    "pgettext_lazy",
+    "ngettext",
+    "date",
+    "datetime",
+    "time",
+    "timedelta",
+}
+
+HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+
+def repository_root() -> Path:
+    result = subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True, capture_output=True, text=True)
+    return Path(result.stdout.strip())
+
+
+ROOT = repository_root()
+
+
+def git(*args: str) -> str:
+    """Run git in the repository root, so that all paths are relative to the root."""
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True).stdout
+
+
+def added_lines(base: str, head: str | None, paths: list[str]) -> dict[str, set[int]]:
+    """Return the added line numbers of each backend Python file, by its path from the repository root."""
+    result: dict[str, set[int]] = {}
+    refs = [base, head] if head else [base]
+    diff = git("diff", "-U0", "--no-color", "--no-renames", *refs, "--", *paths)
+    current: str | None = None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            current = line[6:] if line.startswith("+++ b/") else None
+            continue
+        match = HUNK_RE.match(line)
+        if match and current:
+            start = int(match.group(1))
+            count = int(match.group(2) or "1")
+            result.setdefault(current, set()).update(range(start, start + count))
+
+    if head is None:
+        for path in git("ls-files", "--others", "--exclude-standard", "--", *paths).splitlines():
+            result[path] = {-1}  # -1 means every line.
+
+    return {path: lines for path, lines in result.items() if is_checked(path)}
+
+
+def is_checked(path: str) -> bool:
+    return path.startswith("backend/") and path.endswith(".py") and "/migrations/" not in path
+
+
+def call_name(node: ast.Call) -> str:
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    if isinstance(func, ast.Name):
+        return func.id
+    return ""
+
+
+def is_inline_call(node: ast.expr) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    name = call_name(node)
+    # A capitalized name is a class. Inline ORM expressions such as `Q(...)` and `Value(...)` are normal.
+    return bool(name) and name not in INLINE_ALLOWED and not name[0].isupper()
+
+
+def find_matches(path: str, source: str) -> list[tuple[int, str, str]]:
+    tree = ast.parse(source, filename=path)
+    in_tests = path.startswith("backend/tests/")
+    matches: list[tuple[int, str, str]] = []
+
+    for node in ast.walk(tree):
+        if not in_tests:
+            if isinstance(node, ast.Call):
+                for arg in [*node.args, *(keyword.value for keyword in node.keywords)]:
+                    if is_inline_call(arg):
+                        message = f"Assign the result of `{ast.unparse(arg)}` to a variable before you pass it."
+                        matches.append((arg.lineno, "inline-call", message))
+            elif isinstance(node, ast.Compare):
+                for operand in [node.left, *node.comparators]:
+                    if is_inline_call(operand):
+                        message = f"Assign the result of `{ast.unparse(operand)}` to a variable before you compare it."
+                        matches.append((operand.lineno, "inline-call", message))
+
+        if (
+            isinstance(node, ast.Call)
+            and call_name(node) == "datetime"
+            and any(
+                keyword.arg == "tzinfo" and ast.unparse(keyword.value).endswith("DEFAULT_TIMEZONE")
+                for keyword in node.keywords
+            )
+        ):
+            message = "Use `local_datetime(...)` instead of `datetime(..., tzinfo=DEFAULT_TIMEZONE)`."
+            matches.append((node.lineno, "local-datetime", message))
+
+    return matches
+
+
+def read_source(path: str, head: str | None) -> str | None:
+    """Read the file from the head ref, or from the working tree when there is no head ref."""
+    if head:
+        try:
+            return git("show", f"{head}:{path}")
+        except subprocess.CalledProcessError:
+            return None
+    file_path = ROOT / path
+    if not file_path.exists():
+        return None
+    return file_path.read_text(encoding="utf-8")
+
+
+def check(files: dict[str, set[int]], head: str | None) -> list[str]:
+    errors: list[str] = []
+    for path, lines in sorted(files.items()):
+        if path == "backend/utils/date_utils.py":
+            continue
+        source = read_source(path, head)
+        if source is None:
+            continue
+        source_lines = source.splitlines()
+        try:
+            matches = find_matches(path, source)
+        except SyntaxError:
+            continue
+        for lineno, rule, message in sorted(set(matches)):
+            if -1 not in lines and lineno not in lines:
+                continue
+            if IGNORE_COMMENT in source_lines[lineno - 1]:
+                continue
+            errors.append(f"{path}:{lineno} [{rule}] {message}")
+    return errors
+
+
+def default_base() -> str | None:
+    """Return the merge base of HEAD with main, or with origin/main in a clone that has no local main."""
+    for ref in ["main", "origin/main"]:
+        try:
+            return git("merge-base", ref, "HEAD").strip()
+        except subprocess.CalledProcessError:
+            continue
+    return None
+
+
+def edited_lines(tool_input: dict, source: str) -> set[int] | None:
+    """
+    Return the line numbers in `source` of the text that the Edit, MultiEdit or Write tool call wrote.
+    Return None if the text is not found, so that the caller checks every added line.
+    """
+    if "content" in tool_input:  # Write replaces the whole file.
+        return None
+    edits = tool_input.get("edits") or [tool_input]
+    lines: set[int] = set()
+    for edit in edits:
+        new_string = edit.get("new_string") or ""
+        if not new_string:
+            continue  # A deletion adds no lines.
+        start = source.find(new_string)
+        if start == -1:
+            return None
+        while start != -1:
+            first = source.count("\n", 0, start) + 1
+            last = first + new_string.count("\n")
+            lines.update(range(first, last + 1))
+            start = source.find(new_string, start + len(new_string))
+    return lines
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base", help="The ref to compare with. Default: the merge base of main and HEAD.")
+    parser.add_argument("--head", help="The ref to check, such as a pull request ref. Default: the working tree.")
+    parser.add_argument("--hook", action="store_true", help="Run as a Claude Code PostToolUse hook.")
+    parser.add_argument("paths", nargs="*", default=["backend"], help="Paths from the repository root.")
+    args = parser.parse_args()
+
+    paths = args.paths
+
+    if args.hook:
+        tool_input = json.load(sys.stdin).get("tool_input", {})
+        file_path = tool_input.get("file_path") or ""
+        try:
+            relative = str(Path(file_path).resolve().relative_to(ROOT))
+        except ValueError:
+            return 0
+        if not is_checked(relative):
+            return 0
+        paths = [relative]
+
+    base = args.base or default_base()
+    if base is None:
+        print("review-lint: there is no main or origin/main branch. Give the base with --base.", file=sys.stderr)
+        # In a hook, the error must not block the edit.
+        return 0 if args.hook else 1
+
+    files = added_lines(base, args.head, paths)
+    if args.hook and files:
+        # Report only the lines of this edit. Older matches in the file were shown when they were written.
+        source = read_source(relative, None) or ""
+        edited = edited_lines(tool_input, source)
+        if edited is not None:
+            added = files[relative]
+            files[relative] = edited if -1 in added else added & edited
+    errors = check(files, args.head)
+
+    if not errors:
+        return 0
+
+    output = "\n".join(errors)
+    if args.hook:
+        print(f"review-lint found problems in the added lines:\n{output}", file=sys.stderr)
+        return 2
+    print(output)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
