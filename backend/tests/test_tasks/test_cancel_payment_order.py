@@ -9,7 +9,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import 
 from tilavarauspalvelu.tasks import cancel_payment_order_for_invoice_task
 
 from tests.factories import OrderFactory, PaymentOrderFactory, ReservationFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 # Applied to all tests
 pytestmark = [
@@ -52,7 +52,7 @@ def test_cancel_payment_order_for_invoice__not_cancelled_on_verkkokauppa_error()
         status=OrderStatus.PAID_BY_INVOICE,
     )
 
-    with pytest.raises(CancelOrderError):
+    with pytest.raises(CancelOrderError, match=exact("Error")):
         cancel_payment_order_for_invoice_task(payment_order.pk)
 
     assert as_mock(VerkkokauppaAPIClient.cancel_order).call_count == 1

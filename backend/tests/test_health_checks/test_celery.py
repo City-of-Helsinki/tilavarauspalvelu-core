@@ -8,6 +8,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 from config.health_checks import CeleryHealthCheck
 
 # ── Celery health check ──
+from tests.helpers import exact
 
 
 def test_celery_health_check_pings_with_a_fresh_connection() -> None:
@@ -43,7 +44,7 @@ def test_celery_health_check_maps_broker_connection_errors_to_service_unavailabl
     with (
         patch.object(app, "connection_for_write", return_value=connection),
         patch.object(control, "ping", side_effect=connection_error) as ping,
-        pytest.raises(ServiceUnavailable) as error,
+        pytest.raises(ServiceUnavailable, match=exact("Unavailable: Unable to connect to the Celery broker.")) as error,
     ):
         CeleryHealthCheck(app=app).run()
 

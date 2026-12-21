@@ -68,6 +68,7 @@ from tests.factories import (
     UnitFactory,
     UserFactory,
 )
+from tests.helpers import exact
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -234,7 +235,7 @@ def test_create_robot_test_data__lock_is_held_only_during_creation(settings: Set
 def test_create_robot_test_data__lock_is_released_when_creation_fails(settings: Settings) -> None:
     with (
         patch("tilavarauspalvelu.tasks.create_robot_test_data", side_effect=SoftTimeLimitExceeded()),
-        pytest.raises(SoftTimeLimitExceeded),
+        pytest.raises(SoftTimeLimitExceeded, match=exact("SoftTimeLimitExceeded()")),
     ):
         create_robot_test_data_task()
 

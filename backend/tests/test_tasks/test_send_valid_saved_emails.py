@@ -9,6 +9,7 @@ from tilavarauspalvelu.tasks import send_valid_saved_emails_task
 from utils.date_utils import local_datetime
 
 from tests.factories import EmailMessageFactory
+from tests.helpers import exact
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
@@ -60,7 +61,7 @@ def test_send_valid_saved_emails__sending_fails__copy_created(
     assert len(outbox) == 0
 
     # Original message is deleted and a copy is created
-    with pytest.raises(EmailMessage.DoesNotExist):
+    with pytest.raises(EmailMessage.DoesNotExist, match=exact("EmailMessage matching query does not exist.")):
         email_message.refresh_from_db()
 
     messages = list(EmailMessage.objects.all())
@@ -99,7 +100,7 @@ def test_send_valid_saved_emails__partial_success__copy_created(
     assert len(outbox) == 0
 
     # Original message is deleted and a copy is created
-    with pytest.raises(EmailMessage.DoesNotExist):
+    with pytest.raises(EmailMessage.DoesNotExist, match=exact("EmailMessage matching query does not exist.")):
         email_message.refresh_from_db()
 
     messages = list(EmailMessage.objects.all())

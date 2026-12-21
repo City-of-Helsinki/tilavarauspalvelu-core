@@ -11,6 +11,8 @@ from tilavarauspalvelu.integrations.verkkokauppa.product.types import (
     ProductInvoicingParams,
 )
 
+from tests.helpers import exact
+
 
 def test_verkkokauppa__product_types__create_product_params__to_json() -> None:
     params = CreateProductParams(
@@ -45,7 +47,7 @@ def test_verkkokauppa__product_types__product__from_json() -> None:
 
 
 def test_verkkokauppa__product_types__product__from_json__raises_exception_if_key_is_missing() -> None:
-    with pytest.raises(ParseProductError):
+    with pytest.raises(ParseProductError, match=exact("Could not parse product")):
         Product.from_json({
             "namespace": "some-namespace",
             "namespaceEntityId": "some-entity-id",
@@ -53,7 +55,7 @@ def test_verkkokauppa__product_types__product__from_json__raises_exception_if_ke
 
 
 def test_verkkokauppa__product_types__product__from_json__raises_exception_if_value_is_invalid() -> None:
-    with pytest.raises(ParseProductError):
+    with pytest.raises(ParseProductError, match=exact("Could not parse product")):
         Product.from_json({
             "productId": "invalid-product-id",
             "namespace": "some-namespace",
@@ -148,7 +150,7 @@ def test_verkkokauppa__product_types__accounting_params__from_json() -> None:
 
 
 def test_verkkokauppa__product_types__accounting_params__from_json__raises_exception_if_key_is_missing() -> None:
-    with pytest.raises(ParseAccountingError):
+    with pytest.raises(ParseAccountingError, match=exact("Could not parse accounting")):
         Accounting.from_json({
             "productId": "306ab20a-6b30-3ce3-95e8-fef818e6c30e",
             "vatCode": "vat-code",

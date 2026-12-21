@@ -38,5 +38,5 @@ def test_tax_level__get_percentage__no_rate_in_effect() -> None:
 def test_tax_level__name_is_unique() -> None:
     TaxLevelFactory.create(name="Yleinen")
 
-    with pytest.raises(IntegrityError):
+    with pytest.raises(IntegrityError, match='violates unique constraint "tax_level_name_key"'):
         TaxLevelFactory.create(name="Yleinen")

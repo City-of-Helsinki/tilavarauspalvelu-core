@@ -332,7 +332,8 @@ def test_verkkokauppa__refund_order__raises_already_refunded_error() -> None:
     }
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
 
-    with pytest.raises(OrderAlreadyRefundedError):
+    msg = f"Payment refund failed: order '{order_uuid}' has already been refunded"
+    with pytest.raises(OrderAlreadyRefundedError, match=exact(msg)):
         VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
 
     assert as_mock(SentryLogger.log_message).call_count == 0

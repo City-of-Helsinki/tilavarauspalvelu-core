@@ -15,7 +15,7 @@ from tilavarauspalvelu.models import PaymentOrder, Reservation
 from utils.date_utils import local_datetime
 
 from tests.factories import PaymentOrderFactory, ReservationFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -140,7 +140,7 @@ def test_cancel_together_with_verkkokauppa__no_user_uuid__raises_error() -> None
         reservation_user_uuid=None,
     )
 
-    with pytest.raises(CancelOrderError):
+    with pytest.raises(CancelOrderError, match=exact("Order cancellation failed: Order has no user UUID")):
         payment_order.actions.cancel_together_with_verkkokauppa()
 
     assert as_mock(VerkkokauppaAPIClient.request).call_count == 0

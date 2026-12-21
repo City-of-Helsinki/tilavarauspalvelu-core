@@ -385,7 +385,7 @@ def test_set_reservation_price_lines__nothing_changes_on_calculation_error() -> 
     )
     old_line = ReservationPriceLineFactory.create(reservation=reservation, amount=Decimal(30))
 
-    with pytest.raises(PriceCalculationError):
+    with pytest.raises(PriceCalculationError, match=exact("Reservation unit has no pricing group on 2026-02-01.")):
         set_reservation_price_lines(reservation=reservation, price_option=None)
 
     assert ReservationPriceLine.objects.filter(pk=old_line.pk).exists() is True

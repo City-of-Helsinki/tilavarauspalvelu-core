@@ -21,7 +21,7 @@ from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeS
 from tilavarauspalvelu.models import ReservableTimeSpan
 from utils.date_utils import DEFAULT_TIMEZONE, local_date
 
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, exact, patch_method
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ReservationUnit
@@ -247,7 +247,8 @@ def test__ReservableTimeSpanClient__init__latest_fetched_date_is_defined__raise(
     reservation_unit.origin_hauki_resource.latest_fetched_date = latest_fetched_date
 
     client = ReservableTimeSpanClient(reservation_unit.origin_hauki_resource)
-    with pytest.raises(ReservableTimeSpanClientNothingToDoError):
+    msg = f"{reservation_unit.origin_hauki_resource.id} already has the latest reservable time spans fetched."
+    with pytest.raises(ReservableTimeSpanClientNothingToDoError, match=exact(msg)):
         client._init_date_range()
 
 

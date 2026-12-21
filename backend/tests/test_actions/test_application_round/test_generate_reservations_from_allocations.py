@@ -44,7 +44,7 @@ from tests.factories import (
 from tests.factories.application_round import ApplicationRoundFactory
 from tests.factories.reservation_unit import ReservationUnitBuilder
 from tests.factories.unit import UnitBuilder
-from tests.helpers import as_mock
+from tests.helpers import as_mock, exact
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import Application, ApplicationRound, PriceOption, ReservationUnit
@@ -825,7 +825,12 @@ def test_generate_reservation_series_from_allocations__mixed_pricing_groups() ->
     unpriced_unit = ReservationUnitBuilder().with_unrestricted_access().create()
     application_round = create_round_on_mondays(reservation_units=[priced_unit, unpriced_unit])
 
-    with pytest.raises(ApplicationRoundPricingGroupsMixedError):
+    msg = (
+        f"Reservation units {unpriced_unit.name} have no pricing group, "
+        f"but other reservation units of the application round have one. "
+        f"All reservation units must have a pricing group, or none of them."
+    )
+    with pytest.raises(ApplicationRoundPricingGroupsMixedError, match=exact(msg)):
         application_round.actions.generate_reservations_from_allocations()
 
     assert ReservationSeries.objects.count() == 0

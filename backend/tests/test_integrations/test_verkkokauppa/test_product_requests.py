@@ -90,7 +90,7 @@ def test__create_product__raises_exception_if_product_id_is_missing() -> None:
     response.pop("productId")
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=201, json_data=response)
 
-    with pytest.raises(CreateProductError):
+    with pytest.raises(CreateProductError, match=exact("Product creation failed: Could not parse product")):
         VerkkokauppaAPIClient.create_product(params=create_product_params)
 
 
@@ -100,7 +100,7 @@ def test__create_product__raises_exception_if_product_id_is_invalid() -> None:
     response["productId"] = "invalid-id"
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=201, json_data=response)
 
-    with pytest.raises(CreateProductError):
+    with pytest.raises(CreateProductError, match=exact("Product creation failed: Could not parse product")):
         VerkkokauppaAPIClient.create_product(params=create_product_params)
 
 
@@ -110,7 +110,8 @@ def test__create_product__raises_exception_if_status_code_is_not_201() -> None:
     response = {"errors": [{"code": "mock-error", "message": "Error Message"}]}
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=500, json_data=response)
 
-    with pytest.raises(CreateProductError):
+    msg = "Product creation failed: GET request to VERKKOKAUPPA (http://example.com) failed with status 500."
+    with pytest.raises(CreateProductError, match=exact(msg)):
         VerkkokauppaAPIClient.create_product(params=create_product_params)
 
     assert as_mock(SentryLogger.log_message).call_count == 1
@@ -128,7 +129,7 @@ def test__create_product__raises_exception_on_client_error_status_code() -> None
 
 @patch_method(VerkkokauppaAPIClient.request, side_effect=Timeout())
 def test__create_product__raises_exception_on_timeout() -> None:
-    with pytest.raises(CreateProductError):
+    with pytest.raises(CreateProductError, match=exact("Product creation failed: ")):
         VerkkokauppaAPIClient.create_product(params=create_product_params)
 
 
@@ -164,7 +165,11 @@ def test__create_or_update_accounting__raises_exception_if_status_code_is_not_20
         json_data={"errors": [{"code": "mock-error", "message": "Error Message"}]},
     )
 
-    with pytest.raises(CreateOrUpdateAccountingError):
+    msg = (
+        "Creating or updating accounting failed: "
+        "GET request to VERKKOKAUPPA (http://example.com) failed with status 500."
+    )
+    with pytest.raises(CreateOrUpdateAccountingError, match=exact(msg)):
         VerkkokauppaAPIClient.create_or_update_accounting(
             product_uuid=uuid.UUID("0bd382a0-d79f-44c8-b3c6-8617bf72ebd5"),
             params=create_or_update_account_params,
@@ -188,7 +193,7 @@ def test__create_or_update_accounting__raises_exception_on_client_error_status_c
 
 @patch_method(VerkkokauppaAPIClient.request, side_effect=Timeout())
 def test__create_or_update_accounting__raises_exception_on_timeout() -> None:
-    with pytest.raises(CreateOrUpdateAccountingError):
+    with pytest.raises(CreateOrUpdateAccountingError, match=exact("Creating or updating accounting failed: ")):
         VerkkokauppaAPIClient.create_or_update_accounting(
             product_uuid=uuid.UUID("0bd382a0-d79f-44c8-b3c6-8617bf72ebd5"),
             params=create_or_update_account_params,

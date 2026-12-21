@@ -15,7 +15,7 @@ from tests.factories import UserFactory
 from tests.factories.application_round import ApplicationRoundFactory
 from tests.factories.reservation_unit import ReservationUnitBuilder
 from tests.factories.unit import UnitBuilder
-from tests.helpers import patch_method
+from tests.helpers import exact, patch_method
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -47,5 +47,5 @@ def test_generate_reservation_series_from_allocations__soft_time_limit_fails_the
         user=user,
     )
 
-    with pytest.raises(SoftTimeLimitExceeded):
+    with pytest.raises(SoftTimeLimitExceeded, match=exact("SoftTimeLimitExceeded()")):
         generate_reservation_series_from_allocations_task(application_round.pk)
