@@ -11,6 +11,16 @@ Rules:
                   in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
     local-datetime  A local datetime is built with `datetime(..., tzinfo=DEFAULT_TIMEZONE)`.
                   Use `local_datetime(...)`. See .agents/docs/backend-datetime.md.
+    test-section  A new test file has no `# ── Section name ──` comment.
+                  See .agents/docs/backend-testing.md.
+    has-errors-only  A test asserts that a response has errors, but not which error.
+                  See "Structure" in .agents/docs/backend-testing.md.
+    drf-validation-error  DRF `ValidationError` is raised outside serializers and validators.
+                  See "Framework exceptions" in .agents/docs/backend-code-style.md.
+    lock-joins    `select_for_update()` with `select_related()` and no `of=` also locks the joined rows.
+                  See "Concurrency and transactions" in .agents/docs/backend-orm.md.
+    model-field-annotation  A model field has a type annotation. Only many-to-many and array fields need one.
+                  See "Model layer" in .agents/docs/backend-architecture.md.
 
 To allow a match, add the comment `# review-lint: ignore` to the line.
 
@@ -121,24 +131,222 @@ def is_inline_call(node: ast.expr) -> bool:
     return bool(name) and name not in INLINE_ALLOWED and not name[0].isupper()
 
 
-def find_matches(path: str, source: str) -> list[tuple[int, str, str]]:
-    tree = ast.parse(source, filename=path)
-    in_tests = path.startswith("backend/tests/")
-    matches: list[tuple[int, str, str]] = []
+type Match = tuple[int, str, str]
 
+DRF_MODULES = {"rest_framework.exceptions", "rest_framework.serializers"}
+# Models validators are called by the serializers, so they raise the DRF error on purpose.
+DRF_ERROR_ALLOWED_RE = re.compile(r"^backend/tilavarauspalvelu/(api/|.*validators\.py$)")
+# A file with one test does not need a section comment.
+MIN_TESTS_FOR_SECTIONS = 2
+# These fields need the annotation to type the related manager or the array items.
+ANNOTATED_FIELDS_ALLOWED = {"ManyToManyField", "ArrayField"}
+
+
+def find_test_section_matches(source: str, *, is_new_file: bool) -> list[Match]:
+    if not is_new_file or re.search(r"^# ── .+ ──$", source, re.MULTILINE):
+        return []
+    if len(re.findall(r"^(?:async )?def test_", source, re.MULTILINE)) < MIN_TESTS_FOR_SECTIONS:
+        return []
+    return [(1, "test-section", "Group the tests with `# ── Section name ──` comments.")]
+
+
+def find_has_errors_only_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for function in ast.walk(tree):
+        is_function = isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+        if not is_function or not function.name.startswith("test"):
+            continue
+        asserts = [node for node in ast.walk(function) if isinstance(node, ast.Assert)]
+        for node in asserts:
+            name = has_errors_name(node.test)
+            if name is None:
+                continue
+            others = [other for other in asserts if other is not node and reads_error(other.test, name)]
+            if not others:
+                message = f"Assert the exact error of `{name}`, not only `has_errors`."
+                matches.append((node.lineno, "has-errors-only", message))
+    return matches
+
+
+def has_errors_name(test: ast.expr) -> str | None:
+    """Return the variable name in `assert x.has_errors` or `assert x.has_errors is True`."""
+    if isinstance(test, ast.Compare):
+        is_true = (
+            len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Is)
+            and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value is True
+        )
+        if not is_true:
+            return None
+        test = test.left
+    if isinstance(test, ast.Attribute) and test.attr == "has_errors" and isinstance(test.value, ast.Name):
+        return test.value.id
+    return None
+
+
+def reads_error(test: ast.expr, name: str) -> bool:
+    """
+    Return True if the assert reads the error content of `name`,
+    such as `x.error_message(0)`, `x.errors` or `x.json["errors"]`.
+    """
+    for node in ast.walk(test):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == name
+            and "error" in node.attr
+            and node.attr != "has_errors"
+        ):
+            return True
+        if (
+            isinstance(node, ast.Subscript)
+            and isinstance(node.slice, ast.Constant)
+            and isinstance(node.slice.value, str)
+            and "error" in node.slice.value
+            and chain_start(node.value) == name
+        ):
+            return True
+    return False
+
+
+def chain_start(node: ast.AST) -> str | None:
+    """Return the variable name at the start of a chain such as `x.json["a"]` or `x.get()`."""
+    while isinstance(node, (ast.Attribute, ast.Subscript, ast.Call)):
+        node = node.func if isinstance(node, ast.Call) else node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def find_drf_validation_error_matches(tree: ast.Module) -> list[Match]:
+    names: set[str] = set()
+    modules: set[str] = set()
     for node in ast.walk(tree):
-        if not in_tests:
-            if isinstance(node, ast.Call):
-                for arg in [*node.args, *(keyword.value for keyword in node.keywords)]:
-                    if is_inline_call(arg):
-                        message = f"Assign the result of `{ast.unparse(arg)}` to a variable before you pass it."
-                        matches.append((arg.lineno, "inline-call", message))
-            elif isinstance(node, ast.Compare):
-                for operand in [node.left, *node.comparators]:
-                    if is_inline_call(operand):
-                        message = f"Assign the result of `{ast.unparse(operand)}` to a variable before you compare it."
-                        matches.append((operand.lineno, "inline-call", message))
+        if isinstance(node, ast.ImportFrom) and node.module in DRF_MODULES:
+            names |= {alias.asname or alias.name for alias in node.names if alias.name == "ValidationError"}
+        elif isinstance(node, ast.ImportFrom) and node.module == "rest_framework":
+            modules |= {
+                alias.asname or alias.name for alias in node.names if alias.name in {"exceptions", "serializers"}
+            }
 
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Raise) or node.exc is None:
+            continue
+        exc = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+        is_drf_error = (isinstance(exc, ast.Name) and exc.id in names) or (
+            isinstance(exc, ast.Attribute)
+            and exc.attr == "ValidationError"
+            and isinstance(exc.value, ast.Name)
+            and exc.value.id in modules
+        )
+        if is_drf_error:
+            message = "Raise a custom exception here. DRF `ValidationError` belongs in serializers and validators."
+            matches.append((node.lineno, "drf-validation-error", message))
+    return matches
+
+
+def chain_methods(top: ast.AST) -> tuple[set[str], ast.AST]:
+    """Return the method names of a chain such as `a.b().c()`, and the node at the start of the chain."""
+    names: set[str] = set()
+    node = top
+    while isinstance(node, (ast.Call, ast.Attribute)):
+        if isinstance(node, ast.Call):
+            names.add(call_name(node))
+            node = node.func
+        else:
+            node = node.value
+    return names, node
+
+
+def is_chain_link(child: ast.AST, parent: ast.AST | None) -> bool:
+    """Return True if `parent` continues the method chain of `child`, and does not only take it as an argument."""
+    return (isinstance(parent, ast.Attribute) and parent.value is child) or (
+        isinstance(parent, ast.Call) and parent.func is child
+    )
+
+
+def enclosing_scope(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> ast.AST:
+    """Return the function that contains `node`, or the module if no function contains it."""
+    scope = parents[node]
+    while not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Module)):
+        scope = parents[scope]
+    return scope
+
+
+def find_lock_joins_matches(tree: ast.Module) -> list[Match]:
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+
+    # Variables of each function or of the module, and the ones that hold a queryset with `select_related()`,
+    # such as `qs = Model.objects.select_related("x")`.
+    assigned_names: dict[ast.AST, set[str]] = {}
+    joined_names: dict[ast.AST, set[str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            scope = enclosing_scope(node, parents)
+            assigned_names.setdefault(scope, set()).add(node.targets[0].id)
+            methods, _ = chain_methods(node.value)
+            if "select_related" in methods:
+                joined_names.setdefault(scope, set()).add(node.targets[0].id)
+
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) != "select_for_update":
+            continue
+        if any(keyword.arg == "of" for keyword in node.keywords):
+            continue
+        # Find the outermost call of the method chain, then read the method names in it.
+        top: ast.AST = node
+        while is_chain_link(top, parents.get(top)):
+            top = parents[top]
+        methods, start = chain_methods(top)
+        starts_with_join = False
+        if isinstance(start, ast.Name):
+            scope = enclosing_scope(node, parents)
+            # A name that the function does not assign comes from the module.
+            if start.id not in assigned_names.get(scope, set()):
+                scope = tree
+            starts_with_join = start.id in joined_names.get(scope, set())
+        if "select_related" in methods or starts_with_join:
+            message = 'Add `of=("self",)` to `select_for_update()`. Without it, the joined rows are locked too.'
+            matches.append((node.lineno, "lock-joins", message))
+    return matches
+
+
+def find_model_field_annotation_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for class_node in ast.walk(tree):
+        if not isinstance(class_node, ast.ClassDef):
+            continue
+        for node in class_node.body:
+            if not isinstance(node, ast.AnnAssign) or not isinstance(node.value, ast.Call):
+                continue
+            name = call_name(node.value)
+            is_field = name.endswith("Field") or name == "ForeignKey"
+            if is_field and name not in ANNOTATED_FIELDS_ALLOWED:
+                message = "Remove the type annotation of the model field. The Django plugin of mypy gives the type."
+                matches.append((node.lineno, "model-field-annotation", message))
+    return matches
+
+
+def find_inline_call_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            for arg in [*node.args, *(keyword.value for keyword in node.keywords)]:
+                if is_inline_call(arg):
+                    message = f"Assign the result of `{ast.unparse(arg)}` to a variable before you pass it."
+                    matches.append((arg.lineno, "inline-call", message))
+        elif isinstance(node, ast.Compare):
+            for operand in [node.left, *node.comparators]:
+                if is_inline_call(operand):
+                    message = f"Assign the result of `{ast.unparse(operand)}` to a variable before you compare it."
+                    matches.append((operand.lineno, "inline-call", message))
+    return matches
+
+
+def find_local_datetime_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
         if (
             isinstance(node, ast.Call)
             and call_name(node) == "datetime"
@@ -149,7 +357,25 @@ def find_matches(path: str, source: str) -> list[tuple[int, str, str]]:
         ):
             message = "Use `local_datetime(...)` instead of `datetime(..., tzinfo=DEFAULT_TIMEZONE)`."
             matches.append((node.lineno, "local-datetime", message))
+    return matches
 
+
+def find_matches(path: str, source: str, *, is_new_file: bool) -> list[Match]:
+    tree = ast.parse(source, filename=path)
+    matches = find_local_datetime_matches(tree)
+
+    if path.startswith("backend/tests/"):
+        matches += find_has_errors_only_matches(tree)
+        if Path(path).name.startswith("test_"):
+            matches += find_test_section_matches(source, is_new_file=is_new_file)
+        return matches
+
+    matches += find_inline_call_matches(tree)
+    matches += find_lock_joins_matches(tree)
+    if not DRF_ERROR_ALLOWED_RE.match(path):
+        matches += find_drf_validation_error_matches(tree)
+    if path.startswith("backend/tilavarauspalvelu/models/"):
+        matches += find_model_field_annotation_matches(tree)
     return matches
 
 
@@ -166,7 +392,15 @@ def read_source(path: str, head: str | None) -> str | None:
     return file_path.read_text(encoding="utf-8")
 
 
-def check(files: dict[str, set[int]], head: str | None) -> list[str]:
+def exists_in(ref: str, path: str) -> bool:
+    try:
+        git("cat-file", "-e", f"{ref}:{path}")
+    except subprocess.CalledProcessError:
+        return False
+    return True
+
+
+def check(files: dict[str, set[int]], base: str, head: str | None) -> list[str]:
     errors: list[str] = []
     for path, lines in sorted(files.items()):
         if path == "backend/utils/date_utils.py":
@@ -176,7 +410,7 @@ def check(files: dict[str, set[int]], head: str | None) -> list[str]:
             continue
         source_lines = source.splitlines()
         try:
-            matches = find_matches(path, source)
+            matches = find_matches(path, source, is_new_file=not exists_in(base, path))
         except SyntaxError:
             continue
         for lineno, rule, message in sorted(set(matches)):
@@ -257,7 +491,7 @@ def main() -> int:
         if edited is not None:
             added = files[relative]
             files[relative] = edited if -1 in added else added & edited
-    errors = check(files, args.head)
+    errors = check(files, base, args.head)
 
     if not errors:
         return 0

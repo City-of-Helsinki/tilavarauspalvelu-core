@@ -95,6 +95,7 @@ access codes and personal data.
 
 - Use `F()` expressions for changes based on the current value, not read-modify-write in Python.
 - Use `select_for_update()` inside `transaction.atomic()` when two requests can change the same rows.
+  Add `of=("self",)` when the queryset has `select_related()`. Without it, the joined rows are locked too.
 - Run side effects such as emails, Celery tasks and integration calls with `transaction.on_commit()`
   when they are inside a transaction.
 - `get_or_create` and `update_or_create` are safe against races only with a unique constraint behind them.

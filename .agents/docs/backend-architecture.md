@@ -114,6 +114,8 @@ Django and Celery setup. No domain logic here.
 One package per model. Every package has all four modules, even when some are empty.
 
 - `model.py`: Fields, relations, and `Meta`. Keep logic out.
+  Do not add a type annotation to a field. The Django plugin of mypy gives the type.
+  Only `ManyToManyField` and `ArrayField` need one.
 - `queryset.py`: The queryset and manager. Reusable filters, annotations, and bulk updates.
 - `actions.py`: Behavior for one instance. Use it through `instance.actions`.
 - `validators.py`: Checks for one instance that raise on failure. Use them through `instance.validators`.
