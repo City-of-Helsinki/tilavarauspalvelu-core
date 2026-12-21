@@ -2,9 +2,9 @@ import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
   ADMIN_ALLOCATION_ACCEPT_2_HOURS,
+  ADMIN_ALLOCATION_ALLOCATED,
   ADMIN_ALLOCATION_BEGINS,
   ADMIN_ALLOCATION_ENDS,
-  ADMIN_ALLOCATION_REMOVE,
   ADMIN_ALLOCATION_WEEKDAY,
   ADMIN_TOAST_ALLOCATING_END,
   ADMIN_TOAST_ALLOCATING_START,
@@ -40,11 +40,12 @@ export class AdminAllocation extends PageObject {
   }
 
   /**
-   * Gives the selected 2-hour time to the section whose card asks for it, and checks that the card shows the
-   * allocation. The section's name is a heading only on its card under the form.
+   * Gives the selected 2-hour time, e.g. Tiistai 10:00–12:00, to the section whose card asks for it, and checks that
+   * the calendar shows the time as allocated. The section's name is a heading only on its card under the form. The
+   * first calendar cell of a time names the whole time, e.g. "Tiistai, 10:00–12:00, Jaettu vuoro".
    */
   @step("admin_allocation.Admin Allocates The Time To The Section")
-  async adminAllocatesTheTimeToTheSection(section_name: string) {
+  async adminAllocatesTheTimeToTheSection(section_name: string, weekday: string, begins: string, ends: string) {
     await expect(
       this.page.getByRole("heading", { name: section_name, exact: true }),
       `${section_name} asks for the time`
@@ -53,10 +54,13 @@ export class AdminAllocation extends PageObject {
     await this.pages.popups.checkAndCloseTheToast(
       `${ADMIN_TOAST_ALLOCATING_START} "${section_name}" ${ADMIN_TOAST_ALLOCATING_END}`
     );
-    // An allocated time's card has a button that removes the allocation
+    // After an allocation the app clears the selected time, which closes the cards
     await expect(
-      this.page.getByRole("button", { name: ADMIN_ALLOCATION_REMOVE, exact: true }),
-      "The time is allocated to the section"
+      this.page.getByRole("gridcell", {
+        name: `${weekday}, ${begins}–${ends}, ${ADMIN_ALLOCATION_ALLOCATED}`,
+        exact: true,
+      }),
+      "The calendar shows the time as allocated"
     ).toBeVisible();
   }
 }
