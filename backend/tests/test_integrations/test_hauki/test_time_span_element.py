@@ -1,6 +1,6 @@
 import copy
 import datetime
-from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import pytest
 from graphene_django_extensions.testing.utils import parametrize_helper
@@ -101,12 +101,13 @@ def test__TimeSpanElement__create_from_time_element(
         "periods": [],
     }
     time_element_kwargs.update(time_element_changes)
+    # The parameters change only some keys of the full time element above.
+    time_element: HaukiAPIOpeningHoursResponseTime = time_element_kwargs  # type: ignore[assignment]
 
     time_span = TimeSpanElement.create_from_time_element(
         date=datetime.date(2023, 1, 1),
         timezone=DEFAULT_TIMEZONE,
-        # The parameters change only some keys of the full time element above.
-        time_element=cast("HaukiAPIOpeningHoursResponseTime", time_element_kwargs),
+        time_element=time_element,
     )
 
     assert time_span == expected
