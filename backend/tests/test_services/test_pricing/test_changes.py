@@ -159,7 +159,7 @@ def test_save_price_component_changes__past_component_cannot_be_changed() -> Non
 
     past.amount = Decimal(99)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[past], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -176,7 +176,7 @@ def test_save_price_component_changes__past_component_cannot_be_deleted() -> Non
     past = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1, valid_until=FEB_1)
     PriceComponentFactory.create(pricing_group=pricing_group, valid_from=FEB_1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[], deleted_component_pks=[past.pk])
 
     assert error_details(error.value) == [
@@ -197,7 +197,7 @@ def test_save_price_component_changes__active_component_amount_cannot_be_changed
 
     active.amount = Decimal(99)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[active], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -216,7 +216,7 @@ def test_save_price_component_changes__active_component_tax_level_cannot_be_chan
 
     active.tax_level = TaxLevelFactory.create()
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[active], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -236,7 +236,7 @@ def test_save_price_component_changes__active_component_end_must_be_in_the_futur
 
     active.valid_until = valid_until
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[active, new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -252,7 +252,7 @@ def test_save_price_component_changes__active_component_cannot_be_deleted() -> N
     pricing_group = PricingGroupFactory.create()
     active = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[], deleted_component_pks=[active.pk])
 
     assert error_details(error.value) == [
@@ -277,7 +277,7 @@ def test_save_price_component_changes__new_component_must_begin_after_today(vali
 
     active.valid_until = MAR_1
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[active, new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -294,7 +294,7 @@ def test_save_price_component_changes__component_of_another_group() -> None:
     PriceComponentFactory.create(pricing_group=pricing_group, valid_from=JAN_1)
     other = PriceComponentFactory.create(valid_from=MAR_1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[other], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -328,7 +328,7 @@ def test_save_price_component_changes__model_constraints_are_checked(
         pricing_group=pricing_group, tax_level=TaxLevelFactory.create(), valid_from=JAN_1, **component_fields
     )
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [ErrorDetail(message, code=code)]
@@ -345,7 +345,7 @@ def test_save_price_component_changes__free_component_cannot_allow_discount() ->
         valid_from=JAN_1,
     )
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -363,7 +363,7 @@ def test_save_price_component_changes__model_constraints_are_checked_for_changed
 
     future.amount = Decimal(-1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[future], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -382,7 +382,7 @@ def test_save_price_component_changes__option_of_another_unit_group() -> None:
         pricing_group=pricing_group, tax_level=TaxLevelFactory.create(), price_option=option, valid_from=JAN_1
     )
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -401,7 +401,7 @@ def test_save_price_component_changes__own_group_cannot_use_options() -> None:
         pricing_group=pricing_group, tax_level=TaxLevelFactory.create(), price_option=option, valid_from=JAN_1
     )
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -420,7 +420,7 @@ def test_save_price_component_changes__inactive_option() -> None:
         pricing_group=pricing_group, tax_level=TaxLevelFactory.create(), price_option=option, valid_from=JAN_1
     )
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -458,7 +458,7 @@ def test_save_price_component_changes__coverage_errors_save_nothing() -> None:
 
     active.valid_until = MAR_1
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[active, new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -476,7 +476,7 @@ def test_save_price_component_changes__coverage_includes_reservation_units() -> 
     ReservationUnitPricingGroupFactory.create(pricing_group=pricing_group, begins=JAN_1)
     new = PriceComponentFactory.build(pricing_group=pricing_group, tax_level=TaxLevelFactory.create(), valid_from=MAR_1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -499,7 +499,7 @@ def test_save_price_component_changes__sales_item_must_have_the_tax_level_of_the
         valid_from=JAN_1,
     )
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -521,7 +521,7 @@ def test_save_price_component_changes__paid_online_needs_sales_item() -> None:
     )
     new = PriceComponentFactory.build(pricing_group=pricing_group, tax_level=TaxLevelFactory.create(), valid_from=JAN_1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(pricing_group=pricing_group, components=[new], deleted_component_pks=[])
 
     assert error_details(error.value) == [
@@ -575,7 +575,7 @@ def test_save_price_component_changes__option_removed_from_open_application_roun
 
     juniors_component.valid_until = datetime.date(2026, 6, 1)
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_price_component_changes(
             pricing_group=pricing_group,
             components=[adults_component, juniors_component],

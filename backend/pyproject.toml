@@ -446,6 +446,10 @@ sections.testing = [
     "tests",
 ]
 
+[tool.ruff.lint.flake8-pytest-style]
+# Every `pytest.raises` must check the message, not only the exception type.
+raises-require-match-for = ["*"]
+
 [tool.ruff.lint.flake8-annotations]
 suppress-dummy-args = true
 

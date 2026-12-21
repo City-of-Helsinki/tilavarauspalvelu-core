@@ -28,7 +28,7 @@ def test_tax_level__get_percentage() -> None:
 def test_tax_level__get_percentage__no_rate_in_effect() -> None:
     tax_level = TaxLevelFactory.create(name="Yleinen", rates__begins=datetime.date(2024, 1, 1))
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         tax_level.actions.get_percentage(on_date=datetime.date(2023, 12, 31))
 
     assert error.value.detail == ["Tax level 'Yleinen' has no rate on 2023-12-31"]
