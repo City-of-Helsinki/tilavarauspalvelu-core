@@ -21,6 +21,10 @@ Check that the test data covers the change, as described in `.agents/docs/backen
 
 Also invoke the `backend-orm-review` skill for the same target.
 
+Run `.agents/hooks/review-lint` from the repository root. It checks the added lines for rules that ruff does not have.
+For a pull request, give it `--base <merge_base> --head <head_ref>`.
+Without `--head`, it checks the local working tree, not the pull request. Report each match as a finding.
+
 Flag any inconsistency with the conventions, even if there is a precedent
 for ignoring the convention in the codebase. The goal is to align the codebase
 with the conventions, not to take shortcuts or follow bad practices from the past.
