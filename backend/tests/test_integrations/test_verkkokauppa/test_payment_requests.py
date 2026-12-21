@@ -272,11 +272,9 @@ def test_verkkokauppa__refund_order__returns_refund() -> None:
 def test_verkkokauppa__refund_order__raises_exception_on_non_200_status_code() -> None:
     order_uuid = uuid.UUID(refund_response["refunds"][0]["orderId"])
 
-    with pytest.raises(RefundPaymentError) as err:
-        VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
-
     msg = "Payment refund failed: GET request to VERKKOKAUPPA (http://example.com) failed with status 500."
-    assert str(err.value) == msg
+    with pytest.raises(RefundPaymentError, match=exact(msg)):
+        VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
     assert as_mock(SentryLogger.log_message).call_count == 1
     assert as_mock(SentryLogger.log_exception).call_count == 1
 
@@ -306,10 +304,8 @@ def test_verkkokauppa__refund_order__raises_exception_on_multi_refund_response()
 
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
 
-    with pytest.raises(RefundPaymentError) as err:
+    with pytest.raises(RefundPaymentError, match=exact("Refund response refund count expected to be 1 but was 2")):
         VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
-
-    assert str(err.value) == "Refund response refund count expected to be 1 but was 2"
     assert as_mock(SentryLogger.log_message).call_count == 1
 
 
@@ -348,9 +344,10 @@ def test_verkkokauppa__refund_order__raises_exception_on_invalid_response() -> N
     response["refunds"][0]["refundId"] = "not-a-uuid"
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
 
-    with pytest.raises(RefundPaymentError) as err:
+    with pytest.raises(
+        RefundPaymentError,
+        match=exact("Payment refund failed: Could not parse refund: badly formed hexadecimal UUID string"),
+    ):
         VerkkokauppaAPIClient.refund_order(order_uuid=order_uuid)
-
-    assert str(err.value) == "Payment refund failed: Could not parse refund: badly formed hexadecimal UUID string"
 
     assert as_mock(SentryLogger.log_exception).call_count == 2

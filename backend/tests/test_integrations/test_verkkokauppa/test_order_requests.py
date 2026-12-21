@@ -525,11 +525,9 @@ def test_verkkokauppa__cancel_order__raises_exception_on_500_status() -> None:
     order_uuid = uuid.UUID(cancel_order_response["order"]["orderId"])
     user_uuid = cancel_order_response["order"]["user"]
 
-    with pytest.raises(CancelOrderError) as ex:
-        VerkkokauppaAPIClient.cancel_order(order_uuid=order_uuid, user_uuid=user_uuid)
-
     err_msg = "Order cancellation failed: POST request to VERKKOKAUPPA (http://example.com) failed with status 500."
-    assert str(ex.value) == err_msg
+    with pytest.raises(CancelOrderError, match=exact(err_msg)):
+        VerkkokauppaAPIClient.cancel_order(order_uuid=order_uuid, user_uuid=user_uuid)
     assert as_mock(SentryLogger.log_message).call_count == 1
     assert as_mock(SentryLogger.log_exception).call_count == 1
 

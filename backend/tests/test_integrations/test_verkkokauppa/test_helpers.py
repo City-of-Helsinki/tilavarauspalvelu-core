@@ -20,6 +20,7 @@ from tilavarauspalvelu.models import ReservationUnit
 from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
 
 from tests.factories import PaymentMerchantFactory, PaymentProductFactory, ReservationFactory, ReservationUnitFactory
+from tests.helpers import exact
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.typing import Lang
@@ -106,9 +107,8 @@ def test_get_meta_label() -> None:
 def test_get_meta_label__raises_exception_with_unsupported_key() -> None:
     reservation = ReservationFactory.create(user__preferred_language="fi")
 
-    with pytest.raises(UnsupportedMetaKeyError) as err:
+    with pytest.raises(UnsupportedMetaKeyError, match=exact("Invalid meta label key 'unsupported'")):
         get_meta_label("unsupported", reservation)
-    assert str(err.value) == "Invalid meta label key 'unsupported'"
 
 
 # ── Mock order ──

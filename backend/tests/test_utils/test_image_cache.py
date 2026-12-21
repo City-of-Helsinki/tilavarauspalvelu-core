@@ -6,7 +6,7 @@ from django.test import override_settings
 from tilavarauspalvelu.integrations import image_cache
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 
 @mock.patch("tilavarauspalvelu.integrations.image_cache.request")
@@ -17,18 +17,16 @@ def test_image_cache_purge__no_action_if_disabled(mock_request: mock.MagicMock) 
 
 @override_settings(IMAGE_CACHE_ENABLED=True, IMAGE_CACHE_VARNISH_HOST="")
 def test_image_cache_purge__error_if_cache_root_url_missing() -> None:
-    with pytest.raises(image_cache.ImageCacheConfigurationError) as err:
+    msg = "IMAGE_CACHE_VARNISH_HOST setting is not configured"
+    with pytest.raises(image_cache.ImageCacheConfigurationError, match=exact(msg)):
         image_cache.purge("foo/bar.jpg")
-
-    assert str(err.value) == "IMAGE_CACHE_VARNISH_HOST setting is not configured"
 
 
 @override_settings(IMAGE_CACHE_ENABLED=True, IMAGE_CACHE_PURGE_KEY="")
 def test_image_cache_purge__error_if_cache_purge_key_missing() -> None:  # NOSONAR python:S4144
-    with pytest.raises(image_cache.ImageCacheConfigurationError) as err:
+    msg = "IMAGE_CACHE_PURGE_KEY setting is not configured"
+    with pytest.raises(image_cache.ImageCacheConfigurationError, match=exact(msg)):
         image_cache.purge("foo/bar.jpg")
-
-    assert str(err.value) == "IMAGE_CACHE_PURGE_KEY setting is not configured"
 
 
 @override_settings(IMAGE_CACHE_ENABLED=True)

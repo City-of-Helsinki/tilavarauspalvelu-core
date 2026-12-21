@@ -149,14 +149,12 @@ def test_payment_accounting__webshop_sync_waits_for_commit(
 def test_payment_accounting__one_of_the_fields_is_required(settings: Settings) -> None:
     settings.UPDATE_ACCOUNTING = True
 
-    with pytest.raises(IntegrityError) as error:
+    constraint = "internal_order_or_project_required"
+    with pytest.raises(IntegrityError, match=constraint):
         PaymentAccountingFactory.create(
             internal_order="",
             project="",
         )
-
-    constraint = "internal_order_or_project_required"
-    assert constraint in str(error.value)
 
 
 @pytest.mark.parametrize(
@@ -179,8 +177,6 @@ def test_payment_accounting__product_invoicing_fields_are_required_together(sett
         field: "",
     }
 
-    with pytest.raises(IntegrityError) as error:
-        PaymentAccountingFactory.create(**kwargs)
-
     constraint = "product_invoicing_data_together"
-    assert constraint in str(error.value)
+    with pytest.raises(IntegrityError, match=constraint):
+        PaymentAccountingFactory.create(**kwargs)

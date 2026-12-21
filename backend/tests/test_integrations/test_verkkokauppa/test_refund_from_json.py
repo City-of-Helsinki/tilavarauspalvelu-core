@@ -8,7 +8,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.payment.exceptions import ParseRefundError
 from tilavarauspalvelu.integrations.verkkokauppa.payment.types import Refund
 
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 refund_json = {
     "refundId": "b6b6b6b6-b6b6-b6b6-b6b6-b6b6b6b6b6b6",
@@ -67,8 +67,6 @@ def test_verkkokauppa__refund__from_json__optional_fields_not_included() -> None
 def test_verkkokauppa__refund__from_json__parsing_fails() -> None:
     data = refund_json.copy()
     data["refundId"] = "not-a-uuid"
-    with pytest.raises(ParseRefundError) as ex:
+    with pytest.raises(ParseRefundError, match=exact("Could not parse refund: badly formed hexadecimal UUID string")):
         Refund.from_json(data)
-
-    assert str(ex.value) == "Could not parse refund: badly formed hexadecimal UUID string"
     assert as_mock(SentryLogger.log_exception).call_count == 1
