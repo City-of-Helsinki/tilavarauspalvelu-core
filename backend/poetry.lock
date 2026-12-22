@@ -911,14 +911,14 @@ files = [
 
 [[package]]
 name = "dj-database-url"
-version = "3.1.2"
+version = "3.2.0"
 description = "Use Database URLs in your Django Application."
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "dj_database_url-3.1.2-py3-none-any.whl", hash = "sha256:544e015fee3efa5127a1eb1cca465f4ace578265b3671fe61d0ed7dbafb5ec8a"},
-    {file = "dj_database_url-3.1.2.tar.gz", hash = "sha256:63c20e4bbaa51690dfd4c8d189521f6bf6bc9da9fcdb23d95d2ee8ee87f9ec62"},
+    {file = "dj_database_url-3.2.0-py3-none-any.whl", hash = "sha256:4b8447805ee605ed2bc39fbf98a9d72425817501f5e3e54a5a5ad99323b376cf"},
+    {file = "dj_database_url-3.2.0.tar.gz", hash = "sha256:d610ee672c4648e2daa404c61e57bc60eb54440da188dfa9959df8516acc321e"},
 ]
 
 [package.dependencies]
@@ -1323,14 +1323,14 @@ Django = ">=2.2"
 
 [[package]]
 name = "django-mptt"
-version = "0.23.0"
+version = "0.23.1"
 description = "Utilities for implementing Modified Preorder Tree Traversal with your Django Models and working with trees of Model instances."
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "django_mptt-0.23.0-py3-none-any.whl", hash = "sha256:bc18e9673f9a97d62220365ec3e3bb0dd37652425bbf0e283aa66b749154ff40"},
-    {file = "django_mptt-0.23.0.tar.gz", hash = "sha256:01a4041458bbdb20b6f98ce0287c8dfe656753b244ee97d9265b1e77cdd6fd20"},
+    {file = "django_mptt-0.23.1-py3-none-any.whl", hash = "sha256:308d0c50c6d00ca0d6ea658f3e997cd91ecf9991b9566b31c9a5778087cead47"},
+    {file = "django_mptt-0.23.1.tar.gz", hash = "sha256:89dbe40776854532f67c2a8bce9deb5a33ab82fd4cc1d9a2d1d0bf7584717e02"},
 ]
 
 [package.dependencies]
@@ -4123,4 +4123,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "5d52c4e1961732f1fbdd040144e1df70eb414d07f1fa36366d2daaca6262a8bb"
+content-hash = "eff46103989dc9d182e16f97129a9140729569b22d2edef22be660797907b33f"
