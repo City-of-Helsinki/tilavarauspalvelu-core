@@ -50,6 +50,7 @@ import {
   NOTIFICATION_BANNER_MESSAGE_NORMAL,
   NOTIFICATION_BANNER_MESSAGE_WARNING,
   PURPOSE_OF_THE_BOOKING,
+  RECURRING_BOOKING_WEEKDAYS,
   RESERVATION_STATUS_DIALOG,
   RESERVATION_TIME_NOT_FREE,
   SINGLEBOOKING_COMPANY_BUSINESS_ID,
@@ -60,7 +61,11 @@ import {
   SINGLEBOOKING_SUBVENTED_ADMIN_SIDE_AGE_GROUP,
   SINGLEBOOKING_SUBVENTED_PRICE_ADMIN_SIDE,
 } from "../../Resources/texts_FI";
-import { ALWAYS_PAID_UNIT_SUBVENTED_WITH_UNIT_LOCATION, TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
+import {
+  ALWAYS_PAID_UNIT_SUBVENTED_WITH_UNIT_LOCATION,
+  HANDLED_ROUND_SECTIONS,
+  TEXT_CHECK_TIMEOUT,
+} from "../../Resources/variables";
 import type { PaidRoundInAllocation } from "../../Resources/variables";
 
 /** The admin UI's top navigation links, which the permission checks look for */
@@ -405,6 +410,29 @@ export class AppAdmin extends PageObject {
     await rounds.adminEndsTheHandlingOfTheRound();
     await rounds.adminSendsTheResultsOfTheRound(round.name);
     await rounds.adminChecksTheMadeReservationsOfTheSection(round.section, round.madeTime);
+  }
+
+  /**
+   * Checks the made reservations' tab of the handled round, whose page is open: each section's row has the section's
+   * weekly time, e.g. "Ma 8:00–10:00", and there are no other rows.
+   */
+  @step("app_admin.Admin Checks The Made Reservations Of The Handled Round")
+  async adminChecksTheMadeReservationsOfTheHandledRound() {
+    for (const section of HANDLED_ROUND_SECTIONS) {
+      const [short_weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
+      // oxlint-disable-next-line no-await-in-loop -- one section at a time
+      await this.pages.adminApplicationRounds.adminChecksTheMadeReservationsOfTheSection(
+        section.name,
+        `${short_weekday} ${section.begins}:00–${section.ends}:00`
+      );
+    }
+    await expect(
+      this.page
+        .getByRole("tabpanel")
+        .getByRole("row")
+        .filter({ has: this.page.getByRole("cell") }),
+      "The tab has no other sections"
+    ).toHaveCount(HANDLED_ROUND_SECTIONS.length);
   }
 
   // Access code

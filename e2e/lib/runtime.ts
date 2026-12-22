@@ -196,7 +196,7 @@ function testInfo(): TestInfo {
   return currentTestInfo;
 }
 
-/** Sequential mode: FORCE_SINGLE_USER=True or a single worker, where all tests share the same users. */
+/** Sequential mode: FORCE_SINGLE_USER=True or a single worker, where the tests share the same users. */
 export function isSequential(): boolean {
   if (readEnv().FORCE_SINGLE_USER) {
     return true;

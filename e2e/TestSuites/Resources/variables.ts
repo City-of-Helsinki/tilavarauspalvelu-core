@@ -75,6 +75,29 @@ export const PAID_ROUNDS_IN_ALLOCATION = [
   },
 ] as const;
 export type PaidRoundInAllocation = (typeof PAID_ROUNDS_IN_ALLOCATION)[number];
+// The seasonal application round whose results are sent. Its nine applications are Juha Heikkinen's, from
+// "Automaatiotestin kerho 1 ry" to "Automaatiotestin kerho 9 ry", each with one section. A section has a weekly 2-hour
+// time in the free seasonal unit, and the round made the section's reservations on four of its weekdays from 35 days on
+// (HANDLED_ROUND_FIRST_DAY). A section's weekday is its index in RECURRING_BOOKING_WEEKDAYS, 0 for Monday, and its
+// time is in whole hours. Another reservation of the unit has the second Monday's 8–10, so the round couldn't reserve
+// that date for the first section.
+export const HANDLED_ROUND = "Käsitelty kausivaraus (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const HANDLED_ROUND_UNIT = "Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const HANDLED_ROUND_FIRST_DAY = 35;
+export const HANDLED_ROUND_SECTIONS = [
+  { organisation: "Automaatiotestin kerho 1 ry", name: "Maanantain vuoro 1", weekday: 0, begins: 8, ends: 10 },
+  { organisation: "Automaatiotestin kerho 2 ry", name: "Maanantain vuoro 2", weekday: 0, begins: 10, ends: 12 },
+  { organisation: "Automaatiotestin kerho 3 ry", name: "Tiistain vuoro 3", weekday: 1, begins: 8, ends: 10 },
+  { organisation: "Automaatiotestin kerho 4 ry", name: "Tiistain vuoro 4", weekday: 1, begins: 10, ends: 12 },
+  { organisation: "Automaatiotestin kerho 5 ry", name: "Keskiviikon vuoro 5", weekday: 2, begins: 8, ends: 10 },
+  { organisation: "Automaatiotestin kerho 6 ry", name: "Keskiviikon vuoro 6", weekday: 2, begins: 10, ends: 12 },
+  { organisation: "Automaatiotestin kerho 7 ry", name: "Torstain vuoro 7", weekday: 3, begins: 8, ends: 10 },
+  { organisation: "Automaatiotestin kerho 8 ry", name: "Torstain vuoro 8", weekday: 3, begins: 10, ends: 12 },
+  { organisation: "Automaatiotestin kerho 9 ry", name: "Perjantain vuoro 9", weekday: 4, begins: 8, ends: 10 },
+] as const;
+export type HandledRoundSection = (typeof HANDLED_ROUND_SECTIONS)[number];
+// The first section, whose second date the round couldn't reserve
+export const HANDLED_ROUND_SECTION_WITH_REJECTED_DATE = HANDLED_ROUND_SECTIONS[0];
 export const UNIT_LOCATION = "Harakka, piilokoju";
 export const UNIT_NAME_FOR_PICTURE_TEST = "Maksuton Mankeli";
 // The space of the reservation unit that the admin creates: the part space of the test data's space hierarchy.

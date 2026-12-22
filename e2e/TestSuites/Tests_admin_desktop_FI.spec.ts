@@ -6,6 +6,8 @@ import {
   ADMIN_ROLE_NOTIFICATION_MANAGER,
   ADMIN_ROLE_RESERVER,
   ADMIN_ROLE_VIEWER,
+  HANDLED_ROUND,
+  HANDLED_ROUND_SECTION_WITH_REJECTED_DATE,
   PAID_ROUNDS_IN_ALLOCATION,
   UNIT_LOCATION,
   URL_ADMIN,
@@ -349,6 +351,43 @@ test.describe(
         await appCommon.adminLogsInWithSuomiFi();
         await appAdmin.adminAllocatesTheSectionOfTheApplicationRound(round);
         await appAdmin.adminEndsTheHandlingAndSendsTheResultsOfTheApplicationRound(round);
+      }
+    );
+
+    test(
+      "Admin checks the made reservations and the rejected dates of a handled application round",
+      { tag: ["@admin-test-data-set-6", "@admin-suite"] },
+      async ({
+        adminApplicationRounds,
+        adminNavigationMenu,
+        adminReservations,
+        appAdmin,
+        appCommon,
+        dataModification,
+      }) => {
+        const section = HANDLED_ROUND_SECTION_WITH_REJECTED_DATE;
+        const [first, second, third, fourth] =
+          await dataModification.getTheReservationsOfTheHandledRoundSection(section);
+        // Another reservation had the second date's time, so the round couldn't reserve it
+        const rejected = second.as("rejected");
+
+        await appCommon.adminLogsInWithSuomiFi();
+
+        await test.step("Admin opens the handled round", async () => {
+          await adminNavigationMenu.adminNavigatesToApplicationRounds();
+          await adminApplicationRounds.adminOpensTheRoundFromThePreviousRounds(HANDLED_ROUND);
+        });
+
+        await test.step("Admin checks the made reservations of the round's sections", async () => {
+          await appAdmin.adminChecksTheMadeReservationsOfTheHandledRound();
+        });
+
+        await test.step("Admin checks the rejected date and the dates of its series", async () => {
+          await adminApplicationRounds.adminChecksTheRejectedDateOfTheRound(section.name, rejected);
+          await adminApplicationRounds.adminOpensTheSeriesOfTheRejectedDate(rejected);
+          await adminReservations.adminOpensTheDatesOfTheSeries();
+          await adminReservations.adminChecksTheDatesOfTheSeries([first, rejected, third, fourth]);
+        });
       }
     );
   }

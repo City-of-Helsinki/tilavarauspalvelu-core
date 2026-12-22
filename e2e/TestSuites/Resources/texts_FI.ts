@@ -138,6 +138,22 @@ export const RECURRING_BOOKING_PHONE_NUMBER = "+358401234567";
 export const RECURRING_BOOKING_EMAIL = "qfaksi@gmail.com";
 export const RECURRING_BOOKING_ADDITIONAL_INFO = "Kausivaraus automaatiotestiin";
 export const EMPTY_STATE_MESSAGE_RECURRING_APPLICATIONS = "Hakemuksia ei ole.";
+// An application whose round's results are sent: the status label of its card in "Omat hakemukset", the card's link to
+// the application's page, and the page's tabs of the approved reservations and of the application
+export const APPLICATION_STATUS_HANDLED = "Käsitelty";
+export const APPLICATION_VIEW = "Näytä";
+export const APPLICATION_RESERVATIONS_TAB = "Hyväksytyt varaukset";
+export const APPLICATION_TAB = "Hakemus";
+// A section of the approved reservations: the end of its count of reservations, the column and the labels of a
+// reservation's date and time, the status labels of a reservation that the round couldn't make or the admin denied,
+// that the customer cancelled, and that the admin moved to other hours, and a reservation's cancel button
+export const APPLICATION_RESERVATION_COUNT = "varausta";
+export const APPLICATION_DATE = "Päivämäärä";
+export const APPLICATION_TIME = "Kellonaika";
+export const APPLICATION_RESERVATION_REJECTED = "Hylätty";
+export const APPLICATION_RESERVATION_CANCELLED = "Peruttu";
+export const APPLICATION_RESERVATION_MOVED = "Muokattu";
+export const APPLICATION_CANCEL_RESERVATION = "Peru";
 export const REQUESTED_RESERVATIONS_FI = "Varaustoiveet";
 export const SINGLEBOOKING_SUBVENTED_PRICE_ADMIN_SIDE = "30,00 €, hakee subventiota";
 export const SINGLEBOOKING_NO_PAYMENT_ADMIN_SIDE = "maksuton, hakee subventiota";
@@ -212,11 +228,13 @@ export const ADMIN_EDITOR_HAS_MATERIAL_FEE = "Varaukseen liittyy materiaalimaksu
 export const ADMIN_EDITOR_MATERIAL_FEE_FI = "Materiaalimaksun tiedot suomeksi";
 export const ADMIN_EDITOR_MATERIAL_FEE_SV = "Materiaalimaksun tiedot ruotsiksi";
 export const ADMIN_EDITOR_MATERIAL_FEE_EN = "Materiaalimaksun tiedot englanniksi";
-// A seasonal application round: the view link of its card on the list of rounds, and on its page the link to its
-// allocation view, the buttons that end its handling and send its results, their dialogs' headings and accept buttons,
-// the button that replaces them when the reservations can't be made, and the tab of the made reservations. The send
-// dialog's heading and accept button have the send button's name. The round's status shows on its card and its page.
+// A seasonal application round: the view link of its card on the list of rounds, the list's section of the rounds whose
+// results are sent, which has a table instead of cards, and on its page the link to its allocation view, the buttons
+// that end its handling and send its results, their dialogs' headings and accept buttons, the button that replaces
+// them when the reservations can't be made, and the tab of the made reservations. The send dialog's heading and accept
+// button have the send button's name. The round's status shows on its card and its page.
 export const ADMIN_ROUND_VIEW = "Näytä";
+export const ADMIN_ROUNDS_PREVIOUS = "Edelliset hakukierrokset";
 export const ADMIN_ROUND_ALLOCATE = "Jaa vuoroja";
 export const ADMIN_ROUND_END_HANDLING = "Päätä käsittely";
 export const ADMIN_ROUND_END_HANDLING_DIALOG = "Oletko varma, että haluat päättää käsittelyn";
@@ -236,6 +254,13 @@ export const ADMIN_ALLOCATION_ACCEPT_2_HOURS = "Jaa 2 t vuoro";
 export const ADMIN_ALLOCATION_ALLOCATED = "Jaettu vuoro";
 export const ADMIN_TOAST_ALLOCATING_START = "Vuoroa varaukselle";
 export const ADMIN_TOAST_ALLOCATING_END = "jaetaan.";
+// A handled round's tab of the dates that the round couldn't reserve, and the reason of a date that another reservation
+// had. A reservation's page lists the dates of its series, with the same label for such a date, and labels for a denied
+// and a cancelled reservation.
+export const ADMIN_ROUND_REJECTED_DATES_TAB = "Hylätyt ajankohdat";
+export const ADMIN_ROUND_DATE_NOT_AVAILABLE = "Ei saatavilla";
+export const ADMIN_SERIES_DATE_DENIED = "Hylätty";
+export const ADMIN_SERIES_DATE_CANCELLED = "Peruttu";
 // The opening hours service (Aukiolosovellus): the name of a new opening period's group of weekdays (ma–pe), the labels
 // of its fields, the labels of a time field's hours and minutes, and the toast after a save
 export const OPENING_HOURS_WEEKDAYS = "Maanantai-Perjantai aukioloajat";

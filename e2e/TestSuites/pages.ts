@@ -23,6 +23,7 @@ import { Checkout } from "./PO/Common/checkout";
 import { Login } from "./PO/Common/login";
 import { Popups } from "./PO/Common/popups";
 import { Topnav } from "./PO/Common/topnav";
+import { ApplicationView } from "./PO/User/application_view";
 import { Mybookings } from "./PO/User/mybookings";
 import { QuickReservation } from "./PO/User/quick_reservation";
 import { Recurring } from "./PO/User/recurring";
@@ -74,6 +75,7 @@ export class Pages {
   readonly appAdmin = new AppAdmin(this);
   readonly appCommon = new AppCommon(this);
   readonly appUser = new AppUser(this);
+  readonly applicationView = new ApplicationView(this);
   readonly checkout = new Checkout(this);
   readonly commonSetupsTeardowns = new CommonSetupsTeardowns(this);
   readonly createData = new CreateData(this);

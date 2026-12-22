@@ -1,7 +1,8 @@
 /**
  * The test users of the parallel runs. A test's data set tag picks its set (TestSuites/test-data.ts), and one test at a
  * time uses a set. In sequential mode (FORCE_SINGLE_USER=True or one worker, like the notification suite's run) and in
- * tests without a data set tag, the tests use the shared users of serial_users.ts instead.
+ * tests without a data set tag, the tests use the shared users of serial_users.ts instead. A test tagged
+ * `@own-users-in-sequential-mode` keeps its set's users in sequential mode too, because its data belongs to them.
  */
 import { ROBOT_EMAIL } from "./variables";
 
@@ -391,6 +392,22 @@ export const USER_DATA_SETS: Record<string, Partial<Record<Platform, User>>> = {
       password: "Heinonen",
     },
   },
+  // TEST: "User checks the seasonal reservations of a handled application"
+  // DESCRIPTION: The approved seasonal reservations of an application whose results are sent, with a rejected date
+  // NOTE: The applications of the handled seasonal application round are his (set in data setup phase)
+  "user-data-set-13": {
+    desktop: {
+      // Old email: qfaksi+juha@gmail.com
+      // Django username: u-inuxeh7p4jaohbnbfzmpqxrpxy
+      email: ROBOT_EMAIL,
+      hetu: "220978-907U",
+      phone: "+35840123691",
+      firstName: "Juha",
+      lastName: "Heikkinen",
+      fullName: "Juha Heikkinen",
+      password: "Heikkinen",
+    },
+  },
 };
 
 /** The admin data sets, by their `@admin-test-data-set-N` tag */
@@ -504,6 +521,23 @@ export const ADMIN_DATA_SETS: Record<string, AdminDataSet> = {
     admin: {
       // Old email: qfaksi+johanna@gmail.com
       // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "Admin checks the made reservations and the rejected dates of a handled application round"
+  // DESCRIPTION: The made reservations and the rejected dates of a seasonal application round whose results are sent
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-6": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5. That test handles another round and this one only reads, so the
+      // two tests can run at the same time.
       email: ROBOT_EMAIL,
       hetu: "140381-936J",
       firstName: "Johanna",

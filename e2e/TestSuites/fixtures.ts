@@ -149,6 +149,9 @@ export const test = base.extend<
   appUser: async ({ pages }, use) => {
     await use(pages.appUser);
   },
+  applicationView: async ({ pages }, use) => {
+    await use(pages.applicationView);
+  },
   checkout: async ({ pages }, use) => {
     await use(pages.checkout);
   },
