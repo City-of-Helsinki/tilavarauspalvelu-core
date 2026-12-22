@@ -3,14 +3,20 @@ import { PageObject } from "../../page-object";
 import {
   ADMIN_ROUND_ALLOCATE,
   ADMIN_ROUND_CREATION_FAILED,
+  ADMIN_ROUND_DATE_NOT_AVAILABLE,
   ADMIN_ROUND_END_HANDLING,
   ADMIN_ROUND_END_HANDLING_ACCEPT,
   ADMIN_ROUND_END_HANDLING_DIALOG,
   ADMIN_ROUND_MADE_RESERVATIONS_TAB,
+  ADMIN_ROUND_REJECTED_DATES_TAB,
   ADMIN_ROUND_SEND_RESULTS,
   ADMIN_ROUND_STATUS_RESULTS_SENT,
   ADMIN_ROUND_VIEW,
+  ADMIN_ROUNDS_PREVIOUS,
 } from "../../Resources/texts_FI";
+import type { SeasonalReservation } from "../../seasonal-reservation";
+
+const pad2 = (value: number) => String(value).padStart(2, "0");
 
 /** The list of seasonal application rounds and a round's page, where the admin ends the handling and sends results. */
 export class AdminApplicationRounds extends PageObject {
@@ -41,6 +47,25 @@ export class AdminApplicationRounds extends PageObject {
     await card.getByRole("link", { name: ADMIN_ROUND_VIEW }).click();
     await this.page.waitForURL((url) => /\/application-rounds\/\d+$/.test(url.pathname));
     await expect(this.roundHeading(round_name), "The round's page opens").toBeVisible();
+  }
+
+  /**
+   * Opens a round whose results are sent. The list of rounds has such rounds in the table of its section "Edelliset
+   * hakukierrokset", which is closed at first. The round's page shows the status "Lähetetty".
+   */
+  @step("admin_application_rounds.Admin Opens The Round From The Previous Rounds")
+  async adminOpensTheRoundFromThePreviousRounds(round_name: string) {
+    await this.page.getByRole("button", { name: ADMIN_ROUNDS_PREVIOUS, exact: true }).click();
+    // The table writes at most 50 characters of a round's name
+    await this.page
+      .getByRole("region", { name: ADMIN_ROUNDS_PREVIOUS, exact: true })
+      .getByRole("link", { name: round_name, exact: true })
+      .click();
+    await this.page.waitForURL((url) => /\/application-rounds\/\d+$/.test(url.pathname));
+    await expect(
+      this.roundTitle(round_name),
+      `The round's page shows the status ${ADMIN_ROUND_STATUS_RESULTS_SENT}`
+    ).toContainText(ADMIN_ROUND_STATUS_RESULTS_SENT);
   }
 
   @step("admin_application_rounds.Admin Opens The Allocation Of The Round")
@@ -99,5 +124,47 @@ export class AdminApplicationRounds extends PageObject {
       row.getByRole("link", { name: time_of_week, exact: true }),
       `The section's time ${time_of_week} links to its reservations`
     ).toBeVisible();
+  }
+
+  /**
+   * The link of a rejected date's time, e.g. "1.2.2027 08:00–10:00", in the tab of the rejected dates. It opens the
+   * first reservation of the date's series.
+   */
+  private rejectedDateLink(rejected: SeasonalReservation) {
+    const [begins, ends] = rejected.hours;
+    return this.page
+      .getByRole("tabpanel")
+      .getByRole("link", { name: `${rejected.date} ${pad2(begins)}:00–${pad2(ends)}:00`, exact: true });
+  }
+
+  /**
+   * Checks the tab of the dates that the round couldn't reserve, which a handled round has: the section's date is the
+   * round's only one, with its time and the reason "Ei saatavilla", because another reservation had the time.
+   */
+  @step("admin_application_rounds.Admin Checks The Rejected Date Of The Round")
+  async adminChecksTheRejectedDateOfTheRound(section_name: string, rejected: SeasonalReservation) {
+    await this.page.getByRole("tab", { name: ADMIN_ROUND_REJECTED_DATES_TAB, exact: true }).click();
+    const rows = this.page
+      .getByRole("tabpanel")
+      .getByRole("row")
+      .filter({ has: this.page.getByRole("cell") });
+    await expect(rows, "The round has one rejected date").toHaveCount(1);
+    await expect(rows, `The date is of the section ${section_name}`).toContainText(section_name);
+    await expect(
+      this.rejectedDateLink(rejected),
+      `The date is ${rejected.date} in test data created today`
+    ).toBeVisible();
+    await expect(rows, "The date wasn't available").toContainText(ADMIN_ROUND_DATE_NOT_AVAILABLE);
+  }
+
+  /** Opens the series of the rejected date from the link of its time, which opens in a new tab */
+  @step("admin_application_rounds.Admin Opens The Series Of The Rejected Date")
+  async adminOpensTheSeriesOfTheRejectedDate(rejected: SeasonalReservation) {
+    const [reservation_page] = await Promise.all([
+      this.page.waitForEvent("popup"),
+      this.rejectedDateLink(rejected).click(),
+    ]);
+    await this.session.switchTo(reservation_page);
+    await this.page.waitForURL((url) => /\/reservations\/\d+$/.test(url.pathname));
   }
 }

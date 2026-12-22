@@ -2,7 +2,10 @@
 import { step, log, expect } from "../../lib/runtime";
 import { PageObject } from "../page-object";
 import { python_keywords } from "../Resources/python_keywords";
+import { SeasonalReservation } from "../seasonal-reservation";
 import { SINGLEBOOKING_NAME } from "./texts_FI";
+import { HANDLED_ROUND_FIRST_DAY } from "./variables";
+import type { HandledRoundSection } from "./variables";
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
 
@@ -343,6 +346,23 @@ export class DataModification extends PageObject {
 
     // Without leading zeros in day and month
     return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
+  }
+
+  /**
+   * Returns the section's four dates in the handled seasonal application round, each as a reservation at the section's
+   * hours: the section's weekday from 35 days on, e.g. Mondays 25.1., 1.2., 8.2. and 15.2.2027 for a test on
+   * 21.12.2026. The first section's second date is the one that the round couldn't reserve. The test data makes the
+   * round with dates from the day it runs, so the dates are right when the test runs on that day.
+   */
+  @step("data_modification.Get The Reservations Of The Handled Round Section")
+  // oxlint-disable-next-line eslint/require-await -- keywords are async, each call is a report step
+  async getTheReservationsOfTheHandledRoundSection(section: HandledRoundSection, today = new Date()) {
+    const first_day = addToDate(today, { days: HANDLED_ROUND_FIRST_DAY });
+    // The days to the section's weekday: getDay() is 0 on Sunday, and a section's weekday is 0 on Monday
+    const days = (section.weekday - ((first_day.getDay() + 6) % 7) + 7) % 7;
+    const reservation = (week: number) =>
+      new SeasonalReservation(addToDate(first_day, { days: days + week * 7 }), [section.begins, section.ends]);
+    return [reservation(0), reservation(1), reservation(2), reservation(3)] as const;
   }
 
   /** Returns the text with the current date and time, e.g. "Uusi yksikkö 2.12. 14.05.33". */

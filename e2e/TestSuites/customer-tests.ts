@@ -25,6 +25,8 @@ import {
 } from "./Resources/texts_FI";
 import {
   DOWNLOAD_ICS_FILE,
+  HANDLED_ROUND,
+  HANDLED_ROUND_SECTION_WITH_REJECTED_DATE,
   LINKED_UNIT_BARN,
   LINKED_UNIT_BOOKING_TIMES,
   LINKED_UNIT_LOFT,
@@ -479,6 +481,39 @@ export function customerTests(title: string, device: string): void {
             await appUser.userOpensTheUnitPageOnTheDate(date);
             await appUser.userChecksThatQuickReservationDoesNotHaveReservedTime(booking.slot);
             await appUser.userChecksThatReservationCalendarDoesNotHaveReservedTimeSlotAvailable(booking);
+          });
+        }
+      );
+
+      test(
+        "User checks the seasonal reservations of a handled application",
+        { tag: ["@user-data-set-13", "@own-users-in-sequential-mode"] },
+        async ({ appCommon, applicationView, dataModification, topnav }) => {
+          const section = HANDLED_ROUND_SECTION_WITH_REJECTED_DATE;
+          const [first, second, third, fourth] =
+            await dataModification.getTheReservationsOfTheHandledRoundSection(section);
+
+          await appCommon.userLogsInWithSuomiFi();
+
+          await test.step("User opens the handled application", async () => {
+            await topnav.navigateToMyApplications();
+            await applicationView.userOpensTheApplication(HANDLED_ROUND, section.organisation);
+          });
+
+          await test.step("User checks the approved reservations of the section", async () => {
+            // Another reservation had the second date's time, so the round couldn't reserve it, and it isn't counted
+            await applicationView.userChecksTheSection(section, 3);
+            await applicationView.userChecksTheSeriesOfTheSection(section);
+            await applicationView.userChecksTheReservationsOfTheSection(section.name, [
+              first,
+              second.as("rejected"),
+              third,
+              fourth,
+            ]);
+          });
+
+          await test.step("User checks the application", async () => {
+            await applicationView.userChecksTheApplication(section.organisation, section.name);
           });
         }
       );

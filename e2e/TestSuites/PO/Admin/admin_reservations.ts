@@ -7,12 +7,35 @@ import {
   ADMIN_BEHALF_FIRSTNAME_FI,
   ADMIN_BEHALF_PHONE_FI,
   ADMIN_RESERVEE_TYPE_COMPANY,
+  ADMIN_ROUND_DATE_NOT_AVAILABLE,
+  ADMIN_SERIES_DATE_CANCELLED,
+  ADMIN_SERIES_DATE_DENIED,
   ADMIN_TOAST_NEW_TIME_SAVED,
   CALENDAR_CHANGE_TIME_FI,
   JUSTIFICATION_FOR_SUBVENTION,
   PREFIX_RESERVATIONS_BY_ADMIN_BEHALF_FI,
 } from "../../Resources/texts_FI";
 import { TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
+import type { SeasonalReservation } from "../../seasonal-reservation";
+
+const pad2 = (value: number) => String(value).padStart(2, "0");
+
+/**
+ * The status label of a date in the list of a seasonal series' dates. A reservation as the round made it and a moved
+ * one have none.
+ */
+const SERIES_DATE_LABELS = {
+  reserved: "",
+  rejected: ADMIN_ROUND_DATE_NOT_AVAILABLE,
+  denied: ADMIN_SERIES_DATE_DENIED,
+  cancelled: ADMIN_SERIES_DATE_CANCELLED,
+  moved: "",
+} as const;
+
+/** An element whose whole text is one of the status labels of the series' dates */
+const ANY_SERIES_DATE_LABEL = new RegExp(
+  `^(${[ADMIN_ROUND_DATE_NOT_AVAILABLE, ADMIN_SERIES_DATE_DENIED, ADMIN_SERIES_DATE_CANCELLED].join("|")})$`
+);
 
 /** The admin's reservation pages: the search of the requested list, a reservation and its dialogs. */
 export class AdminReservations extends PageObject {
@@ -482,5 +505,48 @@ export class AdminReservations extends PageObject {
     // ...  ${reservation_name}
     // Sleep  500ms
     // Wait For Load State  load  timeout=15s
+  }
+
+  // Seasonal reservation series
+  /** The list of the dates of the reservation's series */
+  private get seriesDates() {
+    return this.page.getByTestId("reservations-list");
+  }
+
+  /** Opens the accordion "Toistokerrat", which lists the dates of the reservation's series. It is closed at first. */
+  @step("admin_reservations.Admin Opens The Dates Of The Series")
+  async adminOpensTheDatesOfTheSeries() {
+    await this.page.locator("#reservation__recurring-heading").click();
+    await expect(this.seriesDates, "The dates of the series show").toBeVisible();
+  }
+
+  /**
+   * Checks the list of the series' dates, in date order: each one's weekday, date and time, e.g.
+   * "ma 25.1.2027, 08:00-10:00", and its status. A date that the round couldn't reserve is "Ei saatavilla", a denied
+   * reservation "Hylätty" and a cancelled one "Peruttu". A moved reservation has its new time and no label.
+   */
+  @step("admin_reservations.Admin Checks The Dates Of The Series")
+  async adminChecksTheDatesOfTheSeries(reservations: ReadonlyArray<SeasonalReservation>) {
+    const rows = this.seriesDates.getByRole("listitem");
+    await expect(rows, "The dates of the series").toHaveCount(reservations.length);
+    for (const [index, reservation] of reservations.entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- the rows in date order
+      await this.checkTheSeriesDate(rows.nth(index), reservation);
+    }
+  }
+
+  private async checkTheSeriesDate(row: Locator, reservation: SeasonalReservation) {
+    const [begins, ends] = reservation.hours;
+    // The weekday as the admin UI writes it, e.g. "ma". The page shows it capitalised.
+    const weekday = reservation.day.toLocaleDateString("fi-FI", { weekday: "short" });
+    await expect(row, `The date ${reservation.date}`).toContainText(
+      `${weekday} ${reservation.date}, ${pad2(begins)}:00-${pad2(ends)}:00`
+    );
+    const label = SERIES_DATE_LABELS[reservation.status];
+    if (label === "") {
+      await expect(row.getByText(ANY_SERIES_DATE_LABEL), `${reservation.date} has no status`).toHaveCount(0);
+    } else {
+      await expect(row.getByText(ANY_SERIES_DATE_LABEL), `${reservation.date} is ${label}`).toHaveText(label);
+    }
   }
 }

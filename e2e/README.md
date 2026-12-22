@@ -49,10 +49,10 @@ Add `--headed` to watch the browser, `--ui` for the UI mode or `--debug` for the
 
 | Project                            | Tests | Covers                                                                                                  |
 | ---------------------------------- | ----- | ------------------------------------------------------------------------------------------------------- |
-| `Tests_user_desktop_FI`            | 12    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails                   |
+| `Tests_user_desktop_FI`            | 13    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails                   |
 | `Tests_user_mobile_android_FI`     | 7     | Customer tests on a Pixel 5 (Chromium)                                                                  |
 | `Tests_user_mobile_iphone_FI`      | 7     | Customer tests on an iPhone 14 (WebKit)                                                                 |
-| `Tests_admin_desktop_FI`           | 6     | Admin UI: login, reservation types, permissions (with Django admin in Firefox), seasonal round handling |
+| `Tests_admin_desktop_FI`           | 7     | Admin UI: login, reservation types, permissions (with Django admin in Firefox), seasonal round handling |
 | `Tests_users_with_admin_desktop`   | 6     | An admin handles a customer's booking, or creates and changes units the customer sees                   |
 | `Tests_admin_notifications_serial` | 4     | Banner notifications, one test at a time                                                                |
 
@@ -104,6 +104,8 @@ Tags pick the test's users and units before it starts (`TestSuites/test-data.ts`
 - Admin and combined tests: the suite tag `@admin-suite` or `@combined-suite`.
 - Customer tests that also run on phones: `@also-on-phones`, or `@phone-only` for phones only.
 - `@smoke`: a desktop customer or admin test also runs in `pnpm test:smoke`.
+- `@own-users-in-sequential-mode`: the test keeps its data set's users in sequential mode too, because its data
+  belongs to them, like the applications of a handled seasonal round.
 
 A wrong data set or suite tag fails the test at its start. A missing one doesn't: without a data set tag, the test
 silently gets the shared customer user, and without a suite tag, the desktop units.
@@ -133,7 +135,7 @@ Set them in the environment, like `WORKERS=3 pnpm test`, or in `TestSuites/Resou
 | ---------------------- | ------- | -------------------------------------------------------------------------------------- |
 | `WORKERS`              | `5`     | Parallel workers                                                                       |
 | `RETRIES`              | `1`     | Retries of a failed test                                                               |
-| `FORCE_SINGLE_USER`    | `false` | `true`: all tests use the same shared users, as they always do with one worker         |
+| `FORCE_SINGLE_USER`    | `false` | `true`: the tests use the same shared users, as they always do with one worker         |
 | `PW_TRACE`             | `off`   | A Playwright trace mode, like `on` or `retain-on-failure`. Ignored in CI               |
 | `ENABLE_HAR_RECORDING` | `false` | `true`: a HAR file of each browser context in the test's `test-results/` folder        |
 | `LOG_LEVEL`            | `INFO`  | The lowest level of `log()` messages in the report: `DEBUG`, `INFO`, `WARN` or `ERROR` |

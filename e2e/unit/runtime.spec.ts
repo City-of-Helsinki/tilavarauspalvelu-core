@@ -44,6 +44,7 @@ import { reservationEmailsOldestFirst } from "../TestSuites/Resources/robot_emai
 import { BASIC_PERMISSION_TARGET_ADMIN, BASIC_USER_MALE } from "../TestSuites/Resources/serial_users";
 import { ANDROID_UNITS, COMBINED_UNITS, DESKTOP_UNITS } from "../TestSuites/Resources/suite_specific_units";
 import { PLATFORMS, USER_DATA_SETS } from "../TestSuites/Resources/test_users";
+import { HANDLED_ROUND_SECTIONS } from "../TestSuites/Resources/variables";
 import { platformOf, resolveTestData } from "../TestSuites/test-data";
 
 const dataPage = (html: string) => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
@@ -296,6 +297,31 @@ test.describe("Runtime", () => {
     // Summer time ends on Sunday 25.10.2026: 24 hours a day from 00:30 would end on the day before
     expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 9, 23, 0, 30))).toBe("28.10.2026");
     expect(await dataModification.getDateOfNextWeek("Wednesday", new Date(2026, 11, 31, 12, 0))).toBe("6.1.2027");
+  });
+
+  test("Get The Reservations Of The Handled Round Section gives the section's weekday in the round's four weeks", async () => {
+    const { dataModification } = new Pages();
+    const dates = async (index: number, today: Date) => {
+      const section = HANDLED_ROUND_SECTIONS[index];
+      if (section === undefined) throw new Error(`No section ${index}`);
+      const reservations = await dataModification.getTheReservationsOfTheHandledRoundSection(section, today);
+      return reservations.map((reservation) => reservation.date);
+    };
+    // From Monday 21.12.2026 the round's first day is Monday 25.1.2027 and its last day Sunday 21.2.2027
+    expect(await dates(0, new Date(2026, 11, 21, 12, 0))).toEqual(["25.1.2027", "1.2.2027", "8.2.2027", "15.2.2027"]);
+    expect(await dates(8, new Date(2026, 11, 21, 12, 0))).toEqual(["29.1.2027", "5.2.2027", "12.2.2027", "19.2.2027"]);
+    // From Tuesday the first day is Tuesday 26.1.2027 and the last day Monday 22.2.2027
+    expect(await dates(0, new Date(2026, 11, 22, 23, 59))).toEqual(["1.2.2027", "8.2.2027", "15.2.2027", "22.2.2027"]);
+
+    // A step title shows a reservation by its date, hours and status
+    const [section] = HANDLED_ROUND_SECTIONS;
+    const [, second] = await dataModification.getTheReservationsOfTheHandledRoundSection(
+      section,
+      new Date(2026, 11, 21, 12, 0)
+    );
+    expect(JSON.stringify(second)).toBe('"1.2.2027 8–10"');
+    expect(JSON.stringify(second.as("rejected"))).toBe('"1.2.2027 8–10 rejected"');
+    expect(JSON.stringify(second.as("moved", [13, 15]))).toBe('"1.2.2027 13–15 moved"');
   });
 
   test("Get Modified Date And Time gives a new day and hour on each call", async () => {
@@ -571,6 +597,10 @@ test.describe("Runtime", () => {
     });
     expect(unitPermissions.permissionTarget.fullName).toBe("Niko Selänne");
     expect(resolveTestData([], parallel)).toMatchObject({ dataSet: null, suite: "desktop-suite" });
+    // A test whose data belongs to its data set's users keeps them in sequential mode
+    const ownUsers = resolveTestData(["user-data-set-13", "own-users-in-sequential-mode"], { sequential: true });
+    expect(ownUsers.dataSet).toBe("desktop-user-data-set-13");
+    expect(ownUsers.user.fullName).toBe("Juha Heikkinen");
 
     // A data set that test_users.ts doesn't have fails the test instead of falling back to the shared users
     expect(() => resolveTestData(["user-data-set-99"], parallel)).toThrow(
