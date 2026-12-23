@@ -20,6 +20,11 @@ export class SeasonalReservation {
     return `${this.day.getDate()}.${this.day.getMonth() + 1}.${this.day.getFullYear()}`;
   }
 
+  /** Whether the reservation is on, so that the customer can cancel it and the admin deny it */
+  get isOn(): boolean {
+    return this.status === "reserved" || this.status === "moved";
+  }
+
   /** The reservation on the same day with another status, and the hours it was moved to, e.g. as("moved", [13, 15]) */
   as(status: SeasonalReservationStatus, hours = this.hours): SeasonalReservation {
     return new SeasonalReservation(this.day, hours, status);

@@ -154,6 +154,15 @@ export const APPLICATION_RESERVATION_REJECTED = "Hylätty";
 export const APPLICATION_RESERVATION_CANCELLED = "Peruttu";
 export const APPLICATION_RESERVATION_MOVED = "Muokattu";
 export const APPLICATION_CANCEL_RESERVATION = "Peru";
+// Cancelling a section's reservations: the heading of the page that cancels one, the link to the page that cancels all,
+// which is that page's heading too, the heading and the accept button of that page's dialog, and the toasts of the
+// application's page after a cancel. The count of the cancelled reservations follows the start of the toast of all.
+export const APPLICATION_CANCEL_H1 = "Peru varaus";
+export const APPLICATION_CANCEL_ALL = "Peru kaikki varaukset";
+export const APPLICATION_CANCEL_ALL_DIALOG = "Haluatko varmasti perua kaikki varaukset?";
+export const APPLICATION_CANCEL_ALL_ACCEPT = "Peru varaukset";
+export const APPLICATION_TOAST_CANCELLED = "Varaus peruttu.";
+export const APPLICATION_TOAST_CANCELLED_ALL_START = "Peruttu kaikki";
 export const REQUESTED_RESERVATIONS_FI = "Varaustoiveet";
 export const SINGLEBOOKING_SUBVENTED_PRICE_ADMIN_SIDE = "30,00 €, hakee subventiota";
 export const SINGLEBOOKING_NO_PAYMENT_ADMIN_SIDE = "maksuton, hakee subventiota";

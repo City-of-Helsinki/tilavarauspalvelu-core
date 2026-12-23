@@ -98,6 +98,10 @@ export const HANDLED_ROUND_SECTIONS = [
 export type HandledRoundSection = (typeof HANDLED_ROUND_SECTIONS)[number];
 // The first section, whose second date the round couldn't reserve
 export const HANDLED_ROUND_SECTION_WITH_REJECTED_DATE = HANDLED_ROUND_SECTIONS[0];
+// The sections of the tests where the customer cancels one reservation and all of them, one section for each attempt,
+// because an earlier attempt can leave its section's reservations cancelled. The two sections cover 1 retry (RETRIES).
+export const HANDLED_ROUND_SECTIONS_CANCEL_ONE = [HANDLED_ROUND_SECTIONS[5], HANDLED_ROUND_SECTIONS[6]] as const;
+export const HANDLED_ROUND_SECTIONS_CANCEL_ALL = [HANDLED_ROUND_SECTIONS[7], HANDLED_ROUND_SECTIONS[8]] as const;
 export const UNIT_LOCATION = "Harakka, piilokoju";
 export const UNIT_NAME_FOR_PICTURE_TEST = "Maksuton Mankeli";
 // The space of the reservation unit that the admin creates: the part space of the test data's space hierarchy.

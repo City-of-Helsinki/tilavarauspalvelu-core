@@ -63,10 +63,17 @@ import {
 } from "../../Resources/texts_FI";
 import {
   ALWAYS_PAID_UNIT_SUBVENTED_WITH_UNIT_LOCATION,
+  HANDLED_ROUND,
   HANDLED_ROUND_SECTIONS,
   TEXT_CHECK_TIMEOUT,
 } from "../../Resources/variables";
-import type { PaidRoundInAllocation } from "../../Resources/variables";
+import type { HandledRoundSection, PaidRoundInAllocation } from "../../Resources/variables";
+
+/** The section's weekly time in the made reservations' tab of the handled round, e.g. "Ma 8:00–10:00" */
+const madeTimeOf = (section: HandledRoundSection) => {
+  const [short_weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
+  return `${short_weekday} ${section.begins}:00–${section.ends}:00`;
+};
 
 /** The admin UI's top navigation links, which the permission checks look for */
 const ADMIN_LINKS = {
@@ -419,11 +426,10 @@ export class AppAdmin extends PageObject {
   @step("app_admin.Admin Checks The Made Reservations Of The Handled Round")
   async adminChecksTheMadeReservationsOfTheHandledRound() {
     for (const section of HANDLED_ROUND_SECTIONS) {
-      const [short_weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
       // oxlint-disable-next-line no-await-in-loop -- one section at a time
       await this.pages.adminApplicationRounds.adminChecksTheMadeReservationsOfTheSection(
         section.name,
-        `${short_weekday} ${section.begins}:00–${section.ends}:00`
+        madeTimeOf(section)
       );
     }
     await expect(
@@ -433,6 +439,19 @@ export class AppAdmin extends PageObject {
         .filter({ has: this.page.getByRole("cell") }),
       "The tab has no other sections"
     ).toHaveCount(HANDLED_ROUND_SECTIONS.length);
+  }
+
+  /**
+   * Opens the handled round from the list of rounds, and the section's series from the round's made reservations: the
+   * page of the series' first reservation, with the list of the series' dates open.
+   */
+  @step("app_admin.Admin Opens The Series Of The Handled Round Section")
+  async adminOpensTheSeriesOfTheHandledRoundSection(section: HandledRoundSection) {
+    const rounds = this.pages.adminApplicationRounds;
+    await this.pages.adminNavigationMenu.adminNavigatesToApplicationRounds();
+    await rounds.adminOpensTheRoundFromThePreviousRounds(HANDLED_ROUND);
+    await rounds.adminOpensTheSeriesOfTheSection(section.name, madeTimeOf(section));
+    await this.pages.adminReservations.adminOpensTheDatesOfTheSeries();
   }
 
   // Access code

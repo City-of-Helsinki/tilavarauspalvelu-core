@@ -41,7 +41,10 @@ export interface AdminDataSet {
   permissionTarget?: DjangoUser;
 }
 
-/** A test where a customer books and an admin handles the booking, or where an admin changes what a customer sees */
+/**
+ * A test where a customer books and an admin handles the booking, where an admin changes what a customer sees, or where
+ * a customer cancels and an admin sees it
+ */
 export interface CombinedDataSet {
   /** The customer who logs in. A test whose customer doesn't log in has none */
   user?: User;
@@ -686,6 +689,69 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
       lastName: "Kallio",
       fullName: "Pertti Kallio",
       password: "Kallio",
+    },
+  },
+  // TEST: "User cancels one seasonal reservation and Admin sees it cancelled"
+  // DESCRIPTION: Customer cancels the first of the four reservations of a handled application, admin sees it cancelled
+  // and the other three on
+  // NOTE: The applications of the handled seasonal application round are the customer's, and the admin's only permission
+  // is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "combined-test-data-set-6": {
+    user: {
+      // Old email: qfaksi+juha@gmail.com
+      // Django username: u-inuxeh7p4jaohbnbfzmpqxrpxy
+      // NOTE: Also the user of user-data-set-13. Each test opens an application of its own, so the tests can run at the
+      // same time.
+      email: ROBOT_EMAIL,
+      hetu: "220978-907U",
+      phone: "+35840123691",
+      firstName: "Juha",
+      lastName: "Heikkinen",
+      fullName: "Juha Heikkinen",
+      password: "Heikkinen",
+    },
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5 and admin-test-data-set-6. The test of set 5 handles another round
+      // and the others only read, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "User cancels all the seasonal reservations of an application and Admin sees them cancelled"
+  // DESCRIPTION: Customer cancels all four reservations of a handled application, admin sees them cancelled
+  // NOTE: The applications of the handled seasonal application round are the customer's, and the admin's only permission
+  // is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "combined-test-data-set-7": {
+    user: {
+      // Old email: qfaksi+juha@gmail.com
+      // Django username: u-inuxeh7p4jaohbnbfzmpqxrpxy
+      // NOTE: Also the user of user-data-set-13 and combined-test-data-set-6. Each test opens an application of its own,
+      // so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "220978-907U",
+      phone: "+35840123691",
+      firstName: "Juha",
+      lastName: "Heikkinen",
+      fullName: "Juha Heikkinen",
+      password: "Heikkinen",
+    },
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5, admin-test-data-set-6 and combined-test-data-set-6. The test of
+      // set 5 handles another round and the others only read, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
     },
   },
 };

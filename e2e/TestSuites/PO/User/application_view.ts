@@ -2,12 +2,16 @@
  * A customer's application page, opened from "Omat hakemukset". When the round's results are sent, its first tab lists
  * the approved reservations: a block for each section, with the section's count of reservations, weekly time and unit
  * next to its heading, and when the block is open, the tables of the section's series and of their reservations. The
- * other tab shows the application.
+ * other tab shows the application. The pages that cancel one reservation or all of a section's open from the block.
  */
 import type { Locator } from "@playwright/test";
 import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
+  APPLICATION_CANCEL_ALL,
+  APPLICATION_CANCEL_ALL_ACCEPT,
+  APPLICATION_CANCEL_ALL_DIALOG,
+  APPLICATION_CANCEL_H1,
   APPLICATION_CANCEL_RESERVATION,
   APPLICATION_DATE,
   APPLICATION_RESERVATION_CANCELLED,
@@ -61,6 +65,11 @@ export class ApplicationView extends PageObject {
     return this.section(section_name)
       .getByRole("table")
       .filter({ hasNot: this.page.getByRole("columnheader", { name: APPLICATION_DATE, exact: true }) });
+  }
+
+  /** The link under the section's reservations to the page that cancels them all */
+  private cancelAllLink(section_name: string) {
+    return this.section(section_name).getByText(APPLICATION_CANCEL_ALL, { exact: true });
   }
 
   /**
@@ -129,7 +138,7 @@ export class ApplicationView extends PageObject {
    * Checks the section's reservations in the table "Varaukset", in date order: each one's date, time and status, and
    * whether it can be cancelled. A date that the round couldn't reserve and a denied reservation are "Hylätty", a
    * cancelled one "Peruttu", and one at other hours than the section's "Muokattu". The customer can cancel the
-   * reservations that are on.
+   * reservations that are on, one by one or all with "Peru kaikki varaukset".
    */
   @step("application_view.User Checks The Reservations Of The Section")
   async userChecksTheReservationsOfTheSection(section_name: string, reservations: ReadonlyArray<SeasonalReservation>) {
@@ -138,6 +147,13 @@ export class ApplicationView extends PageObject {
     for (const [index, reservation] of reservations.entries()) {
       // oxlint-disable-next-line no-await-in-loop -- the rows in date order
       await this.checkTheReservationRow(rows.nth(index), reservation);
+    }
+    // The link has no address when there is nothing to cancel
+    const cancel_all = this.cancelAllLink(section_name);
+    if (reservations.some((reservation) => reservation.isOn)) {
+      await expect(cancel_all, "The reservations can be cancelled").toHaveAttribute("href", /\/sections\/\d+\/cancel$/);
+    } else {
+      await expect(cancel_all, "There are no reservations to cancel").not.toHaveAttribute("href");
     }
   }
 
@@ -157,11 +173,67 @@ export class ApplicationView extends PageObject {
       STATUS_LABELS[reservation.status]
     );
     const cancel = row.getByRole("button", { name: APPLICATION_CANCEL_RESERVATION, exact: true });
-    if (reservation.status === "reserved" || reservation.status === "moved") {
+    if (reservation.isOn) {
       await expect(cancel, `${reservation.date} can be cancelled`).toBeEnabled();
     } else {
       await expect(cancel, `${reservation.date} can't be cancelled`).toBeDisabled();
     }
+  }
+
+  /**
+   * Opens the page "Peru varaus" with the "Peru" button of the reservation's row. The page's card tells what it cancels:
+   * the section's name, the date with its weekday, e.g. "27.1.2027 - Keskiviikko", the time and the unit.
+   */
+  @step("application_view.User Opens The Cancel Page Of The Reservation")
+  async userOpensTheCancelPageOfTheReservation(section: HandledRoundSection, reservation: SeasonalReservation) {
+    const [, weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
+    const [begins, ends] = reservation.hours;
+    await this.rows(this.reservationsTable(section.name))
+      .filter({ has: this.page.getByText(reservation.date, { exact: true }) })
+      .getByRole("button", { name: APPLICATION_CANCEL_RESERVATION, exact: true })
+      .click();
+    await this.checkTheCancelPage(APPLICATION_CANCEL_H1, section.name, [
+      `${reservation.date} - ${weekday}`,
+      `${begins}:00–${ends}:00`,
+      HANDLED_ROUND_UNIT,
+    ]);
+  }
+
+  /**
+   * Opens the page "Peru kaikki varaukset" with the link under the section's reservations. The page's card tells what it
+   * cancels: the section's name, the count of the reservations, the weekly time, e.g. "Torstai 10–12", and the unit.
+   */
+  @step("application_view.User Opens The Cancel Page Of All The Reservations")
+  async userOpensTheCancelPageOfAllTheReservations(section: HandledRoundSection, reservation_count: number) {
+    const [, weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
+    await this.pages.customKeywords.clickAndWaitForPage(this.cancelAllLink(section.name));
+    await this.checkTheCancelPage(APPLICATION_CANCEL_ALL, section.name, [
+      `${reservation_count} ${APPLICATION_RESERVATION_COUNT}`,
+      `${weekday} ${section.begins}–${section.ends}`,
+      HANDLED_ROUND_UNIT,
+    ]);
+  }
+
+  /** Checks the heading of a page that cancels, and on its card the section's name and the lines under it, in order */
+  private async checkTheCancelPage(heading: string, section_name: string, lines: string[]) {
+    await expect(
+      this.page.getByRole("heading", { level: 1, name: heading, exact: true }),
+      `The page "${heading}" opens`
+    ).toBeVisible();
+    const card = this.page.locator(".card--vertical");
+    await expect(card.getByTestId("card__heading"), "The section to cancel from").toHaveText(section_name);
+    await expect(card.locator("p"), "The reservations to cancel").toContainText(lines);
+  }
+
+  /** Clicks the button of the page that cancels all the reservations, and accepts in the dialog that it opens */
+  @step("application_view.User Accepts The Cancel Of All The Reservations")
+  async userAcceptsTheCancelOfAllTheReservations() {
+    await this.page.getByTestId("reservation-cancel__button--cancel").click();
+    await this.pages.customKeywords.clickAndWaitForPage(
+      this.page
+        .getByRole("dialog", { name: APPLICATION_CANCEL_ALL_DIALOG })
+        .getByRole("button", { name: APPLICATION_CANCEL_ALL_ACCEPT, exact: true })
+    );
   }
 
   /** Opens the tab of the application, which shows the organisation and the section that it applied for */
