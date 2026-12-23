@@ -1,6 +1,6 @@
 /**
- * Desktop tests where a customer books and an admin handles the booking, and where an admin creates and changes a
- * reservation unit that the customer finds.
+ * Desktop tests where a customer books and an admin handles the booking, where an admin creates and changes a
+ * reservation unit that the customer finds, and where a customer cancels seasonal reservations and an admin sees it.
  */
 import type { Booking } from "./booking";
 import { test } from "./fixtures";
@@ -16,6 +16,7 @@ import {
   DENIED_SUBJECT_IN_MAIL,
   FUTURE_PRICE_OF_A_FREE_TIME,
   FUTURE_PRICE_SEARCH_CARD,
+  IN_RESERVATIONS_STATUS_CANCELED,
   JUSTIFICATION_FOR_SUBVENTION,
   MYBOOKINGS_STATUS_CONFIRMED,
   MYBOOKINGS_STATUS_PAID_CONFIRMED,
@@ -33,7 +34,14 @@ import {
   SINGLEBOOKING_PAID_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
   SINGLEBOOKING_SUBVENTED_PRICE_NEEDS_TO_BE_HANDLED_VAT_INCL,
 } from "./Resources/texts_FI";
-import { NEW_RESERVATION_UNIT_SPACE, UNIT_LOCATION, URL_TEST } from "./Resources/variables";
+import {
+  HANDLED_ROUND,
+  HANDLED_ROUND_SECTIONS_CANCEL_ALL,
+  HANDLED_ROUND_SECTIONS_CANCEL_ONE,
+  NEW_RESERVATION_UNIT_SPACE,
+  UNIT_LOCATION,
+  URL_TEST,
+} from "./Resources/variables";
 
 test.describe(
   "Tests users with admin desktop",
@@ -466,6 +474,77 @@ test.describe(
           await appUser.userChecksThePriceInTheSearch(reservationUnit, changeDay, CHANGED_FUTURE_PRICE_SEARCH_CARD);
           await appUser.userOpensTheUnitFromTheSearchCard(reservationUnit, changeDay);
           await appUser.userChecksThePriceOnTheBookingPageAndCancels(CHANGED_FUTURE_PRICE_VAT_INCL);
+        });
+      }
+    );
+
+    test(
+      "User cancels one seasonal reservation and Admin sees it cancelled",
+      { tag: ["@combined-test-data-set-6", "@own-users-in-sequential-mode", "@cancel-one-seasonal-reservation"] },
+      async ({ adminReservations, appAdmin, appCommon, applicationView, appUser, dataModification, topnav }) => {
+        // Each attempt has a section of its own, because an earlier attempt can leave its reservation cancelled
+        const section = HANDLED_ROUND_SECTIONS_CANCEL_ONE[test.info().retry];
+        if (section === undefined) {
+          throw new Error(`HANDLED_ROUND_SECTIONS_CANCEL_ONE has no section for retry ${test.info().retry}`);
+        }
+        const [first, second, third, fourth] =
+          await dataModification.getTheReservationsOfTheHandledRoundSection(section);
+        const afterCancel = [first.as("cancelled"), second, third, fourth];
+
+        await appCommon.userLogsInWithSuomiFi();
+
+        await test.step("User opens the handled application", async () => {
+          await topnav.navigateToMyApplications();
+          await applicationView.userOpensTheApplication(HANDLED_ROUND, section.organisation);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, [first, second, third, fourth]);
+        });
+
+        await test.step("User cancels the first reservation", async () => {
+          await appUser.userCancelsTheSeasonalReservation(section, first);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterCancel);
+        });
+
+        await test.step("Admin logs in and sees the first reservation cancelled", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          await appAdmin.adminOpensTheSeriesOfTheHandledRoundSection(section);
+          await adminReservations.adminChecksReservationStatus(IN_RESERVATIONS_STATUS_CANCELED);
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterCancel);
+        });
+      }
+    );
+
+    test(
+      "User cancels all the seasonal reservations of an application and Admin sees them cancelled",
+      { tag: ["@combined-test-data-set-7", "@own-users-in-sequential-mode", "@cancel-all-seasonal-reservations"] },
+      async ({ adminReservations, appAdmin, appCommon, applicationView, appUser, dataModification, topnav }) => {
+        // Each attempt has a section of its own, because an earlier attempt can leave its reservations cancelled
+        const section = HANDLED_ROUND_SECTIONS_CANCEL_ALL[test.info().retry];
+        if (section === undefined) {
+          throw new Error(`HANDLED_ROUND_SECTIONS_CANCEL_ALL has no section for retry ${test.info().retry}`);
+        }
+        const reservations = await dataModification.getTheReservationsOfTheHandledRoundSection(section);
+        const afterCancel = reservations.map((reservation) => reservation.as("cancelled"));
+
+        await appCommon.userLogsInWithSuomiFi();
+
+        await test.step("User opens the handled application", async () => {
+          await topnav.navigateToMyApplications();
+          await applicationView.userOpensTheApplication(HANDLED_ROUND, section.organisation);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, reservations);
+        });
+
+        await test.step("User cancels all the reservations", async () => {
+          await appUser.userCancelsAllTheSeasonalReservations(section, reservations.length);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterCancel);
+        });
+
+        await test.step("Admin logs in and sees all the reservations cancelled", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          await appAdmin.adminOpensTheSeriesOfTheHandledRoundSection(section);
+          await adminReservations.adminChecksReservationStatus(IN_RESERVATIONS_STATUS_CANCELED);
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterCancel);
         });
       }
     );

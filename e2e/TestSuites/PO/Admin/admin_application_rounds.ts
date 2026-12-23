@@ -112,6 +112,14 @@ export class AdminApplicationRounds extends PageObject {
     await expect(send_results, "The results can't be sent again").toBeHidden();
   }
 
+  /** The link of the section's weekly time in the tab of the made reservations */
+  private madeReservationsLink(section_name: string, time_of_week: string) {
+    return this.page
+      .getByRole("row")
+      .filter({ hasText: section_name })
+      .getByRole("link", { name: time_of_week, exact: true });
+  }
+
   /**
    * Checks the made reservations' tab of the round: the section's row has its weekly time, e.g. "Ti 10:00–12:00",
    * which links to the first reservation of the section's series.
@@ -119,11 +127,18 @@ export class AdminApplicationRounds extends PageObject {
   @step("admin_application_rounds.Admin Checks The Made Reservations Of The Section")
   async adminChecksTheMadeReservationsOfTheSection(section_name: string, time_of_week: string) {
     await this.page.getByRole("tab", { name: ADMIN_ROUND_MADE_RESERVATIONS_TAB, exact: true }).click();
-    const row = this.page.getByRole("row").filter({ hasText: section_name });
     await expect(
-      row.getByRole("link", { name: time_of_week, exact: true }),
+      this.madeReservationsLink(section_name, time_of_week),
       `The section's time ${time_of_week} links to its reservations`
     ).toBeVisible();
+  }
+
+  /** Opens the section's series from the made reservations' tab: the page of the series' first reservation */
+  @step("admin_application_rounds.Admin Opens The Series Of The Section")
+  async adminOpensTheSeriesOfTheSection(section_name: string, time_of_week: string) {
+    await this.adminChecksTheMadeReservationsOfTheSection(section_name, time_of_week);
+    await this.madeReservationsLink(section_name, time_of_week).click();
+    await this.page.waitForURL((url) => /\/reservations\/\d+$/.test(url.pathname));
   }
 
   /**

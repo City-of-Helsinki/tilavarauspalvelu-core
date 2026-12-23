@@ -523,7 +523,8 @@ export class AdminReservations extends PageObject {
   /**
    * Checks the list of the series' dates, in date order: each one's weekday, date and time, e.g.
    * "ma 25.1.2027, 08:00-10:00", and its status. A date that the round couldn't reserve is "Ei saatavilla", a denied
-   * reservation "Hylätty" and a cancelled one "Peruttu". A moved reservation has its new time and no label.
+   * reservation "Hylätty" and a cancelled one "Peruttu". A moved reservation has its new time and no label. The page has
+   * the button "Hylkää kaikki" when a reservation of the series is on.
    */
   @step("admin_reservations.Admin Checks The Dates Of The Series")
   async adminChecksTheDatesOfTheSeries(reservations: ReadonlyArray<SeasonalReservation>) {
@@ -532,6 +533,13 @@ export class AdminReservations extends PageObject {
     for (const [index, reservation] of reservations.entries()) {
       // oxlint-disable-next-line no-await-in-loop -- the rows in date order
       await this.checkTheSeriesDate(rows.nth(index), reservation);
+    }
+    // The button and the list come from the same query. The sticky header of a scrolled page has the button too.
+    const deny_all = this.page.getByTestId("approval-buttons-recurring__reject-button");
+    if (reservations.some((reservation) => reservation.isOn)) {
+      await expect(deny_all.first(), "The series can be denied").toBeVisible();
+    } else {
+      await expect(deny_all, "The series has no reservations to deny").toHaveCount(0);
     }
   }
 

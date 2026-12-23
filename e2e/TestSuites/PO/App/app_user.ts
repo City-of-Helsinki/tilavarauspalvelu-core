@@ -9,6 +9,9 @@ import type { NewReservationUnit } from "../../reservation-unit";
 import {
   AGEGROUP_OF_PERSONS,
   ALWAYS_REQUESTED_UNIT_PAID_PRICE_VAT_INCL,
+  APPLICATION_RESERVATION_COUNT,
+  APPLICATION_TOAST_CANCELLED,
+  APPLICATION_TOAST_CANCELLED_ALL_START,
   CHANGED_SETTINGS_DURATIONS,
   CHANGED_SETTINGS_HEADER_DURATION,
   CHANGED_SETTINGS_RESERVATION_INFO,
@@ -99,6 +102,8 @@ import {
   RESERVATION_BUSINESS,
   RESERVATION_INDIVIDUAL,
 } from "../../Resources/variables";
+import type { HandledRoundSection } from "../../Resources/variables";
+import type { SeasonalReservation } from "../../seasonal-reservation";
 
 /** The customer's workflow keywords: finding a unit, booking, paying, My bookings and applications. */
 export class AppUser extends PageObject {
@@ -1469,6 +1474,30 @@ export class AppUser extends PageObject {
       this.page.locator("#main").getByText(EMPTY_STATE_MESSAGE_RECURRING_APPLICATIONS, { exact: true }),
       "The applications page shows its empty state: no applications are left"
     ).toBeVisible();
+  }
+
+  // Seasonal reservations
+  /** Cancels the reservation from its row on the application's page, which shows again after the cancel, with a toast */
+  @step("app_user.User Cancels The Seasonal Reservation")
+  async userCancelsTheSeasonalReservation(section: HandledRoundSection, reservation: SeasonalReservation) {
+    await this.pages.applicationView.userOpensTheCancelPageOfTheReservation(section, reservation);
+    await this.pages.mybookings.clickReasonForCancellation();
+    await this.pages.mybookings.selectReasonForCancellation(REASON_FOR_CANCELLATION);
+    await this.pages.mybookings.clickCancelButton();
+    await this.pages.popups.checkAndCloseTheToast(APPLICATION_TOAST_CANCELLED);
+  }
+
+  /** Cancels all the section's reservations from the application's page, which shows again after it, with a toast */
+  @step("app_user.User Cancels All The Seasonal Reservations")
+  async userCancelsAllTheSeasonalReservations(section: HandledRoundSection, reservation_count: number) {
+    await this.pages.applicationView.userOpensTheCancelPageOfAllTheReservations(section, reservation_count);
+    // The link loads the page in full, and the page's select ignores clicks until its scripts run
+    await this.pages.customKeywords.openSelectList("#reservation-cancel__reason-main-button");
+    await this.pages.mybookings.selectReasonForCancellation(REASON_FOR_CANCELLATION);
+    await this.pages.applicationView.userAcceptsTheCancelOfAllTheReservations();
+    await this.pages.popups.checkAndCloseTheToast(
+      `${APPLICATION_TOAST_CANCELLED_ALL_START} ${reservation_count} ${APPLICATION_RESERVATION_COUNT}.`
+    );
   }
 
   // Misc
