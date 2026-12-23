@@ -1323,14 +1323,14 @@ Django = ">=2.2"
 
 [[package]]
 name = "django-mptt"
-version = "0.23.1"
+version = "0.24.0"
 description = "Utilities for implementing Modified Preorder Tree Traversal with your Django Models and working with trees of Model instances."
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "django_mptt-0.23.1-py3-none-any.whl", hash = "sha256:308d0c50c6d00ca0d6ea658f3e997cd91ecf9991b9566b31c9a5778087cead47"},
-    {file = "django_mptt-0.23.1.tar.gz", hash = "sha256:89dbe40776854532f67c2a8bce9deb5a33ab82fd4cc1d9a2d1d0bf7584717e02"},
+    {file = "django_mptt-0.24.0-py3-none-any.whl", hash = "sha256:936426d037da0c17183f2b1b4eba05faed8b10cfcfd5fc470db0a45012bdf0eb"},
+    {file = "django_mptt-0.24.0.tar.gz", hash = "sha256:79b17dfc92d94c60a6bee01c8d54619de12debc13fc921946f49fdd7ffcac38f"},
 ]
 
 [package.dependencies]
@@ -3282,14 +3282,14 @@ crypto = ["cryptography (>=3.4.0)"]
 
 [[package]]
 name = "pypdf"
-version = "7.4.1"
+version = "7.4.2"
 description = "A pure-python PDF library capable of splitting, merging, cropping, and transforming PDF files"
 optional = false
 python-versions = ">=3.10"
 groups = ["main", "test"]
 files = [
-    {file = "pypdf-7.4.1-py3-none-any.whl", hash = "sha256:0704ea479dc0c794e559dfc90fa0855abf13b92dc3a8c67ceef09b77b822391a"},
-    {file = "pypdf-7.4.1.tar.gz", hash = "sha256:b4bea2fabd23f45eb2857fa96260314b8303e65d9d2e616b73f7ab81147724b8"},
+    {file = "pypdf-7.4.2-py3-none-any.whl", hash = "sha256:50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7"},
+    {file = "pypdf-7.4.2.tar.gz", hash = "sha256:f1051628b0743fbbb547b7d2a2cfac8a66dafd038605502b8a0f5fd815ce9f59"},
 ]
 
 [package.extras]
@@ -4123,4 +4123,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "eff46103989dc9d182e16f97129a9140729569b22d2edef22be660797907b33f"
+content-hash = "931cc34054845c85bc1460163658af603a979a6a6631eb4259af9974c461f5cd"
