@@ -202,7 +202,7 @@ def pindora_response(series: ReservationSeries) -> PindoraReservationSeriesRespo
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
                 begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                end=local_datetime(2022, 1, 1, 13, 5),
             )
         ],
     )
@@ -423,7 +423,7 @@ def test_reservation_series__query__pindora_info__in_application_section(graphql
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
                 begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                end=local_datetime(2022, 1, 1, 13, 5),
             ),
         ],
     )
@@ -491,7 +491,7 @@ def test_reservation_series__query__pindora_info__in_application_section__not_se
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
                 begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                end=local_datetime(2022, 1, 1, 13, 5),
             ),
         ],
     )
