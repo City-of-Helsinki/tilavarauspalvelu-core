@@ -41,6 +41,8 @@ __all__ = [
 class TaxLevel(models.Model):
     name = models.CharField(max_length=255, unique=True)
 
+    is_archived = models.BooleanField(default=False)
+
     # Translated field hints
     name_fi: str | None
     name_en: str | None

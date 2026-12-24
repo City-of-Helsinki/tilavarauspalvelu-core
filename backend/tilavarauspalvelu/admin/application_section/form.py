@@ -4,6 +4,7 @@ from typing import Any
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.enums import ApplicationFormType, ApplicationSectionStatusChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import ApplicationSection, ReservationUnitOption, SuitableTimeRange
@@ -160,6 +161,8 @@ class ApplicationSectionAdminForm(forms.ModelForm):
             kwargs["initial"]["status"] = ApplicationSectionStatusChoice(instance.status).label
 
         super().__init__(*args, **kwargs)
+
+        hide_archived_options(self, field_names=["age_group", "purpose", "sport", "participant_gender"])
 
         editing = getattr(self.instance, "pk", None) is not None
 

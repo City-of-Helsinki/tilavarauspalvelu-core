@@ -789,7 +789,7 @@ def test_frontend_queries__admin_ui__ReservationDenyReasons(graphql: GraphQLClie
     response = graphql(query, variables=variables)
 
     assert response.has_errors is False, response.errors
-    assert len(response.edges) == 1
+    assert len(response.first_query_object) == 1
 
 
 def test_frontend_queries__admin_ui__ReservationPermissions(graphql: GraphQLClient) -> None:

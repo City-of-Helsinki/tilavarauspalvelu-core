@@ -10,4 +10,6 @@ class ReservationUnitCancellationRuleAdmin(TranslationAdmin):
     list_display = [
         "name",
         "can_be_cancelled_time_before",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]

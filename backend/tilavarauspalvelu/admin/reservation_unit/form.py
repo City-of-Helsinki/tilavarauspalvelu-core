@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from subforms.fields import DynamicArrayField
 from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.enums import AccessType, ReservationKind
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.models import (
@@ -342,6 +343,20 @@ class ReservationUnitAdminForm(forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+
+        hide_archived_options(
+            self,
+            field_names=[
+                "reservation_unit_type",
+                "cancellation_rule",
+                "equipments",
+                "intended_uses",
+                "payment_terms",
+                "cancellation_terms",
+                "service_specific_terms",
+                "pricing_terms",
+            ],
+        )
 
         editing: bool = getattr(self.instance, "pk", None) is not None
         if not editing:

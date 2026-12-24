@@ -24,7 +24,7 @@ def test_sport__query(graphql: GraphQLClient) -> None:
         nameEn
         rank
     """
-    query = build_query("sports", fields=fields)
+    query = build_query("sportsAll", fields=fields)
     response = graphql(query)
 
     assert response.has_errors is False, response.errors
@@ -44,7 +44,7 @@ def test_sport__order__by_rank(graphql: GraphQLClient) -> None:
     sport_2 = SportFactory.create(rank=0)
     sport_3 = SportFactory.create(rank=1)
 
-    query = build_query("sports", order_by="rankAsc")
+    query = build_query("sportsAll", order_by="rankAsc")
     response = graphql(query)
 
     assert response.has_errors is False, response.errors
@@ -53,3 +53,14 @@ def test_sport__order__by_rank(graphql: GraphQLClient) -> None:
         {"pk": sport_3.pk},
         {"pk": sport_1.pk},
     ]
+
+
+def test_sport__query__archived_sports_are_excluded(graphql: GraphQLClient) -> None:
+    sport = SportFactory.create()
+    SportFactory.create(is_archived=True)
+
+    query = build_query("sportsAll")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": sport.pk}]

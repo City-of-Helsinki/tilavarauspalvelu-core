@@ -159,7 +159,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     return NOT_FOUND_SSR_VALUE;
   }
 
-  const options = await queryOptions(client, locale ?? "");
+  const options = await queryOptions(client, locale ?? "", {
+    purpose: reservation.purpose,
+    ageGroup: reservation.ageGroup,
+  });
 
   return {
     props: {
