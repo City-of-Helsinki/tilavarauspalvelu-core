@@ -399,7 +399,7 @@ def test_pricing_group_admin__reservation_unit_in_application_round_cannot_lose_
 
 
 @freeze_time("2026-02-15T12:00:00+02:00")
-def test_pricing_group_admin__active_component_amount_change_is_rejected(api_client: APIClient) -> None:
+def test_pricing_group_admin__active_component_amount_change_is_saved(api_client: APIClient) -> None:
     api_client.force_login(UserFactory.create_superuser())
     pricing_group = PricingGroupFactory.create(name_fi="Hinnasto")
     component = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=datetime.date(2026, 1, 1))
@@ -416,15 +416,39 @@ def test_pricing_group_admin__active_component_amount_change_is_rejected(api_cli
     with collect_admin_form_errors(errors):
         response = api_client.post(path=url, data=data)
 
+    assert response.status_code == 302
+    assert errors == []
+    component.refresh_from_db()
+    assert component.amount == Decimal(20)
+
+
+@freeze_time("2026-02-15T12:00:00+02:00")
+def test_pricing_group_admin__active_component_start_change_is_rejected(api_client: APIClient) -> None:
+    api_client.force_login(UserFactory.create_superuser())
+    pricing_group = PricingGroupFactory.create(name_fi="Hinnasto")
+    component = PriceComponentFactory.create(pricing_group=pricing_group, valid_from=datetime.date(2026, 1, 1))
+
+    url = reverse("admin:tilavarauspalvelu_pricinggroup_change", args=[pricing_group.pk])
+    data = {
+        **group_form_data(),
+        **saved_component_form_data(0, component, valid_from="2026-02-01"),
+        **management_form_data("components", total_forms=1, initial_forms=1),
+        **management_form_data("reservation_unit_pricing_groups", total_forms=0),
+    }
+
+    errors: list[dict[str, Any]] = []
+    with collect_admin_form_errors(errors):
+        response = api_client.post(path=url, data=data)
+
     assert response.status_code == 200
     assert errors == [
         {
-            "code": error_codes.PRICE_COMPONENT_ACTIVE_CHANGED,
-            "message": f"Price component {component.pk} is active. Only its end date can be changed.",
+            "code": error_codes.PRICE_COMPONENT_ACTIVE_VALID_FROM_CHANGED,
+            "message": f"Price component {component.pk} is active. Its start date cannot be changed.",
         },
     ]
     component.refresh_from_db()
-    assert component.amount == Decimal(10)
+    assert component.valid_from == datetime.date(2026, 1, 1)
 
 
 @freeze_time("2026-02-15T12:00:00+02:00")
