@@ -1323,14 +1323,14 @@ Django = ">=2.2"
 
 [[package]]
 name = "django-mptt"
-version = "0.24.0"
+version = "0.25.0"
 description = "Utilities for implementing Modified Preorder Tree Traversal with your Django Models and working with trees of Model instances."
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "django_mptt-0.24.0-py3-none-any.whl", hash = "sha256:936426d037da0c17183f2b1b4eba05faed8b10cfcfd5fc470db0a45012bdf0eb"},
-    {file = "django_mptt-0.24.0.tar.gz", hash = "sha256:79b17dfc92d94c60a6bee01c8d54619de12debc13fc921946f49fdd7ffcac38f"},
+    {file = "django_mptt-0.25.0-py3-none-any.whl", hash = "sha256:7303f1a4d1d3d1eb2ffea20c45916d71420344208e5460cd2ce65489d278e729"},
+    {file = "django_mptt-0.25.0.tar.gz", hash = "sha256:7ff63ec3533ea9abab73de0e71709d2838d9e04d3cac94f89ebccc658ffa1224"},
 ]
 
 [package.dependencies]
@@ -4123,4 +4123,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "931cc34054845c85bc1460163658af603a979a6a6631eb4259af9974c461f5cd"
+content-hash = "447b3f2f47baafd0004ddebd5cf2af08db8b6351e0e88553e3cd280141155aab"
