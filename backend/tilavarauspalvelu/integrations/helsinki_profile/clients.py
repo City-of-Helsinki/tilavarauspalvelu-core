@@ -214,12 +214,26 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
         errors: dict[str, Any] | None = response_data.get("errors")
         if errors is not None:
             msg = f"{cls.SERVICE_NAME.capitalize()}: Response contains errors."
-            SentryLogger.log_message(message=msg, details=errors, level="warning")
+
+            # Permission denied errors are expected (e.g. a staff user cannot view a profile),
+            # and they are handled by the caller, so don't report them to Sentry.
+            if not cls._is_permission_denied(errors):
+                SentryLogger.log_message(message=msg, details=errors, level="warning")
 
             error_msg = f"{msg} {json.dumps(errors)}"
             raise HelsinkiProfileError(error_msg, extra_data=errors)
 
         return response_data
+
+    @classmethod
+    def _is_permission_denied(cls, errors: Any) -> bool:
+        """Check if all the errors in a Helsinki profile response are permission denied errors."""
+        if not isinstance(errors, list) or not errors:
+            return False
+        return all(
+            isinstance(error, dict) and (error.get("extensions") or {}).get("code") == "PERMISSION_DENIED_ERROR"
+            for error in errors
+        )
 
     @classproperty
     def reservation_prefill_query(cls) -> str:
