@@ -20,7 +20,7 @@ from tilavarauspalvelu.enums import (
     ReservationTypeChoice,
     ReserveeType,
 )
-from tilavarauspalvelu.integrations.keyless_entry import PindoraService
+from tilavarauspalvelu.integrations.keyless_entry import PindoraService, access_code_cache_for
 from tilavarauspalvelu.models import Reservation, ReservationUnit, User
 from tilavarauspalvelu.typing import AnyUser
 from utils.date_utils import utc_datetime
@@ -306,7 +306,7 @@ class ReservationNode(DjangoNode[Reservation, AnyUser]):
                 return None
 
         try:
-            response = PindoraService.get_access_code(obj=root)
+            response = PindoraService.get_access_code(obj=root, cache=access_code_cache_for(info.context))
         except Exception:  # noqa: BLE001
             return None
 
