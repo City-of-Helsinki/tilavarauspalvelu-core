@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Self
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from utils.date_utils import utc_datetime
@@ -324,6 +324,24 @@ class PermissionResolver:
             return True
         return self.has_general_role(role_choices=UserRoleChoice.can_manage_notifications())
 
+    def can_manage_unit_group_pricing(self, unit_group_id: int) -> bool:
+        """Whether the user can manage the shared pricing groups and the price options of the unit group."""
+        if self.can_manage_all_unit_group_pricing():
+            return True
+        return unit_group_id in self.unit_group_ids_where_can_manage_pricing()
+
+    def can_manage_all_unit_group_pricing(self) -> bool:
+        """Whether the user can manage the shared pricing groups and the price options of every unit group."""
+        if self.is_user_anonymous_or_inactive():
+            return False
+        if self.user.is_superuser:
+            return True
+        return self.has_general_role(role_choices=UserRoleChoice.can_manage_reservation_units())
+
+    def unit_group_ids_where_can_manage_pricing(self) -> list[int]:
+        """List the unit groups where a unit group role lets the user manage pricing."""
+        return self.unit_group_ids_where_has_role(role_choices=UserRoleChoice.can_manage_reservation_units())
+
     def can_manage_pricing_group(self, pricing_group: PricingGroup) -> bool:
         """
         A shared pricing group is managed through its unit group.
@@ -339,21 +357,72 @@ class PermissionResolver:
             return True
 
         if pricing_group.unit_group_id is not None:
-            roles = self.user.active_unit_group_roles.get(pricing_group.unit_group_id, [])
-            return any(role in role_choices for role in roles)
+            return self.can_manage_unit_group_pricing(pricing_group.unit_group_id)
 
-        from tilavarauspalvelu.models import Unit
+        return pricing_group.pk in self.own_pricing_group_ids_where_can_manage()
 
-        units = (
-            Unit.objects
-            .filter(reservation_units__reservation_unit_pricing_groups__pricing_group=pricing_group)
-            .prefetch_related("unit_groups")
-            .distinct()
+    def own_pricing_group_ids_where_can_manage(self) -> set[int]:
+        """
+        List the own pricing groups that the user can manage through unit or unit group roles.
+        The user must be able to manage the units of all reservation units that use the group, also in the past.
+        The result is kept on the user, so the query runs once for each request.
+        """
+        if self.user.is_anonymous or not self.user.is_active:
+            return set()
+
+        if hasattr(self.user, "cached_own_pricing_group_ids_where_can_manage"):
+            return self.user.cached_own_pricing_group_ids_where_can_manage
+
+        role_choices = UserRoleChoice.can_manage_reservation_units()
+        unit_ids = self.unit_ids_where_has_role(role_choices=role_choices)
+        unit_group_ids = self.unit_group_ids_where_has_role(role_choices=role_choices)
+
+        pricing_group_ids: set[int] = set()
+        if unit_ids or unit_group_ids:
+            pricing_group_ids = self._query_own_pricing_group_ids_where_can_manage(
+                unit_ids=unit_ids,
+                unit_group_ids=unit_group_ids,
+            )
+
+        self.user.cached_own_pricing_group_ids_where_can_manage = pricing_group_ids
+        return pricing_group_ids
+
+    @staticmethod
+    def _query_own_pricing_group_ids_where_can_manage(*, unit_ids: list[int], unit_group_ids: list[int]) -> set[int]:
+        from tilavarauspalvelu.models import PricingGroup, ReservationUnitPricingGroup, Unit
+
+        managed_units = Unit.objects.filter(Q(pk__in=unit_ids) | Q(unit_groups__pk__in=unit_group_ids))
+        rows_of_group = ReservationUnitPricingGroup.objects.filter(pricing_group=OuterRef("pk"))
+        unmanaged_rows_of_group = rows_of_group.exclude(reservation_unit__unit__in=managed_units)
+
+        pricing_group_ids = (
+            PricingGroup.objects
+            .filter(unit_group__isnull=True)
+            .filter(Exists(rows_of_group))
+            .exclude(Exists(unmanaged_rows_of_group))
+            .values_list("pk", flat=True)
         )
+        return set(pricing_group_ids)
+
+    def can_view_pricing_group(self, pricing_group: PricingGroup) -> bool:
+        """
+        Whether the user can see the pricing group and its components.
+        A user who can manage a unit in the unit group of a shared pricing group can see the group,
+        because the reservation units of that unit can use it.
+
+        Reads `pricing_group.unit_group.units` and their `unit_groups`. Prefetch them for a list of groups.
+        """
+        if self.is_user_anonymous_or_inactive():
+            return False
+        if self.can_manage_pricing_group(pricing_group):
+            return True
+        if pricing_group.unit_group is None:
+            return False
+
         return self.has_role_for_units_or_their_unit_groups(
-            units=units,
-            role_choices=role_choices,
-            require_all=True,
+            units=pricing_group.unit_group.units.all(),
+            role_choices=UserRoleChoice.can_manage_reservation_units(),
+            require_all=False,
         )
 
     def can_manage_reservation(

@@ -52,6 +52,9 @@ class PricingGroup(models.Model):
         ReservationUnitPricingGroup, ReservationUnitPricingGroupQuerySet
     ]
 
+    # Set only by the GraphQL optimizer of 'PricingGroupNode'.
+    is_in_use: bool
+
     # Set only by the queryset of 'ReservationUnitExporter'.
     components_today: list[ExportedPriceComponent]
 

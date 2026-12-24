@@ -11,15 +11,18 @@ from tilavarauspalvelu.models import (
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
+    PricingGroup,
     ReservationPriceLine,
     ReservationStatistic,
     ReservationUnit,
     ReservationUnitImage,
     ReservationUnitPricing,
+    ReservationUnitPricingGroup,
     TaxPercentage,
     UnitGroup,
 )
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
+from utils.date_utils import local_date
 
 if TYPE_CHECKING:
     from django.db import models
@@ -93,3 +96,29 @@ def test_create_test_data(settings: Settings) -> None:
 
     sports_event_names = [option.name for option in pricing_unit_group.price_options.filter(is_sports_event=True)]
     assert sports_event_names == ["Urheilutapahtumat"]
+
+    shared_groups_in_use = PricingGroup.objects.filter(
+        unit_group=pricing_unit_group,
+        reservation_unit_pricing_groups__isnull=False,
+    )
+    assert shared_groups_in_use.exists()
+    unused_shared_groups = PricingGroup.objects.filter(
+        unit_group=pricing_unit_group,
+        reservation_unit_pricing_groups__isnull=True,
+    )
+    assert unused_shared_groups.exists()
+
+    future_shared_rows = ReservationUnitPricingGroup.objects.filter(
+        pricing_group__unit_group=pricing_unit_group,
+        begins__gt=local_date(),
+    )
+    assert future_shared_rows.exists()
+    assert not future_shared_rows.filter(reservation_unit__payment_type__isnull=True).exists()
+
+    future_own_rows_after_shared_group = ReservationUnitPricingGroup.objects.filter(
+        pricing_group__unit_group__isnull=True,
+        begins__gt=local_date(),
+        reservation_unit__reservation_unit_pricing_groups__pricing_group__unit_group=pricing_unit_group,
+        reservation_unit__reservation_unit_pricing_groups__begins__lte=local_date(),
+    )
+    assert future_own_rows_after_shared_group.exists()
