@@ -4,13 +4,16 @@ import django.apps
 import pytest
 from django.db import connection
 
+from tilavarauspalvelu.constants import ANONYMIZED_USER_USERNAME
 from tilavarauspalvelu.enums import ApplicationFormType
 from tilavarauspalvelu.management.commands.create_test_data import create_test_data
 from tilavarauspalvelu.models import (
+    Application,
     ApplicationRound,
     EmailMessage,
     PersonalInfoViewLog,
     PriceComponent,
+    Reservation,
     ReservationStatistic,
     ReservationUnitImage,
     ReservationUnitPricing,
@@ -68,3 +71,6 @@ def test_create_test_data(settings: Settings) -> None:
             assert option_names == ["Aikuiset", "Juniorit"], application_round.name
         else:
             assert option_names == [], application_round.name
+
+    assert Reservation.objects.filter(user__username=ANONYMIZED_USER_USERNAME).exists()
+    assert Application.objects.filter(user__username=ANONYMIZED_USER_USERNAME).exists()
