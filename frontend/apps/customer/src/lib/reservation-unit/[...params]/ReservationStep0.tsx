@@ -12,6 +12,7 @@ import { ReservationFormGeneralSection, ReservationFormReserveeSection } from "@
 import { getExtendedGeneralFormFields } from "@ui/components/reservation-form/utils";
 import { useDisplayError } from "@ui/hooks";
 import { isNotFoundError } from "@ui/modules/apollo/helpers";
+import type { ExpectedErrorContext } from "@ui/modules/apollo/helpers";
 import { transformMunicipality } from "@ui/modules/conversion";
 import { getLocalizationLang, getTranslation } from "@ui/modules/helpers";
 import { getReservationFormSchema } from "@ui/schemas";
@@ -83,7 +84,9 @@ export function ReservationStep0({
 
   const { pk: reservationPk } = reservation || {};
   const displayError = useDisplayError();
-  const [updateReservation] = useUpdateReservationMutation();
+  // The backend removes a draft that is not confirmed in time. NOT_FOUND is then expected, and onSubmit handles it.
+  const context: ExpectedErrorContext = { expectedErrorCodeList: ["NOT_FOUND"] };
+  const [updateReservation] = useUpdateReservationMutation({ context });
 
   function transformReservationFom(values: ReservationFormValues): ReservationUpdateMutationInput {
     const {
