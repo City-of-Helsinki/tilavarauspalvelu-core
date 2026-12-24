@@ -26,6 +26,7 @@ __all__ = [
 
 class UnitGroup(models.Model):
     name = models.CharField(max_length=255)
+    is_used_for_pricing = models.BooleanField(default=False)
 
     units: ManyToManyRelatedManager[Unit, UnitQuerySet] = models.ManyToManyField(  # type: ignore[assignment]
         "tilavarauspalvelu.Unit",
@@ -51,6 +52,14 @@ class UnitGroup(models.Model):
         verbose_name = _("unit group")
         verbose_name_plural = _("unit groups")
         ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_used_for_pricing"],
+                condition=models.Q(is_used_for_pricing=True),
+                name="unit_group_unique_is_used_for_pricing",
+                violation_error_message=_("Only one unit group can be used for pricing."),
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name
