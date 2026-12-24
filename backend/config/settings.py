@@ -609,6 +609,8 @@ class Common(Environment):
     UPDATE_RESERVATION_UNIT_THUMBNAILS = True
     DOWNLOAD_IMAGES_FOR_TEST_DATA = True
     PAYMENT_ORDERS_FOR_HANDLED_RESERVATIONS_ENABLED = values.BooleanValue(default=False)
+    # Set only for the job that scrubs a restored copy of the production database. See `scrub_database_copy`.
+    DATABASE_COPY_SCRUB_ENABLED = values.BooleanValue(default=False)
 
     PRUNE_RESERVATIONS_OLDER_THAN_MINUTES = 10
     REMOVE_RESERVATION_STATS_OLDER_THAN_YEARS = 5
