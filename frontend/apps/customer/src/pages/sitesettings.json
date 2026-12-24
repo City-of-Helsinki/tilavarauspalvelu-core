@@ -40,8 +40,8 @@
           "host": "varaamo.hel.fi",
           "description": {
             "fi": "Sivusto käyttää tätä evästettä tietojen tallentamiseen siitä, ovatko kävijät antaneet hyväksyntänsä tai kieltäytyneet evästeiden käytöstä.",
-            "sv": "Cookie möjliggör hantering av cookies på webbplatsen.",
-            "en": "Used by hel.fi Drupal to store information about whether visitors have given or declined the use of cookie categories used on the hel.fi site."
+            "sv": "Lagrar dina val om vilka kakor webbplatsen får använda.",
+            "en": "Stores your choices about which cookies the website can use."
           },
           "expiration": {
             "fi": "100 päivää",
@@ -54,9 +54,9 @@
           "name": "sessionid",
           "host": "varaamo.hel.fi",
           "description": {
-            "fi": "Sivusto käyttää tätä evästettä tietojen tallentamiseen siitä, ovatko kävijät antaneet hyväksyntänsä tai kieltäytyneet evästeiden käytöstä.",
-            "sv": "Cookie möjliggör hantering av cookies på webbplatsen.",
-            "en": "Used by hel.fi Drupal to store information about whether visitors have given or declined the use of cookie categories used on the hel.fi site."
+            "fi": "Pitää käyttäjän kirjautuneena sisään palveluun.",
+            "sv": "Håller användaren inloggad i tjänsten.",
+            "en": "Keeps the user logged in to the service."
           },
           "expiration": {
             "fi": "14 päivää",
@@ -69,9 +69,9 @@
           "name": "csrftoken",
           "host": "varaamo.hel.fi",
           "description": {
-            "fi": "Sivusto käyttää tätä evästettä tietojen tallentamiseen siitä, ovatko kävijät antaneet hyväksyntänsä tai kieltäytyneet evästeiden käytöstä.",
-            "sv": "Cookie möjliggör hantering av cookies på webbplatsen.",
-            "en": "Used by hel.fi Drupal to store information about whether visitors have given or declined the use of cookie categories used on the hel.fi site."
+            "fi": "Suojaa lomakkeita väärennetyiltä pyynnöiltä (CSRF).",
+            "sv": "Skyddar formulär mot förfalskade förfrågningar (CSRF).",
+            "en": "Protects forms against forged requests (CSRF)."
           },
           "expiration": {
             "fi": "365 päivää",
@@ -85,8 +85,8 @@
           "host": "varaamo.hel.fi",
           "description": {
             "fi": "Sivusto tallentaa tiedon, mitä ilmoituksia on suljettu",
-            "sv": "Används av för att lagra information om stängda meddelanden.",
-            "en": "Used by to store information about closed announcements."
+            "sv": "Lagrar vilka meddelanden användaren har stängt.",
+            "en": "Stores which announcements the user has closed."
           },
           "expiration": "-",
           "storageType": 2
