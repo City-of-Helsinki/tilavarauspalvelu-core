@@ -207,6 +207,35 @@ describe("sentry utils", () => {
     expect(result).toStrictEqual(expected);
   });
 
+  function createExceptionEvent(type: string, functionName: string) {
+    return {
+      exception: {
+        values: [
+          {
+            type,
+            value: "The operation is insecure.",
+            stacktrace: { frames: [{ function: functionName }, { function: "r" }] },
+          },
+        ],
+      },
+    };
+  }
+
+  it("drops a SecurityError from the hds-react cookie consent monitor", () => {
+    expect(beforeSend(createExceptionEvent("SecurityError", "getCurrentKeys"), hookHint)).toBeNull();
+    expect(beforeSend(createExceptionEvent("SecurityError", "K.getCurrentKeys"), hookHint)).toBeNull();
+  });
+
+  it("keeps a SecurityError from other code", () => {
+    const event = createExceptionEvent("SecurityError", "readStoredFilters");
+    expect(beforeSend(event, hookHint)).toStrictEqual(event);
+  });
+
+  it("keeps other errors from the hds-react cookie consent monitor", () => {
+    const event = createExceptionEvent("TypeError", "getCurrentKeys");
+    expect(beforeSend(event, hookHint)).toStrictEqual(event);
+  });
+
   it("logs event and hint in development mode", () => {
     vi.stubEnv("NODE_ENV", "development");
     const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
