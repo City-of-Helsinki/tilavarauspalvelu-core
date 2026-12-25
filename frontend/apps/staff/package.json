@@ -41,7 +41,7 @@
     "react-hook-form": "7.93.0",
     "react-use": "^17.6.1",
     "roarr": "^7.21.7",
-    "sass": "^1.108.2",
+    "sass": "^2.1.0",
     "styled-components": "6.7.0",
     "tsconfig": "workspace:*",
     "typescript-cookie": "^1.0.6",
