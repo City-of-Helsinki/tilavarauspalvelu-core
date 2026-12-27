@@ -313,7 +313,7 @@ function cleanTranslatedValue<K extends PossibleKeys, T extends string | null>(
   if (typeof value === "string") {
     return value;
   }
-  // oxlint-disable-next-line eqeqeq -- undefined never because of the type checker -> throw for it
+  // oxlint-disable-next-line eqeqeq -- only null maps to an empty string. undefined and other types throw.
   if (value === null) {
     return "";
   }

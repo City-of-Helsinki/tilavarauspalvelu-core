@@ -105,7 +105,7 @@ type MockReservationUnitInputs = {
 function createReservationUnit({
   name,
   unitName,
-  reservationUnitType,
+  reservationUnitType = "ReservationUnitType",
   maxPersons,
   currentAccessType,
 }: MockReservationUnitInputs): RecurringCardFragment {
@@ -119,11 +119,7 @@ function createReservationUnit({
         ? currentAccessType // Just use the same value for effectiveAccessType
         : AccessType.AccessCode,
     reservationUnitType:
-      reservationUnitType !== null // eslint-disable-line eqeqeq
-        ? createMockReservationUnitType({
-            name: reservationUnitType ?? "ReservationUnitType",
-          })
-        : null,
+      reservationUnitType != null ? createMockReservationUnitType({ name: reservationUnitType }) : null,
     unit: createUnitMock({ name: unitName }),
     images: [],
     ...generateNameFragment(name),
