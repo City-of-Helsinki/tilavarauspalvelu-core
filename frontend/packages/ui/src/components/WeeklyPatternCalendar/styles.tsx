@@ -168,6 +168,7 @@ export const WeeklyPatternRoot = styled.div`
     min-width: calc(var(--time-column-width) + 7 * var(--weekly-pattern-day-min-width, 110px));
     user-select: none;
     -webkit-touch-callout: none; /* No iOS callout on the long press that starts touch painting. */
+    /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- iOS Safari has manipulation. Desktop Safari has no touch. */
     touch-action: manipulation;
 
     /* The shared table styles read --step-height, so the override arrives through it. */
@@ -261,20 +262,20 @@ export const WeeklyPatternRoot = styled.div`
       /* Due to the opacity being lower, a darker background can be used. It also makes a clearer distinction between
          the parts of the run which are on closed cells. */
       &[data-appearance="primary"]::before {
-        background-color: rgb(from var(--color-bus-dark) r g b / 0.6);
+        background-color: var(--color-bus-dark-alpha-60);
       }
 
       &[data-appearance="secondary"]::before {
-        background-color: rgb(from var(--color-engel-dark) r g b / 0.75);
+        background-color: var(--color-engel-dark-alpha-75);
       }
     }
 
     /* None of the reservation units can be booked here, so nothing can be painted either. */
     &[data-availability="unavailable"] {
-      border-top-color: rgb(from var(--color-black) r g b / 0.1);
+      border-top-color: var(--color-black-alpha-10);
       background: var(--color-black-30);
       &[data-hour-start] {
-        border-top-color: rgb(from var(--color-black) r g b / 0.5);
+        border-top-color: var(--color-black-alpha-50);
       }
     }
 
@@ -398,13 +399,11 @@ export const WeeklyPatternStickyHeader = styled.div`
   top: 0;
   z-index: 5;
   overflow: hidden;
-  scrollbar-gutter: stable;
 `;
 
 export const WeeklyPatternScroller = styled.div`
   overflow-x: auto;
   height: var(--weekly-pattern-height, auto);
-  scrollbar-gutter: stable;
 
   /* The visible header is the sticky copy. This one stays for screen readers but takes no space. */
   && thead th,

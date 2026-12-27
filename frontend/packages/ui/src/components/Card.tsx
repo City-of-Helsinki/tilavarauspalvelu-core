@@ -52,7 +52,7 @@ const Wrapper = styled.div<{ $bgColor: string }>`
     img {
       cursor: pointer;
     }
-    &:has(img:hover) .card__header {
+    .card__image:hover ~ * .card__header {
       text-decoration: underline;
     }
   }
@@ -249,7 +249,7 @@ export function Card({
       data-testid={testId}
     >
       {imageSrc && (
-        <ImageWrapper>
+        <ImageWrapper className="card__image">
           <WrapWithLink
             content={<Image src={imageSrc} alt={imageAlt} aria-hidden="true" />}
             link={link}
