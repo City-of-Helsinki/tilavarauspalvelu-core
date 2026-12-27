@@ -9,10 +9,10 @@ import { sort } from "ui/src/modules/helpers";
 import { AutoGrid, Flex } from "ui/src/styled";
 import { AuthenticationType, ReservationFormType, ReservationStartInterval } from "@gql/gql-types";
 import { getTranslatedError } from "@/modules/helpers";
+import { BUFFER_TIME_OPTIONS } from "@/schemas";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { CustomNumberInput } from "./CustomNumberInput";
 import { FieldGroup } from "./FieldGroup";
-import { BUFFER_TIME_OPTIONS } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 import { SpecializedRadioGroup } from "./SpecializedRadioGroup";
 import { EditAccordion } from "./styled";
 

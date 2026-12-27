@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ResourceUpdateSchema } from "./resourceEditor";
+import { ResourceUpdateSchema } from "./resource";
 
 describe("ResourceUpdateSchema", () => {
   describe("valid inputs", () => {

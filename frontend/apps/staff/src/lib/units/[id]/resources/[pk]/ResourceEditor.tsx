@@ -15,8 +15,9 @@ import { Error404 } from "@/components/Error404";
 import { FormErrorSummary } from "@/components/FormErrorSummary";
 import { LinkPrev } from "@/components/LinkPrev";
 import { getUnitUrl } from "@/modules/urls";
-import { SubPageHead, ResourceEditorFields, Editor, ResourceUpdateSchema } from "@lib/units/[id]";
-import type { ResourceUpdateForm } from "@lib/units/[id]";
+import { ResourceUpdateSchema } from "@/schemas";
+import type { ResourceUpdateForm } from "@/schemas";
+import { SubPageHead, ResourceEditorFields, Editor } from "@lib/units/[id]";
 
 type Props = {
   resourcePk?: number;

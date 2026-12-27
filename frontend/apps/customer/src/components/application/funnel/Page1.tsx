@@ -8,9 +8,9 @@ import { ButtonContainer } from "ui/src/styled";
 import type { ApplicationRoundForApplicationFragment } from "@gql/gql-types";
 import { ApplicationSectionPage1 } from "@/components/application/funnel/ApplicationSectionPage1";
 import { useReservationUnitList } from "@/hooks";
+import type { ApplicationPage1FormValues } from "@/modules/schemas/application";
 import type { SportsFormOptions } from "./ApplicationSectionPage1";
 import { createDefaultPage1Section } from "./form";
-import type { ApplicationPage1FormValues } from "./form";
 
 type Page1Props = Readonly<{
   applicationRound: Readonly<ApplicationRoundForApplicationFragment>;

@@ -8,8 +8,8 @@ import { AutoGrid, FullRow } from "ui/src/styled";
 import { ReservationKind } from "@gql/gql-types";
 import type { ReservationUnitEditQuery, ReservationUnitEditUnitFragment } from "@gql/gql-types";
 import { getTranslatedError } from "@/modules/helpers";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { CustomNumberInput } from "./CustomNumberInput";
-import type { ReservationUnitEditFormValues } from "./form";
 import { SpecializedRadioGroup } from "./SpecializedRadioGroup";
 import { EditAccordion } from "./styled";
 

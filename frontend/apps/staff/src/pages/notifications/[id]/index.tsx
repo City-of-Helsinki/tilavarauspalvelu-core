@@ -10,7 +10,6 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import styled from "styled-components";
-import { z } from "zod";
 import type { TFunction } from "next-i18next/pages";
 import { ControlledTextInput } from "@ui/components/form/ControlledTextInput";
 import { breakpoints } from "@ui/modules/const";
@@ -20,16 +19,8 @@ import { ControlledSelect } from "ui/src/components/form/ControlledSelect";
 import { BannerNotificationStatusLabel } from "ui/src/components/statuses";
 import { successToast } from "ui/src/components/toast";
 import { useDisplayError } from "ui/src/hooks";
-import { parseUIDate, fromUIDateTime, formatDate, formatTime } from "ui/src/modules/date-utils";
-import {
-  cleanHtmlContent,
-  createNodeId,
-  formatWhitespace,
-  ignoreMaybeArray,
-  stripHtml,
-  toNumber,
-} from "ui/src/modules/helpers";
-import { checkValidDate, checkValidFutureDate, checkTimeStringFormat } from "ui/src/schemas/schemaCommon";
+import { fromUIDateTime, formatDate, formatTime } from "ui/src/modules/date-utils";
+import { createNodeId, ignoreMaybeArray, toNumber } from "ui/src/modules/helpers";
 import { CenterSpinner, Flex, TitleSection, H1 } from "ui/src/styled";
 import {
   BannerNotificationState,
@@ -46,12 +37,12 @@ import { AuthorizationChecker } from "@/components/AuthorizationChecker";
 import { ControlledTimeInput } from "@/components/ControlledTimeInput";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { getNotificationListUrl } from "@/modules/urls";
+import { NOTIFICATION_MAX_MESSAGE_LENGTH, NotificationFormSchema } from "@/schemas";
+import type { NotificationFormType } from "@/schemas";
 
 const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {
   ssr: false,
 });
-
-const MAX_MESSAGE_LENGTH = 500;
 
 const ButtonContainerCommon = styled(Flex).attrs({
   $justifyContent: "space-between",
@@ -93,84 +84,6 @@ const InnerButtons = styled(ButtonContainerCommon)`
   flex-grow: 1;
   flex-flow: row wrap;
 `;
-
-function checkStartIsBeforeEnd(
-  data: {
-    activeFrom: string;
-    activeUntil: string;
-    activeFromTime: string;
-    activeUntilTime: string;
-  },
-  ctx: z.RefinementCtx
-) {
-  const start = fromUIDateTime(data.activeFrom, data.activeFromTime);
-  const end = fromUIDateTime(data.activeUntil, data.activeUntilTime);
-  if (start && end && start > end) {
-    ctx.addIssue({
-      code: "custom",
-      // NOTE Don't add to multiple paths, it hides the error message
-      path: ["activeUntil"],
-      message: "End time needs to be after start time.",
-    });
-  }
-}
-
-function getHTMLMessageSchema(minLength: number, maxLength: number) {
-  return z
-    .string()
-    .refine((x) => stripHtml(x).length >= minLength, {
-      error: `Required`,
-    })
-    .refine((x) => stripHtml(x).length <= maxLength, {
-      error: `Message cannot be longer than ${maxLength} characters`,
-    })
-    .transform(formatWhitespace)
-    .transform(cleanHtmlContent);
-}
-
-const NotificationFormSchema = z
-  .object({
-    name: z.string().min(1, { error: "Required" }).max(100),
-    inFuture: z.boolean(),
-    isDraft: z.boolean(),
-    activeFrom: z.string(),
-    activeFromTime: z.string(),
-    activeUntil: z.string(),
-    activeUntilTime: z.string(),
-    // NOTE max length is because backend doesn't allow over 1000 characters
-    // strip HTML when validating string length
-    // for now only finnish is mandatory but all have max length
-    messageFi: getHTMLMessageSchema(1, MAX_MESSAGE_LENGTH),
-    messageEn: getHTMLMessageSchema(0, MAX_MESSAGE_LENGTH),
-    messageSv: getHTMLMessageSchema(0, MAX_MESSAGE_LENGTH),
-    // refinement is not empty for these two (not having empty as an option forces a default value)
-    targetGroup: z.enum(BannerNotificationTarget, { error: "Required" }),
-    level: z.enum(BannerNotificationLevel, { error: "Required" }),
-    pk: z.number(),
-  })
-  // skip date time validation for drafts if both fields are empty
-  // if draft and time or date input validate both (can't construct date without both)
-  // published requires a DateTime (past is fine)
-  .superRefine((x, ctx) => {
-    if (!x.isDraft && (x.activeFrom !== "" || x.activeFromTime !== "")) {
-      checkTimeStringFormat(x.activeFromTime, ctx, "activeFromTime");
-      checkValidDate(parseUIDate(x.activeFrom), ctx, "activeFrom");
-    }
-  })
-  // End time can't be in the past unless it's a draft
-  .superRefine((x, ctx) => {
-    if (!x.isDraft && (x.activeUntil !== "" || x.activeUntilTime !== "")) {
-      checkTimeStringFormat(x.activeUntilTime, ctx, "activeUntilTime");
-      if (!x.isDraft) {
-        checkValidFutureDate(parseUIDate(x.activeUntil), ctx, "activeUntil");
-      } else {
-        checkValidDate(parseUIDate(x.activeUntil), ctx, "activeUntil");
-      }
-    }
-  })
-  .superRefine((val, ctx) => checkStartIsBeforeEnd(val, ctx));
-
-type NotificationFormType = z.infer<typeof NotificationFormSchema>;
 
 const GridForm = styled.form`
   display: grid;
@@ -380,7 +293,7 @@ const NotificationForm = ({ notification }: { notification?: BannerNotificationP
             errorText={errors.messageFi?.message ? translateError(errors.messageFi.message) : undefined}
             required
             data-testid="Notification__Page--message-fi-input"
-            maxLength={MAX_MESSAGE_LENGTH}
+            maxLength={NOTIFICATION_MAX_MESSAGE_LENGTH}
           />
         )}
       />
@@ -396,7 +309,7 @@ const NotificationForm = ({ notification }: { notification?: BannerNotificationP
             errorText={errors.messageEn?.message ? translateError(errors.messageEn.message) : undefined}
             value={value}
             data-testid="Notification__Page--message-en-input"
-            maxLength={MAX_MESSAGE_LENGTH}
+            maxLength={NOTIFICATION_MAX_MESSAGE_LENGTH}
           />
         )}
       />
@@ -412,7 +325,7 @@ const NotificationForm = ({ notification }: { notification?: BannerNotificationP
             errorText={errors.messageSv?.message ? translateError(errors.messageSv.message) : undefined}
             value={value}
             data-testid="Notification__Page--message-sv-input"
-            maxLength={MAX_MESSAGE_LENGTH}
+            maxLength={NOTIFICATION_MAX_MESSAGE_LENGTH}
           />
         )}
       />

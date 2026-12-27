@@ -16,8 +16,8 @@ import { Accordion } from "@/components/Accordion";
 import { ApplicationSectionSummary } from "@/components/application/funnel/ApplicationSectionSummary";
 import { ReservationUnitList } from "@/components/application/funnel/ReservationUnitList";
 import { getDurationOptions } from "@/modules/const";
-import { SPORT_OTHER_OPTION_VALUE } from "./form";
-import type { ApplicationPage1FormValues } from "./form";
+import { SPORT_OTHER_OPTION_VALUE } from "@/modules/schemas/application";
+import type { ApplicationPage1FormValues } from "@/modules/schemas/application";
 
 /** The select options of the sports form. The sports include the "other sport" option. */
 export type SportsFormOptions = Readonly<{

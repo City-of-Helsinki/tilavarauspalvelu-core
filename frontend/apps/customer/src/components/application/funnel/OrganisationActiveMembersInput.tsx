@@ -2,7 +2,7 @@ import React from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "next-i18next/pages";
 import { ControlledNumberInput } from "ui/src/components/form";
-import type { ApplicationPage3FormValues } from "./form";
+import type { ApplicationPage3FormValues } from "@/modules/schemas/application";
 
 /** The number of active members of the applicant organisation. Only the sports form asks it. */
 export function OrganisationActiveMembersInput(): React.ReactElement {

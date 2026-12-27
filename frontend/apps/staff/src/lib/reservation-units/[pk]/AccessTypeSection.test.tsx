@@ -5,9 +5,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { AccessType } from "@gql/gql-types";
 import type { ReservationUnitEditQuery } from "@gql/gql-types";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { AccessTypeSection } from "./AccessTypeSection";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 
 type AccessTypes = NonNullable<ReservationUnitEditQuery["reservationUnit"]>["accessTypes"];
 

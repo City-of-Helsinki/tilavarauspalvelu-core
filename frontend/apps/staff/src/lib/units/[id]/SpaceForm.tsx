@@ -3,11 +3,11 @@ import type { UseFormReturn } from "react-hook-form";
 import { TextInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
-import { z } from "zod";
 import { ControlledTextInput } from "@ui/components/form/ControlledTextInput";
 import { ControlledNumberInput } from "ui/src/components/form";
 import { breakpoints } from "ui/src/modules/const";
 import { getTranslatedError } from "@/modules/helpers";
+import type { SpaceUpdateForm } from "@/schemas";
 
 const EditorColumns = styled.div`
   display: grid;
@@ -30,29 +30,6 @@ const EditorRows = styled.div`
   gap: var(--spacing-s);
   grid-template-columns: 1fr;
 `;
-
-export const SpaceUpdateSchema = z.object({
-  nameFi: z.string().max(80).min(1, { error: "Required" }),
-  nameSv: z.string().max(80),
-  nameEn: z.string().max(80),
-  surfaceArea: z
-    .number()
-    .int({ error: "integer" })
-    .min(1, { error: "Number must be greater than or equal to 1" })
-    .nullish(),
-  maxPersons: z
-    .number()
-    .int({ error: "integer" })
-    .min(1, { error: "Number must be greater than or equal to 1" })
-    .nullish(),
-  unit: z.number(),
-  // optional because of TS, update requires it, create can't have it
-  pk: z.number().optional(),
-  parent: z.number().nullable(),
-  code: z.string().nullish(),
-});
-
-export type SpaceUpdateForm = z.infer<typeof SpaceUpdateSchema>;
 
 type Props = {
   form: UseFormReturn<SpaceUpdateForm>;

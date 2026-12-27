@@ -8,7 +8,7 @@ import { filterNonNullable } from "ui/src/modules/helpers";
 import { AutoGrid } from "ui/src/styled";
 import type { ReservationUnitEditorParametersQuery } from "@gql/gql-types";
 import { getTranslatedError } from "@/modules/helpers";
-import type { ReservationUnitEditFormValues } from "./form";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { ImageEditor } from "./ImageEditor";
 import { EditAccordion } from "./styled";
 import { getTranslatedTooltipTex } from "./utils";

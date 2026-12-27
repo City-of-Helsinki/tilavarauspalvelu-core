@@ -8,9 +8,10 @@ import { useDisplayError } from "ui/src/hooks";
 import { ResourceLocationType, useCreateResourceMutation } from "@gql/gql-types";
 import type { ResourceCreateMutationInput, NewResourceUnitFieldsFragment } from "@gql/gql-types";
 import { FormErrorSummary } from "@/components/FormErrorSummary";
+import { ResourceUpdateSchema } from "@/schemas";
+import type { ResourceUpdateForm } from "@/schemas";
 import { DialogActionsButtons } from "@/styled";
-import { Editor, ResourceUpdateSchema } from "./modules/resourceEditor";
-import type { ResourceUpdateForm } from "./modules/resourceEditor";
+import { Editor } from "./modules/resourceEditor";
 import { ResourceEditorFields } from "./ResourceEditForm";
 import { UnitInfo } from "./UnitInfo";
 

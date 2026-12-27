@@ -18,10 +18,10 @@ import { ApplicationFormType } from "@gql/gql-types";
 import type { ApplicationPage2Query, TimeSelectorFragment } from "@gql/gql-types";
 import { Accordion } from "@/components/Accordion";
 import { TimeSelectorForm } from "@/components/application/funnel/TimeSelector";
+import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
 import { getApplicationPath } from "@/modules/urls";
 import { ApplicationSectionSummary } from "./ApplicationSectionSummary";
 import { convertApplicationSectionPage1, getSectionsOpeningHours } from "./form";
-import type { ApplicationPage2FormValues } from "./form";
 import { TimesErrorSummary } from "./TimesErrorSummary";
 
 type Node = NonNullable<ApplicationPage2Query["application"]>;

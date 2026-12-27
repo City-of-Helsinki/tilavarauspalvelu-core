@@ -28,7 +28,7 @@ import {
 import type { SuitableTimeData } from "ui/src/modules/suitableTimes";
 import { Priority } from "@gql/gql-types";
 import type { TimeSelectorFragment } from "@gql/gql-types";
-import type { ApplicationPage2FormValues } from "./form";
+import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
 import { SuitableTimeRangeForm } from "./SuitableTimeRangeForm";
 import { hasSameTimes } from "./timeSelectorModule";
 

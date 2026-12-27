@@ -4,8 +4,8 @@ import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { ControlledTextInput } from "@ui/components/form/ControlledTextInput";
 import { Flex, fontMedium, H4 } from "ui/src/styled";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { ControlledRichTextInput } from "./ControlledRichTextInput";
-import type { ReservationUnitEditFormValues } from "./form";
 import { EditAccordion } from "./styled";
 import { getTranslatedTooltipTex } from "./utils";
 

@@ -6,7 +6,7 @@ import styled from "styled-components";
 import { ErrorText } from "ui/src/components/ErrorText";
 import { Flex } from "ui/src/styled";
 import { ReserveeType } from "@gql/gql-types";
-import type { ApplicationPage3FormValues } from "./form";
+import type { ApplicationPage3FormValues } from "@/modules/schemas/application";
 
 const Label = styled.p`
   margin: 0;

@@ -28,9 +28,9 @@ import { CenterSpinner, Flex, H3 } from "ui/src/styled";
 import { ReservationKind } from "@gql/gql-types";
 import type { ApplicationReservationUnitListFragment, Maybe, RecurringCardFragment } from "@gql/gql-types";
 import { SeasonalSearchForm } from "@/components/SeasonalSearchForm";
-import type { SearchFormValues } from "@/components/SeasonalSearchForm";
 import { useSearchQuery } from "@/hooks";
 import { useSearchModify } from "@/hooks/useSearchValues";
+import type { SeasonalSearchFormValues } from "@/modules/schemas/seasonalSearch";
 import { processVariables } from "@/modules/search";
 import { getReservationUnitPath } from "@/modules/urls";
 
@@ -151,7 +151,7 @@ export function ReservationUnitModalContent({
   const query = useSearchQuery(variables);
   const { data, isLoading, error } = query;
   const { handleSearch } = useSearchModify();
-  const onSearch: (criteria: SearchFormValues) => Promise<void> = async (criteria) => {
+  const onSearch: (criteria: SeasonalSearchFormValues) => Promise<void> = async (criteria) => {
     await handleSearch(criteria, true);
   };
 

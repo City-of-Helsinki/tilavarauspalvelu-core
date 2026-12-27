@@ -20,7 +20,7 @@ import {
 } from "ui/src/modules/suitableTimes";
 import type { ReservableTimeSlots, SuitableTimeData } from "ui/src/modules/suitableTimes";
 import type { Priority, Weekday } from "@gql/gql-types";
-import type { SuitableTimeRangeFormValues } from "./form";
+import type { SuitableTimeRangeFormValues } from "@/modules/schemas/application";
 
 export type TimeRangeInput = { weekday: Weekday; beginMinutes: number; endMinutes: number; priority: Priority };
 

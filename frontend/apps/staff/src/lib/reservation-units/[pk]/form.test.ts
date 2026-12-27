@@ -12,13 +12,9 @@ import {
   Weekday,
 } from "@gql/gql-types";
 import type { ReservationUnitEditQuery } from "@gql/gql-types";
-import {
-  BUFFER_TIME_OPTIONS,
-  convertReservationUnit,
-  ReservationUnitEditSchema,
-  transformReservationUnit,
-} from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
+import { BUFFER_TIME_OPTIONS, ReservationUnitEditSchema } from "@/schemas";
+import type { ReservationUnitEditFormValues } from "@/schemas";
+import { convertReservationUnit, transformReservationUnit } from "./form";
 import type { OwnPriceComponent } from "./pricing";
 
 type QueryData = NonNullable<ReservationUnitEditQuery["reservationUnit"]>;

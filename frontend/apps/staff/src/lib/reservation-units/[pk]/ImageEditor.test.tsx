@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ReservationUnitImageType } from "@gql/gql-types";
-import type { ImageFormType } from "./form";
+import type { ImageFormType } from "@/schemas";
 import { ImageEditor } from "./ImageEditor";
 
 const MAIN_IMAGE: ImageFormType = {

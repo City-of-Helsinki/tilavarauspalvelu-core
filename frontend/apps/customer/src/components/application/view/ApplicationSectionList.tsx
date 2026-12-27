@@ -8,6 +8,7 @@ import { filterNonNullable, formatDayTimes, getLocalizationLang, getTranslation 
 import { NoWrap } from "ui/src/styled";
 import { Priority, ApplicationSectionStatusChoice } from "@gql/gql-types";
 import type { AgeGroupNode, Maybe, ApplicationViewFragment, SuitableTimeFragment } from "@gql/gql-types";
+import type { SuitableTimeRangeFormValues } from "@/modules/schemas/application";
 import {
   ApplicationInfoContainer,
   ApplicationSection,
@@ -17,7 +18,6 @@ import {
   ScheduleDay,
   RegularText,
 } from "@/styled/application";
-import type { SuitableTimeRangeFormValues } from "../funnel/form";
 
 function ageGroupToString(ag: Maybe<AgeGroupNode> | undefined): string {
   if (!ag) {

@@ -4,9 +4,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ResourceLocationType } from "@gql/gql-types";
 import type { ReservationUnitEditUnitFragment } from "@gql/gql-types";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { BasicSection } from "./BasicSection";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 
 type Spaces = ReservationUnitEditUnitFragment["spaces"];
 
