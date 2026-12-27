@@ -13,7 +13,7 @@ import { ImageEditor } from "./ImageEditor";
 import { EditAccordion } from "./styled";
 import { getTranslatedTooltipTex } from "./utils";
 
-const RichTextInput = dynamic(() => import("@/components/RichTextInput"), {
+const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {
   ssr: false,
 });
 

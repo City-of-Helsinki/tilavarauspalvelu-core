@@ -8,7 +8,7 @@ import { getTranslatedError } from "@/modules/helpers";
 import type { ReservationUnitEditFormValues } from "./form";
 import { getTranslatedTooltipTex } from "./utils";
 
-const RichTextInput = dynamic(() => import("@/components/RichTextInput"), {
+const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {
   ssr: false,
 });
 

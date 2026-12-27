@@ -162,7 +162,7 @@ type RichTextProps = {
   maxLength?: number;
 } & React.HTMLAttributes<HTMLDivElement>;
 
-function RichTextInput({
+export function RichTextInput({
   value,
   required = false,
   disabled = false,
@@ -203,5 +203,3 @@ function RichTextInput({
 function removeLineFeeds(str: string): string {
   return str.replaceAll(/\n|\r/g, "");
 }
-
-export default RichTextInput;
