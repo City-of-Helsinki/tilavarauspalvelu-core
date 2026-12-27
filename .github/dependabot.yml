@@ -111,7 +111,6 @@ updates:
           - "oxlint*"
           - "oxfmt"
           - "husky"
-          - "prettier*"
           - "stylelint*"
           - "globals"
       testing:

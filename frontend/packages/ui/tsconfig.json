@@ -14,7 +14,6 @@
     "gql",
     "index.ts",
     "types/**/*.d.ts",
-    "prettier.config.cjs",
     "stylelint.config.cjs",
     "vitest.setup.ts",
     "vitest.config.mts"
