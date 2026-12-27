@@ -1,7 +1,9 @@
 import { render } from "@testing-library/react";
 import { vi, expect, test, describe } from "vitest";
+import { ApplicationStatusChoice } from "@gql/gql-types";
+import type { ApplicationRoundMockOptions } from "@test/application-round.mocks";
 import { applicationFilledUpTo } from "@test/application.mocks";
-import type { ApplicationBuilder } from "@test/application.mocks";
+import type { ApplicationMock } from "@test/application.mocks";
 import { ApplicationFunnelWrapper } from ".";
 
 const { useRouter } = vi.hoisted(() => {
@@ -25,11 +27,14 @@ vi.mock("next/router", () => ({
 }));
 
 /// The application as the user sees it on `page`. On page 4 the user has sent it.
-function applicationOnPage({ page }: { page: "page1" | "page2" | "page3" | "page4" }): ApplicationBuilder {
+function applicationOnPage({
+  page,
+  round,
+}: Readonly<{ page: "page1" | "page2" | "page3" | "page4"; round?: ApplicationRoundMockOptions }>): ApplicationMock {
   if (page === "page4") {
-    return applicationFilledUpTo({ page: "page3" }).sent();
+    return applicationFilledUpTo({ page: "page3", round, status: ApplicationStatusChoice.Received });
   }
-  return applicationFilledUpTo({ page });
+  return applicationFilledUpTo({ page, round });
 }
 
 describe("Stepper when starting application", () => {
@@ -39,7 +44,7 @@ describe("Stepper when starting application", () => {
     ["page3", "application:Page3.subHeading"],
     ["page4", "application:preview.subHeading"],
   ] as const)("application %s title", ([page, subtitle]) => {
-    const application = applicationOnPage({ page }).build();
+    const application = applicationOnPage({ page });
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -49,7 +54,7 @@ describe("Stepper when starting application", () => {
   });
 
   test.for([["page1"], ["page2"], ["page3"], ["page4"]] as const)("application %s breadcrumb", ([page]) => {
-    const application = applicationOnPage({ page }).build();
+    const application = applicationOnPage({ page });
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -67,7 +72,7 @@ describe("Stepper when starting application", () => {
     ["page3", "DRAFT"],
     ["page4", "RECEIVED"],
   ] as const)("application %s status = %s", ([page, status]) => {
-    const application = applicationOnPage({ page }).build();
+    const application = applicationOnPage({ page });
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -76,7 +81,7 @@ describe("Stepper when starting application", () => {
   });
 
   test.for([["page1"], ["page2"], ["page3"]] as const)("application %s notes when applying", ([page]) => {
-    const application = applicationOnPage({ page }).build();
+    const application = applicationOnPage({ page });
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );
@@ -89,7 +94,7 @@ describe("Stepper when starting application", () => {
   });
 
   test("application page4 NO notes when applying, when the round has notes", () => {
-    const application = applicationOnPage({ page: "page4" }).build();
+    const application = applicationOnPage({ page: "page4" });
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page="page4" />
     );
@@ -98,9 +103,7 @@ describe("Stepper when starting application", () => {
   });
 
   test.for([["page1"], ["page2"], ["page3"], ["page4"]] as const)("application %s NO notes when applying", ([page]) => {
-    const application = applicationOnPage({ page })
-      .withRound((round) => round.withNotesWhenApplying(null))
-      .build();
+    const application = applicationOnPage({ page, round: { notesWhenApplying: null } });
     const view = render(
       <ApplicationFunnelWrapper application={application} offeredPriceOptionPkList={[]} page={page} />
     );

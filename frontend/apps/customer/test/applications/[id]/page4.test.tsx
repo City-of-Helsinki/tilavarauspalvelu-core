@@ -51,7 +51,7 @@ vi.mock("next/router", () => ({
 }));
 
 function customRender({
-  application = applicationFilledUpTo({ page: "page3" }).build(),
+  application = applicationFilledUpTo({ page: "page3" }),
 }: { application?: ApplicationMock } = {}): ReturnType<typeof render> {
   const tos: TermsOfUseFieldsFragment = {
     id: createNodeId("TermsOfUseNode", 1),

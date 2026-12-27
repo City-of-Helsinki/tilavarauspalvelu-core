@@ -11,9 +11,7 @@ function customRender({
   applicantType: ReserveeType;
   additionalInformation: string;
 }): ReturnType<typeof render> {
-  const application = applicationFilledUpTo({ page: "page3" })
-    .withApplicant({ applicantType, additionalInformation })
-    .build();
+  const application = applicationFilledUpTo({ page: "page3", applicant: { applicantType, additionalInformation } });
   return render(<ApplicantInfoPreview application={application} isSportsForm={false} />);
 }
 

@@ -8,7 +8,7 @@ import createUploadLink from "apollo-upload-client/createUploadLink.mjs";
 import type { ApolloLink, NormalizedCacheObject } from "@apollo/client";
 import { enchancedFetch, errorLink } from "@ui/modules/apollo/helpers";
 import { keepLoadedPages, keyArgsWithoutPaging } from "@ui/modules/apollo/pagination";
-import { SentryContextLink } from "@ui/modules/apollo/sentryLink";
+import { createSentryContextLink } from "@ui/modules/apollo/sentryLink";
 import { buildGraphQLUrl, getBrowserApiBaseUrl } from "@ui/modules/urlBuilder";
 import { env } from "@/env.mjs";
 
@@ -28,7 +28,7 @@ export function createClient(req?: IncomingMessage): ApolloClient<NormalizedCach
   };
 
   const uploadLink: ApolloLink = createUploadLink(uploadLinkOptions);
-  const sentryLink = new SentryContextLink();
+  const sentryLink = createSentryContextLink();
   const httpLink = new HttpLink({
     uri,
     credentials: "include",

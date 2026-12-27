@@ -1,13 +1,10 @@
 import { ApolloLink, Observable } from "@apollo/client";
 import { SPAN_STATUS_ERROR } from "@sentry/core";
 import * as Sentry from "@sentry/nextjs";
-import type { FetchResult, NextLink, Operation } from "@apollo/client";
 
-export class SentryContextLink extends ApolloLink {
-  request(operation: Operation, forward?: NextLink): Observable<FetchResult> | null {
-    if (forward == null) {
-      return null;
-    }
+/// A link that wraps each GraphQL operation in a Sentry span.
+export function createSentryContextLink(): ApolloLink {
+  return new ApolloLink((operation, forward) => {
     return new Observable((observer) => {
       const name = `GRAPHQL: ${operation.operationName}`;
       const gqlSpan = Sentry.startInactiveSpan({ name, op: "graphql" });
@@ -33,5 +30,5 @@ export class SentryContextLink extends ApolloLink {
         gqlSpan.end();
       };
     });
-  }
+  });
 }

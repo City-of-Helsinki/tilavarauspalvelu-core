@@ -63,7 +63,7 @@ function WrapTimeSelector({
   validate = false,
   appliedReservationsPerWeek,
   onShowSection = vi.fn(),
-  application = applicationFilledUpTo({ page: "page1" }).build(),
+  application = applicationFilledUpTo({ page: "page1" }),
 }: TimeSelectorMockProps) {
   const sectionsOpeningHours =
     allSectionsOpeningHours ?? application.applicationSections.map(() => sectionOpeningHours);
@@ -344,13 +344,13 @@ describe("TimeSelector render single section", () => {
 
   test("should have a copy buttons if more than one section", () => {
     // The page2 mock has a time on Wednesday to copy.
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }) });
     expect(view.getByRole("button", { name: "application:Page2.copyTimes" })).toBeInTheDocument();
   });
 
   test("should not have a copy button if there are no times to copy", () => {
     // The page1 mock has no times.
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1", sectionCount: 2 }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1", sectionCount: 2 }) });
     expect(view.queryByRole("button", { name: "application:Page2.copyTimes" })).not.toBeInTheDocument();
   });
 });
@@ -372,7 +372,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("a run being dragged shows as valid until the mouse button is released", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
     // A finished click leaves too short runs on Monday and on Tuesday morning.
     await user.click(within(calendar).getByLabelText(cellName("open", Weekday.Monday, 9 * 60)));
@@ -406,7 +406,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("a Shift+Arrow sweep is checked when Shift is released", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     within(calendar)
@@ -451,7 +451,7 @@ describe("TimeSelector time slot selecting", () => {
   test("all time slots should match the existing application section", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build(), onSubmit });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), onSubmit });
     const btn = view.getByRole("button", { name: "submit" });
     await user.click(btn);
     expect(onSubmit).toHaveBeenCalledOnce();
@@ -461,7 +461,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("a run shorter than the minimum duration is marked invalid, a long enough one is not", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     // The existing Wednesday 08:00-16:00 run is longer than the 2 h minimum.
@@ -482,7 +482,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("a secondary buffer next to a too short primary run is too short too", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     // 15 min of primary, then secondary right after it up to 16:00: a 2 h block, the minimum in the mocks.
@@ -506,7 +506,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("a long enough primary run with a short secondary buffer after it is valid", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     // 2 h of primary, then 30 min of secondary right after it.
@@ -554,7 +554,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("hovering a too short run shows why in a tooltip, and Escape hides it", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     // A long enough run has no tooltip.
@@ -574,7 +574,7 @@ describe("TimeSelector time slot selecting", () => {
 
   test("a clicked too short run shows no tooltip once the pointer leaves, but keyboard focus does", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     // The click focuses the cell, as the grid keeps one cell focusable.
@@ -598,7 +598,7 @@ describe("TimeSelector time slot selecting", () => {
   });
 
   test("an existing application section is shown as selected", () => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const calendar = getGrid(view);
 
     expect(within(calendar).getByLabelText(cellName("primary", Weekday.Wednesday, 8 * 60, 16 * 60))).toHaveAttribute(
@@ -683,7 +683,7 @@ describe("TimeSelector copy times", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build(),
+      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
       onSubmit,
     });
 
@@ -709,7 +709,7 @@ describe("TimeSelector copy times", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build(),
+      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
       onSubmit,
     });
     // The first section gets a time the second one doesn't have.
@@ -742,7 +742,7 @@ describe("TimeSelector copy times", () => {
     const user = userEvent.setup();
     const mondayOnly = OPEN_ALL_WEEK.filter(({ weekday }) => weekday === Weekday.Monday);
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build(),
+      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
       allSectionsOpeningHours: [OPEN_ALL_WEEK, mondayOnly],
     });
 
@@ -760,7 +760,7 @@ describe("TimeSelector times outside the opening hours", () => {
     // The mock section has a time on Wednesday, 08:00-16:00, long enough but outside these hours.
     const mondayOnly = OPEN_ALL_WEEK.filter(({ weekday }) => weekday === Weekday.Monday);
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2" }).build(),
+      application: applicationFilledUpTo({ page: "page2" }),
       reservationUnitOpeningHours: mondayOnly,
     });
 
@@ -774,7 +774,7 @@ describe("TimeSelector times outside the opening hours", () => {
     // The mock section has a time on Wednesday, 08:00-16:00.
     const mondayOnly = OPEN_ALL_WEEK.filter(({ weekday }) => weekday === Weekday.Monday);
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2" }).build(),
+      application: applicationFilledUpTo({ page: "page2" }),
       reservationUnitOpeningHours: mondayOnly,
     });
 
@@ -793,7 +793,7 @@ describe("TimeSelector error summary", () => {
     // An error of one time in the list, not of the whole list, has no message of its own.
     function WrapWithItemError() {
       const form = useForm<ApplicationPage2FormValues>({
-        defaultValues: convertApplicationPage2(applicationFilledUpTo({ page: "page2" }).build()),
+        defaultValues: convertApplicationPage2(applicationFilledUpTo({ page: "page2" })),
         resolver: () =>
           Promise.resolve({
             values: {},
@@ -819,7 +819,7 @@ describe("TimeSelector error summary", () => {
   test("is shown on load for the errors already in the saved times", async () => {
     // The mock's Wednesday 08:00-16:00 fits four reservations of 2 h, not the five applied for.
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build(),
+      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
       validate: true,
       appliedReservationsPerWeek: 5,
     });
@@ -836,7 +836,7 @@ describe("TimeSelector error summary", () => {
 
   test("is not shown while every section is valid", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build(), validate: true });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), validate: true });
     await user.click(view.getByRole("button", { name: "validate" }));
 
     expect(view.queryByTestId("application__page2--error-summary")).not.toBeInTheDocument();
@@ -846,7 +846,7 @@ describe("TimeSelector error summary", () => {
     const user = userEvent.setup();
     const onShowSection = vi.fn();
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build(),
+      application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
       validate: true,
       appliedReservationsPerWeek: 5,
       onShowSection,
@@ -873,7 +873,7 @@ describe("TimeSelector error summary", () => {
     const user = userEvent.setup();
     // The mock's Wednesday 08:00-16:00 fits four reservations of 2 h.
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2" }).build(),
+      application: applicationFilledUpTo({ page: "page2" }),
       validate: true,
       appliedReservationsPerWeek: 5,
     });
@@ -888,7 +888,7 @@ describe("TimeSelector error summary", () => {
 
   test("lists the too short times", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build(), validate: true });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), validate: true });
     await user.click(within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 14 * 60)));
 
     const list = within(await findError(view)).getByRole("list", {
@@ -905,7 +905,7 @@ describe("TimeSelector error summary", () => {
     const user = userEvent.setup();
     const mondayOnly = OPEN_ALL_WEEK.filter(({ weekday }) => weekday === Weekday.Monday);
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2" }).build(),
+      application: applicationFilledUpTo({ page: "page2" }),
       validate: true,
       reservationUnitOpeningHours: mondayOnly,
     });
@@ -926,7 +926,7 @@ describe("TimeSelector calendar select", () => {
   test("last time slot should be converted from 24:00 to 0:00", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build(), onSubmit });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }), onSubmit });
     const select = within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 24 * 60 - STEP));
     await user.click(select);
     const btn = view.getByRole("button", { name: "submit" });
@@ -943,13 +943,13 @@ describe("TimeSelector priority select", () => {
   }
 
   test("should preselect primary time", () => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     expect(priorityRadio(view, "primary")).toBeChecked();
     expect(priorityRadio(view, "secondary")).not.toBeChecked();
   });
   test("priority select can be changed", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     await user.click(priorityRadio(view, "secondary"));
     expect(priorityRadio(view, "secondary")).toBeChecked();
     expect(priorityRadio(view, "primary")).not.toBeChecked();
@@ -1011,7 +1011,7 @@ function getPickedLabel(form: HTMLElement, label: string): string {
 describe("TimeSelector form alternative", () => {
   test("has a skip link from the calendar that opens the form tab and moves the focus to its first field", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     expect(view.queryByTestId("time-selector__form-0")).not.toBeInTheDocument();
     const link = view.getByRole("link", { name: "application:TimeSelector.skipToForm" });
     expect(link).toHaveAttribute("href", "#time-selector__form-0");
@@ -1029,7 +1029,7 @@ describe("TimeSelector form alternative", () => {
   test("moves the focus to the day field also when it is disabled, because no weekday is open", async () => {
     const user = userEvent.setup();
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page2" }).build(),
+      application: applicationFilledUpTo({ page: "page2" }),
       reservationUnitOpeningHours: [],
     });
 
@@ -1042,7 +1042,7 @@ describe("TimeSelector form alternative", () => {
 
   test("names the priority and the problem of each listed time in text, not only in colour", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     // The mock has a long enough primary time on Wednesday. Add a too short secondary one on Friday.
     await user.click(view.getByRole("radio", { name: "application:Page2.priorityLabels.secondary" }));
     await user.click(within(getGrid(view)).getByLabelText(cellName("open", Weekday.Friday, 12 * 60)));
@@ -1065,7 +1065,7 @@ describe("TimeSelector form alternative", () => {
 
   test("gives screen readers the long weekday name when the list shows the short one", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     // With the mock's Wednesday time, these make six times, so the list shows short weekday names.
     const addedDayList = [Weekday.Monday, Weekday.Tuesday, Weekday.Thursday, Weekday.Friday, Weekday.Saturday];
     for (const day of addedDayList) {
@@ -1108,7 +1108,7 @@ describe("TimeSelector form alternative", () => {
   test("a time can be removed with the form", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build(), onSubmit });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), onSubmit });
     const form = await openFormTab(view);
 
     await user.click(within(form).getByRole("button", { name: /application:TimeSelector\.form\.removeTime/ }));
@@ -1258,7 +1258,7 @@ describe("TimeSelector with several reservation units", () => {
 
   test("a too short time is marked in the list too", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     await user.click(within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 14 * 60)));
 
     const items = within(await openFormTab(view)).getAllByRole("listitem");
@@ -1287,7 +1287,7 @@ describe("TimeSelector form focus", () => {
     [FORM_FROM, hhmm(9 * 60)],
     [FORM_TO, hhmm(11 * 60)],
   ])("keeps the focus on the %s select after a pick", async (label, option) => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     const form = await openFormTab(view);
     await selectOption(within(form), label, option);
     expect(within(form).getByLabelText(label, { selector: "button" })).toHaveFocus();

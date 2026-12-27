@@ -78,7 +78,7 @@ vi.mock("next/router", () => ({
 }));
 
 function customRender({
-  application = applicationFilledUpTo({ page: "page2" }).build(),
+  application = applicationFilledUpTo({ page: "page2" }),
 }: { application?: ApplicationMock } = {}): ReturnType<typeof render> {
   const mocks = createGraphQLMocks();
   return render(
@@ -147,7 +147,7 @@ describe("Application Page2", () => {
   });
 
   test("submit button is disabled without selection", async () => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     const nextButton = await view.findByRole("button", {
       name: "application:navigation.continue",
     });
@@ -180,14 +180,14 @@ const ERROR_TEXTS = 3;
 // errors require form context so have to test on this level
 describe("Application page2 validation errors", () => {
   test("no error messages by default", () => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     const validationErrors = view.queryAllByText(/application:validation/);
     expect(validationErrors).toHaveLength(0);
   });
 
   test("error message should be shown if times are not long enough", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     await user.click(tuesdayCell(view, "14:00"));
     expect(
       view.getByRole("link", { name: "foobar: application:validation.calendar.tooShortTitle" })
@@ -211,7 +211,7 @@ describe("Application page2 validation errors", () => {
 
   test("error message should disappear if times are long enough", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     await user.click(tuesdayCell(view, "14:00"));
     expect(view.queryAllByText(/application:validation/)).toHaveLength(ERROR_TEXTS);
     // 14:00 to 16:00 is two hours
@@ -221,7 +221,7 @@ describe("Application page2 validation errors", () => {
 
   test("two disjointed time ranges are too short", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     await user.click(tuesdayCell(view, "14:00"));
     await user.click(tuesdayCell(view, "16:00"));
     expect(view.queryAllByText(/application:validation/)).toHaveLength(ERROR_TEXTS);
@@ -229,7 +229,7 @@ describe("Application page2 validation errors", () => {
 
   test("submit button should be disabled if there are errors", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     await user.click(tuesdayCell(view, "14:00"));
     expect(view.queryAllByText(/application:validation/)).toHaveLength(ERROR_TEXTS);
     expect(view.getByRole("button", { name: "application:navigation.continue" })).toBeDisabled();
@@ -242,7 +242,7 @@ describe("Application page2 validation errors", () => {
 describe("Application page2 unsaved changes", () => {
   test("shows the page 1 summary for each section", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }) });
     expect(view.getAllByRole("heading", { name: "applicationSectionSummary:title" })).toHaveLength(1);
     // only the first section is open by default. Open the others.
     const [, ...closedSections] = view.getAllByRole("button", { name: "foobar" });
@@ -272,7 +272,7 @@ describe("Application page2 unsaved changes", () => {
 
   test("asks to confirm before the user leaves with unsaved changes", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     await user.click(tuesdayCell(view, "14:00"));
     await user.click(view.getByRole("button", { name: "common:prev" }));
     expect(confirm).toHaveBeenCalledWith("common:unsavedChangesConfirm");
@@ -283,7 +283,7 @@ describe("Application page2 unsaved changes", () => {
 
   test("does not ask to confirm when the user saves with next", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     // 14:00 to 16:00 is two hours, so the form is valid
     await user.click(tuesdayCell(view, "14:00"));
     await sweepDown(user, view, "14:15", 6);

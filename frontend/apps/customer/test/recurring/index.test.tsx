@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { vi, describe, test, expect, afterEach, beforeEach } from "vitest";
 import { ApplicationRoundStatusChoice } from "@gql/gql-types";
 import RecurringLander from "@/pages/recurring";
-import { ApplicationRoundBuilder } from "@test/application-round.mocks";
+import { createMockApplicationRound } from "@test/application-round.mocks";
 
 beforeEach(() => {
   vi.useFakeTimers({
@@ -33,18 +33,21 @@ describe("RecurringLander", () => {
 
   test("should render recurring lander with only active roudns", () => {
     const rounds = [
-      new ApplicationRoundBuilder({ pk: 1 })
-        .withApplicationPeriod({ beginsAt: new Date("2024-04-01"), endsAt: new Date("2024-05-01") })
-        .with({ status: ApplicationRoundStatusChoice.Open })
-        .build(),
-      new ApplicationRoundBuilder({ pk: 2 })
-        .withApplicationPeriod({ beginsAt: new Date("2024-01-01"), endsAt: new Date("2024-02-01") })
-        .with({ status: ApplicationRoundStatusChoice.Open })
-        .build(),
-      new ApplicationRoundBuilder({ pk: 3 })
-        .withApplicationPeriod({ beginsAt: new Date("2024-02-01"), endsAt: new Date("2024-03-01") })
-        .with({ status: ApplicationRoundStatusChoice.Open })
-        .build(),
+      createMockApplicationRound({
+        pk: 1,
+        applicationPeriod: { beginsAt: new Date("2024-04-01"), endsAt: new Date("2024-05-01") },
+        status: ApplicationRoundStatusChoice.Open,
+      }),
+      createMockApplicationRound({
+        pk: 2,
+        applicationPeriod: { beginsAt: new Date("2024-01-01"), endsAt: new Date("2024-02-01") },
+        status: ApplicationRoundStatusChoice.Open,
+      }),
+      createMockApplicationRound({
+        pk: 3,
+        applicationPeriod: { beginsAt: new Date("2024-02-01"), endsAt: new Date("2024-03-01") },
+        status: ApplicationRoundStatusChoice.Open,
+      }),
     ];
     const view = render(<RecurringLander applicationRounds={rounds} />);
     expect(view.getByRole("heading", { name: "recurringLander:heading" })).toBeInTheDocument();
@@ -70,18 +73,21 @@ describe("RecurringLander", () => {
 
   test("should render recurring lander with one of each status", () => {
     const rounds = [
-      new ApplicationRoundBuilder({ pk: 1 })
-        .withApplicationPeriod({ beginsAt: new Date("2024-04-01"), endsAt: new Date("2024-05-01") })
-        .with({ status: ApplicationRoundStatusChoice.Upcoming })
-        .build(),
-      new ApplicationRoundBuilder({ pk: 2 })
-        .withApplicationPeriod({ beginsAt: new Date("2024-01-01"), endsAt: new Date("2024-02-01") })
-        .with({ status: ApplicationRoundStatusChoice.Handled })
-        .build(),
-      new ApplicationRoundBuilder({ pk: 3 })
-        .withApplicationPeriod({ beginsAt: new Date("2024-02-01"), endsAt: new Date("2024-03-01") })
-        .with({ status: ApplicationRoundStatusChoice.Open })
-        .build(),
+      createMockApplicationRound({
+        pk: 1,
+        applicationPeriod: { beginsAt: new Date("2024-04-01"), endsAt: new Date("2024-05-01") },
+        status: ApplicationRoundStatusChoice.Upcoming,
+      }),
+      createMockApplicationRound({
+        pk: 2,
+        applicationPeriod: { beginsAt: new Date("2024-01-01"), endsAt: new Date("2024-02-01") },
+        status: ApplicationRoundStatusChoice.Handled,
+      }),
+      createMockApplicationRound({
+        pk: 3,
+        applicationPeriod: { beginsAt: new Date("2024-02-01"), endsAt: new Date("2024-03-01") },
+        status: ApplicationRoundStatusChoice.Open,
+      }),
     ];
     const view = render(<RecurringLander applicationRounds={rounds} />);
     expect(view.getByRole("heading", { name: "recurringLander:heading" })).toBeInTheDocument();

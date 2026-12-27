@@ -5,7 +5,8 @@ import type { OptionsListT, OptionT } from "ui/src/modules/search";
 import { ApplicationFormType } from "@gql/gql-types";
 import { SEASONAL_SELECTED_PARAM_KEY } from "@/hooks/useReservationUnitList";
 import Page1 from "@/pages/applications/[id]/page1";
-import { ApplicationBuilder, applicationFilledUpTo } from "@test/application.mocks";
+import { createMockPriceOption } from "@test/application-section.mocks";
+import { applicationFilledUpTo, createMockApplication } from "@test/application.mocks";
 import type { ApplicationMock } from "@test/application.mocks";
 import { createGraphQLMocks } from "@test/gql.mocks";
 import { createOptionMock } from "@test/test.gql.utils";
@@ -84,7 +85,7 @@ vi.mock("next/router", () => ({
 }));
 
 function customRender({
-  application = new ApplicationBuilder().build(),
+  application = createMockApplication(),
   priceOptionList = [],
 }: {
   application?: ApplicationMock;
@@ -161,14 +162,12 @@ describe("Page1 common to all funnel pages", () => {
 
 describe("Page1 sports form", () => {
   test("shows the sports fields only on the sports form", () => {
-    const defaultView = customRender({ application: applicationFilledUpTo({ page: "page1" }).build() });
+    const defaultView = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
     expect(defaultView.queryByRole("textbox", { name: "application:Page1.leagueLevel" })).not.toBeInTheDocument();
     defaultView.unmount();
 
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page1" })
-        .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
-        .build(),
+      application: applicationFilledUpTo({ page: "page1", round: { applicationForm: ApplicationFormType.SportsForm } }),
     });
     const section = within(view.getByTestId("application__applicationSection_0"));
     expect(section.getByRole("heading", { name: "application:Page1.sportSubHeading" })).toBeInTheDocument();
@@ -179,9 +178,7 @@ describe("Page1 sports form", () => {
 
   test("asks the sport as text when the other sport is selected", async () => {
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page1" })
-        .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
-        .build(),
+      application: applicationFilledUpTo({ page: "page1", round: { applicationForm: ApplicationFormType.SportsForm } }),
     });
     const section = within(view.getByTestId("application__applicationSection_0"));
 
@@ -192,9 +189,7 @@ describe("Page1 sports form", () => {
 
   test("selects the first participant gender in a new section", async () => {
     const view = customRender({
-      application: new ApplicationBuilder()
-        .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
-        .build(),
+      application: createMockApplication({ round: { applicationForm: ApplicationFormType.SportsForm } }),
     });
     const user = userEvent.setup();
     const firstSection = within(view.getByTestId("application__applicationSection_0"));
@@ -437,9 +432,10 @@ describe("Page1: price option", () => {
 
   test("shows at once that a saved price option is no longer offered", async () => {
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page1" })
-        .withEverySection((section) => section.withPriceOption({ pk: 99, nameFi: "Poistettu asiakasryhmä" }))
-        .build(),
+      application: applicationFilledUpTo({
+        page: "page1",
+        section: { priceOption: createMockPriceOption({ pk: 99, nameFi: "Poistettu asiakasryhmä" }) },
+      }),
       priceOptionList,
     });
     const section = view.getByTestId("application__applicationSection_0");

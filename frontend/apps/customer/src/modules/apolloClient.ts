@@ -5,7 +5,7 @@ import { relayStylePagination } from "@apollo/client/utilities";
 import type { FieldPolicy } from "@apollo/client";
 import { enchancedFetch, errorLink } from "@ui/modules/apollo/helpers";
 import { keepLoadedPages, keyArgsWithoutPaging } from "@ui/modules/apollo/pagination";
-import { SentryContextLink } from "@ui/modules/apollo/sentryLink";
+import { createSentryContextLink } from "@ui/modules/apollo/sentryLink";
 import { buildGraphQLUrl, getBrowserApiBaseUrl } from "@ui/modules/urlBuilder";
 import { env } from "@/env.mjs";
 
@@ -52,7 +52,7 @@ export function createApolloClient(ctx?: GetServerSidePropsContext) {
     fetch: enchancedFetch(ctx?.req),
   });
 
-  const sentryLink = new SentryContextLink();
+  const sentryLink = createSentryContextLink();
 
   return new ApolloClient({
     ssrMode: isServer,

@@ -19,8 +19,10 @@ import type {
   ReservationUnitNode,
   UpdateApplicationMutation,
 } from "@gql/gql-types";
-import { ApplicationRoundBuilder } from "./application-round.mocks";
-import { ApplicationSectionBuilder } from "./application-section.mocks";
+import { createMockApplicationRound } from "./application-round.mocks";
+import type { ApplicationRoundMockOptions } from "./application-round.mocks";
+import { createMockApplicationSection } from "./application-section.mocks";
+import type { ApplicationSectionMockOptions } from "./application-section.mocks";
 import type { CreateGraphQLMocksReturn } from "./test.gql.utils";
 
 export function createApplicationMutationMocks(): CreateGraphQLMocksReturn {
@@ -107,7 +109,6 @@ export type ApplicationMock = Omit<
 
 type ApplicationFields = Omit<ApplicationMock, "applicationSections" | "applicationRound">;
 type ApplicantFields = Omit<ApplicationFields, "id" | "pk" | "status">;
-type SectionConfigure = (section: ApplicationSectionBuilder) => ApplicationSectionBuilder;
 
 const EMPTY_APPLICANT: ApplicantFields = {
   applicantType: null,
@@ -151,98 +152,72 @@ const NONPROFIT_APPLICANT: ApplicantFields = {
   billingCity: "City FI",
 };
 
-/// Builds an application. By default it is an empty draft: no sections and no applicant.
+type ApplicationMockOptions = Partial<Omit<ApplicationFields, "pk">> &
+  Readonly<{
+    pk?: number;
+    /// The base date of the round and the section dates. The default is the start of today.
+    now?: Date;
+    /// One section with valid page 1 data for each item. The section pks are 1, 2, 3 and so on, in this order.
+    sectionList?: ReadonlyArray<ApplicationSectionMockOptions>;
+    /// Fills the applicant with valid page 3 data for a nonprofit. The fields given here change single fields.
+    applicant?: Partial<ApplicantFields>;
+    round?: Omit<ApplicationRoundMockOptions, "now">;
+  }>;
+
+/// Creates an application. By default it is an empty draft: no sections and no applicant.
 /// This is what page 1 shows for a new application.
-/// A method exists only for a change that touches more than one field, or a change that must keep fields in step.
-/// Use `with` for a change to one field.
+/// An option exists only for a change that touches more than one field, or a change that must keep fields in step.
+/// Give the field itself for a change to one field.
 ///
 /// @example
-/// new ApplicationBuilder()
-///   .withSection((section) => section.withReservationUnitOptions({ count: 2 }).withSuitableTimeRange())
-///   .withApplicant({ applicantType: ReserveeType.Individual })
-///   .withRound((round) => round.with({ applicationForm: ApplicationFormType.SportsForm }))
-///   .build();
-export class ApplicationBuilder {
-  private readonly now: Date;
-  private application: ApplicationFields;
-  private readonly sectionList: ApplicationSectionBuilder[] = [];
-  private readonly round: ApplicationRoundBuilder;
-
-  /// @param now the base date of the round and the section dates. The default is the start of today.
-  constructor({ pk = 1, now = startOfToday() }: { pk?: number; now?: Date } = {}) {
-    this.now = now;
-    this.application = {
-      id: createNodeId("ApplicationNode", pk),
-      pk,
-      status: ApplicationStatusChoice.Draft,
-      ...EMPTY_APPLICANT,
-    };
-    this.round = new ApplicationRoundBuilder({ now });
-  }
-
-  /// Adds a section with valid page 1 data. The section pks are 1, 2, 3 and so on, in the order they are added.
-  withSection(configure: SectionConfigure = (section) => section): this {
-    const section = new ApplicationSectionBuilder({ pk: this.sectionList.length + 1, now: this.now });
-    configure(section);
-    this.sectionList.push(section);
-    return this;
-  }
-
-  /// Changes every section that is already added.
-  withEverySection(configure: SectionConfigure): this {
-    for (const section of this.sectionList) {
-      configure(section);
-    }
-    return this;
-  }
-
-  /// Fills the applicant with valid page 3 data for a nonprofit. The overrides change single fields.
-  withApplicant(overrides: Partial<ApplicantFields> = {}): this {
-    return this.with({ ...NONPROFIT_APPLICANT, ...overrides });
-  }
-
-  withRound(configure: (round: ApplicationRoundBuilder) => ApplicationRoundBuilder): this {
-    configure(this.round);
-    return this;
-  }
-
-  /// Marks the application as sent, as after page 4.
-  sent(): this {
-    return this.with({ status: ApplicationStatusChoice.Received });
-  }
-
-  with(overrides: Partial<ApplicationFields>): this {
-    this.application = { ...this.application, ...overrides };
-    return this;
-  }
-
-  /// Returns a new object on each call. A later change to the builder does not change an object that is already built.
-  build(): ApplicationMock {
-    return {
-      ...this.application,
-      applicationSections: this.sectionList.map((section) => section.build()),
-      applicationRound: this.round.build(),
-    };
-  }
+/// createMockApplication({
+///   sectionList: [{ reservationUnitOptionCount: 2, suitableTimeRangeList: [{}] }],
+///   applicant: { applicantType: ReserveeType.Individual },
+///   round: { applicationForm: ApplicationFormType.SportsForm },
+/// });
+export function createMockApplication({
+  pk = 1,
+  now = startOfToday(),
+  sectionList = [],
+  applicant,
+  round = {},
+  ...overrides
+}: ApplicationMockOptions = {}): ApplicationMock {
+  return {
+    id: createNodeId("ApplicationNode", pk),
+    pk,
+    status: ApplicationStatusChoice.Draft,
+    ...(applicant == null ? EMPTY_APPLICANT : { ...NONPROFIT_APPLICANT, ...applicant }),
+    ...overrides,
+    applicationSections: sectionList.map((section, i) => createMockApplicationSection({ ...section, pk: i + 1, now })),
+    applicationRound: createMockApplicationRound({ ...round, now }),
+  };
 }
 
 /// An application with valid data on every page up to and including `page`. Each section gets the same data.
-/// Page 4 has no data of its own. Call `sent()` on the result for an application that the user has sent.
+/// Page 4 has no data of its own. Give `status: ApplicationStatusChoice.Received` for an application that the user
+/// has sent.
+///
+/// @param section changes every section. Page 2 and later add one suitable time range, unless the section gives its own.
+/// @param applicant changes single fields of the applicant. Page 3 fills the applicant also without it.
 export function applicationFilledUpTo({
   page,
   sectionCount = 1,
-  now,
-}: {
-  page: "page1" | "page2" | "page3";
-  sectionCount?: number;
-  now?: Date;
-}): ApplicationBuilder {
-  const builder = new ApplicationBuilder({ now });
-  for (let i = 0; i < sectionCount; i++) {
-    builder.withSection((section) => (page === "page1" ? section : section.withSuitableTimeRange()));
-  }
-  if (page === "page3") {
-    builder.withApplicant();
-  }
-  return builder;
+  section = {},
+  applicant,
+  ...options
+}: Omit<ApplicationMockOptions, "sectionList" | "applicant"> &
+  Readonly<{
+    page: "page1" | "page2" | "page3";
+    sectionCount?: number;
+    section?: ApplicationSectionMockOptions;
+    applicant?: Partial<ApplicantFields>;
+  }>): ApplicationMock {
+  const filledSection: ApplicationSectionMockOptions =
+    page === "page1" ? section : { suitableTimeRangeList: [{}], ...section };
+  return createMockApplication({
+    ...options,
+    sectionList: Array.from({ length: sectionCount }, () => filledSection),
+    applicant: page === "page3" ? (applicant ?? {}) : applicant,
+  });
 }
