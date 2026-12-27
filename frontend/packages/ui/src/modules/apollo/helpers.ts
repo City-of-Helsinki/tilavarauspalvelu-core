@@ -461,7 +461,7 @@ export function logGraphQLError(error: QueryErrorT, operation?: Operation): void
         }
         // NOTE in case we have multiple errors in the response this will create separate buckets for those
         const apiErrorCodes = error.details.flatMap((e) => extractErrorCode(e));
-        const codes = new Set(apiErrorCodes).keys().toArray();
+        const codes = [...new Set(apiErrorCodes)];
         context.extra = {
           details: JSON.stringify(error),
         };
@@ -657,7 +657,7 @@ function transformApolloError(error: ApolloError): QueryErrorT {
   }
   const gqlErrors = getApiErrors(error);
   if (gqlErrors.length > 0) {
-    const codes = new Set(gqlErrors.map((e) => e.code)).keys().toArray();
+    const codes = [...new Set(gqlErrors.map((e) => e.code))];
     const hasCode = codes.some((x) => x !== "UNKNOWN");
     const message = hasCode ? `Graphql VALIDATION errors: ${codes.join(",")}` : error.message;
     return {
