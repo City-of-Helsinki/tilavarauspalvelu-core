@@ -63,7 +63,7 @@ const ActionBar = styled(Header.ActionBar)`
 `;
 
 const NavigationMenuWrapper = styled.div`
-  span:has(.active) {
+  span.active-wrapper {
     font-weight: bold !important;
 
     /* using box-shadow for a bottom border inside of the element, without affecting text positioning */
@@ -233,6 +233,7 @@ function NavigationLink({
       aria-label={t(title)}
       active={isActive}
       className={isActive ? "active" : ""}
+      wrapperClassName={isActive ? "active-wrapper" : ""}
       count={shouldDisplayCount ? count : undefined}
       aria-current={isActive}
     />

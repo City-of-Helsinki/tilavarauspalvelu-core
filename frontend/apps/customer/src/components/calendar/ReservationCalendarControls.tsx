@@ -82,7 +82,6 @@ const Content = styled.div<{ $isAnimated: boolean }>`
 
 const PriceWrapper = styled.div`
   display: grid;
-  grid-template-columns: subgrid;
 `;
 
 const Price = styled.div`

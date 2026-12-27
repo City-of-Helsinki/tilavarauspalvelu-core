@@ -7,4 +7,9 @@
   --link-visited-color: #551a8b;
   --spacing-none: 0;
   --tilavaraus-stack-popup-menu: 501;
+  /* HDS colours with transparency. The supported browsers lack rgb(from ...), so the values copy the HDS tokens. */
+  --color-bus-dark-alpha-60: rgb(0 0 94 / 0.6);
+  --color-engel-dark-alpha-75: rgb(219 192 48 / 0.75);
+  --color-black-alpha-10: rgb(0 0 0 / 0.1);
+  --color-black-alpha-50: rgb(0 0 0 / 0.5);
 }

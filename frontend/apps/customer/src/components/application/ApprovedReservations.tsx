@@ -101,11 +101,9 @@ export const BREAKPOINT = breakpoints.m;
 
 // Tables can't do horizontal scroll without wrapping the table in a div
 // NOTE HDS Table can't be styled so have to wrap it in an extra div.
-// NOTE hide-on-desktop and hide-on-mobile function differently
-// - hide-on-desktop hides only the element
-// - hide-on-mobile hides the whole cell
-// They are used for different use cases (e.g. on mobile empty cells create extra gaps)
-const TableWrapper = styled.div`
+// NOTE hide-on-desktop hides only the element. $mobileHiddenColumnList hides whole cells,
+// because on mobile an empty cell adds an extra gap to the card.
+const TableWrapper = styled.div<{ $mobileHiddenColumnList: ReadonlyArray<number> }>`
   /* Mobile uses cards, so no horizontal scroll */
   @media (min-width: ${BREAKPOINT}) {
     /* NOTE this requires using buttons (or other elements with padding) on every row */
@@ -186,14 +184,12 @@ const TableWrapper = styled.div`
         &:empty {
           display: none;
         }
-
-        /* remove the whole td element if the child is hidden
-         * NOTE this will remove the element if any child is hidden */
-
-        &:has(.hide-on-mobile) {
-          display: none;
-        }
       }
+
+      ${({ $mobileHiddenColumnList }) =>
+        $mobileHiddenColumnList
+          .map((column) => `& > tbody > tr > td:nth-child(${column}) { display: none; }`)
+          .join("\n")}
 
       /* stylelint-enable no-descending-specificity */
     }
@@ -208,6 +204,11 @@ const MarginHeader = styled(H3)`
     margin-bottom: var(--spacing-s);
   }
 `;
+
+// The positions of the columns, counted from 1 as in nth-child.
+function getColumnPositionList(cols: ReadonlyArray<{ key: string }>, keyList: ReadonlyArray<string>): number[] {
+  return cols.flatMap((col, index) => (keyList.includes(col.key) ? [index + 1] : []));
+}
 
 function getAesReservationUnits(aes: ApplicationSectionT) {
   return filterNonNullable(
@@ -430,9 +431,7 @@ function ReservationSeriesTable({
       key: "dateOfWeek",
       headerName: t("common:day"),
       isSortable: false,
-      transform: ({ dateOfWeek }: ReservationSeriesTableElem) => (
-        <IconTextWrapper className="hide-on-mobile">{dateOfWeek}</IconTextWrapper>
-      ),
+      transform: ({ dateOfWeek }: ReservationSeriesTableElem) => <IconTextWrapper>{dateOfWeek}</IconTextWrapper>,
     },
     {
       key: "time",
@@ -481,7 +480,7 @@ function ReservationSeriesTable({
 
   return (
     <>
-      <TableWrapper>
+      <TableWrapper $mobileHiddenColumnList={getColumnPositionList(cols, ["dateOfWeek"])}>
         <Table variant="light" indexKey="pk" rows={reservationUnits} cols={cols} />
       </TableWrapper>
       <Dialog
@@ -785,9 +784,7 @@ function ReservationsTable({
       key: "dayOfWeek",
       headerName: t("common:day"),
       isSortable: false,
-      transform: ({ dayOfWeek }: ReservationsTableElem) => (
-        <IconTextWrapper className="hide-on-mobile">{dayOfWeek}</IconTextWrapper>
-      ),
+      transform: ({ dayOfWeek }: ReservationsTableElem) => <IconTextWrapper>{dayOfWeek}</IconTextWrapper>,
     },
     {
       key: "time",
@@ -860,8 +857,6 @@ function ReservationsTable({
           title={
             isCancellableReason === "" ? t("common:cancel") : t(`reservation:modifyTimeReasons.${isCancellableReason}`)
           }
-          // Corresponding mobile menu is on the first row
-          className="hide-on-mobile"
         >
           {t("common:cancel")}
         </Button>
@@ -869,8 +864,9 @@ function ReservationsTable({
     },
   ];
 
+  // The first cell shows the day and has the mobile menu, which replaces the cancel button.
   return (
-    <TableWrapper>
+    <TableWrapper $mobileHiddenColumnList={getColumnPositionList(cols, ["dayOfWeek", "cancelButton"])}>
       <Table variant="light" indexKey="date" rows={reservations} cols={cols} />
     </TableWrapper>
   );

@@ -44,7 +44,6 @@ const IconListWrapper = styled.ul`
   padding: 0;
   margin: 0;
 
-  grid-row: subgrid;
   grid-column: 1 / -1;
   grid-template-columns: auto;
   @media (min-width: ${breakpoints.m}) {

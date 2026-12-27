@@ -5,14 +5,10 @@ import styled from "styled-components";
 import { Flex, toggleButtonCss } from "../styled";
 import { Popover } from "./Popover";
 
-const Menu = styled(Flex).attrs({ $gap: "none" })`
+const Menu = styled(Flex).attrs({ $gap: "none" })<{ $hasDisabledItem: boolean }>`
   background-color: white;
   padding: 0;
-
-  border: 1px solid var(--color-black-50);
-  :not(:has(> button:disabled)) {
-    border: 1px solid var(--color-black);
-  }
+  border: 1px solid ${({ $hasDisabledItem }) => ($hasDisabledItem ? "var(--color-black-50)" : "var(--color-black)")};
 `;
 
 const ListButton = styled.button`
@@ -73,7 +69,7 @@ export function PopupMenu({ items, style, className }: PopupMenuProps): React.Re
         )}
       >
         {(close) => (
-          <Menu>
+          <Menu $hasDisabledItem={items.some((i) => i.disabled)}>
             {items.map((i) => (
               <ListButton
                 key={i.name}

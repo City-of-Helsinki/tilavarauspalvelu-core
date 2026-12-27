@@ -36,7 +36,7 @@ const Wrapper = styled.div`
         }
       }
 
-      span:has(.active) {
+      span.active-wrapper {
         /* using box-shadow for a bottom border inside of the element, without affecting text positioning */
         box-shadow: 0 -4px 0 0 var(--color-black) inset;
         ${fontMedium}
@@ -102,7 +102,7 @@ const Wrapper = styled.div`
       &:first-child {
         display: none;
       }
-      &:has(.active) {
+      a.active {
         ${fontBold}
       }
       &:hover,
@@ -201,6 +201,7 @@ function NavigationMenu({ user }: { user: CurrentUserQuery["currentUser"] }) {
           return undefined;
         }
         const localisationString = i18n.language === "fi" ? "" : getLocalizationLang(i18n.language);
+        const isActive = checkActive(pathname, item.routes, item.exact ?? false);
 
         return (
           <Header.Link
@@ -210,8 +211,9 @@ function NavigationMenu({ user }: { user: CurrentUserQuery["currentUser"] }) {
               getLocalizationLang(i18n.language) === "fi" ? item.routes[0] : `/${localisationString}${item.routes[0]}`
             }
             onClick={handleClick}
-            className={checkActive(pathname, item.routes, item.exact ?? false) ? "active" : ""}
-            aria-current={checkActive(pathname, item.routes, item.exact ?? false)}
+            className={isActive ? "active" : ""}
+            wrapperClassName={isActive ? "active-wrapper" : ""}
+            aria-current={isActive}
           />
         );
       })}

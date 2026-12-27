@@ -3,7 +3,7 @@ import { Controller, useFieldArray } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { Button, ButtonVariant, Checkbox, IconMinus, IconPlus } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 import { logError } from "@ui/modules/errors";
 import { IconButton } from "ui/src/components";
 import { TimeInput } from "ui/src/components/form/TimeInput";
@@ -13,96 +13,90 @@ import { Accordion } from "@/components/Accordion";
 import { getTranslatedError } from "@/modules/helpers";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 
+/*
+ * The labels, inputs and error messages of the time inputs are items of this grid (display: contents).
+ * So the inputs, the day label and the controls line up in the same grid row.
+ * Each time input has its own grid areas: l = label, i = input, e = error, then the slot (0 or 1)
+ * and b = begin or e = end. For example "i1e" is the input of the end time of the second slot.
+ */
 const SeasonRowWrapper = styled.div`
   display: grid;
+  gap: 0;
 
   /* mobile layout is row heavy */
   grid-template-areas:
     "day day"
-    "a0 a0"
-    "a0 a0"
-    "a0 a0"
-    "a1 a1"
-    "a1 a1"
-    "a1 a1"
-    "controls controls"
-    "controls controls";
-
+    "l0b l0e"
+    "i0b i0e"
+    "e0b e0e"
+    "l1b l1e"
+    "i1b i1e"
+    "e1b e1e"
+    "c0 c1";
   grid-template-columns: repeat(2, auto);
-  /* stylelint-disable-next-line declaration-block-no-redundant-longhand-properties */
-  grid-template-rows:
-    [day] auto
-    [a0] auto auto auto
-    [a1] auto auto auto
-    [controls] auto auto;
-
-  /* can't use gap because it applies to invisible columns also so it creates 3 x gap for some columns
-   * can't use row gap either because that creates weird 1rem spacing on mobile
-   */
-  gap: 0;
 
   /* difference between xl and l is huge, but l is not enough here
    * container query or responsive grid would fix the responsiveness */
   @media (min-width: ${breakpoints.xl}) {
-    grid-template-areas:
-      ".   a0 a0 . a1 a1 . ."
-      "day a0 a0 b a1 a1 controls controls"
-      ".   a0 a0 . a1 a1 . .";
-
-    /* three rows used by the subgrid, label + content + error */
-    grid-template-rows: auto auto 1fr;
-
-    /* stylelint-disable-next-line declaration-block-no-redundant-longhand-properties */
-    grid-template-columns:
-      [day] 11ch
-      [a0] min-content
-      [a0] min-content
-      [b] min-content
-      [a1] min-content
-      [a1] min-content
-      [controls] max-content
-      [controls] max-content;
+    /* three rows: label + input + error */
+    grid-template:
+      ".   l0b l0e .   l1b l1e .        .       " auto
+      "day i0b i0e and i1b i1e c0  c1      " auto
+      ".   e0b e0e .   e1b e1e .        .       " 1fr
+      / 11ch min-content min-content min-content min-content min-content max-content max-content;
   }
 `;
 
-const SeasonalTimeWrapper = styled.div`
-  align-items: start;
-  display: grid;
-  grid: subgrid / subgrid;
-  grid-area: a;
+type TimeSlotProps = { $slot: number; $side: "b" | "e" };
 
-  /* use more margin instead of gap because we have invisible columns (mobile is vertical layout) */
-  margin-bottom: var(--spacing-s);
-  column-gap: var(--spacing-2-xs);
+const StyledTimeInput = styled(TimeInput)<TimeSlotProps>`
+  && {
+    display: contents;
 
-  @media (min-width: ${breakpoints.xl}) {
-    grid-column-end: unset;
-    grid-row: 1 / -1;
-    margin: 0 var(--spacing-m);
+    /* the space between the begin and end inputs, and on xl around each slot */
+    --margin-left: 0px;
+    --margin-right: ${({ $side }) => ($side === "b" ? "var(--spacing-2-xs)" : "0px")};
+    @media (min-width: ${breakpoints.xl}) {
+      --margin-left: ${({ $side }) => ($side === "b" ? "var(--spacing-m)" : "0px")};
+      --margin-right: ${({ $side }) => ($side === "b" ? "var(--spacing-2-xs)" : "var(--spacing-m)")};
+    }
   }
-`;
 
-const StyledTimeInput = styled(TimeInput)`
-  & {
-    display: grid;
-    grid: subgrid / subgrid;
-    grid-row-end: span 3;
+  && > * {
+    margin-left: var(--margin-left);
+    margin-right: var(--margin-right);
+  }
+
+  & > label {
+    grid-area: ${({ $slot, $side }) => `l${$slot}${$side}`};
+  }
+
+  /* "&&" beats the TimeInput styles. A percentage width keeps the column as narrow as the min-width. */
+  && > input {
+    grid-area: ${({ $slot, $side }) => `i${$slot}${$side}`};
+    width: calc(100% - var(--margin-left) - var(--margin-right));
 
     /* increase min-width for error message */
+    min-width: 11ch;
+  }
 
-    & > input {
-      min-width: 11ch;
+  & > :nth-child(3) {
+    grid-area: ${({ $slot, $side }) => `e${$slot}${$side}`};
+  }
+
+  /* the space before the second slot on mobile */
+  ${({ $slot }) => ($slot === 1 ? "& > label { margin-top: var(--spacing-s); }" : "")}
+
+  @media (min-width: ${breakpoints.xl}) {
+    & > label {
+      margin-top: 0;
     }
   }
 `;
 
-// first row is for input labels, align this with the input field itself
-const alignToInput = css`
-  grid-row-start: 2;
-  align-self: center;
-`;
 const AndSpan = styled.span`
-  ${alignToInput};
+  grid-area: and;
+  align-self: center;
   display: none;
   @media (min-width: ${breakpoints.xl}) {
     display: inline-block;
@@ -111,23 +105,41 @@ const AndSpan = styled.span`
 
 const DayLabel = styled.span`
   ${fontBold}
-  ${alignToInput}
-  font-size: var(--fontsize-body-xl);
   grid-area: day;
+  align-self: center;
+  font-size: var(--fontsize-body-xl);
   margin-bottom: var(--spacing-xs);
   @media (min-width: ${breakpoints.xl}) {
     margin-bottom: 0;
   }
 `;
 
+// The checkbox and the button are items of the row grid, in the areas c0 and c1.
 const Controls = styled.div`
-  grid-area: controls;
-  display: grid;
-  padding-bottom: 0.25rem;
-  grid: subgrid / subgrid;
-  align-items: center;
-  gap: var(--spacing-m);
-  justify-content: space-between;
+  display: contents;
+
+  & > * {
+    align-self: center;
+    margin-top: var(--spacing-s);
+    margin-bottom: var(--spacing-s);
+    padding-bottom: 0.25rem;
+  }
+
+  & > :first-child {
+    grid-area: c0;
+    margin-right: var(--spacing-m);
+  }
+
+  & > :last-child {
+    grid-area: c1;
+  }
+
+  @media (min-width: ${breakpoints.xl}) {
+    & > * {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+  }
 
   /* hack to get the IconButton to bottom align */
 
@@ -186,40 +198,42 @@ function SeasonRow({
         return (
           <Fragment key={time.id}>
             {i > 0 && <AndSpan>{t("common:and")}</AndSpan>}
-            <SeasonalTimeWrapper style={{ gridArea: `a${i}` }}>
-              <Controller
-                control={control}
-                name={`seasons.${index}.reservableTimes.${i}.begin`}
-                render={({ field: { onBlur, ...field } }) => (
-                  <StyledTimeInput
-                    {...field}
-                    onBlur={async () => {
-                      onBlur();
-                      await trigger();
-                    }}
-                    disabled={isClosed}
-                    label={t("reservationUnitEditor:label.openingTime")}
-                    error={getTranslatedError(t, errors.seasons?.[index]?.reservableTimes?.[i]?.begin?.message)}
-                  />
-                )}
-              />
-              <Controller
-                control={control}
-                name={`seasons.${index}.reservableTimes.${i}.end`}
-                render={({ field: { onBlur, ...field } }) => (
-                  <StyledTimeInput
-                    {...field}
-                    onBlur={async () => {
-                      onBlur();
-                      await trigger();
-                    }}
-                    disabled={isClosed}
-                    label={t("reservationUnitEditor:label.closingTime")}
-                    error={getTranslatedError(t, errors.seasons?.[index]?.reservableTimes?.[i]?.end?.message)}
-                  />
-                )}
-              />
-            </SeasonalTimeWrapper>
+            <Controller
+              control={control}
+              name={`seasons.${index}.reservableTimes.${i}.begin`}
+              render={({ field: { onBlur, ...field } }) => (
+                <StyledTimeInput
+                  $slot={i}
+                  $side="b"
+                  {...field}
+                  onBlur={async () => {
+                    onBlur();
+                    await trigger();
+                  }}
+                  disabled={isClosed}
+                  label={t("reservationUnitEditor:label.openingTime")}
+                  error={getTranslatedError(t, errors.seasons?.[index]?.reservableTimes?.[i]?.begin?.message)}
+                />
+              )}
+            />
+            <Controller
+              control={control}
+              name={`seasons.${index}.reservableTimes.${i}.end`}
+              render={({ field: { onBlur, ...field } }) => (
+                <StyledTimeInput
+                  $slot={i}
+                  $side="e"
+                  {...field}
+                  onBlur={async () => {
+                    onBlur();
+                    await trigger();
+                  }}
+                  disabled={isClosed}
+                  label={t("reservationUnitEditor:label.closingTime")}
+                  error={getTranslatedError(t, errors.seasons?.[index]?.reservableTimes?.[i]?.end?.message)}
+                />
+              )}
+            />
           </Fragment>
         );
       })}
