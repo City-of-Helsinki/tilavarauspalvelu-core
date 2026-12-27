@@ -34,8 +34,8 @@ export function ResourceEditor({ resourcePk, unitPk }: Props) {
       unitId: createNodeId("UnitNode", unitPk),
     },
     skip: !resourcePk || Number.isNaN(resourcePk),
-    onError: (e) => {
-      errorToast({ text: t("errors:errorFetchingData", { error: e }) });
+    onError: () => {
+      errorToast({ text: t("errors:errorFetchingData") });
     },
   });
 
