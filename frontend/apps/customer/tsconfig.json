@@ -25,7 +25,6 @@
     "next-env.d.ts",
     "vitest.d.ts",
     "next-i18next.config.cjs",
-    "prettier.config.mjs",
     "vitest.config.mts",
     "vitest.setup.ts",
     "stylelint.config.cjs",

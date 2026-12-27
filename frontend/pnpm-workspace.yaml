@@ -3,7 +3,6 @@ packages:
   - packages/*
 
 publicHoistPattern:
-  - "*prettier*"
   - "*import-in-the-middle*"
   - "*require-in-the-middle*"
   - "*hds*"
