@@ -19,8 +19,8 @@ import { formatters as getFormatters } from "ui/src/modules/number-formatters";
 import { AutoGrid, Flex, H5 } from "ui/src/styled";
 import { PaymentType, PriceUnit } from "@gql/gql-types";
 import { getTranslatedError } from "@/modules/helpers";
-import { isShownPaidPricing } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
+import { isShownPaidPricing } from "@/schemas";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { EditAccordion } from "./styled";
 
 const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {

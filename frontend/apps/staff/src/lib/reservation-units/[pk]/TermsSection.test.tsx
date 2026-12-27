@@ -3,8 +3,8 @@ import { useForm } from "react-hook-form";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 import { TermsSection } from "./TermsSection";
 
 const OPTIONS = {

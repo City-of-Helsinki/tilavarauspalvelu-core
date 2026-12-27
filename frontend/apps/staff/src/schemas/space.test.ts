@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SpaceUpdateSchema } from "./SpaceForm";
+import { SpaceUpdateSchema } from "./space";
 
 function createValidSpace(overrides: { surfaceArea?: number; maxPersons?: number } = {}) {
   return {

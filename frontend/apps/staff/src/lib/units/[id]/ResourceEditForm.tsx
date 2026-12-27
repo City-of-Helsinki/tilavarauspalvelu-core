@@ -3,8 +3,8 @@ import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "next-i18next/pages";
 import { ControlledTextInput } from "@ui/components/form/ControlledTextInput";
 import { getTranslatedError } from "@/modules/helpers";
+import type { ResourceUpdateForm } from "@/schemas";
 import { EditorColumns } from "./modules/resourceEditor";
-import type { ResourceUpdateForm } from "./modules/resourceEditor";
 import { ParentSelector } from "./ParentSelector";
 
 export function ResourceEditorFields({

@@ -6,8 +6,8 @@ import { addDays } from "date-fns";
 import { describe, expect, it } from "vitest";
 import { formatDate } from "ui/src/modules/date-utils";
 import { PaymentType, PriceUnit } from "@gql/gql-types";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 import { formatNetPrice, PricingSection } from "./PricingSection";
 import type { SalesItemOption, TaxLevelOption } from "./PricingSection";
 

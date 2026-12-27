@@ -19,7 +19,7 @@ import type { ReservableTimeSlots } from "ui/src/modules/suitableTimes";
 import { priorityKey, toAvailability } from "ui/src/modules/suitableTimes";
 import { formatClock, formatClockRange } from "ui/src/modules/time-helpers";
 import type { Weekday } from "@gql/gql-types";
-import type { ApplicationPage2FormValues, SuitableTimeRangeFormValues } from "./form";
+import type { ApplicationPage2FormValues, SuitableTimeRangeFormValues } from "@/modules/schemas/application";
 import {
   addTimeRange,
   findOutsideListed,

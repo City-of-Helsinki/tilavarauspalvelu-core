@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TextInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
-import { z } from "zod";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import { ControlledNumberInput } from "ui/src/components/form";
 import { ControlledSelect } from "ui/src/components/form/ControlledSelect";
@@ -14,6 +13,8 @@ import { mapParamToInteger, toNumber } from "ui/src/modules/helpers";
 import type { OptionsListT } from "ui/src/modules/search";
 import { AutoGrid, Flex } from "ui/src/styled";
 import { AccessType } from "@gql/gql-types";
+import { SeasonalSearchFormSchema } from "@/modules/schemas/seasonalSearch";
+import type { SeasonalSearchFormValues } from "@/modules/schemas/seasonalSearch";
 import { FilterTagList } from "./FilterTagList";
 
 const filterOrder = [
@@ -25,22 +26,7 @@ const filterOrder = [
   "accessType",
 ] as const;
 
-const SearchFormSchema = z.object({
-  personsAllowed: z
-    .number()
-    .int({ error: "forms:integerNumPersons" })
-    .min(1, { error: "forms:minNumPersons" })
-    .nullable(),
-  units: z.array(z.number()),
-  reservationUnitTypes: z.array(z.number()),
-  intendedUses: z.array(z.number()),
-  textSearch: z.string(),
-  accessTypes: z.array(z.string()),
-});
-
-export type SearchFormValues = z.infer<typeof SearchFormSchema>;
-
-function mapSeasonalQueryToForm(params: ReadonlyURLSearchParams): SearchFormValues {
+function mapSeasonalQueryToForm(params: ReadonlyURLSearchParams): SeasonalSearchFormValues {
   return {
     intendedUses: mapParamToInteger(params.getAll("intendedUses"), 1),
     units: mapParamToInteger(params.getAll("units"), 1),
@@ -53,7 +39,7 @@ function mapSeasonalQueryToForm(params: ReadonlyURLSearchParams): SearchFormValu
 
 export type SearchFormProps = {
   options: Pick<OptionsListT, "intendedUses" | "reservationUnitTypes" | "units">;
-  handleSearch: SubmitHandler<SearchFormValues>;
+  handleSearch: SubmitHandler<SeasonalSearchFormValues>;
   isLoading: boolean;
 };
 
@@ -69,12 +55,12 @@ export function SeasonalSearchForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<SearchFormValues>({
+  } = useForm<SeasonalSearchFormValues>({
     values: mapSeasonalQueryToForm(searchValues),
-    resolver: zodResolver(SearchFormSchema),
+    resolver: zodResolver(SeasonalSearchFormSchema),
   });
 
-  const onSubmit: SubmitHandler<SearchFormValues> = (data: SearchFormValues) => {
+  const onSubmit: SubmitHandler<SeasonalSearchFormValues> = (data: SeasonalSearchFormValues) => {
     handleSearch(data);
   };
 

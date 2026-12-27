@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { ReservableTimeSlots } from "@ui/modules/suitableTimes";
 import { Priority, Weekday } from "@gql/gql-types";
-import type { SuitableTimeRangeFormValues } from "./form";
+import type { SuitableTimeRangeFormValues } from "@/modules/schemas/application";
 import {
   addTimeRange,
   findInvalidRanges,

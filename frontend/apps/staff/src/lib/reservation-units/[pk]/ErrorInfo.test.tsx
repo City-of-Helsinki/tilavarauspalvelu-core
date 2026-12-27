@@ -3,9 +3,9 @@ import { useForm } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { ErrorInfo } from "./ErrorInfo";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 
 function Harness({ apply }: { apply?: (form: UseFormReturn<ReservationUnitEditFormValues>) => void }) {
   const form = useForm<ReservationUnitEditFormValues>({

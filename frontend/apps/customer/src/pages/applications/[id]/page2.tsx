@@ -15,12 +15,12 @@ import { ApplicationFunnelWrapper, Page2 as Page2Impl } from "@/components/appli
 import {
   transformApplicationPage2,
   convertApplicationPage2,
-  ApplicationPage2SchemaRefined,
   getSectionsOpeningHours,
 } from "@/components/application/funnel/form";
-import type { ApplicationPage2FormValues } from "@/components/application/funnel/form";
 import { useUnsavedChangesWarning } from "@/hooks";
 import { createApolloClient } from "@/modules/apolloClient";
+import { ApplicationPage2SchemaRefined } from "@/modules/schemas/application";
+import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
 import { getApplicationRoundPriceOptions, toPriceOptionPkList } from "@/modules/serverUtils";
 import { getApplicationPath } from "@/modules/urls";
 

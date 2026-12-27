@@ -14,7 +14,7 @@ import { useArchiveReservationUnitMutation } from "@gql/gql-types";
 import type { ReservationUnitEditQuery, UnitSubpageHeadFragment } from "@gql/gql-types";
 import { useModal } from "@/context/ModalContext";
 import { getUnitUrl } from "@/modules/urls";
-import type { ReservationUnitEditFormValues } from "./form";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 
 type QueryData = ReservationUnitEditQuery["reservationUnit"];
 type Node = NonNullable<QueryData>;

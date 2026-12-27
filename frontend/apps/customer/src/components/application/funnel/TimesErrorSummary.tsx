@@ -9,8 +9,8 @@ import { ErrorText } from "ui/src/components/ErrorText";
 import { countFittingReservations, priorityKey } from "ui/src/modules/suitableTimes";
 import type { SuitableTimeData } from "ui/src/modules/suitableTimes";
 import type { TimeSelectorFragment } from "@gql/gql-types";
-import { OUTSIDE_OPENING_HOURS_ERROR, PER_WEEK_ERROR, TOO_SHORT_ERROR } from "./form";
-import type { ApplicationPage2FormValues } from "./form";
+import { OUTSIDE_OPENING_HOURS_ERROR, PER_WEEK_ERROR, TOO_SHORT_ERROR } from "@/modules/schemas/application";
+import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
 import { describeTime } from "./SuitableTimeRangeForm";
 import { findOutsideListed, findTooShortListed, listTimeRanges } from "./timeSelectorModule";
 

@@ -1,23 +1,25 @@
 import { describe, expect, test } from "vitest";
 import { ApplicationFormType, MunicipalityChoice, Priority, ReserveeType, Weekday } from "@gql/gql-types";
-import { ApplicationBuilder, applicationFilledUpTo } from "@test/application.mocks";
 import {
   ApplicationPage2Schema,
   ApplicationPage2SchemaRefined,
   ApplicationPage3Schema,
   ApplicationPage1SchemaRefined,
+  SPORT_OTHER_OPTION_VALUE,
+} from "@/modules/schemas/application";
+import type { ApplicationSectionPage1FormValues } from "@/modules/schemas/application";
+import { ApplicationBuilder, applicationFilledUpTo } from "@test/application.mocks";
+import {
   clearPriceOptionsIfNoneOffered,
   convertApplicationPage1,
   convertApplicationPage2,
   convertApplicationPage3,
   createDefaultPage1Section,
-  SPORT_OTHER_OPTION_VALUE,
   transformApplicationPage1,
   transformApplicationPage2,
   transformPage3Application,
   validateApplication,
 } from "./form";
-import type { ApplicationSectionPage1FormValues } from "./form";
 
 function createValidPage1Section(): ApplicationSectionPage1FormValues {
   return {

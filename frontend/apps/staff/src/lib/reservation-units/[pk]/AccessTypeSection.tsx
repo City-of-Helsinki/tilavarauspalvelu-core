@@ -12,8 +12,8 @@ import { AccessType } from "@gql/gql-types";
 import type { ReservationUnitEditQuery } from "@gql/gql-types";
 import { NotificationInline } from "@/components/NotificationInline";
 import { getTranslatedError } from "@/modules/helpers";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { KVWrapper, Label, Value } from "@/styled";
-import type { ReservationUnitEditFormValues } from "./form";
 import { EditAccordion } from "./styled";
 
 type QueryData = ReservationUnitEditQuery["reservationUnit"];

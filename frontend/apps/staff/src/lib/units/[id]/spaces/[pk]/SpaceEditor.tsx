@@ -15,8 +15,9 @@ import type { SpaceUpdateMutationInput } from "@gql/gql-types";
 import { FormErrorSummary } from "@/components/FormErrorSummary";
 import { LinkPrev } from "@/components/LinkPrev";
 import { getUnitUrl } from "@/modules/urls";
-import { ParentSelector, SpaceForm, SpaceUpdateSchema } from "@lib/units/[id]";
-import type { SpaceUpdateForm } from "@lib/units/[id]";
+import { SpaceUpdateSchema } from "@/schemas";
+import type { SpaceUpdateForm } from "@/schemas";
+import { ParentSelector, SpaceForm } from "@lib/units/[id]";
 import { SpaceHead } from "./SpaceHead";
 import { SpaceHierarchy } from "./SpaceHierarchy";
 

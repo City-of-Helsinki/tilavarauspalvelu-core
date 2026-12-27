@@ -35,13 +35,13 @@ import type {
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { ListWithPagination } from "@/components/ListWithPagination";
 import { SeasonalSearchForm } from "@/components/SeasonalSearchForm";
-import type { SearchFormValues } from "@/components/SeasonalSearchForm";
 import { SortingComponent } from "@/components/SortingComponent";
 import { useReservationUnitList } from "@/hooks";
 import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { useSearchModify } from "@/hooks/useSearchValues";
 import { StartApplicationBar, RecurringCard } from "@/lib/recurring/[id]";
 import { createApolloClient } from "@/modules/apolloClient";
+import type { SeasonalSearchFormValues } from "@/modules/schemas/seasonalSearch";
 import { getSearchOptions, processVariables } from "@/modules/search";
 import { getApplicationPath, seasonalPrefix } from "@/modules/urls";
 
@@ -68,7 +68,7 @@ function SeasonalSearch({ applicationRound, options }: Readonly<SeasonalSearchPr
   // The server has no document. React renders the start application bar after hydration.
   const portalTarget = useSyncExternalStore(subscribeToNothing, getPortalTarget, getServerPortalTarget);
 
-  const onSearch: (criteria: SearchFormValues) => Promise<void> = async (criteria) => {
+  const onSearch: (criteria: SeasonalSearchFormValues) => Promise<void> = async (criteria) => {
     await handleSearch(criteria, true);
   };
 

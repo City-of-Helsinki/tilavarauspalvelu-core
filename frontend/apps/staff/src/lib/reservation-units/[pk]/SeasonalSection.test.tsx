@@ -4,8 +4,8 @@ import type { UseFormReturn } from "react-hook-form";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 import { SeasonalSection } from "./SeasonalSection";
 
 const mockLogError = vi.fn();

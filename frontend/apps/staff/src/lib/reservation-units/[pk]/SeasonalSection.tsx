@@ -11,7 +11,7 @@ import { breakpoints, WEEKDAYS_SORTED } from "ui/src/modules/const";
 import { fontBold } from "ui/src/styled";
 import { Accordion } from "@/components/Accordion";
 import { getTranslatedError } from "@/modules/helpers";
-import type { ReservationUnitEditFormValues } from "./form";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 
 const SeasonRowWrapper = styled.div`
   display: grid;

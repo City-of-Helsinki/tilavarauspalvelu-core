@@ -4,11 +4,11 @@ import { useTranslation } from "next-i18next/pages";
 import { ControlledCheckbox, ControlledSelect } from "ui/src/components/form";
 import { Flex } from "ui/src/styled";
 import { MunicipalityChoice } from "@gql/gql-types";
+import type { ApplicationPage3FormValues } from "@/modules/schemas/application";
 import { FormSubHeading, PostCodeCityRow } from "@/styled/application";
 import { ApplicationFormTextInput } from "./ApplicationFormTextInput";
 import { BillingAddress } from "./BillingAddress";
 import { ContactPersonSection } from "./CompanyForm";
-import type { ApplicationPage3FormValues } from "./form";
 import { OrganisationActiveMembersInput } from "./OrganisationActiveMembersInput";
 
 type OrganisationFormProps = Readonly<{ isSportsForm: boolean }>;

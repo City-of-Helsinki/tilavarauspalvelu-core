@@ -25,14 +25,11 @@ import {
   IndividualForm,
   OrganisationForm,
 } from "@/components/application/funnel/";
-import {
-  ApplicationPage3Schema,
-  convertApplicationPage3,
-  transformPage3Application,
-} from "@/components/application/funnel/form";
-import type { ApplicationPage3FormValues } from "@/components/application/funnel/form";
+import { convertApplicationPage3, transformPage3Application } from "@/components/application/funnel/form";
 import { useUnsavedChangesWarning } from "@/hooks";
 import { createApolloClient } from "@/modules/apolloClient";
+import { ApplicationPage3Schema } from "@/modules/schemas/application";
+import type { ApplicationPage3FormValues } from "@/modules/schemas/application";
 import { getApplicationRoundPriceOptions, toPriceOptionPkList } from "@/modules/serverUtils";
 import { getApplicationPath } from "@/modules/urls";
 import { FormSubHeading } from "@/styled/application";

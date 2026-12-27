@@ -5,9 +5,9 @@ import { Button, ButtonVariant, Dialog, IconArrowRight } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { H4 } from "ui/src/styled";
 import type { UnitPageQuery } from "@gql/gql-types";
+import type { SpaceUpdateForm } from "@/schemas";
 import { DialogActionsButtons } from "@/styled";
 import { ParentSelector } from "../ParentSelector";
-import type { SpaceUpdateForm } from "../SpaceForm";
 import { StyledTag } from "./modules/newSpaceModal";
 
 type Props = {

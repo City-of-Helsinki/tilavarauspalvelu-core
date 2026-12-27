@@ -42,9 +42,10 @@ import { useEnvContext } from "@/context/EnvContext";
 import { useModal } from "@/context/ModalContext";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { getReservationUnitUrl } from "@/modules/urls";
+import { ReservationUnitEditSchema } from "@/schemas";
+import type { ImageFormType, ReservationUnitEditFormValues } from "@/schemas";
 import {
   convertReservationUnit,
-  ReservationUnitEditSchema,
   transformReservationUnit,
   SeasonalSection,
   DisplayUnit,
@@ -59,12 +60,7 @@ import {
   PricingSection,
   ErrorInfo,
 } from "@lib/reservation-units/[pk]/";
-import type {
-  ImageFormType,
-  ReservationUnitEditFormValues,
-  SalesItemOption,
-  TaxLevelOption,
-} from "@lib/reservation-units/[pk]/";
+import type { SalesItemOption, TaxLevelOption } from "@lib/reservation-units/[pk]/";
 
 type QueryData = ReservationUnitEditQuery["reservationUnit"];
 type Node = NonNullable<QueryData>;

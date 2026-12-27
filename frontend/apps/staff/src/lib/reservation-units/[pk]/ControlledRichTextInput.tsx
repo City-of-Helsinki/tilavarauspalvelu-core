@@ -5,7 +5,7 @@ import type { Control } from "react-hook-form";
 import { useTranslation } from "next-i18next/pages";
 import dynamic from "next/dynamic";
 import { getTranslatedError } from "@/modules/helpers";
-import type { ReservationUnitEditFormValues } from "./form";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { getTranslatedTooltipTex } from "./utils";
 
 const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {

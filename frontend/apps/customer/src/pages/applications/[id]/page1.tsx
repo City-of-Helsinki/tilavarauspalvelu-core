@@ -24,15 +24,14 @@ import { ApplicationFormType, ApplicationPage1Document, useUpdateApplicationMuta
 import type { ApplicationPage1Query, ApplicationPage1QueryVariables } from "@gql/gql-types";
 import { ApplicationFunnelWrapper, Page1 as Page1Impl } from "@/components/application/funnel";
 import {
-  ApplicationPage1SchemaRefined,
   clearPriceOptionsIfNoneOffered,
-  SPORT_OTHER_OPTION_VALUE,
   transformApplicationPage1,
   convertApplicationPage1,
 } from "@/components/application/funnel/form";
-import type { ApplicationPage1FormValues } from "@/components/application/funnel/form";
 import { useReservationUnitList } from "@/hooks";
 import { createApolloClient } from "@/modules/apolloClient";
+import { ApplicationPage1SchemaRefined, SPORT_OTHER_OPTION_VALUE } from "@/modules/schemas/application";
+import type { ApplicationPage1FormValues } from "@/modules/schemas/application";
 import { getSearchOptions, translateOption } from "@/modules/search";
 import { getApplicationRoundPriceOptions, toPriceOptionPkList } from "@/modules/serverUtils";
 import { getApplicationPath } from "@/modules/urls";

@@ -3,9 +3,9 @@ import { useFormContext } from "react-hook-form";
 import { useTranslation } from "next-i18next/pages";
 import { ControlledCheckbox } from "ui/src/components/form";
 import { ApplicationFormTextInput } from "@/components/application/funnel/ApplicationFormTextInput";
+import type { ApplicationPage3FormValues } from "@/modules/schemas/application";
 import { FormSubHeading, PostCodeCityRow } from "@/styled/application";
 import { BillingAddress } from "./BillingAddress";
-import type { ApplicationPage3FormValues } from "./form";
 import { OrganisationActiveMembersInput } from "./OrganisationActiveMembersInput";
 
 export function CompanyForm({ isSportsForm }: Readonly<{ isSportsForm: boolean }>): React.ReactElement {

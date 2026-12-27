@@ -9,9 +9,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchiveReservationUnitDocument } from "@gql/gql-types";
 import type { ReservationUnitEditQuery, UnitSubpageHeadFragment } from "@gql/gql-types";
 import { getUnitUrl } from "@/modules/urls";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import { BottomButtonsStripe } from "./BottomButtonsStripe";
 import { convertReservationUnit } from "./form";
-import type { ReservationUnitEditFormValues } from "./form";
 
 type Node = NonNullable<ReservationUnitEditQuery["reservationUnit"]>;
 

@@ -2,18 +2,16 @@ import React from "react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import type { SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { addYears, isBefore, startOfDay } from "date-fns";
 import { Checkbox, TextInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
 import styled from "styled-components";
-import { z } from "zod";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import { ShowAllContainer } from "ui/src/components";
 import { ControlledNumberInput, TimeRangePicker } from "ui/src/components/form";
 import { ControlledSelect } from "ui/src/components/form/ControlledSelect";
 import { SearchButton, SearchButtonContainer } from "ui/src/components/SearchButton";
-import { formatDate, parseUIDate, timeToMinutes } from "ui/src/modules/date-utils";
+import { formatDate } from "ui/src/modules/date-utils";
 import { ignoreMaybeArray, mapParamToInteger, toNumber } from "ui/src/modules/helpers";
 import type { OptionsListT } from "ui/src/modules/search";
 import { Flex } from "ui/src/styled";
@@ -23,84 +21,15 @@ import { DateRangePicker } from "@/components/form";
 import { SingleLabelInputGroup } from "@/components/SingleLabelInputGroup";
 import { useSearchModify } from "@/hooks/useSearchValues";
 import { getDurationOptions } from "@/modules/const";
+import { getSearchDateLimits, SingleSearchFormSchema } from "@/modules/schemas/singleSearch";
+import type { SingleSearchFormValues } from "@/modules/schemas/singleSearch";
 
 const StyledCheckBox = styled(Checkbox)`
   margin: 0 !important;
   grid-column: -2 / span 1;
 `;
 
-function getDateLimits() {
-  const today = startOfDay(new Date());
-  return { min: today, max: addYears(today, 2) };
-}
-
-// Returns a translation key if the date is not valid
-function checkDate(value: string): string | null {
-  const date = parseUIDate(value);
-  const { min, max } = getDateLimits();
-  if (date == null) {
-    return "dateSelector:errors.dateInvalid";
-  }
-  if (date < min) {
-    return "dateSelector:errors.dateIsTooSmall";
-  }
-  if (date > max) {
-    return "dateSelector:errors.dateIsTooBig";
-  }
-  return null;
-}
-
-const SearchFormSchema = z
-  .object({
-    intendedUses: z.array(z.number()),
-    units: z.array(z.number()),
-    equipments: z.array(z.number()),
-    reservationUnitTypes: z.array(z.number()),
-    accessTypes: z.array(z.string()),
-    timeBegin: z.string().nullable(),
-    timeEnd: z.string().nullable(),
-    startDate: z.string().nullable(),
-    endDate: z.string().nullable(),
-    duration: z.number().nullable(),
-    personsAllowed: z
-      .number()
-      .int({ error: "forms:integerNumPersons" })
-      .min(1, { error: "forms:minNumPersons" })
-      .nullable(),
-    showOnlyReservable: z.boolean(),
-    textSearch: z.string(),
-  })
-  .superRefine((val, ctx) => {
-    // The message is not displayed. TimeRangePicker shows its own error.
-    if (val.timeBegin && val.timeEnd && timeToMinutes(val.timeBegin) >= timeToMinutes(val.timeEnd)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["timeEnd"],
-        message: "searchForm:beginTimeIsBeforeEndTime",
-      });
-    }
-    const startDateError = val.startDate ? checkDate(val.startDate) : null;
-    if (startDateError != null) {
-      ctx.addIssue({ code: "custom", path: ["startDate"], message: startDateError });
-    }
-    const endDateError = val.endDate ? checkDate(val.endDate) : null;
-    if (endDateError != null) {
-      ctx.addIssue({ code: "custom", path: ["endDate"], message: endDateError });
-    }
-    const startDate = parseUIDate(val.startDate ?? "");
-    const endDate = parseUIDate(val.endDate ?? "");
-    if (startDate != null && endDate != null && isBefore(endDate, startDate)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "dateSelector:errors.endDateBeforeStartDate",
-      });
-    }
-  });
-
-type SearchFormValues = z.infer<typeof SearchFormSchema>;
-
-function mapQueryToForm(params: ReadonlyURLSearchParams): SearchFormValues {
+function mapQueryToForm(params: ReadonlyURLSearchParams): SingleSearchFormValues {
   const dur = toNumber(params.get("duration"));
   const duration = dur != null && dur > 0 ? dur : null;
   const showOnlyReservable = ignoreMaybeArray(params.getAll("showOnlyReservable")) !== "false";
@@ -155,9 +84,9 @@ export function SingleSearchForm({
   const { t } = useTranslation();
   const searchValues = useSearchParams();
   const formValues = mapQueryToForm(searchValues);
-  const form = useForm<SearchFormValues>({
+  const form = useForm<SingleSearchFormValues>({
     values: formValues,
-    resolver: zodResolver(SearchFormSchema),
+    resolver: zodResolver(SingleSearchFormSchema),
   });
   const {
     handleSubmit,
@@ -168,7 +97,7 @@ export function SingleSearchForm({
     formState: { errors },
   } = form;
   const [startDate, endDate] = useWatch({ control, name: ["startDate", "endDate"] });
-  const dateLimits = getDateLimits();
+  const dateLimits = getSearchDateLimits();
 
   const translateDateError = (message: string | undefined): string | undefined =>
     message != null
@@ -214,7 +143,7 @@ export function SingleSearchForm({
     }
   };
 
-  const onSearch: SubmitHandler<SearchFormValues> = async (criteria: SearchFormValues) => {
+  const onSearch: SubmitHandler<SingleSearchFormValues> = async (criteria: SingleSearchFormValues) => {
     // We need to pass all form values, even empty ones, to the search handler
     // to ensure that all search params are updated/cleared correctly
     await handleSearch(criteria, true);
