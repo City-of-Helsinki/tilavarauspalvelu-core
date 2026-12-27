@@ -108,6 +108,21 @@ describe("errorLink", () => {
     expect(mockCaptureMessage.mock.calls[0]?.[0]).toBe("GraphQL error: FilterOptions FILTER_PERMISSION_DENIED");
   });
 
+  test("sends an error to Sentry in a browser without iterator helpers", async () => {
+    // Safari 16.4 is a supported browser, and it has no Iterator.prototype.toArray.
+    const iteratorPrototype = Object.getPrototypeOf(Object.getPrototypeOf([].keys()));
+    const toArray = iteratorPrototype.toArray;
+    Reflect.deleteProperty(iteratorPrototype, "toArray");
+    try {
+      await runQuery(createErrorResult("FILTER_PERMISSION_DENIED"));
+    } finally {
+      iteratorPrototype.toArray = toArray;
+    }
+
+    expect(mockCaptureMessage).toHaveBeenCalledTimes(1);
+    expect(mockCaptureMessage.mock.calls[0]?.[0]).toBe("GraphQL error: FilterOptions FILTER_PERMISSION_DENIED");
+  });
+
   test("does not send an error code that the query context expects", async () => {
     await runQuery(createErrorResult("FILTER_PERMISSION_DENIED"), {
       context: { expectedErrorCodeList: ["FILTER_PERMISSION_DENIED"] },
