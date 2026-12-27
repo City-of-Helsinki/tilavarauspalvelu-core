@@ -47,7 +47,7 @@ import { ControlledTimeInput } from "@/components/ControlledTimeInput";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { getNotificationListUrl } from "@/modules/urls";
 
-const RichTextInput = dynamic(() => import("@/components/RichTextInput"), {
+const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {
   ssr: false,
 });
 

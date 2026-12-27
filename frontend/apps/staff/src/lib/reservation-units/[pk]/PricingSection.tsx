@@ -23,7 +23,7 @@ import { isShownPaidPricing } from "./form";
 import type { ReservationUnitEditFormValues } from "./form";
 import { EditAccordion } from "./styled";
 
-const RichTextInput = dynamic(() => import("@/components/RichTextInput"), {
+const RichTextInput = dynamic(async () => (await import("@/components/RichTextInput")).RichTextInput, {
   ssr: false,
 });
 

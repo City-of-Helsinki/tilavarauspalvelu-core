@@ -609,12 +609,6 @@
           }
         ]
       }
-    },
-    {
-      "files": ["**/RichTextInput.tsx"],
-      "rules": {
-        "import/no-default-export": "off"
-      }
     }
   ]
 }
