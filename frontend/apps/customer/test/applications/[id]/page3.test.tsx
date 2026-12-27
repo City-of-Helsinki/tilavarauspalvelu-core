@@ -78,7 +78,7 @@ vi.mock("next/router", () => ({
 }));
 
 function customRender({
-  application = applicationFilledUpTo({ page: "page2" }).build(),
+  application = applicationFilledUpTo({ page: "page2" }),
 }: { application?: ApplicationMock } = {}): ReturnType<typeof render> {
   const mocks = createGraphQLMocks();
   return render(
@@ -90,7 +90,7 @@ function customRender({
 
 describe("Application Page3", () => {
   test("shows the nonprofit heading and name label for a nonprofit", () => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }) });
     const form = view.getByTestId("application__page3--form");
     expect(within(form).getByText("application:Page3.sectionHeadings.basicInfoNonprofit")).toBeInTheDocument();
     expect(within(form).getByRole("textbox", { name: /application:Page3.nonprofitName/ })).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("Application Page3", () => {
   });
 
   test("should send the form when clicking next", async () => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }) });
     const nextButton = await view.findByRole("button", {
       name: "application:navigation.continue",
     });
@@ -122,7 +122,7 @@ describe("Application Page3", () => {
     const nav = deferred<boolean>();
     mockedRouterPush.mockReturnValueOnce(nav.promise);
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }) });
     const nextButton = await view.findByRole("button", { name: "application:navigation.continue" });
 
     expect(nextButton).not.toBeDisabled();
@@ -146,7 +146,7 @@ describe("Application page3 unsaved changes", () => {
 
   test("does not ask to confirm when there are no changes", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }) });
     await user.click(view.getByRole("button", { name: "common:prev" }));
     expect(confirm).not.toHaveBeenCalled();
     expect(mockedRouterPush).toHaveBeenCalledWith(getApplicationPath(1, "page2"));
@@ -155,7 +155,7 @@ describe("Application page3 unsaved changes", () => {
 
   test("asks to confirm before the user leaves with unsaved changes", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }) });
     await user.type(view.getByRole("textbox", { name: /application:Page3.nonprofitName/ }), " changed");
     await user.click(view.getByRole("button", { name: "common:prev" }));
     expect(confirm).toHaveBeenCalledWith("common:unsavedChangesConfirm");
@@ -165,7 +165,7 @@ describe("Application page3 unsaved changes", () => {
 
   test("does not ask to confirm when the user saves with next", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }) });
     await user.type(view.getByRole("textbox", { name: /application:Page3.nonprofitName/ }), " changed");
     await user.click(view.getByRole("button", { name: "application:navigation.continue" }));
     expect(mockedRouterPush).toHaveBeenCalledWith(getApplicationPath(1, "page4"));

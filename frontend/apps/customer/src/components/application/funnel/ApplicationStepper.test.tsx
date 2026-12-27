@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { vi, expect, test, describe } from "vitest";
-import { ApplicationBuilder, applicationFilledUpTo } from "@test/application.mocks";
+import { ApplicationStatusChoice } from "@gql/gql-types";
+import { applicationFilledUpTo, createMockApplication } from "@test/application.mocks";
 import { PAGES_WITH_STEPPER, ApplicationStepper } from "./ApplicationStepper";
 
 const { useRouter } = vi.hoisted(() => {
@@ -39,7 +40,7 @@ describe("Stepper when starting application", () => {
   test.for(PAGES_WITH_STEPPER.map((x) => ({ label: x, isDisabled: x !== "page1" })))(
     "stepper step $label should render and be disabled = $isDisabled",
     ({ label, isDisabled }) => {
-      const application = new ApplicationBuilder().build();
+      const application = createMockApplication();
       const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
       checkStepperStep(view, label, isDisabled);
     }
@@ -53,7 +54,7 @@ describe("Stepper when page 1 is valid", () => {
       isDisabled: x !== "page1" && x !== "page2",
     }))
   )("stepper step $label should render and be disabled = $isDisabled", ({ label, isDisabled }) => {
-    const application = applicationFilledUpTo({ page: "page1" }).build();
+    const application = applicationFilledUpTo({ page: "page1" });
     const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
     checkStepperStep(view, label, isDisabled);
   });
@@ -66,7 +67,7 @@ describe("Stepper when page 2 is valid", () => {
       isDisabled: x === "page4",
     }))
   )("stepper step $label should render and be disabled = $isDisabled", ({ label, isDisabled }) => {
-    const application = applicationFilledUpTo({ page: "page2" }).build();
+    const application = applicationFilledUpTo({ page: "page2" });
     const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
     checkStepperStep(view, label, isDisabled);
   });
@@ -76,7 +77,7 @@ describe("Stepper when page 3 is valid", () => {
   test.for(PAGES_WITH_STEPPER.map((x) => ({ label: x, isDisabled: false })))(
     "stepper step $label should render and be disabled = $isDisabled",
     ({ label, isDisabled }) => {
-      const application = applicationFilledUpTo({ page: "page3" }).build();
+      const application = applicationFilledUpTo({ page: "page3" });
       const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
       checkStepperStep(view, label, isDisabled);
     }
@@ -87,7 +88,7 @@ describe("Stepper when application has been sent", () => {
   test.for(PAGES_WITH_STEPPER.map((x) => ({ label: x, isDisabled: false })))(
     "stepper step $label should render and be disabled = $isDisabled",
     ({ label, isDisabled }) => {
-      const application = applicationFilledUpTo({ page: "page3" }).sent().build();
+      const application = applicationFilledUpTo({ page: "page3", status: ApplicationStatusChoice.Received });
       const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
       checkStepperStep(view, label, isDisabled, true);
     }

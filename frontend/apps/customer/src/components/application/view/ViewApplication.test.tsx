@@ -7,7 +7,7 @@ import { ViewApplication } from "./ViewApplication";
 
 function customRender({
   children,
-  application = applicationFilledUpTo({ page: "page3" }).build(),
+  application = applicationFilledUpTo({ page: "page3" }),
 }: {
   children?: React.ReactElement;
   application?: ApplicationMock;
@@ -46,9 +46,7 @@ describe("ViewApplication", () => {
   });
   test("should show unit name with applied spaces", () => {
     const view = customRender({
-      application: applicationFilledUpTo({ page: "page3" })
-        .withEverySection((section) => section.withReservationUnitOptions({ count: 2 }))
-        .build(),
+      application: applicationFilledUpTo({ page: "page3", section: { reservationUnitOptionCount: 2 } }),
     });
     expect(view.getByText("ReservationUnit 1 FI, Unit 1 FI")).toBeInTheDocument();
     expect(view.getByText("ReservationUnit 2 FI, Unit 2 FI")).toBeInTheDocument();
@@ -65,7 +63,7 @@ describe("Processing Notification", () => {
     [ApplicationStatusChoice.Received, true],
     [ApplicationStatusChoice.ResultsSent, false],
   ] as const)("should show if %s is not Results sent", ([status, isShown]) => {
-    const view = customRender({ application: applicationFilledUpTo({ page: "page3" }).with({ status }).build() });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page3", status }) });
 
     const title = view.queryByText("application:preview.notification.processing");
     const body = view.queryByText("application:preview.notification.body");

@@ -8,7 +8,8 @@ import {
   SPORT_OTHER_OPTION_VALUE,
 } from "@/modules/schemas/application";
 import type { ApplicationSectionPage1FormValues } from "@/modules/schemas/application";
-import { ApplicationBuilder, applicationFilledUpTo } from "@test/application.mocks";
+import { createMockPriceOption } from "@test/application-section.mocks";
+import { applicationFilledUpTo, createMockApplication } from "@test/application.mocks";
 import {
   clearPriceOptionsIfNoneOffered,
   convertApplicationPage1,
@@ -224,9 +225,7 @@ describe("page 1 conversions", () => {
   });
 
   test("convertApplicationPage1 sorts reservation units and falls back to a default section", () => {
-    const application = applicationFilledUpTo({ page: "page1" })
-      .withEverySection((section) => section.withReservationUnitOptions({ count: 2 }))
-      .build();
+    const application = applicationFilledUpTo({ page: "page1", section: { reservationUnitOptionCount: 2 } });
     const reorderedOptions = application.applicationSections?.[0]?.reservationUnitOptions.map((option, index) => ({
       ...option,
       preferredOrder: 2 - index,
@@ -274,7 +273,7 @@ describe("page 1 conversions", () => {
 
 describe("page 2 conversions", () => {
   test("convertApplicationPage2 and transformApplicationPage2 preserve time ranges", () => {
-    const application = applicationFilledUpTo({ page: "page2" }).build();
+    const application = applicationFilledUpTo({ page: "page2" });
     const converted = convertApplicationPage2(application);
 
     expect(converted).toEqual({
@@ -676,8 +675,9 @@ describe("page 3 conversions", () => {
   test("convertApplicationPage3 strips organisation fields for individuals", () => {
     expect(
       convertApplicationPage3(
-        applicationFilledUpTo({ page: "page3" })
-          .withApplicant({
+        applicationFilledUpTo({
+          page: "page3",
+          applicant: {
             applicantType: ReserveeType.Individual,
             organisationName: "Should disappear",
             organisationIdentifier: "123",
@@ -685,8 +685,8 @@ describe("page 3 conversions", () => {
             organisationStreetAddress: "Should disappear",
             organisationCity: "Should disappear",
             organisationPostCode: "Should disappear",
-          })
-          .build(),
+          },
+        }),
         false
       )
     ).toMatchObject({
@@ -701,15 +701,16 @@ describe("page 3 conversions", () => {
   test("convertApplicationPage3 detects unregistered associations", () => {
     expect(
       convertApplicationPage3(
-        applicationFilledUpTo({ page: "page3" })
-          .withApplicant({
+        applicationFilledUpTo({
+          page: "page3",
+          applicant: {
             applicantType: ReserveeType.Nonprofit,
             organisationIdentifier: "",
             billingStreetAddress: "",
             billingPostCode: "",
             billingCity: "",
-          })
-          .build(),
+          },
+        }),
         false
       )
     ).toMatchObject({
@@ -813,35 +814,33 @@ describe("validateApplication", () => {
   test("returns the first invalid page and accepts a complete application", () => {
     expect(
       validateApplication(
-        applicationFilledUpTo({ page: "page3" })
-          .withRound((round) => round.with({ reservationPeriodBeginDate: "not-a-date" }))
-          .build(),
+        applicationFilledUpTo({ page: "page3", round: { reservationPeriodBeginDate: "not-a-date" } }),
         noPriceOptions
       )
     ).toEqual({
       valid: false,
       page: 1,
     });
-    expect(validateApplication(new ApplicationBuilder().build(), noPriceOptions)).toEqual({
+    expect(validateApplication(createMockApplication(), noPriceOptions)).toEqual({
       valid: false,
       page: 1,
     });
-    expect(validateApplication(applicationFilledUpTo({ page: "page1" }).build(), noPriceOptions)).toEqual({
+    expect(validateApplication(applicationFilledUpTo({ page: "page1" }), noPriceOptions)).toEqual({
       valid: false,
       page: 2,
     });
-    expect(validateApplication(applicationFilledUpTo({ page: "page2" }).build(), noPriceOptions)).toEqual({
+    expect(validateApplication(applicationFilledUpTo({ page: "page2" }), noPriceOptions)).toEqual({
       valid: false,
       page: 3,
     });
-    expect(validateApplication(applicationFilledUpTo({ page: "page3" }).build(), noPriceOptions)).toEqual({
+    expect(validateApplication(applicationFilledUpTo({ page: "page3" }), noPriceOptions)).toEqual({
       valid: true,
     });
   });
 
   // A draft saved before the round had price options has no price option in its sections.
   test("sends the user back to page 1 when the round offers price options but a section has none", () => {
-    const application = applicationFilledUpTo({ page: "page3" }).build();
+    const application = applicationFilledUpTo({ page: "page3" });
     expect(validateApplication(application, { offeredPriceOptionPkList: [1, 2] })).toEqual({
       valid: false,
       page: 1,
@@ -849,9 +848,10 @@ describe("validateApplication", () => {
   });
 
   test("sends the user back to page 1 when a section has a price option that the round does not offer", () => {
-    const application = applicationFilledUpTo({ page: "page3" })
-      .withEverySection((section) => section.withPriceOption({ pk: 3 }))
-      .build();
+    const application = applicationFilledUpTo({
+      page: "page3",
+      section: { priceOption: createMockPriceOption({ pk: 3 }) },
+    });
     expect(validateApplication(application, { offeredPriceOptionPkList: [1, 2] })).toEqual({
       valid: false,
       page: 1,
@@ -859,9 +859,10 @@ describe("validateApplication", () => {
   });
 
   test("accepts sections with an offered price option", () => {
-    const application = applicationFilledUpTo({ page: "page3" })
-      .withEverySection((section) => section.withPriceOption({ pk: 2 }))
-      .build();
+    const application = applicationFilledUpTo({
+      page: "page3",
+      section: { priceOption: createMockPriceOption({ pk: 2 }) },
+    });
     expect(validateApplication(application, { offeredPriceOptionPkList: [1, 2] })).toEqual({ valid: true });
   });
 });
@@ -921,12 +922,8 @@ describe("sports form", () => {
 
   test("convertApplicationPage1 selects the other sport option when the sport is written", () => {
     const sport = { id: "SportNode:3", pk: 3, nameFi: "Futsal", nameEn: null, nameSv: null };
-    const withSport = applicationFilledUpTo({ page: "page1" })
-      .withEverySection((section) => section.with({ sport }))
-      .build();
-    const withOtherSport = applicationFilledUpTo({ page: "page1" })
-      .withEverySection((section) => section.with({ sportOther: "Curling" }))
-      .build();
+    const withSport = applicationFilledUpTo({ page: "page1", section: { sport } });
+    const withOtherSport = applicationFilledUpTo({ page: "page1", section: { sportOther: "Curling" } });
 
     expect(convertApplicationPage1(withSport, [], null)).toMatchObject({
       applicationSections: [{ sport: 3, sportOther: "" }],
@@ -937,7 +934,7 @@ describe("sports form", () => {
   });
 
   test("page 2 trims the wish for more than one reservation per day", () => {
-    const converted = convertApplicationPage2(applicationFilledUpTo({ page: "page2" }).build());
+    const converted = convertApplicationPage2(applicationFilledUpTo({ page: "page2" }));
     const section = converted.applicationSections[0];
     if (section == null) {
       throw new Error("Mock application has no section");
@@ -953,7 +950,7 @@ describe("sports form", () => {
   });
 
   test("convertApplicationPage3 keeps the active members only on the sports form", () => {
-    const application = applicationFilledUpTo({ page: "page3" }).with({ organisationActiveMembers: 1 }).build();
+    const application = applicationFilledUpTo({ page: "page3", organisationActiveMembers: 1 });
 
     expect(convertApplicationPage3(application, true).organisationActiveMembers).toBe(1);
     expect(convertApplicationPage3(application, false).organisationActiveMembers).toBeUndefined();
@@ -961,12 +958,11 @@ describe("sports form", () => {
   });
 
   test("validateApplication returns page 1 when a sports form section has no sport", () => {
-    const builder = applicationFilledUpTo({ page: "page3" }).withRound((round) =>
-      round.with({ applicationForm: ApplicationFormType.SportsForm })
-    );
-    expect(validateApplication(builder.build(), { offeredPriceOptionPkList: [] })).toEqual({ valid: false, page: 1 });
+    const round = { applicationForm: ApplicationFormType.SportsForm };
+    const withoutSport = applicationFilledUpTo({ page: "page3", round });
+    expect(validateApplication(withoutSport, { offeredPriceOptionPkList: [] })).toEqual({ valid: false, page: 1 });
 
-    builder.withEverySection((section) => section.with({ sportOther: "Curling" }));
-    expect(validateApplication(builder.build(), { offeredPriceOptionPkList: [] })).toEqual({ valid: true });
+    const withSport = applicationFilledUpTo({ page: "page3", round, section: { sportOther: "Curling" } });
+    expect(validateApplication(withSport, { offeredPriceOptionPkList: [] })).toEqual({ valid: true });
   });
 });
