@@ -14,8 +14,8 @@ import { H1 } from "ui/src/styled";
 import { useCancelReservationMutation } from "@gql/gql-types";
 import type { ReservationCancellationFragment } from "@gql/gql-types";
 import { CancellationForm } from "@/components/CancellationForm";
-import type { CancelFormValues } from "@/components/CancellationForm";
 import { ReservationInfoCard } from "@/components/reservation";
+import type { CancelFormValues } from "@/modules/schemas/cancellation";
 import { getApplicationPath, getReservationPath } from "@/modules/urls";
 import { ReservationPageWrapper } from "@/styled/reservation";
 

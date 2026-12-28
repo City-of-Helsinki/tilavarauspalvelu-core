@@ -1,5 +1,6 @@
 import React from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, ButtonVariant, IconCross, LoadingSpinner } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
@@ -10,6 +11,8 @@ import { TermsBox } from "ui/src/components/TermsBox";
 import { breakpoints } from "ui/src/modules/const";
 import { AutoGrid, ButtonContainer, Flex, fontMedium } from "ui/src/styled";
 import { ReservationCancelReasonChoice } from "@gql/gql-types";
+import { CancelFormSchema } from "@/modules/schemas/cancellation";
+import type { CancelFormValues } from "@/modules/schemas/cancellation";
 import { AccordionWithState } from "./Accordion";
 
 const Actions = styled(ButtonContainer).attrs({
@@ -23,10 +26,6 @@ const Form = styled.form`
     ${fontMedium};
   }
 `;
-
-export type CancelFormValues = {
-  reason?: ReservationCancelReasonChoice;
-};
 
 const FormWrapper = styled(Flex)`
   @media (min-width: ${breakpoints.m}) {
@@ -54,8 +53,14 @@ export function CancellationForm(
     }))
     .filter((r) => r.value !== ReservationCancelReasonChoice.NotPaid);
 
-  const form = useForm<CancelFormValues>();
-  const { handleSubmit, control } = form;
+  const form = useForm<CancelFormValues>({
+    resolver: zodResolver(CancelFormSchema),
+  });
+  const {
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = form;
   const userReason = useWatch({ control, name: "reason" });
 
   return (
@@ -75,6 +80,11 @@ export function CancellationForm(
             options={reasons}
             required
             disabled={isDisabled}
+            error={
+              errors.reason?.message != null
+                ? t(errors.reason.message, { fieldName: t("reservation:cancel.reason") })
+                : undefined
+            }
           />
           <Actions>
             <ButtonLikeLink data-testid="reservation-cancel__button--back" href={backLink} size="large">
