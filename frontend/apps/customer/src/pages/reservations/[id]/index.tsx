@@ -296,7 +296,6 @@ export default function Reservation({
                 disabled={!reservation.calendarUrl}
                 data-testid="reservation__button--calendar-link"
                 href={reservation.calendarUrl ?? ""}
-                role="button"
               >
                 {t("reservation:saveToCalendar")}
                 <IconCalendar />
@@ -309,7 +308,6 @@ export default function Reservation({
                 data-testid="reservation__confirmation--button__receipt-link"
                 href={`${reservation.paymentOrder?.receiptUrl}&lang=${lang}`}
                 target="_blank"
-                role="button"
               >
                 {t("reservation:downloadReceipt")}
                 <IconLinkExternal />
@@ -326,7 +324,6 @@ export default function Reservation({
                 disabled={!hasCheckoutUrl}
                 href={paymentUrl ?? ""}
                 data-testid="reservation-detail__button--checkout"
-                role="button"
               >
                 {t("reservation:payReservation")}
                 <IconArrowRight />
@@ -337,7 +334,6 @@ export default function Reservation({
                 size="large"
                 href={getReservationPath(reservation.pk, "edit")}
                 data-testid="reservation-detail__button--edit"
-                role="button"
               >
                 {t("reservation:modifyReservationTime")}
                 <IconCalendar />
@@ -348,7 +344,6 @@ export default function Reservation({
                 size="large"
                 href={getReservationPath(reservation.pk, "cancel")}
                 data-testid="reservation-detail__button--cancel"
-                role="button"
               >
                 {t(`reservation:cancel.${isBeingHandled ? "application" : "reservation"}`)}
                 <IconCross />

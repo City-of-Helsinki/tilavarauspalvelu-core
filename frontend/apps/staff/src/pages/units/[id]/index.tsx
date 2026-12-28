@@ -86,7 +86,7 @@ function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
   return (
     <>
       <Flex $direction="row" $alignItems="center">
-        <Image src={`${PUBLIC_URL}/images/unit-placeholder.jpg`} />
+        <Image src={`${PUBLIC_URL}/images/unit-placeholder.jpg`} alt="" />
         <Heading>
           <H1 $noMargin>{unit?.nameFi}</H1>
           {address !== "" ? <Address>{address}</Address> : <Address $disabled>{t("unit:noAddress")}</Address>}

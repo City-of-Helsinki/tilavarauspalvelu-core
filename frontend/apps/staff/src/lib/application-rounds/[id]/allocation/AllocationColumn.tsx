@@ -83,7 +83,8 @@ const FormFields = styled.fieldset`
   }
 `;
 
-const StatusLine = styled.div`
+const StatusLine = styled.output`
+  display: block;
   padding: var(--spacing-2-xs) 0 var(--spacing-s);
   font-size: var(--fontsize-body-s);
 `;
@@ -275,9 +276,7 @@ function AllocationTimeForm({
           onChange={onEndTimeChange}
         />
       </FormFields>
-      <StatusLine role="status" aria-live="polite">
-        {status}
-      </StatusLine>
+      <StatusLine aria-live="polite">{status}</StatusLine>
     </>
   );
 }

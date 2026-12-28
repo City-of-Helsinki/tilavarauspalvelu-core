@@ -188,8 +188,9 @@ describe("Page: View reservation", () => {
       await waitForAddressSection(view);
 
       const buttonSection = view.getByTestId("reservation__content").childNodes[2] as HTMLElement;
-      expect(within(buttonSection).getByText("reservation:payReservation")).toBeInTheDocument();
-      expect(within(buttonSection).getAllByRole("button")).toHaveLength(1);
+      const payLink = within(buttonSection).getByRole("link", { name: "reservation:payReservation" });
+      expect(payLink).toHaveAttribute("aria-disabled", "true");
+      expect(within(buttonSection).getAllByRole("link")).toHaveLength(1);
     });
   });
 

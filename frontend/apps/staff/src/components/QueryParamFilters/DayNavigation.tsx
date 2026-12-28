@@ -97,6 +97,7 @@ export function DayNavigation({ name }: DayNavigationProps): React.ReactElement 
       <BorderlessDatePicker
         disableConfirmation
         id="date-input"
+        aria-label={t("common:date")}
         initialMonth={d}
         language="fi"
         required

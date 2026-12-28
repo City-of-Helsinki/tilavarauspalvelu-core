@@ -54,6 +54,9 @@ export const ButtonLikeLink = ({
         {...rest}
         href={realHref}
         disabled={realHref == null}
+        // An anchor without href has no role, so name it a disabled link for screen readers.
+        role={realHref == null ? "link" : undefined}
+        aria-disabled={realHref == null ? true : undefined}
         $variant={variant}
         $size={size}
         $fontSize={fontSize}

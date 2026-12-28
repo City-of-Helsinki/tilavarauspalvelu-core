@@ -146,7 +146,7 @@ const HiddenText = styled.span`
   ${visuallyHidden}
 `;
 
-const Status = styled.div`
+const Status = styled.output`
   ${visuallyHidden}
 `;
 
@@ -394,9 +394,7 @@ export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeR
           </>
         )}
       </Flex>
-      <Status role="status" aria-live="polite">
-        {status}
-      </Status>
+      <Status aria-live="polite">{status}</Status>
     </StyledFieldset>
   );
 }

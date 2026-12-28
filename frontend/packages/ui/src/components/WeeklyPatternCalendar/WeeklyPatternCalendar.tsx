@@ -382,7 +382,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
             </tbody>
           </table>
         </WeeklyPatternScroller>
-        <LiveRegion role="status" aria-live="polite" aria-atomic="true">
+        <LiveRegion aria-live="polite" aria-atomic="true">
           {grid.liveMessage}
         </LiveRegion>
         {activeInfo && activeError && activeRun !== dismissedRun && (
