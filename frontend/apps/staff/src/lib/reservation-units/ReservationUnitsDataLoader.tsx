@@ -17,7 +17,10 @@ type ReservationUnitsDataReaderProps = Readonly<{
   setSelectedRows: Dispatch<SetStateAction<SelectedRow[]>>;
 }>;
 
-function transformOrderBy(orderBy: string, desc: boolean): ReservationUnitOrderingChoices | null {
+function transformOrderBy(
+  orderBy: string,
+  { desc }: Readonly<{ desc: boolean }>
+): ReservationUnitOrderingChoices | null {
   switch (orderBy) {
     case "nameFi":
       return desc ? ReservationUnitOrderingChoices.NameFiDesc : ReservationUnitOrderingChoices.NameFiAsc;
@@ -41,7 +44,7 @@ function transformSortString(orderBy: string | null): ReservationUnitOrderingCho
 
   const desc = orderBy.startsWith("-");
   const rest = desc ? orderBy.slice(1) : orderBy;
-  const transformed = transformOrderBy(rest, desc);
+  const transformed = transformOrderBy(rest, { desc });
   if (transformed) {
     return [transformed];
   }

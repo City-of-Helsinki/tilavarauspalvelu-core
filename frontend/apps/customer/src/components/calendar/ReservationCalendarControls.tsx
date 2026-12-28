@@ -145,12 +145,10 @@ export function ReservationCalendarControls({
   );
   const price =
     reservationPrice != null
-      ? getReservationPriceString(
-          t,
-          getReservationPriceDisplay(reservationPrice, lang),
-          reservationPrice.canApplyForDiscount,
-          lang
-        )
+      ? getReservationPriceString(t, getReservationPriceDisplay(reservationPrice, lang), {
+          isDiscountRange: reservationPrice.canApplyForDiscount,
+          lang,
+        })
       : null;
 
   const lastOpeningDate = maxBy(reservationUnit.reservableTimeSpans, (n) => n?.endDatetime);

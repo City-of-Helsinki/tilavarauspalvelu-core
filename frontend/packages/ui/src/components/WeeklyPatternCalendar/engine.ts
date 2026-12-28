@@ -174,8 +174,7 @@ export function gridToPattern<TData extends CalendarData>(
 export function paintModeFor<TData extends CalendarData>(
   current: TData | undefined,
   brush: TData | undefined,
-  isOpen: boolean,
-  isDataEqual: (a: TData, b: TData) => boolean
+  { isOpen, isDataEqual }: Readonly<{ isOpen: boolean; isDataEqual: (a: TData, b: TData) => boolean }>
 ): PaintMode<TData> | null {
   if (!isOpen) {
     return current !== undefined ? { kind: "erase" } : null;

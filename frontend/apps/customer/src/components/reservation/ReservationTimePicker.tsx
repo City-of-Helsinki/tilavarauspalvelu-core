@@ -345,7 +345,9 @@ export function ReservationTimePicker({
           begin={focusDate}
           onNavigate={(d: Date) => setValue("date", formatDate(d))}
           eventStyleGetter={(event) =>
-            eventStyleGetter(event, filterNonNullable(userReservations?.map((n) => n?.pk)), !isReservationQuotaReached)
+            eventStyleGetter(event, filterNonNullable(userReservations?.map((n) => n?.pk)), {
+              draggable: !isReservationQuotaReached,
+            })
           }
           slotPropGetter={slotPropGetter}
           viewType={calendarViewType}

@@ -7,7 +7,7 @@ import styled from "styled-components";
 import { CharacterCounter } from "@ui/components/form/CharacterCounter";
 import { Flex } from "@ui/styled";
 
-const characterCounterStyle = (hasTooltip: boolean) =>
+const characterCounterStyle = ({ hasTooltip }: Readonly<{ hasTooltip: boolean }>) =>
   ({
     position: "absolute",
     top: "0",
@@ -74,7 +74,9 @@ export function ControlledTextInput<T extends FieldValues>({
         invalid={invalid}
         tooltip={tooltipText != null && tooltipText !== "" ? <Tooltip>{tooltipText}</Tooltip> : undefined}
       />
-      {max ? <CharacterCounter value={value} maxLength={max} style={characterCounterStyle(!!tooltipText)} /> : null}
+      {max ? (
+        <CharacterCounter value={value} maxLength={max} style={characterCounterStyle({ hasTooltip: !!tooltipText })} />
+      ) : null}
     </TextInputWrapper>
   );
 }

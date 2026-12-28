@@ -219,12 +219,12 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       return;
     }
 
-    const bufferTimeBefore = getBufferTime(
-      reservationUnit.bufferTimeBefore,
-      values.type,
-      values.enableBufferTimeBefore
-    );
-    const bufferTimeAfter = getBufferTime(reservationUnit.bufferTimeAfter, values.type, values.enableBufferTimeAfter);
+    const bufferTimeBefore = getBufferTime(reservationUnit.bufferTimeBefore, values.type, {
+      enabled: values.enableBufferTimeBefore,
+    });
+    const bufferTimeAfter = getBufferTime(reservationUnit.bufferTimeAfter, values.type, {
+      enabled: values.enableBufferTimeAfter,
+    });
 
     try {
       const input: ReservationSeriesRescheduleMutationInput = {

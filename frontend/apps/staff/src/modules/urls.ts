@@ -27,7 +27,10 @@ export function getApplicationRoundUrl(
 /// @param includePrefix is for anchor or vanilla js route manipulation
 /// @returns the url for the reservation
 /// Generally never enable includePrefix use react-router-dom link / router instead.
-export function getReservationUrl(pk: Maybe<number> | undefined, includePrefix = false): string {
+export function getReservationUrl(
+  pk: Maybe<number> | undefined,
+  { includePrefix = false }: Readonly<{ includePrefix?: boolean }> = {}
+): string {
   if (pk == null || !(pk > 0)) {
     return "";
   }

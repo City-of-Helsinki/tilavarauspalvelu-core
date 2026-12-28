@@ -112,10 +112,13 @@ type IMenuChild = {
   exact?: boolean;
 };
 
-function getFilteredMenu(
-  hasOwnUnits: boolean,
-  hasPermission: (perm: UserPermissionChoice, onlyGeneral?: boolean) => boolean
-): IMenuChild[] {
+function getFilteredMenu({
+  hasOwnUnits,
+  hasPermission,
+}: Readonly<{
+  hasOwnUnits: boolean;
+  hasPermission: (perm: UserPermissionChoice, options?: Readonly<{ onlyGeneral?: boolean }>) => boolean;
+}>): IMenuChild[] {
   const menuItems: IMenuChild[] = [];
   if (hasOwnUnits) {
     menuItems.push({
@@ -161,7 +164,7 @@ function getFilteredMenu(
       }
     );
   }
-  if (hasPermission(UserPermissionChoice.CanManageNotifications, true)) {
+  if (hasPermission(UserPermissionChoice.CanManageNotifications, { onlyGeneral: true })) {
     menuItems.push({
       title: "navigation:notifications",
       routes: [BANNER_NOTIFICATIONS_URL_PREFIX],
@@ -173,8 +176,7 @@ function getFilteredMenu(
 function checkActive(
   pathname: string | undefined,
   routes: string[],
-  exact: boolean | undefined = false,
-  exclude?: string[]
+  { exact = false, exclude }: Readonly<{ exact?: boolean | undefined; exclude?: string[] }> = {}
 ) {
   if (!pathname) {
     return false;
@@ -220,7 +222,7 @@ function NavigationLink({
 
   const routesWithPrefix = routes.map((route) => `${PUBLIC_URL}${route}`);
   const excludesWithPrefix = exclude?.map((route) => `${PUBLIC_URL}${route}`);
-  const isActive = checkActive(pathname, routesWithPrefix, exact, excludesWithPrefix);
+  const isActive = checkActive(pathname, routesWithPrefix, { exact, exclude: excludesWithPrefix });
 
   // NOTE Use Header.Link here. HDS wraps each menu child in an <li>.
   // Header.ActionBarSubItem renders its own <li>, which causes a hydration error.
@@ -263,10 +265,10 @@ export function Navigation() {
   const name = `${firstName} ${lastName}`.trim() || t("navigation:noName");
   const { handlingCount, hasOwnUnits } = useHandling();
 
-  const hasPerms = (perm: UserPermissionChoice, onlyGeneral?: boolean) => {
-    return hasSomePermission(user, perm, onlyGeneral);
+  const hasPerms = (perm: UserPermissionChoice, { onlyGeneral }: Readonly<{ onlyGeneral?: boolean }> = {}) => {
+    return hasSomePermission(user, perm, { onlyGeneral });
   };
-  const menuItemList = getFilteredMenu(hasOwnUnits, hasPerms).filter((item) => item != null);
+  const menuItemList = getFilteredMenu({ hasOwnUnits, hasPermission: hasPerms }).filter((item) => item != null);
 
   return (
     <BackgroundHeader>

@@ -80,11 +80,11 @@ export function useSlotSelection(): [WeekdayInterval | null, (next: WeekdayInter
 // side effects that should happen when a modification is made
 export function useRefreshApplications(
   fetchCallback: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>
-): [(clearSelection?: boolean) => Promise<void>, boolean] {
+): [(options?: Readonly<{ clearSelection?: boolean }>) => Promise<void>, boolean] {
   const [, setSelection] = useSlotSelection();
   const [isRefetchLoading, setIsRefetchLoading] = useState(false);
 
-  const refresh = async (clearSelection = true) => {
+  const refresh = async ({ clearSelection = true }: Readonly<{ clearSelection?: boolean }> = {}) => {
     setIsRefetchLoading(true);
     await fetchCallback();
     setIsRefetchLoading(false);
@@ -102,7 +102,7 @@ type UseAcceptSlotMutationProps = Readonly<{
   reservationUnitOptionPk: number;
   /** The Selection to allocate. It carries the weekday and both times. */
   selection: WeekdayInterval | null;
-  refresh: (clearSelection?: boolean) => void;
+  refresh: (options?: Readonly<{ clearSelection?: boolean }>) => void;
 }>;
 
 type HookReturnValue = [
@@ -183,7 +183,7 @@ export function useRemoveAllocation({
 }: Readonly<{
   allocatedTimeSlot: AllocatedTimeSlotNodeT | null;
   applicationSection: SectionNodeT;
-  refresh: (clearSelection?: boolean) => void;
+  refresh: (options?: Readonly<{ clearSelection?: boolean }>) => void;
 }>): HookReturnValue {
   const { t } = useTranslation();
 

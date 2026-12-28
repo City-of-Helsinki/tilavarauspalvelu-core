@@ -12,7 +12,10 @@ import type {
 
 type PriceSummary = NonNullable<PriceSummaryFieldsFragment["priceSummary"]>;
 
-export function formatPrice(price: number, isCurrency: boolean, lang: LocalizationLanguages = "fi"): string {
+export function formatPrice(
+  price: number,
+  { isCurrency, lang = "fi" }: Readonly<{ isCurrency: boolean; lang?: LocalizationLanguages }>
+): string {
   const hasDecimals = price !== 0;
   const currencyFormatter = hasDecimals ? "currencyWithDecimals" : "currency";
   const floatFormatter = hasDecimals ? "twoDecimal" : "strippedDecimal";
@@ -84,7 +87,7 @@ export function getPriceSummaryAmountString(
   }
   const priceString = priceSummary.canApplyForDiscount
     ? formatDecimalRange(0, amount, lang)
-    : formatPrice(amount, true, lang);
+    : formatPrice(amount, { isCurrency: true, lang });
   return `${priceString}${getPriceUnitString(t, priceSummary.priceUnit)}`;
 }
 
@@ -173,23 +176,23 @@ export function isDiscountPending(
 export function getReservationPriceString(
   t: TFunction,
   price: ReservationPriceDisplay,
-  isDiscountRange: boolean,
-  lang: LocalizationLanguages
+  { isDiscountRange, lang }: Readonly<{ isDiscountRange: boolean; lang: LocalizationLanguages }>
 ): string {
   if (price.total === 0) {
     return price.hasMaterialPrice ? capitalize(t("prices:materialPrice")) : t("prices:priceFree");
   }
-  const totalString = getReservationTotalString(price, isDiscountRange, lang);
+  const totalString = getReservationTotalString(price, { isDiscountRange, lang });
   return price.hasMaterialPrice ? `${totalString}${getMaterialPriceSuffix(t)}` : totalString;
 }
 
 /// The total of a paid reservation without the material price, such as "0–40 €" or "19,00 €".
 export function getReservationTotalString(
   price: ReservationPriceDisplay,
-  isDiscountRange: boolean,
-  lang: LocalizationLanguages
+  { isDiscountRange, lang }: Readonly<{ isDiscountRange: boolean; lang: LocalizationLanguages }>
 ): string {
-  return isDiscountRange ? formatDecimalRange(0, price.total, lang) : formatPrice(price.total, true, lang);
+  return isDiscountRange
+    ? formatDecimalRange(0, price.total, lang)
+    : formatPrice(price.total, { isCurrency: true, lang });
 }
 
 export function getMaterialPriceSuffix(t: TFunction): string {
@@ -201,7 +204,7 @@ export function getPriceLineStringList(price: ReservationPriceDisplay, lang: Loc
   if (price.lineList.length < 2) {
     return [];
   }
-  return price.lineList.map((line) => `${line.description}: ${formatPrice(line.amount, true, lang)}`);
+  return price.lineList.map((line) => `${line.description}: ${formatPrice(line.amount, { isCurrency: true, lang })}`);
 }
 
 export const RESERVATION_PRICE_CALCULATION_FRAGMENT = gql`

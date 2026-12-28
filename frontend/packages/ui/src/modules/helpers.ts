@@ -191,9 +191,9 @@ export function formatApiTimeInterval({
     return "";
   }
   // NOTE this uses extra cycles because of double conversions but it's safer than stripping from raw data
-  const btime = minutesToHoursString(timeToMinutes(beginTime), trailingMinutes);
+  const btime = minutesToHoursString(timeToMinutes(beginTime), { trailingMinutes });
   const endTimeMins = timeToMinutes(endTime);
-  const etime = minutesToHoursString(endTimeMins === 0 ? 24 * 60 : endTimeMins, trailingMinutes);
+  const etime = minutesToHoursString(endTimeMins === 0 ? 24 * 60 : endTimeMins, { trailingMinutes });
   return `${btime}–${etime}`;
 }
 

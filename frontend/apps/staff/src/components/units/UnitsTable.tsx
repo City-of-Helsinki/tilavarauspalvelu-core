@@ -26,7 +26,7 @@ type ColumnType = {
   isSortable: boolean;
 };
 
-function getColConfig(t: TFunction, isMyUnits?: boolean): ColumnType[] {
+function getColConfig(t: TFunction, { isMyUnits }: Readonly<{ isMyUnits?: boolean }> = {}): ColumnType[] {
   return [
     {
       headerName: t("units:headings.name"),
@@ -66,7 +66,7 @@ export function UnitsTable({
 }: UnitsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const cols = memoize(() => getColConfig(t, isMyUnits))();
+  const cols = memoize(() => getColConfig(t, { isMyUnits }))();
 
   if (units.length === 0) {
     const name = t("unit:emptyFilterPageName");

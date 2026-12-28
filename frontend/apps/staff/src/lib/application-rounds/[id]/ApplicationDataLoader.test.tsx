@@ -27,7 +27,10 @@ vi.mock("ui/src/components/toast", () => ({
   errorToast: (...args: unknown[]) => mockErrorToast(...args),
 }));
 
-function listMock(totalCount: number = 0, hasNextPage = false): MockedResponse {
+function listMock(
+  totalCount: number = 0,
+  { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
+): MockedResponse {
   const applications: ApplicationsTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
     __typename: "ApplicationNode",
     pk: 100 + i,

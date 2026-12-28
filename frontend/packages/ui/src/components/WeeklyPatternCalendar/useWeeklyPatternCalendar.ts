@@ -256,7 +256,12 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   const interactive = !readOnly && !disabled;
 
   const modeAt = (weekday: Weekday, index: number): PaintMode<TData> | null =>
-    interactive ? paintModeFor(baseGrid[weekday]?.[index], brush, isPaintable(weekday, index), isDataEqual) : null;
+    interactive
+      ? paintModeFor(baseGrid[weekday]?.[index], brush, {
+          isOpen: isPaintable(weekday, index),
+          isDataEqual,
+        })
+      : null;
 
   // The single path through which every gesture changes `value`. A sweep commits once per step, so it passes
   // itself in. Validation and the announcement then cover every cell the sweep changed, not only the last step.
@@ -544,7 +549,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   // On touch, a swipe scrolls and a long press followed by a drag paints, or chooses a Selection in select mode.
   const longPress = useLongPressPaint(
     { start: (weekday, index) => gestures.press(weekday, index), extend: extendGesture, end: endGesture },
-    interactive
+    { enabled: interactive }
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableCellElement>, weekday: Weekday, index: number) => {

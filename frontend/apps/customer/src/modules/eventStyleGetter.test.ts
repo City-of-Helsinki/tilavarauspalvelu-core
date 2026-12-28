@@ -29,7 +29,7 @@ function createCalendarEvent({
 
 describe("eventStyleGetter", () => {
   test("styles initial events and marks them draggable when allowed", () => {
-    expect(eventStyleGetter(createCalendarEvent({ state: "INITIAL" }), [], true)).toEqual({
+    expect(eventStyleGetter(createCalendarEvent({ state: "INITIAL" }), [], { draggable: true })).toEqual({
       className: "rbc-event-movable",
       style: expect.objectContaining({
         backgroundColor: "var(--tilavaraus-event-initial-color)",
@@ -40,7 +40,7 @@ describe("eventStyleGetter", () => {
   });
 
   test("styles own reservations differently from other confirmed reservations", () => {
-    expect(eventStyleGetter(createCalendarEvent({ pk: 11 }), [11], true)).toEqual({
+    expect(eventStyleGetter(createCalendarEvent({ pk: 11 }), [11], { draggable: true })).toEqual({
       className: "",
       style: expect.objectContaining({
         backgroundColor: "var(--tilavaraus-event-initial-color)",
@@ -51,7 +51,7 @@ describe("eventStyleGetter", () => {
   });
 
   test("styles buffer reservations with the buffer class", () => {
-    expect(eventStyleGetter(createCalendarEvent({ state: "BUFFER" }), [1], true)).toEqual({
+    expect(eventStyleGetter(createCalendarEvent({ state: "BUFFER" }), [1], { draggable: true })).toEqual({
       className: "rbc-event-buffer",
       style: expect.objectContaining({
         backgroundColor: "var(--color-black-5)",
@@ -60,7 +60,9 @@ describe("eventStyleGetter", () => {
   });
 
   test("uses reservation styling for other reservation states", () => {
-    expect(eventStyleGetter(createCalendarEvent({ state: ReservationStateChoice.Confirmed }), [], false)).toEqual({
+    expect(
+      eventStyleGetter(createCalendarEvent({ state: ReservationStateChoice.Confirmed }), [], { draggable: false })
+    ).toEqual({
       className: "",
       style: expect.objectContaining({
         backgroundColor: "var(--tilavaraus-event-reservation-color)",
@@ -78,7 +80,7 @@ describe("eventStyleGetter", () => {
           isBlocked: true,
         }),
         [],
-        true
+        { draggable: true }
       )
     ).toEqual({
       className: "rbc-timeslot-inactive",

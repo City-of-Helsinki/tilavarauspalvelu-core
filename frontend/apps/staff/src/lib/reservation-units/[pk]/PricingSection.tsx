@@ -122,7 +122,7 @@ export function PricingSection({
   const futurePricingList = pricings.filter((p) => p.isFuture);
   // The pricing terms are of the reservation unit, so they are shown once, with the first price that has a discount
   const pricingTermsPk = pricings.find(
-    (p) => !p.isReadOnly && isShownPaidPricing(p, hasFuturePricing) && p.canApplyForDiscount
+    (p) => !p.isReadOnly && isShownPaidPricing(p, { hasFuturePricing }) && p.canApplyForDiscount
   )?.pk;
 
   const futurePricingFields = futurePricingList.map((pricing) => (
@@ -142,7 +142,7 @@ export function PricingSection({
     // The saved current price can need pricing terms, and no editable price shows the selector then
     const isCurrentPricingTermsShown =
       pricingTermsPk == null &&
-      isShownPaidPricing(currentPricing, hasFuturePricing) &&
+      isShownPaidPricing(currentPricing, { hasFuturePricing }) &&
       currentPricing.canApplyForDiscount;
     return (
       <EditAccordion forceOpen={hasErrors} heading={t("label.pricings")}>
@@ -271,7 +271,7 @@ function PaymentTypeSelect({ form }: Readonly<{ form: UseFormReturn<ReservationU
   const hasFuturePricing = useWatch({ control, name: "hasFuturePricing" });
   const isSharedPricingGroup = useWatch({ control, name: "isSharedPricingGroup" });
   // The prices of a shared pricing group are not edited here, so they do not make the payment type required
-  const isRequired = !isSharedPricingGroup && pricingList.some((p) => isShownPaidPricing(p, hasFuturePricing));
+  const isRequired = !isSharedPricingGroup && pricingList.some((p) => isShownPaidPricing(p, { hasFuturePricing }));
 
   const paymentTypeOptions = Object.values(PaymentType).map((choice) => ({
     label: t(`translation:paymentType.${choice}`),

@@ -198,7 +198,7 @@ export function applicationReservationDateTime({
   const beginMins = dateToMinutes(start) ?? 0;
   const endMins = dateToMinutes(end) ?? 0;
   const isModified = orig != null && (originalBeginMins !== beginMins || originalEndMins !== endMins);
-  const time = formatTimeRange(beginMins, endMins, trailingMinutes);
+  const time = formatTimeRange(beginMins, endMins, { trailingMinutes });
   return {
     date: start,
     time,
@@ -222,20 +222,20 @@ export function applicationReservationDateTime({
 export function formatTimeRange(
   beginMins: number | null,
   endMins: number | null,
-  trailingMinutes: boolean = true
+  { trailingMinutes = true }: Readonly<{ trailingMinutes?: boolean }> = {}
 ): string {
   if (beginMins == null || beginMins < 0 || beginMins > 1440) {
     return "";
   }
   if (endMins == null) {
-    return minutesToHoursString(beginMins, trailingMinutes);
+    return minutesToHoursString(beginMins, { trailingMinutes });
   }
   // An end at 0:00 is the midnight at the end of the day. So 0:00–0:00 is a whole day.
   const endMinsOfDay = endMins === 0 ? 24 * 60 : endMins;
   if (beginMins === endMinsOfDay) {
-    return minutesToHoursString(beginMins, trailingMinutes);
+    return minutesToHoursString(beginMins, { trailingMinutes });
   }
-  return `${minutesToHoursString(beginMins, trailingMinutes)}–${minutesToHoursString(endMinsOfDay, trailingMinutes)}`;
+  return `${minutesToHoursString(beginMins, { trailingMinutes })}–${minutesToHoursString(endMinsOfDay, { trailingMinutes })}`;
 }
 
 /**
@@ -332,7 +332,11 @@ export function formatDateTimeRange(
  *   formatDuration( t, { hours: 1, minutes: 30 }, false }) // "1 hours 30 minutes"
  *   formatDuration( t, { seconds: 5400 } }) // "1 h 30 min"
  */
-export function formatDuration(t: TFunction, duration: TimeStruct, abbreviated: boolean = true): string {
+export function formatDuration(
+  t: TFunction,
+  duration: TimeStruct,
+  { abbreviated = true }: Readonly<{ abbreviated?: boolean }> = {}
+): string {
   const { hours = 0, minutes = 0, seconds = 0 } = duration;
   const secs = (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
   if (!secs && secs !== 0) {
@@ -383,8 +387,8 @@ export function formatDurationRange({
   maxDuration: TimeStruct;
   abbreviated?: boolean;
 }): string {
-  const min = formatDuration(t, minDuration, abbreviated);
-  const max = formatDuration(t, maxDuration, abbreviated);
+  const min = formatDuration(t, minDuration, { abbreviated });
+  const max = formatDuration(t, maxDuration, { abbreviated });
   const minSecs = (minDuration.hours ?? 0) * 3600 + (minDuration.minutes ?? 0) * 60 + (minDuration.seconds ?? 0);
   const maxSecs = (maxDuration.hours ?? 0) * 3600 + (maxDuration.minutes ?? 0) * 60 + (maxDuration.seconds ?? 0);
   return minSecs === maxSecs ? max : `${min}–${max}`;
@@ -394,7 +398,7 @@ export function formatDurationFromDates(
   t: TFunction,
   start: Date | null,
   end: Date | null,
-  abbreviated: boolean = true
+  { abbreviated = true }: Readonly<{ abbreviated?: boolean }> = {}
 ): string {
   if (!start || !end || !isValidDate(start) || !isValidDate(end)) {
     return "";
@@ -410,7 +414,7 @@ export function formatDurationFromDates(
   return formatDuration(
     t,
     { hours: Math.floor((endMins - beginMins) / 60), minutes: (endMins - beginMins) % 60 },
-    abbreviated
+    { abbreviated }
   );
 }
 

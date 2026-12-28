@@ -49,10 +49,10 @@ export function useSearchModify() {
     return router.replace({ query }, undefined, { shallow: true, scroll: false });
   };
 
-  const handleSearch: (criteria: Record<string, unknown>, force: boolean) => Promise<void> = async (
-    criteria,
-    force
-  ) => {
+  const handleSearch = async (
+    criteria: Record<string, unknown>,
+    { force = false }: Readonly<{ force?: boolean }> = {}
+  ): Promise<void> => {
     const { sort, order, ref } = router.query;
     const newSort = sort != null && !Array.isArray(sort) ? sort : null;
     const newOrder = order != null && !Array.isArray(order) ? order : null;

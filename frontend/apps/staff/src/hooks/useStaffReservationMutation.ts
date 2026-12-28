@@ -28,7 +28,7 @@ export function useStaffReservationMutation({ reservation, onSuccess }: UseStaff
   const [mutation] = useUpdateStaffReservationMutation();
   const [recurringMutation] = useUpdateReservationSeriesMutation();
 
-  const handleSuccess = (isRecurring: boolean) => {
+  const handleSuccess = ({ isRecurring }: Readonly<{ isRecurring: boolean }>) => {
     const trKey = `reservation:EditPage.${isRecurring ? "saveSuccessRecurring" : "saveSuccess"}`;
     successToast({ text: t(trKey) });
     onSuccess();
@@ -62,7 +62,7 @@ export function useStaffReservationMutation({ reservation, onSuccess }: UseStaff
         if (res.errors != null && res.errors.length > 0) {
           throw new ApolloError({ graphQLErrors: res.errors });
         }
-        handleSuccess(true);
+        handleSuccess({ isRecurring: true });
       } else {
         if (!reservation.pk) {
           throw new Error("No reservation pk");
@@ -78,7 +78,7 @@ export function useStaffReservationMutation({ reservation, onSuccess }: UseStaff
           },
         };
         await mutation({ variables });
-        handleSuccess(false);
+        handleSuccess({ isRecurring: false });
       }
     } catch (err) {
       displayError(err);

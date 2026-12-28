@@ -316,23 +316,23 @@ describe("doesIntervalCollide", () => {
 
 describe("getBufferTime", () => {
   test("returns 0 when disabled", () => {
-    expect(getBufferTime(300, ReservationTypeChoice.Normal, false)).toBe(0);
+    expect(getBufferTime(300, ReservationTypeChoice.Normal, { enabled: false })).toBe(0);
   });
 
   test("returns 0 for blocked reservation type", () => {
-    expect(getBufferTime(300, ReservationTypeChoice.Blocked, true)).toBe(0);
+    expect(getBufferTime(300, ReservationTypeChoice.Blocked, { enabled: true })).toBe(0);
   });
 
   test("returns buffer value for normal reservation", () => {
-    expect(getBufferTime(300, ReservationTypeChoice.Normal, true)).toBe(300);
+    expect(getBufferTime(300, ReservationTypeChoice.Normal, { enabled: true })).toBe(300);
   });
 
   test("returns 0 for null buffer even when enabled", () => {
-    expect(getBufferTime(null, ReservationTypeChoice.Normal, true)).toBe(0);
+    expect(getBufferTime(null, ReservationTypeChoice.Normal, { enabled: true })).toBe(0);
   });
 
   test("returns 0 for undefined buffer even when enabled", () => {
-    expect(getBufferTime(undefined, ReservationTypeChoice.Normal, true)).toBe(0);
+    expect(getBufferTime(undefined, ReservationTypeChoice.Normal, { enabled: true })).toBe(0);
   });
 });
 

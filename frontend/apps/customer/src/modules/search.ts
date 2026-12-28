@@ -31,7 +31,7 @@ import {
 import type { Maybe, OptionsQuery, OptionsQueryVariables, QueryReservationUnitsArgs } from "@gql/gql-types";
 import { SEARCH_PAGING_LIMIT } from "./const";
 
-function transformOrderByName(desc: boolean, language: LocalizationLanguages) {
+function transformOrderByName({ desc, language }: Readonly<{ desc: boolean; language: LocalizationLanguages }>) {
   if (language === "fi") {
     return desc ? ReservationUnitOrderingChoices.NameFiDesc : ReservationUnitOrderingChoices.NameFiAsc;
   }
@@ -41,7 +41,7 @@ function transformOrderByName(desc: boolean, language: LocalizationLanguages) {
   return desc ? ReservationUnitOrderingChoices.NameEnDesc : ReservationUnitOrderingChoices.NameEnAsc;
 }
 
-function transformOrderByUnitName(desc: boolean, language: LocalizationLanguages) {
+function transformOrderByUnitName({ desc, language }: Readonly<{ desc: boolean; language: LocalizationLanguages }>) {
   if (language === "fi") {
     return desc ? ReservationUnitOrderingChoices.UnitNameFiDesc : ReservationUnitOrderingChoices.UnitNameFiAsc;
   }
@@ -51,18 +51,17 @@ function transformOrderByUnitName(desc: boolean, language: LocalizationLanguages
   return desc ? ReservationUnitOrderingChoices.UnitNameEnDesc : ReservationUnitOrderingChoices.UnitNameEnAsc;
 }
 
-function transformOrderByTypeRank(desc: boolean, _language: LocalizationLanguages) {
+function transformOrderByTypeRank({ desc }: Readonly<{ desc: boolean }>) {
   return desc ? ReservationUnitOrderingChoices.TypeRankDesc : ReservationUnitOrderingChoices.TypeRankAsc;
 }
 
 function transformOrderBy(
   orderBy: string | null,
-  desc: boolean,
-  language: LocalizationLanguages
+  { desc, language }: Readonly<{ desc: boolean; language: LocalizationLanguages }>
 ): ReservationUnitOrderingChoices | null {
-  if (orderBy === "name") return transformOrderByName(desc, language);
-  if (orderBy === "unitName") return transformOrderByUnitName(desc, language);
-  if (orderBy === "typeRank") return transformOrderByTypeRank(desc, language);
+  if (orderBy === "name") return transformOrderByName({ desc, language });
+  if (orderBy === "unitName") return transformOrderByUnitName({ desc, language });
+  if (orderBy === "typeRank") return transformOrderByTypeRank({ desc });
   return null;
 }
 
@@ -70,13 +69,12 @@ function transformOrderBy(
 function transformSortString(
   orderBy: string | null,
   language: string,
-  desc: boolean,
-  hasTextSearch: boolean
+  { desc, hasTextSearch }: Readonly<{ desc: boolean; hasTextSearch: boolean }>
 ): ReservationUnitOrderingChoices[] {
   const lang = getLocalizationLang(language);
   // NOTE a weird backend issue that requires two orderBy params (otherwise 2nd+ page is sometimes incorrect)
   const sec = desc ? ReservationUnitOrderingChoices.PkDesc : ReservationUnitOrderingChoices.PkAsc;
-  const transformed = transformOrderBy(orderBy, desc, lang);
+  const transformed = transformOrderBy(orderBy, { desc, language: lang });
   if (transformed != null) {
     return [transformed, sec];
   }
@@ -85,9 +83,9 @@ function transformSortString(
     // Ascending order shows the most relevant results first. Results with the same rank,
     // or all results without a text search, are sorted by name.
     const rank = desc ? ReservationUnitOrderingChoices.SearchRankAsc : ReservationUnitOrderingChoices.SearchRankDesc;
-    return [rank, transformOrderByName(desc, lang), sec];
+    return [rank, transformOrderByName({ desc, language: lang }), sec];
   }
-  return [transformOrderByName(desc, lang), sec];
+  return [transformOrderByName({ desc, language: lang }), sec];
 }
 
 function filterEmpty<T>(val: T | null | undefined): T | undefined {
@@ -124,7 +122,10 @@ export function processVariables({
   const textSearch = filterEmpty(values.get("textSearch"));
   const sortCriteria = values.getAll("sort");
   const desc = values.getAll("order").includes("desc");
-  const orderBy = transformSortString(ignoreMaybeArray(sortCriteria), language, desc, textSearch != null);
+  const orderBy = transformSortString(ignoreMaybeArray(sortCriteria), language, {
+    desc,
+    hasTextSearch: textSearch != null,
+  });
 
   const today = startOfDay(new Date());
 

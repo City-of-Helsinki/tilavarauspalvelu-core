@@ -142,7 +142,10 @@ function RejectOptionButton({
   const { t } = useTranslation();
   const displayError = useDisplayError();
 
-  const updateOption = async (pk: Maybe<number> | undefined, isRejected: boolean): Promise<void> => {
+  const updateOption = async (
+    pk: Maybe<number> | undefined,
+    { isRejected }: Readonly<{ isRejected: boolean }>
+  ): Promise<void> => {
     try {
       if (pk == null) {
         throw new Error("no pk in option");
@@ -162,11 +165,11 @@ function RejectOptionButton({
   };
 
   const handleReject = () => {
-    return updateOption(option.pk, true);
+    return updateOption(option.pk, { isRejected: true });
   };
 
   const handleRevert = () => {
-    return updateOption(option.pk, false);
+    return updateOption(option.pk, { isRejected: false });
   };
 
   const hasAllocations = option.allocatedTimeSlots?.length > 0;
@@ -215,7 +218,7 @@ function RejectAllOptionsButton({
 
   const isLoading = rejectLoading || restoreLoading;
 
-  const mutate = async (pk: Maybe<number> | undefined, restore: boolean): Promise<void> => {
+  const mutate = async (pk: Maybe<number> | undefined, { restore }: Readonly<{ restore: boolean }>): Promise<void> => {
     try {
       if (pk == null) {
         throw new Error("no pk in section");
@@ -238,11 +241,11 @@ function RejectAllOptionsButton({
   };
 
   const handleRejectAll = () => {
-    return mutate(section.pk, false);
+    return mutate(section.pk, { restore: false });
   };
 
   const handleRestoreAll = () => {
-    return mutate(section.pk, true);
+    return mutate(section.pk, { restore: true });
   };
 
   // codegen types allow undefined so have to do this for debugging
@@ -496,7 +499,10 @@ function RejectApplicationButton({
 
   const isLoading = isRejectionLoading || isRestoreLoading;
 
-  const updateApplication = async (pk: Maybe<number> | undefined, shouldReject: boolean): Promise<void> => {
+  const updateApplication = async (
+    pk: Maybe<number> | undefined,
+    { shouldReject }: Readonly<{ shouldReject: boolean }>
+  ): Promise<void> => {
     try {
       if (pk == null) {
         throw new Error("no pk in application");
@@ -520,11 +526,11 @@ function RejectApplicationButton({
   };
 
   const handleRejectAll = () => {
-    return updateApplication(application.pk, true);
+    return updateApplication(application.pk, { shouldReject: true });
   };
 
   const handleRestoreAll = () => {
-    return updateApplication(application.pk, false);
+    return updateApplication(application.pk, { shouldReject: false });
   };
 
   const isChangeAllowed = canChangeReservationUnitOptions(application);

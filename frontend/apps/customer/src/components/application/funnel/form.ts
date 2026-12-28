@@ -287,7 +287,7 @@ function isAnyOrganisationField(app: ApplicantFieldsFragment): boolean {
 
 export function convertApplicationPage3(
   app: Maybe<ApplicantFieldsFragment>,
-  isSportsForm: boolean
+  { isSportsForm }: Readonly<{ isSportsForm: boolean }>
 ): ApplicationPage3FormValues {
   const isOrganisation = app?.applicantType !== ReserveeType.Individual;
 
@@ -421,7 +421,7 @@ export function validateApplication(
   if (!page2.success) {
     return { valid: false, page: 2 };
   }
-  const page3 = ApplicationPage3Schema.safeParse(convertApplicationPage3(application, isSportsForm));
+  const page3 = ApplicationPage3Schema.safeParse(convertApplicationPage3(application, { isSportsForm }));
   if (!page3.success) {
     return { valid: false, page: 3 };
   }

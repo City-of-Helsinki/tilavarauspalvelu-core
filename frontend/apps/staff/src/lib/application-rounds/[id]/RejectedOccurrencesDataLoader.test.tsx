@@ -55,7 +55,7 @@ function createRejectedOccurrence(
 function listMock(
   rejectedOccurrences: RejectedOccurrencesTableElementFragment[],
   totalCount: number,
-  hasNextPage = false
+  { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
   return {
     request: { query: RejectedOccurrencesDocument },
@@ -144,7 +144,7 @@ describe("RejectedOccurrencesDataLoader", () => {
     const user = userEvent.setup();
     const secondPageMatcher = vi.fn().mockReturnValue(true);
     renderLoader([
-      listMock([createRejectedOccurrence({ pk: 1 })], 2, true),
+      listMock([createRejectedOccurrence({ pk: 1 })], 2, { hasNextPage: true }),
       {
         ...listMock([createRejectedOccurrence({ pk: 2 })], 2),
         variableMatcher: secondPageMatcher,
@@ -166,7 +166,7 @@ describe("RejectedOccurrencesDataLoader", () => {
   });
 
   it("shows the all-results message when every rejected occurrence has been loaded", async () => {
-    renderLoader([listMock([createRejectedOccurrence()], 1, false)]);
+    renderLoader([listMock([createRejectedOccurrence()], 1, { hasNextPage: false })]);
     expect(await screen.findByText("translation:paging.allResults")).toBeInTheDocument();
   });
 });

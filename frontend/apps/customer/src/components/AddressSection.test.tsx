@@ -4,7 +4,7 @@ import { getLocalizationLang, getTranslation } from "ui/src/modules/helpers";
 import type { AddressFieldsFragment } from "@gql/gql-types";
 import { AddressSection, createAccessibilityUrl, createGoogleUrl, createHslUrl, createMapUrl } from "./AddressSection";
 
-const createAddressSectionMock = (proper = true): AddressFieldsFragment => ({
+const createAddressSectionMock = ({ proper = true }: Readonly<{ proper?: boolean }> = {}): AddressFieldsFragment => ({
   id: "1",
   pk: proper ? 1 : null,
   tprekId: proper ? "12345" : null,
@@ -19,8 +19,8 @@ const createAddressSectionMock = (proper = true): AddressFieldsFragment => ({
 
 const fi = getLocalizationLang("fi");
 
-const customRender = (proper = true): ReturnType<typeof render> => {
-  return render(<AddressSection title="Test unit 1" unit={createAddressSectionMock(proper)} />);
+const customRender = ({ proper = true }: Readonly<{ proper?: boolean }> = {}): ReturnType<typeof render> => {
+  return render(<AddressSection title="Test unit 1" unit={createAddressSectionMock({ proper })} />);
 };
 
 describe("Component: AddressSection | Test create url functions", () => {
@@ -85,13 +85,13 @@ describe("Component: AddressSection | With proper content", () => {
 
 describe("Component: AddressSection | Without content", () => {
   it.for(Object.keys(linkUrls))("shouldn't render %o link without correct info", (key) => {
-    const view = customRender(false);
+    const view = customRender({ proper: false });
     const linkName = `reservationUnit:link${key}`;
     const linkElement = view.queryByRole("link", { name: linkName });
     expect(linkElement).not.toBeInTheDocument();
   });
   it("shouldn't render any links at all, since no values are provided to the createURL functions", () => {
-    const emptyView = customRender(false);
+    const emptyView = customRender({ proper: false });
     expect(emptyView.queryAllByRole("link")).toHaveLength(0);
   });
 });

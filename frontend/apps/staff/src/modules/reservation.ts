@@ -37,7 +37,7 @@ function reservationUnitName(reservationUnit: Maybe<CreateTagStringFragment["res
 }
 
 export function formatReservationPrice(t: TFunction, reservation: ReservationType): string {
-  return getReservationPrice(reservation.totalPrice, t("reservation:noPrice"), true);
+  return getReservationPrice(reservation.totalPrice, t("reservation:noPrice"), { trailingZeros: true });
 }
 
 export function formatReservationPriceLong(t: TFunction, reservation: ReservationType): string {
@@ -93,11 +93,13 @@ export function getReservationPriceDetails(
   const line = priceLineList.length === 1 ? priceLineList[0] : undefined;
   if (line == null) {
     return {
-      price: getReservationPrice(reservation.totalPriceWithoutOverrides, t("reservation:noPrice"), false),
+      price: getReservationPrice(reservation.totalPriceWithoutOverrides, t("reservation:noPrice"), {
+        trailingZeros: false,
+      }),
       calculation: null,
     };
   }
-  const price = getReservationPrice(line.amount, t("reservation:noPrice"), false);
+  const price = getReservationPrice(line.amount, t("reservation:noPrice"), { trailingZeros: false });
   if (line.priceUnit === PriceUnit.Fixed) {
     return { price, calculation: null };
   }
@@ -110,7 +112,7 @@ export function getReservationPriceDetails(
     units: t(`reservation:ApproveDialog.priceUnits.${line.priceUnit}`, { count: quantity }),
     vatPercent: formatters.oneDecimal?.format(toNumber(line.taxPercentage) ?? 0),
     unit: t(`reservation:ApproveDialog.priceUnit.${line.priceUnit}`),
-    unitPrice: getReservationPrice(line.unitAmount, "", false),
+    unitPrice: getReservationPrice(line.unitAmount, "", { trailingZeros: false }),
   });
   return { price, calculation };
 }

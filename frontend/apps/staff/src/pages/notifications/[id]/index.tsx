@@ -363,7 +363,12 @@ const NotificationForm = ({
   );
 };
 
-function getName(isNew: boolean, isLoading: boolean, name: string | undefined, t: TFunction) {
+function getName({
+  isNew,
+  isLoading,
+  name,
+  t,
+}: Readonly<{ isNew: boolean; isLoading: boolean; name: string | undefined; t: TFunction }>) {
   if (name) {
     return name;
   }
@@ -424,7 +429,7 @@ function LoadedContent({
 
   const removeNotification = useRemoveNotification({ notification });
 
-  const name = getName(isNew, false, notification?.name, t);
+  const name = getName({ isNew, isLoading: false, name: notification?.name, t });
   return (
     <>
       <TitleSection>

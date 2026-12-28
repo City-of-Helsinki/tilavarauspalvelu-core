@@ -50,7 +50,9 @@ describe("triggerServerError", () => {
 
   test("throws for ssr when enabled", () => {
     withoutWindow(() => {
-      expect(() => triggerServerError(true, { query: { throw: "ssr" } })).toThrow("Test error from ?throw=ssr");
+      expect(() => triggerServerError({ enabled: true, ctx: { query: { throw: "ssr" } } })).toThrow(
+        "Test error from ?throw=ssr"
+      );
     });
   });
 
@@ -66,18 +68,20 @@ describe("triggerServerError", () => {
 
   test("does nothing when disabled", () => {
     withoutWindow(() => {
-      expect(() => triggerServerError(false, { query: { throw: "ssr" } })).not.toThrow();
+      expect(() => triggerServerError({ enabled: false, ctx: { query: { throw: "ssr" } } })).not.toThrow();
     });
   });
 
   test("does nothing on the error page", () => {
     withoutWindow(() => {
-      expect(() => triggerServerError(true, { err: new Error("original"), query: { throw: "ssr" } })).not.toThrow();
+      expect(() =>
+        triggerServerError({ enabled: true, ctx: { err: new Error("original"), query: { throw: "ssr" } } })
+      ).not.toThrow();
     });
   });
 
   test("does nothing in the browser", () => {
-    expect(() => triggerServerError(true, { query: { throw: "ssr" } })).not.toThrow();
+    expect(() => triggerServerError({ enabled: true, ctx: { query: { throw: "ssr" } } })).not.toThrow();
   });
 });
 

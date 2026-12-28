@@ -31,8 +31,8 @@ function useGenerateReservations({ values, reservationUnit }: UseGenerateReserva
   return result.map((item) => ({
     ...item,
     buffers: {
-      before: getBufferTime(reservationUnit?.bufferTimeBefore, type, values.enableBufferTimeBefore),
-      after: getBufferTime(reservationUnit?.bufferTimeBefore, type, values.enableBufferTimeAfter),
+      before: getBufferTime(reservationUnit?.bufferTimeBefore, type, { enabled: values.enableBufferTimeBefore }),
+      after: getBufferTime(reservationUnit?.bufferTimeBefore, type, { enabled: values.enableBufferTimeAfter }),
     },
   }));
 }

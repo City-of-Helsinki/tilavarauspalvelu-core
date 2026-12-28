@@ -687,7 +687,7 @@ describe("page 3 conversions", () => {
             organisationPostCode: "Should disappear",
           },
         }),
-        false
+        { isSportsForm: false }
       )
     ).toMatchObject({
       applicantType: ReserveeType.Individual,
@@ -711,7 +711,7 @@ describe("page 3 conversions", () => {
             billingCity: "",
           },
         }),
-        false
+        { isSportsForm: false }
       )
     ).toMatchObject({
       applicantType: ReserveeType.Nonprofit,
@@ -952,9 +952,11 @@ describe("sports form", () => {
   test("convertApplicationPage3 keeps the active members only on the sports form", () => {
     const application = applicationFilledUpTo({ page: "page3", organisationActiveMembers: 1 });
 
-    expect(convertApplicationPage3(application, true).organisationActiveMembers).toBe(1);
-    expect(convertApplicationPage3(application, false).organisationActiveMembers).toBeUndefined();
-    expect(transformPage3Application(convertApplicationPage3(application, false)).organisationActiveMembers).toBeNull();
+    expect(convertApplicationPage3(application, { isSportsForm: true }).organisationActiveMembers).toBe(1);
+    expect(convertApplicationPage3(application, { isSportsForm: false }).organisationActiveMembers).toBeUndefined();
+    expect(
+      transformPage3Application(convertApplicationPage3(application, { isSportsForm: false })).organisationActiveMembers
+    ).toBeNull();
   });
 
   test("validateApplication returns page 1 when a sports form section has no sport", () => {

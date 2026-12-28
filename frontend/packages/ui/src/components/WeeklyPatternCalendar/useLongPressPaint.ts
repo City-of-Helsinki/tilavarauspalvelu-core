@@ -55,7 +55,7 @@ function scrollParent(element: HTMLElement): HTMLElement {
  * and once it pans it sends `pointercancel`. Only `preventDefault()` on a non-passive `touchmove` can keep
  * a touch that is allowed to pan from scrolling, and React registers its touch listeners as passive.
  */
-export function useLongPressPaint(callbacks: UseLongPressPaintProps, enabled: boolean) {
+export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }: Readonly<{ enabled: boolean }>) {
   const tableRef = useRef<HTMLTableElement>(null);
   /** Time (`Date.now()`) until which a click counts as the one that follows a finished paint gesture. */
   const suppressClickUntilRef = useRef(0);
@@ -187,19 +187,21 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, enabled: bo
       }
     };
 
-    const finish = (shouldCommit: boolean) => () => {
-      const wasPainting = painting;
-      reset();
-      if (!wasPainting) {
-        return;
-      }
-      // A completed press that never moved may still produce a click, which would toggle the cell straight back.
-      // A cancelled touch produces no click, so nothing is suppressed then.
-      suppressClickUntilRef.current = shouldCommit ? Date.now() + CLICK_AFTER_TOUCH_MS : 0;
-      latest.current.end(shouldCommit);
-    };
-    const onTouchEnd = finish(true);
-    const onTouchCancel = finish(false);
+    const finish =
+      ({ shouldCommit }: Readonly<{ shouldCommit: boolean }>) =>
+      () => {
+        const wasPainting = painting;
+        reset();
+        if (!wasPainting) {
+          return;
+        }
+        // A completed press that never moved may still produce a click, which would toggle the cell straight back.
+        // A cancelled touch produces no click, so nothing is suppressed then.
+        suppressClickUntilRef.current = shouldCommit ? Date.now() + CLICK_AFTER_TOUCH_MS : 0;
+        latest.current.end(shouldCommit);
+      };
+    const onTouchEnd = finish({ shouldCommit: true });
+    const onTouchCancel = finish({ shouldCommit: false });
 
     // Android opens a context menu on a long press, and iOS a callout. Neither belongs on the grid.
     const onContextMenu = (event: Event) => {

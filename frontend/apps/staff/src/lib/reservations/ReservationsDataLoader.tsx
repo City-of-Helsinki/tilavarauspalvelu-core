@@ -125,7 +125,7 @@ export function ReservationsDataLoader(): React.ReactElement {
   );
 }
 
-function transformOrderBy(orderBy: string, desc: boolean): ReservationOrderingChoices | null {
+function transformOrderBy(orderBy: string, { desc }: Readonly<{ desc: boolean }>): ReservationOrderingChoices | null {
   switch (orderBy) {
     case "pk":
       return desc ? ReservationOrderingChoices.PkDesc : ReservationOrderingChoices.PkAsc;
@@ -165,7 +165,7 @@ function transformSortString(orderBy: string | null): ReservationOrderingChoices
 
   const desc = orderBy.startsWith("-");
   const rest = desc ? orderBy.slice(1) : orderBy;
-  const transformed = transformOrderBy(rest, desc);
+  const transformed = transformOrderBy(rest, { desc });
   if (transformed == null) {
     return defaultSort;
   }

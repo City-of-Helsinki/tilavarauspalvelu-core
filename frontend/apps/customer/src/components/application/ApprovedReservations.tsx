@@ -876,7 +876,7 @@ function ReservationsTable({
 
 function getReservationStatusChoice(
   state: ReservationStateChoice | null | undefined,
-  isModified?: boolean
+  { isModified }: Readonly<{ isModified?: boolean }> = {}
 ): "" | "rejected" | "modified" | "cancelled" {
   switch (state) {
     case ReservationStateChoice.Denied:
@@ -942,7 +942,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
         reservation: elem,
         orig: r.allocatedTimeSlot,
       });
-      const status = getReservationStatusChoice(elem.state, isModified);
+      const status = getReservationStatusChoice(elem.state, { isModified });
       const accessTypeChanged = idx !== 0 && elem.accessType !== r.reservations[idx - 1]?.accessType;
       const accessCodeValidThru = getAccessCodeValidThru(elem.pindoraInfo);
       const accessCodeTime =

@@ -74,7 +74,7 @@ function createReservation(overrides: Partial<ReservationTableElementFragment> =
 function listMock(
   reservations: ReservationTableElementFragment[],
   totalCount: number,
-  hasNextPage = false
+  { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
   return {
     request: { query: ReservationListDocument },
@@ -138,7 +138,7 @@ describe("ReservationsDataLoader", () => {
   it("shows the More button when there are more results, and fetches the next page on click", async () => {
     const user = userEvent.setup();
     renderLoader([
-      listMock([createReservation()], 2, true),
+      listMock([createReservation()], 2, { hasNextPage: true }),
       listMock([createReservation(), createReservation({ id: "res-2", pk: 1001 })], 2),
     ]);
 
@@ -151,7 +151,7 @@ describe("ReservationsDataLoader", () => {
   });
 
   it("shows the all-results message when every reservation has been loaded", async () => {
-    renderLoader([listMock([createReservation()], 1, false)]);
+    renderLoader([listMock([createReservation()], 1, { hasNextPage: false })]);
     expect(await screen.findByText("translation:paging.allResults")).toBeInTheDocument();
   });
 

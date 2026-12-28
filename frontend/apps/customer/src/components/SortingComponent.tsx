@@ -28,7 +28,10 @@ export const SORTING_OPTIONS = [
   },
 ] as const;
 
-function validateSorting(value: string | null, hasTextSearch: boolean): (typeof SORTING_OPTIONS)[number]["value"] {
+function validateSorting(
+  value: string | null,
+  { hasTextSearch }: Readonly<{ hasTextSearch: boolean }>
+): (typeof SORTING_OPTIONS)[number]["value"] {
   if (SORTING_OPTIONS?.some((option) => option.value === value)) {
     return value as (typeof SORTING_OPTIONS)[number]["value"];
   }
@@ -97,7 +100,7 @@ export function SortingComponent() {
 
   const isOrderingAsc = searchValues.get("order") !== "desc";
   const hasTextSearch = (searchValues.get("textSearch") ?? "").trim() !== "";
-  const value = validateSorting(searchValues.get("sort"), hasTextSearch);
+  const value = validateSorting(searchValues.get("sort"), { hasTextSearch });
 
   const handleSort: (sort: string) => Promise<void> = async (sort) => {
     const params = new URLSearchParams(searchValues);

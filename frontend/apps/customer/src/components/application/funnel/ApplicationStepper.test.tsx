@@ -24,7 +24,11 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-function checkStepperStep(view: ReturnType<typeof render>, label: string, isDisabled: boolean, isCompleted?: boolean) {
+function checkStepperStep(
+  view: ReturnType<typeof render>,
+  label: string,
+  { isDisabled, isCompleted }: Readonly<{ isDisabled: boolean; isCompleted?: boolean }>
+) {
   const btn = view.getByRole("button", {
     name: new RegExp(`application:navigation.${label}.+${isCompleted ? "Valmis\\.$" : ""}`),
   });
@@ -42,7 +46,7 @@ describe("Stepper when starting application", () => {
     ({ label, isDisabled }) => {
       const application = createMockApplication();
       const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
-      checkStepperStep(view, label, isDisabled);
+      checkStepperStep(view, label, { isDisabled });
     }
   );
 });
@@ -56,7 +60,7 @@ describe("Stepper when page 1 is valid", () => {
   )("stepper step $label should render and be disabled = $isDisabled", ({ label, isDisabled }) => {
     const application = applicationFilledUpTo({ page: "page1" });
     const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
-    checkStepperStep(view, label, isDisabled);
+    checkStepperStep(view, label, { isDisabled });
   });
 });
 
@@ -69,7 +73,7 @@ describe("Stepper when page 2 is valid", () => {
   )("stepper step $label should render and be disabled = $isDisabled", ({ label, isDisabled }) => {
     const application = applicationFilledUpTo({ page: "page2" });
     const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
-    checkStepperStep(view, label, isDisabled);
+    checkStepperStep(view, label, { isDisabled });
   });
 });
 
@@ -79,7 +83,7 @@ describe("Stepper when page 3 is valid", () => {
     ({ label, isDisabled }) => {
       const application = applicationFilledUpTo({ page: "page3" });
       const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
-      checkStepperStep(view, label, isDisabled);
+      checkStepperStep(view, label, { isDisabled });
     }
   );
 });
@@ -90,7 +94,7 @@ describe("Stepper when application has been sent", () => {
     ({ label, isDisabled }) => {
       const application = applicationFilledUpTo({ page: "page3", status: ApplicationStatusChoice.Received });
       const view = render(<ApplicationStepper application={application} offeredPriceOptionPkList={[]} />);
-      checkStepperStep(view, label, isDisabled, true);
+      checkStepperStep(view, label, { isDisabled, isCompleted: true });
     }
   );
 });

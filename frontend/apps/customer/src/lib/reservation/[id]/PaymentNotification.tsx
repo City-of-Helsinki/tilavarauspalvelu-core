@@ -39,7 +39,7 @@ export const PaymentNotification = ({ reservation, paymentOrder }: PaymentNotifi
   const formatters = useMemo(() => getFormatters(i18n.language), [i18n.language]);
   const lang = getLocalizationLang(i18n.language);
   const priceDisplay = getReservationPriceDisplayFromLines(reservation, lang);
-  const price = formatPrice(priceDisplay.total, true, lang);
+  const price = formatPrice(priceDisplay.total, { isCurrency: true, lang });
   const priceLineList = getPriceLineStringList(priceDisplay, lang);
   const taxPercentage =
     priceDisplay.taxPercentage != null ? formatters.strippedDecimal?.format(priceDisplay.taxPercentage) : null;

@@ -26,7 +26,7 @@ type QueryData = {
   };
 };
 
-function createPage(start: number, length: number, hasNextPage: boolean) {
+function createPage(start: number, length: number, { hasNextPage }: Readonly<{ hasNextPage: boolean }>) {
   const pks = Array.from({ length }, (_, i) => start + i);
   return {
     reservationUnits: {
@@ -57,7 +57,7 @@ describe("createApolloClient", () => {
 
   async function getBrowserQueryUrl(): Promise<unknown> {
     const fetchMock = vi.fn((_url: RequestInfo | URL, _init?: RequestInit) =>
-      Promise.resolve(Response.json({ data: createPage(0, 1, false) }))
+      Promise.resolve(Response.json({ data: createPage(0, 1, { hasNextPage: false }) }))
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -82,11 +82,19 @@ describe("createApolloClient", () => {
 describe("reservationUnits cache policy", () => {
   test("keeps a separate list for each filter", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
 
     expect(readPks(cache, "b")).toBeNull();
 
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "b", first: 2 }, data: createPage(10, 1, false) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "b", first: 2 },
+      data: createPage(10, 1, { hasNextPage: false }),
+    });
 
     expect(readPks(cache, "a")).toEqual([0, 1]);
     expect(readPks(cache, "b")).toEqual([10]);
@@ -94,11 +102,15 @@ describe("reservationUnits cache policy", () => {
 
   test("adds the next page to the same list", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
     cache.writeQuery({
       query: QUERY,
       variables: { textSearch: "a", first: 2, after: "cursor-1" },
-      data: createPage(2, 2, true),
+      data: createPage(2, 2, { hasNextPage: true }),
     });
 
     expect(readPks(cache, "a")).toEqual([0, 1, 2, 3]);
@@ -106,11 +118,15 @@ describe("reservationUnits cache policy", () => {
 
   test("sets hasNextPage to false when fetchMore returns no edges", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
     cache.writeQuery({
       query: QUERY,
       variables: { textSearch: "a", first: 2, after: "cursor-1" },
-      data: createPage(2, 0, true),
+      data: createPage(2, 0, { hasNextPage: true }),
     });
 
     const data = cache.readQuery<QueryData>({ query: QUERY, variables: { textSearch: "a", first: 2 } });
@@ -120,7 +136,11 @@ describe("reservationUnits cache policy", () => {
 
   test("ignores the backend hasNextPage", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, false) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: false }),
+    });
 
     const full = cache.readQuery<QueryData>({ query: QUERY, variables: { textSearch: "a", first: 2 } });
     expect(full?.reservationUnits.pageInfo.hasNextPage).toBe(true);
@@ -128,7 +148,7 @@ describe("reservationUnits cache policy", () => {
     cache.writeQuery({
       query: QUERY,
       variables: { textSearch: "a", first: 2, after: "cursor-1" },
-      data: createPage(2, 1, true),
+      data: createPage(2, 1, { hasNextPage: true }),
     });
 
     const short = cache.readQuery<QueryData>({ query: QUERY, variables: { textSearch: "a", first: 2 } });
@@ -137,15 +157,23 @@ describe("reservationUnits cache policy", () => {
 
   test("keeps the loaded pages when the same first page is fetched again", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
     cache.writeQuery({
       query: QUERY,
       variables: { textSearch: "a", first: 2, after: "cursor-1" },
-      data: createPage(2, 1, false),
+      data: createPage(2, 1, { hasNextPage: false }),
     });
 
     // The first page is fetched again on mount, for example after navigating back to the search
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
 
     const data = cache.readQuery<QueryData>({ query: QUERY, variables: { textSearch: "a", first: 2 } });
     expect(data?.reservationUnits.edges.map((edge) => edge.node.pk)).toEqual([0, 1, 2]);
@@ -155,15 +183,23 @@ describe("reservationUnits cache policy", () => {
 
   test("shows only the new first page when it is the end of the list", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 3 }, data: createPage(0, 3, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 3 },
+      data: createPage(0, 3, { hasNextPage: true }),
+    });
     cache.writeQuery({
       query: QUERY,
       variables: { textSearch: "a", first: 3, after: "cursor-2" },
-      data: createPage(3, 3, true),
+      data: createPage(3, 3, { hasNextPage: true }),
     });
 
     // The list now has only the first two items, so the page is not full
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 3 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 3 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
 
     const data = cache.readQuery<QueryData>({ query: QUERY, variables: { textSearch: "a", first: 3 } });
     expect(data?.reservationUnits.edges.map((edge) => edge.node.pk)).toEqual([0, 1]);
@@ -172,14 +208,22 @@ describe("reservationUnits cache policy", () => {
 
   test("shows only the new first page when the first page has changed", () => {
     const { cache } = createApolloClient();
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
     cache.writeQuery({
       query: QUERY,
       variables: { textSearch: "a", first: 2, after: "cursor-1" },
-      data: createPage(2, 2, true),
+      data: createPage(2, 2, { hasNextPage: true }),
     });
 
-    cache.writeQuery({ query: QUERY, variables: { textSearch: "a", first: 2 }, data: createPage(1, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { textSearch: "a", first: 2 },
+      data: createPage(1, 2, { hasNextPage: true }),
+    });
 
     const data = cache.readQuery<QueryData>({ query: QUERY, variables: { textSearch: "a", first: 2 } });
     expect(data?.reservationUnits.edges.map((edge) => edge.node.pk)).toEqual([1, 2]);

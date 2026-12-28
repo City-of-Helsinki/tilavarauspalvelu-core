@@ -106,7 +106,7 @@ describe("SingleSearchForm", () => {
     await user.type(input, "-2.5e3");
     expect(input).toHaveValue(253);
     await submit();
-    expect(mockedHandleSearch).toHaveBeenCalledWith(expect.objectContaining({ personsAllowed: 253 }), true);
+    expect(mockedHandleSearch).toHaveBeenCalledWith(expect.objectContaining({ personsAllowed: 253 }), { force: true });
   });
 
   test.each([

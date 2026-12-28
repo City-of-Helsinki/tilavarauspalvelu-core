@@ -97,7 +97,7 @@ export function hasPermission(
 export function hasSomePermission(
   user: CurrentUserQuery["currentUser"],
   permission: UserPermissionChoice,
-  onlyGeneral = false
+  { onlyGeneral = false }: Readonly<{ onlyGeneral?: boolean }> = {}
 ): boolean {
   if (!user) {
     return false;

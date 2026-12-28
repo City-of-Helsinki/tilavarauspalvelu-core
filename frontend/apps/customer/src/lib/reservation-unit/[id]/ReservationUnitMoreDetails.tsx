@@ -143,7 +143,7 @@ function formatTimeSlot(slot: TimeSlotType): string {
   if (!begin || !end) {
     return "";
   }
-  return formatTimeRange(timeToMinutes(begin), timeToMinutes(end), true);
+  return formatTimeRange(timeToMinutes(begin), timeToMinutes(end), { trailingMinutes: true });
 }
 
 // Returns an element for a weekday in the application round timetable, with up to two timespans

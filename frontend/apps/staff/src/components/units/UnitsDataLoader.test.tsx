@@ -42,7 +42,11 @@ function createUnit(overrides: Partial<UnitTableElementFragment> = {}): UnitTabl
   } as UnitTableElementFragment;
 }
 
-function listMock(units: UnitTableElementFragment[], totalCount: number, hasNextPage = false): MockedResponse {
+function listMock(
+  units: UnitTableElementFragment[],
+  totalCount: number,
+  { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
+): MockedResponse {
   return {
     request: { query: UnitListDocument },
     variableMatcher: () => true,
@@ -103,7 +107,7 @@ describe("UnitsDataLoader", () => {
   it("shows the More button when there are more results, and fetches the next page on click", async () => {
     const user = userEvent.setup();
     renderLoader([
-      listMock([createUnit()], 2, true),
+      listMock([createUnit()], 2, { hasNextPage: true }),
       listMock([createUnit(), createUnit({ pk: 2, id: "unit-2", nameFi: "Unit Two" })], 2),
     ]);
 
@@ -116,7 +120,7 @@ describe("UnitsDataLoader", () => {
   });
 
   it("shows the all-results message when every unit has been loaded", async () => {
-    renderLoader([listMock([createUnit()], 1, false)]);
+    renderLoader([listMock([createUnit()], 1, { hasNextPage: false })]);
     expect(await screen.findByText("translation:paging.allResults")).toBeInTheDocument();
   });
 });

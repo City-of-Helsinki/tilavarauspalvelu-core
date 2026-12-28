@@ -91,7 +91,7 @@ describe("URL generation functions", () => {
     });
 
     it("includes PUBLIC_URL prefix when requested", () => {
-      const url = getReservationUrl(5, true);
+      const url = getReservationUrl(5, { includePrefix: true });
       expect(url).toContain("/reservations/5");
     });
   });

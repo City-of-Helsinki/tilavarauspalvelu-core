@@ -182,8 +182,8 @@ function transformCreateReservationMutation(
     ...rest
   } = values;
 
-  const bufferBefore = getBufferTime(reservationUnit.bufferTimeBefore, type, enableBufferTimeBefore);
-  const bufferAfter = getBufferTime(reservationUnit.bufferTimeAfter, type, enableBufferTimeAfter);
+  const bufferBefore = getBufferTime(reservationUnit.bufferTimeBefore, type, { enabled: enableBufferTimeBefore });
+  const bufferAfter = getBufferTime(reservationUnit.bufferTimeAfter, type, { enabled: enableBufferTimeAfter });
   return {
     ...rest,
     reservationUnit: reservationUnit.pk,
@@ -284,8 +284,10 @@ function useCheckFormCollisions({
   const enableBufferTimeBefore = watch("enableBufferTimeBefore");
   const type = watch("type");
 
-  const bufferBeforeSeconds = getBufferTime(reservationUnit.bufferTimeBefore, type, enableBufferTimeBefore);
-  const bufferAfterSeconds = getBufferTime(reservationUnit.bufferTimeAfter, type, enableBufferTimeAfter);
+  const bufferBeforeSeconds = getBufferTime(reservationUnit.bufferTimeBefore, type, {
+    enabled: enableBufferTimeBefore,
+  });
+  const bufferAfterSeconds = getBufferTime(reservationUnit.bufferTimeAfter, type, { enabled: enableBufferTimeAfter });
 
   const start = formDate && formStartTime ? fromUIDateTime(formDate, formStartTime) : new Date();
   const end = formDate && formEndTime ? fromUIDateTime(formDate, formEndTime) : null;

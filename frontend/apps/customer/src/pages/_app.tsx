@@ -124,7 +124,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
     return { ...ctx, envConfig: window.__NEXT_DATA__.props.envConfig };
   }
   const commonProps = getCommonServerSideProps();
-  triggerServerError(commonProps.isErrorTriggerEnabled, context.ctx);
+  triggerServerError({ enabled: commonProps.isErrorTriggerEnabled, ctx: context.ctx });
   return { ...ctx, envConfig: commonProps };
 };
 
