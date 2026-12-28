@@ -13,7 +13,8 @@
 - Accept what the formatter and linter want. If a formatter rewrites imports or other code, keep the rewrite. Do not
   revert an autofix for any reason.
 - Use helpers in `ui/src/modules/` for common tasks, such as date parsing and formatting, instead of writing your own.
-- Never use classes except for overriding library functionality.
+- Never use classes except to extend a library or built-in class. Examples are `Error`, the Next.js `Document` and a
+  React error boundary.
 - Use only browser features that the default browserslist of Next.js supports.
 
 ## Readability
