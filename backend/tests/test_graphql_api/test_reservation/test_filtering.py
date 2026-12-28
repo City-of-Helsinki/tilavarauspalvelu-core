@@ -6,7 +6,7 @@ from django.utils import timezone
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice, ReservationTypeChoice, UserRoleChoice
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
 
 from tests.factories import (
     PaymentOrderFactory,
@@ -716,13 +716,13 @@ def test_reservation__filter__by_begin_and_end_dates_is_timezone_aware(graphql: 
 
     # 2021-01-01
     reservation_1 = ReservationFactory.create(
-        begins_at=datetime.datetime(2021, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2021, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2021, 1, 1, 12),
+        ends_at=local_datetime(2021, 1, 1, 13),
     )
     # 2021-01-02 - 2021-01-03
     reservation_2 = ReservationFactory.create(
-        begins_at=datetime.datetime(2021, 1, 2, 12, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2021, 1, 3, 0, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2021, 1, 2, 12),
+        ends_at=local_datetime(2021, 1, 3, 0),
     )
     # 2021-01-03 - 2021-01-04
     reservation_3 = ReservationFactory.create(
@@ -786,10 +786,10 @@ def test_reservation__filter__by_begin_and_end_dates_is_timezone_aware(graphql: 
 
 
 def test_reservation__filter__by_created_at(graphql: GraphQLClient) -> None:
-    ReservationFactory.create(created_at=datetime.datetime(2024, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE))
-    reservation_1 = ReservationFactory.create(created_at=datetime.datetime(2024, 1, 2, 12, tzinfo=DEFAULT_TIMEZONE))
-    reservation_2 = ReservationFactory.create(created_at=datetime.datetime(2024, 1, 2, 16, tzinfo=DEFAULT_TIMEZONE))
-    ReservationFactory.create(created_at=datetime.datetime(2024, 1, 3, 12, tzinfo=DEFAULT_TIMEZONE))
+    ReservationFactory.create(created_at=local_datetime(2024, 1, 1, 12))
+    reservation_1 = ReservationFactory.create(created_at=local_datetime(2024, 1, 2, 12))
+    reservation_2 = ReservationFactory.create(created_at=local_datetime(2024, 1, 2, 16))
+    ReservationFactory.create(created_at=local_datetime(2024, 1, 3, 12))
 
     lte = datetime.date(2024, 1, 2).isoformat()
     gte = datetime.date(2024, 1, 2).isoformat()

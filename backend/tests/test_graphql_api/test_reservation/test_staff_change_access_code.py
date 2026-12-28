@@ -10,7 +10,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError, PindoraNotFoundError
 from tilavarauspalvelu.integrations.keyless_entry.typing import PindoraAccessCodeModifyResponse
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationSeriesFactory
 from tests.helpers import as_mock, patch_method
@@ -75,7 +75,7 @@ def test_staff_change_access_code__not_active(graphql: GraphQLClient) -> None:
         state=ReservationStateChoice.CONFIRMED,
         type=ReservationTypeChoice.NORMAL,
         access_type=AccessType.ACCESS_CODE,
-        access_code_generated_at=datetime.datetime(2024, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+        access_code_generated_at=local_datetime(2024, 1, 1),
         access_code_is_active=False,
         begins_at=local_datetime() + datetime.timedelta(hours=1),
         ends_at=local_datetime() + datetime.timedelta(hours=2),

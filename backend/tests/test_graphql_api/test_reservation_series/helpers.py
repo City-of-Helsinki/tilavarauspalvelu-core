@@ -11,7 +11,7 @@ from tilavarauspalvelu.integrations.keyless_entry.typing import (
     PindoraReservationSeriesResponse,
 )
 from tilavarauspalvelu.models import ReservationUnitHierarchy
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, local_time
+from utils.date_utils import local_date, local_datetime, local_time
 
 from tests.factories import ReservationSeriesFactory
 
@@ -74,8 +74,8 @@ def get_minimal_reschedule_data(reservation_series: ReservationSeries, **overrid
 def get_minimal_add_data(reservation_series: ReservationSeries, **overrides: Any) -> dict[str, Any]:
     return {
         "pk": reservation_series.pk,
-        "beginsAt": datetime.datetime(2024, 1, 2, 10, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2024, 1, 2, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2024, 1, 2, 10).isoformat(),
+        "endsAt": local_datetime(2024, 1, 2, 12).isoformat(),
         **overrides,
     }
 

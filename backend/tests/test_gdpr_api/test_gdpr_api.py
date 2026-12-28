@@ -10,7 +10,7 @@ from rest_framework.exceptions import ErrorDetail
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationFactory, PaymentOrderFactory, ReservationFactory, UserFactory
 from tests.helpers import as_mock, patch_method
@@ -444,8 +444,8 @@ def test_delete_user_data__dont_anonymize_if_open_payments(api_client: APIClient
     user = UserFactory.create(username="foo")
     reservation = ReservationFactory.create(
         user=user,
-        begins_at=datetime.datetime(2020, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2020, 1, 1, 14, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2020, 1, 1, 12),
+        ends_at=local_datetime(2020, 1, 1, 14),
     )
     PaymentOrderFactory.create(reservation=reservation, status=OrderStatus.DRAFT, remote_id=uuid.uuid4())
 

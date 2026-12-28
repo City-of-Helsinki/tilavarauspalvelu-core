@@ -1233,8 +1233,8 @@ def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_
     graphql.login_with_regular_user()
 
     input_data = {
-        "beginsAt": datetime.datetime(2021, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2021, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2021, 1, 1, hour=12).isoformat(),
+        "endsAt": local_datetime(2021, 1, 1, hour=13).isoformat(),
         "reservationUnit": reservation_unit.pk,
     }
 
@@ -1243,8 +1243,8 @@ def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_
 
     reservation: Reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
 
-    assert reservation.begins_at == datetime.datetime(2021, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2021, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2021, 1, 1, hour=12)
+    assert reservation.ends_at == local_datetime(2021, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
@@ -1260,8 +1260,8 @@ def test_reservation__create__reservation_block_whole_day__start_and_end_at_midn
     graphql.login_with_regular_user()
 
     input_data = {
-        "beginsAt": datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2021, 1, 2, hour=0).isoformat(),
+        "endsAt": local_datetime(2021, 1, 3, hour=0).isoformat(),
         "reservationUnit": reservation_unit.pk,
     }
 
@@ -1270,8 +1270,8 @@ def test_reservation__create__reservation_block_whole_day__start_and_end_at_midn
 
     reservation: Reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
 
-    assert reservation.begins_at == datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2021, 1, 2, hour=0)
+    assert reservation.ends_at == local_datetime(2021, 1, 3, hour=0)
     assert reservation.buffer_time_before == datetime.timedelta(hours=0)
     assert reservation.buffer_time_after == datetime.timedelta(hours=0)
 
@@ -1284,8 +1284,8 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
 
     ReservationFactory.create_for_reservation_unit(
         reservation_unit=reservation_unit,
-        begins_at=datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2021, 1, 4, hour=0, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2021, 1, 3, hour=0),
+        ends_at=local_datetime(2021, 1, 4, hour=0),
         state=ReservationStateChoice.CONFIRMED,
     )
     ReservationUnitHierarchy.refresh()
@@ -1293,8 +1293,8 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
     graphql.login_with_regular_user()
 
     input_data = {
-        "beginsAt": datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2021, 1, 2, hour=0).isoformat(),
+        "endsAt": local_datetime(2021, 1, 3, hour=0).isoformat(),
         "reservationUnit": reservation_unit.pk,
     }
 
@@ -1302,8 +1302,8 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
     assert response.has_errors is False, response.errors
 
     reservation: Reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
-    assert reservation.begins_at == datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2021, 1, 2, hour=0)
+    assert reservation.ends_at == local_datetime(2021, 1, 3, hour=0)
     assert reservation.state == ReservationStateChoice.CREATED
 
 

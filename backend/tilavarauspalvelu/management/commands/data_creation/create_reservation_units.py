@@ -27,7 +27,7 @@ from tilavarauspalvelu.models import (
     Unit,
 )
 from tilavarauspalvelu.tasks import update_reservation_unit_image_urls_task
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import (
     ReservationUnitAccessTypeFactory,
@@ -378,7 +378,7 @@ def _create_free_reservation_units(
                 cancellation_rule=random.choice(data.cancellation_rule_info.value),
                 require_reservation_handling=data.handling_info.handling_required,
                 reservation_form=set_name.reservation_form,
-                reservation_begins_at=datetime.datetime(2021, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+                reservation_begins_at=local_datetime(2021, 1, 1),
                 cancellation_terms=terms_of_use[TermsOfUseTypeChoices.CANCELLATION],
                 payment_terms=terms_of_use[TermsOfUseTypeChoices.PAYMENT],
                 pricing_terms=terms_of_use[TermsOfUseTypeChoices.PRICING],
@@ -617,7 +617,7 @@ def _create_paid_reservation_units(
                 cancellation_rule=random.choice(data.cancellation_rule_info.value),
                 require_reservation_handling=data.handling_info.handling_required,
                 reservation_form=set_name.reservation_form,
-                reservation_begins_at=datetime.datetime(2021, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+                reservation_begins_at=local_datetime(2021, 1, 1),
                 cancellation_terms=terms_of_use[TermsOfUseTypeChoices.CANCELLATION],
                 payment_terms=terms_of_use[TermsOfUseTypeChoices.PAYMENT],
                 pricing_terms=terms_of_use[TermsOfUseTypeChoices.PRICING],
@@ -827,7 +827,7 @@ def _create_seasonal_bookable_reservation_units(
                 cancellation_rule=random.choice(data.cancellation_rule_info.value),
                 require_reservation_handling=False,
                 reservation_form=set_name.reservation_form,
-                reservation_begins_at=datetime.datetime(2021, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+                reservation_begins_at=local_datetime(2021, 1, 1),
                 cancellation_terms=terms_of_use[TermsOfUseTypeChoices.CANCELLATION],
                 payment_terms=terms_of_use[TermsOfUseTypeChoices.PAYMENT],
                 pricing_terms=terms_of_use[TermsOfUseTypeChoices.PRICING],
@@ -963,7 +963,7 @@ def _create_paid_seasonal_bookable_reservation_units(
                 cancellation_rule=random.choice(cancellation_rules),
                 require_reservation_handling=False,
                 reservation_form=set_name.reservation_form,
-                reservation_begins_at=datetime.datetime(2021, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+                reservation_begins_at=local_datetime(2021, 1, 1),
                 cancellation_terms=terms_of_use[TermsOfUseTypeChoices.CANCELLATION],
                 payment_terms=terms_of_use[TermsOfUseTypeChoices.PAYMENT],
                 pricing_terms=terms_of_use[TermsOfUseTypeChoices.PRICING],
@@ -1996,7 +1996,7 @@ def _get_base_reservation_unit_builder(
         cancellation_rule=random.choice(cancellation_rules),
         require_reservation_handling=False,
         reservation_form=SetName.set_1.reservation_form,
-        reservation_begins_at=datetime.datetime(2021, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+        reservation_begins_at=local_datetime(2021, 1, 1),
         cancellation_terms=terms_of_use[TermsOfUseTypeChoices.CANCELLATION],
         payment_terms=terms_of_use[TermsOfUseTypeChoices.PAYMENT],
         pricing_terms=terms_of_use[TermsOfUseTypeChoices.PRICING],

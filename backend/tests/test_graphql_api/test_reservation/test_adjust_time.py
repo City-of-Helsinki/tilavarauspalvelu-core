@@ -11,7 +11,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraClient, PindoraS
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError, PindoraNotFoundError
 from tilavarauspalvelu.models import PriceComponent, Reservation, ReservationPriceLine, ReservationUnitHierarchy
 from tilavarauspalvelu.models.reservation.actions import ReservationActions
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, local_start_of_day
+from utils.date_utils import local_date, local_datetime, local_start_of_day
 
 from tests.factories import (
     ApplicationRoundFactory,
@@ -537,14 +537,14 @@ def test_reservation__adjust_time__reservation_block_whole_day__ignore_given_buf
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
     reservation = ReservationFactory.create_for_reservation_unit(
         name="foo",
         reservation_unit=reservation_unit,
-        begins_at=datetime.datetime(2023, 1, 1, 8, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2023, 1, 1, 9, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2023, 1, 1, 8),
+        ends_at=local_datetime(2023, 1, 1, 9),
         state=ReservationStateChoice.CONFIRMED.value,
         handled_at=None,
     )
@@ -554,16 +554,16 @@ def test_reservation__adjust_time__reservation_block_whole_day__ignore_given_buf
 
     input_data = {
         "pk": reservation.pk,
-        "beginsAt": datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2023, 1, 1, 12).isoformat(),
+        "endsAt": local_datetime(2023, 1, 1, 13).isoformat(),
     }
 
     response = graphql(ADJUST_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
     reservation = Reservation.objects.get(name="foo")
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2023, 1, 1, 12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, 13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
@@ -580,14 +580,14 @@ def test_reservation__adjust_time__update_reservation_buffer_on_adjust(graphql: 
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
     reservation = ReservationFactory.create_for_reservation_unit(
         name="foo",
         reservation_unit=reservation_unit,
-        begins_at=datetime.datetime(2023, 1, 1, 8, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2023, 1, 1, 9, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2023, 1, 1, 8),
+        ends_at=local_datetime(2023, 1, 1, 9),
         state=ReservationStateChoice.CONFIRMED.value,
         handled_at=None,
     )
@@ -602,16 +602,16 @@ def test_reservation__adjust_time__update_reservation_buffer_on_adjust(graphql: 
 
     input_data = {
         "pk": reservation.pk,
-        "beginsAt": datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2023, 1, 1, 12).isoformat(),
+        "endsAt": local_datetime(2023, 1, 1, 13).isoformat(),
     }
 
     response = graphql(ADJUST_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
     reservation = Reservation.objects.get(name="foo")
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2023, 1, 1, 12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, 13)
     # New reservation unit buffers are applied automatically on adjust.
     assert reservation.buffer_time_before == datetime.timedelta(hours=2)
     assert reservation.buffer_time_after == datetime.timedelta(hours=2)
@@ -699,7 +699,7 @@ def test_reservation__adjust_time__change_from_access_code(graphql: GraphQLClien
     reservation = ReservationFactory.create_for_time_adjustment(
         access_type=AccessType.ACCESS_CODE,
         reservation_unit__access_types__access_type=AccessType.UNRESTRICTED,
-        access_code_generated_at=datetime.datetime(2025, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+        access_code_generated_at=local_datetime(2025, 1, 1),
         access_code_is_active=True,
     )
 
@@ -717,7 +717,7 @@ def test_reservation__adjust_time__pindora_call_fails(graphql: GraphQLClient) ->
     reservation = ReservationFactory.create_for_time_adjustment(
         access_type=AccessType.ACCESS_CODE,
         reservation_unit__access_types__access_type=AccessType.ACCESS_CODE,
-        access_code_generated_at=datetime.datetime(2025, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+        access_code_generated_at=local_datetime(2025, 1, 1),
         access_code_is_active=True,
     )
 

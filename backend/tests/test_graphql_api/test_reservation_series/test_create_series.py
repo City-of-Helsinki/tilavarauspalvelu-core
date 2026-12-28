@@ -70,8 +70,8 @@ def test_reservation_series__create_series(graphql: GraphQLClient) -> None:
     reservations: list[Reservation] = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 1
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
@@ -121,8 +121,8 @@ def test_reservation_series__create_series__reservation_details(graphql: GraphQL
     reservations: list[Reservation] = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 1
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].name == "foo"
     assert reservations[0].description == "bar"
@@ -134,8 +134,8 @@ def test_reservation_series__create_series__reservation_details(graphql: GraphQL
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
     assert reservations[0].buffer_time_before == datetime.timedelta(minutes=15)
     assert reservations[0].buffer_time_after == datetime.timedelta(minutes=30)
-    assert reservations[0].handled_at == datetime.datetime(2023, 1, 1, tzinfo=DEFAULT_TIMEZONE)
-    assert reservations[0].confirmed_at == datetime.datetime(2023, 1, 2, tzinfo=DEFAULT_TIMEZONE)
+    assert reservations[0].handled_at == local_datetime(2023, 1, 1)
+    assert reservations[0].confirmed_at == local_datetime(2023, 1, 2)
     assert reservations[0].applying_for_free_of_charge is True
     assert reservations[0].free_of_charge_reason == "reason"
     assert reservations[0].reservee_identifier == "id"
@@ -171,20 +171,20 @@ def test_reservation_series__create_series__multiple_recurrences(graphql: GraphQ
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 3
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
 
-    begin = datetime.datetime(2024, 1, 8, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 8, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 8, 10, 0, 0)
+    end = local_datetime(2024, 1, 8, 12, 0, 0)
 
     assert reservations[1].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[1].ends_at.astimezone(DEFAULT_TIMEZONE) == end
 
-    begin = datetime.datetime(2024, 1, 15, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 15, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 15, 10, 0, 0)
+    end = local_datetime(2024, 1, 15, 12, 0, 0)
 
     assert reservations[2].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[2].ends_at.astimezone(DEFAULT_TIMEZONE) == end
@@ -209,20 +209,20 @@ def test_reservation_series__create_series__multiple_weekdays(graphql: GraphQLCl
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 3
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
 
-    begin = datetime.datetime(2024, 1, 3, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 3, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 3, 10, 0, 0)
+    end = local_datetime(2024, 1, 3, 12, 0, 0)
 
     assert reservations[1].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[1].ends_at.astimezone(DEFAULT_TIMEZONE) == end
 
-    begin = datetime.datetime(2024, 1, 5, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 5, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 5, 10, 0, 0)
+    end = local_datetime(2024, 1, 5, 12, 0, 0)
 
     assert reservations[2].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[2].ends_at.astimezone(DEFAULT_TIMEZONE) == end
@@ -298,14 +298,14 @@ def test_reservation_series__create_series__skip_dates(graphql: GraphQLClient) -
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 2
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
 
-    begin = datetime.datetime(2024, 1, 15, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 15, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 15, 10, 0, 0)
+    end = local_datetime(2024, 1, 15, 12, 0, 0)
 
     assert reservations[1].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[1].ends_at.astimezone(DEFAULT_TIMEZONE) == end
@@ -331,14 +331,14 @@ def test_reservation_series__create_series__daylight_savings(graphql: GraphQLCli
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 2
 
-    begin_1 = datetime.datetime(2024, 3, 25, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end_1 = datetime.datetime(2024, 3, 25, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin_1 = local_datetime(2024, 3, 25, 10, 0, 0)
+    end_1 = local_datetime(2024, 3, 25, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin_1
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end_1
 
-    begin_2 = datetime.datetime(2024, 4, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end_2 = datetime.datetime(2024, 4, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin_2 = local_datetime(2024, 4, 1, 10, 0, 0)
+    end_2 = local_datetime(2024, 4, 1, 12, 0, 0)
 
     assert reservations[1].begins_at.astimezone(DEFAULT_TIMEZONE) == begin_2
     assert reservations[1].ends_at.astimezone(DEFAULT_TIMEZONE) == end_2
@@ -423,14 +423,14 @@ def test_reservation_series__create_series__check_opening_hours__no_missing_hour
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 2
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
 
-    begin = datetime.datetime(2024, 1, 8, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 8, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 8, 10, 0, 0)
+    end = local_datetime(2024, 1, 8, 12, 0, 0)
 
     assert reservations[1].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[1].ends_at.astimezone(DEFAULT_TIMEZONE) == end
@@ -510,8 +510,8 @@ def test_reservation_series__create_series__check_opening_hours__skip_dates_wher
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 1
 
-    begin = datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    end = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    begin = local_datetime(2024, 1, 1, 10, 0, 0)
+    end = local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].begins_at.astimezone(DEFAULT_TIMEZONE) == begin
     assert reservations[0].ends_at.astimezone(DEFAULT_TIMEZONE) == end
@@ -638,8 +638,8 @@ def test_reservation_series__create_series__block_whole_day(graphql: GraphQLClie
     reservations = list(reservation_series.reservations.order_by("begins_at").all())
     assert len(reservations) == 1
 
-    assert reservations[0].begins_at == datetime.datetime(2024, 1, 1, 10, 0, 0, tzinfo=DEFAULT_TIMEZONE)
-    assert reservations[0].ends_at == datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=DEFAULT_TIMEZONE)
+    assert reservations[0].begins_at == local_datetime(2024, 1, 1, 10, 0, 0)
+    assert reservations[0].ends_at == local_datetime(2024, 1, 1, 12, 0, 0)
 
     assert reservations[0].buffer_time_before == datetime.timedelta(hours=10)
     assert reservations[0].buffer_time_after == datetime.timedelta(hours=12)

@@ -7,7 +7,7 @@ import pytest
 from graphene_django_extensions.testing import build_query
 from graphql_relay import to_global_id
 
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
 
 from tests.factories import OriginHaukiResourceFactory, ReservableTimeSpanFactory, ReservationUnitFactory
 from tests.test_graphql_api.test_reservation_unit.helpers import reservation_units_query
@@ -22,7 +22,7 @@ pytestmark = [
     pytest.mark.django_db,
 ]
 
-UTCOFFSET_DELTA = datetime.datetime(2021, 5, 1, tzinfo=DEFAULT_TIMEZONE).utcoffset()
+UTCOFFSET_DELTA = local_datetime(2021, 5, 1).utcoffset()
 assert UTCOFFSET_DELTA is not None
 UTCOFFSET = f"0{int(UTCOFFSET_DELTA.total_seconds() / 3600)}:00"
 

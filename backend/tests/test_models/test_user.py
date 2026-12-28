@@ -1,8 +1,6 @@
-import datetime
-
 import pytest
 
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import UnitFactory, UnitGroupFactory, UserFactory
 
@@ -18,7 +16,7 @@ def test_user__str__last_login_displays_if_has_logged() -> None:
         first_name="First",
         last_name="Last",
         email="test@localhost",
-        last_login=datetime.datetime(2023, 5, 16, 15, 0, tzinfo=DEFAULT_TIMEZONE),
+        last_login=local_datetime(2023, 5, 16, 15, 0),
     )
 
     assert str(user) == "Last First (test@localhost) - 16.05.2023 15:00"

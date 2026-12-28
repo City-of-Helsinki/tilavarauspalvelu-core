@@ -21,7 +21,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import PriceComponent, Reservation, ReservationPriceLine, ReservationUnitHierarchy
 from tilavarauspalvelu.models.reservation.actions import ReservationActions
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, next_hour
+from utils.date_utils import local_date, local_datetime, next_hour
 
 from tests.factories import (
     AgeGroupFactory,
@@ -59,8 +59,8 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
 
     user = UserFactory.create_with_unit_role(units=[reservation_unit.unit])
@@ -80,8 +80,8 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
 
     reservation: Reservation | None = Reservation.objects.filter(name="foo").first()
     assert reservation is not None
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2023, 1, 1, hour=12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
@@ -96,8 +96,8 @@ def test_reservation__staff_create__reservation_block_whole_day__ignore_given_bu
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
 
     user = UserFactory.create_with_unit_role(units=[reservation_unit.unit])
@@ -119,8 +119,8 @@ def test_reservation__staff_create__reservation_block_whole_day__ignore_given_bu
 
     reservation: Reservation | None = Reservation.objects.filter(name="foo").first()
     assert reservation is not None
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2023, 1, 1, hour=12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
@@ -284,7 +284,7 @@ def test_reservation__staff_create__begin_date_in_the_past(graphql: GraphQLClien
     assert response.field_error_messages() == ["Reservation cannot begin this much in the past."]
 
 
-@freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=12, minute=15, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
 def test_reservation__staff_create__begin_date_in_the_past__today(graphql: GraphQLClient) -> None:
     #
     # Allow staff members to create reservations to an earlier time today.
@@ -308,7 +308,7 @@ def test_reservation__staff_create__begin_date_in_the_past__today(graphql: Graph
     assert reservation.ends_at == end
 
 
-@freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=0, minute=15, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
 def test_reservation__staff_create__begin_date_in_the_past__move_to_yesterday_on_first_hour_of_day(
     graphql: GraphQLClient,
 ) -> None:
