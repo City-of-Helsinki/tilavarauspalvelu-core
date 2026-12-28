@@ -21,7 +21,7 @@ const StyledCheckbox = styled(Checkbox)`
   }
 `;
 
-interface CheckboxProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledCheckboxProps<T extends FieldValues> extends UseControllerProps<T> {
   id?: string;
   name: Path<T>;
   control: Control<T>;
@@ -46,7 +46,7 @@ export function ControlledCheckbox<T extends FieldValues>({
   error,
   tooltip,
   ...props
-}: CheckboxProps<T>): React.ReactElement {
+}: ControlledCheckboxProps<T>): React.ReactElement {
   const {
     field: { value, onChange },
   } = useController({ control, name, defaultValue, rules: { required } });

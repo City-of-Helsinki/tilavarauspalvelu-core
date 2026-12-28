@@ -43,14 +43,14 @@ function filterOutRemovedReservations(items: NewReservationListItem[], removedRe
   return items.filter((x) => !removedReservations.some((y) => isReservationEq(x, y)));
 }
 
-interface SeriesProps {
+interface ReservationSeriesFormWrapperProps {
   reservationUnitOptions: OptionT[];
   unitPk: number;
 }
 
 /// Wrap the form with a separate reservationUnit selector
 /// the schema validator requires us to know the start interval from reservationUnit
-function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: SeriesProps) {
+function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: ReservationSeriesFormWrapperProps) {
   const params = useSearchParams();
   const reservationUnitPk = toNumber(params.get("reservationUnit"));
   const isValid = reservationUnitPk != null && reservationUnitPk > 0;

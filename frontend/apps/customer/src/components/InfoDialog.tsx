@@ -3,7 +3,7 @@ import { Button, ButtonVariant, Dialog, IconInfoCircleFill } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { Sanitize } from "ui/src/components/Sanitize";
 
-type Props = {
+type InfoDialogProps = {
   id: string;
   heading: string;
   text: string;
@@ -11,7 +11,7 @@ type Props = {
   onClose: () => void;
 };
 
-export function InfoDialog({ id, heading, text, isOpen, onClose }: Props): React.ReactElement {
+export function InfoDialog({ id, heading, text, isOpen, onClose }: InfoDialogProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (

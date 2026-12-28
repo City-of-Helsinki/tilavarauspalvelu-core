@@ -25,11 +25,11 @@ export function getApplicationRoundStatus(status: ApplicationRoundStatusChoice):
   }
 }
 
-type Props = {
+type ApplicationRoundStatusLabelProps = {
   status: ApplicationRoundStatusChoice;
 };
 
-export function ApplicationRoundStatusLabel({ status }: Props): React.ReactElement {
+export function ApplicationRoundStatusLabel({ status }: ApplicationRoundStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();
 
   const { type, icon } = getApplicationRoundStatus(status);

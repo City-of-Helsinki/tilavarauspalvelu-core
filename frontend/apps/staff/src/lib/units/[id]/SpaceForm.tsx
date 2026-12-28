@@ -31,11 +31,11 @@ const EditorRows = styled.div`
   grid-template-columns: 1fr;
 `;
 
-type Props = {
+type SpaceFormProps = {
   form: UseFormReturn<SpaceUpdateForm>;
 };
 
-export function SpaceForm({ form }: Props): React.ReactElement {
+export function SpaceForm({ form }: SpaceFormProps): React.ReactElement {
   const { t } = useTranslation();
 
   const { control, register, formState } = form;

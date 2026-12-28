@@ -207,7 +207,7 @@ const CellStyled = styled.div`
   }
 `;
 
-function RowCells({ hasPermission, cols, ...rest }: CellProps): React.ReactElement {
+function RowCells({ hasPermission, cols, ...rest }: RowCellsProps): React.ReactElement {
   const testId = `UnitCalendar__RowCalendar--cells-${rest.reservationUnitPk}`;
 
   return (
@@ -219,7 +219,7 @@ function RowCells({ hasPermission, cols, ...rest }: CellProps): React.ReactEleme
   );
 }
 
-type CellProps = {
+type RowCellsProps = {
   cols: number;
   reservationUnitPk: number;
   date: Date;
@@ -256,7 +256,7 @@ function Cell({
   hasPermission,
   reservationUnitPk,
   reservableTimeSpans,
-}: { offset: number } & Omit<CellProps, "cols">): React.ReactElement {
+}: { offset: number } & Omit<RowCellsProps, "cols">): React.ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
   const setParams = useSetSearchParams();

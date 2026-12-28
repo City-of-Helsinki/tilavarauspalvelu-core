@@ -10,8 +10,8 @@ import { TermsOfUseDocument, TermsOfUseTypeChoices } from "@gql/gql-types";
 import type { TermsOfUseQuery, TermsOfUseQueryVariables } from "@gql/gql-types";
 import { createApolloClient } from "@/modules/apolloClient";
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type GenericTermsProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
   const { locale, params } = ctx;
@@ -38,7 +38,7 @@ export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
   };
 };
 
-function GenericTerms({ genericTerms }: PropsNarrowed): React.ReactElement {
+function GenericTerms({ genericTerms }: GenericTermsProps): React.ReactElement {
   const { i18n } = useTranslation();
 
   const lang = getLocalizationLang(i18n.language);

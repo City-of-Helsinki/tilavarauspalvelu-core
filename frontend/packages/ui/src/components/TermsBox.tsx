@@ -71,7 +71,7 @@ const StyledCheckbox = styled(Checkbox)`
   }
 `;
 
-export interface TermBoxProps extends HTMLAttributes<HTMLDivElement> {
+export interface TermsBoxProps extends HTMLAttributes<HTMLDivElement> {
   id?: string;
   heading?: string;
   body: string | React.ReactElement;
@@ -90,7 +90,7 @@ export function TermsBox({
   accepted,
   setAccepted,
   ...rest
-}: TermBoxProps): React.ReactElement {
+}: TermsBoxProps): React.ReactElement {
   const canAccept = Boolean(acceptLabel) && setAccepted != null;
 
   return (

@@ -9,7 +9,7 @@ import type { ImageFragment } from "@gql/gql-types";
 import { Carousel } from "@/components/Carousel";
 import { FixedDialog } from "@/styled/FixedDialog";
 
-type Props = {
+type ImagesProps = {
   images: Readonly<ImageFragment[]>;
   contextName?: string;
 };
@@ -53,7 +53,7 @@ const LargeImage = styled.img`
   max-width: 100%;
 `;
 
-export function Images({ images, contextName }: Props): React.ReactElement {
+export function Images({ images, contextName }: ImagesProps): React.ReactElement {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [showModal, setShowModal] = useState(false);

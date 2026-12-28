@@ -27,7 +27,7 @@ import type {
   CellAvailability,
   WeekdayInterval,
   WeeklyPatternAnnouncements,
-  WeeklyPatternCalendarProps,
+  WeeklyPatternTableProps,
   WeeklyPatternCellInfo,
   WeeklyPatternSelectionAnnouncements,
   WeeklyPatternValue,
@@ -41,8 +41,8 @@ export type WeeklyPatternSelectMode = {
   announcements: WeeklyPatternSelectionAnnouncements;
 };
 
-export type WeeklyPatternOptions<TData extends CalendarData> = Pick<
-  WeeklyPatternCalendarProps<TData>,
+export type UseWeeklyPatternCalendarProps<TData extends CalendarData> = Pick<
+  WeeklyPatternTableProps<TData>,
   | "value"
   | "onBlur"
   | "step"
@@ -150,7 +150,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   announcements,
   select,
   describeSpan,
-}: WeeklyPatternOptions<TData>) {
+}: UseWeeklyPatternCalendarProps<TData>) {
   assertValidStep(step);
 
   const days = WEEKDAYS_SORTED;

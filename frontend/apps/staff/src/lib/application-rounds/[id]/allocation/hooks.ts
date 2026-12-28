@@ -97,7 +97,7 @@ export function useRefreshApplications(
   return [refresh, isRefetchLoading];
 }
 
-type AcceptSlotMutationProps = {
+type UseAcceptSlotMutationProps = {
   applicationSection: SectionNodeT;
   reservationUnitOptionPk: number;
   /** The Selection to allocate. It carries the weekday and both times. */
@@ -123,7 +123,7 @@ export function useAcceptSlotMutation({
   applicationSection,
   reservationUnitOptionPk,
   refresh,
-}: AcceptSlotMutationProps): HookReturnValue {
+}: UseAcceptSlotMutationProps): HookReturnValue {
   const { t } = useTranslation();
 
   const [acceptApplicationEvent, { loading: isLoading }] = useCreateAllocatedTimeSlotMutation();

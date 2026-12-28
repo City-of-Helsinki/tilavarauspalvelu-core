@@ -42,7 +42,7 @@ export type SlotClickProps = {
   action: "select" | "click" | "doubleClick";
 };
 
-type Props<T> = {
+type CalendarProps<T> = {
   events: Array<CalendarEvent<T> | CalendarEventBuffer>;
   begin: Date;
   eventStyleGetter: ({ event }: CalendarEvent<T>) => {
@@ -574,7 +574,7 @@ export function Calendar<T extends Record<string, unknown>>({
   longPressThreshold = 250,
   underlineEvents = false,
   isLoading,
-}: Props<T>): React.ReactElement {
+}: CalendarProps<T>): React.ReactElement {
   const Component: React.ElementType = draggable ? StyledCalendarDND : StyledCalendar;
 
   return (

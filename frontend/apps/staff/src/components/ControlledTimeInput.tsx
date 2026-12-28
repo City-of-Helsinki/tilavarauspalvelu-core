@@ -5,7 +5,7 @@ import { TimeInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { filterEmpty } from "ui/src/modules/helpers";
 
-interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledTimeInputProps<T extends FieldValues> extends UseControllerProps<T> {
   error?: string;
   required?: boolean;
   disabled?: boolean;
@@ -23,7 +23,7 @@ export function ControlledTimeInput<T extends FieldValues>({
   testId,
   label,
   id,
-}: ControllerProps<T>) {
+}: ControlledTimeInputProps<T>) {
   const { t } = useTranslation();
   const { field } = useController({ control, name, rules: { required } });
 

@@ -155,7 +155,7 @@ function ReservationUnit({
   reservationUnit,
   queryParams: { searchDuration, searchDate, searchTime },
   mutationErrors,
-}: Readonly<PropsNarrowed>): React.ReactElement | null {
+}: Readonly<ReservationUnitWrappedProps>): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const router = useRouter();
@@ -433,7 +433,7 @@ function ReservationUnit({
   );
 }
 
-function ReservationUnitWrapped(props: PropsNarrowed) {
+function ReservationUnitWrapped(props: ReservationUnitWrappedProps) {
   const { t, i18n } = useTranslation();
   const { reservationUnit } = props;
   const lang = getLocalizationLang(i18n.language);
@@ -451,8 +451,8 @@ function ReservationUnitWrapped(props: PropsNarrowed) {
   );
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ReservationUnitWrappedProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { params, query, locale, req } = ctx;

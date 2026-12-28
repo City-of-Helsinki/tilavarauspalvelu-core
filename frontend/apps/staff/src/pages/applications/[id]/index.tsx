@@ -556,7 +556,7 @@ function RejectApplicationButton({
   );
 }
 
-export default function ApplicationPage({ pk }: PropsNarrowed): React.ReactElement | null {
+export default function ApplicationPage({ pk }: ApplicationPageProps): React.ReactElement | null {
   const ref = useRef<HTMLHeadingElement>(null);
   const { t } = useTranslation();
 
@@ -711,8 +711,8 @@ export default function ApplicationPage({ pk }: PropsNarrowed): React.ReactEleme
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ApplicationPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export async function getServerSideProps({ locale, query }: GetServerSidePropsContext) {
   const pk = toNumber(ignoreMaybeArray(query.id));

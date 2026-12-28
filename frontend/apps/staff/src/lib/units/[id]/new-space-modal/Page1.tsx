@@ -10,7 +10,7 @@ import { DialogActionsButtons } from "@/styled";
 import { ParentSelector } from "../ParentSelector";
 import { StyledTag } from "./modules/newSpaceModal";
 
-type Props = {
+type Page1Props = {
   unit: Pick<NonNullable<UnitPageQuery["unit"]>, "pk">;
   closeModal: () => void;
   hasFixedParent: boolean;
@@ -18,7 +18,14 @@ type Props = {
   onNextPage: () => void;
   children: React.ReactNode;
 };
-export function Page1({ unit, closeModal, hasFixedParent, form, onNextPage, children }: Props): React.ReactElement {
+export function Page1({
+  unit,
+  closeModal,
+  hasFixedParent,
+  form,
+  onNextPage,
+  children,
+}: Page1Props): React.ReactElement {
   const { t } = useTranslation();
   const { control } = form;
 

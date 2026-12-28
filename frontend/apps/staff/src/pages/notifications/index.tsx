@@ -122,7 +122,7 @@ function getListVariables(sort: string): BannerNotificationsListQueryVariables {
 }
 
 /// @brief this is the listing page for all notifications.
-function Notifications({ notifications: notificationsOriginal }: PageProps) {
+function Notifications({ notifications: notificationsOriginal }: NotificationsPageProps) {
   const [sort, setSort] = useState<string>(DEFAULT_SORT);
 
   const { data, loading, previousData, fetchMore } = useBannerNotificationsListQuery({
@@ -207,8 +207,8 @@ function transformSortString(sort: string | null): BannerNotificationOrderingCho
   return orderBy ? [orderBy] : [BannerNotificationOrderingChoices.StateDesc];
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-export default function ApplicationRoundRouted(props: PageProps): React.ReactElement {
+type NotificationsPageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+export default function NotificationsPage(props: NotificationsPageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageNotifications}>
       <Notifications {...props} />

@@ -24,7 +24,7 @@ const Wrapper = styled.div<{ $noMargin: boolean }>`
   ${({ $noMargin }) => ($noMargin ? null : `margin-top: var(--spacing-s);`)}
 `;
 
-interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ActivationGroupProps<T extends FieldValues> extends UseControllerProps<T> {
   label: string;
   children: React.ReactNode;
   noIndent?: boolean;
@@ -42,7 +42,7 @@ function ActivationGroup<T extends FieldValues>({
   noMargin = false,
   style,
   className,
-}: ControllerProps<T>): React.ReactElement {
+}: ActivationGroupProps<T>): React.ReactElement {
   const {
     field: { value, onChange },
   } = useController({ control, name });

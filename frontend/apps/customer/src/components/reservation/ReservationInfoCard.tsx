@@ -55,7 +55,7 @@ const Subheading = styled.p`
   margin: 0;
 `;
 
-type Props = {
+type ReservationInfoCardProps = {
   reservation: ReservationInfoCardFragment;
   /// The price calculated by the backend for the time of the reservation.
   /// Without it, the card shows the price lines of the reservation.
@@ -78,7 +78,7 @@ export function ReservationInfoCard({
   disableImage = false,
   className,
   style,
-}: Readonly<Props>): React.ReactElement | null {
+}: Readonly<ReservationInfoCardProps>): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const reservationUnit = reservation.reservationUnit;
   const { data: accessCodeData } = useAccessCodeQuery({

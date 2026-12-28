@@ -12,7 +12,7 @@ export type RouteItem = {
   slug?: string;
 };
 
-type Props = {
+type BreadcrumbProps = {
   routes: Readonly<RouteItem[]>;
 };
 
@@ -68,7 +68,7 @@ const Slug = styled.span<{ $current?: boolean }>`
 function BreadcrumbImpl({
   routes,
   isMobile,
-}: Pick<Props, "routes"> & { isMobile: boolean }): React.ReactElement | null {
+}: Pick<BreadcrumbProps, "routes"> & { isMobile: boolean }): React.ReactElement | null {
   const routesWithSlug = routes?.filter((n) => n.slug != null && n.slug !== "");
   const lastRoute = routes[routes.length - 1];
   const lastRouteWithSlug = routesWithSlug[routesWithSlug.length - 1];
@@ -110,7 +110,7 @@ function BreadcrumbImpl({
   );
 }
 
-export function Breadcrumb({ routes }: Readonly<Props>): React.ReactElement {
+export function Breadcrumb({ routes }: Readonly<BreadcrumbProps>): React.ReactElement {
   const { t } = useTranslation();
   const isMobile = useMedia(`(max-width: ${breakpoints.m})`, false);
 

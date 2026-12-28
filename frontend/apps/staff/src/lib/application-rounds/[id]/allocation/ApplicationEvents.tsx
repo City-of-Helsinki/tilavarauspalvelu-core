@@ -125,7 +125,7 @@ function EventGroupList({
   );
 }
 
-type ApplicationEventsProps = {
+type AllocationPageContentProps = {
   applicationSections: SectionNodeT[];
   reservationUnit: Pick<ReservationUnitNode, "pk">;
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
@@ -135,7 +135,7 @@ type ApplicationEventsProps = {
   isLoading: boolean;
 };
 
-export function AllocationPageContent(props: ApplicationEventsProps): React.ReactElement {
+export function AllocationPageContent(props: AllocationPageContentProps): React.ReactElement {
   return (
     <SelectedSlotsContextProvider reservationUnitPk={props.reservationUnit.pk}>
       <AllocationContent {...props} />
@@ -154,7 +154,7 @@ function AllocationContent({
   applicationRoundStatus,
   relatedAllocations,
   isLoading,
-}: ApplicationEventsProps): React.ReactElement {
+}: AllocationPageContentProps): React.ReactElement {
   const { t } = useTranslation();
   const { priorityFilter } = useGetFilterSearchParams();
   const { selection } = useSelectedSlots();
@@ -225,7 +225,7 @@ function AllocationContent({
 }
 
 // allocations are not specific to the reservation unit
-const isAllocated = (section: ApplicationEventsProps["applicationSections"][0]) => {
+const isAllocated = (section: AllocationPageContentProps["applicationSections"][0]) => {
   return section.allocations != null && section.allocations > 0;
 };
 
@@ -234,7 +234,7 @@ function ApplicationSectionColumn({
   reservationUnit,
   refetchApplicationEvents,
 }: Pick<
-  ApplicationEventsProps,
+  AllocationPageContentProps,
   "applicationSections" | "refetchApplicationEvents" | "reservationUnit"
 >): React.ReactElement {
   const { t } = useTranslation();

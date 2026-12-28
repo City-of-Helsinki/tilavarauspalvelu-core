@@ -5,7 +5,7 @@ import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { formatDate, parseValidDateObject } from "ui/src/modules/date-utils";
 
-interface IProps {
+interface TimeframeStatusProps {
   applicationPeriodBeginsAt?: string;
   applicationPeriodEndsAt?: string;
   isResolved?: boolean;
@@ -23,7 +23,7 @@ export function TimeframeStatus({
   applicationPeriodEndsAt = "",
   isResolved,
   resolutionDate,
-}: IProps): React.ReactElement {
+}: TimeframeStatusProps): React.ReactElement {
   const { t } = useTranslation();
 
   const dateBegin = new Date(applicationPeriodBeginsAt);

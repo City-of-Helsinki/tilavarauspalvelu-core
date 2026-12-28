@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type GridAddress<TColumn extends string> = { column: TColumn; index: number };
 
-type Options<TColumn extends string> = {
+type UseGridNavigationProps<TColumn extends string> = {
   columns: ReadonlyArray<TColumn>;
   /** First and last (exclusive) row index that is shown. */
   firstIndex: number;
@@ -26,7 +26,7 @@ export function useGridNavigation<TColumn extends string>({
   endIndex,
   rowsPerHour,
   defaultActive,
-}: Options<TColumn>) {
+}: UseGridNavigationProps<TColumn>) {
   const [active, setActive] = useState<GridAddress<TColumn> | null>(null);
   const cellElements = useRef(new Map<string, HTMLTableCellElement>());
 

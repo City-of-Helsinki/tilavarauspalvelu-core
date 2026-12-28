@@ -18,7 +18,7 @@ import { VALID_ALLOCATION_APPLICATION_STATUSES } from "@/modules/const";
 import { translateTag } from "@/modules/search";
 import type { TagOptionsList } from "@/modules/search";
 
-interface FilterProps {
+interface FiltersProps {
   options: TagOptionsList;
   statusOption?: "application" | "section";
   enableApplicant?: boolean;
@@ -71,7 +71,7 @@ export function Filters({
   enableWeekday = false,
   enableReservationUnit = false,
   enableAccessCodeState = false,
-}: FilterProps): React.ReactElement {
+}: FiltersProps): React.ReactElement {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const setSearchParams = useSetSearchParams();

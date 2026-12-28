@@ -12,8 +12,8 @@ export async function getServerSideProps({ locale }: GetServerSidePropsContext) 
   };
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-export default function DeactivatedAccountPage(_props: PageProps) {
+type DeactivatedAccountPageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+export default function DeactivatedAccountPage(_props: DeactivatedAccountPageProps) {
   const { env } = useEnvContext();
   return <DeactivatedAccount feedbackUrl={env.feedbackUrl} imgSrc="/images/deactivated-account.png" />;
 }

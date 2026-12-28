@@ -8,7 +8,7 @@ import { breakpoints } from "ui/src/modules/const";
 import type { EquipmentFieldsFragment } from "@gql/gql-types";
 import { getEquipmentList } from "@/modules/reservationUnit";
 
-type Props = {
+type EquipmentListProps = {
   equipment: EquipmentFieldsFragment[];
   itemsToShow?: number;
 };
@@ -33,7 +33,7 @@ const EquipmentItem = styled.li`
   font-size: var(--fontsize-body-l);
 `;
 
-export function EquipmentList({ equipment, itemsToShow = 6 }: Props): React.ReactElement {
+export function EquipmentList({ equipment, itemsToShow = 6 }: EquipmentListProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const equipmentList = getEquipmentList(equipment, lang);

@@ -45,7 +45,7 @@ function getUser(d: ReservationDateOfBirthQuery | ApplicationDateOfBirthQuery | 
   return null;
 }
 
-type Props =
+type BirthDateProps =
   | {
       reservationPk: number;
     }
@@ -58,7 +58,7 @@ type Props =
 /// @param reservationPk - the pk of the reservation
 /// @param applicationPk - the pk of the application
 /// Only makes the query if the user clicks the show button to minimise logging
-export function BirthDate(props: Props): React.ReactElement {
+export function BirthDate(props: BirthDateProps): React.ReactElement {
   const [visible, setVisible] = useState(false);
 
   const reservationPk = "reservationPk" in props ? props.reservationPk : null;

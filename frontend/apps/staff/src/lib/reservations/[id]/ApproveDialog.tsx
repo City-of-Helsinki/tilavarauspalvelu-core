@@ -26,7 +26,7 @@ const ActionButtons = styled(Dialog.ActionButtons)`
   justify-content: end;
 `;
 
-type Props = {
+type ApproveDialogProps = {
   reservation: ApprovalDialogFieldsFragment;
   onClose: () => void;
   onAccept: () => void;
@@ -34,7 +34,7 @@ type Props = {
   focusAfterCloseRef?: React.RefObject<HTMLElement>;
 };
 
-const DialogContent = ({ reservation, onClose, onAccept }: Props) => {
+const DialogContent = ({ reservation, onClose, onAccept }: ApproveDialogProps) => {
   const { t } = useTranslation();
 
   const [mutation] = useApproveReservationMutation();
@@ -165,7 +165,7 @@ export function ApproveDialog({
   onClose,
   onAccept,
   focusAfterCloseRef,
-}: Props): React.ReactElement {
+}: ApproveDialogProps): React.ReactElement {
   const { isOpen } = useModal();
   const { t } = useTranslation();
 

@@ -111,9 +111,9 @@ function Criteria({ applicationRoundPk }: { applicationRoundPk: number }): React
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
-export default function ApplicationRoundRouted(props: PropsNarrowed): React.ReactElement {
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ApplicationRoundRoutedProps = Exclude<ServerSideProps, { notFound: boolean }>;
+export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageApplications}>
       <Criteria applicationRoundPk={props.pk} />

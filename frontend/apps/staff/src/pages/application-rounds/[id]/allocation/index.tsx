@@ -131,7 +131,7 @@ function mapOrderFilter(val: ApplicationSectionAllocationsQueryVariables["prefer
 }
 
 interface ApplicationRoundAllocationProps {
-  applicationRound: PropsNarrowed["applicationRound"];
+  applicationRound: ApplicationRoundRoutedProps["applicationRound"];
   units: ApplicationRoundFilterUnitFragment[];
   reservationUnits: ReservationUnitFilterQueryType[];
 }
@@ -389,12 +389,12 @@ function useFilteredUnits(applicationRound: ApplicationRoundFilterQueryType | nu
   return [sortedUnits, reservationUnits] as const;
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ApplicationRoundRoutedProps = Exclude<ServerSideProps, { notFound: boolean }>;
 // NOTE any use of searchParams does a full "redraw" though React is smart enough that components
 // are not actually remounted, but all hooks are re-evaluated
 // so every apollo query is sent to the server (including user query, filter query, etc.)
-export default function ApplicationRoundRouted(props: PropsNarrowed): React.ReactElement {
+export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProps): React.ReactElement {
   const { applicationRound } = props;
 
   const [filteredUnits, resUnits] = useFilteredUnits(applicationRound);

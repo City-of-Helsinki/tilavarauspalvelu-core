@@ -10,11 +10,11 @@ import { More } from "@/components/More";
 import { LARGE_LIST_PAGE_SIZE } from "@/modules/const";
 import { UnitsTable } from "./UnitsTable";
 
-type Props = {
+type UnitsDataLoaderProps = {
   isMyUnits?: boolean;
 };
 
-export function UnitsDataLoader({ isMyUnits }: Props): React.ReactElement {
+export function UnitsDataLoader({ isMyUnits }: UnitsDataLoaderProps): React.ReactElement {
   const [sort, setSort] = useState<string>("nameFi");
   const handleSortChanged = (sortField: string) => {
     if (sort === sortField) {

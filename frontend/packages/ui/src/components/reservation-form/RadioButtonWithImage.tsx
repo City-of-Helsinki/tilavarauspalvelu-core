@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import styled from "styled-components";
 import { Flex, focusStyles } from "../../styled";
 
-type Props = {
+type RadioButtonWithImageProps = {
   id?: string;
   icon: ReactElement;
   label: string;
@@ -61,7 +61,13 @@ const Label = styled.span`
   text-align: center;
 `;
 
-export function RadioButtonWithImage({ id, icon, label, checked, onClick }: Props): React.ReactElement {
+export function RadioButtonWithImage({
+  id,
+  icon,
+  label,
+  checked,
+  onClick,
+}: RadioButtonWithImageProps): React.ReactElement {
   const clickHandler = (e: React.MouseEvent) => {
     e.preventDefault();
     onClick();

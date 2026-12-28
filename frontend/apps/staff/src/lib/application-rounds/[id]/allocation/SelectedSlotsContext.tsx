@@ -27,7 +27,7 @@ const SelectionState: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <SelectedSlotsContext.Provider value={value}>{children}</SelectedSlotsContext.Provider>;
 };
 
-type Props = {
+type SelectedSlotsContextProviderProps = {
   /** The reservation unit the view shows. Every unit gets its own Selection. */
   reservationUnitPk: number | null;
   children: React.ReactNode;
@@ -43,6 +43,7 @@ type Props = {
  * gives every unit its own state, so no code path can carry a Selection over to the next unit. The filters are
  * not in the key, so a filter change keeps the Selection.
  */
-export const SelectedSlotsContextProvider: React.FC<Props> = ({ reservationUnitPk, children }: Props) => (
-  <SelectionState key={reservationUnitPk ?? "none"}>{children}</SelectionState>
-);
+export const SelectedSlotsContextProvider: React.FC<SelectedSlotsContextProviderProps> = ({
+  reservationUnitPk,
+  children,
+}: SelectedSlotsContextProviderProps) => <SelectionState key={reservationUnitPk ?? "none"}>{children}</SelectionState>;

@@ -4,7 +4,7 @@ import { Notification } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 
-type Props<T extends FieldValues> = {
+type FormErrorSummaryProps<T extends FieldValues> = {
   fieldNamePrefix?: string;
   errors: FieldErrors<T>;
 };
@@ -26,7 +26,7 @@ function cleanUpFieldName(fieldName?: string): string | null {
 export function FormErrorSummary<T extends FieldValues>({
   errors,
   fieldNamePrefix,
-}: Props<T>): React.ReactElement | null {
+}: FormErrorSummaryProps<T>): React.ReactElement | null {
   const { t } = useTranslation("forms");
   const summaryRef = useRef<HTMLDivElement>(null);
 

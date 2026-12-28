@@ -19,7 +19,7 @@ const CLICK_AFTER_TOUCH_MS = 1000;
 
 type CellAddress = { weekday: Weekday; index: number };
 
-type LongPressCallbacks = {
+type UseLongPressPaintProps = {
   /** Starts a paint gesture. Returns false when the cell cannot be painted. */
   start: (weekday: Weekday, index: number) => boolean;
   extend: (weekday: Weekday, index: number) => void;
@@ -55,7 +55,7 @@ function scrollParent(element: HTMLElement): HTMLElement {
  * and once it pans it sends `pointercancel`. Only `preventDefault()` on a non-passive `touchmove` can keep
  * a touch that is allowed to pan from scrolling, and React registers its touch listeners as passive.
  */
-export function useLongPressPaint(callbacks: LongPressCallbacks, enabled: boolean) {
+export function useLongPressPaint(callbacks: UseLongPressPaintProps, enabled: boolean) {
   const tableRef = useRef<HTMLTableElement>(null);
   /** Time (`Date.now()`) until which a click counts as the one that follows a finished paint gesture. */
   const suppressClickUntilRef = useRef(0);

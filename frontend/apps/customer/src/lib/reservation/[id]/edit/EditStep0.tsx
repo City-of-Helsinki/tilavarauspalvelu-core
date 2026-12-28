@@ -86,14 +86,14 @@ const PinkBox = styled(PinkBoxBase)`
   }
 `;
 
-type EditStep0Props = {
+type EditStep0WrappedProps = {
   reservation: EditPageReservationFragment;
   reservationForm: UseFormReturn<PendingReservationFormType>;
   nextStep: () => void;
 };
 
 // Non null assertion to simplify types
-function EditStep0Wrapped(props: EditStep0Props): React.ReactElement {
+function EditStep0Wrapped(props: EditStep0WrappedProps): React.ReactElement {
   const reservationUnit = props.reservation.reservationUnit;
   if (reservationUnit == null) {
     return <ErrorComponent statusCode={404} />;
@@ -108,7 +108,7 @@ function EditStep0({
   reservationForm,
   reservationUnit,
   nextStep,
-}: EditStep0Props & {
+}: EditStep0WrappedProps & {
   reservationUnit: ReservationUnitT;
 }): React.ReactElement | null {
   const { t, i18n } = useTranslation();

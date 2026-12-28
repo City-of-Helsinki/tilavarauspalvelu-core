@@ -44,14 +44,14 @@ function calculateAvailableStep(
   return StepState.disabled;
 }
 
-type StepperProps = {
+type ApplicationStepperProps = {
   application: ReadonlyDeep<ApplicationFormFragment>;
   offeredPriceOptionPkList: ReadonlyArray<number>;
 };
 export function ApplicationStepper({
   application,
   offeredPriceOptionPkList,
-}: Readonly<StepperProps>): React.ReactElement {
+}: Readonly<ApplicationStepperProps>): React.ReactElement {
   const { t, i18n } = useTranslation();
   const router = useRouter();
 

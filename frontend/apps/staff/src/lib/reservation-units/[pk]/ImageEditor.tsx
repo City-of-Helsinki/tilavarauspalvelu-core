@@ -107,14 +107,14 @@ function ReservationUnitImage({
   );
 }
 
-type Props = {
+type ImageEditorProps = {
   images: ImageFormType[];
   setImages: (images: ImageFormType[]) => void;
   style?: React.CSSProperties;
   className?: string;
 };
 
-export function ImageEditor({ images, setImages, style, className }: Props): React.ReactElement {
+export function ImageEditor({ images, setImages, style, className }: ImageEditorProps): React.ReactElement {
   const { t } = useTranslation();
 
   const addImage = (files: File[]) => {

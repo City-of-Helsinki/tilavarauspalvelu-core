@@ -7,7 +7,7 @@ import { Flex, H1, fontMedium } from "ui/src/styled";
 import type { UnitSubpageHeadFragment } from "@gql/gql-types";
 import { formatAddress } from "@/modules/helpers";
 
-interface IProps {
+interface SubPageHeadProps {
   title: string;
   unit: UnitSubpageHeadFragment | null | undefined;
 }
@@ -17,7 +17,7 @@ const Name = styled.p`
   margin: 0;
 `;
 
-export function SubPageHead({ title, unit }: IProps): React.ReactElement {
+export function SubPageHead({ title, unit }: SubPageHeadProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (

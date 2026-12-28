@@ -12,7 +12,7 @@ import type { SelectedRow } from "@/lib/reservation-units";
 import { LARGE_LIST_PAGE_SIZE } from "@/modules/const";
 import { ReservationUnitsTable } from "./ReservationUnitsTable";
 
-type Props = {
+type ReservationUnitsDataReaderProps = {
   selectedRows: SelectedRow[];
   setSelectedRows: Dispatch<SetStateAction<SelectedRow[]>>;
 };
@@ -49,7 +49,10 @@ function transformSortString(orderBy: string | null): ReservationUnitOrderingCho
   return [];
 }
 
-export function ReservationUnitsDataReader({ selectedRows, setSelectedRows }: Props): React.ReactElement {
+export function ReservationUnitsDataReader({
+  selectedRows,
+  setSelectedRows,
+}: ReservationUnitsDataReaderProps): React.ReactElement {
   const [sort, setSort] = useState<string>("");
   const onSortChanged = (sortField: string) => {
     if (sort === sortField) {

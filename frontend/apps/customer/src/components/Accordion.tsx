@@ -3,7 +3,7 @@ import { IconAngleDown, IconAngleUp, useAccordion } from "hds-react";
 import styled from "styled-components";
 import { H4 } from "ui/src/styled";
 
-type Props = {
+type AccordionProps = {
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   open?: boolean;
@@ -63,7 +63,7 @@ export function Accordion({
   id,
   disableBottomMargin,
   ...rest
-}: Props): React.ReactElement {
+}: AccordionProps): React.ReactElement {
   const { isOpen, openAccordion, closeAccordion } = useAccordion({
     initiallyOpen: open,
   });
@@ -93,7 +93,7 @@ export function Accordion({
   );
 }
 
-export function AccordionWithState({ open: initiallyOpen, ...rest }: Props): React.ReactElement {
+export function AccordionWithState({ open: initiallyOpen, ...rest }: AccordionProps): React.ReactElement {
   const [open, setOpen] = useState(initiallyOpen);
 
   return <Accordion onToggle={() => setOpen(!open)} {...rest} open={open} />;

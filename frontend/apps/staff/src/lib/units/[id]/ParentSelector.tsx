@@ -32,7 +32,7 @@ function spacesAsHierarchy(unit: UnitSpacesQuery["unit"] | undefined, paddingCha
   return roots.flatMap((rootSpace) => recurse(rootSpace, allSpaces, 0, paddingChar));
 }
 
-type Props = {
+type ParentSelectorProps = {
   unitPk: number;
   value: number | null;
   label: string;
@@ -61,7 +61,7 @@ export function ParentSelector({
   selfPk,
   helperText,
   errorText,
-}: Props): React.ReactElement {
+}: ParentSelectorProps): React.ReactElement {
   const { data } = useUnitSpacesQuery({
     fetchPolicy: "no-cache",
     variables: { id: createNodeId("UnitNode", unitPk) },

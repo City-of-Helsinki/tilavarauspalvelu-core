@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from "react";
 
-interface Props {
+interface ScrollIntoViewProps {
   hash: string;
   children: React.ReactElement;
 }
 
-export function ScrollIntoView({ hash, children }: Props): React.ReactElement {
+export function ScrollIntoView({ hash, children }: ScrollIntoViewProps): React.ReactElement {
   const selfRef = useRef<HTMLDivElement | null>(null);
 
   const isMatch = hash === document.location.hash?.slice(1);

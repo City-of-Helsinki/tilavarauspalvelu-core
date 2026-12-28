@@ -61,11 +61,11 @@ function useConstructLink(reservationUnit: Pick<SingleSearchCardFragment, "pk">)
   return linkURL.toString();
 }
 
-interface PropsT {
+interface SingleSearchCardProps {
   reservationUnit: SingleSearchCardFragment;
 }
 
-export function SingleSearchCard({ reservationUnit }: PropsT): React.ReactElement {
+export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const name = getTranslation(reservationUnit, "name", lang);

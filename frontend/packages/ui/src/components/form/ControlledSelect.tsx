@@ -21,7 +21,7 @@ const StyledControlledSelect = styled(Select)<{ $strongLabel?: boolean }>`
 /** A disabled option is shown, but can't be selected. */
 type SelectOption = { label: string; value: string | number; disabled?: boolean };
 
-interface SelectProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledSelectProps<T extends FieldValues> extends UseControllerProps<T> {
   name: Path<T>;
   control: Control<T>;
   label: string;
@@ -78,7 +78,7 @@ export function ControlledSelect<T extends FieldValues>({
   strongLabel,
   id,
   ...rest
-}: SelectProps<T>): React.ReactElement {
+}: ControlledSelectProps<T>): React.ReactElement {
   const { t, i18n } = useTranslation(["common"]);
   const language = getLocalizationLang(i18n.language);
   // HDS Select makes its id from a module counter. That id differs between server and client, so give a stable one.

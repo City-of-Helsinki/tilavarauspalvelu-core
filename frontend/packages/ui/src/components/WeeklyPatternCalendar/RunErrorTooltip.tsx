@@ -41,7 +41,7 @@ const isVisibleIn = (rect: DOMRect, visible: Box) =>
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 
-type Props = {
+type RunErrorTooltipProps = {
   /** The calendar, which holds the run's cells. */
   root: RefObject<HTMLElement | null>;
   /**
@@ -83,7 +83,7 @@ export function RunErrorTooltip({
   onDismiss,
   onPointerEnter,
   onPointerLeave,
-}: Readonly<Props>): React.ReactElement {
+}: Readonly<RunErrorTooltipProps>): React.ReactElement {
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {

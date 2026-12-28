@@ -140,8 +140,8 @@ function SeasonalSearch({ applicationRound, options }: Readonly<SeasonalSearchPr
   );
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type NarrowedProps = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type NarrowedProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, params, query } = ctx;

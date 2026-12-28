@@ -14,9 +14,9 @@ import { createApolloClient } from "@/modules/apolloClient";
 import { isReservationCancellable } from "@/modules/reservation";
 import { getApplicationPath, getReservationPath, reservationsPrefix } from "@/modules/urls";
 
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ReservationCancelPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
-function getBreadcrumbs(t: TFunction, reservation: PropsNarrowed["reservation"]) {
+function getBreadcrumbs(t: TFunction, reservation: ReservationCancelPageProps["reservation"]) {
   const applicationPk =
     reservation?.reservationSeries?.allocatedTimeSlot?.reservationUnitOption?.applicationSection?.application?.pk;
   if (applicationPk) {
@@ -49,7 +49,7 @@ function getBreadcrumbs(t: TFunction, reservation: PropsNarrowed["reservation"])
   ] as const;
 }
 
-function ReservationCancelPage(props: PropsNarrowed): React.ReactElement {
+function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactElement {
   const { t } = useTranslation();
   const { reservation } = props;
   const routes = getBreadcrumbs(t, reservation);
@@ -61,7 +61,7 @@ function ReservationCancelPage(props: PropsNarrowed): React.ReactElement {
   );
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, params } = ctx;

@@ -37,7 +37,7 @@ function mapSeasonalQueryToForm(params: ReadonlyURLSearchParams): SeasonalSearch
   };
 }
 
-export type SearchFormProps = {
+export type SeasonalSearchFormProps = {
   options: Pick<OptionsListT, "intendedUses" | "reservationUnitTypes" | "units">;
   handleSearch: SubmitHandler<SeasonalSearchFormValues>;
   isLoading: boolean;
@@ -47,7 +47,7 @@ export function SeasonalSearchForm({
   isLoading,
   options,
   handleSearch,
-}: Readonly<SearchFormProps>): React.ReactElement | null {
+}: Readonly<SeasonalSearchFormProps>): React.ReactElement | null {
   const { t } = useTranslation();
   const searchValues = useSearchParams();
   const {

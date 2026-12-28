@@ -22,12 +22,12 @@ function getStatusLabelType(status: OrderStatus): StatusLabelType {
   }
 }
 
-type Props = {
+type OrderStatusLabelProps = {
   status: OrderStatus;
   testId?: string;
 };
 
-export function OrderStatusLabel({ status, testId }: Props): React.ReactElement {
+export function OrderStatusLabel({ status, testId }: OrderStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();
 
   const labelType = getStatusLabelType(status);

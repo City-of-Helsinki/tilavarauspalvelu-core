@@ -54,14 +54,14 @@ const TabContent = styled(Flex).attrs({
   $marginTop: "s",
 })``;
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ApplicationRoundProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export default function ApplicationRound({
   applicationRound: applicationRoundOriginal,
   optionsData,
   unitOptions,
-}: PropsNarrowed): React.ReactElement {
+}: ApplicationRoundProps): React.ReactElement {
   const { t } = useTranslation();
   const [isInProgress, setIsInProgress] = useState(false);
 

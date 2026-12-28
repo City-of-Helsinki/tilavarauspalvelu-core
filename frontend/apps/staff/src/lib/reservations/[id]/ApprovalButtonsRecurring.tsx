@@ -9,7 +9,7 @@ import { useReservationSeries } from "@/hooks";
 import { isPossibleToDeny } from "@/modules/reservationModificationRules";
 import { getReservationUrl } from "@/modules/urls";
 
-type Props = {
+type ApprovalButtonsRecurringProps = {
   reservationSeries: Pick<ReservationSeriesNode, "pk">;
   handleClose: () => void;
   handleAccept: () => void;
@@ -22,7 +22,7 @@ export function ApprovalButtonsRecurring({
   handleClose,
   handleAccept,
   disableNonEssentialButtons,
-}: Readonly<Props>): React.ReactElement | null {
+}: Readonly<ApprovalButtonsRecurringProps>): React.ReactElement | null {
   const { setModalContent } = useModal();
   const denyRecurringButtonRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();

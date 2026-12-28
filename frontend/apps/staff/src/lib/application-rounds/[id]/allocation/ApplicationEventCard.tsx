@@ -23,7 +23,7 @@ export type AllocationApplicationSectionCardType = "unallocated" | "allocated" |
 
 type ReservationUnitT = Pick<ReservationUnitNode, "pk">;
 
-type Props = {
+type ApplicationSectionCardProps = {
   applicationSection: SectionNodeT;
   reservationUnit: ReservationUnitT;
   type: AllocationApplicationSectionCardType;
@@ -120,7 +120,7 @@ export function ApplicationSectionCard({
   reservationUnit,
   type,
   refetch,
-}: Props): React.ReactElement | null {
+}: ApplicationSectionCardProps): React.ReactElement | null {
   const { t } = useTranslation();
 
   const [isExpanded, setIsExpanded] = useState(false);

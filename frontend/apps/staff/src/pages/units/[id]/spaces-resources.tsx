@@ -116,9 +116,9 @@ function SpacesResources({ unitPk }: { unitPk: number }): React.ReactElement {
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
-export default function Page(props: PropsNarrowed): React.ReactElement {
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+export default function Page(props: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>
       <SpacesResources unitPk={props.pk} />

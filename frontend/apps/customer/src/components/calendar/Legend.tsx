@@ -12,7 +12,7 @@ type LegendItemT = {
   css?: RuleSet<object>;
 };
 
-type Props = {
+type LegendProps = {
   items?: LegendItemT[];
 };
 
@@ -106,7 +106,7 @@ const defaultItems: LegendItemT[] = [
   },
 ] as const;
 
-export function Legend({ items = defaultItems }: Props): React.ReactElement {
+export function Legend({ items = defaultItems }: LegendProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (

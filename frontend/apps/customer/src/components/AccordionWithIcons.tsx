@@ -5,7 +5,7 @@ import styled from "styled-components";
 import { breakpoints } from "ui/src/modules/const";
 import { Flex, toggleButtonCss, truncatedText } from "ui/src/styled";
 
-type Props = {
+type AccordionWithIconsProps = {
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   initiallyOpen?: boolean;
@@ -113,7 +113,7 @@ export function AccordionWithIcons({
   children,
   shouldScrollIntoView,
   ...rest
-}: Props): React.ReactElement {
+}: AccordionWithIconsProps): React.ReactElement {
   const { isOpen, openAccordion, closeAccordion } = useAccordion({
     initiallyOpen,
   });

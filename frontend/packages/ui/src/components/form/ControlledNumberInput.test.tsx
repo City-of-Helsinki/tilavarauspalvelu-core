@@ -7,9 +7,9 @@ import { ControlledNumberInput } from "./ControlledNumberInput";
 
 type FormValues = { amount: number | null };
 
-type InputProps = { isInteger: boolean; min?: number; defaultValue?: number | null };
+type NumberInputFormProps = { isInteger: boolean; min?: number; defaultValue?: number | null };
 
-function NumberInputForm({ isInteger, min, defaultValue = null }: Readonly<InputProps>) {
+function NumberInputForm({ isInteger, min, defaultValue = null }: Readonly<NumberInputFormProps>) {
   const { control, reset } = useForm<FormValues>({ defaultValues: { amount: defaultValue } });
   const amount = useWatch({ control, name: "amount" });
   return (
@@ -24,7 +24,7 @@ function NumberInputForm({ isInteger, min, defaultValue = null }: Readonly<Input
   );
 }
 
-function renderForm(props: InputProps) {
+function renderForm(props: NumberInputFormProps) {
   const view = render(<NumberInputForm {...props} />);
   return {
     view,
@@ -33,12 +33,12 @@ function renderForm(props: InputProps) {
   };
 }
 
-function renderIntegerInput(props: Omit<InputProps, "isInteger"> = {}) {
+function renderIntegerInput(props: Omit<NumberInputFormProps, "isInteger"> = {}) {
   const { view, ...rest } = renderForm({ ...props, isInteger: true });
   return { ...rest, input: view.getByRole("spinbutton", { name: "Amount" }) };
 }
 
-function renderDecimalInput(props: Omit<InputProps, "isInteger"> = {}) {
+function renderDecimalInput(props: Omit<NumberInputFormProps, "isInteger"> = {}) {
   const { view, ...rest } = renderForm({ ...props, isInteger: false });
   return { ...rest, view, input: view.getByRole("textbox", { name: "Amount" }) };
 }

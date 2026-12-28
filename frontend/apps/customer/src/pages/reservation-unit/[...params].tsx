@@ -73,7 +73,7 @@ function filterStep(step: number | null): 0 | 1 {
 // - using back multiple times breaks the confirmation hook (bypassing it or blocking the navigation while deleting the reservation)
 // - requires complex logic to handle the steps and keep the url in sync with what's on the page
 // - forward / backward navigation work differently
-function NewReservation(props: PropsNarrowed): React.ReactElement | null {
+function NewReservation(props: NewReservationWrapperProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const router = useRouter();
 
@@ -184,7 +184,7 @@ function NewReservation(props: PropsNarrowed): React.ReactElement | null {
   );
 }
 
-function NewReservationWrapper(props: PropsNarrowed): React.ReactElement | null {
+function NewReservationWrapper(props: NewReservationWrapperProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const { reservation } = props;
@@ -213,8 +213,8 @@ function NewReservationWrapper(props: PropsNarrowed): React.ReactElement | null 
 
 export default NewReservationWrapper;
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type NewReservationWrapperProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, params } = ctx;

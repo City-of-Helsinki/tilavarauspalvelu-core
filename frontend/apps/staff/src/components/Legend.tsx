@@ -2,7 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import { Flex } from "ui/src/styled";
 
-type Props = {
+type LegendProps = {
   label: string;
   style: React.CSSProperties;
 };
@@ -29,7 +29,7 @@ export const LegendsWrapper = styled(Flex).attrs({
   padding: var(--spacing-m) 0;
 `;
 
-export function Legend({ label, style }: Props): React.ReactElement {
+export function Legend({ label, style }: LegendProps): React.ReactElement {
   return (
     <Container>
       <Box style={style} />

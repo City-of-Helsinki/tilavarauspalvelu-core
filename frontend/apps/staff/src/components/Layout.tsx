@@ -1,13 +1,13 @@
 import React from "react";
 import Head from "next/head";
 
-type Props = {
+type LayoutProps = {
   children: React.ReactNode;
   version: string;
 };
 // NOTE for now this is just the header for now
 // should include html layout but it's all client routed so can't include in next page
-export function Layout({ children, version }: Props) {
+export function Layout({ children, version }: LayoutProps) {
   return (
     <>
       <Head>

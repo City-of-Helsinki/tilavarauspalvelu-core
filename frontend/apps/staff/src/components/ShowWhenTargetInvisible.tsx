@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 
-type Props = {
+type ShowWhenTargetInvisibleProps = {
   target: RefObject<HTMLElement>;
   children: ReactNode;
 };
 
-export function ShowWhenTargetInvisible({ target, children }: Props): React.ReactElement {
+export function ShowWhenTargetInvisible({ target, children }: ShowWhenTargetInvisibleProps): React.ReactElement {
   const [visible, setVisible] = useState(false);
 
   const onScroll = () => {

@@ -9,7 +9,7 @@ import type { FrontPageQuery, FrontPageQueryVariables } from "@gql/gql-types";
 import { Head, IntendedUses, SearchGuides, Units } from "@/lib/index";
 import { createApolloClient } from "@/modules/apolloClient";
 
-function Home({ intendedUses, units }: Props): React.ReactElement {
+function Home({ intendedUses, units }: HomeProps): React.ReactElement {
   const { t } = useTranslation(["home", "common"]);
 
   return (
@@ -22,7 +22,7 @@ function Home({ intendedUses, units }: Props): React.ReactElement {
   );
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type HomeProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale } = ctx;

@@ -24,13 +24,13 @@ const StyledLink = styled.button`
   }
 `;
 
-type Props = {
+type LinkPrevProps = {
   route?: string;
   style?: React.CSSProperties;
   className?: string;
 };
 
-function LinkPrevInner({ route, style, className }: Props): React.ReactElement {
+function LinkPrevInner({ route, style, className }: LinkPrevProps): React.ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
   const handleClick: () => Promise<void> = async () => {
@@ -53,7 +53,7 @@ const PreviousLinkWrapper = styled.div`
   padding: var(--spacing-s) 0 0;
 `;
 
-export function LinkPrev(props: Props): React.ReactElement {
+export function LinkPrev(props: LinkPrevProps): React.ReactElement {
   return (
     <PreviousLinkWrapper>
       <LinkPrevInner {...props} />

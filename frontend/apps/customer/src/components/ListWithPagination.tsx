@@ -56,7 +56,7 @@ const NoResults = styled.div`
   font-size: var(--fontsize-body-l);
 `;
 
-type Props = {
+type ListWithPaginationProps = {
   items: React.ReactElement[];
   fetchMore: (cursor: string) => Promise<ApolloQueryResult<SearchReservationUnitsQuery>>;
   pageInfo?: Pick<PageInfo, "endCursor">;
@@ -72,7 +72,7 @@ export function ListWithPagination({
   hasMoreData,
   pageInfo,
   sortingComponent,
-}: Props): React.ReactElement {
+}: ListWithPaginationProps): React.ReactElement {
   const { t } = useTranslation();
   const { endCursor } = pageInfo ?? {};
   const handleFetchMore = async () => {

@@ -17,7 +17,7 @@ import { MAX_NAME_LENGTH } from "@/modules/const";
 import { getResourceUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-interface IProps {
+interface ResourcesTableProps {
   unit: ResourceTableFragment;
   refetch: () => Promise<unknown>;
 }
@@ -68,7 +68,7 @@ function getColConfig({
   ];
 }
 
-export function ResourcesTable({ unit, refetch }: IProps): React.ReactElement {
+export function ResourcesTable({ unit, refetch }: ResourcesTableProps): React.ReactElement {
   const [deleteResourceMutation] = useDeleteResourceMutation();
 
   const deleteResource = (pk: number) => deleteResourceMutation({ variables: { input: { pk: String(pk) } } });

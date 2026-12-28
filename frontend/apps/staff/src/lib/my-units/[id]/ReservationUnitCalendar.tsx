@@ -24,7 +24,7 @@ import { hasPermission } from "@/modules/permissionHelper";
 import { getReservationUrl } from "@/modules/urls";
 import { eventStyleGetter, legend } from "./eventStyleGetter";
 
-type Props = {
+type ReservationUnitCalendarProps = {
   begin: string;
   reservationUnitPk: number;
   unitPk: number;
@@ -123,7 +123,11 @@ function useSlotPropGetter(
   };
 }
 
-export function ReservationUnitCalendar({ begin, reservationUnitPk, unitPk }: Props): React.ReactElement {
+export function ReservationUnitCalendar({
+  begin,
+  reservationUnitPk,
+  unitPk,
+}: ReservationUnitCalendarProps): React.ReactElement {
   const { t } = useTranslation();
   const { user } = useSession();
 

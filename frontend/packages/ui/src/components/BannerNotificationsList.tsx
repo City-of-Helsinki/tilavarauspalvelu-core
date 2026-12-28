@@ -11,7 +11,7 @@ import { ClientOnly } from "./ClientOnly";
 import { NotificationWrapper } from "./NotificationWrapper";
 import { Sanitize } from "./Sanitize";
 
-type BannerNotificationListProps = {
+type BannerNotificationsListProps = {
   target: BannerNotificationTarget;
   displayAmount?: number;
 };
@@ -76,7 +76,7 @@ function NotificationsListItem({ notification, closeFn, closedArray }: Notificat
 /// @param centered {boolean} - whether the notification should be centered when page width exceeds xl-breakpoint
 /// @return A list of banner notifications targeted to the specified targets, ordered by level (EXCEPTION, WARNING, NORMAL)
 /// @desc A component which returns a list of styled banner notifications, clipped at the specified amount, targeted to the specified targets and ordered by level
-export const BannerNotificationsList = ({ target, displayAmount = 2 }: BannerNotificationListProps) => {
+export const BannerNotificationsList = ({ target, displayAmount = 2 }: BannerNotificationsListProps) => {
   const { data } = useShowNotificationsListQuery({
     variables: {
       target,

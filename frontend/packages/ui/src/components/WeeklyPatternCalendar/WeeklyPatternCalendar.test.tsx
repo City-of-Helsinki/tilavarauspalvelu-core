@@ -4,12 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { Weekday } from "../../../gql/gql-types";
-import type {
-  WeekdayInterval,
-  WeeklyPatternAnnouncements,
-  WeeklyPatternCalendarProps,
-  WeeklyPatternValue,
-} from "./types";
+import type { WeekdayInterval, WeeklyPatternAnnouncements, WeeklyPatternTableProps, WeeklyPatternValue } from "./types";
 import { LONG_PRESS_MS } from "./useLongPressPaint";
 import { WeeklyPatternCalendar } from "./WeeklyPatternCalendar";
 
@@ -24,15 +19,15 @@ const availability = [
 
 // A harness fixes which props variant it renders, so its overrides are the props of that one variant. The
 // partial of the whole union is a union too, and spreading that matches no variant.
-type PaintProps = Extract<WeeklyPatternCalendarProps<Data>, { announcements: WeeklyPatternAnnouncements }>;
-type SelectVariantProps = Extract<WeeklyPatternCalendarProps<Data>, { onSelectionChange: unknown }>;
+type PaintProps = Extract<WeeklyPatternTableProps<Data>, { announcements: WeeklyPatternAnnouncements }>;
+type SelectVariantProps = Extract<WeeklyPatternTableProps<Data>, { onSelectionChange: unknown }>;
 
-type Overrides = Partial<Omit<PaintProps, "readOnly">> & {
+type HarnessProps = Partial<Omit<PaintProps, "readOnly">> & {
   readOnly?: boolean;
   initial?: WeeklyPatternValue<Data>;
 };
 
-function Harness({ initial = [], onChange, ...overrides }: Overrides) {
+function Harness({ initial = [], onChange, ...overrides }: HarnessProps) {
   const [value, setValue] = useState<WeeklyPatternValue<Data>>(initial);
   return (
     <>
@@ -57,10 +52,10 @@ function Harness({ initial = [], onChange, ...overrides }: Overrides) {
   );
 }
 
-type SelectOverrides = Partial<SelectVariantProps> & { initialSelection?: WeekdayInterval | null };
+type SelectHarnessProps = Partial<SelectVariantProps> & { initialSelection?: WeekdayInterval | null };
 
 // Select mode: the grid chooses a Selection and never writes the value, so the value is a plain prop here.
-function SelectHarness({ value = [], initialSelection = null, onSelectionChange, ...overrides }: SelectOverrides) {
+function SelectHarness({ value = [], initialSelection = null, onSelectionChange, ...overrides }: SelectHarnessProps) {
   const [selection, setSelection] = useState<WeekdayInterval | null>(initialSelection);
   return (
     <>

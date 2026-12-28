@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { IconCheckCircleFill, IconErrorFill, IconInfoCircleFill, Notification } from "hds-react";
 import styled from "styled-components";
 
-type ToastProps<T = unknown> = {
+type ToastNotificationProps<T = unknown> = {
   text: string;
   type?: "success" | "error" | "alert" | "info";
   label?: string;
@@ -107,7 +107,7 @@ export function toast({
   dataTestId,
   ariaLabel = label,
   options = {},
-}: ToastProps): Id {
+}: ToastNotificationProps): Id {
   const toastOptions: ToastOptions = { ...options };
   if (duration) {
     toastOptions.autoClose = duration * 1000;
@@ -146,7 +146,7 @@ function ToastNotification({
   duration,
   ariaLabel,
   dataTestId,
-}: Readonly<ToastProps>): React.ReactElement {
+}: Readonly<ToastNotificationProps>): React.ReactElement {
   return (
     <HDSNotification
       type={type}
@@ -183,16 +183,16 @@ function ToastContainer(): React.ReactElement {
 }
 
 // Helper functions to show toasts with predefined types, which won't allow setting type manually
-const errorToast = (props: Omit<ToastProps, "type">) => {
+const errorToast = (props: Omit<ToastNotificationProps, "type">) => {
   return toast({ ...props, type: "error" });
 };
 
-const successToast = (props: Omit<ToastProps, "type">) => {
+const successToast = (props: Omit<ToastNotificationProps, "type">) => {
   return toast({ ...props, type: "success" });
 };
 
-const warningToast = (props: Omit<ToastProps, "type">) => {
+const warningToast = (props: Omit<ToastNotificationProps, "type">) => {
   return toast({ ...props, type: "alert" });
 };
 
-export { type Id, type ToastProps, ToastContainer, errorToast, successToast, warningToast };
+export { type Id, type ToastNotificationProps, ToastContainer, errorToast, successToast, warningToast };

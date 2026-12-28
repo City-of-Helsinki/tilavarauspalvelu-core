@@ -65,8 +65,8 @@ import {
 import type { ReservationNotifications } from "@/modules/urls";
 import { ReservationPageWrapper } from "@/styled/reservation";
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PropsNarrowed = Exclude<ServerSideProps, { notFound: boolean }>;
 
 const SubHeading = styled(H4).attrs({
   as: "p",

@@ -5,7 +5,7 @@ import { ReservationStateChoice } from "../../../gql/gql-types";
 import { StatusLabel } from "../StatusLabel";
 import type { StatusLabelType } from "../StatusLabel";
 
-export type Props = {
+export type ReservationStatusLabelProps = {
   state: ReservationStateChoice;
   testId?: string;
 };
@@ -30,7 +30,7 @@ function getStatusProps(s: ReservationStateChoice): {
   }
 }
 
-export function ReservationStatusLabel({ state, testId }: Props): React.ReactElement {
+export function ReservationStatusLabel({ state, testId }: ReservationStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();
 
   const { type, icon } = getStatusProps(state);

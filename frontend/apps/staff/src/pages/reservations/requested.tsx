@@ -16,7 +16,7 @@ const defaultStates = [
   ReservationStateChoice.RequiresHandling,
 ];
 
-export default function RequestedListingPage(_props: PageProps) {
+export default function RequestedListingPage(_props: RequestedListingPageProps) {
   const { t } = useTranslation();
 
   const today = useMemo(() => new Date(), []);
@@ -62,7 +62,7 @@ export default function RequestedListingPage(_props: PageProps) {
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type RequestedListingPageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 
 export async function getServerSideProps({ locale }: GetServerSidePropsContext) {
   return {

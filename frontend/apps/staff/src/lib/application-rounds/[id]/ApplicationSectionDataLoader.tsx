@@ -11,11 +11,13 @@ import { useSort } from "@/hooks/useSort";
 import { LIST_PAGE_SIZE, VALID_ALLOCATION_APPLICATION_STATUSES } from "@/modules/const";
 import { ApplicationSectionsTable, SORT_KEYS } from "./ApplicationSectionsTable";
 
-type Props = {
+type ApplicationSectionDataLoaderProps = {
   applicationRoundPk: number;
 };
 
-export function ApplicationSectionDataLoader({ applicationRoundPk }: Props): React.ReactElement {
+export function ApplicationSectionDataLoader({
+  applicationRoundPk,
+}: ApplicationSectionDataLoaderProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [orderBy, handleSortChanged] = useSort(SORT_KEYS);

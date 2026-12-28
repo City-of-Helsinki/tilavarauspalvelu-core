@@ -116,7 +116,7 @@ type SelectProps<TData extends CalendarData> = {
   selectionAnnouncements: WeeklyPatternSelectionAnnouncements;
 };
 
-export type WeeklyPatternCalendarProps<TData extends CalendarData> = (
+export type WeeklyPatternTableProps<TData extends CalendarData> = (
   | EditableProps<TData>
   | ReadOnlyProps<TData>
   | SelectProps<TData>

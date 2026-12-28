@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 
-type Props = {
+type SubventionSuffixProps = {
   setIsDialogOpen: (value: boolean) => void;
   ref?: RefObject<HTMLAnchorElement>;
 };
@@ -20,7 +20,7 @@ const StyledSubventionButton = styled.button`
   cursor: pointer;
 `;
 
-export function SubventionSuffix({ setIsDialogOpen }: Props): React.ReactElement {
+export function SubventionSuffix({ setIsDialogOpen }: SubventionSuffixProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (

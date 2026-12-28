@@ -17,7 +17,7 @@ import { ALLOCATION_STEP_MINUTES } from "./modules/allocationPattern";
 import type { AllocationCellData, AllocationHighlight } from "./modules/allocationPattern";
 import { useSelectedSlots } from "./SelectedSlotsContext";
 
-type Props = {
+type AllocationCalendarProps = {
   /** What every cell holds, built once by the page. */
   pattern: WeeklyPatternValue<AllocationCellData>;
   /** The hours to draw. At least 07:00-24:00, more when a span or the Selection falls outside it. */
@@ -83,7 +83,12 @@ function renderCellContent(cell: WeeklyPatternCellInfo<AllocationCellData>): Rea
  * The allocation grid. It is the shared calendar in select mode, so this file only turns the cell states into
  * words, icons and data attributes. The states themselves are resolved by the builder, one per cell.
  */
-export function AllocationCalendar({ pattern, extent, highlights, formId }: Props): React.ReactElement {
+export function AllocationCalendar({
+  pattern,
+  extent,
+  highlights,
+  formId,
+}: AllocationCalendarProps): React.ReactElement {
   const { t } = useTranslation();
   const { selection, setSelection } = useSelectedSlots();
 

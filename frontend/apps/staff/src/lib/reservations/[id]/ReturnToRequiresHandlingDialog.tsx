@@ -10,14 +10,18 @@ import type { ReservationNode } from "@gql/gql-types";
 import { useModal } from "@/context/ModalContext";
 
 type ReservationType = Pick<ReservationNode, "pk">;
-type Props = {
+type ReturnToRequiresHandlingDialogProps = {
   reservation: ReservationType;
   onClose: () => void;
   onAccept: () => void;
   focusAfterCloseRef: RefObject<HTMLElement>;
 };
 
-function DialogContent({ reservation, onClose, onAccept }: Omit<Props, "focusAfterCloseRef">): React.ReactElement {
+function DialogContent({
+  reservation,
+  onClose,
+  onAccept,
+}: Omit<ReturnToRequiresHandlingDialogProps, "focusAfterCloseRef">): React.ReactElement {
   const { t } = useTranslation();
   const displayError = useDisplayError();
 
@@ -59,7 +63,7 @@ export function ReturnToRequiresHandlingDialog({
   onClose,
   onAccept,
   focusAfterCloseRef,
-}: Readonly<Props>): React.ReactElement {
+}: Readonly<ReturnToRequiresHandlingDialogProps>): React.ReactElement {
   const { isOpen } = useModal();
   const { t } = useTranslation();
 

@@ -537,13 +537,13 @@ function PricingSummary({
   );
 }
 
-type DescriptionProps = {
+type MaterialPricingDescriptionProps = {
   control: Control<ReservationUnitEditFormValues>;
   language: "fi" | "sv" | "en";
   index: number;
 };
 
-function MaterialPricingDescription({ control, language, index }: DescriptionProps) {
+function MaterialPricingDescription({ control, language, index }: MaterialPricingDescriptionProps) {
   const { t } = useTranslation("reservationUnitEditor");
   const label = t(`label.materialPriceDescription${capitalize(language)}`);
   return (

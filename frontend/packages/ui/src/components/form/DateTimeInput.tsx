@@ -13,7 +13,7 @@ const DateTimeWrapper = styled.div`
   gap: var(--spacing-m);
 `;
 
-interface DateTimeProps<T extends FieldValues> extends Omit<UseControllerProps<T>, "name" | "disabled"> {
+interface DateTimeInputProps<T extends FieldValues> extends Omit<UseControllerProps<T>, "name" | "disabled"> {
   name: { date: Path<T>; time: Path<T> };
   minDate?: Date;
   required?: boolean;
@@ -28,7 +28,7 @@ export function DateTimeInput<T extends FieldValues>({
   minDate,
   disabled,
   translateError,
-}: DateTimeProps<T>): React.ReactElement {
+}: DateTimeInputProps<T>): React.ReactElement {
   const { t } = useTranslation();
 
   const { field: dateField, fieldState: dateFieldState } = useController({
