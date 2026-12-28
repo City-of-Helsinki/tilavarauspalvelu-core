@@ -58,20 +58,21 @@ export const NotificationFormSchema = z
     level: z.enum(BannerNotificationLevel, { error: "Required" }),
     pk: z.number(),
   })
+  // A published notification needs both dates. A draft can leave a date empty. The form fills in the times.
   .superRefine((x, ctx) => {
-    if (!x.isDraft && (x.activeFrom !== "" || x.activeFromTime !== "")) {
+    if (!x.isDraft || x.activeFrom !== "") {
       checkTimeStringFormat(x.activeFromTime, ctx, ["activeFromTime"]);
       checkValidDate(parseUIDate(x.activeFrom), ctx, "activeFrom");
     }
   })
-  // End time can't be in the past unless it's a draft
+  // Only a draft can end in the past.
   .superRefine((x, ctx) => {
-    if (!x.isDraft && (x.activeUntil !== "" || x.activeUntilTime !== "")) {
+    if (!x.isDraft || x.activeUntil !== "") {
       checkTimeStringFormat(x.activeUntilTime, ctx, ["activeUntilTime"]);
-      if (!x.isDraft) {
-        checkValidFutureDate(parseUIDate(x.activeUntil), ctx, "activeUntil");
-      } else {
+      if (x.isDraft) {
         checkValidDate(parseUIDate(x.activeUntil), ctx, "activeUntil");
+      } else {
+        checkValidFutureDate(parseUIDate(x.activeUntil), ctx, "activeUntil");
       }
     }
   })
