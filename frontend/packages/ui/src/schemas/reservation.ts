@@ -15,7 +15,7 @@ function getTimeStringSchema(key: string) {
   return z
     .string({ error: "Required" })
     .min(1, { error: "Required" })
-    .superRefine((val, ctx) => checkTimeStringFormat(val, ctx, "", key));
+    .superRefine((val, ctx) => checkTimeStringFormat(val, ctx, [""], key));
 }
 
 export const TimeFormSchema = z.object({

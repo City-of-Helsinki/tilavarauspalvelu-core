@@ -744,8 +744,8 @@ describe("ReservationUnitEditSchema", () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toContain("seasons[0].reservableTimes[0].begin");
-      expect(paths).toContain("seasons[0].reservableTimes[1].begin");
+      expect(paths).toContain("seasons.0.reservableTimes.0.begin");
+      expect(paths).toContain("seasons.0.reservableTimes.1.begin");
     }
   });
 

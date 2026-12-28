@@ -54,8 +54,8 @@ export function getReservationSeriesSchema(interval: ReservationStartInterval) {
         path: ["endingDate"],
         message: "Start date can't be after end date.",
       })
-      .superRefine((val, ctx) => checkTimeStringFormat(val.startTime, ctx, "startTime"))
-      .superRefine((val, ctx) => checkTimeStringFormat(val.endTime, ctx, "endTime"))
+      .superRefine((val, ctx) => checkTimeStringFormat(val.startTime, ctx, ["startTime"]))
+      .superRefine((val, ctx) => checkTimeStringFormat(val.endTime, ctx, ["endTime"]))
       .superRefine((val, ctx) =>
         checkReservationInterval(val.startTime, ctx, "startTime", getIntervalMinutes(interval))
       )
@@ -97,8 +97,8 @@ export function getRescheduleReservationSeriesSchema(interval: ReservationStartI
         path: ["endingDate"],
         message: "Start date can't be after end date.",
       })
-      .superRefine((val, ctx) => checkTimeStringFormat(val.startTime, ctx, "startTime"))
-      .superRefine((val, ctx) => checkTimeStringFormat(val.endTime, ctx, "endTime"))
+      .superRefine((val, ctx) => checkTimeStringFormat(val.startTime, ctx, ["startTime"]))
+      .superRefine((val, ctx) => checkTimeStringFormat(val.endTime, ctx, ["endTime"]))
       .superRefine((val, ctx) =>
         checkReservationInterval(val.startTime, ctx, "startTime", getIntervalMinutes(interval))
       )

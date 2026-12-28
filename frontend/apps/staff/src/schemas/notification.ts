@@ -65,14 +65,14 @@ export const NotificationFormSchema = z
   // published requires a DateTime (past is fine)
   .superRefine((x, ctx) => {
     if (!x.isDraft && (x.activeFrom !== "" || x.activeFromTime !== "")) {
-      checkTimeStringFormat(x.activeFromTime, ctx, "activeFromTime");
+      checkTimeStringFormat(x.activeFromTime, ctx, ["activeFromTime"]);
       checkValidDate(parseUIDate(x.activeFrom), ctx, "activeFrom");
     }
   })
   // End time can't be in the past unless it's a draft
   .superRefine((x, ctx) => {
     if (!x.isDraft && (x.activeUntil !== "" || x.activeUntilTime !== "")) {
-      checkTimeStringFormat(x.activeUntilTime, ctx, "activeUntilTime");
+      checkTimeStringFormat(x.activeUntilTime, ctx, ["activeUntilTime"]);
       if (!x.isDraft) {
         checkValidFutureDate(parseUIDate(x.activeUntil), ctx, "activeUntil");
       } else {
