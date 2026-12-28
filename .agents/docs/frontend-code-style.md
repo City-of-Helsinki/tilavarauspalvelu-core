@@ -74,7 +74,8 @@ Before you call the work done, read every comment you added again and delete the
 ## Styling
 
 - Use `styled-components`. Put the styled components for one component at the top of its file,
-  or in a `styles.tsx` next to it when there are many.
+  or in a `styles.tsx` next to it when there are many. In a file with several components, the styled components that
+  only a later component uses can go right above that component. Never declare a styled component below its first use.
 - Prefix a prop that only styling reads with `$`, such as `$isSummary`, so it does not reach the DOM.
 - Use HDS tokens and the CSS variables in `styles/variables.css`. Do not hard-code colours and sizes except for a few
   pixel transformations that are highly case specific. Border, outline and shadow widths can be in px, because HDS has
