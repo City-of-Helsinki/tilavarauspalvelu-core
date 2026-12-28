@@ -116,70 +116,68 @@ type SelectProps<TData extends CalendarData> = {
   selectionAnnouncements: WeeklyPatternSelectionAnnouncements;
 };
 
-export type WeeklyPatternTableProps<TData extends CalendarData> = (
-  | EditableProps<TData>
-  | ReadOnlyProps<TData>
-  | SelectProps<TData>
-) & {
-  // Controlled value/onChange pair, shaped like a react-hook-form Controller field.
-  value: WeeklyPatternValue<TData>;
-  onBlur?: () => void;
-  name?: string;
-  disabled?: boolean;
+export type WeeklyPatternTableProps<TData extends CalendarData> = Readonly<
+  (EditableProps<TData> | ReadOnlyProps<TData> | SelectProps<TData>) & {
+    // Controlled value/onChange pair, shaped like a react-hook-form Controller field.
+    value: WeeklyPatternValue<TData>;
+    onBlur?: () => void;
+    name?: string;
+    disabled?: boolean;
 
-  /** Grid granularity in minutes. Must divide an hour, or be a whole number of hours dividing a day. */
-  step: number;
-  availability: WeeklyPatternAvailability;
-  /**
-   * Where a gesture can paint or select, when that reaches past `availability`. The cells it adds stay closed but
-   * can be painted, and the cells outside both are unavailable. Without it, painting stops at `availability`.
-   */
-  paintable?: WeeklyPatternAvailability;
-  /** Replaces the extent derived from `availability`. Painted spans outside it still extend the grid. */
-  visibleHours?: VisibleHours;
+    /** Grid granularity in minutes. Must divide an hour, or be a whole number of hours dividing a day. */
+    step: number;
+    availability: WeeklyPatternAvailability;
+    /**
+     * Where a gesture can paint or select, when that reaches past `availability`. The cells it adds stay closed but
+     * can be painted, and the cells outside both are unavailable. Without it, painting stops at `availability`.
+     */
+    paintable?: WeeklyPatternAvailability;
+    /** Replaces the extent derived from `availability`. Painted spans outside it still extend the grid. */
+    visibleHours?: VisibleHours;
 
-  /** The data a gesture paints. Without a brush nothing can be painted (erasing still works). */
-  brush?: TData;
-  /** Defaults to a shallow comparison of the data objects. */
-  isDataEqual?: (a: TData, b: TData) => boolean;
-  /** Return a reason to refuse a paint. The reason is announced to screen readers. */
-  isValidPaint?: (span: WeeklyPatternSpan<TData>) => string | null;
+    /** The data a gesture paints. Without a brush nothing can be painted (erasing still works). */
+    brush?: TData;
+    /** Defaults to a shallow comparison of the data objects. */
+    isDataEqual?: (a: TData, b: TData) => boolean;
+    /** Return a reason to refuse a paint. The reason is announced to screen readers. */
+    isValidPaint?: (span: WeeklyPatternSpan<TData>) => string | null;
 
-  /**
-   * How a weekday name is shown in the visible column header. Short is for a narrow day column, where a long name such
-   * as "keskiviikko" does not fit. The grid's own header keeps the long name for screen readers either way, and so
-   * does a cell label.
-   */
-  weekdayNameStyle?: "long" | "short";
-  /** Translated state word for a cell, e.g. "Closed", "Free", "Primary". */
-  getStateLabel: (cell: WeeklyPatternCellInfo<TData>) => string;
-  getCellAppearance?: (data: TData) => CellAppearance | undefined;
-  /**
-   * Why a painted run is invalid, or `null` when it is fine. Called for painted cells, with the run's extent on the
-   * cell and every run painted on that day, in order (including a gesture in progress), for rules that depend on the
-   * neighbouring runs. An invalid run is marked (`data-invalid`), its reason is added to the cells' accessible names,
-   * and it is shown in a tooltip while the run is hovered or holds focus.
-   * The time being painted (a drag until release, a Shift+Arrow sweep until Shift is released), with the runs touching
-   * it, is checked only once the paint ends. Other runs, also on the same day, are checked as usual.
-   */
-  getRunError?: (cell: WeeklyPatternCellInfo<TData>, dayRuns: WeeklyPatternValue<TData>) => string | null;
-  getCellProps?: (cell: WeeklyPatternCellInfo<TData>) => WeeklyPatternCellProps;
-  /**
-   * Replaces what a cell shows. The default shows the hour, and where a painted run begins and ends. The cell's
-   * accessible name comes from `getStateLabel`, so this changes only what is on screen.
-   */
-  renderCellContent?: (cell: WeeklyPatternCellInfo<TData>) => ReactNode;
-  /**
-   * The equal alternative for the same task, e.g. a form or a list of the times. A skip link to it is shown before the
-   * grid. Leave it out when the alternative is already as easy to reach.
-   * Give `onFollow` when the alternative is not always on the page, e.g. in a tab next to the calendar.
-   * The link then calls it, instead of moving to `id`, so it can show the alternative and move the focus to it.
-   */
-  alternative?: { id: string; label: string; onFollow?: () => void };
+    /**
+     * How a weekday name is shown in the visible column header. Short is for a narrow day column, where a long name such
+     * as "keskiviikko" does not fit. The grid's own header keeps the long name for screen readers either way, and so
+     * does a cell label.
+     */
+    weekdayNameStyle?: "long" | "short";
+    /** Translated state word for a cell, e.g. "Closed", "Free", "Primary". */
+    getStateLabel: (cell: WeeklyPatternCellInfo<TData>) => string;
+    getCellAppearance?: (data: TData) => CellAppearance | undefined;
+    /**
+     * Why a painted run is invalid, or `null` when it is fine. Called for painted cells, with the run's extent on the
+     * cell and every run painted on that day, in order (including a gesture in progress), for rules that depend on the
+     * neighbouring runs. An invalid run is marked (`data-invalid`), its reason is added to the cells' accessible names,
+     * and it is shown in a tooltip while the run is hovered or holds focus.
+     * The time being painted (a drag until release, a Shift+Arrow sweep until Shift is released), with the runs touching
+     * it, is checked only once the paint ends. Other runs, also on the same day, are checked as usual.
+     */
+    getRunError?: (cell: WeeklyPatternCellInfo<TData>, dayRuns: WeeklyPatternValue<TData>) => string | null;
+    getCellProps?: (cell: WeeklyPatternCellInfo<TData>) => WeeklyPatternCellProps;
+    /**
+     * Replaces what a cell shows. The default shows the hour, and where a painted run begins and ends. The cell's
+     * accessible name comes from `getStateLabel`, so this changes only what is on screen.
+     */
+    renderCellContent?: (cell: WeeklyPatternCellInfo<TData>) => ReactNode;
+    /**
+     * The equal alternative for the same task, e.g. a form or a list of the times. A skip link to it is shown before the
+     * grid. Leave it out when the alternative is already as easy to reach.
+     * Give `onFollow` when the alternative is not always on the page, e.g. in a tab next to the calendar.
+     * The link then calls it, instead of moving to `id`, so it can show the alternative and move the focus to it.
+     */
+    alternative?: { id: string; label: string; onFollow?: () => void };
 
-  className?: string;
-  style?: CSSProperties;
-  id?: string;
-  "aria-label": string;
-  "aria-describedby"?: string;
-};
+    className?: string;
+    style?: CSSProperties;
+    id?: string;
+    "aria-label": string;
+    "aria-describedby"?: string;
+  }
+>;

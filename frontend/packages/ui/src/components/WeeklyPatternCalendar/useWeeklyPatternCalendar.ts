@@ -41,27 +41,29 @@ export type WeeklyPatternSelectMode = {
   announcements: WeeklyPatternSelectionAnnouncements;
 };
 
-export type UseWeeklyPatternCalendarProps<TData extends CalendarData> = Pick<
-  WeeklyPatternTableProps<TData>,
-  | "value"
-  | "onBlur"
-  | "step"
-  | "availability"
-  | "paintable"
-  | "visibleHours"
-  | "brush"
-  | "isDataEqual"
-  | "isValidPaint"
-  | "disabled"
-> & {
-  onChange: (value: WeeklyPatternValue<TData>) => void;
-  readOnly?: boolean;
-  announcements: WeeklyPatternAnnouncements;
-  /** Given in select mode, where the gestures choose a Selection and `value` is never written. */
-  select?: WeeklyPatternSelectMode;
-  /** Spoken description of a span, e.g. "Monday, 10:00-11:00". */
-  describeSpan: (weekday: Weekday, beginMinutes: number, endMinutes: number) => string;
-};
+export type UseWeeklyPatternCalendarProps<TData extends CalendarData> = Readonly<
+  Pick<
+    WeeklyPatternTableProps<TData>,
+    | "value"
+    | "onBlur"
+    | "step"
+    | "availability"
+    | "paintable"
+    | "visibleHours"
+    | "brush"
+    | "isDataEqual"
+    | "isValidPaint"
+    | "disabled"
+  > & {
+    onChange: (value: WeeklyPatternValue<TData>) => void;
+    readOnly?: boolean;
+    announcements: WeeklyPatternAnnouncements;
+    /** Given in select mode, where the gestures choose a Selection and `value` is never written. */
+    select?: WeeklyPatternSelectMode;
+    /** Spoken description of a span, e.g. "Monday, 10:00-11:00". */
+    describeSpan: (weekday: Weekday, beginMinutes: number, endMinutes: number) => string;
+  }
+>;
 
 // A pointer drag on one weekday: the cell it started on and the cell the pointer is over now. A paint gesture
 // also carries what it does, which is fixed on the cell it started on. A select gesture needs no mode, because

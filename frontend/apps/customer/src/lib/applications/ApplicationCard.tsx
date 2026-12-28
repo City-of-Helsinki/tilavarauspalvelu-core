@@ -48,10 +48,10 @@ function isEditable(status: Maybe<ApplicationStatusChoice> | undefined): boolean
   return status === ApplicationStatusChoice.Received;
 }
 
-type ApplicationCardProps = {
+type ApplicationCardProps = Readonly<{
   application: ApplicationCardFragment;
   actionCallback: (string: "error" | "cancel") => Promise<void>;
-};
+}>;
 
 export function ApplicationCard({ application, actionCallback }: ApplicationCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();

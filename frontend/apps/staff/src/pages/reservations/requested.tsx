@@ -62,7 +62,7 @@ export default function RequestedListingPage(_props: RequestedListingPageProps) 
   );
 }
 
-type RequestedListingPageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type RequestedListingPageProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 
 export async function getServerSideProps({ locale }: GetServerSidePropsContext) {
   return {

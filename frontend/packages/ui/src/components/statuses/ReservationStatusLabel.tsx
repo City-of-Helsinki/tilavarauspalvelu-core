@@ -5,10 +5,10 @@ import { ReservationStateChoice } from "../../../gql/gql-types";
 import { StatusLabel } from "../StatusLabel";
 import type { StatusLabelType } from "../StatusLabel";
 
-export type ReservationStatusLabelProps = {
+export type ReservationStatusLabelProps = Readonly<{
   state: ReservationStateChoice;
   testId?: string;
-};
+}>;
 
 function getStatusProps(s: ReservationStateChoice): {
   type: StatusLabelType;

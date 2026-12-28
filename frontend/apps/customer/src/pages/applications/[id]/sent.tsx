@@ -56,7 +56,7 @@ function Sent({ pk }: SentProps): React.ReactElement {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type SentProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type SentProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;

@@ -7,35 +7,35 @@ export type TimeStruct = {
   seconds?: number | null;
 };
 
-export interface CommonDateOptions {
+export type CommonDateOptions = {
   t?: TFunction;
   locale?: LocalizationLanguages | "fi" | "sv" | "en";
-}
+};
 
-export interface FormatDateOptions extends CommonDateOptions {
+export type FormatDateOptions = {
   includeWeekday?: boolean;
   showYear?: boolean;
-}
+} & CommonDateOptions;
 
-export interface FormatDateTimeOptions extends CommonDateOptions {
+export type FormatDateTimeOptions = {
   includeWeekday?: boolean;
   includeTimeSeparator?: boolean;
   showYear?: boolean;
-}
+} & CommonDateOptions;
 
-export interface FormatDateRangeOptions extends FormatDateOptions {
+export type FormatDateRangeOptions = {
   showEndDate?: boolean;
   showYear?: boolean;
-}
+} & FormatDateOptions;
 
-export interface FormatDateTimeRangeOptions extends FormatDateTimeOptions {
+export type FormatDateTimeRangeOptions = {
   showEndDate?: boolean;
   showYear?: boolean;
-}
+} & FormatDateTimeOptions;
 
-export interface ApplicationReservationDateTime {
+export type ApplicationReservationDateTime = {
   date: Date;
   time: string;
   dayOfWeek: string;
   isModified: boolean;
-}
+};

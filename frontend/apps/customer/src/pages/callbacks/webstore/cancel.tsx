@@ -97,6 +97,6 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type CancelProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type CancelProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export default Cancel;

@@ -31,10 +31,10 @@ function getMinSurfaceArea(spaceList: Array<Pick<Node, "surfaceArea">>) {
 export function BasicSection({
   form,
   spaces,
-}: {
+}: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   spaces: ReservationUnitEditUnitFragment["spaces"];
-}) {
+}>) {
   const { t } = useTranslation();
   const { control, formState, register, watch, setValue } = form;
   const { errors } = formState;

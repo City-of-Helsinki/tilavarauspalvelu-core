@@ -17,7 +17,7 @@ import { ALLOCATION_STEP_MINUTES } from "./modules/allocationPattern";
 import type { AllocationCellData, AllocationHighlight } from "./modules/allocationPattern";
 import { useSelectedSlots } from "./SelectedSlotsContext";
 
-type AllocationCalendarProps = {
+type AllocationCalendarProps = Readonly<{
   /** What every cell holds, built once by the page. */
   pattern: WeeklyPatternValue<AllocationCellData>;
   /** The hours to draw. At least 07:00-24:00, more when a span or the Selection falls outside it. */
@@ -26,7 +26,7 @@ type AllocationCalendarProps = {
   highlights: ReadonlyArray<AllocationHighlight>;
   /** The id of the form that does the same task. The grid's skip link moves the focus there. */
   formId: string;
-};
+}>;
 
 /** Every cell of the allocation grid is open. Staff may select an allocated or a taken time to read its cards. */
 const EVERY_DAY_OPEN: WeeklyPatternAvailability = WEEKDAYS_SORTED.map((weekday) => ({

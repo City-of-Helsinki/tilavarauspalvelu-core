@@ -20,12 +20,12 @@ import { Carousel } from "@/components/Carousel";
 import { getPriceSummaryString } from "@/modules/price";
 import { getReservationUnitPath } from "@/modules/urls";
 
-type RelatedUnitsProps = {
+type RelatedUnitsProps = Readonly<{
   thisReservationUnitPk: Maybe<number>;
   unitPk: Maybe<number>;
   className?: string;
   style?: React.CSSProperties;
-};
+}>;
 
 /// Below the fold content so use a fetch inside this
 export function RelatedUnits({
@@ -73,7 +73,9 @@ export function RelatedUnits({
   );
 }
 
-function RelatedUnitCard({ reservationUnit }: { reservationUnit: RelatedUnitCardFieldsFragment }): React.ReactElement {
+function RelatedUnitCard({
+  reservationUnit,
+}: Readonly<{ reservationUnit: RelatedUnitCardFieldsFragment }>): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

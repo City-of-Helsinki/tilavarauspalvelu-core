@@ -31,9 +31,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   };
 }
 
-type SearchSingleProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type SearchSingleProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 
-function SearchSingle({ options }: Readonly<SearchSingleProps>): React.ReactElement {
+function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
   const { t, i18n } = useTranslation();
 
   const searchValues = useSearchParams();

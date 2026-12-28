@@ -13,12 +13,12 @@ const Value = styled.div`
   line-height: var(--lineheight-l);
 `;
 
-interface ValueBoxProps {
+type ValueBoxProps = Readonly<{
   label: string;
   value: string | undefined | null | React.ReactElement;
   style?: React.CSSProperties;
   className?: string;
-}
+}>;
 
 export function ValueBox({ label, value, ...rest }: ValueBoxProps): React.ReactElement {
   return (

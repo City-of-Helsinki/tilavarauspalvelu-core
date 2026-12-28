@@ -10,11 +10,11 @@ import type { CreateGraphQLMockProps } from "@test/test.gql.utils";
 import { MockedGraphQLProvider } from "@test/test.react.utils";
 import { ReservationInfoCard } from "./";
 
-interface CustomRenderProps extends CreateGraphQLMockProps {
+type CustomRenderProps = {
   reservation?: ReservationInfoCardFragment;
   reservationPrice?: ReservationPriceCalculationFieldsFragment;
   isDiscountRange?: boolean;
-}
+} & CreateGraphQLMockProps;
 
 const customRender = (
   { reservation, reservationPrice, isDiscountRange, ...mockProps }: CustomRenderProps = {

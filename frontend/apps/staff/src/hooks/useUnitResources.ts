@@ -8,15 +8,15 @@ import type { OptionT } from "ui/src/modules/search";
 import { AuthenticationType, useReservationUnitsByUnitQuery } from "@gql/gql-types";
 import type { ReservationUnitsByUnitQuery } from "@gql/gql-types";
 
-export interface ReservationUnitOption extends OptionT {
+export type ReservationUnitOption = {
   isDraft: boolean;
-}
-interface UseUnitResourcesProps {
+} & OptionT;
+type UseUnitResourcesProps = Readonly<{
   begin: Date;
   unitPk: number;
   reservationUnitOptions: ReadonlyArray<ReservationUnitOption>;
   reservationUnitTypeFilter?: number[];
-}
+}>;
 
 type ReservationType = NonNullable<ReservationUnitsByUnitQuery["affectingReservations"]>[number];
 type ReservationUnitType = NonNullable<NonNullable<ReservationUnitsByUnitQuery["unit"]>["reservationUnits"]>[number];

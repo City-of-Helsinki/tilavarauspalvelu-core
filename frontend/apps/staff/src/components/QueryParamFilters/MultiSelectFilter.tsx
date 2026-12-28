@@ -7,13 +7,13 @@ import { useSearchParams } from "next/navigation";
 import { convertOptionToHDS, filterNonNullable, toNumber } from "ui/src/modules/helpers";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 
-interface MultiSelectFilterProps {
+type MultiSelectFilterProps = Readonly<{
   name: string;
   options: Readonly<Array<{ label: string; value: string | number }>>;
   style?: React.CSSProperties;
   className?: string;
   enableSearch?: boolean;
-}
+}>;
 
 export function MultiSelectFilter(props: MultiSelectFilterProps): React.ReactElement {
   const { name } = props;
@@ -33,11 +33,13 @@ export function MultiSelectFilter(props: MultiSelectFilterProps): React.ReactEle
   return <BaseMultiSelectFilter {...props} filter={filter} setFilter={setFilter} />;
 }
 
-interface BaseMultiSelectFilterProps extends MultiSelectFilterProps {
-  filter: string[];
-  setFilter: (value: string[]) => void;
-  enableSearch?: boolean;
-}
+type BaseMultiSelectFilterProps = Readonly<
+  MultiSelectFilterProps & {
+    filter: string[];
+    setFilter: (value: string[]) => void;
+    enableSearch?: boolean;
+  }
+>;
 
 function BaseMultiSelectFilter({
   name,
@@ -74,12 +76,14 @@ function BaseMultiSelectFilter({
   );
 }
 
-interface ControlledMultiSelectFilterProps<T extends FieldValues>
-  extends UseControllerProps<T>, Omit<MultiSelectFilterProps, "name"> {
-  name: Path<T>;
-  control: Control<T>;
-  enableSearch?: boolean;
-}
+type ControlledMultiSelectFilterProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> &
+    Omit<MultiSelectFilterProps, "name"> & {
+      name: Path<T>;
+      control: Control<T>;
+      enableSearch?: boolean;
+    }
+>;
 
 /// Controlled variant for transitioning on select searching to submit based searching
 export function ControlledMultiSelectFilter<T extends FieldValues>({

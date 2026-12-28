@@ -37,10 +37,10 @@ type SpacesTableColumn = {
   transform?: (space: SpaceT) => React.ReactElement | string;
 };
 
-interface SpacesTableProps {
+type SpacesTableProps = Readonly<{
   unit: SpacesTableFragment;
   refetch: () => Promise<unknown>;
-}
+}>;
 
 export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactElement {
   const { t } = useTranslation();

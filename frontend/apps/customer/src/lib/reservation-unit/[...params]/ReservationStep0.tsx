@@ -26,13 +26,13 @@ import { getReservationInProgressPath, getReservationUnitPath } from "@/modules/
 import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 
 type ReservationT = NonNullable<ReservationQuery["reservation"]>;
-type ReservationStep0Props = {
+type ReservationStep0Props = Readonly<{
   cancelReservation: () => void;
   reservation: ReservationT;
   /// From the price calculation of the backend
   canApplyForDiscount: boolean;
   options: OptionsRecord;
-};
+}>;
 
 export function ReservationStep0({
   reservation,
@@ -217,10 +217,10 @@ export function ReservationStep0({
 function FormErrors<T extends FieldValues>({
   form,
   reserveeType,
-}: {
+}: Readonly<{
   form: UseFormReturn<T>;
   reserveeType: ReserveeType;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const {
@@ -254,13 +254,13 @@ const MandatoryFieldsInfoText = styled.p`
   margin-top: 0;
 `;
 
-interface ReservationFormProps<T extends FieldValues> {
+type ReservationFormProps<T extends FieldValues> = Readonly<{
   reservation: NonNullable<ReservationQuery["reservation"]>;
   enableSubvention: boolean;
   options: OptionsRecord;
   form: UseFormReturn<T>;
   onSubventionButtonClick: () => void;
-}
+}>;
 
 function ReservationForm<T extends FieldValues>({
   reservation,

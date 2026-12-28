@@ -18,11 +18,11 @@ function BaseCheckboxFilter({
   name,
   checked,
   onChange,
-}: {
+}: Readonly<{
   name: string;
   checked: boolean;
   onChange: (val: boolean) => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   return (
     <CenteredCheckbox
@@ -34,10 +34,12 @@ function BaseCheckboxFilter({
   );
 }
 
-interface ControlledCheckboxFilterProps<T extends FieldValues> extends UseControllerProps<T> {
-  name: Path<T>;
-  control: Control<T>;
-}
+type ControlledCheckboxFilterProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    name: Path<T>;
+    control: Control<T>;
+  }
+>;
 export function ControlledCheckboxFilter<T extends FieldValues>({
   name,
   control,

@@ -42,7 +42,7 @@ const TabPanel = styled(Tabs.TabPanel)`
 export default function MyUnitsPage({
   unit,
   optionsData,
-}: Pick<PropsNarrowed, "unit" | "optionsData">): React.ReactElement {
+}: Readonly<Pick<PropsNarrowed, "unit" | "optionsData">>): React.ReactElement {
   const { t } = useTranslation();
   const { setModalContent } = useModal();
 

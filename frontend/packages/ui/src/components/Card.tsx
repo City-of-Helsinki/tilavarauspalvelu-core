@@ -15,7 +15,7 @@ export type CardInfoItem = {
   testId?: string;
 };
 
-export type CardProps = {
+export type CardProps = Readonly<{
   heading: string;
   headingTestId?: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -34,7 +34,7 @@ export type CardProps = {
   className?: string;
   style?: React.CSSProperties;
   LinkComponent?: LinkComponent;
-};
+}>;
 
 const Wrapper = styled.div<{ $bgColor: string }>`
   &,
@@ -152,11 +152,11 @@ type LinkProps = {
 };
 type LinkComponent = React.ForwardRefExoticComponent<LinkProps & React.RefAttributes<HTMLAnchorElement>>;
 type To = string | Partial<Path>;
-interface Path {
+type Path = {
   pathname: string;
   search: string;
   hash: string;
-}
+};
 
 function WrapWithLink({
   content,
@@ -229,7 +229,7 @@ export function Card({
   className,
   style,
   LinkComponent,
-}: Readonly<CardProps>): React.ReactElement {
+}: CardProps): React.ReactElement {
   const wrapperClasses = [`card--${variant ?? "default"}`];
   let itemCount = 1; // Texts are always present
   if (imageSrc) wrapperClasses.push("card--with-image");

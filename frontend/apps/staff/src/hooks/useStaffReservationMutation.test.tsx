@@ -22,11 +22,11 @@ function TestComponent({
   reservation,
   onSuccess,
   seriesName,
-}: {
+}: Readonly<{
   reservation: UseStaffReservationFragment;
   onSuccess: () => void;
   seriesName?: string;
-}): ReactElement {
+}>): ReactElement {
   const mutationFn = useStaffReservationMutation({
     reservation,
     onSuccess,

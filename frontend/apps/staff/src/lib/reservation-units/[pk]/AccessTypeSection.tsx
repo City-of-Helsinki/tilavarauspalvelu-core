@@ -33,7 +33,7 @@ const WidthLimitedContainer = styled(Flex)`
   max-width: calc(var(--tilavaraus-page-max-width) * 0.6);
 `;
 
-function CurrentAccessType({ currentAccessType }: { currentAccessType?: Node["accessTypes"][0] }) {
+function CurrentAccessType({ currentAccessType }: Readonly<{ currentAccessType?: Node["accessTypes"][0] }>) {
   const { t } = useTranslation();
 
   const accessType = currentAccessType?.accessType;
@@ -63,11 +63,11 @@ function AccessTypePart({
   form,
   index,
   removeSelf,
-}: {
+}: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   index: number;
   removeSelf: () => void;
-}) {
+}>) {
   const { t } = useTranslation();
   const {
     control,
@@ -131,10 +131,10 @@ function AccessTypePart({
 export function AccessTypeSection({
   form,
   accessTypes,
-}: {
+}: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   accessTypes: Node["accessTypes"];
-}) {
+}>) {
   const { t } = useTranslation();
   const {
     control,

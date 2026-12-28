@@ -17,10 +17,10 @@ export const SearchButtonContainer = styled(Flex).attrs({
   }
 `;
 
-interface SearchButtonProps {
+type SearchButtonProps = Readonly<{
   labelKey?: string;
   isLoading?: boolean;
-}
+}>;
 
 export function SearchButton({
   isLoading = false,

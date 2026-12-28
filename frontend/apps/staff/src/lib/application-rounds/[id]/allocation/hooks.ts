@@ -97,13 +97,13 @@ export function useRefreshApplications(
   return [refresh, isRefetchLoading];
 }
 
-type UseAcceptSlotMutationProps = {
+type UseAcceptSlotMutationProps = Readonly<{
   applicationSection: SectionNodeT;
   reservationUnitOptionPk: number;
   /** The Selection to allocate. It carries the weekday and both times. */
   selection: WeekdayInterval | null;
   refresh: (clearSelection?: boolean) => void;
-};
+}>;
 
 type HookReturnValue = [
   () => Promise<void>,
@@ -180,11 +180,11 @@ export function useRemoveAllocation({
   allocatedTimeSlot,
   applicationSection,
   refresh,
-}: {
+}: Readonly<{
   allocatedTimeSlot: AllocatedTimeSlotNodeT | null;
   applicationSection: SectionNodeT;
   refresh: (clearSelection?: boolean) => void;
-}): HookReturnValue {
+}>): HookReturnValue {
   const { t } = useTranslation();
 
   const [resetApplicationEvent, { loading: isLoading }] = useDeleteAllocatedTimeSlotMutation();

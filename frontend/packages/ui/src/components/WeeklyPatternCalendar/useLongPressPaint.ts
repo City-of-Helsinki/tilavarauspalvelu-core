@@ -19,12 +19,12 @@ const CLICK_AFTER_TOUCH_MS = 1000;
 
 type CellAddress = { weekday: Weekday; index: number };
 
-type UseLongPressPaintProps = {
+type UseLongPressPaintProps = Readonly<{
   /** Starts a paint gesture. Returns false when the cell cannot be painted. */
   start: (weekday: Weekday, index: number) => boolean;
   extend: (weekday: Weekday, index: number) => void;
   end: (shouldCommit: boolean) => void;
-};
+}>;
 
 /** The painted cell under a screen point, read from the `data-weekday` and `data-index` attributes. */
 function cellAt(table: HTMLElement, x: number, y: number): CellAddress | null {

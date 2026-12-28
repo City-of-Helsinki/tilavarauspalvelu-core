@@ -43,10 +43,10 @@ function selectButtonNameLike(base: string): RegExp {
 function Harness({
   spaces,
   overrideSpaces,
-}: {
+}: Readonly<{
   spaces: Spaces;
   overrideSpaces?: ReservationUnitEditFormValues["spaces"];
-}) {
+}>) {
   const base = convertReservationUnit(undefined);
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: {

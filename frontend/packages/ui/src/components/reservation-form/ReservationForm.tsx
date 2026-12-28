@@ -26,26 +26,30 @@ import {
   getFilteredGeneralFields,
 } from "./utils";
 
-interface CommonWithFields {
+type CommonWithFields = {
   reservationUnit: Pick<ReservationUnitNode, "reservationForm" | "minPersons" | "maxPersons">;
-}
+};
 
-interface ReservationFormGeneralSectionProps extends CommonWithFields {
-  options: Readonly<OptionsRecord>;
-  data?:
-    | {
-        enableSubvention: false;
-      }
-    | {
-        termsForDiscount: React.ReactElement | string;
-        enableSubvention: true;
-      };
-}
+type ReservationFormGeneralSectionProps = Readonly<
+  CommonWithFields & {
+    options: Readonly<OptionsRecord>;
+    data?:
+      | {
+          enableSubvention: false;
+        }
+      | {
+          termsForDiscount: React.ReactElement | string;
+          enableSubvention: true;
+        };
+  }
+>;
 
-interface ReservationFormReserveeSectionProps extends CommonWithFields {
-  style?: React.CSSProperties;
-  className?: string;
-}
+type ReservationFormReserveeSectionProps = Readonly<
+  CommonWithFields & {
+    style?: React.CSSProperties;
+    className?: string;
+  }
+>;
 
 const GroupHeading = styled(H5)`
   grid-column: 1 / -1;

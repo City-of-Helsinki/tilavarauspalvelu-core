@@ -26,7 +26,7 @@ function ageGroupToString(ag: Maybe<AgeGroupNode> | undefined): string {
   return `${ag.minimum} - ${ag.maximum}`;
 }
 
-function InfoListItem({ label, value }: { label: string; value: string | React.ReactElement }) {
+function InfoListItem({ label, value }: Readonly<{ label: string; value: string | React.ReactElement }>) {
   return (
     <li>
       <h4>{`${label}: `}</h4>
@@ -42,11 +42,11 @@ function SingleApplicationSection({
   aes,
   primaryTimes,
   secondaryTimes,
-}: {
+}: Readonly<{
   aes: SingleApplicationSectionT;
   primaryTimes: Array<Omit<SuitableTimeRangeFormValues, "pk">>;
   secondaryTimes: Array<Omit<SuitableTimeRangeFormValues, "pk">>;
-}) {
+}>) {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const reservationUnits = filterNonNullable(aes.reservationUnitOptions).map(({ reservationUnit }) => {
@@ -179,7 +179,7 @@ function SingleApplicationSection({
 const filterPrimary = (n: { priority: Priority }) => n.priority === Priority.Primary;
 const filterSecondary = (n: { priority: Priority }) => n.priority === Priority.Secondary;
 
-export function ApplicationSectionList({ application }: { application: ApplicationT }): React.ReactElement {
+export function ApplicationSectionList({ application }: Readonly<{ application: ApplicationT }>): React.ReactElement {
   const sections = filterNonNullable(application.applicationSections);
   return (
     <>
@@ -196,7 +196,7 @@ export function ApplicationSectionList({ application }: { application: Applicati
 }
 
 type SchedulesT = Omit<SuitableTimeFragment, "pk" | "id" | "priority">;
-function Weekdays({ primary, secondary }: { primary: SchedulesT[]; secondary: SchedulesT[] }) {
+function Weekdays({ primary, secondary }: Readonly<{ primary: SchedulesT[]; secondary: SchedulesT[] }>) {
   const { t } = useTranslation();
 
   return (

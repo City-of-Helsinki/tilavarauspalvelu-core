@@ -25,7 +25,7 @@ import { ReservationPageWrapper, ReservationTitleSection } from "@/styled/reserv
 import { StyledStepper } from "@/styled/utils";
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type ReservationEditPageWrapperProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ReservationEditPageWrapperProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 function ReservationEditPage(props: ReservationEditPageWrapperProps): React.ReactElement {
   const { t, i18n } = useTranslation();

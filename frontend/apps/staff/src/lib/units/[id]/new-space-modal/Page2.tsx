@@ -8,12 +8,12 @@ import { DialogActionsButtons } from "@/styled";
 import { SpaceForm } from "../SpaceForm";
 import { StyledTag } from "./modules/newSpaceModal";
 
-type Page2Props = {
+type Page2Props = Readonly<{
   hasFixedParent: boolean;
   onPrevPage: () => void;
   form: UseFormReturn<SpaceUpdateForm>;
   children: React.ReactNode;
-};
+}>;
 
 export function Page2({ onPrevPage, hasFixedParent, form, children }: Page2Props): React.ReactElement {
   const { t } = useTranslation();

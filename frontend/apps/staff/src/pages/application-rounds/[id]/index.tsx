@@ -55,7 +55,7 @@ const TabContent = styled(Flex).attrs({
 })``;
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type ApplicationRoundProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ApplicationRoundProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export default function ApplicationRound({
   applicationRound: applicationRoundOriginal,

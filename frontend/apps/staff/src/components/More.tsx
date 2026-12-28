@@ -5,12 +5,12 @@ import type { ApolloQueryResult } from "@apollo/client";
 import { Flex } from "ui/src/styled";
 import type { PageInfo, Query } from "@gql/gql-types";
 
-type MoreProps = {
+type MoreProps = Readonly<{
   count: number;
   totalCount: number;
   pageInfo: Pick<PageInfo, "hasNextPage" | "endCursor"> | undefined;
   fetchMore: (cursor: string) => Promise<ApolloQueryResult<Query>>;
-};
+}>;
 
 export function More({ count, totalCount, pageInfo, fetchMore }: MoreProps): React.ReactElement {
   const { t } = useTranslation();

@@ -15,12 +15,12 @@ function Content({
   loadingMore,
   fetchMore,
   showMore,
-}: {
+}: Readonly<{
   items: React.ReactElement[];
   loadingMore: boolean;
   fetchMore: () => void;
   showMore: boolean;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t } = useTranslation();
 
   const hitCountSummary = t("searchResultList:paginationSummary", {
@@ -56,14 +56,14 @@ const NoResults = styled.div`
   font-size: var(--fontsize-body-l);
 `;
 
-type ListWithPaginationProps = {
+type ListWithPaginationProps = Readonly<{
   items: React.ReactElement[];
   fetchMore: (cursor: string) => Promise<ApolloQueryResult<SearchReservationUnitsQuery>>;
   pageInfo?: Pick<PageInfo, "endCursor">;
   hasMoreData: boolean;
   isLoading: boolean;
   sortingComponent?: React.ReactNode;
-};
+}>;
 
 export function ListWithPagination({
   items,

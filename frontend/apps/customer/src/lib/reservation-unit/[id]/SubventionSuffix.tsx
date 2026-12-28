@@ -3,10 +3,10 @@ import type { RefObject } from "react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 
-type SubventionSuffixProps = {
+type SubventionSuffixProps = Readonly<{
   setIsDialogOpen: (value: boolean) => void;
   ref?: RefObject<HTMLAnchorElement>;
-};
+}>;
 
 const StyledSubventionButton = styled.button`
   display: inline;

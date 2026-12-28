@@ -11,9 +11,9 @@ import { useSort } from "@/hooks/useSort";
 import { LIST_PAGE_SIZE, VALID_ALLOCATION_APPLICATION_STATUSES } from "@/modules/const";
 import { ApplicationSectionsTable, SORT_KEYS } from "./ApplicationSectionsTable";
 
-type ApplicationSectionDataLoaderProps = {
+type ApplicationSectionDataLoaderProps = Readonly<{
   applicationRoundPk: number;
-};
+}>;
 
 export function ApplicationSectionDataLoader({
   applicationRoundPk,

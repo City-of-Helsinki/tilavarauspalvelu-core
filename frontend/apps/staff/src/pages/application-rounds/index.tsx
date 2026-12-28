@@ -51,13 +51,13 @@ function RoundsAccordion({
   hideIfEmpty = false,
   initiallyOpen,
   emptyContent,
-}: {
+}: Readonly<{
   rounds: ApplicationRoundListElementFragment[];
   hideIfEmpty?: boolean;
   name: string;
   initiallyOpen?: boolean;
   emptyContent?: React.ReactElement;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   if (rounds.length === 0 && hideIfEmpty) {
     return null;
   }
@@ -187,7 +187,7 @@ function AllApplicationRounds(): React.ReactElement | null {
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 export default function Page(_props: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageApplications}>

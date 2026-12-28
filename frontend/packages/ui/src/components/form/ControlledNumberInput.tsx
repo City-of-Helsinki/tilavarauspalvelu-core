@@ -9,25 +9,27 @@ import { NumberInput, Tooltip } from "hds-react";
 import { filterEmpty, toNumber } from "@ui/modules/helpers";
 import { DecimalInput } from "./DecimalInput";
 
-interface ControlledNumberInputProps<T extends FieldValues> extends UseControllerProps<T> {
-  id?: string;
-  // a minus sign is allowed only if min is negative or not set
-  min?: number;
-  // only for isInteger. The schema must check the max of a decimal value.
-  max?: number;
-  isInteger: boolean;
-  required?: boolean;
-  // the fields to validate again when this field changes, for example the other end of a range
-  deps?: Array<FieldPath<T>>;
-  label: string;
-  tooltipText?: string;
-  helperText?: string;
-  errorText?: string;
-  placeholder?: string;
-  afterChange?: (value: number | null) => void;
-  style?: React.CSSProperties;
-  className?: string;
-}
+type ControlledNumberInputProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    id?: string;
+    // a minus sign is allowed only if min is negative or not set
+    min?: number;
+    // only for isInteger. The schema must check the max of a decimal value.
+    max?: number;
+    isInteger: boolean;
+    required?: boolean;
+    // the fields to validate again when this field changes, for example the other end of a range
+    deps?: Array<FieldPath<T>>;
+    label: string;
+    tooltipText?: string;
+    helperText?: string;
+    errorText?: string;
+    placeholder?: string;
+    afterChange?: (value: number | null) => void;
+    style?: React.CSSProperties;
+    className?: string;
+  }
+>;
 
 export function ControlledNumberInput<T extends FieldValues>({
   id,

@@ -16,11 +16,11 @@ import type { ApplicationAdminQuery } from "@gql/gql-types";
 
 type ApplicationType = NonNullable<ApplicationAdminQuery["application"]>;
 type ApplicationSectionType = NonNullable<ApplicationType["applicationSections"]>[0];
-type TimeSelectorProps = {
+type TimeSelectorProps = Readonly<{
   applicationSection: ApplicationSectionType;
   /** Id of the element that lists the same times as text. */
   alternativeId: string;
-};
+}>;
 
 /**
  * Read-only view of the times the applicant asked for.

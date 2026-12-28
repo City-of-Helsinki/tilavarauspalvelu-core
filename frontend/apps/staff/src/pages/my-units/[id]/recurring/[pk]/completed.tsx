@@ -13,7 +13,7 @@ import { useReservationSeries } from "@/hooks";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { getMyUnitUrl, getReservationUrl } from "@/modules/urls";
 
-function ReservationSeriesDoneInner({ recurringPk }: { recurringPk: number }) {
+function ReservationSeriesDoneInner({ recurringPk }: Readonly<{ recurringPk: number }>) {
   const { t } = useTranslation("myUnits", {
     keyPrefix: "ReservationSeries.Confirmation",
   });
@@ -47,7 +47,7 @@ function ErrorComponent() {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ pk, unitPk }: PageProps) {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanCreateStaffReservations} unitPk={unitPk}>

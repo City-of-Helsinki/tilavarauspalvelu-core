@@ -4,14 +4,11 @@ import type { OptionsListT } from "ui/src/modules/search";
 import { MunicipalityChoice, type OptionsQuery, type ReservationUnitTypeNode } from "@gql/gql-types";
 import { translateOption } from "@/modules/search";
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface ICreateGraphQLMock {}
-
-export interface CreateGraphQLMockProps extends ICreateGraphQLMock {
+export type CreateGraphQLMockProps = {
   noUser?: boolean;
   isSearchError?: boolean;
   dateOverride?: Date | null;
-}
+};
 
 export type CreateGraphQLMocksReturn = Array<{
   request: {

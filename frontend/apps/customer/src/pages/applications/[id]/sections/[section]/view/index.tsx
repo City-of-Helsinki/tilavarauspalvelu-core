@@ -44,7 +44,7 @@ function ViewAll({ applicationSection }: ViewAllProps): React.ReactElement {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type ViewAllProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ViewAllProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export const APPLICATION_SECTION_VIEW_QUERY = gql`
   query ApplicationSectionView($pk: Int!, $beginDate: Date = null) {

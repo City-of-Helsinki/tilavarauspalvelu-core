@@ -28,10 +28,10 @@ const Form = styled.form`
   max-width: var(--prose-width);
 `;
 
-type SpaceEditorProps = {
+type SpaceEditorProps = Readonly<{
   space: number;
   unit: number;
-};
+}>;
 
 export function SpaceEditor({ space, unit }: SpaceEditorProps): React.ReactElement {
   const router = useRouter();

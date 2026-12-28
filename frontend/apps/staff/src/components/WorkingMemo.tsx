@@ -13,13 +13,13 @@ function WorkingMemo({
   initialValue,
   onMutate,
   onSuccess,
-}: {
+}: Readonly<{
   initialValue: string;
   onMutate: (
     memo: string
   ) => Promise<FetchResult<UpdateReservationWorkingMemoMutation | UpdateApplicationWorkingMemoMutation>>;
   onSuccess: () => void;
-}) {
+}>) {
   const [workingMemo, setWorkingMemo] = useState<string>(initialValue);
   const { t } = useTranslation();
   const displayError = useDisplayError();
@@ -84,11 +84,11 @@ export function ReservationWorkingMemo({
   reservationPk,
   refetch,
   initialValue,
-}: {
+}: Readonly<{
   reservationPk: number;
   refetch: () => void;
   initialValue: string;
-}) {
+}>) {
   const [updateWorkingMemo] = useUpdateReservationWorkingMemoMutation();
 
   const updateMemo = (memo: string) =>
@@ -103,11 +103,11 @@ export function ApplicationWorkingMemo({
   applicationPk,
   refetch,
   initialValue,
-}: {
+}: Readonly<{
   applicationPk: number;
   refetch: () => void;
   initialValue: string;
-}) {
+}>) {
   const [updateWorkingMemo] = useUpdateApplicationWorkingMemoMutation();
 
   const updateMemo = (memo: string) =>

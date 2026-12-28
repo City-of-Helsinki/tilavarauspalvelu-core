@@ -12,9 +12,9 @@ import { useModal } from "@/context/ModalContext";
 import { useSession } from "@/hooks";
 import { Navigation } from "./Navigation";
 
-type PageWrapperProps = {
+type PageWrapperProps = Readonly<{
   children: React.ReactElement;
-};
+}>;
 
 const Content = styled.main`
   ${mainStyles}

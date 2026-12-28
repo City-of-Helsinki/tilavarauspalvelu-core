@@ -38,9 +38,9 @@ const WorkingMemo = styled.div`
 
 export function ReservationPopupContent({
   reservation,
-}: {
+}: Readonly<{
   reservation: ReservationUnitReservationsFragment;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   const startMins = dateToMinutes(parseValidDateObject(reservation.beginsAt));

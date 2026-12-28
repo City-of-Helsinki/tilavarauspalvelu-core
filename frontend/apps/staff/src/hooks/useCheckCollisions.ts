@@ -14,7 +14,7 @@ export function useCheckCollisions({
   end,
   buffers,
   reservationType,
-}: {
+}: Readonly<{
   reservationPk?: number;
   reservationUnitPk: number;
   start: Date | null;
@@ -24,7 +24,7 @@ export function useCheckCollisions({
     after: number;
   };
   reservationType: ReservationTypeChoice;
-}) {
+}>) {
   const { t } = useTranslation();
   const today = new Date();
 

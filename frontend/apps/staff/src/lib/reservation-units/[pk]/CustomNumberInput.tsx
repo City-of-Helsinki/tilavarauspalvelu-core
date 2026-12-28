@@ -11,13 +11,13 @@ export function CustomNumberInput({
   max,
   min,
   required,
-}: {
+}: Readonly<{
   name: "maxPersons" | "minPersons" | "surfaceArea" | "reservationsMinDaysBefore" | "maxReservationsPerUser";
   form: UseFormReturn<ReservationUnitEditFormValues>;
   max?: number;
   min?: number;
   required?: boolean;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const { formState, control } = form;

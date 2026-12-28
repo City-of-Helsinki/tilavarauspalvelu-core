@@ -23,12 +23,12 @@ export type AllocationApplicationSectionCardType = "unallocated" | "allocated" |
 
 type ReservationUnitT = Pick<ReservationUnitNode, "pk">;
 
-type ApplicationSectionCardProps = {
+type ApplicationSectionCardProps = Readonly<{
   applicationSection: SectionNodeT;
   reservationUnit: ReservationUnitT;
   type: AllocationApplicationSectionCardType;
   refetch: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
-};
+}>;
 
 const borderCss = css<{ $type: AllocationApplicationSectionCardType }>`
   border: 1px solid var(--color-black-10);
@@ -226,12 +226,12 @@ function SchedulesList({
   currentReservationUnit,
   eventsPerWeek,
   refetch,
-}: {
+}: Readonly<{
   currentReservationUnit: ReservationUnitT;
   section: SectionNodeT;
   eventsPerWeek: number;
   refetch: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   // NOTE we want only the allocated slots here, but we need the information about which reservation unit it's allocated to
@@ -336,10 +336,10 @@ type AllocatedT = Omit<AllocatedTimeSlotNodeT, "reservationUnitOption"> & {
 function AllocatedScheduleSection({
   allocatedTimeSlot,
   currentReservationUnit,
-}: {
+}: Readonly<{
   allocatedTimeSlot: AllocatedT;
   currentReservationUnit: ReservationUnitT;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const [focused, setFocused] = useFocusAllocatedSlot();
   const isActive = allocatedTimeSlot.pk === focused;

@@ -16,12 +16,12 @@ import { ExternalTableLink, TableLink } from "@/styled";
 const unitsTruncateLen = 23;
 const applicantTruncateLen = 20;
 
-type AllocatedSectionsTableProps = {
+type AllocatedSectionsTableProps = Readonly<{
   sort: string | null;
   sortChanged: (field: string) => void;
   schedules: AllocatedSectionsTableElementFragment[];
   isLoading?: boolean;
-};
+}>;
 
 type ApplicationScheduleView = {
   key: string;
@@ -150,7 +150,7 @@ export function AllocatedSectionsTable({
   sortChanged: onSortChanged,
   schedules,
   isLoading,
-}: Readonly<AllocatedSectionsTableProps>): React.ReactElement {
+}: AllocatedSectionsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
   const views = schedules.map((aes) => timeSlotMapper(t, aes));

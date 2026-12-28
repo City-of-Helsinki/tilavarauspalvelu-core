@@ -58,7 +58,7 @@ const EmptyContainer = styled(Flex).attrs({
   min-height: 20rem;
 `;
 
-function Unit({ unitPk }: { unitPk: number }): React.ReactElement {
+function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
 
@@ -133,7 +133,7 @@ function Unit({ unitPk }: { unitPk: number }): React.ReactElement {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ pk }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>

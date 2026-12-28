@@ -113,15 +113,17 @@ type MutationValues = {
   buffers: { before?: number; after?: number };
 };
 
-type DialogContentProps = {
-  form: UseFormReturn<EditFormValueType>;
-  reservationUnitPk: number;
-  bufferTimeBefore: number;
-  bufferTimeAfter: number;
-  mutate: (values: MutationValues) => Promise<void>;
-  topContent?: React.ReactNode;
-  type: "move" | "new";
-} & CommonProps;
+type DialogContentProps = Readonly<
+  {
+    form: UseFormReturn<EditFormValueType>;
+    reservationUnitPk: number;
+    bufferTimeBefore: number;
+    bufferTimeAfter: number;
+    mutate: (values: MutationValues) => Promise<void>;
+    topContent?: React.ReactNode;
+    type: "move" | "new";
+  } & CommonProps
+>;
 
 function convertToApiFormat(begin: Date, end: Date) {
   return {
@@ -238,10 +240,12 @@ function DialogContent({
   );
 }
 
-export type NewReservationModalProps = CommonProps & {
-  reservationToCopy: ChangeReservationTimeFragment;
-  onAccept: () => void;
-};
+export type NewReservationModalProps = Readonly<
+  CommonProps & {
+    reservationToCopy: ChangeReservationTimeFragment;
+    onAccept: () => void;
+  }
+>;
 
 export function NewReservationModal({ reservationToCopy, onAccept, onClose }: NewReservationModalProps) {
   const { t } = useTranslation("reservation");
@@ -318,10 +322,12 @@ export function EditTimeModal({
   reservation,
   onAccept,
   onClose,
-}: CommonProps & {
-  onAccept: () => void;
-  reservation: ChangeReservationTimeFragment;
-}) {
+}: Readonly<
+  CommonProps & {
+    onAccept: () => void;
+    reservation: ChangeReservationTimeFragment;
+  }
+>) {
   const { isOpen } = useModal();
   const { t } = useTranslation("reservation");
 

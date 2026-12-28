@@ -11,7 +11,7 @@ import type {
   ReserveeType,
 } from "@gql/gql-types";
 
-export interface TagOptionsList extends OptionsListT {
+export type TagOptionsList = {
   stateChoices: Readonly<Array<{ value: ReservationStateChoice; label: string }>>;
   reservationUnits: Readonly<OptionT[]>;
   unitGroups: Readonly<OptionT[]>;
@@ -22,7 +22,7 @@ export interface TagOptionsList extends OptionsListT {
   reservationTypeChoices: Readonly<Array<{ value: ReservationTypeChoice; label: string }>>;
   recurringChoices: Readonly<Array<{ value: "only" | "onlyNot"; label: string }>>;
   reserveeTypes: Readonly<Array<{ value: ReserveeType; label: string }>>;
-}
+} & OptionsListT;
 
 export function translateTag(t: TFunction, options: Readonly<TagOptionsList>) {
   return function f(tag: string, value: string): string {

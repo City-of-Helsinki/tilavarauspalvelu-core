@@ -17,7 +17,7 @@ export function SpecializedRadioGroup({
   noLabel,
   noTooltip,
   noTranslation,
-}: {
+}: Readonly<{
   name: "reservationKind" | "bufferType" | "cancellationRule";
   options: ReadonlyArray<string> | ReadonlyArray<{ label: string; value: number }>;
   control: Control<ReservationUnitEditFormValues>;
@@ -26,7 +26,7 @@ export function SpecializedRadioGroup({
   noLabel?: boolean;
   noTooltip?: boolean;
   noTranslation?: boolean;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const { fieldState } = useController({ name, control });
   const { error } = fieldState;

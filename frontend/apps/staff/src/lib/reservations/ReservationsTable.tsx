@@ -20,12 +20,12 @@ type ReservationTableColumn = {
   transform?: (reservationtype: ReservationTableElementFragment) => React.ReactElement | string;
 };
 
-type ReservationsTableProps = {
+type ReservationsTableProps = Readonly<{
   sort: string;
   sortChanged: (field: string) => void;
   isLoading: boolean;
   reservations: ReservationTableElementFragment[];
-};
+}>;
 
 const getColConfig = (t: TFunction): ReservationTableColumn[] => [
   {
@@ -96,7 +96,7 @@ export function ReservationsTable({
   sortChanged: onSortChanged,
   isLoading,
   reservations,
-}: Readonly<ReservationsTableProps>): React.ReactElement {
+}: ReservationsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
   const cols = memoize(() => getColConfig(t))();

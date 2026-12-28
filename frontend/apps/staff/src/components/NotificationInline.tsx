@@ -3,10 +3,10 @@ import { IconAlertCircleFill, IconErrorFill, IconSize, Notification } from "hds-
 import styled from "styled-components";
 import type { NotificationProps } from "hds-react";
 
-type NotificationInlineProps = {
+type NotificationInlineProps = Readonly<{
   children: React.ReactNode;
   type: NotificationProps["type"];
-};
+}>;
 
 const StyledNotification = styled(Notification)`
   padding: var(--spacing-2-xs) var(--spacing-xs);

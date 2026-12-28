@@ -5,10 +5,10 @@ import { CreateGraphQLMocksReturn } from "./test.gql.utils";
 export function MockedGraphQLProvider({
   mocks,
   children,
-}: {
+}: Readonly<{
   mocks: CreateGraphQLMocksReturn;
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <MockedProvider
       mocks={mocks}

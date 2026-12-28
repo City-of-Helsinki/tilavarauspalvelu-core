@@ -26,11 +26,13 @@ type FieldName =
   | "notesWhenApplyingEn"
   | "notesWhenApplyingSv";
 
-interface ControlledRichTextInputProps extends HTMLAttributes<HTMLDivElement> {
-  control: Control<ReservationUnitEditFormValues>;
-  fieldName: FieldName;
-  maxLength?: number;
-}
+type ControlledRichTextInputProps = Readonly<
+  HTMLAttributes<HTMLDivElement> & {
+    control: Control<ReservationUnitEditFormValues>;
+    fieldName: FieldName;
+    maxLength?: number;
+  }
+>;
 
 export function ControlledRichTextInput({
   control,

@@ -50,13 +50,13 @@ const InnerContainer = styled(Flex).attrs({
 `;
 
 type NodeList = Array<Pick<ReservationUnitNode, "pk">>;
-type StartApplicationBarProps = {
+type StartApplicationBarProps = Readonly<{
   applicationRound: {
     reservationUnits: Readonly<NodeList>;
   };
-};
+}>;
 
-export function StartApplicationBar({ applicationRound }: Readonly<StartApplicationBarProps>): React.ReactElement {
+export function StartApplicationBar({ applicationRound }: StartApplicationBarProps): React.ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
   const isMobile = useMedia(`(max-width: ${breakpoints.m})`, false);

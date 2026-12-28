@@ -22,7 +22,7 @@ const Terms = styled.div`
   }
 `;
 
-function TOSElement({ title, text, isHtml }: { title: string; text: string; isHtml?: boolean }) {
+function TOSElement({ title, text, isHtml }: Readonly<{ title: string; text: string; isHtml?: boolean }>) {
   return (
     <Terms>
       <h3>{title}</h3>
@@ -39,7 +39,7 @@ type Node = {
   cancellationTerms: Maybe<TOSNode>;
 };
 
-export function ShowTOS({ reservationUnit }: { reservationUnit: Node }) {
+export function ShowTOS({ reservationUnit }: Readonly<{ reservationUnit: Node }>) {
   const { t } = useTranslation();
 
   const serviceTerms = reservationUnit.serviceSpecificTerms;

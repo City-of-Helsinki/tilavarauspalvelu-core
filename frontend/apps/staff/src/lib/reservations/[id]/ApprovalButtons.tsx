@@ -30,13 +30,13 @@ export const APPROVAL_BUTTONS_FRAGMENT = gql`
   }
 `;
 
-type ApprovalButtonsProps = {
+type ApprovalButtonsProps = Readonly<{
   reservation: ApprovalButtonsFragment;
   isFree: boolean;
   handleClose: () => void;
   handleAccept: () => void;
   disableNonEssentialButtons?: boolean;
-};
+}>;
 
 export function ApprovalButtons({
   isFree,

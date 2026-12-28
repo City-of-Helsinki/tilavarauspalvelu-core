@@ -26,10 +26,10 @@ const StyledNotification = styled(Notification)`
 export function ReviewEndAllocation({
   applicationRound,
   refetch,
-}: {
+}: Readonly<{
   applicationRound: ApplicationRoundAdminFragment;
   refetch: () => Promise<ApolloQueryResult<ApplicationRoundQuery>>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const [waitingForHandle, setWaitingForHandle] = useState(false);
 
   const isInProgress = isApplicationRoundInProgress(applicationRound);

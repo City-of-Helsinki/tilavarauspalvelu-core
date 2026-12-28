@@ -18,12 +18,12 @@ const Box = styled(Flex).attrs({
   padding: var(--spacing-l) var(--spacing-m);
 `;
 
-type ApplicationSectionSummaryProps = {
+type ApplicationSectionSummaryProps = Readonly<{
   applicationSection: SectionFormValues | undefined;
   name: string;
   /** The level of the title. It is one level below the heading of the part that shows the summary. */
   headingLevel?: 3 | 4;
-};
+}>;
 type SectionFormValues = Pick<
   ApplicationSectionPage1FormValues,
   "begin" | "end" | "appliedReservationsPerWeek" | "minDuration" | "maxDuration" | "numPersons"

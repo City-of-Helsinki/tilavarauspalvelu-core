@@ -22,7 +22,7 @@ function Home({ intendedUses, units }: HomeProps): React.ReactElement {
   );
 }
 
-type HomeProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type HomeProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale } = ctx;

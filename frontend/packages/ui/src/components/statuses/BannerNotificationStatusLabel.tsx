@@ -27,7 +27,7 @@ function getStatusLabelProps(state: BannerNotificationState): NotificationStatus
   }
 }
 
-export function BannerNotificationStatusLabel({ state }: { state: BannerNotificationState }) {
+export function BannerNotificationStatusLabel({ state }: Readonly<{ state: BannerNotificationState }>) {
   const { t } = useTranslation();
   const { type, icon } = getStatusLabelProps(state);
 

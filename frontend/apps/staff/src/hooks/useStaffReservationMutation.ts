@@ -16,10 +16,10 @@ type ExtraParamsT = { seriesName?: string };
 
 export type MutationInputParams = Omit<InputT, "pk"> & Omit<MemoT, "pk"> & ExtraParamsT;
 
-type UseStaffReservationMutationProps = {
+type UseStaffReservationMutationProps = Readonly<{
   reservation: UseStaffReservationFragment;
   onSuccess: () => void;
-};
+}>;
 
 /// Combines regular and recurring reservation change mutation
 export function useStaffReservationMutation({ reservation, onSuccess }: UseStaffReservationMutationProps) {

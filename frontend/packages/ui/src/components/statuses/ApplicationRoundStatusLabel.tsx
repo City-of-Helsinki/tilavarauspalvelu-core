@@ -25,9 +25,9 @@ export function getApplicationRoundStatus(status: ApplicationRoundStatusChoice):
   }
 }
 
-type ApplicationRoundStatusLabelProps = {
+type ApplicationRoundStatusLabelProps = Readonly<{
   status: ApplicationRoundStatusChoice;
-};
+}>;
 
 export function ApplicationRoundStatusLabel({ status }: ApplicationRoundStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();

@@ -102,7 +102,7 @@ function createAllocated(pk: number): SectionNodeT {
 }
 
 /** Shows the Selection the context holds, and writes one the way the grid does. */
-function SelectionProbe({ grid }: { grid: WeekdayInterval }): React.ReactElement {
+function SelectionProbe({ grid }: Readonly<{ grid: WeekdayInterval }>): React.ReactElement {
   const { selection, setSelection } = useSelectedSlots();
 
   return (

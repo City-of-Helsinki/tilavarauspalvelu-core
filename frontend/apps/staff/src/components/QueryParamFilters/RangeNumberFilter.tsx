@@ -8,14 +8,14 @@ const RangeContrainer = styled.div`
   text-align: center;
 `;
 
-interface RangeNumberFilterProps {
+type RangeNumberFilterProps = {
   label: string;
   minName: string;
   maxName: string;
   isInteger: boolean;
-}
+};
 
-function RangeWrapper({ label, children }: { label: string; children: React.ReactNode }): React.ReactElement {
+function RangeWrapper({ label, children }: Readonly<{ label: string; children: React.ReactNode }>): React.ReactElement {
   return (
     <div>
       <div>{label}</div>
@@ -24,12 +24,14 @@ function RangeWrapper({ label, children }: { label: string; children: React.Reac
   );
 }
 
-interface ControlledRangeNumberFilterProps<T extends FieldValues>
-  extends Omit<UseControllerProps<T>, "name">, Omit<RangeNumberFilterProps, "minName" | "maxName"> {
-  minName: Path<T>;
-  maxName: Path<T>;
-  control: Control<T>;
-}
+type ControlledRangeNumberFilterProps<T extends FieldValues> = Readonly<
+  Omit<UseControllerProps<T>, "name"> &
+    Omit<RangeNumberFilterProps, "minName" | "maxName"> & {
+      minName: Path<T>;
+      maxName: Path<T>;
+      control: Control<T>;
+    }
+>;
 
 export function ControlledRangeNumberFilter<T extends FieldValues>({
   label,

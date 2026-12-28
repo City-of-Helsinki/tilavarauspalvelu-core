@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export function useVisibilityChange({ onHidden, onShow }: { onHidden?: () => void; onShow?: () => void }) {
+export function useVisibilityChange({ onHidden, onShow }: Readonly<{ onHidden?: () => void; onShow?: () => void }>) {
   useEffect(() => {
     const toggleVisibility = () => {
       if (document.hidden) {

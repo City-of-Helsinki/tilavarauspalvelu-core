@@ -96,7 +96,9 @@ const GridForm = styled.form`
 `;
 
 /// @brief This is the create / edit page for a single notification.
-const NotificationForm = ({ notification }: { notification?: BannerNotificationPageQuery["bannerNotification"] }) => {
+const NotificationForm = ({
+  notification,
+}: Readonly<{ notification?: BannerNotificationPageQuery["bannerNotification"] }>) => {
   const { t } = useTranslation("notification");
 
   const today = new Date();
@@ -374,7 +376,9 @@ function getName(isNew: boolean, isLoading: boolean, name: string | undefined, t
   return t("notification:error.notFound");
 }
 
-function useRemoveNotification({ notification }: { notification?: BannerNotificationPageQuery["bannerNotification"] }) {
+function useRemoveNotification({
+  notification,
+}: Readonly<{ notification?: BannerNotificationPageQuery["bannerNotification"] }>) {
   const { t } = useTranslation();
 
   const [removeMutation] = useBannerNotificationDeleteMutation();
@@ -411,11 +415,11 @@ function LoadedContent({
   isNew,
   notification,
   children,
-}: {
+}: Readonly<{
   isNew: boolean;
   notification?: BannerNotificationPageQuery["bannerNotification"];
   children?: ReactNode;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const removeNotification = useRemoveNotification({ notification });
@@ -443,7 +447,7 @@ function LoadedContent({
 /// @param pk: primary key of the notification to edit, null for new notification, NaN for error
 /// Client only: uses hooks, window, and react-router-dom
 /// We don't have proper layouts yet, so just separate the container stuff here
-function PageWrapped({ pk }: { pk?: number }): React.ReactElement {
+function PageWrapped({ pk }: Readonly<{ pk?: number }>): React.ReactElement {
   const { data, loading: isLoading } = useBannerNotificationPageQuery({
     skip: !pk,
     variables: { id: createNodeId("BannerNotificationNode", pk ?? 0) },
@@ -457,7 +461,7 @@ function PageWrapped({ pk }: { pk?: number }): React.ReactElement {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ pk }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageNotifications}>

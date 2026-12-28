@@ -9,10 +9,10 @@ type ReservationUnitBufferType = {
   bufferTimeAfter: number;
 };
 
-interface UseGenerateReservationsProps {
+type UseGenerateReservationsProps = Readonly<{
   values: Partial<RescheduleReservationSeriesForm>;
   reservationUnit: Maybe<ReservationUnitBufferType>;
-}
+}>;
 
 // This is only used in recurring form so we can rework it
 // we want to remove the early generation of reservations

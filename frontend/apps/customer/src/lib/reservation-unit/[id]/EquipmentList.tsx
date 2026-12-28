@@ -8,10 +8,10 @@ import { breakpoints } from "ui/src/modules/const";
 import type { EquipmentFieldsFragment } from "@gql/gql-types";
 import { getEquipmentList } from "@/modules/reservationUnit";
 
-type EquipmentListProps = {
+type EquipmentListProps = Readonly<{
   equipment: EquipmentFieldsFragment[];
   itemsToShow?: number;
-};
+}>;
 
 const EquipmentContainer = styled(ShowAllContainer)`
   .ShowAllContainer__Content {

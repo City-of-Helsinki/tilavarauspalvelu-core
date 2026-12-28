@@ -27,14 +27,16 @@ import { FixedDialog } from "@/styled/FixedDialog";
 
 type ReservationUnitType = Pick<OrderedReservationUnitCardFragment, "pk">;
 
-export interface ReservationUnitListProps<T extends FieldValues> extends UseControllerProps<T> {
-  name: Path<T>;
-  control: Control<T>;
-  applicationRound: Readonly<ApplicationReservationUnitListFragment>;
-  options: Readonly<OptionsListT>;
-  minSize?: number;
-  error?: string;
-}
+export type ReservationUnitListProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    name: Path<T>;
+    control: Control<T>;
+    applicationRound: Readonly<ApplicationReservationUnitListFragment>;
+    options: Readonly<OptionsListT>;
+    minSize?: number;
+    error?: string;
+  }
+>;
 
 const move = (units: number[], from: number, to: number): number[] => {
   const i = units[from];
@@ -56,7 +58,7 @@ export function ReservationUnitList<T extends FieldValues>({
   options,
   minSize,
   error,
-}: Readonly<ReservationUnitListProps<T>>): React.ReactElement {
+}: ReservationUnitListProps<T>): React.ReactElement {
   const { t } = useTranslation();
   const ref = useRef<HTMLButtonElement>(null);
   const { handleRouteChange } = useSearchModify();

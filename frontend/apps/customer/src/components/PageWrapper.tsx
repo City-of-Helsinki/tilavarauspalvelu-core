@@ -7,12 +7,12 @@ import { InProgressReservationNotification } from "@/components/InProgressReserv
 import { Footer } from "./Footer";
 import { Navigation } from "./Navigation";
 
-interface PageWrapperProps {
+type PageWrapperProps = Readonly<{
   children: React.ReactNode;
   overrideBackgroundColor?: string;
   profileLink: string;
   feedbackUrl: string;
-}
+}>;
 
 const Main = styled.main`
   ${mainStyles}

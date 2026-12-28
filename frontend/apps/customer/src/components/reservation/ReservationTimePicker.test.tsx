@@ -119,11 +119,11 @@ function Wrapper({
   isReservationQuotaReached = false,
   loginAndSubmitButton,
   blockingReservations = [],
-}: {
+}: Readonly<{
   isReservationQuotaReached?: boolean;
   loginAndSubmitButton?: React.ReactElement;
   blockingReservations?: ReadonlyArray<BlockingReservationFieldsFragment>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const form = useForm<PendingReservationFormType>({
     defaultValues: {
       date: formatDate(new Date("2024-01-01T10:00:00")),

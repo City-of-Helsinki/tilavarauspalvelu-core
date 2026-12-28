@@ -12,9 +12,9 @@ type LegendItemT = {
   css?: RuleSet<object>;
 };
 
-type LegendProps = {
+type LegendProps = Readonly<{
   items?: LegendItemT[];
-};
+}>;
 
 const Wrapper = styled(Flex).attrs({
   $wrap: "wrap",

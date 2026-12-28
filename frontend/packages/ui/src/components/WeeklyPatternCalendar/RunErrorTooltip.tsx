@@ -41,7 +41,7 @@ const isVisibleIn = (rect: DOMRect, visible: Box) =>
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 
-type RunErrorTooltipProps = {
+type RunErrorTooltipProps = Readonly<{
   /** The calendar, which holds the run's cells. */
   root: RefObject<HTMLElement | null>;
   /**
@@ -56,7 +56,7 @@ type RunErrorTooltipProps = {
   onDismiss: () => void;
   onPointerEnter: () => void;
   onPointerLeave: () => void;
-};
+}>;
 
 /**
  * Shows why a run is invalid, above the run (or below it when there is no room above).
@@ -83,7 +83,7 @@ export function RunErrorTooltip({
   onDismiss,
   onPointerEnter,
   onPointerLeave,
-}: Readonly<RunErrorTooltipProps>): React.ReactElement {
+}: RunErrorTooltipProps): React.ReactElement {
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {

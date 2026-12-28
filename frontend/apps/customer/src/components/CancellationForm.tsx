@@ -35,13 +35,15 @@ const FormWrapper = styled(Flex)`
   }
 `;
 
-export function CancellationForm(props: {
-  onNext: (values: CancelFormValues) => void;
-  cancellationTerms: string | null;
-  backLink: string;
-  isLoading?: boolean;
-  isDisabled?: boolean;
-}): React.ReactElement {
+export function CancellationForm(
+  props: Readonly<{
+    onNext: (values: CancelFormValues) => void;
+    cancellationTerms: string | null;
+    backLink: string;
+    isLoading?: boolean;
+    isDisabled?: boolean;
+  }>
+): React.ReactElement {
   const { onNext, isLoading, isDisabled, cancellationTerms, backLink } = props;
   const { t } = useTranslation();
 

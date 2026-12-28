@@ -24,14 +24,16 @@ const Wrapper = styled.div<{ $noMargin: boolean }>`
   ${({ $noMargin }) => ($noMargin ? null : `margin-top: var(--spacing-s);`)}
 `;
 
-interface ActivationGroupProps<T extends FieldValues> extends UseControllerProps<T> {
-  label: string;
-  children: React.ReactNode;
-  noIndent?: boolean;
-  noMargin?: boolean;
-  style?: React.CSSProperties;
-  className?: string;
-}
+type ActivationGroupProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    label: string;
+    children: React.ReactNode;
+    noIndent?: boolean;
+    noMargin?: boolean;
+    style?: React.CSSProperties;
+    className?: string;
+  }
+>;
 
 function ActivationGroup<T extends FieldValues>({
   control,
@@ -79,10 +81,10 @@ const reservationsMaxDaysBeforeOptions = [
 export function ReservationUnitSettingsSection({
   form,
   cancellationRuleOptions,
-}: {
+}: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   cancellationRuleOptions: Array<{ value: number; label: string }>;
-}) {
+}>) {
   const { t } = useTranslation();
   const { control, watch, formState } = form;
   const { errors } = formState;

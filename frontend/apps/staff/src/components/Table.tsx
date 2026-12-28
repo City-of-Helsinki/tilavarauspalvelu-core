@@ -45,11 +45,13 @@ const StyledTable = styled(Table)<TableWrapperProps>`
 `;
 
 // Custom sort callback for backwards compatibility (can be refactored out)
-type CustomTableProps = Omit<TableProps, "onSort"> & {
-  setSort?: (col: string) => void;
-  isLoading?: boolean;
-  enableFrontendSorting?: boolean;
-};
+type CustomTableProps = Readonly<
+  Omit<TableProps, "onSort"> & {
+    setSort?: (col: string) => void;
+    isLoading?: boolean;
+    enableFrontendSorting?: boolean;
+  }
+>;
 
 // @param isLoading - if true, table is rendered with a loading overlay
 export function CustomTable({

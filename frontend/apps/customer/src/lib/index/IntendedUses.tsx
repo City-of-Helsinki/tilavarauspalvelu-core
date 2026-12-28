@@ -64,9 +64,9 @@ const Image = styled.img`
   }
 `;
 
-type IntendedUsesProps = {
+type IntendedUsesProps = Readonly<{
   intendedUses: IntendedUseCardFragment[];
-};
+}>;
 
 const getImg = (item: Pick<IntendedUseCardFragment, "smallUrl" | "imageUrl">) => {
   return item.smallUrl || item.imageUrl || pixel;

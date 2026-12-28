@@ -7,7 +7,7 @@ import type { ReservationUnitEditFormValues } from "@/schemas";
 import { ErrorInfo } from "./ErrorInfo";
 import { convertReservationUnit } from "./form";
 
-function Harness({ apply }: { apply?: (form: UseFormReturn<ReservationUnitEditFormValues>) => void }) {
+function Harness({ apply }: Readonly<{ apply?: (form: UseFormReturn<ReservationUnitEditFormValues>) => void }>) {
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: convertReservationUnit(undefined),
   });

@@ -32,7 +32,7 @@ const EmptyMessage = styled.div`
   margin-left: var(--spacing-xl);
 `;
 
-function Reservations(_props: InferGetServerSidePropsType<typeof getServerSideProps>): React.ReactElement {
+function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getServerSideProps>>): React.ReactElement {
   const router = useRouter();
   const { t } = useTranslation();
   const { isAuthenticated, user: currentUser } = useSession();

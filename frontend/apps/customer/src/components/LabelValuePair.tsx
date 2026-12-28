@@ -5,12 +5,12 @@ export function LabelValuePair({
   value,
   isWide,
   testId,
-}: {
+}: Readonly<{
   label: string;
   value: string | number;
   isWide?: boolean;
   testId?: string;
-}) {
+}>) {
   return (
     <ValuePairContainer $isWide={isWide}>
       <PreviewLabel>{label}</PreviewLabel>

@@ -14,7 +14,7 @@ import { useReservationSeries, useSession } from "@/hooks";
 import { hasPermission } from "@/modules/permissionHelper";
 import { isPossibleToDeny, isPossibleToEdit } from "@/modules/reservationModificationRules";
 
-type ReservationSeriesViewProps = {
+type ReservationSeriesViewProps = Readonly<{
   reservationSeriesPk: number;
   onSelect?: (selected: number) => void;
   onChange?: () => Promise<unknown>;
@@ -22,7 +22,7 @@ type ReservationSeriesViewProps = {
   // optional reservation to copy when creating a new reservation (e.g. one reservation from that series)
   // contains a lot more information than the ReservationSeriesQuery
   reservationToCopy?: ReservationToCopyFragment;
-};
+}>;
 
 export function ReservationSeriesView({
   reservationSeriesPk,
@@ -30,7 +30,7 @@ export function ReservationSeriesView({
   onChange,
   onReservationUpdated,
   reservationToCopy,
-}: Readonly<ReservationSeriesViewProps>) {
+}: ReservationSeriesViewProps) {
   const { t } = useTranslation();
   const { setModalContent } = useModal();
   const { user } = useSession();

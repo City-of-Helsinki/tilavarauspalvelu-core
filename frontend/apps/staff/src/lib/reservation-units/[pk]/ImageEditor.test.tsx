@@ -27,7 +27,10 @@ const DELETED_IMAGE: ImageFormType = {
   deleted: true,
 };
 
-function Harness({ images, setImages }: { images: ImageFormType[]; setImages: (images: ImageFormType[]) => void }) {
+function Harness({
+  images,
+  setImages,
+}: Readonly<{ images: ImageFormType[]; setImages: (images: ImageFormType[]) => void }>) {
   return <ImageEditor images={images} setImages={setImages} />;
 }
 

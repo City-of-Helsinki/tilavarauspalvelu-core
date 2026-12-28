@@ -30,10 +30,10 @@ export const Name = styled.div`
 export function UnitInfo({
   unit,
   parentName,
-}: {
+}: Readonly<{
   unit: UnitResourceInfoFieldsFragment | null;
   parentName: string | null;
-}) {
+}>) {
   return (
     <UnitInfoWrapper>
       <IconCheck />

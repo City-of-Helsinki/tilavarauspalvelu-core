@@ -75,12 +75,12 @@ const characterCounterStyle = {
 
 const TOOLBAR_OPTIONS = ["bold", "link"];
 
-interface QuillEditorProps {
+type QuillEditorProps = Readonly<{
   onTextChange: (source: string) => void;
   id?: string;
   defaultValue?: string;
   value?: string;
-}
+}>;
 
 const QuillEditor = forwardRef<Quill | null, QuillEditorProps>(({ id, value, defaultValue, onTextChange }, ref) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -149,18 +149,20 @@ const QuillEditor = forwardRef<Quill | null, QuillEditorProps>(({ id, value, def
   return <div id={id} ref={containerRef} />;
 });
 
-type RichTextInputProps = {
-  required?: boolean;
-  disabled?: boolean;
-  label?: string;
-  value: string;
-  id: string;
-  onChange: (v: string) => void;
-  errorText?: string;
-  tooltipText?: string;
-  helperText?: string;
-  maxLength?: number;
-} & React.HTMLAttributes<HTMLDivElement>;
+type RichTextInputProps = Readonly<
+  {
+    required?: boolean;
+    disabled?: boolean;
+    label?: string;
+    value: string;
+    id: string;
+    onChange: (v: string) => void;
+    errorText?: string;
+    tooltipText?: string;
+    helperText?: string;
+    maxLength?: number;
+  } & React.HTMLAttributes<HTMLDivElement>
+>;
 
 export function RichTextInput({
   value,

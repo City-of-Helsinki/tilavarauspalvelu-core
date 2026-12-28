@@ -31,9 +31,9 @@ const StyledReservationInfoCard = styled(ReservationInfoCard)`
 `;
 
 type NodeT = ReservationCancelPageQuery["reservation"];
-type ReservationCancellationProps = {
+type ReservationCancellationProps = Readonly<{
   reservation: NonNullable<NodeT>;
-};
+}>;
 
 export function ReservationCancellation(props: ReservationCancellationProps): React.ReactElement {
   const { t, i18n } = useTranslation();
@@ -107,7 +107,7 @@ const ApplicationInfo = styled(Card)`
   ${infoCss}
 `;
 
-function ApplicationInfoCard({ reservation }: { reservation: ReservationCancellationProps["reservation"] }) {
+function ApplicationInfoCard({ reservation }: Readonly<{ reservation: ReservationCancellationProps["reservation"] }>) {
   // NOTE assumes that the name of the reservationSeries is copied from applicationSection when it's created
   const name = reservation.reservationSeries?.name;
   const { t, i18n } = useTranslation();

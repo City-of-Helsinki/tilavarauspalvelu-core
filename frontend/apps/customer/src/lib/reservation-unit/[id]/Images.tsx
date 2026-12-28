@@ -9,10 +9,10 @@ import type { ImageFragment } from "@gql/gql-types";
 import { Carousel } from "@/components/Carousel";
 import { FixedDialog } from "@/styled/FixedDialog";
 
-type ImagesProps = {
+type ImagesProps = Readonly<{
   images: Readonly<ImageFragment[]>;
   contextName?: string;
-};
+}>;
 
 const CarouselImage = styled.img`
   width: 100%;

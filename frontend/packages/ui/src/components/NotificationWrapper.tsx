@@ -3,9 +3,11 @@ import { Notification } from "hds-react";
 import styled from "styled-components";
 import type { NotificationProps } from "hds-react";
 
-type NotificationWrapperProps = NotificationProps & {
-  centered?: boolean;
-};
+type NotificationWrapperProps = Readonly<
+  NotificationProps & {
+    centered?: boolean;
+  }
+>;
 
 const StyledNotification = styled(Notification)`
   > div {

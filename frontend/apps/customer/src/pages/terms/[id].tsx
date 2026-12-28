@@ -11,7 +11,7 @@ import type { TermsOfUseQuery, TermsOfUseQueryVariables } from "@gql/gql-types";
 import { createApolloClient } from "@/modules/apolloClient";
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type GenericTermsProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type GenericTermsProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
   const { locale, params } = ctx;

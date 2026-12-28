@@ -40,7 +40,7 @@ const ReservationUnit = styled.div`
   }
 `;
 
-function Criteria({ applicationRoundPk }: { applicationRoundPk: number }): React.ReactElement {
+function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number }>): React.ReactElement {
   const { t } = useTranslation();
 
   const { data, loading } = useApplicationRoundCriteriaQuery({
@@ -112,7 +112,7 @@ function Criteria({ applicationRoundPk }: { applicationRoundPk: number }): React
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type ApplicationRoundRoutedProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ApplicationRoundRoutedProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageApplications}>

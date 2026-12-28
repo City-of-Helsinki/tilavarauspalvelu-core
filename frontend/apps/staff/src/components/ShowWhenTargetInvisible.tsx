@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 
-type ShowWhenTargetInvisibleProps = {
+type ShowWhenTargetInvisibleProps = Readonly<{
   target: RefObject<HTMLElement>;
   children: ReactNode;
-};
+}>;
 
 export function ShowWhenTargetInvisible({ target, children }: ShowWhenTargetInvisibleProps): React.ReactElement {
   const [visible, setVisible] = useState(false);

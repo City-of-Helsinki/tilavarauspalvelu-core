@@ -68,10 +68,10 @@ const multiSelectFilters = ["units", "reservationUnitTypes", "intendedUses", "eq
 // we don't want to show "showOnlyReservable" as a FilterTag, as it has its own checkbox in the form
 const hideTagList = ["showOnlyReservable", "order", "sort", "ref"];
 
-type SingleSearchFormProps = {
+type SingleSearchFormProps = Readonly<{
   options: Readonly<OptionsListT>;
   isLoading: boolean;
-};
+}>;
 
 // Handle possible number / string comparison
 const compFn = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
@@ -79,7 +79,7 @@ const compFn = (a: { value: unknown }, b: string) => a != null && String(a.value
 export function SingleSearchForm({
   options: { reservationUnitTypes, intendedUses, units, equipments },
   isLoading,
-}: Readonly<SingleSearchFormProps>): React.ReactElement | null {
+}: SingleSearchFormProps): React.ReactElement | null {
   const { handleSearch } = useSearchModify();
   const { t } = useTranslation();
   const searchValues = useSearchParams();

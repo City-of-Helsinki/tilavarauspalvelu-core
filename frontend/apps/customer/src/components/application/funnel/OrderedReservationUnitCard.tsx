@@ -175,16 +175,18 @@ const DownButton = styled(OrderButton)`
 `;
 
 type ReservationUnitType = OrderedReservationUnitCardFragment;
-interface OrderedReservationUnitCardProps extends HTMLAttributes<HTMLDivElement> {
-  order: number;
-  reservationUnit: ReservationUnitType;
-  onDelete: (reservationUnit: ReservationUnitType) => void;
-  first: boolean;
-  last: boolean;
-  onMoveUp: (reservationUnit: ReservationUnitType) => void;
-  onMoveDown: (reservationUnit: ReservationUnitType) => void;
-  error?: string;
-}
+type OrderedReservationUnitCardProps = Readonly<
+  HTMLAttributes<HTMLDivElement> & {
+    order: number;
+    reservationUnit: ReservationUnitType;
+    onDelete: (reservationUnit: ReservationUnitType) => void;
+    first: boolean;
+    last: boolean;
+    onMoveUp: (reservationUnit: ReservationUnitType) => void;
+    onMoveDown: (reservationUnit: ReservationUnitType) => void;
+    error?: string;
+  }
+>;
 
 /// Custom card for selecting reservation units for application
 export function OrderedReservationUnitCard({
@@ -197,7 +199,7 @@ export function OrderedReservationUnitCard({
   onMoveDown,
   error,
   ...rest
-}: Readonly<OrderedReservationUnitCardProps>): React.ReactElement {
+}: OrderedReservationUnitCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

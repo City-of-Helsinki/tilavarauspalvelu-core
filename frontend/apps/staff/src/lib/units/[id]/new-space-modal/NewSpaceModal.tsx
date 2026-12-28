@@ -11,12 +11,12 @@ import { UnitInfo } from "../UnitInfo";
 import { Page1 } from "./Page1";
 import { Page2 } from "./Page2";
 
-type NewSpaceModalProps = {
+type NewSpaceModalProps = Readonly<{
   unit: NewResourceUnitFieldsFragment;
   parentSpacePk?: number | null;
   closeModal: () => void;
   refetch: () => Promise<unknown>;
-};
+}>;
 
 export function NewSpaceModal({
   unit,

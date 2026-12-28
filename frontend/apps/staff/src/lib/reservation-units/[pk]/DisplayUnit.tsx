@@ -17,7 +17,9 @@ const UnitInformationWrapper = styled.div`
   }
 `;
 
-function ReservationStateTag({ state }: { state?: ReservationUnitReservationState }): React.ReactElement | null {
+function ReservationStateTag({
+  state,
+}: Readonly<{ state?: ReservationUnitReservationState }>): React.ReactElement | null {
   // Don't show the reservable tag when editing
   if (!state || state === ReservationUnitReservationState.Reservable) {
     return null;
@@ -31,12 +33,12 @@ export function DisplayUnit({
   unit,
   unitState,
   reservationState,
-}: {
+}: Readonly<{
   heading: string;
   unit?: UnitSubpageHeadFragment | null;
   unitState?: ReservationUnitPublishingState;
   reservationState?: ReservationUnitReservationState;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <>
       <TitleSection>

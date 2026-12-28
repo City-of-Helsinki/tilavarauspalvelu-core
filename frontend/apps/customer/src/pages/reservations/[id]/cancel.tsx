@@ -14,7 +14,7 @@ import { createApolloClient } from "@/modules/apolloClient";
 import { isReservationCancellable } from "@/modules/reservation";
 import { getApplicationPath, getReservationPath, reservationsPrefix } from "@/modules/urls";
 
-type ReservationCancelPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ReservationCancelPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 function getBreadcrumbs(t: TFunction, reservation: ReservationCancelPageProps["reservation"]) {
   const applicationPk =

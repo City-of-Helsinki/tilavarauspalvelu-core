@@ -35,11 +35,11 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-interface CustomRenderProps extends CreateGraphQLMockProps {
+type CustomRenderProps = {
   handleAdd?: () => void;
   handleRemove?: () => void;
   currentReservationUnits?: ReservationUnitModalContentProps["currentReservationUnits"];
-}
+} & CreateGraphQLMockProps;
 
 function customRender(
   { handleAdd = vi.fn(), handleRemove = vi.fn(), currentReservationUnits = [], ...mockProps }: CustomRenderProps = {

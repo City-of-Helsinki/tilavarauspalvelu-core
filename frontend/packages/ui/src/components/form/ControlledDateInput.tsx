@@ -7,18 +7,20 @@ import { DateInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { filterEmpty, getLocalizationLang } from "../../modules/helpers";
 
-interface ControlledDateInputProps<T extends FieldValues> extends UseControllerProps<T> {
-  error?: string;
-  required?: boolean;
-  disabled?: boolean;
-  id?: string;
-  label?: string;
-  helperText?: string;
-  maxDate?: Date;
-  minDate?: Date;
-  initialMonth?: Date;
-  disableConfirmation?: boolean;
-}
+type ControlledDateInputProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    error?: string;
+    required?: boolean;
+    disabled?: boolean;
+    id?: string;
+    label?: string;
+    helperText?: string;
+    maxDate?: Date;
+    minDate?: Date;
+    initialMonth?: Date;
+    disableConfirmation?: boolean;
+  }
+>;
 
 // NOTE string version because Date breaks keyboard input
 export function ControlledDateInput<T extends FieldValues>({

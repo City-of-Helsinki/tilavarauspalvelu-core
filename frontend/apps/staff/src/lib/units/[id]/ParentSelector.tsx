@@ -32,7 +32,7 @@ function spacesAsHierarchy(unit: UnitSpacesQuery["unit"] | undefined, paddingCha
   return roots.flatMap((rootSpace) => recurse(rootSpace, allSpaces, 0, paddingChar));
 }
 
-type ParentSelectorProps = {
+type ParentSelectorProps = Readonly<{
   unitPk: number;
   value: number | null;
   label: string;
@@ -42,7 +42,7 @@ type ParentSelectorProps = {
   errorText?: string;
   selfPk?: number;
   onChange: (val: number | null, name?: string) => void;
-};
+}>;
 
 function parentLessOption(t: TFunction) {
   return {

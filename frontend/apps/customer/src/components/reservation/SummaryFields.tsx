@@ -13,17 +13,14 @@ import { MunicipalityChoice } from "@gql/gql-types";
 import type { ReservationFormFieldsFragment } from "@gql/gql-types";
 import { LabelValuePair } from "@/components/LabelValuePair";
 
-type SummaryReserveeFieldsProps = {
+type SummaryReserveeFieldsProps = Readonly<{
   reservation: ReservationFormFieldsFragment;
   options: OptionsRecord;
-};
+}>;
 
 /// Component to show the application fields in the reservation confirmation
 /// This requires the reservation to be finalized (reserveeType is set)
-export function SummaryReserveeFields({
-  reservation,
-  options,
-}: Readonly<SummaryReserveeFieldsProps>): React.ReactElement {
+export function SummaryReserveeFields({ reservation, options }: SummaryReserveeFieldsProps): React.ReactElement {
   const { t } = useTranslation();
   const formType = reservation.reservationUnit.reservationForm;
 
@@ -65,10 +62,10 @@ const WIDE_FIELDS = new Set(["name", "description", "freeOfChargeReason"]);
 export function SummaryGeneralFields({
   reservation,
   options,
-}: {
+}: Readonly<{
   reservation: ReservationFormFieldsFragment;
   options: OptionsRecord;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t } = useTranslation();
 
   const generalFields = getExtendedGeneralFormFields();

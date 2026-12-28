@@ -18,7 +18,7 @@ import type { FocusTimeSlot } from "@/modules/reservation";
 import { getLastPossibleReservationDate } from "@/modules/reservationUnit";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
 
-type QuickReservationProps = {
+type QuickReservationProps = Readonly<{
   reservationUnit: ReservationTimePickerFieldsFragment;
   subventionSuffix: React.ReactElement | undefined;
   reservationForm: UseFormReturn<PendingReservationFormType>;
@@ -30,7 +30,7 @@ type QuickReservationProps = {
   LoginAndSubmit: React.ReactElement;
   className?: string;
   style?: React.CSSProperties;
-};
+}>;
 
 const Form = styled.form`
   background-color: var(--color-gold-light);
@@ -156,7 +156,7 @@ export function QuickReservation({
   LoginAndSubmit,
   className,
   style,
-}: Readonly<QuickReservationProps>): React.ReactElement | null {
+}: QuickReservationProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const { control, watch, handleSubmit } = reservationForm;
@@ -253,9 +253,11 @@ function TimeChunkSection({
   reservationForm: form,
   nextAvailableTime,
   durationString,
-}: Pick<QuickReservationProps, "startingTimeOptions" | "reservationForm" | "nextAvailableTime"> & {
-  durationString: string;
-}) {
+}: Readonly<
+  Pick<QuickReservationProps, "startingTimeOptions" | "reservationForm" | "nextAvailableTime"> & {
+    durationString: string;
+  }
+>) {
   const { t } = useTranslation();
   const { setValue, watch } = form;
 

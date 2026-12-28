@@ -21,9 +21,9 @@ import {
   singleSearchPrefix,
 } from "@/modules/urls";
 
-type NavigationProps = {
+type NavigationProps = Readonly<{
   profileLink: string;
-};
+}>;
 
 const Wrapper = styled.div`
   z-index: var(--tilavaraus-stack-order-navigation);
@@ -181,7 +181,7 @@ function checkActive(pathname: string, routes: string[], exact: boolean) {
   return routes.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
 }
 
-function NavigationMenu({ user }: { user: CurrentUserQuery["currentUser"] }) {
+function NavigationMenu({ user }: Readonly<{ user: CurrentUserQuery["currentUser"] }>) {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const router = useRouter();
@@ -221,7 +221,7 @@ function NavigationMenu({ user }: { user: CurrentUserQuery["currentUser"] }) {
   );
 }
 
-function ActionBar({ profileLink }: Readonly<NavigationProps>) {
+function ActionBar({ profileLink }: NavigationProps) {
   const { t, i18n } = useTranslation();
   const { isAuthenticated, user } = useSession();
   const { firstName, lastName } = user ?? {};
@@ -275,7 +275,7 @@ function ActionBar({ profileLink }: Readonly<NavigationProps>) {
   );
 }
 
-export function Navigation({ profileLink }: Readonly<NavigationProps>) {
+export function Navigation({ profileLink }: NavigationProps) {
   const { t, i18n } = useTranslation();
   const { user } = useSession();
   const router = useRouter();

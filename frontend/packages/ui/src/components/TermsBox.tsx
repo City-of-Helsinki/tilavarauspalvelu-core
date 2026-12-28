@@ -71,15 +71,17 @@ const StyledCheckbox = styled(Checkbox)`
   }
 `;
 
-export interface TermsBoxProps extends HTMLAttributes<HTMLDivElement> {
-  id?: string;
-  heading?: string;
-  body: string | React.ReactElement;
-  links?: LinkT[];
-  acceptLabel?: string;
-  accepted?: boolean;
-  setAccepted?: (accepted: boolean) => void;
-}
+export type TermsBoxProps = Readonly<
+  HTMLAttributes<HTMLDivElement> & {
+    id?: string;
+    heading?: string;
+    body: string | React.ReactElement;
+    links?: LinkT[];
+    acceptLabel?: string;
+    accepted?: boolean;
+    setAccepted?: (accepted: boolean) => void;
+  }
+>;
 
 export function TermsBox({
   id,

@@ -85,12 +85,12 @@ function NotificationsTable({
   onSortChanged,
   sort,
   isLoading,
-}: {
+}: Readonly<{
   notifications: BannerNotificationTableElementFragment[];
   onSortChanged: (key: string) => void;
   sort: string;
   isLoading: boolean;
-}) {
+}>) {
   const { t } = useTranslation();
   const cols = getColConfig(t);
 
@@ -207,7 +207,7 @@ function transformSortString(sort: string | null): BannerNotificationOrderingCho
   return orderBy ? [orderBy] : [BannerNotificationOrderingChoices.StateDesc];
 }
 
-type NotificationsPageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type NotificationsPageProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 export default function NotificationsPage(props: NotificationsPageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageNotifications}>

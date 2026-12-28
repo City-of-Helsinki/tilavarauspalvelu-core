@@ -11,7 +11,7 @@ import { convertReservationUnit } from "./form";
 
 type AccessTypes = NonNullable<ReservationUnitEditQuery["reservationUnit"]>["accessTypes"];
 
-function Harness({ accessTypes }: { accessTypes: AccessTypes }) {
+function Harness({ accessTypes }: Readonly<{ accessTypes: AccessTypes }>) {
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: convertReservationUnit(undefined),
   });

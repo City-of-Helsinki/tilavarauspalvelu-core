@@ -86,11 +86,11 @@ const PinkBox = styled(PinkBoxBase)`
   }
 `;
 
-type EditStep0WrappedProps = {
+type EditStep0WrappedProps = Readonly<{
   reservation: EditPageReservationFragment;
   reservationForm: UseFormReturn<PendingReservationFormType>;
   nextStep: () => void;
-};
+}>;
 
 // Non null assertion to simplify types
 function EditStep0Wrapped(props: EditStep0WrappedProps): React.ReactElement {
@@ -108,9 +108,11 @@ function EditStep0({
   reservationForm,
   reservationUnit,
   nextStep,
-}: EditStep0WrappedProps & {
-  reservationUnit: ReservationUnitT;
-}): React.ReactElement | null {
+}: Readonly<
+  EditStep0WrappedProps & {
+    reservationUnit: ReservationUnitT;
+  }
+>): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const activeApplicationRounds = reservationUnit.applicationRounds;
   const originalBegin = new Date(reservation.beginsAt);

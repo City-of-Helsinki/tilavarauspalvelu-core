@@ -10,10 +10,10 @@ import { WeekNavigation } from "./WeekNavigation";
 export function ReservationUnitCalendarView({
   reservationUnitOptions,
   unitPk,
-}: {
+}: Readonly<{
   reservationUnitOptions: Array<{ label: string; value: number }>;
   unitPk: number;
-}): React.ReactElement {
+}>): React.ReactElement {
   const params = useSearchParams();
   const reservationUnitPk = toNumber(params.get("reservationUnit")) ?? reservationUnitOptions[0]?.value;
   const today = formatISO(startOfDay(new Date()));

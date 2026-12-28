@@ -13,7 +13,9 @@ import { isBrowser } from "@/modules/const";
 import { getPriceSummaryString } from "@/modules/price";
 import { getReservationUnitPath } from "@/modules/urls";
 
-function StatusTag(props: Pick<SingleSearchCardFragment, "isClosed" | "firstReservableDatetime">): React.ReactElement {
+function StatusTag(
+  props: Readonly<Pick<SingleSearchCardFragment, "isClosed" | "firstReservableDatetime">>
+): React.ReactElement {
   const { t } = useTranslation();
   const { isClosed, firstReservableDatetime } = props;
 
@@ -61,9 +63,9 @@ function useConstructLink(reservationUnit: Pick<SingleSearchCardFragment, "pk">)
   return linkURL.toString();
 }
 
-interface SingleSearchCardProps {
+type SingleSearchCardProps = Readonly<{
   reservationUnit: SingleSearchCardFragment;
-}
+}>;
 
 export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();

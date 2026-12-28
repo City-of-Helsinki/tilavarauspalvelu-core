@@ -3,16 +3,18 @@ import type { Control, FieldValues, Path, UseControllerProps } from "react-hook-
 import { TextInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 
-interface SearchFilterProps {
+type SearchFilterProps = {
   name: string;
   labelKey?: string;
-}
+};
 
-interface ControlledSearchFilterProps<T extends FieldValues>
-  extends UseControllerProps<T>, Omit<SearchFilterProps, "name"> {
-  name: Path<T>;
-  control: Control<T>;
-}
+type ControlledSearchFilterProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> &
+    Omit<SearchFilterProps, "name"> & {
+      name: Path<T>;
+      control: Control<T>;
+    }
+>;
 
 export function ControlledSearchFilter<T extends FieldValues>({
   name,

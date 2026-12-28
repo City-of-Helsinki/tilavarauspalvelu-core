@@ -10,7 +10,7 @@ import { ReservationUnitSettingsSection } from "./ReservationUnitSettingsSection
 
 const CANCELLATION_RULE_OPTIONS = [{ value: 1, label: "Rule 1" }];
 
-function Harness({ overrides }: { overrides?: Partial<ReservationUnitEditFormValues> }) {
+function Harness({ overrides }: Readonly<{ overrides?: Partial<ReservationUnitEditFormValues> }>) {
   const base = convertReservationUnit(undefined);
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: { ...base, ...overrides },

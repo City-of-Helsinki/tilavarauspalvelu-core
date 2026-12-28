@@ -9,15 +9,12 @@ import { getImageSource, getMainImage } from "ui/src/modules/helpers";
 import type { ReservationUnitCardFragment } from "@gql/gql-types";
 import { getReservationUnitUrl } from "@/modules/urls";
 
-interface ReservationUnitCardProps {
+type ReservationUnitCardProps = Readonly<{
   reservationUnit: ReservationUnitCardFragment;
   unitPk: number;
-}
+}>;
 
-export function ReservationUnitCard({
-  reservationUnit,
-  unitPk,
-}: Readonly<ReservationUnitCardProps>): React.ReactElement {
+export function ReservationUnitCard({ reservationUnit, unitPk }: ReservationUnitCardProps): React.ReactElement {
   const { t } = useTranslation();
 
   const image = getMainImage(reservationUnit);

@@ -65,7 +65,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-interface CustomRenderProps extends CreateGraphQLMockProps {
+type CustomRenderProps = {
   pk?: number;
   state?: ReservationStateChoice;
   begin?: string;
@@ -75,7 +75,7 @@ interface CustomRenderProps extends CreateGraphQLMockProps {
   price?: string;
   paymentOrder?: ReservationPaymentOrderFragment & { handledPaymentDueBy: string };
   cancellable?: boolean;
-}
+} & CreateGraphQLMockProps;
 
 function customRender(
   { state, pk, begin, end, isHandled, type, price, paymentOrder, cancellable, ...mockProps }: CustomRenderProps = {

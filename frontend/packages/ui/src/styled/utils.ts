@@ -14,11 +14,11 @@ export const HR = styled.hr<{
   width: 100%;
 `;
 
-export interface AutoGridProps {
+export type AutoGridProps = {
   $minWidth?: string;
   $alignCenter?: boolean;
   $gap?: SpacingSize;
-}
+};
 
 export const AutoGrid = styled.div<AutoGridProps>`
   display: grid;

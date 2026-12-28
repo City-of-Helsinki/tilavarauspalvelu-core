@@ -22,7 +22,7 @@ function createPendingHandledPayment(): ReservationPaymentUrlFragment {
   };
 }
 
-function PaymentLink({ reservation }: { reservation: ReservationPaymentUrlFragment }): React.ReactElement {
+function PaymentLink({ reservation }: Readonly<{ reservation: ReservationPaymentUrlFragment }>): React.ReactElement {
   const paymentUrl = usePaymentUrl(reservation, "fi");
   return <a href={paymentUrl}>pay</a>;
 }

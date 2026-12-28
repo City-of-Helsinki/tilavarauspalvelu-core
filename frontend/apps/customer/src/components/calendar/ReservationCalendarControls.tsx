@@ -29,14 +29,15 @@ type CommonProps = {
   focusSlot: FocusTimeSlot;
   submitReservation: SubmitHandler<PendingReservationFormType>;
 };
-type ReservationCalendarControlsProps =
+type ReservationCalendarControlsProps = Readonly<
   | (CommonProps & {
       mode: "create";
       submitButton: React.ReactElement;
     })
   | (CommonProps & {
       mode: "edit";
-    });
+    })
+>;
 
 const ToggleButton = styled.button`
   background: var(--color-white);
@@ -96,13 +97,13 @@ function TogglerLabelContent({
   t,
   price,
   isPriceLoading,
-}: {
+}: Readonly<{
   areControlsVisible: boolean;
   togglerLabel: string;
   t: TFunction;
   price: string | null;
   isPriceLoading: boolean;
-}) {
+}>) {
   if (areControlsVisible) {
     return <div>&nbsp;</div>;
   }
@@ -247,13 +248,13 @@ function ControlledToggler({
   price,
   isPriceLoading,
   durationOptions,
-}: {
+}: Readonly<{
   form: UseFormReturn<PendingReservationFormType>;
   focusSlot: FocusTimeSlot;
   price: string | null;
   isPriceLoading: boolean;
   durationOptions: Array<{ label: string; value: number }>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t, i18n } = useTranslation();
   const { control, watch } = form;
 

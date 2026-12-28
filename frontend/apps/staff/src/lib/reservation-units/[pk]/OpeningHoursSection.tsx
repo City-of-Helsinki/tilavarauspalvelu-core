@@ -14,10 +14,10 @@ type Node = NonNullable<QueryData>;
 export function OpeningHoursSection({
   reservationUnit,
   previewUrlPrefix,
-}: {
+}: Readonly<{
   reservationUnit: Node | undefined;
   previewUrlPrefix: string;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const previewUrl = `${previewUrlPrefix}/${reservationUnit?.pk}?ru=${reservationUnit?.extUuid}#calendar`;

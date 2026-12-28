@@ -59,10 +59,10 @@ function mapParamsToForm(searchParams: ReadonlyURLSearchParams): ReservationUnit
 export function Filters({
   options,
   onChangedCriteria,
-}: {
+}: Readonly<{
   options: TagOptionsList;
   onChangedCriteria: () => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const setSearchParams = useSetSearchParams();
   const searchParams = useSearchParams();

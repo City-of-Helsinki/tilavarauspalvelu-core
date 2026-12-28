@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type GridAddress<TColumn extends string> = { column: TColumn; index: number };
 
-type UseGridNavigationProps<TColumn extends string> = {
+type UseGridNavigationProps<TColumn extends string> = Readonly<{
   columns: ReadonlyArray<TColumn>;
   /** First and last (exclusive) row index that is shown. */
   firstIndex: number;
@@ -12,7 +12,7 @@ type UseGridNavigationProps<TColumn extends string> = {
   rowsPerHour: number;
   /** The cell that holds the tab stop before anything has been focused. Defaults to the first shown cell. */
   defaultActive?: () => GridAddress<TColumn> | null;
-};
+}>;
 
 const addressKey = (column: string, index: number) => `${column}:${index}`;
 

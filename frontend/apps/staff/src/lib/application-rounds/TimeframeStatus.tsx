@@ -5,12 +5,12 @@ import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { formatDate, parseValidDateObject } from "ui/src/modules/date-utils";
 
-interface TimeframeStatusProps {
+type TimeframeStatusProps = Readonly<{
   applicationPeriodBeginsAt?: string;
   applicationPeriodEndsAt?: string;
   isResolved?: boolean;
   resolutionDate?: string;
-}
+}>;
 
 const Wrapper = styled.span`
   display: inline-flex;

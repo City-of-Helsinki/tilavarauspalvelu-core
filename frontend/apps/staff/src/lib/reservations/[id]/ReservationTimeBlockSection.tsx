@@ -35,12 +35,12 @@ const Container = styled.div`
 
 type WeekOptions = "day" | "week" | "month";
 
-type CalendarProps = {
+type CalendarProps = Readonly<{
   reservation: TimeBlockSectionFragment;
   refetch: (focusDate?: Date) => void;
   focusDate: Date;
   events: CalendarEventType[];
-};
+}>;
 
 const isInsideCalendarRange = (x: { start: Date; end: Date }) => x.end.getHours() > 6;
 

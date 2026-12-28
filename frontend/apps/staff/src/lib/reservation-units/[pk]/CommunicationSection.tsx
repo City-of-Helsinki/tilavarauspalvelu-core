@@ -38,7 +38,9 @@ const SubAccordion = styled(EditAccordion)`
   }
 `;
 
-export function CommunicationSection({ form: { control } }: { form: UseFormReturn<ReservationUnitEditFormValues> }) {
+export function CommunicationSection({
+  form: { control },
+}: Readonly<{ form: UseFormReturn<ReservationUnitEditFormValues> }>) {
   const { t } = useTranslation();
 
   // NOTE no required fields

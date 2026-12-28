@@ -5,7 +5,9 @@ import { ErrorListBox } from "ui/src/components/ErrorListBox";
 import { getTranslatedError } from "@/modules/helpers";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 
-export function ErrorInfo({ form }: { form: UseFormReturn<ReservationUnitEditFormValues> }): React.ReactElement | null {
+export function ErrorInfo({
+  form,
+}: Readonly<{ form: UseFormReturn<ReservationUnitEditFormValues> }>): React.ReactElement | null {
   const { t } = useTranslation();
 
   const {

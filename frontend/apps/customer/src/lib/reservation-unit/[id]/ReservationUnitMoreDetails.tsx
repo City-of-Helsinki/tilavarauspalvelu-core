@@ -147,7 +147,7 @@ function formatTimeSlot(slot: TimeSlotType): string {
 }
 
 // Returns an element for a weekday in the application round timetable, with up to two timespans
-function ApplicationRoundScheduleDay(props: ApplicationRoundTimeSlotFieldsFragment) {
+function ApplicationRoundScheduleDay(props: Readonly<ApplicationRoundTimeSlotFieldsFragment>) {
   const { t } = useTranslation();
   const { weekday, isClosed } = props;
   const reservableTimes = filterNonNullable(props.reservableTimes);

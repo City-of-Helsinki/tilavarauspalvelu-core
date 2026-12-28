@@ -49,11 +49,11 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-interface CustomRenderProps extends CreateGraphQLMockProps {
+type CustomRenderProps = {
   nReservationUnits?: number;
   error?: string;
   onSubmit?: (values: FormValues) => void;
-}
+} & CreateGraphQLMockProps;
 
 function customRender({
   nReservationUnits = 1,
@@ -94,13 +94,13 @@ function WrappedRender({
   nReservationUnitOptions,
   onSubmit,
   ...props
-}: {
+}: Readonly<{
   values?: FormValues["reservationUnits"];
   error?: string;
   nReservationUnitOptions: number;
   onSubmit: SubmitHandler<FormValues>;
   applicationRound: ApplicationReservationUnitListFragment;
-}): React.ReactElement {
+}>): React.ReactElement {
   const options = {
     units: [],
     equipments: [],

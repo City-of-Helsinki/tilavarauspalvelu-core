@@ -100,12 +100,12 @@ function EventGroupList({
   reservationUnit,
   type,
   refetch,
-}: {
+}: Readonly<{
   applicationSections: SectionNodeT[];
   reservationUnit: Pick<ReservationUnitNode, "pk">;
   type: AllocationApplicationSectionCardType;
   refetch: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
-}): React.ReactElement {
+}>): React.ReactElement {
   if (applicationSections.length === 0) {
     return <div>-</div>;
   }
@@ -125,7 +125,7 @@ function EventGroupList({
   );
 }
 
-type AllocationPageContentProps = {
+type AllocationPageContentProps = Readonly<{
   applicationSections: SectionNodeT[];
   reservationUnit: Pick<ReservationUnitNode, "pk">;
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
@@ -133,7 +133,7 @@ type AllocationPageContentProps = {
   relatedAllocations: Array<Pick<AllocatedTimeSlotNodeT, "dayOfTheWeek" | "beginTime" | "endTime">>;
   /** True while new data loads, after a change of the reservation unit or the filters. The props then still hold the old data. */
   isLoading: boolean;
-};
+}>;
 
 export function AllocationPageContent(props: AllocationPageContentProps): React.ReactElement {
   return (
@@ -233,9 +233,8 @@ function ApplicationSectionColumn({
   applicationSections,
   reservationUnit,
   refetchApplicationEvents,
-}: Pick<
-  AllocationPageContentProps,
-  "applicationSections" | "refetchApplicationEvents" | "reservationUnit"
+}: Readonly<
+  Pick<AllocationPageContentProps, "applicationSections" | "refetchApplicationEvents" | "reservationUnit">
 >): React.ReactElement {
   const { t } = useTranslation();
 

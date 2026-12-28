@@ -35,14 +35,16 @@ const RESERVEE_OPTIONS = [
   },
 ];
 
-interface CustomerTypeSelectorProps<T extends FieldValues> extends UseControllerProps<T> {
-  name: Path<T>;
-  control: Control<T>;
-  required?: boolean;
-  error?: string;
-  style?: React.CSSProperties;
-  className?: string;
-}
+type CustomerTypeSelectorProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    name: Path<T>;
+    control: Control<T>;
+    required?: boolean;
+    error?: string;
+    style?: React.CSSProperties;
+    className?: string;
+  }
+>;
 
 export function CustomerTypeSelector<T extends FieldValues>({
   name,

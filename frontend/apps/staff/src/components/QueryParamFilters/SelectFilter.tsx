@@ -8,14 +8,14 @@ import type { Option } from "hds-react";
 import { convertOptionToHDS, toNumber } from "ui/src/modules/helpers";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 
-type SelectFilterProps = {
+type SelectFilterProps = Readonly<{
   name: string;
   options: Readonly<Array<{ label: string; value: string | number }>>;
   sort?: boolean;
   clearable?: boolean;
   enableSearch?: boolean;
   style?: React.CSSProperties;
-};
+}>;
 
 export function SelectFilter(props: SelectFilterProps) {
   const { name, options } = props;
@@ -38,10 +38,12 @@ export function SelectFilter(props: SelectFilterProps) {
   return <BaseSelectFilter {...props} value={convertedValue} onChange={onChange} />;
 }
 
-interface BaseSelectFilterProps extends SelectFilterProps {
-  onChange: (value: string | number | null | undefined) => void;
-  value: string | number | null | undefined;
-}
+type BaseSelectFilterProps = Readonly<
+  SelectFilterProps & {
+    onChange: (value: string | number | null | undefined) => void;
+    value: string | number | null | undefined;
+  }
+>;
 function BaseSelectFilter({
   name,
   options,
@@ -91,12 +93,14 @@ function BaseSelectFilter({
   );
 }
 
-interface ControlledSelectFilterProps<T extends FieldValues>
-  extends UseControllerProps<T>, Omit<SelectFilterProps, "name"> {
-  name: Path<T>;
-  control: Control<T>;
-  enableSearch?: boolean;
-}
+type ControlledSelectFilterProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> &
+    Omit<SelectFilterProps, "name"> & {
+      name: Path<T>;
+      control: Control<T>;
+      enableSearch?: boolean;
+    }
+>;
 
 export function ControlledSelectFilter<T extends FieldValues>({
   control,

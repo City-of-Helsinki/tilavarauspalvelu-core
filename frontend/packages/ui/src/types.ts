@@ -7,9 +7,9 @@ type OptionType = {
 
 export type OptionsRecord = Record<"purpose" | "ageGroup", Readonly<OptionType[]>>;
 
-export interface CommonEnvConfig {
+export type CommonEnvConfig = {
   feedbackUrl: string;
   isConsoleLoggingEnabled: boolean;
   isErrorTriggerEnabled: boolean;
   version: string;
-}
+};

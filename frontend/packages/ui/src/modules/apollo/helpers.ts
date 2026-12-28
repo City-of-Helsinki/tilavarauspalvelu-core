@@ -16,19 +16,19 @@ import type { LocalizationLanguages } from "../urlBuilder";
 
 type ErrorCode = string;
 
-export interface ApiError {
+export type ApiError = {
   code: ErrorCode;
-}
+};
 
-export interface ValidationError extends ApiError {
+export type ValidationError = {
   message: string | null;
   field: string | null;
   validation_code: string | null;
-}
+} & ApiError;
 
-export interface OverlappingError extends ApiError {
+export type OverlappingError = {
   overlapping: Array<{ begin: string; end: string }>;
-}
+} & ApiError;
 
 export type QueryErrorT =
   | {

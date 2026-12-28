@@ -5,10 +5,10 @@ import type { ApplicationStatusChoice, Maybe } from "@gql/gql-types";
 export function ApplicationHead({
   status,
   title,
-}: {
+}: Readonly<{
   status: Maybe<ApplicationStatusChoice> | undefined;
   title: string;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <Flex $direction="row" $alignItems="flex-start" $justifyContent="space-between" $wrap="wrap">
       <H1 $noMargin>{title}</H1>

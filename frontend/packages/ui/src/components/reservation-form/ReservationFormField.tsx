@@ -11,11 +11,11 @@ import {
   RESERVATION_FIELD_MAX_TEXT_LENGTH,
 } from "./utils";
 
-type ReservationFormFieldProps = {
+type ReservationFormFieldProps = Readonly<{
   field: keyof ReservationFormValueT;
   reserveeType?: ReserveeType;
   form: UseFormReturn<ReservationFormValueT>;
-};
+}>;
 
 export function ReservationFormField({
   field,
@@ -77,14 +77,14 @@ function ReservationTextInput({
   errorText,
   isEmail,
   disabled,
-}: {
+}: Readonly<{
   label: string;
   name: keyof ReservationFormValueT;
   register: UseFormRegister<ReservationFormValueT>;
   errorText?: string;
   isEmail?: boolean;
   disabled?: boolean;
-}): React.ReactElement {
+}>): React.ReactElement {
   const id = constructReservationFieldId(name);
   return (
     <StyledTextInput

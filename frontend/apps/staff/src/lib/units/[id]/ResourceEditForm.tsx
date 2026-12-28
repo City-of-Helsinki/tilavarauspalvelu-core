@@ -10,10 +10,10 @@ import { ParentSelector } from "./ParentSelector";
 export function ResourceEditorFields({
   form,
   unitPk,
-}: {
+}: Readonly<{
   form: UseFormReturn<ResourceUpdateForm>;
   unitPk: number;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { control, formState } = form;
   const { errors } = formState;
   const { t } = useTranslation();

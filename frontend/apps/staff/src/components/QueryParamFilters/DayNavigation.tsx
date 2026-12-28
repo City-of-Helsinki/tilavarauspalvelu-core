@@ -45,9 +45,9 @@ const Btn = styled(Button)`
   padding: 0;
 `;
 
-type DayNavigationProps = {
+type DayNavigationProps = Readonly<{
   name: string;
-};
+}>;
 
 export function DayNavigation({ name }: DayNavigationProps): React.ReactElement {
   if (name.length === 0) {

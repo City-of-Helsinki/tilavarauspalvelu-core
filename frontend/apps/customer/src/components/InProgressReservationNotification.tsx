@@ -37,13 +37,13 @@ const BodyText = styled.p`
   margin: 0;
 `;
 
-type ReservationNotificationProps = {
+type ReservationNotificationProps = Readonly<{
   onDelete: () => void;
   onNext: () => void;
   reservation: ReservationNotificationFragment;
   disabled?: boolean;
   isLoading?: boolean;
-};
+}>;
 
 /// Get the time before the reservation expires
 /// handle both Payment and Initial variants

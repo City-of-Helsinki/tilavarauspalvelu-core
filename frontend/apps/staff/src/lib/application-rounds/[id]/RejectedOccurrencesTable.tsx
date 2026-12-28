@@ -15,12 +15,12 @@ import { ExternalTableLink } from "@/styled";
 const unitsTruncateLen = 23;
 const applicantTruncateLen = 20;
 
-type RejectedOccurrencesTableProps = {
+type RejectedOccurrencesTableProps = Readonly<{
   sort: string | null;
   sortChanged: (field: string) => void;
   rejectedOccurrences: RejectedOccurrencesTableElementFragment[];
   isLoading?: boolean;
-};
+}>;
 
 type RejectedOccurrencesView = {
   key: string;
@@ -139,7 +139,7 @@ export function RejectedOccurrencesTable({
   isLoading,
   sort,
   sortChanged: onSortChanged,
-}: Readonly<RejectedOccurrencesTableProps>) {
+}: RejectedOccurrencesTableProps) {
   const { t } = useTranslation();
 
   const rows = rejectedOccurrences.map((ro) => timeSlotMapper(t, ro));

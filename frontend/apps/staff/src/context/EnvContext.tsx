@@ -12,10 +12,10 @@ const EnvContext = createContext<EnvContextProps>({
 
 export const useEnvContext = (): EnvContextProps => useContext(EnvContext);
 
-type EnvContextProviderProps = {
+type EnvContextProviderProps = Readonly<{
   children: React.ReactNode;
   env: StaffEnvConfig;
-};
+}>;
 
 /// Environment context that is loaded by the SSR and set during application root initialisation
 export const EnvContextProvider: React.FC<EnvContextProviderProps> = ({

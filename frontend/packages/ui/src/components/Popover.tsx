@@ -20,14 +20,14 @@ export type PopoverTriggerProps = {
   "aria-expanded": boolean;
 };
 
-interface PopoverProps {
+type PopoverProps = Readonly<{
   /// Render the button that opens and closes the popover. Spread the props on a <button>.
   renderTrigger: (props: PopoverTriggerProps, isOpen: boolean) => React.ReactNode;
   /// Content of the popover. Use the function form to close the popover from the content.
   children: React.ReactNode | ((close: () => void) => React.ReactNode);
   /// Which edge of the trigger the panel aligns to
   align?: "start" | "end";
-}
+}>;
 
 /// Button that opens a panel below it (or above it if there is no space below).
 /// The panel is rendered in document.body with a fixed position,

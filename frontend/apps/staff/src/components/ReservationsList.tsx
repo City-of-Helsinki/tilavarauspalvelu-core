@@ -125,7 +125,7 @@ function getStatus(x: NewReservationListItem) {
   return undefined;
 }
 
-function StatusElement({ item }: { item: NewReservationListItem }) {
+function StatusElement({ item }: Readonly<{ item: NewReservationListItem }>) {
   const { t } = useTranslation("translation", {
     keyPrefix: "myUnits:ReservationSeries.Confirmation",
   });
@@ -144,10 +144,10 @@ function StatusElement({ item }: { item: NewReservationListItem }) {
   );
 }
 
-type AddNewReservationButtonProps = {
+type AddNewReservationButtonProps = Readonly<{
   reservationToCopy: ReservationToCopyFragment;
   refetch: () => void;
-};
+}>;
 
 function AddNewReservationButton({ reservationToCopy, refetch }: AddNewReservationButtonProps) {
   const { t } = useTranslation();
@@ -200,7 +200,7 @@ const formatReservationSlot = (item: NewReservationListItem) =>
   `${formatDate(item.date, { includeWeekday: true })}, ${item.startTime}-${item.endTime}`;
 
 /// Used by the ReservationSeries pages to show a list of reservations
-export function ReservationList(props: Props | ExtendedProps) {
+export function ReservationList(props: Readonly<Props | ExtendedProps>) {
   const { header, items, hasPadding, isTall } = props;
   if (items.length === 0) {
     return null;

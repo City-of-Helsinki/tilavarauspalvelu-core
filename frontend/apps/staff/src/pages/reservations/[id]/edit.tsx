@@ -39,11 +39,11 @@ function EditReservation({
   onCancel,
   reservation,
   onSuccess,
-}: {
+}: Readonly<{
   onCancel: () => void;
   reservation: ReservationType;
   onSuccess: () => void;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const reservationUnit = reservation.reservationUnit;
@@ -142,7 +142,7 @@ function EditReservation({
   );
 }
 
-function EditPage({ pk }: { pk: number }): React.ReactElement {
+function EditPage({ pk }: Readonly<{ pk: number }>): React.ReactElement {
   const { t } = useTranslation("reservation", {
     keyPrefix: "EditPage",
   });
@@ -175,7 +175,7 @@ function EditPage({ pk }: { pk: number }): React.ReactElement {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ pk, unitPk }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservations} unitPk={unitPk}>
@@ -213,11 +213,11 @@ function Wrapper({
   children,
   reservation,
   title,
-}: {
+}: Readonly<{
   title: string;
   reservation: Maybe<ReservationType> | undefined;
   children: React.ReactNode;
-}) {
+}>) {
   const { t } = useTranslation();
   const tagline = reservation ? createTagString(reservation, t) : "";
 

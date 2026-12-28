@@ -33,7 +33,7 @@ const OPEN_ALL_WEEK: TimeSelectorFragment[] = WEEKDAYS_SORTED.map((weekday, inde
   reservableTimes: [{ begin: "07:00:00", end: "00:00:00" }],
 }));
 
-interface WrapTimeSelectorProps {
+type WrapTimeSelectorProps = Readonly<{
   /** Defaults to an application with valid page 1 data. */
   application?: ApplicationMock;
   onSubmit?: (appToSave: ApplicationPage2FormValues) => Promise<void>;
@@ -48,7 +48,7 @@ interface WrapTimeSelectorProps {
   allSectionsOpeningHours?: TimeSelectorFormProps["allSectionsOpeningHours"];
   /** Called when a section's link in the error summary is followed. */
   onShowSection?: (index: number) => void;
-}
+}>;
 
 function customRender(props: WrapTimeSelectorProps = {}): ReturnType<typeof render> {
   return render(<WrapTimeSelector {...props} />);

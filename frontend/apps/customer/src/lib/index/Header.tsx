@@ -1,10 +1,10 @@
 import React from "react";
 import { H1 } from "ui/src/styled";
 
-interface HeadProps {
+type HeadProps = Readonly<{
   heading: string;
   text: string;
-}
+}>;
 
 export function Head(props: HeadProps): React.ReactElement {
   return (

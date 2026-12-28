@@ -24,11 +24,11 @@ const StyledLink = styled.button`
   }
 `;
 
-type LinkPrevProps = {
+type LinkPrevProps = Readonly<{
   route?: string;
   style?: React.CSSProperties;
   className?: string;
-};
+}>;
 
 function LinkPrevInner({ route, style, className }: LinkPrevProps): React.ReactElement {
   const { t } = useTranslation();

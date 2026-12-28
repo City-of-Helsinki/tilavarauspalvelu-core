@@ -9,11 +9,11 @@ export function AcceptTerms({
   reservationUnit,
   isTermsAccepted,
   setIsTermsAccepted,
-}: {
+}: Readonly<{
   reservationUnit: Pick<TermsOfUseFragment, "cancellationTerms" | "paymentTerms" | "serviceSpecificTerms">;
   isTermsAccepted: { space: boolean; service: boolean };
   setIsTermsAccepted: (key: "space" | "service", val: boolean) => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   const { cancellationTerms, paymentTerms, serviceSpecificTerms } = reservationUnit;
@@ -77,10 +77,10 @@ export function AcceptTerms({
 function SanitizedTerms({
   terms,
   returnEmpty,
-}: {
+}: Readonly<{
   terms: Maybe<TermsOfUseTextFieldsFragment> | undefined;
   returnEmpty?: boolean;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

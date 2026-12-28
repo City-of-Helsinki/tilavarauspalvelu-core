@@ -34,12 +34,12 @@ function getCustomerLabelProps(status: ApplicationSectionStatusChoice): StatusPr
   }
 }
 
-type ApplicationSectionStatusLabelProps = {
+type ApplicationSectionStatusLabelProps = Readonly<{
   status: ApplicationSectionStatusChoice;
   testId?: string;
   user: UserTypeChoice;
   slim?: boolean;
-};
+}>;
 
 export function ApplicationSectionStatusLabel({
   status,

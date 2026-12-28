@@ -22,11 +22,13 @@ const DateRangeFilterWrapper = styled.div`
   }
 `;
 
-interface ControlledDateRangeFilterProps<T extends FieldValues> extends Omit<UseControllerProps<T>, "name"> {
-  nameBegin: Path<T>;
-  nameEnd: Path<T>;
-  control: Control<T>;
-}
+type ControlledDateRangeFilterProps<T extends FieldValues> = Readonly<
+  Omit<UseControllerProps<T>, "name"> & {
+    nameBegin: Path<T>;
+    nameEnd: Path<T>;
+    control: Control<T>;
+  }
+>;
 
 export function ControlledDateRangeFilter<T extends FieldValues>({
   nameBegin,

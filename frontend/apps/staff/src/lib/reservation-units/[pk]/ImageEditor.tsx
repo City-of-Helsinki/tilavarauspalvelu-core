@@ -12,7 +12,7 @@ const StyledImage = styled.img`
   object-fit: cover;
 `;
 
-function RUImage({ image }: { image: ImageFormType }): React.ReactElement {
+function RUImage({ image }: Readonly<{ image: ImageFormType }>): React.ReactElement {
   // medium url seems to work when deployed but locally it's not available
   const [imageUrl, setImageUrl] = useState<string>(image.mediumUrl || image.imageUrl || "");
 
@@ -81,11 +81,11 @@ function ReservationUnitImage({
   makeIntoMainImage,
   deleteImage,
   image,
-}: {
+}: Readonly<{
   makeIntoMainImage: (pk: number) => void;
   deleteImage: (pk: number) => void;
   image: ImageFormType;
-}) {
+}>) {
   const isMain = image.imageType === ReservationUnitImageType.Main;
   const { t } = useTranslation();
   return (
@@ -107,12 +107,12 @@ function ReservationUnitImage({
   );
 }
 
-type ImageEditorProps = {
+type ImageEditorProps = Readonly<{
   images: ImageFormType[];
   setImages: (images: ImageFormType[]) => void;
   style?: React.CSSProperties;
   className?: string;
-};
+}>;
 
 export function ImageEditor({ images, setImages, style, className }: ImageEditorProps): React.ReactElement {
   const { t } = useTranslation();

@@ -23,6 +23,6 @@ export async function getCommonServerSideProps(): Promise<StaffEnvConfig> {
   };
 }
 
-export interface StaffEnvConfig extends CommonEnvConfig {
+export type StaffEnvConfig = {
   reservationUnitPreviewUrl: string;
-}
+} & CommonEnvConfig;

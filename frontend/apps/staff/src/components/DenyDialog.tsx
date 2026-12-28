@@ -85,11 +85,11 @@ const ReturnMoney = ({
   state,
   onChange,
   price,
-}: {
+}: Readonly<{
   state: ReturnAllowedState;
   onChange: (val: ReturnAllowedState) => void;
   price: number;
-}) => {
+}>) => {
   const { t } = useTranslation("translation", {
     keyPrefix: "reservation:DenyDialog.refund",
   });
@@ -129,13 +129,13 @@ type DenyVariables = {
   denyReasonPk: number | null;
 };
 
-type DialogContentProps = {
+type DialogContentProps = Readonly<{
   initialHandlingDetails: string;
   onClose: () => void;
   onReject: (vars: DenyVariables) => void;
   disabled?: boolean;
   children?: React.ReactElement;
-};
+}>;
 
 function DialogContent({
   initialHandlingDetails,
@@ -143,7 +143,7 @@ function DialogContent({
   onReject,
   disabled,
   children,
-}: Readonly<DialogContentProps>): React.ReactElement {
+}: DialogContentProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [handlingDetails, setHandlingDetails] = useState<string>(initialHandlingDetails);

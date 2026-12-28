@@ -4,13 +4,13 @@ import { useSearchParams } from "next/navigation";
 import { SearchTagContainer, SearchTag, TagResetButton } from "ui/src/styled/tags";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 
-interface SearchTagsProps {
+type SearchTagsProps = Readonly<{
   translateTag: (key: string, val: string) => string;
   hide?: Readonly<string[]>;
   defaultTags?: Readonly<Array<{ key: string; value: string | string[] }>>;
   clearButtonLabel?: string;
   clearButtonAriaLabel?: string;
-}
+}>;
 
 /// Creates tags from the search params (uses react-router-dom)
 /// @param translateTag callback to format the tag
@@ -22,7 +22,7 @@ export function SearchTags({
   defaultTags = [],
   clearButtonLabel,
   clearButtonAriaLabel,
-}: Readonly<SearchTagsProps>): React.ReactElement {
+}: SearchTagsProps): React.ReactElement {
   const { t } = useTranslation();
   const params = useSearchParams();
   const setParams = useSetSearchParams();

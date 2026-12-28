@@ -4,12 +4,14 @@ import { useTranslation } from "next-i18next/pages";
 import { ControlledNumberInput } from "ui/src/components/form";
 import { getTranslatedError } from "@/modules/helpers";
 
-interface ControlledNumberFilterProps<T extends FieldValues> extends UseControllerProps<T> {
-  name: Path<T>;
-  control: Control<T>;
-  isInteger: boolean;
-  deps?: Array<FieldPath<T>>;
-}
+type ControlledNumberFilterProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    name: Path<T>;
+    control: Control<T>;
+    isInteger: boolean;
+    deps?: Array<FieldPath<T>>;
+  }
+>;
 
 export function ControlledNumberFilter<T extends FieldValues>({
   name,

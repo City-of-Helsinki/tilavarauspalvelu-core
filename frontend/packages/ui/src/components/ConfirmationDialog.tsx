@@ -3,7 +3,7 @@ import { Button, ButtonVariant, Dialog, IconAlertCircleFill, IconQuestionCircle 
 import { useTranslation } from "next-i18next/pages";
 import { filterEmpty } from "../modules/helpers";
 
-type ConfirmationDialogProps = {
+type ConfirmationDialogProps = Readonly<{
   acceptLabel?: string;
   acceptIcon?: React.ReactNode;
   cancelLabel?: string;
@@ -15,7 +15,7 @@ type ConfirmationDialogProps = {
   isOpen: boolean;
   variant?: "danger" | "primary";
   testId?: string;
-};
+}>;
 
 export function ConfirmationDialog(props: ConfirmationDialogProps): React.ReactElement | null {
   const { onAccept, onCancel, acceptIcon, variant, isOpen, testId: testIdOrig } = props;
