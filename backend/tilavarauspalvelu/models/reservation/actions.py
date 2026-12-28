@@ -6,7 +6,6 @@ from django.conf import settings
 from django.db import transaction
 from django.utils.translation import pgettext
 from icalendar import Calendar, Event, Timezone, TimezoneDaylight, TimezoneStandard
-from rest_framework.exceptions import ValidationError
 
 from tilavarauspalvelu.enums import (
     CalendarProperty,
@@ -19,7 +18,12 @@ from tilavarauspalvelu.enums import (
     TimezoneProperty,
     TimezoneRuleProperty,
 )
-from tilavarauspalvelu.exceptions import MissingValueError, UnhandledChoiceError
+from tilavarauspalvelu.exceptions import (
+    InvalidPaymentTypeError,
+    MissingValueError,
+    ReservationOrderCreationError,
+    UnhandledChoiceError,
+)
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.helpers import (
     create_mock_verkkokauppa_order,
@@ -30,7 +34,6 @@ from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import 
 from tilavarauspalvelu.models import ApplicationSection, PaymentOrder, Reservation
 from tilavarauspalvelu.services.pricing.price_lines import set_price_line_taxes
 from tilavarauspalvelu.translation import get_attr_by_language, get_translated
-from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_date_of, local_datetime
 
 if TYPE_CHECKING:
@@ -286,7 +289,7 @@ class ReservationActions:
     def create_payment_order_paid_online(self, payment_type: PaymentType) -> PaymentOrder:
         if payment_type not in PaymentType.requires_verkkokauppa:
             msg = f"Payment type {payment_type!r} cannot be paid online"
-            raise ValidationError(msg)
+            raise InvalidPaymentTypeError(msg)
 
         verkkokauppa_order = self.create_order_in_verkkokauppa()
 
@@ -327,7 +330,7 @@ class ReservationActions:
     ) -> PaymentOrder:
         if payment_type not in PaymentType.types_that_can_be_pending:
             msg = f"Payment type {payment_type!r} cannot have a pending payment order"
-            raise ValidationError(msg)
+            raise InvalidPaymentTypeError(msg)
 
         return PaymentOrder.objects.create(
             payment_type=payment_type,
@@ -346,7 +349,7 @@ class ReservationActions:
         Set the tax percentages of the price lines from the rates on the date of sale,
         and the tax amounts of the payment order from them.
 
-        :raises ValidationError: If a tax level of a price line has no rate on the date.
+        :raises TaxLevelHasNoRateError: If a tax level of a price line has no rate on the date.
         """
         payment_order = self.reservation.payment_order
 
@@ -358,6 +361,12 @@ class ReservationActions:
             payment_order.save(update_fields=["price_net", "price_vat"])
 
     def create_order_in_verkkokauppa(self) -> Order:
+        """
+        Create the webshop order with which the user pays this reservation.
+
+        :raises ReservationOrderCreationError: If the webshop did not create the order.
+        :raises TaxLevelHasNoRateError: If a tax level of a price line has no rate today.
+        """
         # The tax of the sale is the rate on the order date.
         set_price_line_taxes(reservation=self.reservation, on_date=local_date())
 
@@ -378,7 +387,7 @@ class ReservationActions:
             sentry_msg = "Creating order in Verkkokauppa failed"
             SentryLogger.log_exception(err, details=sentry_msg, reservation_id=self.reservation.pk)
             msg = "Upstream service call failed. Unable to confirm the reservation."
-            raise ValidationError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from err
+            raise ReservationOrderCreationError(msg) from err
 
     def set_price_line_payment_products(self) -> None:
         """

@@ -11,7 +11,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, PaymentType, ReservationStateChoice
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import MissingValueError, TaxLevelHasNoRateError
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraNotFoundError
@@ -174,7 +174,10 @@ class ReservationApproveSerializer(NestingModelSerializer[Reservation, Reservati
             # A webshop payment uses the tax rates of the date of sale.
             # Other payments keep the tax rates from the date the reservation was created.
             if validated_data.get("payment_type") in PaymentType.requires_verkkokauppa:
-                set_price_line_taxes(reservation=self.instance, on_date=local_date())
+                try:
+                    set_price_line_taxes(reservation=self.instance, on_date=local_date())
+                except TaxLevelHasNoRateError as error:
+                    raise ValidationError(str(error), code=error_codes.TAX_LEVEL_HAS_NO_RATE) from error
 
             if settings.PAYMENT_ORDERS_FOR_HANDLED_RESERVATIONS_ENABLED:
                 self.create_payment_order_if_required(validated_data)

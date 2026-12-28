@@ -45,6 +45,10 @@ class HaukiConfigurationError(ExternalServiceError):
     """Hauki API settings are not configured correctly"""
 
 
+class InvalidPaymentTypeError(Exception):
+    """Error when a payment order cannot be created with the given payment type"""
+
+
 class InvalidPriceError(Exception):
     """Error when a value that is not a number is formatted as a price"""
 
@@ -65,6 +69,10 @@ class ApplicationRoundPricingGroupsMixedError(PriceCalculationError):
     """Error when only some reservation units of an application round have a pricing group"""
 
 
+class ReservationOrderCreationError(Exception):
+    """Error when the webshop order for a reservation cannot be created"""
+
+
 class ReservableTimeSpanClientError(Exception):
     """Error in reservable time span client"""
 
@@ -75,6 +83,10 @@ class ReservableTimeSpanClientValueError(ReservableTimeSpanClientError):
 
 class ReservableTimeSpanClientNothingToDoError(ReservableTimeSpanClientError):
     """Error in reservable time span client when there is nothing to do"""
+
+
+class TaxLevelHasNoRateError(Exception):
+    """Error when a tax level has no rate on a date"""
 
 
 class TimeSpanElementError(Exception):

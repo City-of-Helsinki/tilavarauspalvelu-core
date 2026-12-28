@@ -21,6 +21,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CreateOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import PaymentOrder
+from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date, local_datetime
 
 from tests.factories import (
@@ -405,10 +406,35 @@ def test_reservation__confirm__does_not_save_when_api_call_fails(graphql: GraphQ
 
     assert response.error_message() == "Mutation was unsuccessful."
     assert response.field_error_messages() == ["Upstream service call failed. Unable to confirm the reservation."]
+    assert response.field_error_codes() == [error_codes.UPSTREAM_CALL_FAILED]
 
     reservation.refresh_from_db()
     assert reservation.state == ReservationStateChoice.CREATED
     assert PaymentOrder.objects.count() == 0
+
+
+@freeze_time(local_datetime(2024, 1, 1, 12))
+@patch_method(VerkkokauppaAPIClient.create_order)
+def test_reservation__confirm__paid_in_webshop__tax_level_has_no_rate_today(graphql: GraphQLClient) -> None:
+    tax_level = TaxLevelFactory.create(name="Yleinen", rates__percentage=Decimal("25.5"))
+    reservation = ReservationFactory.create_for_confirmation(
+        reservation_unit__payment_type=PaymentType.ONLINE,
+        price_lines__tax_level=tax_level,
+    )
+    tax_level.rates.update(begins=local_date(2024, 1, 2))
+
+    graphql.login_with_superuser()
+    data = get_confirm_data(reservation)
+    response = graphql(CONFIRM_MUTATION, input_data=data)
+
+    assert response.error_message() == "Mutation was unsuccessful."
+    assert response.field_error_messages() == ["Tax level 'Yleinen' has no rate on 2024-01-01"]
+    assert response.field_error_codes() == [error_codes.TAX_LEVEL_HAS_NO_RATE]
+
+    reservation.refresh_from_db()
+    assert reservation.state == ReservationStateChoice.CREATED
+    assert PaymentOrder.objects.exists() is False
+    assert as_mock(VerkkokauppaAPIClient.create_order).called is False
 
 
 @patch_method(VerkkokauppaAPIClient.create_order)

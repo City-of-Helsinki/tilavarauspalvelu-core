@@ -28,7 +28,12 @@ from tilavarauspalvelu.enums import (
     PaymentType,
     ReservationStateChoice,
 )
-from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
+from tilavarauspalvelu.exceptions import (
+    ApplicationSubscriptionOrderCreationError,
+    MissingValueError,
+    ReservationOrderCreationError,
+    TaxLevelHasNoRateError,
+)
 from tilavarauspalvelu.integrations.opening_hours.hauki_link_generator import generate_hauki_link
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import (
@@ -483,13 +488,13 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
     # The tax rate can change between the approval and the payment.
     try:
         reservation.actions.set_taxes_of_sale(on_date=local_date())
-    except DRFValidationError as error:
+    except TaxLevelHasNoRateError as error:
         msg = "The tax level of the reservation has no tax rate in effect today"
         raise ValidationError(msg, code="TAX_LEVEL_HAS_NO_RATE") from error
 
     try:
         verkkokauppa_order = reservation.actions.create_order_in_verkkokauppa()
-    except DRFValidationError as error:
+    except (ReservationOrderCreationError, TaxLevelHasNoRateError) as error:
         msg = "Payment for reservation could not be created in verkkokauppa"
         raise ValidationError(msg, code="RESERVATION_PAYMENT_CREATION_FAILED") from error
 

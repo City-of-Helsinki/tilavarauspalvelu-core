@@ -1,15 +1,16 @@
 from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField
+from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
 
 from tilavarauspalvelu.enums import AccessType, PaymentType, ReservationStateChoice
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import MissingValueError, ReservationOrderCreationError, TaxLevelHasNoRateError
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation
 from tilavarauspalvelu.services.pricing.price_lines import set_price_line_taxes
-from tilavarauspalvelu.typing import ReservationConfirmData
+from tilavarauspalvelu.typing import ReservationConfirmData, error_codes
 from utils.date_utils import local_date, local_datetime
 from utils.external_service.errors import ExternalServiceError
 
@@ -71,17 +72,24 @@ class ReservationConfirmSerializer(NestingModelSerializer[Reservation, Reservati
     def update(self, instance: Reservation, validated_data: ReservationConfirmData) -> Reservation:
         state = validated_data["state"]
 
-        # A webshop payment uses the tax rates of the date of sale.
-        # Set them before the payment order, so that it gets the right tax amounts.
-        if validated_data["payment_type"] in PaymentType.requires_verkkokauppa:
-            set_price_line_taxes(reservation=self.instance, on_date=local_date())
+        try:
+            # A webshop payment uses the tax rates of the date of sale.
+            # Set them before the payment order, so that it gets the right tax amounts.
+            if validated_data["payment_type"] in PaymentType.requires_verkkokauppa:
+                set_price_line_taxes(reservation=self.instance, on_date=local_date())
 
-        if self.instance.total_price_net > 0 and state.should_create_payment_order:
-            payment_type = validated_data["payment_type"]
-            if payment_type is None:
-                msg = "The validation sets the payment type."
-                raise MissingValueError(msg)
-            self.instance.actions.create_payment_order_paid_immediately(payment_type=payment_type)
+            if self.instance.total_price_net > 0 and state.should_create_payment_order:
+                payment_type = validated_data["payment_type"]
+                if payment_type is None:
+                    msg = "The validation sets the payment type."
+                    raise MissingValueError(msg)
+
+                self.instance.actions.create_payment_order_paid_immediately(payment_type=payment_type)
+
+        except ReservationOrderCreationError as error:
+            raise ValidationError(str(error), code=error_codes.UPSTREAM_CALL_FAILED) from error
+        except TaxLevelHasNoRateError as error:
+            raise ValidationError(str(error), code=error_codes.TAX_LEVEL_HAS_NO_RATE) from error
 
         super().update(instance=instance, validated_data=validated_data)
 

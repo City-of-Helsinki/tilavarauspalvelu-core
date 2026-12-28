@@ -44,4 +44,5 @@ def external_service_errors_as_validation_errors(*, code: str) -> Generator[None
     try:
         yield
     except ExternalServiceError as error:
-        raise ValidationError(str(error), code=code) from error
+        # Only the API serializers use this function.
+        raise ValidationError(str(error), code=code) from error  # review-lint: ignore[drf-validation-error] API only.
