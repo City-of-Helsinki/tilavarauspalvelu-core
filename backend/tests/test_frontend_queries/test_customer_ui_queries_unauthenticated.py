@@ -570,7 +570,8 @@ def test_frontend_queries__customer_ui__ApplicationPage1__unauthenticated(graphq
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.has_errors is False, response.errors
+    assert response.json["data"]["application"] is None
 
 
 def test_frontend_queries__customer_ui__ApplicationPage2__unauthenticated(graphql: GraphQLClient) -> None:
@@ -606,7 +607,7 @@ def test_frontend_queries__customer_ui__ApplicationPage2__unauthenticated(graphq
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.json == {"data": {"application": None}}
 
 
 def test_frontend_queries__customer_ui__ApplicationPage3__unauthenticated(graphql: GraphQLClient) -> None:
@@ -642,7 +643,7 @@ def test_frontend_queries__customer_ui__ApplicationPage3__unauthenticated(graphq
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.json == {"data": {"application": None}}
 
 
 def test_frontend_queries__customer_ui__ApplicationPage4__unauthenticated(graphql: GraphQLClient) -> None:
@@ -678,7 +679,7 @@ def test_frontend_queries__customer_ui__ApplicationPage4__unauthenticated(graphq
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.json == {"data": {"application": None}}
 
 
 def test_frontend_queries__customer_ui__ApplicationReservationSeries__unauthenticated(graphql: GraphQLClient) -> None:
@@ -724,7 +725,7 @@ def test_frontend_queries__customer_ui__ApplicationReservations__unauthenticated
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.json == {"data": {"application": None}}
 
 
 def test_frontend_queries__customer_ui__ApplicationSectionCancel__unauthenticated(graphql: GraphQLClient) -> None:
@@ -746,7 +747,7 @@ def test_frontend_queries__customer_ui__ApplicationSectionCancel__unauthenticate
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.json == {"data": {"applicationSection": None}}
 
 
 def test_frontend_queries__customer_ui__ApplicationSectionView__unauthenticated(graphql: GraphQLClient) -> None:
@@ -827,7 +828,7 @@ def test_frontend_queries__customer_ui__ApplicationView__unauthenticated(graphql
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.json == {"data": {"application": None}}
 
 
 def test_frontend_queries__customer_ui__Applications__unauthenticated(graphql: GraphQLClient) -> None:

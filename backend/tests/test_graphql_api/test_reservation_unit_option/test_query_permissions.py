@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from graphene_django_extensions.testing import build_query
+from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import UserRoleChoice
 
@@ -99,3 +101,14 @@ def test_reservation_unit_option__query__perms__regular_user(graphql: GraphQLCli
 
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 0
+
+
+def test_reservation_unit_option__query__perms__anonymous_user__through_application(graphql: GraphQLClient) -> None:
+    application = ApplicationFactory.create_in_status_handled()
+
+    global_id = to_global_id("ApplicationNode", application.pk)
+    fields = "pk applicationSections { reservationUnitOptions { pk } }"
+    query = build_query("application", fields=fields, id=global_id)
+    response = graphql(query)
+
+    assert response.json == {"data": {"application": None}}
