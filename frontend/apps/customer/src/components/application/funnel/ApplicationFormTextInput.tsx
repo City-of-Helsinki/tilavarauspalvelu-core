@@ -25,13 +25,13 @@ export function ApplicationFormTextInput({
   label,
   disabled,
   maxLength,
-}: {
+}: Readonly<{
   name: TextFields;
   // The default label comes from the field name
   label?: string;
   disabled?: boolean;
   maxLength?: number;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const { control, getFieldState, formState } = useFormContext<ApplicationPage3FormValues>();
   // NOTE getFieldState does not update unless we extract formState also

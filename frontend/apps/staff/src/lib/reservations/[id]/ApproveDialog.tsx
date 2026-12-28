@@ -26,13 +26,13 @@ const ActionButtons = styled(Dialog.ActionButtons)`
   justify-content: end;
 `;
 
-type ApproveDialogProps = {
+type ApproveDialogProps = Readonly<{
   reservation: ApprovalDialogFieldsFragment;
   onClose: () => void;
   onAccept: () => void;
   isFree?: boolean;
   focusAfterCloseRef?: React.RefObject<HTMLElement>;
-};
+}>;
 
 const DialogContent = ({ reservation, onClose, onAccept }: ApproveDialogProps) => {
   const { t } = useTranslation();

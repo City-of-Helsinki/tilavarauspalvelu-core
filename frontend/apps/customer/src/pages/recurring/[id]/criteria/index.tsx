@@ -23,7 +23,7 @@ import { createApolloClient } from "@/modules/apolloClient";
 import { getApplicationRoundPath, seasonalPrefix } from "@/modules/urls";
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type CriteriaProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type CriteriaProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 const ContentWrapper = styled.div`
   display: grid;
@@ -51,7 +51,7 @@ const ContentWrapper = styled.div`
   }
 `;
 
-function Criteria({ applicationRound }: Readonly<CriteriaProps>): React.ReactElement | null {
+function Criteria({ applicationRound }: CriteriaProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const name = getTranslation(applicationRound, "name", lang);

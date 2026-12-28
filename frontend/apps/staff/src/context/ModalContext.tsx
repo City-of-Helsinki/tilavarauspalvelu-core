@@ -14,9 +14,9 @@ const ModalContext = createContext<ModalContextProps>({
 
 export const useModal = (): ModalContextProps => useContext(ModalContext);
 
-type ModalContextProviderProps = {
+type ModalContextProviderProps = Readonly<{
   children: React.ReactNode;
-};
+}>;
 
 export const ModalContextProvider: React.FC<ModalContextProviderProps> = ({ children }: ModalContextProviderProps) => {
   const [modalContent, setModalContent] = useState<{

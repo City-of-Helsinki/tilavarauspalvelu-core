@@ -122,7 +122,7 @@ function transformPriorityFilter(values: string[]): Priority[] {
 
 export function useGetFilterSearchParams({
   unitOptions = [],
-}: { unitOptions?: Array<{ label: string; value: number }> } = {}) {
+}: Readonly<{ unitOptions?: Array<{ label: string; value: number }> }> = {}) {
   // Process search params from the URL to get filter values used in the application review data loaders
   const searchParams = useSearchParams();
 

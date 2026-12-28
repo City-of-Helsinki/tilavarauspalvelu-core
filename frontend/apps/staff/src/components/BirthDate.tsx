@@ -45,13 +45,14 @@ function getUser(d: ReservationDateOfBirthQuery | ApplicationDateOfBirthQuery | 
   return null;
 }
 
-type BirthDateProps =
+type BirthDateProps = Readonly<
   | {
       reservationPk: number;
     }
   | {
       applicationPk: number;
-    };
+    }
+>;
 
 /// Component for toggling the visibility of the user's birth date
 /// Queries through reservation or application because of permission checks (most users are not allowed query users api)

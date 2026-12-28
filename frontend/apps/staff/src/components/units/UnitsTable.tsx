@@ -10,13 +10,13 @@ import { truncate } from "@/modules/helpers";
 import { getMyUnitUrl, getUnitUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-type UnitsTableProps = {
+type UnitsTableProps = Readonly<{
   sort: string;
   sortChanged: (field: string) => void;
   units: UnitTableElementFragment[];
   isMyUnits?: boolean;
   isLoading?: boolean;
-};
+}>;
 
 type ColumnType = {
   headerName: string;

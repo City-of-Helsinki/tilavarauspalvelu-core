@@ -5,7 +5,7 @@ import styled from "styled-components";
 import { breakpoints } from "ui/src/modules/const";
 import { Flex, toggleButtonCss, truncatedText } from "ui/src/styled";
 
-type AccordionWithIconsProps = {
+type AccordionWithIconsProps = Readonly<{
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   initiallyOpen?: boolean;
@@ -17,7 +17,7 @@ type AccordionWithIconsProps = {
   }>;
   id?: string;
   shouldScrollIntoView?: boolean;
-};
+}>;
 
 const Heading = styled.h2<{ as: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" }>`
   grid-column: 1 / -2;

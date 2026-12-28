@@ -17,9 +17,11 @@ const NotesBox = styled.div`
   }
 `;
 
-interface NotesWhenApplyingProps extends React.HTMLAttributes<HTMLDivElement> {
-  applicationRound: Pick<ApplicationRoundNode, "notesWhenApplyingFi" | "notesWhenApplyingSv" | "notesWhenApplyingEn">;
-}
+type NotesWhenApplyingProps = Readonly<
+  React.HTMLAttributes<HTMLDivElement> & {
+    applicationRound: Pick<ApplicationRoundNode, "notesWhenApplyingFi" | "notesWhenApplyingSv" | "notesWhenApplyingEn">;
+  }
+>;
 
 export function NotesWhenApplying({ applicationRound, ...rest }: NotesWhenApplyingProps) {
   const { t, i18n } = useTranslation();

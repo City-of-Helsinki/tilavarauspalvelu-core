@@ -36,17 +36,17 @@ const ToggleButton = styled.button`
   ${toggleButtonCss}
 `;
 
-interface Item {
+type Item = {
   name: string;
   disabled?: boolean;
   onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
-}
+};
 
-interface PopupMenuProps {
+type PopupMenuProps = Readonly<{
   items: Readonly<Item[]>;
   style?: React.CSSProperties;
   className?: string;
-}
+}>;
 
 export function PopupMenu({ items, style, className }: PopupMenuProps): React.ReactElement {
   const { t } = useTranslation();

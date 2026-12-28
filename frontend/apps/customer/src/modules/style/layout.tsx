@@ -12,11 +12,11 @@ export function JustForMobile({
   children,
   customBreakpoint = breakpoints.m,
   style,
-}: {
+}: Readonly<{
   children: React.ReactNode;
   customBreakpoint?: string;
   style?: React.CSSProperties;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <MobileWrapper $breakpoint={customBreakpoint} style={style}>
       {children}
@@ -34,11 +34,11 @@ export function JustForDesktop({
   children,
   customBreakpoint = breakpoints.m,
   style,
-}: {
+}: Readonly<{
   children: React.ReactNode;
   customBreakpoint?: string;
   style?: React.CSSProperties;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <DesktopWrapper $breakpoint={customBreakpoint} style={style}>
       {children}

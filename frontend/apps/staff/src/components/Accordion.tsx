@@ -92,7 +92,7 @@ export function Accordion({
   className,
   style,
   ...rest
-}: {
+}: Readonly<{
   heading: string;
   initiallyOpen?: boolean;
   forceOpen?: boolean;
@@ -101,7 +101,7 @@ export function Accordion({
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
-}): React.ReactElement {
+}>): React.ReactElement {
   const [accordionOpenState, toggleOpenState] = useState(initiallyOpen);
 
   const { t } = useTranslation();

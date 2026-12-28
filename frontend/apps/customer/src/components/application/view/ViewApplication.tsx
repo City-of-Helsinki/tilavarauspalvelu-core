@@ -7,10 +7,10 @@ import { ApplicationSection, ApplicationSectionHeader, StyledNotification } from
 import { ApplicantInfoPreview } from "./ApplicantInfoPreview";
 import { ApplicationSectionList } from "./ApplicationSectionList";
 
-type ViewApplicationProps = {
+type ViewApplicationProps = Readonly<{
   application: ApplicationViewFragment;
   children: React.ReactElement;
-};
+}>;
 
 export function ViewApplication({ application, children }: ViewApplicationProps): React.ReactElement {
   const { t } = useTranslation();

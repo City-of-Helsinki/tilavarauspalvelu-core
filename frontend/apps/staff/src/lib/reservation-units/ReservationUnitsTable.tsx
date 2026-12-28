@@ -18,14 +18,14 @@ import { truncate } from "@/modules/helpers";
 import { getOpeningHoursUrl, getReservationUnitUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-type ReservationUnitsTableProps = {
+type ReservationUnitsTableProps = Readonly<{
   sort: string;
   sortChanged: (field: string) => void;
   reservationUnits: ReservationUnitTableElementFragment[];
   isLoading?: boolean;
   selectedRows: SelectedRow[];
   setSelectedRows: Dispatch<SetStateAction<SelectedRow[]>>;
-};
+}>;
 
 const getColConfig = (t: TFunction) => [
   {
@@ -127,9 +127,9 @@ export function ReservationUnitsTable({
   );
 }
 
-type ActionButtonsProps = {
+type ActionButtonsProps = Readonly<{
   selectedRows: SelectedRow[];
-};
+}>;
 function ActionButtons({ selectedRows }: ActionButtonsProps): React.ReactElement {
   const { t } = useTranslation();
 

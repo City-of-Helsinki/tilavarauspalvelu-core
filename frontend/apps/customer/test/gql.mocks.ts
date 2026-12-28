@@ -9,7 +9,7 @@ import type { CurrentUserQuery, OptionsQuery } from "@gql/gql-types";
 import { createApplicationMutationMocks } from "./application.mocks";
 import { createSearchQueryMocks } from "./search.mocks";
 import { createOptionQueryMock } from "./test.gql.utils";
-import type { ICreateGraphQLMock, CreateGraphQLMockProps, CreateGraphQLMocksReturn } from "./test.gql.utils";
+import type { CreateGraphQLMockProps, CreateGraphQLMocksReturn } from "./test.gql.utils";
 
 export function createGraphQLMocks({
   noUser = false,
@@ -23,9 +23,9 @@ export function createGraphQLMocks({
   ];
 }
 
-interface CurrentUserQueryMocksProps extends ICreateGraphQLMock {
+type CurrentUserQueryMocksProps = {
   noUser: boolean;
-}
+};
 
 function createCurrentUserQueryMocks({ noUser }: CurrentUserQueryMocksProps): CreateGraphQLMocksReturn {
   const CurrentUserMock: CurrentUserQuery = {

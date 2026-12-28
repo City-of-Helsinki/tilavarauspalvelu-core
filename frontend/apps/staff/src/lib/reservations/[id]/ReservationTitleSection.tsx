@@ -20,7 +20,7 @@ type ReservationTitleSectionProps = Readonly<{
   noMargin?: boolean;
 }>;
 
-function useApplicationLink({ reservation }: { reservation: ReservationTitleSectionFieldsFragment }) {
+function useApplicationLink({ reservation }: Readonly<{ reservation: ReservationTitleSectionFieldsFragment }>) {
   const { t } = useTranslation();
 
   // User can view the Reservation without access to the Application

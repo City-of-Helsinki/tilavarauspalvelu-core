@@ -30,10 +30,10 @@ function nameLike(base: string): RegExp {
 function Harness({
   taxLevel,
   overrides = {},
-}: {
+}: Readonly<{
   taxLevel?: number;
   overrides?: Partial<ReservationUnitEditFormValues>;
-}) {
+}>) {
   const defaultValues = { ...convertReservationUnit(undefined), ...overrides };
   if (taxLevel != null) {
     defaultValues.pricings = defaultValues.pricings.map((p) => ({ ...p, taxLevel }));
@@ -50,7 +50,7 @@ function Harness({
 }
 
 /// Like the editor page, the form gets the saved prices after the first render
-function LateDataHarness({ pricings }: { pricings: ReservationUnitEditFormValues["pricings"] }) {
+function LateDataHarness({ pricings }: Readonly<{ pricings: ReservationUnitEditFormValues["pricings"] }>) {
   const form = useForm<ReservationUnitEditFormValues>({ defaultValues: convertReservationUnit(undefined) });
   const { reset } = form;
   useEffect(() => {

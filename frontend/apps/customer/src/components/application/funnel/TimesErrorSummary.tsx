@@ -60,14 +60,14 @@ const SectionList = styled.ul`
 
 const timesFieldName = (index: number) => `applicationSections.${index}.suitableTimeRanges` as const;
 
-type TimesErrorSummaryProps = {
+type TimesErrorSummaryProps = Readonly<{
   /** `sectionOpeningHours` of every section, by section index, to name the times outside them. */
   allSectionsOpeningHours: ReadonlyArray<ReadonlyArray<Readonly<TimeSelectorFragment>>>;
   /** Shows the section, e.g. opens its accordion and moves focus to it, when the user follows its link. */
   onShowSection: (index: number) => void;
   /** The id of a section's element, which its link points to. */
   getSectionId: (index: number) => string;
-};
+}>;
 
 /**
  * The suitable time errors of every application section, listed by section with a link to it. The page can only be
@@ -77,7 +77,7 @@ export function TimesErrorSummary({
   allSectionsOpeningHours,
   onShowSection,
   getSectionId,
-}: Readonly<TimesErrorSummaryProps>): React.ReactElement | null {
+}: TimesErrorSummaryProps): React.ReactElement | null {
   const { t } = useTranslation();
   const { control, getFieldState, trigger } = useFormContext<ApplicationPage2FormValues>();
   const sectionList = useWatch({ name: "applicationSections", control }) ?? [];

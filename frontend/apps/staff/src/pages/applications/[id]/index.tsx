@@ -85,7 +85,7 @@ const DeclinedTag = styled(Tag)`
   }
 `;
 
-const KV = ({ k, v, dataId }: { k: string; v?: string; dataId?: string }): React.ReactElement => (
+const KV = ({ k, v, dataId }: Readonly<{ k: string; v?: string; dataId?: string }>): React.ReactElement => (
   <div key={k}>
     <span id={k}>{k}</span>:{" "}
     <Value aria-labelledby={k} data-testid={dataId}>
@@ -126,11 +126,11 @@ function RejectOptionButton({
   option,
   isChangeAllowed,
   refetch,
-}: {
+}: Readonly<{
   option: ReservationUnitOptionFieldsFragment;
   isChangeAllowed: boolean;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
-}) {
+}>) {
   const [mutation, { loading }] = useRejectRestMutation();
   const units = [option.reservationUnit?.unit?.pk ?? 0];
 
@@ -194,11 +194,11 @@ function RejectAllOptionsButton({
   section,
   isChangeAllowed,
   refetch,
-}: {
+}: Readonly<{
   section: ApplicationPageSectionFragment;
   isChangeAllowed: boolean;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
-}) {
+}>) {
   const { t } = useTranslation();
   const units = filterNonNullable(section.reservationUnitOptions.map((x) => x.reservationUnit?.unit?.pk));
   const { hasPermission } = useCheckPermission({
@@ -283,9 +283,9 @@ const TimeSection = styled.div`
   }
 `;
 
-interface DataType extends ReservationUnitOptionFieldsFragment {
+type DataType = {
   index: number;
-}
+} & ReservationUnitOptionFieldsFragment;
 
 type ColumnType = {
   key: string;
@@ -331,11 +331,11 @@ function ReservationUnitOptionsSection({
   section,
   refetch,
   isChangeAllowed,
-}: {
+}: Readonly<{
   section: Pick<ApplicationPageSectionFragment, "reservationUnitOptions">;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
   isChangeAllowed: boolean;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const cols: ColumnType[] = [
@@ -396,11 +396,11 @@ function ApplicationSectionDetails({
   section,
   application,
   refetch,
-}: {
+}: Readonly<{
   section: ApplicationPageSectionFragment;
   application: ApplicationPageFieldsFragment;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   const isSportsForm = application.applicationRound.applicationForm === ApplicationFormType.SportsForm;
@@ -473,10 +473,10 @@ function ApplicationSectionDetails({
 function RejectApplicationButton({
   application,
   refetch,
-}: {
+}: Readonly<{
   application: ApplicationPageFieldsFragment;
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t } = useTranslation();
   const units = filterNonNullable(
     application.applicationSections?.flatMap((section) =>
@@ -712,7 +712,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type ApplicationPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ApplicationPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export async function getServerSideProps({ locale, query }: GetServerSidePropsContext) {
   const pk = toNumber(ignoreMaybeArray(query.id));

@@ -3,14 +3,14 @@ import { StatusLabel as HDSStatusLabel } from "hds-react";
 import styled from "styled-components";
 import type { StatusLabelType as HDSStatusLabelType } from "hds-react";
 
-type StatusLabelProps = {
+type StatusLabelProps = Readonly<{
   type: StatusLabelType;
   icon?: React.ReactElement;
   slim?: boolean;
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
-};
+}>;
 
 const ColoredLabel = styled(HDSStatusLabel)<{
   $type: StatusLabelType;
@@ -39,13 +39,7 @@ const ColoredLabel = styled(HDSStatusLabel)<{
  * @param {React.ReactNode} children - Label text
  * @returns {React.ReactElement} - Rendered StatusLabel component
  */
-export function StatusLabel({
-  type,
-  icon,
-  slim = false,
-  children,
-  ...rest
-}: Readonly<StatusLabelProps>): React.ReactElement {
+export function StatusLabel({ type, icon, slim = false, children, ...rest }: StatusLabelProps): React.ReactElement {
   return (
     <ColoredLabel
       {...rest}

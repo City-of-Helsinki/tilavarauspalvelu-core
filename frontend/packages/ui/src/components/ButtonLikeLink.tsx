@@ -4,7 +4,7 @@ import styled, { css } from "styled-components";
 import { fontMedium, ButtonCss } from "../styled";
 import type { ButtonStyleProps } from "../styled";
 
-type ButtonLikeLinkProps = {
+type ButtonLikeLinkProps = Readonly<{
   href: string;
   children: React.ReactNode;
   target?: "_blank" | "_self";
@@ -20,7 +20,7 @@ type ButtonLikeLinkProps = {
   size?: "normal" | "large";
   width?: "full" | "auto";
   dataTestId?: string;
-};
+}>;
 
 const buttonStyles = css`
   ${ButtonCss}

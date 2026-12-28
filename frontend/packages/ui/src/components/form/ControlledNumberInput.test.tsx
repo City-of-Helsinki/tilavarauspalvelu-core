@@ -7,9 +7,9 @@ import { ControlledNumberInput } from "./ControlledNumberInput";
 
 type FormValues = { amount: number | null };
 
-type NumberInputFormProps = { isInteger: boolean; min?: number; defaultValue?: number | null };
+type NumberInputFormProps = Readonly<{ isInteger: boolean; min?: number; defaultValue?: number | null }>;
 
-function NumberInputForm({ isInteger, min, defaultValue = null }: Readonly<NumberInputFormProps>) {
+function NumberInputForm({ isInteger, min, defaultValue = null }: NumberInputFormProps) {
   const { control, reset } = useForm<FormValues>({ defaultValues: { amount: defaultValue } });
   const amount = useWatch({ control, name: "amount" });
   return (

@@ -214,7 +214,7 @@ function NewReservationWrapper(props: NewReservationWrapperProps): React.ReactEl
 export default NewReservationWrapper;
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type NewReservationWrapperProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type NewReservationWrapperProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, params } = ctx;

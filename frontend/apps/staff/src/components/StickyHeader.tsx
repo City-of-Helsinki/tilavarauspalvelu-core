@@ -38,11 +38,11 @@ const StickyContent = styled.div`
   }
 `;
 
-type StickyHeaderProps = {
+type StickyHeaderProps = Readonly<{
   name: string;
   tagline: string;
   buttons?: React.ReactNode;
-};
+}>;
 
 export function StickyHeader({ name, tagline, buttons }: StickyHeaderProps): React.ReactElement {
   return (

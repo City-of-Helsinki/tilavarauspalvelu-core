@@ -98,7 +98,7 @@ function BasicInfoHeading(): React.ReactElement {
 export default function Page3({
   application,
   offeredPriceOptionPkList,
-}: Pick<PropsNarrowed, "application" | "offeredPriceOptionPkList">): React.ReactElement {
+}: Readonly<Pick<PropsNarrowed, "application" | "offeredPriceOptionPkList">>): React.ReactElement {
   const router = useRouter();
   const isSportsForm = application.applicationRound.applicationForm === ApplicationFormType.SportsForm;
 

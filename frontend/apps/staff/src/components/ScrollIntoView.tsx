@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
 
-interface ScrollIntoViewProps {
+type ScrollIntoViewProps = Readonly<{
   hash: string;
   children: React.ReactElement;
-}
+}>;
 
 export function ScrollIntoView({ hash, children }: ScrollIntoViewProps): React.ReactElement {
   const selfRef = useRef<HTMLDivElement | null>(null);

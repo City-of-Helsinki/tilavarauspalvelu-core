@@ -12,10 +12,10 @@ const List = styled.ol`
 export function ErrorListBox({
   label,
   errors,
-}: {
+}: Readonly<{
   label: string;
   errors: Array<{ key: string; label: string }>;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <Notification label={label} type="error">
       <List>

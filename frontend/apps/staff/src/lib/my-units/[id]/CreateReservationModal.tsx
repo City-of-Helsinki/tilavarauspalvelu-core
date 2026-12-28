@@ -69,12 +69,12 @@ const StyledNotification = styled(Notification)`
   width: auto;
 `;
 
-type CreateReservationModalProps = {
+type CreateReservationModalProps = Readonly<{
   reservationUnitOptions: Array<{ label: string; value: number }>;
   onClose: () => void;
   start?: Date;
   focusAfterCloseRef: RefObject<HTMLElement>;
-};
+}>;
 
 export function CreateReservationModal({
   reservationUnitOptions,
@@ -201,12 +201,12 @@ function DialogContent({
   startDate,
   form,
   onSubmit,
-}: {
+}: Readonly<{
   reservationUnit: CreateStaffReservationFragment;
   startDate: Date;
   form: UseFormReturn<FormValueType>;
   onSubmit: (values: FormValueType) => void;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const {
@@ -271,10 +271,10 @@ function DialogContent({
 function useCheckFormCollisions({
   form,
   reservationUnit,
-}: {
+}: Readonly<{
   form: UseFormReturn<FormValueType>;
   reservationUnit: CreateStaffReservationFragment;
-}) {
+}>) {
   const { watch } = form;
 
   const formDate = watch("date");
@@ -307,10 +307,10 @@ function useCheckFormCollisions({
 function CollisionWarning({
   form,
   reservationUnit,
-}: {
+}: Readonly<{
   form: UseFormReturn<FormValueType>;
   reservationUnit: CreateStaffReservationFragment;
-}) {
+}>) {
   const { t } = useTranslation();
   const { hasCollisions } = useCheckFormCollisions({ form, reservationUnit });
 
@@ -336,12 +336,12 @@ function ActionContainer({
   reservationUnit,
   onCancel,
   onSubmit,
-}: {
+}: Readonly<{
   form: UseFormReturn<FormValueType>;
   reservationUnit: CreateStaffReservationFragment;
   onCancel: () => void;
   onSubmit: (values: FormValueType) => void;
-}) {
+}>) {
   const { t } = useTranslation();
   const {
     handleSubmit,

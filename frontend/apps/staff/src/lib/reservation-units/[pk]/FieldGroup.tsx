@@ -23,14 +23,14 @@ export function FieldGroup({
   className,
   style,
   required,
-}: {
+}: Readonly<{
   heading: string;
   tooltip?: string;
   children?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
   required?: boolean;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <div className={className} style={style}>
       <FieldGroupWrapper>

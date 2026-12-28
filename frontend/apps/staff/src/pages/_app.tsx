@@ -33,7 +33,7 @@ import { getCommonServerSideProps } from "@/modules/serverUtils";
 import "../styles/global.scss";
 import type { StaffEnvConfig } from "@/modules/serverUtils";
 
-function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.ReactElement {
+function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): React.ReactElement {
   const { Component, pageProps, currentUser, handlingData, notificationsData, envConfig } = props;
   const { isConsoleLoggingEnabled, version } = envConfig;
 

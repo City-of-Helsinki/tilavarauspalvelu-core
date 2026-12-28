@@ -16,12 +16,12 @@ function useReservationsInInterval({
   end,
   reservationUnitPk,
   reservationType,
-}: {
+}: Readonly<{
   begin: Date;
   end: Date;
   reservationUnitPk?: number;
   reservationType: ReservationTypeChoice;
-}) {
+}>) {
   const { t } = useTranslation();
   const apiStart = formatApiDate(begin);
   // NOTE backend error, it returns all till 00:00 not 23:59
@@ -65,7 +65,7 @@ export function useFilteredReservationList({
   endTime,
   reservationType,
   existingReservationSeriesPk,
-}: {
+}: Readonly<{
   items: NewReservationListItem[];
   reservationUnitPk?: number;
   begin: Date;
@@ -74,7 +74,7 @@ export function useFilteredReservationList({
   endTime: string;
   reservationType: ReservationTypeChoice;
   existingReservationSeriesPk?: Maybe<number>;
-}) {
+}>) {
   const { reservations, refetch } = useReservationsInInterval({
     reservationUnitPk,
     begin,

@@ -3,9 +3,9 @@ import sanitizeHtml from "sanitize-html";
 import styled from "styled-components";
 import { sanitizeConfig } from "@ui/modules/helpers";
 
-type SanitizeProps = {
+type SanitizeProps = Readonly<{
   html: string;
-};
+}>;
 
 const StyledContent = styled.div`
   word-break: normal;

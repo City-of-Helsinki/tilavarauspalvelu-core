@@ -58,7 +58,7 @@ function useHasUserAcceptedStatistics() {
   };
 }
 
-function MyApp<T>(props: AppProps<T> & AppOwnProps & ErrorPageProps): React.ReactElement {
+function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): React.ReactElement {
   const { Component, envConfig, pageProps } = props;
   const { isHotjarEnabled, isMatomoEnabled, isConsoleLoggingEnabled } = envConfig;
 

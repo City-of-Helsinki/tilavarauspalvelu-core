@@ -13,13 +13,13 @@ import type { ReservationPaymentUrlFragment, ReservationPriceLinesFieldsFragment
 import { usePaymentUrl } from "@/hooks/usePaymentUrl";
 import { formatPrice, getPriceLineStringList, getReservationPriceDisplayFromLines } from "@/modules/price";
 
-type PaymentNotificationProps = {
+type PaymentNotificationProps = Readonly<{
   reservation: ReservationPaymentUrlFragment & ReservationPriceLinesFieldsFragment;
   paymentOrder: {
     handledPaymentDueBy: string | null;
     checkoutUrl: string | null;
   } | null;
-};
+}>;
 
 const PriceDetails = styled.div`
   display: flex;

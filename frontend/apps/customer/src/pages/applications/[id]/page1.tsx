@@ -43,9 +43,11 @@ function Page1({
   offeredPriceOptionPkList,
   sports,
   participantGenders,
-}: Pick<
-  PropsNarrowed,
-  "application" | "options" | "priceOptionList" | "offeredPriceOptionPkList" | "sports" | "participantGenders"
+}: Readonly<
+  Pick<
+    PropsNarrowed,
+    "application" | "options" | "priceOptionList" | "offeredPriceOptionPkList" | "sports" | "participantGenders"
+  >
 >): React.ReactElement {
   const { t, i18n } = useTranslation();
   const router = useRouter();

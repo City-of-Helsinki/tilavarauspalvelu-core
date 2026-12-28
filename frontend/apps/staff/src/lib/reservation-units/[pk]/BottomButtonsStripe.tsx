@@ -66,12 +66,12 @@ function DialogContent({
   onAccept,
   description,
   acceptLabel,
-}: {
+}: Readonly<{
   onClose: () => void;
   onAccept: () => void;
   description: string;
   acceptLabel: string;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   return (
@@ -97,13 +97,13 @@ function GenericDialog({
   title,
   description,
   acceptLabel,
-}: {
+}: Readonly<{
   onClose: () => void;
   onAccept: () => void;
   title: string;
   description: string;
   acceptLabel: string;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { isOpen } = useModal();
 
   return (
@@ -124,11 +124,11 @@ function ArchiveDialog({
   reservationUnit,
   onClose,
   onAccept,
-}: {
+}: Readonly<{
   reservationUnit: Pick<Node, "nameFi">;
   onClose: () => void;
   onAccept: () => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   return (
@@ -147,10 +147,10 @@ function ArchiveDialog({
 function DiscardChangesDialog({
   onClose,
   onAccept,
-}: {
+}: Readonly<{
   onClose: () => void;
   onAccept: () => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   return (
@@ -171,14 +171,14 @@ export function BottomButtonsStripe({
   setModalContent,
   onSubmit,
   form,
-}: {
+}: Readonly<{
   reservationUnit: Node | undefined;
   unit?: UnitSubpageHeadFragment | null;
   previewUrlPrefix: string;
   setModalContent: (content: React.ReactElement | null) => void;
   onSubmit: (formValues: ReservationUnitEditFormValues) => Promise<number>;
   form: UseFormReturn<ReservationUnitEditFormValues>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const displayError = useDisplayError();
   const router = useRouter();

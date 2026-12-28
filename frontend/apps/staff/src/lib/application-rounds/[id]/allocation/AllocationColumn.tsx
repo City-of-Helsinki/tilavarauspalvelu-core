@@ -28,7 +28,7 @@ import { getBeginTimeOptions, getEndTimeOptions } from "./modules/applicationRou
 import type { AllocatedTimeSlotNodeT, SectionNodeT } from "./modules/applicationRoundAllocation";
 import { useSelectedSlots } from "./SelectedSlotsContext";
 
-type AllocationColumnProps = {
+type AllocationColumnProps = Readonly<{
   applicationSections: SectionNodeT[] | null;
   reservationUnit: Pick<ReservationUnitNode, "pk">;
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
@@ -41,7 +41,7 @@ type AllocationColumnProps = {
   extent: VisibleHours;
   /** The id of the form, which the grid's skip link points to. */
   formId: string;
-};
+}>;
 
 const Wrapper = styled.div`
   position: relative;
@@ -124,14 +124,14 @@ function isSameInterval(a: WeekdayInterval, b: WeekdayInterval): boolean {
   return a.weekday === b.weekday && a.beginMinutes === b.beginMinutes && a.endMinutes === b.endMinutes;
 }
 
-type AllocationTimeFormProps = {
+type AllocationTimeFormProps = Readonly<{
   extent: VisibleHours;
   formId: string;
   /** How many request cards the Selection has. The status line reads the number back. */
   requestCardCount: number;
   /** How many allocation cards the Selection has. */
   allocationCardCount: number;
-};
+}>;
 
 /**
  * The weekday, the begin time and the end time of the Selection, which is the same task the grid does with a drag.
@@ -396,10 +396,12 @@ function SelectionCards({
   refetchApplicationEvents,
   applicationRoundStatus,
   affecting,
-}: Omit<AllocationColumnProps, "extent" | "priorityFilter" | "formId"> & {
-  cards: SelectionCardsData;
-  selection: WeekdayInterval;
-}): React.ReactElement {
+}: Readonly<
+  Omit<AllocationColumnProps, "extent" | "priorityFilter" | "formId"> & {
+    cards: SelectionCardsData;
+    selection: WeekdayInterval;
+  }
+>): React.ReactElement {
   const { t } = useTranslation();
 
   const sections = applicationSections ?? [];

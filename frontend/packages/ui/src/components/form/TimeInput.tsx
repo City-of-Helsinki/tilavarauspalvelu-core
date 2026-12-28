@@ -67,11 +67,13 @@ const isValid = (value: string): boolean => {
   return value === "" || /^[0-9]{1,2}(:[0-9]{0,2})?$/.test(value);
 };
 
-type TimeInputProps = {
-  value?: string;
-  label: string;
-  error?: string;
-} & React.InputHTMLAttributes<HTMLInputElement>;
+type TimeInputProps = Readonly<
+  {
+    value?: string;
+    label: string;
+    error?: string;
+  } & React.InputHTMLAttributes<HTMLInputElement>
+>;
 
 /// Custom component because
 /// HDS TimeInput can't be changed programmatically
@@ -176,7 +178,7 @@ const ErrorWrapper = styled.div`
 `;
 
 // Smaller version of Error for this component (the standard HDS doubles the size of this component for no reason)
-function FormErrorText({ children }: { children: string }): React.ReactElement {
+function FormErrorText({ children }: Readonly<{ children: string }>): React.ReactElement {
   return (
     <ErrorWrapper>
       <div>

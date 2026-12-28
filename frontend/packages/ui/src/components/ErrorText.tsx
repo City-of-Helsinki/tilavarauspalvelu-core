@@ -8,7 +8,7 @@ const StyledNotification = styled(Notification)`
   }
 `;
 
-type ErrorTextProps = {
+type ErrorTextProps = Readonly<{
   children: React.ReactNode;
   size?: NotificationSize;
   noTitle?: boolean;
@@ -18,7 +18,7 @@ type ErrorTextProps = {
   id?: string;
   [key: `data-${string}`]: string;
   [key: `aria-${string}`]: string;
-};
+}>;
 
 /// Specialize HDS notification
 /// issues with the default HDS notification component

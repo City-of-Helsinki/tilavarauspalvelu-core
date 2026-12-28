@@ -6,7 +6,7 @@ import { useGridNavigation } from "./useGridNavigation";
 
 const columns = ["mon", "tue", "wed"] as const;
 
-function Grid({ firstIndex = 2, endIndex = 6 }: { firstIndex?: number; endIndex?: number }) {
+function Grid({ firstIndex = 2, endIndex = 6 }: Readonly<{ firstIndex?: number; endIndex?: number }>) {
   const grid = useGridNavigation({ columns, firstIndex, endIndex, rowsPerHour: 2 });
   const rows = Array.from({ length: endIndex - firstIndex }, (_, offset) => firstIndex + offset);
   return (

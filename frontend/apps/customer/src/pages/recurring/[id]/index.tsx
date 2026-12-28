@@ -57,9 +57,9 @@ function getServerPortalTarget(): HTMLElement | null {
   return null;
 }
 
-type SeasonalSearchProps = ReadonlyDeep<Pick<NarrowedProps, "applicationRound" | "options">>;
+type SeasonalSearchProps = Readonly<ReadonlyDeep<Pick<NarrowedProps, "applicationRound" | "options">>>;
 
-function SeasonalSearch({ applicationRound, options }: Readonly<SeasonalSearchProps>): React.ReactElement {
+function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const searchValues = useSearchParams();

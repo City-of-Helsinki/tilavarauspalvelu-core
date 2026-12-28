@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-export function ClientOnly({ children }: { children: React.ReactNode }): React.ReactNode {
+export function ClientOnly({ children }: Readonly<{ children: React.ReactNode }>): React.ReactNode {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

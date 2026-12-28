@@ -6,11 +6,11 @@ import {
 } from "@gql/gql-types";
 import type { SearchReservationUnitsQuery, SearchReservationUnitsQueryVariables } from "@gql/gql-types";
 import { createMockReservationUnit } from "./reservation-unit.mocks";
-import type { CreateGraphQLMocksReturn, ICreateGraphQLMock } from "./test.gql.utils";
+import type { CreateGraphQLMocksReturn } from "./test.gql.utils";
 
-interface SearchQueryProps extends ICreateGraphQLMock {
+type SearchQueryProps = {
   isSearchError: boolean;
-}
+};
 export function createSearchQueryMocks({ isSearchError }: SearchQueryProps): CreateGraphQLMocksReturn {
   const SearchReservationUnitsQueryMock: SearchReservationUnitsQuery = {
     reservationUnits: {

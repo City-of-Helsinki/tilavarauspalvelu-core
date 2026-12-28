@@ -20,19 +20,19 @@ import { getImageSource, getLocalizationLang, getTranslation, getMainImage } fro
 import type { RecurringCardFragment } from "@gql/gql-types";
 import { getReservationUnitPath } from "@/modules/urls";
 
-interface RecurringCardProps {
+type RecurringCardProps = Readonly<{
   reservationUnit: RecurringCardFragment;
   selectReservationUnit: (reservationUnit: RecurringCardFragment) => void;
   containsReservationUnit: (reservationUnit: RecurringCardFragment) => boolean;
   removeReservationUnit: (reservationUnit: RecurringCardFragment) => void;
-}
+}>;
 
 export function RecurringCard({
   reservationUnit,
   selectReservationUnit,
   containsReservationUnit,
   removeReservationUnit,
-}: Readonly<RecurringCardProps>): React.ReactElement {
+}: RecurringCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

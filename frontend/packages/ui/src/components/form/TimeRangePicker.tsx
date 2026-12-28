@@ -7,22 +7,24 @@ import styled from "styled-components";
 import { timeToMinutes } from "../../modules/date-utils";
 import { ControlledSelect } from "./ControlledSelect";
 
-interface TimeRangePickerProps<T extends FieldValues> extends Omit<UseControllerProps<T>, "name" | "disabled"> {
-  names: { begin: Path<T>; end: Path<T> };
-  error?: string;
-  required?: { begin?: boolean; end?: boolean };
-  disabled?: { begin?: boolean; end?: boolean };
-  labels?: { begin?: string; end?: string };
-  commonLabel?: string;
-  placeholders?: { begin?: string; end?: string };
-  clearable?: { begin?: boolean; end?: boolean };
-}
+type TimeRangePickerProps<T extends FieldValues> = Readonly<
+  Omit<UseControllerProps<T>, "name" | "disabled"> & {
+    names: { begin: Path<T>; end: Path<T> };
+    error?: string;
+    required?: { begin?: boolean; end?: boolean };
+    disabled?: { begin?: boolean; end?: boolean };
+    labels?: { begin?: string; end?: string };
+    commonLabel?: string;
+    placeholders?: { begin?: string; end?: string };
+    clearable?: { begin?: boolean; end?: boolean };
+  }
+>;
 
-interface PopulateTimesProps {
+type PopulateTimesProps = {
   beginHour?: number;
   endHour?: number;
   intervalMinutes?: number;
-}
+};
 
 const StartBeforeEndError = styled.div`
   grid-column: span 2;

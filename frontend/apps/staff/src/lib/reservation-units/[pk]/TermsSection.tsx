@@ -17,14 +17,14 @@ const StyledRichTextInput = styled(ControlledRichTextInput)`
 export function TermsSection({
   form,
   options,
-}: {
+}: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   options: {
     service: OptionType[];
     payment: OptionType[];
     cancellation: OptionType[];
   };
-}) {
+}>) {
   const { t } = useTranslation();
   const { control, formState } = form;
   const { errors } = formState;

@@ -7,10 +7,10 @@ import { Flex, H1, fontMedium } from "ui/src/styled";
 import type { UnitSubpageHeadFragment } from "@gql/gql-types";
 import { formatAddress } from "@/modules/helpers";
 
-interface SubPageHeadProps {
+type SubPageHeadProps = Readonly<{
   title: string;
   unit: UnitSubpageHeadFragment | null | undefined;
-}
+}>;
 
 const Name = styled.p`
   ${fontMedium};

@@ -4,19 +4,21 @@ import Link from "next/link";
 import styled, { css } from "styled-components";
 import { anchorStyles, focusStyles, fontMedium, visitedStyles, Flex } from "../styled";
 
-interface IconButtonProps extends HTMLAttributes<HTMLButtonElement> {
-  // the button label text
-  label: string;
-  // a HDS-icon element (use `null` if no icon is desired)
-  icon: React.ReactNode;
-  // the link URI (defaults to "javascript:void(0);" to not interfere with onClick if not in use)
-  href?: string | null;
-  // should the link open in a new tab (true if href begins "http...", otherwise false by default)
-  openInNewTab?: boolean;
-  // an optional function to call when clicking the button
-  onClick?: (e?: React.MouseEvent<HTMLElement>) => void;
-  disabled?: boolean;
-}
+type IconButtonProps = Readonly<
+  HTMLAttributes<HTMLButtonElement> & {
+    // the button label text
+    label: string;
+    // a HDS-icon element (use `null` if no icon is desired)
+    icon: React.ReactNode;
+    // the link URI (defaults to "javascript:void(0);" to not interfere with onClick if not in use)
+    href?: string | null;
+    // should the link open in a new tab (true if href begins "http...", otherwise false by default)
+    openInNewTab?: boolean;
+    // an optional function to call when clicking the button
+    onClick?: (e?: React.MouseEvent<HTMLElement>) => void;
+    disabled?: boolean;
+  }
+>;
 
 const linkStyles = css`
   --color-link: var(--color-black);
@@ -90,18 +92,22 @@ const Label = styled.span`
   ${fontMedium}
 `;
 
-const LinkElement = ({ label, icon, disabled }: { label: string; icon: React.ReactNode; disabled?: boolean }) => (
+const LinkElement = ({
+  label,
+  icon,
+  disabled,
+}: Readonly<{ label: string; icon: React.ReactNode; disabled?: boolean }>) => (
   <Container $disabled={disabled}>
     <Label>{label}</Label>
     {icon}
   </Container>
 );
 
-type LinkWrapperProps = {
+type LinkWrapperProps = Readonly<{
   label: string;
   icon: React.ReactNode;
   href: string;
-};
+}>;
 
 function LinkWrapper({ label, icon, href, ...rest }: LinkWrapperProps) {
   const isExternal = href.startsWith("http");

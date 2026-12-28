@@ -6,11 +6,11 @@ export function useCheckPermission({
   units,
   permission,
   requireAll = false,
-}: {
+}: Readonly<{
   units: number[];
   permission: UserPermissionChoice;
   requireAll?: boolean;
-}) {
+}>) {
   const {
     data: permissionsData,
     loading,

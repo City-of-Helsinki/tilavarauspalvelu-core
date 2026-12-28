@@ -21,27 +21,29 @@ const StyledControlledSelect = styled(Select)<{ $strongLabel?: boolean }>`
 /** A disabled option is shown, but can't be selected. */
 type SelectOption = { label: string; value: string | number; disabled?: boolean };
 
-interface ControlledSelectProps<T extends FieldValues> extends UseControllerProps<T> {
-  name: Path<T>;
-  control: Control<T>;
-  label: string;
-  options: ReadonlyArray<Readonly<SelectOption>>;
-  required?: boolean;
-  placeholder?: string;
-  error?: string;
-  validate?: Record<string, (val: string) => boolean>;
-  style?: React.CSSProperties;
-  className?: string;
-  clearable?: boolean;
-  tooltip?: string;
-  helper?: string;
-  multiselect?: boolean;
-  disabled?: boolean;
-  enableSearch?: boolean;
-  afterChange?: (value: string | number | Array<string | number> | undefined) => void;
-  id?: string;
-  strongLabel?: boolean;
-}
+type ControlledSelectProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    name: Path<T>;
+    control: Control<T>;
+    label: string;
+    options: ReadonlyArray<Readonly<SelectOption>>;
+    required?: boolean;
+    placeholder?: string;
+    error?: string;
+    validate?: Record<string, (val: string) => boolean>;
+    style?: React.CSSProperties;
+    className?: string;
+    clearable?: boolean;
+    tooltip?: string;
+    helper?: string;
+    multiselect?: boolean;
+    disabled?: boolean;
+    enableSearch?: boolean;
+    afterChange?: (value: string | number | Array<string | number> | undefined) => void;
+    id?: string;
+    strongLabel?: boolean;
+  }
+>;
 
 const toHDSValue = (
   opts: ReadonlyArray<Readonly<SelectOption>>,

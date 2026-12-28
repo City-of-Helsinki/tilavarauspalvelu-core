@@ -19,10 +19,10 @@ import { ResourceUpdateSchema } from "@/schemas";
 import type { ResourceUpdateForm } from "@/schemas";
 import { SubPageHead, ResourceEditorFields, Editor } from "@lib/units/[id]";
 
-type ResourceEditorProps = {
+type ResourceEditorProps = Readonly<{
   resourcePk?: number;
   unitPk: number;
-};
+}>;
 
 export function ResourceEditor({ resourcePk, unitPk }: ResourceEditorProps) {
   const router = useRouter();

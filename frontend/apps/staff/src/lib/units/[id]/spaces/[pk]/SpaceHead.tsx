@@ -9,12 +9,12 @@ import type { Maybe, SpaceQuery } from "@gql/gql-types";
 import { formatAddress } from "@/modules/helpers";
 import { getUnitUrl } from "@/modules/urls";
 
-interface SpaceHeadProps {
+type SpaceHeadProps = Readonly<{
   title: string;
   space?: SpaceQuery["space"];
   maxPersons?: Maybe<number>;
   surfaceArea?: Maybe<number>;
-}
+}>;
 
 const Address = styled.div`
   font-size: var(--fontsize-body-s);

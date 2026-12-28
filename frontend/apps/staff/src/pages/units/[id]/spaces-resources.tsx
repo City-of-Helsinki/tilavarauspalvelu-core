@@ -25,7 +25,7 @@ const ActionButton = styled(Button)`
 `;
 
 /// The unit specific space and resources listing
-function SpacesResources({ unitPk }: { unitPk: number }): React.ReactElement {
+function SpacesResources({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
   const { t } = useTranslation();
 
   const newSpacesButtonRef = createRef<HTMLButtonElement>();
@@ -117,7 +117,7 @@ function SpacesResources({ unitPk }: { unitPk: number }): React.ReactElement {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page(props: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>

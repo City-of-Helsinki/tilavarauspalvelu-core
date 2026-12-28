@@ -86,7 +86,7 @@ function convertToForm(value: NodeT): RescheduleReservationSeriesForm {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type SeriesPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type SeriesPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function SeriesPage({ pk, unitPk }: SeriesPageProps): React.ReactElement {
   const { user } = useSession();
   const hasAccess = hasPermission(user, UserPermissionChoice.CanCreateStaffReservations, unitPk);
@@ -122,7 +122,7 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
   };
 }
 
-function SeriesPageInner({ pk }: { pk: number }) {
+function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
   const { t } = useTranslation();
   const { data, error, loading } = useSeriesPageQuery({
     variables: { id: createNodeId("ReservationNode", pk) },

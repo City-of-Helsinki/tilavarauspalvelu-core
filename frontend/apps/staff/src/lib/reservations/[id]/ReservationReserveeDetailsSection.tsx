@@ -56,13 +56,13 @@ function ReserveeDetailsButton({
   disabled,
   icon,
   text,
-}: {
+}: Readonly<{
   isLoading: boolean;
   onClick: () => void;
   disabled: boolean;
   icon: React.ReactNode;
   text: string;
-}) {
+}>) {
   return (
     <Button
       variant={ButtonVariant.Secondary}

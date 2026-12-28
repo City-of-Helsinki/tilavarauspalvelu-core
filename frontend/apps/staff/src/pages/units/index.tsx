@@ -27,7 +27,7 @@ function Units(): React.ReactElement {
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 export default function Page(_props: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>

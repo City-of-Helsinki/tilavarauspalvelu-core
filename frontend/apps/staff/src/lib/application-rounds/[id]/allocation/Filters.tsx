@@ -23,11 +23,11 @@ import { clearHighlightParams } from "./hooks";
 
 type UnitFilterQueryType = ApplicationRoundFilterUnitFragment;
 
-interface FiltersProps {
+type FiltersProps = Readonly<{
   hideSearchTags: string[];
   units: UnitFilterQueryType[];
   isLoading?: boolean;
-}
+}>;
 
 type SearchFormValues = {
   unit: number;

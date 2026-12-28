@@ -6,7 +6,7 @@ import { H1 } from "ui/src/styled";
 import { AuthorizationChecker } from "@/components/AuthorizationChecker";
 import { Filters, UnitsDataLoader } from "@/components/units";
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 export default function Page(_props: PageProps): React.ReactElement {
   const { t } = useTranslation();
 

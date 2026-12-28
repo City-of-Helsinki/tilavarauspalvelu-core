@@ -29,18 +29,18 @@ const LegendContainer = styled.div`
   }
 `;
 
-interface UnitReservationsProps {
+type UnitReservationsProps = Readonly<{
   unitPk: number;
   reservationUnitOptions: ReadonlyArray<ReservationUnitOption>;
   canCreateReservations: boolean;
   tagOptions: TagOptionsList;
-}
+}>;
 
 function UnitReservationsInner({
   unitPk,
   reservationUnitOptions,
   canCreateReservations,
-}: Omit<UnitReservationsProps, "tagOptions">): React.ReactElement {
+}: Readonly<Omit<UnitReservationsProps, "tagOptions">>): React.ReactElement {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   const { reservationUnitTypeFilter } = useGetFilterSearchParams();

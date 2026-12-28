@@ -4,11 +4,11 @@ import { Checkbox, Tooltip } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { Flex } from "ui/src/styled";
 
-type BufferControllerProps = {
+type BufferControllerProps = Readonly<{
   name: "enableBufferTimeBefore" | "enableBufferTimeAfter";
   seconds: number;
   control: ReturnType<typeof useFormContext>["control"];
-};
+}>;
 
 function BufferController({ name, seconds, control }: BufferControllerProps) {
   const { t } = useTranslation();
@@ -37,7 +37,7 @@ function BufferController({ name, seconds, control }: BufferControllerProps) {
   );
 }
 
-export function BufferToggles({ before, after }: { before: number; after: number }) {
+export function BufferToggles({ before, after }: Readonly<{ before: number; after: number }>) {
   const { t } = useTranslation();
   const { control } = useFormContext();
 

@@ -132,7 +132,7 @@ describe("useFocusAllocatedSlot", () => {
   });
 });
 
-function Wrapper({ children }: { children: React.ReactNode }) {
+function Wrapper({ children }: Readonly<{ children: React.ReactNode }>) {
   return <SelectedSlotsContextProvider reservationUnitPk={1}>{children}</SelectedSlotsContextProvider>;
 }
 
@@ -268,11 +268,11 @@ function AcceptSlotTestComponent({
   reservationUnitOptionPk,
   selection,
   refresh,
-}: {
+}: Readonly<{
   reservationUnitOptionPk: number;
   selection: WeekdayInterval | null;
   refresh: () => void;
-}): ReactElement {
+}>): ReactElement {
   const [handleAcceptSlot] = useAcceptSlotMutation({
     applicationSection: createSection({ pk: 1 }),
     reservationUnitOptionPk,
@@ -383,10 +383,10 @@ describe("useAcceptSlotMutation", () => {
 function RemoveAllocationTestComponent({
   allocatedTimeSlot,
   refresh,
-}: {
+}: Readonly<{
   allocatedTimeSlot: AllocatedTimeSlotNodeT | null;
   refresh: () => void;
-}): ReactElement {
+}>): ReactElement {
   const [handleRemoveAllocation] = useRemoveAllocation({
     allocatedTimeSlot,
     applicationSection: createSection({ pk: 1 }),

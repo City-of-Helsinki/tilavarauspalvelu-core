@@ -28,10 +28,10 @@ export const RESERVATION_INFO_CONTAINER_FRAGMENT = gql`
 `;
 
 type NodeT = ReservationInfoSectionFragment;
-type ReservationInfoSectionProps = {
+type ReservationInfoSectionProps = Readonly<{
   reservationUnit: NodeT;
   reservationUnitIsReservable: boolean;
-};
+}>;
 
 type RervationStatus = "willOpen" | "isOpen" | "hasClosed";
 function getStatus(reservationUnit: Pick<NodeT, "reservationBeginsAt" | "reservationEndsAt">): RervationStatus | null {
@@ -77,7 +77,9 @@ export function ReservationInfoSection({
   );
 }
 
-function ReservationMinMaxDaysBefore(props: Pick<NodeT, "reservationsMaxDaysBefore" | "reservationsMinDaysBefore">) {
+function ReservationMinMaxDaysBefore(
+  props: Readonly<Pick<NodeT, "reservationsMaxDaysBefore" | "reservationsMinDaysBefore">>
+) {
   const { t } = useTranslation();
   const maxDaysBefore = props.reservationsMaxDaysBefore ?? 0;
   const minDaysBefore = props.reservationsMinDaysBefore ?? 0;
@@ -108,7 +110,7 @@ function ReservationMinMaxDaysBefore(props: Pick<NodeT, "reservationsMaxDaysBefo
 function ReservationDuration({
   minReservationDuration,
   maxReservationDuration,
-}: Pick<NodeT, "minReservationDuration" | "maxReservationDuration">): React.ReactElement | null {
+}: Readonly<Pick<NodeT, "minReservationDuration" | "maxReservationDuration">>): React.ReactElement | null {
   const { t } = useTranslation();
 
   if (minReservationDuration == null || maxReservationDuration == null) {
@@ -130,7 +132,7 @@ function ReservationDuration({
 
 function ReservationMaxReservationsPerUser({
   maxReservationsPerUser,
-}: Pick<NodeT, "maxReservationsPerUser">): React.ReactElement | null {
+}: Readonly<Pick<NodeT, "maxReservationsPerUser">>): React.ReactElement | null {
   const { t } = useTranslation();
   if (maxReservationsPerUser == null) {
     return null;
@@ -149,9 +151,9 @@ function ReservationMaxReservationsPerUser({
 }
 function ReservationStatus({
   reservationUnit,
-}: {
+}: Readonly<{
   reservationUnit: Pick<NodeT, "reservationEndsAt" | "reservationBeginsAt">;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const locale = getLocalizationLang(i18n.language);
   const reservationStatus = getStatus(reservationUnit);

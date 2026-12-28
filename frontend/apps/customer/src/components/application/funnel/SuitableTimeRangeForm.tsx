@@ -206,18 +206,14 @@ function toOpenPick(openingHours: ReservableTimeSlots, { weekday, from, to }: Ti
   return { weekday: day, from: start, to: end };
 }
 
-type SuitableTimeRangeFormProps = {
+type SuitableTimeRangeFormProps = Readonly<{
   id: string;
   index: number;
   openingHours: ReservableTimeSlots;
-};
+}>;
 
 /** The same task as the calendar, done with form fields. It is an equal alternative to the calendar. */
-export function SuitableTimeRangeForm({
-  id,
-  index,
-  openingHours,
-}: Readonly<SuitableTimeRangeFormProps>): React.ReactElement {
+export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeRangeFormProps): React.ReactElement {
   const { t } = useTranslation();
   const { control, getValues, setValue } = useFormContext<ApplicationPage2FormValues>();
 

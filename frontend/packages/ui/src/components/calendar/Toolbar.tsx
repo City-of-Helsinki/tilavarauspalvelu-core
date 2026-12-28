@@ -76,15 +76,15 @@ export const ToolbarBtn = styled.button.attrs({ type: "button" })<{
   }
 `;
 
-type ToolbarProps = {
+type ToolbarProps = Readonly<{
   onNavigate: (n: NavigateAction) => void;
   onView: (n: View) => void;
   view: string;
   date: Date;
   children?: React.ReactNode;
-};
+}>;
 
-export function Toolbar({ onNavigate, onView, view, date, children }: Readonly<ToolbarProps>) {
+export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarProps) {
   const culture = { locale: fi };
   const { t } = useTranslation();
 

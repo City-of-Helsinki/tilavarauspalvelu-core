@@ -15,12 +15,12 @@ import { Editor } from "./modules/resourceEditor";
 import { ResourceEditorFields } from "./ResourceEditForm";
 import { UnitInfo } from "./UnitInfo";
 
-interface NewResourceModalProps {
+type NewResourceModalProps = Readonly<{
   unit: NewResourceUnitFieldsFragment;
   spacePk: number;
   closeModal: () => void;
   refetch: () => Promise<unknown>;
-}
+}>;
 
 export function NewResourceModal({
   unit,

@@ -17,10 +17,10 @@ import { MAX_NAME_LENGTH } from "@/modules/const";
 import { getResourceUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-interface ResourcesTableProps {
+type ResourcesTableProps = Readonly<{
   unit: ResourceTableFragment;
   refetch: () => Promise<unknown>;
-}
+}>;
 
 type ResourceT = ResourceTableFragment["spaces"][0]["resources"][0];
 
@@ -147,7 +147,11 @@ export const DELETE_RESOURCE = gql`
   }
 `;
 
-function ResourceMenu({ locationType, onEdit, onDelete }: ResourceT & { onDelete: () => void; onEdit: () => void }) {
+function ResourceMenu({
+  locationType,
+  onEdit,
+  onDelete,
+}: Readonly<ResourceT & { onDelete: () => void; onEdit: () => void }>) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 

@@ -12,7 +12,7 @@ import { createClient } from "@/modules/apolloClient";
 import { ReservationUnitsDataReader, Filters } from "@lib/reservation-units/";
 import type { SelectedRow } from "@lib/reservation-units/";
 
-function ReservationUnits({ optionsData }: { optionsData: PageProps["optionsData"] }): React.ReactElement {
+function ReservationUnits({ optionsData }: Readonly<{ optionsData: PageProps["optionsData"] }>): React.ReactElement {
   const { t } = useTranslation();
   const options = getFilterOptions(t, optionsData);
   const [selectedRows, setSelectedRows] = useState<SelectedRow[]>([]);
@@ -43,7 +43,7 @@ function ReservationUnits({ optionsData }: { optionsData: PageProps["optionsData
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 export default function Page({ optionsData }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>

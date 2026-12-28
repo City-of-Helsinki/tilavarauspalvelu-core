@@ -4,12 +4,12 @@ import { SearchTag } from "../styled";
 import { getStatusBackgroundColor, getStatusBorderColor } from "./StatusLabel";
 import type { StatusLabelType } from "./StatusLabel";
 
-type TagProps = {
+type TagProps = Readonly<{
   ariaLabel?: string;
   type?: StatusLabelType;
   onClick?: () => void;
   children: string;
-};
+}>;
 
 const ColoredTag = styled(SearchTag)<{ $type: StatusLabelType }>`
   & {

@@ -12,7 +12,7 @@ const Email = styled.a`
   ${fontBold}
 `;
 
-export const DeactivatedAccount = ({ feedbackUrl, imgSrc }: { feedbackUrl: string; imgSrc: string }) => {
+export const DeactivatedAccount = ({ feedbackUrl, imgSrc }: Readonly<{ feedbackUrl: string; imgSrc: string }>) => {
   const { t } = useTranslation();
   return (
     <ErrorContainer feedbackUrl={feedbackUrl} imgSrc={imgSrc}>

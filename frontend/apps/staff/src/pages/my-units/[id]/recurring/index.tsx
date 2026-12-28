@@ -15,7 +15,7 @@ import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { ReservationSeriesForm } from "@lib/my-units/[id]/recurring/ReservationSeriesForm";
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ unitPk, reservationUnits }: PageProps): React.ReactElement {
   const { t } = useTranslation();
 

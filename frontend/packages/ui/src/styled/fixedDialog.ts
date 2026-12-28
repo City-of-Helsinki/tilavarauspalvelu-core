@@ -1,9 +1,9 @@
 import { css } from "styled-components";
 
-export interface FixedDialogProps {
+export type FixedDialogProps = {
   $maxWidth?: "m" | "l" | "xl";
   $fixedHeight?: boolean;
-}
+};
 
 /// Export only the CSS because exporting styled(Dialog) from common breaks Dialog.Title (close btn / focus)
 export const fixedDialogCss = css<FixedDialogProps>`

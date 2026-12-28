@@ -49,11 +49,11 @@ function QuickReservationWrapper({
   focusSlot,
   showSubmit = true,
   slotStart = SLOT_START,
-}: {
+}: Readonly<{
   focusSlot?: { isReservable: boolean };
   showSubmit?: boolean;
   slotStart?: Date;
-}) {
+}>) {
   const form = useForm<PendingReservationFormType>({
     defaultValues: { date: "", duration: 60, time: "" },
   });

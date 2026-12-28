@@ -33,10 +33,10 @@ const HiddenText = styled.span`
 function Weekdays({
   schedules,
   invalidSchedules,
-}: {
+}: Readonly<{
   schedules: ReadonlyArray<SchedulesT>;
   invalidSchedules: ReadonlySet<SchedulesT>;
-}) {
+}>) {
   const { t } = useTranslation();
   return (
     <>
@@ -89,11 +89,11 @@ type SchedulesT = Omit<SuitableTimeFragment, "pk" | "id">;
 export function ApplicationTimePreview({
   schedules,
   invalidSchedules = [],
-}: {
+}: Readonly<{
   schedules: ReadonlyArray<SchedulesT>;
   /** Items of `schedules` to show as invalid, in the error colour. */
   invalidSchedules?: ReadonlyArray<SchedulesT>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const invalid = new Set(invalidSchedules);
 

@@ -18,11 +18,11 @@ import { getReservationInProgressPath, getReservationPath, getReservationUnitPat
 import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 
 type NodeT = NonNullable<ReservationQuery["reservation"]>;
-type ReservationStep1Props = {
+type ReservationStep1Props = Readonly<{
   reservation: NodeT;
   options: Omit<OptionsRecord, "municipality">;
   requiresPayment: boolean;
-};
+}>;
 
 export function ReservationStep1({ reservation, options, requiresPayment }: ReservationStep1Props): React.ReactElement {
   const { t, i18n } = useTranslation();

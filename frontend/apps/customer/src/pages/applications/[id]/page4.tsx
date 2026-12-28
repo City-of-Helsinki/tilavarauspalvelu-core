@@ -28,7 +28,7 @@ function Page4({
   application,
   tos,
   offeredPriceOptionPkList,
-}: Pick<PropsNarrowed, "application" | "tos" | "offeredPriceOptionPkList">): React.ReactElement {
+}: Readonly<Pick<PropsNarrowed, "application" | "tos" | "offeredPriceOptionPkList">>): React.ReactElement {
   const router = useRouter();
   const dislayError = useDisplayError();
   const { t } = useTranslation();

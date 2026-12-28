@@ -10,9 +10,9 @@ import { More } from "@/components/More";
 import { LARGE_LIST_PAGE_SIZE } from "@/modules/const";
 import { UnitsTable } from "./UnitsTable";
 
-type UnitsDataLoaderProps = {
+type UnitsDataLoaderProps = Readonly<{
   isMyUnits?: boolean;
-};
+}>;
 
 export function UnitsDataLoader({ isMyUnits }: UnitsDataLoaderProps): React.ReactElement {
   const [sort, setSort] = useState<string>("nameFi");

@@ -44,10 +44,10 @@ function createRefreshedQuotaReservationUnit(
 function Wrapper({
   refreshedQuotaReservationUnit,
   isQuotaReached = false,
-}: {
+}: Readonly<{
   refreshedQuotaReservationUnit: ReservationQuotaReachedFragment;
   isQuotaReached?: boolean;
-}) {
+}>) {
   const reservationForm = useForm<PendingReservationFormType>();
   return (
     <ReservationUnitCalendarSection

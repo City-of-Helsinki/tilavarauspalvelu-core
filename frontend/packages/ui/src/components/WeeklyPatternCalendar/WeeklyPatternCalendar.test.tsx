@@ -22,10 +22,12 @@ const availability = [
 type PaintProps = Extract<WeeklyPatternTableProps<Data>, { announcements: WeeklyPatternAnnouncements }>;
 type SelectVariantProps = Extract<WeeklyPatternTableProps<Data>, { onSelectionChange: unknown }>;
 
-type HarnessProps = Partial<Omit<PaintProps, "readOnly">> & {
-  readOnly?: boolean;
-  initial?: WeeklyPatternValue<Data>;
-};
+type HarnessProps = Readonly<
+  Partial<Omit<PaintProps, "readOnly">> & {
+    readOnly?: boolean;
+    initial?: WeeklyPatternValue<Data>;
+  }
+>;
 
 function Harness({ initial = [], onChange, ...overrides }: HarnessProps) {
   const [value, setValue] = useState<WeeklyPatternValue<Data>>(initial);
@@ -52,7 +54,7 @@ function Harness({ initial = [], onChange, ...overrides }: HarnessProps) {
   );
 }
 
-type SelectHarnessProps = Partial<SelectVariantProps> & { initialSelection?: WeekdayInterval | null };
+type SelectHarnessProps = Readonly<Partial<SelectVariantProps> & { initialSelection?: WeekdayInterval | null }>;
 
 // Select mode: the grid chooses a Selection and never writes the value, so the value is a plain prop here.
 function SelectHarness({ value = [], initialSelection = null, onSelectionChange, ...overrides }: SelectHarnessProps) {

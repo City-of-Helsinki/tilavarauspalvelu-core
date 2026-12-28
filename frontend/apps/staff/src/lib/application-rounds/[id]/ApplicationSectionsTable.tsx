@@ -16,12 +16,12 @@ import { calculateAppliedReservationTime, formatAppliedReservationTime } from ".
 const unitsTruncateLen = 23;
 const applicantTruncateLen = 20;
 
-type ApplicationSectionsTableProps = {
+type ApplicationSectionsTableProps = Readonly<{
   sort: string | null;
   sortChanged: (field: string) => void;
   applicationSections: ApplicationSectionTableElementFragment[];
   isLoading?: boolean;
-};
+}>;
 
 type UnitType = {
   pk: number;

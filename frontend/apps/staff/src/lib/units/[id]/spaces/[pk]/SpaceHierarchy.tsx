@@ -4,9 +4,9 @@ import { fontMedium } from "ui/src/styled";
 import type { SpaceQuery } from "@gql/gql-types";
 
 type Node = SpaceQuery["space"];
-type SpaceHierarchyProps = {
+type SpaceHierarchyProps = Readonly<{
   space: Node | undefined;
-};
+}>;
 
 const Tree = styled.div`
   ${fontMedium};

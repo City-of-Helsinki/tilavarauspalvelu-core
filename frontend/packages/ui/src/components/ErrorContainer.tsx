@@ -16,7 +16,7 @@ const STATUS_CODES_WITH_SECOND_PARAGRAPH = new Set([403]);
 const STATUS_CODES_WITH_FRONTPAGE_LINK = new Set([403, 404, 500]);
 const STATUS_CODES_WITH_NONGENERIC_CONTENT = new Set([403, 404, 500, 503]);
 
-type ErrorContainerProps = {
+type ErrorContainerProps = Readonly<{
   statusCode?: number;
   title?: string;
   body?: string;
@@ -24,7 +24,7 @@ type ErrorContainerProps = {
   imgAlt?: string;
   feedbackUrl?: string | null;
   children?: React.ReactNode;
-};
+}>;
 
 const ErrorWrapper = styled.div`
   display: flex;
@@ -119,7 +119,7 @@ export function ErrorContainer({
   imgSrc,
   imgAlt,
   children,
-}: Readonly<ErrorContainerProps>) {
+}: ErrorContainerProps) {
   const { t, i18n } = useTranslation("errors");
 
   return (

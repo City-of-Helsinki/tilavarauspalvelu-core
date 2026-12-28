@@ -27,7 +27,7 @@ import { getApplicationPath } from "@/modules/urls";
 function Page2({
   application,
   offeredPriceOptionPkList,
-}: Pick<PropsNarrowed, "application" | "offeredPriceOptionPkList">): React.ReactElement {
+}: Readonly<Pick<PropsNarrowed, "application" | "offeredPriceOptionPkList">>): React.ReactElement {
   const router = useRouter();
   const [mutate] = useUpdateApplicationMutation();
   const displayError = useDisplayError();

@@ -33,10 +33,10 @@ const Label = styled.span`
 function ReservationPeriod({
   reservationPeriodBeginDate,
   reservationPeriodEndDate,
-}: {
+}: Readonly<{
   reservationPeriodBeginDate: string;
   reservationPeriodEndDate: string;
-}): React.ReactElement {
+}>): React.ReactElement {
   return (
     <Flex $gap="xs" $direction="row" $alignItems="center">
       <IconCalendar size={IconSize.ExtraSmall} />
@@ -47,7 +47,7 @@ function ReservationPeriod({
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }): React.ReactElement {
+function Stat({ value, label }: Readonly<{ value: number; label: string }>): React.ReactElement {
   return (
     <div>
       <StatValue>{value}</StatValue>
@@ -56,9 +56,9 @@ function Stat({ value, label }: { value: number; label: string }): React.ReactEl
   );
 }
 
-interface ApplicationRoundCardProps {
+type ApplicationRoundCardProps = Readonly<{
   applicationRound: NonNullable<ApplicationRoundCardFragment>;
-}
+}>;
 
 export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardProps): React.ReactElement {
   const { t } = useTranslation();

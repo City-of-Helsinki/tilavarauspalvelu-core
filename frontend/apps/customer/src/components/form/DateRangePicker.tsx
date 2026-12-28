@@ -6,7 +6,7 @@ import { parseUIDate } from "ui/src/modules/date-utils";
 import { getLocalizationLang } from "ui/src/modules/helpers";
 
 // Validation is done by the parent form, this only displays the errors
-export interface DateRangePickerProps {
+export type DateRangePickerProps = Readonly<{
   // date strings as the user typed them
   endDate: string;
   startDate: string;
@@ -31,7 +31,7 @@ export interface DateRangePickerProps {
     begin?: string;
     end?: string;
   };
-}
+}>;
 
 export function DateRangePicker({
   endDate,

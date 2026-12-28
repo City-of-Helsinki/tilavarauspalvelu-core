@@ -219,13 +219,13 @@ function RowCells({ hasPermission, cols, ...rest }: RowCellsProps): React.ReactE
   );
 }
 
-type RowCellsProps = {
+type RowCellsProps = Readonly<{
   cols: number;
   reservationUnitPk: number;
   date: Date;
   hasPermission: boolean;
   reservableTimeSpans: TimeSpanType[];
-};
+}>;
 
 function getIsCellClosed(offset: number, reservableTimeSpans: TimeSpanType[], selectedDate: Date): boolean {
   // Use date from the first reservable time span instead of `date` to prevent flickering when day is changed, which
@@ -256,7 +256,7 @@ function Cell({
   hasPermission,
   reservationUnitPk,
   reservableTimeSpans,
-}: { offset: number } & Omit<RowCellsProps, "cols">): React.ReactElement {
+}: Readonly<{ offset: number } & Omit<RowCellsProps, "cols">>): React.ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
   const setParams = useSetSearchParams();
@@ -308,11 +308,11 @@ function PreBuffer({
   event,
   hourPercent,
   left,
-}: {
+}: Readonly<{
   event: CalendarEventType;
   hourPercent: number;
   left: string;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t } = useTranslation();
 
   const buffer = event.event?.bufferTimeBefore;
@@ -339,11 +339,11 @@ function PostBuffer({
   event,
   hourPercent,
   right,
-}: {
+}: Readonly<{
   event: CalendarEventType;
   hourPercent: number;
   right: string;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t } = useTranslation();
 
   const buffer = event.event?.bufferTimeAfter;
@@ -372,7 +372,10 @@ function getEventTitle({ reservation: { title, event }, t }: { reservation: Cale
   return title;
 }
 
-function EventTriggerButton({ name, ...triggerProps }: { name: string } & PopoverTriggerProps): React.ReactElement {
+function EventTriggerButton({
+  name,
+  ...triggerProps
+}: Readonly<{ name: string } & PopoverTriggerProps>): React.ReactElement {
   const { t } = useTranslation();
   return (
     <button
@@ -393,10 +396,10 @@ function EventTriggerButton({ name, ...triggerProps }: { name: string } & Popove
 function Event({
   event,
   styleGetter,
-}: {
+}: Readonly<{
   event: CalendarEventType;
   styleGetter: EventStyleGetter;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
 
   const title = getEventTitle({ reservation: event, t });
@@ -444,7 +447,7 @@ function Event({
   );
 }
 
-function Events({ events, styleGetter }: { events: CalendarEventType[]; styleGetter: EventStyleGetter }) {
+function Events({ events, styleGetter }: Readonly<{ events: CalendarEventType[]; styleGetter: EventStyleGetter }>) {
   return (
     <EventContainer data-testid="UnitCalendar__RowCalendar--events">
       {events.map((e) => (
@@ -489,12 +492,12 @@ function scrollCalendarToCurrentTime(ref: React.RefObject<HTMLDivElement | null>
   }
 }
 
-interface UnitCalendarProps {
+type UnitCalendarProps = Readonly<{
   date: Date;
   resources: Resource[];
   canCreateReservations?: boolean;
   isLoading: boolean;
-}
+}>;
 
 export function UnitCalendar({
   date,

@@ -222,13 +222,13 @@ function ReservationUnitEditor({
   refetch,
   previewUrlPrefix,
   unitPk,
-}: {
+}: Readonly<{
   reservationUnit?: Node;
   form: UseFormReturn<ReservationUnitEditFormValues>;
   refetch: () => void;
   previewUrlPrefix: string;
   unitPk: number;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   // ----------------------------- State and Hooks ----------------------------
   const { t } = useTranslation();
   const router = useRouter();
@@ -396,7 +396,7 @@ function ReservationUnitEditor({
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type EditorPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type EditorPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 /// Wrap the editor so we never reset the form after async loading (because of HDS TimeInput bug)
 export default function EditorPage(props: EditorPageProps): React.ReactElement {

@@ -42,7 +42,7 @@ export type SlotClickProps = {
   action: "select" | "click" | "doubleClick";
 };
 
-type CalendarProps<T> = {
+type CalendarProps<T> = Readonly<{
   events: Array<CalendarEvent<T> | CalendarEventBuffer>;
   begin: Date;
   eventStyleGetter: ({ event }: CalendarEvent<T>) => {
@@ -78,7 +78,7 @@ type CalendarProps<T> = {
   longPressThreshold?: number;
   underlineEvents?: boolean;
   isLoading?: boolean;
-};
+}>;
 
 type CalendarStyleProps = {
   overflowBreakpoint: string;

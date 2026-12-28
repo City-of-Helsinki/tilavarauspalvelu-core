@@ -13,10 +13,10 @@ import { useSort } from "@/hooks/useSort";
 import { LIST_PAGE_SIZE } from "@/modules/const";
 import { RejectedOccurrencesTable, SORT_KEYS } from "./RejectedOccurrencesTable";
 
-type RejectedOccurrencesDataLoaderProps = {
+type RejectedOccurrencesDataLoaderProps = Readonly<{
   applicationRoundPk: number;
   unitOptions: Array<{ label: string; value: number }>;
-};
+}>;
 
 export function RejectedOccurrencesDataLoader({
   applicationRoundPk,

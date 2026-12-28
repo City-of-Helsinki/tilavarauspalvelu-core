@@ -4,11 +4,11 @@ import { Flex, H2 } from "ui/src/styled";
 import type { ApplicationsGroupFragment } from "@gql/gql-types";
 import { ApplicationCard } from "./ApplicationCard";
 
-type ApplicationsGroupProps = {
+type ApplicationsGroupProps = Readonly<{
   name: string;
   applications: ApplicationsGroupFragment[];
   actionCallback: (string: "error" | "cancel") => Promise<void>;
-};
+}>;
 
 export function ApplicationsGroup({
   name,

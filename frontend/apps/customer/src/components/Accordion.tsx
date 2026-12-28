@@ -3,7 +3,7 @@ import { IconAngleDown, IconAngleUp, useAccordion } from "hds-react";
 import styled from "styled-components";
 import { H4 } from "ui/src/styled";
 
-type AccordionProps = {
+type AccordionProps = Readonly<{
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   open?: boolean;
@@ -11,7 +11,7 @@ type AccordionProps = {
   onToggle?: () => void;
   id?: string;
   disableBottomMargin?: boolean;
-};
+}>;
 
 const AccordionElement = styled.div<{ $noBottomMargin?: boolean }>`
   padding-bottom: var(--spacing-xs);

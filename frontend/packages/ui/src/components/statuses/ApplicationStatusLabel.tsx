@@ -57,12 +57,12 @@ function getCustomerApplicationStatusLabelProps(status: ApplicationStatusChoice)
   }
 }
 
-type ApplicationStatusLabelProps = {
+type ApplicationStatusLabelProps = Readonly<{
   status: Maybe<ApplicationStatusChoice> | undefined;
   testId?: string;
   slim?: boolean;
   user: UserTypeChoice;
-};
+}>;
 /** Renders a status label for an application.
  *  @param status - The status of the application.
  *  @param testId - Optional id for testing.

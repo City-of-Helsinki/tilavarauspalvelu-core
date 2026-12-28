@@ -81,11 +81,11 @@ function Wrapper({
   reservation,
   nextStep,
   mocks,
-}: {
+}: Readonly<{
   reservation: EditPageReservationFragment;
   nextStep: () => void;
   mocks: ReadonlyArray<MockedResponse>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const reservationForm = useForm<PendingReservationFormType>({
     defaultValues: transformReservation(reservation),
     mode: "onChange",

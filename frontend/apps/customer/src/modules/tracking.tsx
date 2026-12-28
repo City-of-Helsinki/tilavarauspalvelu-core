@@ -13,10 +13,10 @@ const trackPageView = () => {
   }
 };
 
-type TrackingWrapperProps = {
+type TrackingWrapperProps = Readonly<{
   children: React.ReactNode;
   matomoEnabled: boolean;
-};
+}>;
 
 export function TrackingWrapper({ children, matomoEnabled }: TrackingWrapperProps): React.ReactElement {
   const router = useRouter();

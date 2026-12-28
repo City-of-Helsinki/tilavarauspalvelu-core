@@ -91,10 +91,10 @@ function nthElement(elements: ReadonlyArray<HTMLElement>, index: number): HTMLEl
 function Wrapper({
   reservation,
   onBack,
-}: {
+}: Readonly<{
   reservation: EditPageReservationFragment;
   onBack: () => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const form = useForm<PendingReservationFormType>({
     defaultValues: transformReservation(reservation),
     mode: "onChange",

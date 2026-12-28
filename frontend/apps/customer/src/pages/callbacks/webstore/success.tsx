@@ -53,7 +53,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 /// Show loading page if the reservation is still waiting for payment
 /// assuming the user landed here correctly from the webstore callback

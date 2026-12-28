@@ -31,9 +31,9 @@ const EditorRows = styled.div`
   grid-template-columns: 1fr;
 `;
 
-type SpaceFormProps = {
+type SpaceFormProps = Readonly<{
   form: UseFormReturn<SpaceUpdateForm>;
-};
+}>;
 
 export function SpaceForm({ form }: SpaceFormProps): React.ReactElement {
   const { t } = useTranslation();

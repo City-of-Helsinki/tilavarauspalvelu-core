@@ -13,13 +13,15 @@ const DateTimeWrapper = styled.div`
   gap: var(--spacing-m);
 `;
 
-interface DateTimeInputProps<T extends FieldValues> extends Omit<UseControllerProps<T>, "name" | "disabled"> {
-  name: { date: Path<T>; time: Path<T> };
-  minDate?: Date;
-  required?: boolean;
-  disabled?: boolean;
-  translateError?: (error?: string) => string | undefined;
-}
+type DateTimeInputProps<T extends FieldValues> = Readonly<
+  Omit<UseControllerProps<T>, "name" | "disabled"> & {
+    name: { date: Path<T>; time: Path<T> };
+    minDate?: Date;
+    required?: boolean;
+    disabled?: boolean;
+    translateError?: (error?: string) => string | undefined;
+  }
+>;
 
 export function DateTimeInput<T extends FieldValues>({
   control,

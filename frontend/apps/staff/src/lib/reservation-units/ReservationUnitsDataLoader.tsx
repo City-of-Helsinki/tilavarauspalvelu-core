@@ -12,10 +12,10 @@ import type { SelectedRow } from "@/lib/reservation-units";
 import { LARGE_LIST_PAGE_SIZE } from "@/modules/const";
 import { ReservationUnitsTable } from "./ReservationUnitsTable";
 
-type ReservationUnitsDataReaderProps = {
+type ReservationUnitsDataReaderProps = Readonly<{
   selectedRows: SelectedRow[];
   setSelectedRows: Dispatch<SetStateAction<SelectedRow[]>>;
-};
+}>;
 
 function transformOrderBy(orderBy: string, desc: boolean): ReservationUnitOrderingChoices | null {
   switch (orderBy) {

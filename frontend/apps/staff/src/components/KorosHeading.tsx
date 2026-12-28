@@ -4,12 +4,12 @@ import { Koros } from "hds-react";
 import styled, { css } from "styled-components";
 import { Flex, H1 } from "ui/src/styled";
 
-interface KorosHeadingProps {
+type KorosHeadingProps = Readonly<{
   heroImage: string;
   children?: ReactNode | ReactNode[];
   className?: string;
   style?: CSSProperties;
-}
+}>;
 
 const overdrawCss = css`
   width: 100vw;

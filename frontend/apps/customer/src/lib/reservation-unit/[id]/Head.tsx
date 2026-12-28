@@ -18,11 +18,11 @@ import { getMaterialPriceDescription, getPriceSummaryAmountString, getPriceSumma
 import { getReservationUnitAccessPeriods } from "@/modules/reservationUnit";
 import { Images } from "./Images";
 
-interface HeadProps {
+type HeadProps = Readonly<{
   reservationUnit: ReservationUnitHeadFragment;
   reservationUnitIsReservable?: boolean;
   subventionSuffix?: React.ReactElement;
-}
+}>;
 
 const NotificationWrapper = styled.div`
   background-color: var(--color-engel-light);
@@ -31,9 +31,9 @@ const NotificationWrapper = styled.div`
   display: inline-block;
 `;
 
-type NonReservableNotificationProps = {
+type NonReservableNotificationProps = Readonly<{
   reservationUnit: Pick<ReservationUnitHeadFragment, "reservationKind" | "reservationBeginsAt">;
-};
+}>;
 
 function formatErrorMessages(
   t: TFunction,
@@ -83,7 +83,7 @@ export function Head({
   reservationUnit,
   reservationUnitIsReservable,
   subventionSuffix,
-}: Readonly<HeadProps>): React.ReactElement {
+}: HeadProps): React.ReactElement {
   const { i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const reservationUnitName = getTranslation(reservationUnit, "name", lang);
@@ -207,7 +207,9 @@ function UnitPrice({ priceSummary, subventionSuffix }: UnitPriceProps): React.Re
   );
 }
 
-function AccessTypeTooltip({ accessTypes }: Pick<ReservationUnitHeadFragment, "accessTypes">): React.ReactElement {
+function AccessTypeTooltip({
+  accessTypes,
+}: Readonly<Pick<ReservationUnitHeadFragment, "accessTypes">>): React.ReactElement {
   const { t } = useTranslation();
 
   const accessTypeDurations = getReservationUnitAccessPeriods(accessTypes);

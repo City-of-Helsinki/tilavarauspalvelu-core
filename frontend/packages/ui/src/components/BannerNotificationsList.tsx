@@ -11,16 +11,16 @@ import { ClientOnly } from "./ClientOnly";
 import { NotificationWrapper } from "./NotificationWrapper";
 import { Sanitize } from "./Sanitize";
 
-type BannerNotificationsListProps = {
+type BannerNotificationsListProps = Readonly<{
   target: BannerNotificationTarget;
   displayAmount?: number;
-};
+}>;
 
-type NotificationsListItemProps = {
+type NotificationsListItemProps = Readonly<{
   notification: ShowNotificationFieldsFragment;
   closeFn: React.Dispatch<React.SetStateAction<string[] | undefined>>;
   closedArray: string[];
-};
+}>;
 
 const PositionWrapper = styled.div`
   width: 100%;

@@ -3,13 +3,13 @@ import type { ReactElement } from "react";
 import styled from "styled-components";
 import { Flex, focusStyles } from "../../styled";
 
-type RadioButtonWithImageProps = {
+type RadioButtonWithImageProps = Readonly<{
   id?: string;
   icon: ReactElement;
   label: string;
   checked: boolean;
   onClick: () => void;
-};
+}>;
 
 const BUTTON_HEIGHT = "100px";
 

@@ -2,10 +2,10 @@ import React from "react";
 import Script from "next/script";
 import { isBrowser } from "@/modules/const";
 
-type ExternalScriptsProps = {
+type ExternalScriptsProps = Readonly<{
   enableMatomo: boolean;
   enableHotjar: boolean;
-};
+}>;
 
 export function ExternalScripts({ enableMatomo, enableHotjar }: ExternalScriptsProps): React.ReactElement | null {
   if (!isBrowser) {

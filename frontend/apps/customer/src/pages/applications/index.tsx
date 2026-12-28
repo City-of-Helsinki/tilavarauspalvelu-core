@@ -21,7 +21,7 @@ import { ApplicationsGroup } from "@/lib/applications";
 import { createApolloClient } from "@/modules/apolloClient";
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type ApplicationsPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ApplicationsPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 const VALID_STATUSES = [
   ApplicationStatusChoice.Draft,
@@ -34,10 +34,10 @@ const VALID_STATUSES = [
 function ApplicationGroups({
   applications,
   actionCallback,
-}: {
+}: Readonly<{
   applications: Array<NonNullable<NonNullable<NonNullable<ApplicationsQuery["applications"]>["edges"][0]>["node"]>>;
   actionCallback: (string: "error" | "cancel") => Promise<void>;
-}) {
+}>) {
   const { t } = useTranslation();
   if (applications.length === 0) {
     return <span>{t("applications:noApplications")}</span>;

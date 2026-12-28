@@ -5,14 +5,14 @@ import { useSession } from "@/hooks";
 import { hasAnyPermission, hasPermission } from "@/modules/permissionHelper";
 import { Error403 } from "./Error403";
 
-interface BaseProps {
+type BaseProps = {
   children: React.ReactElement | React.ReactElement[];
-}
-interface PropsWithPermission extends BaseProps {
+};
+type PropsWithPermission = {
   permission: UserPermissionChoice;
   unitPk?: number | null;
-}
-type AuthorizationCheckerProps = BaseProps | PropsWithPermission;
+} & BaseProps;
+type AuthorizationCheckerProps = Readonly<BaseProps | PropsWithPermission>;
 
 export function AuthorizationChecker({ children, ...rest }: AuthorizationCheckerProps): React.ReactElement {
   const { user: currentUser, isAuthenticated } = useSession();

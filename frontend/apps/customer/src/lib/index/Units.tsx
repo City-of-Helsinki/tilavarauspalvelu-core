@@ -47,9 +47,9 @@ const UnitItemLink = styled(Link)`
   }
 `;
 
-type UnitsProps = {
+type UnitsProps = Readonly<{
   units: Readonly<UnitListFieldsFragment[]>;
-};
+}>;
 
 export function Units({ units }: UnitsProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();

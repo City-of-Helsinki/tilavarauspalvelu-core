@@ -11,11 +11,11 @@ const Btn = styled(Button)`
   padding: 0;
 `;
 
-type WeekNavigationProps = {
+type WeekNavigationProps = Readonly<{
   date: string;
   onNext: () => void;
   onPrev: () => void;
-};
+}>;
 
 export function WeekNavigation({ date, onNext, onPrev }: WeekNavigationProps): React.ReactElement {
   const d = new Date(date);

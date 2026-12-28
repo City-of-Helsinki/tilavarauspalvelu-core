@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import styled from "styled-components";
 
-type SingleLabelInputGroupProps = {
+type SingleLabelInputGroupProps = Readonly<{
   label: string;
   children: ReactNode;
-};
+}>;
 
 const InputContainer = styled.div`
   display: grid;

@@ -63,14 +63,14 @@ const WarningIcon = () => (
   </svg>
 );
 
-type WeekdaysSelectorProps = {
+type WeekdaysSelectorProps = Readonly<{
   label: string;
   // NOTE: react-hook-form Controller might pass undefined here without type errors so provide a default
   value?: Weekday[];
   disabled?: boolean;
   onChange: (value: Weekday[]) => void;
   errorText?: string;
-};
+}>;
 
 export function WeekdaysSelector({ label, value = [], disabled = false, onChange, errorText }: WeekdaysSelectorProps) {
   const { t } = useTranslation();

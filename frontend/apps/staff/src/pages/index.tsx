@@ -23,7 +23,7 @@ const CUSTOM_WELCOME_USERNAME_SET = new Set([
   "u-sgw4gqziubgtpfmyl4fdfmn5ha",
 ]);
 
-type IndexProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type IndexProps = Readonly<Awaited<ReturnType<typeof getServerSideProps>>["props"]>;
 export default function Index({ rand }: IndexProps) {
   const { t } = useTranslation();
 

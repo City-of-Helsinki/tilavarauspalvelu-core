@@ -8,7 +8,7 @@ import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { SpaceEditor } from "@lib/units/[id]/spaces/[pk]/SpaceEditor";
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ spacePk, unitPk }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>

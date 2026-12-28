@@ -10,12 +10,12 @@ export function VisibleIfPermission({
   permission,
   children,
   otherwise,
-}: {
+}: Readonly<{
   reservation: VisibleIfPermissionFieldsFragment;
   permission: UserPermissionChoice;
   children: ReactNode;
   otherwise?: React.ReactElement | null;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { user } = useSession();
   const isOwner = reservation.user?.pk === user?.pk;
 

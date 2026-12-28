@@ -11,9 +11,9 @@ import { useSort } from "@/hooks/useSort";
 import { LIST_PAGE_SIZE } from "@/modules/const";
 import { ApplicationsTable, SORT_KEYS } from "./ApplicationsTable";
 
-type ApplicationDataLoaderProps = {
+type ApplicationDataLoaderProps = Readonly<{
   applicationRoundPk: number;
-};
+}>;
 
 export function ApplicationDataLoader({ applicationRoundPk }: ApplicationDataLoaderProps): React.ReactElement {
   const { t } = useTranslation();

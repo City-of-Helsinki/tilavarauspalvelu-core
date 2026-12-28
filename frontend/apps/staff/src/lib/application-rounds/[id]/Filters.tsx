@@ -18,14 +18,14 @@ import { VALID_ALLOCATION_APPLICATION_STATUSES } from "@/modules/const";
 import { translateTag } from "@/modules/search";
 import type { TagOptionsList } from "@/modules/search";
 
-interface FiltersProps {
+type FiltersProps = Readonly<{
   options: TagOptionsList;
   statusOption?: "application" | "section";
   enableApplicant?: boolean;
   enableWeekday?: boolean;
   enableReservationUnit?: boolean;
   enableAccessCodeState?: boolean;
-}
+}>;
 
 type SearchFormValues = {
   unitGroup: number[];

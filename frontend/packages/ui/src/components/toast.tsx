@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { IconCheckCircleFill, IconErrorFill, IconInfoCircleFill, Notification } from "hds-react";
 import styled from "styled-components";
 
-type ToastNotificationProps<T = unknown> = {
+type ToastNotificationProps<T = unknown> = Readonly<{
   text: string;
   type?: "success" | "error" | "alert" | "info";
   label?: string;
@@ -14,7 +14,7 @@ type ToastNotificationProps<T = unknown> = {
   dataTestId?: string;
   options?: ToastOptions<T>;
   icon?: React.ReactElement;
-};
+}>;
 
 const Container = styled(TC)`
   [class^="Toastify__toast"] {
@@ -146,7 +146,7 @@ function ToastNotification({
   duration,
   ariaLabel,
   dataTestId,
-}: Readonly<ToastNotificationProps>): React.ReactElement {
+}: ToastNotificationProps): React.ReactElement {
   return (
     <HDSNotification
       type={type}

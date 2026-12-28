@@ -22,10 +22,10 @@ function getStatusLabelType(status: OrderStatus): StatusLabelType {
   }
 }
 
-type OrderStatusLabelProps = {
+type OrderStatusLabelProps = Readonly<{
   status: OrderStatus;
   testId?: string;
-};
+}>;
 
 export function OrderStatusLabel({ status, testId }: OrderStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();

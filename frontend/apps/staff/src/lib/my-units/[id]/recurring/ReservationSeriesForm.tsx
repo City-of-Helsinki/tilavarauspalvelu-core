@@ -43,10 +43,10 @@ function filterOutRemovedReservations(items: NewReservationListItem[], removedRe
   return items.filter((x) => !removedReservations.some((y) => isReservationEq(x, y)));
 }
 
-interface ReservationSeriesFormWrapperProps {
+type ReservationSeriesFormWrapperProps = Readonly<{
   reservationUnitOptions: OptionT[];
   unitPk: number;
-}
+}>;
 
 /// Wrap the form with a separate reservationUnit selector
 /// the schema validator requires us to know the start interval from reservationUnit
@@ -95,10 +95,10 @@ const ButtonContainer = styled(Flex).attrs({
   }
 `;
 
-interface ReservationSeriesFormProps {
+type ReservationSeriesFormProps = Readonly<{
   reservationUnit: Maybe<CreateStaffReservationFragment>;
   unitPk: number;
-}
+}>;
 function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFormProps) {
   const { t } = useTranslation();
 

@@ -268,10 +268,10 @@ function ReservationPricingDetailsAccordion({
 function RequestedReservation({
   reservation,
   refetch,
-}: {
+}: Readonly<{
   reservation: ReservationType;
   refetch: () => Promise<ApolloQueryResult<ReservationPageQuery>>;
-}): React.ReactElement | null {
+}>): React.ReactElement | null {
   const { t } = useTranslation();
 
   const ref = useRef<HTMLHeadingElement>(null);
@@ -324,7 +324,7 @@ function RequestedReservation({
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ reservation }: PageProps): React.ReactElement {
   const [_fetch, query] = useReservationPageLazyQuery({
     // NOTE have to be no-cache because we have some key collisions (tag line disappears if cached)

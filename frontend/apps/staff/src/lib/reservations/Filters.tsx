@@ -71,17 +71,17 @@ function mapParamsToForm(searchParams: ReadonlyURLSearchParams): ReservationSear
   };
 }
 
-interface FiltersProps {
+type FiltersProps = Readonly<{
   defaultFilters?: Readonly<Array<{ key: string; value: string | string[] }>>;
   clearButtonLabel?: string;
   clearButtonAriaLabel?: string;
-}
+}>;
 
 export function Filters({
   defaultFilters = [],
   clearButtonLabel,
   clearButtonAriaLabel,
-}: Readonly<FiltersProps>): React.ReactElement {
+}: FiltersProps): React.ReactElement {
   const { t } = useTranslation();
   const setSearchParams = useSetSearchParams();
   const searchParams = useSearchParams();

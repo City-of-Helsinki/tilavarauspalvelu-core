@@ -289,11 +289,11 @@ function ApplicationDateRangePicker({
   index,
   minDate,
   maxDate,
-}: {
+}: Readonly<{
   index: number;
   minDate: Date;
   maxDate: Date;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t, i18n } = useTranslation();
   const form = useFormContext<ApplicationPage1FormValues>();
   const { register, getValues, setValue, clearErrors, trigger, getFieldState } = form;

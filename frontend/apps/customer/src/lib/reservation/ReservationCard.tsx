@@ -17,12 +17,12 @@ import { getReservationPath } from "@/modules/urls";
 
 type CardType = "upcoming" | "past" | "cancelled";
 
-interface ReservationCardProps {
+type ReservationCardProps = Readonly<{
   reservation: ReservationCardFragment;
   type?: CardType;
-}
+}>;
 
-export function ReservationCard({ reservation, type }: Readonly<ReservationCardProps>): React.ReactElement | null {
+export function ReservationCard({ reservation, type }: ReservationCardProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
 
   const reservationUnit = reservation.reservationUnit;

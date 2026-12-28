@@ -49,7 +49,7 @@ function Harness({
   makeDirty = false,
   initialIsDraft,
   mocks = [],
-}: {
+}: Readonly<{
   reservationUnit?: Node;
   unit?: UnitSubpageHeadFragment | null;
   previewUrlPrefix?: string;
@@ -58,7 +58,7 @@ function Harness({
   makeDirty?: boolean;
   initialIsDraft?: boolean;
   mocks?: ReadonlyArray<unknown>;
-}) {
+}>) {
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: {
       ...convertReservationUnit(reservationUnit),

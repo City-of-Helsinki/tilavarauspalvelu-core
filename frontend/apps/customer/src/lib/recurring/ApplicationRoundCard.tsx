@@ -13,9 +13,9 @@ import { ApplicationRoundStatusChoice } from "@gql/gql-types";
 import type { ApplicationRoundCardFragment } from "@gql/gql-types";
 import { getApplicationRoundPath } from "@/modules/urls";
 
-interface ApplicationRoundCardProps {
+type ApplicationRoundCardProps = Readonly<{
   applicationRound: ApplicationRoundCardFragment;
-}
+}>;
 
 function translateRoundDate(
   t: TFunction,
@@ -44,7 +44,7 @@ function translateRoundDate(
   }
 }
 
-export function ApplicationRoundCard({ applicationRound }: Readonly<ApplicationRoundCardProps>): React.ReactElement {
+export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

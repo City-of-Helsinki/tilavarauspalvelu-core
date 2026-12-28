@@ -12,12 +12,12 @@ export function useReservationCalendarData({
   end,
   reservationUnitPk,
   reservationPk,
-}: {
+}: Readonly<{
   begin: Date;
   end: Date;
   reservationUnitPk: Maybe<number> | undefined;
   reservationPk: Maybe<number> | undefined;
-}) {
+}>) {
   const { t } = useTranslation();
 
   const today = new Date();

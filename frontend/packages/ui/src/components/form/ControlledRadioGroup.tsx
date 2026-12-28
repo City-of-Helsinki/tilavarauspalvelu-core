@@ -6,17 +6,19 @@ import { RadioButton, SelectionGroup, Tooltip } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { filterEmpty } from "../../modules/helpers";
 
-interface ControlledRadioGroupProps<T extends FieldValues> extends UseControllerProps<T> {
-  name: Path<T>;
-  control: Control<T>;
-  options: Array<{ label: string; value: string | number }>;
-  direction?: "horizontal" | "vertical";
-  required?: boolean;
-  tooltip?: string;
-  label?: string;
-  noTranslation?: boolean; // Prevent translation of labels
-  error?: string;
-}
+type ControlledRadioGroupProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    name: Path<T>;
+    control: Control<T>;
+    options: Array<{ label: string; value: string | number }>;
+    direction?: "horizontal" | "vertical";
+    required?: boolean;
+    tooltip?: string;
+    label?: string;
+    noTranslation?: boolean; // Prevent translation of labels
+    error?: string;
+  }
+>;
 
 export function ControlledRadioGroup<T extends FieldValues>({
   name,

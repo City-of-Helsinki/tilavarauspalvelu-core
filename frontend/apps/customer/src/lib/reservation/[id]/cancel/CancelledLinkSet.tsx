@@ -6,9 +6,9 @@ import { signOut } from "ui/src/modules/browserHelpers";
 import { Flex } from "ui/src/styled";
 import { getSingleSearchPath } from "@/modules/urls";
 
-type BaseLinkSetProps = {
+type BaseLinkSetProps = Readonly<{
   reservationUnitHome?: string;
-};
+}>;
 
 function BaseLinkSet({ reservationUnitHome }: BaseLinkSetProps): React.ReactElement {
   const { t } = useTranslation();
@@ -47,6 +47,6 @@ export function CancelledLinkSet() {
   return <BaseLinkSet />;
 }
 
-export function BackLinkList(props: { reservationUnitHome: string }): React.ReactElement {
+export function BackLinkList(props: Readonly<{ reservationUnitHome: string }>): React.ReactElement {
   return <BaseLinkSet {...props} />;
 }

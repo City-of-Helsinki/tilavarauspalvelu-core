@@ -24,11 +24,11 @@ import { genericTermsVariant } from "./const";
 
 export { getVersion };
 
-export interface CustomerEnvConfig extends CommonEnvConfig {
+export type CustomerEnvConfig = {
   isHotjarEnabled: boolean;
   isMatomoEnabled: boolean;
   profileLink: string;
-}
+} & CommonEnvConfig;
 
 export function getDefaultServerSideProps(): CustomerEnvConfig {
   return {

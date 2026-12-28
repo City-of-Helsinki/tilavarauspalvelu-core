@@ -157,10 +157,10 @@ const Controls = styled.div`
 function SeasonRow({
   form,
   index,
-}: {
+}: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   index: number;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const { control, trigger, watch, formState } = form;
   const { errors } = formState;
@@ -285,7 +285,9 @@ const SeasonalInnerWrapper = styled.div`
   }
 `;
 
-export function SeasonalSection({ form }: { form: UseFormReturn<ReservationUnitEditFormValues> }): React.ReactElement {
+export function SeasonalSection({
+  form,
+}: Readonly<{ form: UseFormReturn<ReservationUnitEditFormValues> }>): React.ReactElement {
   const { t } = useTranslation();
   const {
     control,

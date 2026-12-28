@@ -19,7 +19,7 @@ const Wrapper = styled(HDSFooter)`
   }
 `;
 
-export function Footer({ feedbackUrl }: { feedbackUrl: string }) {
+export function Footer({ feedbackUrl }: Readonly<{ feedbackUrl: string }>) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === "fi" ? "" : `/${i18n.language}`;
   const languageUrl = getFeedbackUrl(feedbackUrl, i18n);
@@ -67,7 +67,7 @@ export function Footer({ feedbackUrl }: { feedbackUrl: string }) {
   );
 }
 
-function ExternalLinkIcon({ size = "s" }: { size?: "s" | "xs" }): React.ReactElement {
+function ExternalLinkIcon({ size = "s" }: Readonly<{ size?: "s" | "xs" }>): React.ReactElement {
   const s = size === "xs" ? IconSize.ExtraSmall : IconSize.Small;
   return <IconLinkExternal size={s} aria-hidden="true" />;
 }

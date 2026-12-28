@@ -2,10 +2,10 @@ import React from "react";
 import styled from "styled-components";
 import { Flex } from "ui/src/styled";
 
-type LegendProps = {
+type LegendProps = Readonly<{
   label: string;
   style: React.CSSProperties;
-};
+}>;
 
 const Container = styled(Flex).attrs({
   $gap: "xs",

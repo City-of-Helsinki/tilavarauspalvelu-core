@@ -20,20 +20,22 @@ const TextInputWrapper = styled(Flex).attrs({ $direction: "column", $gap: "s" })
   width: 100%;
 `;
 
-interface ControlledTextInputProps<T extends FieldValues> extends UseControllerProps<T> {
-  id?: string;
-  min?: number;
-  max?: number;
-  required?: boolean;
-  disabled?: boolean;
-  label: string;
-  tooltipText?: string;
-  helperText?: string;
-  errorText?: string;
-  style?: CSSProperties;
-  placeholder?: string;
-  invalid?: boolean;
-}
+type ControlledTextInputProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    id?: string;
+    min?: number;
+    max?: number;
+    required?: boolean;
+    disabled?: boolean;
+    label: string;
+    tooltipText?: string;
+    helperText?: string;
+    errorText?: string;
+    style?: CSSProperties;
+    placeholder?: string;
+    invalid?: boolean;
+  }
+>;
 
 export function ControlledTextInput<T extends FieldValues>({
   id,

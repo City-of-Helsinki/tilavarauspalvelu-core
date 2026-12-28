@@ -8,12 +8,12 @@ export function useToastIfQueryParam({
   message,
   type = "success",
   title,
-}: {
+}: Readonly<{
   key: string | string[];
   message: string | (() => string);
   type?: "success" | "error" | "alert";
   title?: string | (() => string);
-}) {
+}>) {
   const router = useRouter();
   const { t } = useTranslation();
 

@@ -28,10 +28,10 @@ type Node = NonNullable<ApplicationPage2Query["application"]>;
 
 const getSectionId = (index: number) => `timeSelector-${index}`;
 
-type Page2Props = {
+type Page2Props = Readonly<{
   application: Pick<Node, "applicationSections" | "applicationRound" | "pk">;
   onNext: (appToSave: ApplicationPage2FormValues) => void;
-};
+}>;
 
 export function Page2({ application, onNext }: Page2Props): React.ReactElement {
   const { t } = useTranslation();
@@ -121,14 +121,14 @@ function ApplicationSectionTimePicker({
   isSportsForm,
   isOpen,
   onToggle,
-}: {
+}: Readonly<{
   index: number;
   section: NonNullable<Node["applicationSections"]>[0] | undefined;
   allSectionsOpeningHours: ReadonlyArray<ReadonlyArray<Readonly<TimeSelectorFragment>>>;
   isSportsForm: boolean;
   isOpen: boolean;
   onToggle: () => void;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { watch, register } = useFormContext<ApplicationPage2FormValues>();
 
   const { t, i18n } = useTranslation();

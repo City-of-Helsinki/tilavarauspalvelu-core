@@ -28,18 +28,22 @@ type CommonProps = {
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
 };
 
-type AllocatedCardProps = CommonProps & {
-  allocatedTimeSlot: AllocatedTimeSlotNodeT;
-};
+type AllocatedCardProps = Readonly<
+  CommonProps & {
+    allocatedTimeSlot: AllocatedTimeSlotNodeT;
+  }
+>;
 
-type SuitableTimeCardProps = CommonProps & {
-  reservationUnitOptionPk: number;
-  /** The Selection, which is one span on one weekday. Both the duration and the mutation read it. */
-  selection: WeekdayInterval;
-  /** The shown reservation unit's own start interval. The begin time has to match it, capped at 30 minutes. */
-  startInterval: Maybe<ReservationStartInterval> | undefined;
-  isAllocationEnabled: boolean;
-};
+type SuitableTimeCardProps = Readonly<
+  CommonProps & {
+    reservationUnitOptionPk: number;
+    /** The Selection, which is one span on one weekday. Both the duration and the mutation read it. */
+    selection: WeekdayInterval;
+    /** The shown reservation unit's own start interval. The begin time has to match it, capped at 30 minutes. */
+    startInterval: Maybe<ReservationStartInterval> | undefined;
+    isAllocationEnabled: boolean;
+  }
+>;
 
 const Wrapper = styled(Flex).attrs({
   $gap: "2-xs",
@@ -234,7 +238,7 @@ export function SuitableTimeCard({
   );
 }
 
-function AllocatedDetails({ allocatedTimeSlot }: { allocatedTimeSlot: AllocatedTimeSlotNodeT }) {
+function AllocatedDetails({ allocatedTimeSlot }: Readonly<{ allocatedTimeSlot: AllocatedTimeSlotNodeT }>) {
   const { t } = useTranslation();
   // In minutes, as on the request card, so a 45 minute Allocation reads as 45 minutes and not as 0.75 hours.
   const allocationMins = endTimeToMinutes(allocatedTimeSlot.endTime) - timeToMinutes(allocatedTimeSlot.beginTime);
@@ -252,7 +256,7 @@ function AllocatedDetails({ allocatedTimeSlot }: { allocatedTimeSlot: AllocatedT
   );
 }
 
-function TimeRequested({ applicationSection }: { applicationSection: SectionNodeT }) {
+function TimeRequested({ applicationSection }: Readonly<{ applicationSection: SectionNodeT }>) {
   const { t } = useTranslation();
   const { appliedReservationsPerWeek } = applicationSection;
   const durationString = createDurationString(applicationSection, t);

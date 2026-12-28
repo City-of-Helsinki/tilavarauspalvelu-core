@@ -24,11 +24,11 @@ import { hasPermission } from "@/modules/permissionHelper";
 import { getReservationUrl } from "@/modules/urls";
 import { eventStyleGetter, legend } from "./eventStyleGetter";
 
-type ReservationUnitCalendarProps = {
+type ReservationUnitCalendarProps = Readonly<{
   begin: string;
   reservationUnitPk: number;
   unitPk: number;
-};
+}>;
 
 const Container = styled.div`
   .rbc-event-label {

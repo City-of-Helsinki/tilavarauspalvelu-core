@@ -3,12 +3,12 @@ import { ReservationListButton } from "@/components/ReservationListButton";
 import { ReservationList } from "@/components/ReservationsList";
 import type { NewReservationListItem } from "@/components/ReservationsList";
 
-type ReservationListEditorProps = {
+type ReservationListEditorProps = Readonly<{
   items: { reservations: NewReservationListItem[]; refetch: () => void };
   removedReservations: NewReservationListItem[];
   setRemovedReservations: (items: NewReservationListItem[]) => void;
   isTall?: boolean;
-};
+}>;
 
 export function isReservationEq(a: NewReservationListItem, b: NewReservationListItem) {
   return a.date.getTime() === b.date.getTime() && a.endTime === b.endTime && a.startTime === b.startTime;

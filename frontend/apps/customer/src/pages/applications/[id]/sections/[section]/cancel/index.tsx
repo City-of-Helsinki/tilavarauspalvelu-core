@@ -31,7 +31,7 @@ import { isReservationCancellable } from "@/modules/reservation";
 import { getApplicationPath } from "@/modules/urls";
 import { ReservationPageWrapper } from "@/styled/reservation";
 
-type ReservationCancelPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+type ReservationCancelPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
 function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactElement {
   const { t, i18n } = useTranslation();
@@ -167,9 +167,9 @@ const ApplicationInfo = styled(Card)`
 
 function ApplicationSectionInfoCard({
   applicationSection,
-}: {
+}: Readonly<{
   applicationSection: ApplicationSectionCancelQuery["applicationSection"];
-}) {
+}>) {
   // NOTE assumes that the name of the reservationSeries is copied from applicationSection when it's created
   const name = applicationSection?.name;
   const opts = applicationSection?.reservationUnitOptions;

@@ -19,14 +19,16 @@ export function ReservationUnitCalendarSection({
   isQuotaReached,
   refreshedQuotaReservationUnit,
   ...rest
-}: {
-  reservationUnit: ReservationUnitT;
-  reservationForm: UseFormReturn<PendingReservationFormType>;
-  isQuotaReached: boolean;
-  refreshedQuotaReservationUnit: ReservationQuotaReachedFragment;
-} & Pick<
-  ReservationTimePickerProps,
-  "startingTimeOptions" | "blockingReservations" | "loginAndSubmitButton" | "submitReservation"
+}: Readonly<
+  {
+    reservationUnit: ReservationUnitT;
+    reservationForm: UseFormReturn<PendingReservationFormType>;
+    isQuotaReached: boolean;
+    refreshedQuotaReservationUnit: ReservationQuotaReachedFragment;
+  } & Pick<
+    ReservationTimePickerProps,
+    "startingTimeOptions" | "blockingReservations" | "loginAndSubmitButton" | "submitReservation"
+  >
 >): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
@@ -67,7 +69,7 @@ export const RESERVATION_QUOTA_REACHED_QUERY = gql`
   }
 `;
 
-function ReservationQuotaReached(props: ReservationQuotaReachedFragment): React.ReactElement | null {
+function ReservationQuotaReached(props: Readonly<ReservationQuotaReachedFragment>): React.ReactElement | null {
   const { t } = useTranslation("reservationCalendar", {
     keyPrefix: "reservationQuota",
   });

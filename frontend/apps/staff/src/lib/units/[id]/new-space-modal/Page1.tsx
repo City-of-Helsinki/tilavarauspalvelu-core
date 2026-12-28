@@ -10,14 +10,14 @@ import { DialogActionsButtons } from "@/styled";
 import { ParentSelector } from "../ParentSelector";
 import { StyledTag } from "./modules/newSpaceModal";
 
-type Page1Props = {
+type Page1Props = Readonly<{
   unit: Pick<NonNullable<UnitPageQuery["unit"]>, "pk">;
   closeModal: () => void;
   hasFixedParent: boolean;
   form: UseFormReturn<SpaceUpdateForm>;
   onNextPage: () => void;
   children: React.ReactNode;
-};
+}>;
 export function Page1({
   unit,
   closeModal,

@@ -21,19 +21,21 @@ const StyledCheckbox = styled(Checkbox)`
   }
 `;
 
-interface ControlledCheckboxProps<T extends FieldValues> extends UseControllerProps<T> {
-  id?: string;
-  name: Path<T>;
-  control: Control<T>;
-  label: string;
-  tooltip?: string;
-  required?: boolean;
-  defaultValue?: PathValue<T, Path<T>>;
-  inverted?: boolean;
-  error?: string;
-  style?: React.CSSProperties;
-  className?: string;
-}
+type ControlledCheckboxProps<T extends FieldValues> = Readonly<
+  UseControllerProps<T> & {
+    id?: string;
+    name: Path<T>;
+    control: Control<T>;
+    label: string;
+    tooltip?: string;
+    required?: boolean;
+    defaultValue?: PathValue<T, Path<T>>;
+    inverted?: boolean;
+    error?: string;
+    style?: React.CSSProperties;
+    className?: string;
+  }
+>;
 
 export function ControlledCheckbox<T extends FieldValues>({
   id,

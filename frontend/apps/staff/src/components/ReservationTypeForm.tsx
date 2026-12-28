@@ -29,7 +29,7 @@ const StyledShowAllContainer = styled(ShowAllContainer)`
   }
 `;
 
-function TypeSelect({ isDisabled }: { isDisabled?: boolean }) {
+function TypeSelect({ isDisabled }: Readonly<{ isDisabled?: boolean }>) {
   const {
     watch,
     control,
@@ -73,12 +73,12 @@ function TypeSelect({ isDisabled }: { isDisabled?: boolean }) {
   );
 }
 
-type ReservationTypeFormProps = {
+type ReservationTypeFormProps = Readonly<{
   reservationUnit: ReservationTypeFormFieldsFragment;
   children?: React.ReactNode;
   disableBufferToggle?: boolean;
   disableTypeSelect?: boolean;
-};
+}>;
 
 export function ReservationTypeForm({
   reservationUnit,
@@ -155,7 +155,9 @@ export function ReservationTypeForm({
   );
 }
 
-function ReserveeFormPart({ reservationUnit }: Pick<ReservationTypeFormProps, "reservationUnit">): React.ReactElement {
+function ReserveeFormPart({
+  reservationUnit,
+}: Readonly<Pick<ReservationTypeFormProps, "reservationUnit">>): React.ReactElement {
   return (
     <>
       <ReservationFormReserveeSection reservationUnit={reservationUnit} />

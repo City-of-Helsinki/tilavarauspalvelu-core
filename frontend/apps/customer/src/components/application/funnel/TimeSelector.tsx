@@ -32,7 +32,7 @@ import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
 import { SuitableTimeRangeForm } from "./SuitableTimeRangeForm";
 import { hasSameTimes } from "./timeSelectorModule";
 
-export type TimeSelectorFormProps = {
+export type TimeSelectorFormProps = Readonly<{
   index: number;
   reservationUnitOptions: Array<{ label: string; value: number }>;
   reservationUnitOpeningHours: ReadonlyArray<Readonly<TimeSelectorFragment>>;
@@ -43,7 +43,7 @@ export type TimeSelectorFormProps = {
   sectionOpeningHours: ReadonlyArray<Readonly<TimeSelectorFragment>>;
   /** `sectionOpeningHours` of every section, by section index, so copied times can be checked against them. */
   allSectionsOpeningHours: ReadonlyArray<ReadonlyArray<Readonly<TimeSelectorFragment>>>;
-};
+}>;
 
 function sectionNames(sections: ReadonlyArray<{ section: { name: string } }>): string {
   return sections.map(({ section }) => section.name).join(", ");

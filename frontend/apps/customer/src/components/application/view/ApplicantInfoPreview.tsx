@@ -8,11 +8,11 @@ const LabelValue = ({
   label,
   value,
   fullWidth = false,
-}: {
+}: Readonly<{
   label: string;
   value?: string | number | null;
   fullWidth?: boolean;
-}) => {
+}>) => {
   return (
     <InfoItemContainer $fullWidth={fullWidth}>
       <InfoItem>

@@ -21,12 +21,12 @@ import { convertReservationFormToApi } from "@/modules/reservation";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
 import { getReservationPath } from "@/modules/urls";
 
-type EditStep1Props = {
+type EditStep1Props = Readonly<{
   reservation: EditPageReservationFragment;
   options: OptionsRecord;
   onBack: () => void;
   form: UseFormReturn<PendingReservationFormType>;
-};
+}>;
 
 const Actions = styled.div`
   display: flex;

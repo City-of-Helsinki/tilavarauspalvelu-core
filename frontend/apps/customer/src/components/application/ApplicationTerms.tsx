@@ -5,12 +5,12 @@ import { Sanitize } from "ui/src/components/Sanitize";
 import { TermsBox } from "ui/src/components/TermsBox";
 import type { Maybe, TermsOfUseTextFieldsFragment } from "@gql/gql-types";
 
-type ApplicationTermsProps = {
+type ApplicationTermsProps = Readonly<{
   generalTos: Maybe<TermsOfUseTextFieldsFragment>;
   serviceTos: Maybe<TermsOfUseTextFieldsFragment>;
   isTermsAccepted?: { general: boolean; specific: boolean };
   setIsTermsAccepted?: (key: "general" | "specific", val: boolean) => void;
-};
+}>;
 
 export function ApplicationTerms({
   generalTos,

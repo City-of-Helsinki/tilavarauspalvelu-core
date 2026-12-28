@@ -5,19 +5,19 @@ import { signIn } from "ui/src/modules/browserHelpers";
 import { getLocalizationLang } from "ui/src/modules/helpers";
 import { useSession } from "@/hooks";
 
-type LoginFragmentProps = {
+type LoginFragmentProps = Readonly<{
   componentIfAuthenticated: React.ReactElement;
   isActionDisabled?: boolean;
   returnUrl?: string;
   type: "application" | "reservation";
-};
+}>;
 
 export function LoginFragment({
   componentIfAuthenticated,
   isActionDisabled,
   returnUrl,
   type,
-}: Readonly<LoginFragmentProps>): React.ReactElement {
+}: LoginFragmentProps): React.ReactElement {
   const { isAuthenticated } = useSession();
   const { t, i18n } = useTranslation();
 

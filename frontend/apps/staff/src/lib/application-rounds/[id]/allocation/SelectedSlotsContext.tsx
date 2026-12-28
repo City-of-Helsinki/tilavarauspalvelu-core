@@ -13,7 +13,7 @@ const SelectedSlotsContext = createContext<SelectedSlotsContextProps>({
 
 export const useSelectedSlots = (): SelectedSlotsContextProps => useContext(SelectedSlotsContext);
 
-const SelectionState: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const SelectionState: React.FC<Readonly<{ children: React.ReactNode }>> = ({ children }) => {
   const [selection, setSelection] = useState<WeekdayInterval | null>(null);
 
   const value = useMemo(
@@ -27,11 +27,11 @@ const SelectionState: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <SelectedSlotsContext.Provider value={value}>{children}</SelectedSlotsContext.Provider>;
 };
 
-type SelectedSlotsContextProviderProps = {
+type SelectedSlotsContextProviderProps = Readonly<{
   /** The reservation unit the view shows. Every unit gets its own Selection. */
   reservationUnitPk: number | null;
   children: React.ReactNode;
-};
+}>;
 
 /**
  * Holds the Selection, which is one span on one weekday.

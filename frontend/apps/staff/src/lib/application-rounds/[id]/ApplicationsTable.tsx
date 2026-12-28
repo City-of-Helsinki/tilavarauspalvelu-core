@@ -136,12 +136,12 @@ function appMapper(app: ApplicationsTableElementFragment, t: TFunction): Applica
   };
 }
 
-type ApplicationsTableProps = {
+type ApplicationsTableProps = Readonly<{
   sort: string | null;
   sortChanged: (field: string) => void;
   applications: ApplicationsTableElementFragment[];
   isLoading?: boolean;
-};
+}>;
 
 export function ApplicationsTable({
   sort,

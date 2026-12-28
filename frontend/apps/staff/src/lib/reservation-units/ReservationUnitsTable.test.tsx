@@ -40,9 +40,9 @@ function createReservationUnit(
 
 function ReservationUnitsTableWrapper({
   reservationUnits,
-}: {
+}: Readonly<{
   reservationUnits: ReservationUnitTableElementFragment[];
-}) {
+}>) {
   const [selectedRows, setSelectedRows] = useState<Array<number | string>>([]);
   const mockSortChanged = vi.fn();
 

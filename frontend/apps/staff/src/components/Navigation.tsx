@@ -104,13 +104,13 @@ const ProfileMenuLink = styled.div`
   align-items: center;
 `;
 
-interface IMenuChild {
+type IMenuChild = {
   title: string;
   icon?: React.ReactElement;
   routes?: string[];
   excludeRoutes?: string[];
   exact?: boolean;
-}
+};
 
 function getFilteredMenu(
   hasOwnUnits: boolean,
@@ -246,7 +246,7 @@ function NavigationAnchor({
   children,
   count,
   ...rest
-}: React.ComponentPropsWithoutRef<"a"> & Readonly<{ count?: number }>) {
+}: Readonly<React.ComponentPropsWithoutRef<"a"> & Readonly<{ count?: number }>>) {
   return (
     <NavigationAnchorLink {...rest}>
       <span>{children}</span>

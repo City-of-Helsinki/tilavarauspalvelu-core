@@ -5,28 +5,30 @@ import styled from "styled-components";
 import { AutoGrid, Flex } from "../styled";
 import { IconButton } from "./IconButton";
 
-export interface ShowAllContainerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
-  // Label-text for the "show all" toggle-button
-  showAllLabel: string;
-  // Label-text for the "show less" toggle-button (optional, defaults to showAllLabel)
-  showLessLabel?: string;
-  // Maximum number of child elements shown unless "Show all" is toggled
-  maximumNumber?: number;
-  minWidth?: string;
-  // "Show all"-button alignment <"left" | "right> (optional, defaults to "right")
-  alignButton?: "left" | "right";
-  // Should the component return an <ul> element (optional, defaults to false)
-  renderAsUl?: boolean;
-  // Should the component be open on initial render
-  initiallyOpen?: boolean;
-  // Give isOpen and onIsOpenChange to control the open state from the parent
-  isOpen?: boolean;
-  onIsOpenChange?: (isOpen: boolean) => void;
-  // Extra content to show next to the "Show all" button, e.g. checkbox filter
-  extraShowMoreContent?: React.ReactElement;
-  // All the elements to show, when "show all" is toggled
-  children: React.ReactElement[] | React.ReactElement;
-}
+export type ShowAllContainerProps = Readonly<
+  Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+    // Label-text for the "show all" toggle-button
+    showAllLabel: string;
+    // Label-text for the "show less" toggle-button (optional, defaults to showAllLabel)
+    showLessLabel?: string;
+    // Maximum number of child elements shown unless "Show all" is toggled
+    maximumNumber?: number;
+    minWidth?: string;
+    // "Show all"-button alignment <"left" | "right> (optional, defaults to "right")
+    alignButton?: "left" | "right";
+    // Should the component return an <ul> element (optional, defaults to false)
+    renderAsUl?: boolean;
+    // Should the component be open on initial render
+    initiallyOpen?: boolean;
+    // Give isOpen and onIsOpenChange to control the open state from the parent
+    isOpen?: boolean;
+    onIsOpenChange?: (isOpen: boolean) => void;
+    // Extra content to show next to the "Show all" button, e.g. checkbox filter
+    extraShowMoreContent?: React.ReactElement;
+    // All the elements to show, when "show all" is toggled
+    children: React.ReactElement[] | React.ReactElement;
+  }
+>;
 
 // styled component so we can use "as" to cast the html element
 const Div = styled.div``;

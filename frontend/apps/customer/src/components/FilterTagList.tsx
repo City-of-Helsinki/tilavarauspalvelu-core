@@ -5,12 +5,12 @@ import type { TFunction } from "i18next";
 import { SearchTagContainer, SearchTag, TagResetButton } from "ui/src/styled/tags";
 import { useSearchModify } from "@/hooks/useSearchValues";
 
-type FilterTagListProps = {
+type FilterTagListProps = Readonly<{
   filters: ReadonlyArray<string>;
   multiSelectFilters: ReadonlyArray<string>;
   hideList: ReadonlyArray<string>;
   translateTag: (key: string, value: string) => string | undefined;
-};
+}>;
 
 const inHours = (minutes: number): number => Math.round((minutes / 60) * 100) / 100; // two decimal places
 
@@ -28,7 +28,7 @@ function translateDuration(t: TFunction, duration: number): string {
 /// @param multiSelectFilters - list of filters that can have multiple values
 /// @param hideList - list of filters that should not be displayed
 /// @param translateTag - function to translate the tag
-export function FilterTagList({ filters, multiSelectFilters, hideList, translateTag }: Readonly<FilterTagListProps>) {
+export function FilterTagList({ filters, multiSelectFilters, hideList, translateTag }: FilterTagListProps) {
   const { t } = useTranslation();
 
   const { handleRemoveTag, handleResetTags } = useSearchModify();

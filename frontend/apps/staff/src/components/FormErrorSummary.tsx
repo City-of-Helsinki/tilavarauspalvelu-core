@@ -4,10 +4,10 @@ import { Notification } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 
-type FormErrorSummaryProps<T extends FieldValues> = {
+type FormErrorSummaryProps<T extends FieldValues> = Readonly<{
   fieldNamePrefix?: string;
   errors: FieldErrors<T>;
-};
+}>;
 
 const Wrapper = styled.div`
   margin: var(--spacing-m) 0;

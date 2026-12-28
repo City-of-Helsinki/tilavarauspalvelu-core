@@ -376,8 +376,10 @@ export default function Reservation({
   );
 }
 
-type AccessCodeInfoProps = Pick<NonNullable<AccessCodeQuery["reservation"]>, "pindoraInfo"> & { feedbackUrl: string };
-function AccessCodeInfo({ pindoraInfo, feedbackUrl }: Readonly<AccessCodeInfoProps>): React.ReactElement {
+type AccessCodeInfoProps = Readonly<
+  Pick<NonNullable<AccessCodeQuery["reservation"]>, "pindoraInfo"> & { feedbackUrl: string }
+>;
+function AccessCodeInfo({ pindoraInfo, feedbackUrl }: AccessCodeInfoProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   return (
     <div>

@@ -5,12 +5,12 @@ import styled from "styled-components";
 import { charCount } from "@ui/modules/helpers";
 import { fontBold } from "@ui/styled";
 
-interface CharacterCounterProps {
+type CharacterCounterProps = Readonly<{
   value: string;
   maxLength?: number;
   style?: CSSProperties;
   className?: string;
-}
+}>;
 const CounterWrapper = styled.div`
   .error {
     color: var(--color-error);

@@ -3,13 +3,13 @@ import { Button, ButtonVariant, Dialog, IconInfoCircleFill } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { Sanitize } from "ui/src/components/Sanitize";
 
-type InfoDialogProps = {
+type InfoDialogProps = Readonly<{
   id: string;
   heading: string;
   text: string;
   isOpen: boolean;
   onClose: () => void;
-};
+}>;
 
 export function InfoDialog({ id, heading, text, isOpen, onClose }: InfoDialogProps): React.ReactElement {
   const { t } = useTranslation();

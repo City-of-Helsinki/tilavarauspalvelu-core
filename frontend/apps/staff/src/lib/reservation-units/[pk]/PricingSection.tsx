@@ -537,11 +537,11 @@ function PricingSummary({
   );
 }
 
-type MaterialPricingDescriptionProps = {
+type MaterialPricingDescriptionProps = Readonly<{
   control: Control<ReservationUnitEditFormValues>;
   language: "fi" | "sv" | "en";
   index: number;
-};
+}>;
 
 function MaterialPricingDescription({ control, language, index }: MaterialPricingDescriptionProps) {
   const { t } = useTranslation("reservationUnitEditor");

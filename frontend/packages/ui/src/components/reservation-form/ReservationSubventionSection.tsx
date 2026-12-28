@@ -21,10 +21,10 @@ const Subheading = styled(Strongish)`
 export function ReservationSubventionSection({
   termsForDiscount,
   form,
-}: {
+}: Readonly<{
   termsForDiscount: React.ReactElement | string;
   form: UseFormReturn<ReservationFormValueT>;
-}): React.ReactElement {
+}>): React.ReactElement {
   const { t } = useTranslation();
   const {
     control,

@@ -85,10 +85,10 @@ const N_RESERVATIONS_TO_SHOW = 20;
 
 type ApplicationT = Pick<ApplicationNode, "id" | "pk">;
 type ApplicationRoundT = Pick<ApplicationRoundNode, "reservationPeriodBeginDate" | "reservationPeriodEndDate">;
-type ApprovedReservationsProps = {
+type ApprovedReservationsProps = Readonly<{
   application: ApplicationT;
   applicationRound: ApplicationRoundT;
-};
+}>;
 
 const H3 = styled(H5).attrs({
   as: "h3",
@@ -282,7 +282,7 @@ function accessCodeSafe(pindoraInfo: PindoraSectionFragment | null, t: TFunction
   return pindoraInfo.accessCode;
 }
 
-export function ApprovedReservations({ application, applicationRound }: Readonly<ApprovedReservationsProps>) {
+export function ApprovedReservations({ application, applicationRound }: ApprovedReservationsProps) {
   const { t, i18n } = useTranslation();
   const searchParams = useSearchParams();
   const { data, loading } = useApplicationReservationsQuery({
@@ -714,7 +714,9 @@ function getStatusLabelProps(status: ApprovedReservationStatus): {
   }
 }
 
-function ApprovedReservationStatus({ status }: { status: ApprovedReservationStatus }): React.ReactElement | undefined {
+function ApprovedReservationStatus({
+  status,
+}: Readonly<{ status: ApprovedReservationStatus }>): React.ReactElement | undefined {
   const { t } = useTranslation();
   if (status === "") {
     return undefined;
