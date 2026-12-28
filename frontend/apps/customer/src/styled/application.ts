@@ -8,8 +8,7 @@ export const StyledNotification = styled(Notification)`
   margin-top: var(--spacing-m);
 
   svg {
-    position: relative;
-    top: -2px;
+    translate: 0 -2px;
   }
 `;
 

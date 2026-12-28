@@ -96,7 +96,7 @@ const eventBackground = (appearance: CellAppearance) => css`
     &[data-run-end] {
       & > [data-run-time] {
         padding-top: 0;
-        margin-top: -1px /* Make the time text fit inside the box */;
+        translate: 0 -1px; /* Make the time text fit inside the box */
       }
       &::after {
         top: 1px;
