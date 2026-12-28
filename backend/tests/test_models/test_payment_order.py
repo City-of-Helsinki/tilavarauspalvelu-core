@@ -15,7 +15,7 @@ from tilavarauspalvelu.models import PaymentOrder, Reservation
 from utils.date_utils import local_datetime
 
 from tests.factories import PaymentOrderFactory, ReservationFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -30,7 +30,7 @@ pytestmark = [
 
 
 def test_order_price_net_fails_when_less_than_0_01() -> None:
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         PaymentOrderFactory.create(
             price_net=Decimal("0.0"),
             price_total=Decimal("0.0"),
@@ -41,7 +41,7 @@ def test_order_price_net_fails_when_less_than_0_01() -> None:
 
 
 def test_order_price_vat_fails_when_less_than_0() -> None:
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         PaymentOrderFactory.create(
             price_net=Decimal("0.1"),
             price_vat=Decimal("-0.1"),
@@ -52,7 +52,7 @@ def test_order_price_vat_fails_when_less_than_0() -> None:
 
 
 def test_order_price_total_fails_when_sum_is_not_correct() -> None:
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         PaymentOrderFactory.create(
             price_net=Decimal("0.1"),
             price_vat=Decimal("0.1"),
@@ -140,7 +140,7 @@ def test_cancel_together_with_verkkokauppa__no_user_uuid__raises_error() -> None
         reservation_user_uuid=None,
     )
 
-    with pytest.raises(CancelOrderError):
+    with pytest.raises(CancelOrderError, match=exact("Order cancellation failed: Order has no user UUID")):
         payment_order.actions.cancel_together_with_verkkokauppa()
 
     assert as_mock(VerkkokauppaAPIClient.request).call_count == 0

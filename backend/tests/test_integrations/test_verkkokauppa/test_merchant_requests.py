@@ -122,7 +122,7 @@ def test__create_merchant__raises_exception_if_merchant_id_is_missing() -> None:
     response.pop("merchantId")
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=201, json_data=response)
 
-    with pytest.raises(CreateMerchantError):
+    with pytest.raises(CreateMerchantError, match=exact("Merchant creation failed")):
         VerkkokauppaAPIClient.create_merchant(params=create_merchant_params)
 
 
@@ -132,7 +132,7 @@ def test__create_merchant__raises_exception_if_merchant_id_is_invalid() -> None:
     response["merchantId"] = "invalid-id"
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=201, json_data=response)
 
-    with pytest.raises(CreateMerchantError):
+    with pytest.raises(CreateMerchantError, match=exact("Merchant creation failed")):
         VerkkokauppaAPIClient.create_merchant(params=create_merchant_params)
 
 
@@ -143,7 +143,7 @@ def test__create_merchant__raises_exception_if_status_code_is_not_201() -> None:
         status_code=500, json_data=mutation_merchant_response
     )
 
-    with pytest.raises(CreateMerchantError):
+    with pytest.raises(CreateMerchantError, match=exact("Merchant creation failed")):
         VerkkokauppaAPIClient.create_merchant(params=create_merchant_params)
 
     assert as_mock(SentryLogger.log_message).call_count == 1
@@ -191,7 +191,7 @@ def test__update_merchant__raises_exception_if_merchant_id_is_missing() -> None:
     response.pop("merchantId")
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
 
-    with pytest.raises(UpdateMerchantError):
+    with pytest.raises(UpdateMerchantError, match=exact("Merchant update failed")):
         VerkkokauppaAPIClient.update_merchant(
             merchant_uuid=uuid.UUID("7107df38-5985-39c9-8c83-ffe18bff24f5"), params=create_merchant_params
         )
@@ -203,7 +203,7 @@ def test__update_merchant__raises_exception_if_merchant_id_is_invalid() -> None:
     response["merchantId"] = "invalid-id"
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=200, json_data=response)
 
-    with pytest.raises(UpdateMerchantError):
+    with pytest.raises(UpdateMerchantError, match=exact("Merchant update failed")):
         VerkkokauppaAPIClient.update_merchant(
             merchant_uuid=uuid.UUID("7107df38-5985-39c9-8c83-ffe18bff24f5"), params=create_merchant_params
         )
@@ -216,7 +216,7 @@ def test__update_merchant__raises_exception_if_status_code_is_not_200() -> None:
         status_code=500, json_data=mutation_merchant_response
     )
 
-    with pytest.raises(UpdateMerchantError):
+    with pytest.raises(UpdateMerchantError, match=exact("Merchant update failed")):
         VerkkokauppaAPIClient.update_merchant(
             merchant_uuid=uuid.UUID("7107df38-5985-39c9-8c83-ffe18bff24f5"), params=create_merchant_params
         )
@@ -241,10 +241,10 @@ def test__update_merchant__raises_exception_on_client_error_status_code() -> Non
 def test__update_merchant__raises_exception_if_status_code_is_404() -> None:
     as_mock(VerkkokauppaAPIClient.request).return_value = ResponseMock(status_code=404, json_data={})
 
-    with pytest.raises(UpdateMerchantError):
-        VerkkokauppaAPIClient.update_merchant(
-            merchant_uuid=uuid.UUID("7107df38-5985-39c9-8c83-ffe18bff24f5"), params=create_merchant_params
-        )
+    merchant_uuid = uuid.UUID("7107df38-5985-39c9-8c83-ffe18bff24f5")
+    msg = f"Merchant update failed: merchant {merchant_uuid} not found"
+    with pytest.raises(UpdateMerchantError, match=exact(msg)):
+        VerkkokauppaAPIClient.update_merchant(merchant_uuid=merchant_uuid, params=create_merchant_params)
 
 
 @patch_method(VerkkokauppaAPIClient.request)

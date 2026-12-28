@@ -18,10 +18,8 @@ pytestmark = [
 
 @pytest.mark.parametrize("quantity", [Decimal(0), Decimal(-1)])
 def test_reservation_price_line__quantity_must_be_positive(quantity: Decimal) -> None:
-    with pytest.raises(IntegrityError) as error:
+    with pytest.raises(IntegrityError, match="reservation_price_line_quantity_positive"):
         ReservationPriceLineFactory.create(quantity=quantity)
-
-    assert "reservation_price_line_quantity_positive" in str(error.value)
 
 
 # ── Amounts ──
@@ -38,21 +36,17 @@ def test_reservation_price_line__quantity_must_be_positive(quantity: Decimal) ->
 def test_reservation_price_line__amounts_cannot_be_negative(
     unit_amount: Decimal, amount_before_adjustment: Decimal, amount: Decimal
 ) -> None:
-    with pytest.raises(IntegrityError) as error:
+    with pytest.raises(IntegrityError, match="reservation_price_line_amounts_not_negative"):
         ReservationPriceLineFactory.create(
             unit_amount=unit_amount,
             amount_before_adjustment=amount_before_adjustment,
             amount=amount,
         )
 
-    assert "reservation_price_line_amounts_not_negative" in str(error.value)
-
 
 def test_reservation_price_line__override_amount_cannot_be_negative() -> None:
-    with pytest.raises(IntegrityError) as error:
+    with pytest.raises(IntegrityError, match="reservation_price_line_override_amount_not_negative"):
         ReservationPriceLineFactory.create(override_amount=Decimal(-1))
-
-    assert "reservation_price_line_override_amount_not_negative" in str(error.value)
 
 
 @pytest.mark.parametrize("override_amount", [None, Decimal(0)])

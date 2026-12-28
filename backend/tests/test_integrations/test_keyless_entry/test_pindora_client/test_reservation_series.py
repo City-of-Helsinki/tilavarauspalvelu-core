@@ -143,7 +143,7 @@ def test_pindora_client__get_reservation_series__fails_all_retries() -> None:
 
     patch = patch_method(PindoraClient.request, side_effect=requests.ConnectionError("timeout"))
 
-    with patch as magic_mock, pytest.raises(requests.ConnectionError):
+    with patch as magic_mock, pytest.raises(requests.ConnectionError, match=exact("timeout")):
         PindoraClient.get_reservation_series(series)
 
     assert magic_mock.call_count == 3
@@ -155,7 +155,8 @@ def test_pindora_client__get_reservation_series__retry_on_500() -> None:
 
     patch = patch_method(PindoraClient.request, return_value=ResponseMock(status_code=HTTP_500_INTERNAL_SERVER_ERROR))
 
-    with patch as magic_mock, pytest.raises(ExternalServiceRequestError):
+    msg = "GET request to PINDORA (http://example.com) failed with status 500."
+    with patch as magic_mock, pytest.raises(ExternalServiceRequestError, match=exact(msg)):
         PindoraClient.get_reservation_series(series)
 
     assert magic_mock.call_count == 3
@@ -680,7 +681,8 @@ def test_pindora_client__get_reservation_series__pindora_mock__not_found(setting
         reservation_series=series,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation series '{series.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.get_reservation_series(series)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -766,7 +768,8 @@ def test_pindora_client__create_reservation_series__pindora_mock__already_exists
 
     PindoraClient._cache_reservation_series_response(series_data, ext_uuid=series.ext_uuid)
 
-    with pytest.raises(PindoraConflictError):
+    msg = f"Reservation series '{series.ext_uuid}' already exists in Pindora."
+    with pytest.raises(PindoraConflictError, match=exact(msg)):
         PindoraClient.create_reservation_series(series)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -912,7 +915,8 @@ def test_pindora_client__change_reservation_series_access_code__pindora_mock__no
         reservation_series=series,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation series '{series.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.change_reservation_series_access_code(series)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -983,7 +987,8 @@ def test_pindora_client__activate_reservation_series_access_code__pindora_mock__
         reservation_series=series,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation series '{series.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.activate_reservation_series_access_code(series)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -1054,7 +1059,8 @@ def test_pindora_client__deactivate_reservation_series_access_code__pindora_mock
         reservation_series=series,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation series '{series.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.deactivate_reservation_series_access_code(series)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -1124,7 +1130,8 @@ def test_pindora_client__delete_reservation_series__pindora_mock__not_found(sett
         reservation_series=series,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation series '{series.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.delete_reservation_series(series)
 
     assert as_mock(PindoraClient.request).call_count == 0
