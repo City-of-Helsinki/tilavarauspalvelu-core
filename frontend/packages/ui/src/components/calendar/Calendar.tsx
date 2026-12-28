@@ -81,7 +81,7 @@ type CalendarProps<T> = Readonly<{
 }>;
 
 type CalendarStyleProps = {
-  overflowBreakpoint: string;
+  $overflowBreakpoint: string;
   step: number;
   timeslots: number;
   $isDraggable: boolean;
@@ -357,7 +357,7 @@ const styles = css<CalendarStyleProps>`
   .rbc-time-view {
     overflow: scroll hidden;
 
-    @media (min-width: ${(props) => props.overflowBreakpoint}) {
+    @media (min-width: ${({ $overflowBreakpoint }) => $overflowBreakpoint}) {
       overflow-x: auto;
     }
   }
@@ -377,7 +377,7 @@ const styles = css<CalendarStyleProps>`
       min-width: 550px;
       overflow: visible;
 
-      @media (min-width: ${(props) => props.overflowBreakpoint}) {
+      @media (min-width: ${({ $overflowBreakpoint }) => $overflowBreakpoint}) {
         min-width: unset;
       }
     }
@@ -613,7 +613,7 @@ export function Calendar<T extends Record<string, unknown>>({
       resizable={resizable}
       draggableAccessor={draggableAccessor}
       resizableAccessor={resizableAccessor}
-      overflowBreakpoint={overflowBreakpoint}
+      $overflowBreakpoint={overflowBreakpoint}
       step={step}
       timeslots={timeslots}
       longPressThreshold={longPressThreshold}
