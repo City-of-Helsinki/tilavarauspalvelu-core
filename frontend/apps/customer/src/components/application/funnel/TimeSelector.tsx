@@ -341,7 +341,7 @@ const PriorityRadioButton = styled(RadioButton)`
   }
 
   label {
-    margin-left: 40px;
+    margin-left: var(--spacing-xl);
   }
 
   && input + label::before,

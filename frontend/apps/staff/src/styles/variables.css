@@ -1,6 +1,6 @@
 :root {
   --tilavaraus-admin-handling-count-color: #ff8003;
-  --helper-color-invalid: #b01038;
+  --helper-color-invalid: var(--color-error);
 
   --tilavaraus-admin-stack-button-stripe: 799; /* one under hds dialog backdrop */
   --tilavaraus-admin-stack-notification: 801;
@@ -20,23 +20,23 @@
   --focus-outline-color: var(--color-black-80);
 
   /* still used in reservation calendar, not my-units */
-  --tilavaraus-event-rest-border-color: #1a1a1a;
+  --tilavaraus-event-rest-border-color: var(--color-black-90);
   --tilavaraus-event-rest-background: rgba(26, 26, 26, 0.1);
 
   /* Allocation calendar colours */
-  --tilavaraus-allocation-calendar-colour-bg-one: #dff7eb;
-  --tilavaraus-allocation-calendar-colour-text-one: #1a1a1a;
+  --tilavaraus-allocation-calendar-colour-bg-one: var(--color-tram-light);
+  --tilavaraus-allocation-calendar-colour-text-one: var(--color-black-90);
   --tilavaraus-allocation-calendar-colour-bg-few: #ffdd82;
-  --tilavaraus-allocation-calendar-colour-text-few: #1a1a1a;
+  --tilavaraus-allocation-calendar-colour-text-few: var(--color-black-90);
   --tilavaraus-allocation-calendar-colour-bg-many: #de9621;
-  --tilavaraus-allocation-calendar-colour-text-many: #1a1a1a;
+  --tilavaraus-allocation-calendar-colour-text-many: var(--color-black-90);
   --tilavaraus-allocation-calendar-colour-bg-full: #c85029;
-  --tilavaraus-allocation-calendar-colour-text-full: #ffffff;
+  --tilavaraus-allocation-calendar-colour-text-full: var(--color-white);
   --tilavaraus-allocation-calendar-colour-bg-none: #e5e5e5;
-  --tilavaraus-allocation-calendar-colour-bg-allocated: #006631;
-  --tilavaraus-allocation-calendar-colour-text-allocated: #ffffff;
-  --tilavaraus-allocation-calendar-colour-bg-allocated-elsewhere: #1a1a1a;
-  --tilavaraus-allocation-calendar-colour-text-allocated-elsewhere: #ffffff;
+  --tilavaraus-allocation-calendar-colour-bg-allocated: var(--color-tram-dark);
+  --tilavaraus-allocation-calendar-colour-text-allocated: var(--color-white);
+  --tilavaraus-allocation-calendar-colour-bg-allocated-elsewhere: var(--color-black-90);
+  --tilavaraus-allocation-calendar-colour-text-allocated-elsewhere: var(--color-white);
 
   /* layout size, these are the same as HDS uses, but for forward compatibility define them here */
   --tilavaraus-page-max-width: 1440px;

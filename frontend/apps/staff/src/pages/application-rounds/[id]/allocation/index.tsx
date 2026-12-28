@@ -59,7 +59,7 @@ const Tab = styled(Tabs.Tab)`
 
 /* Hidden and not removed, so the content under it does not jump while it loads. */
 const NumberOfResultsContainer = styled.div<{ $isHidden: boolean }>`
-  --color-focus-outline: #0072c6;
+  --color-focus-outline: var(--color-coat-of-arms);
   visibility: ${({ $isHidden }) => ($isHidden ? "hidden" : "visible")};
   display: flex;
   gap: var(--spacing-s);

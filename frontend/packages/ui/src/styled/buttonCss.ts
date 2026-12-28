@@ -51,7 +51,7 @@ export const ButtonCss = css<ButtonStyleProps>`
   text-decoration: none;
   color: var(--color);
   background-color: ${({ $variant }) => getBackgroundColour($variant)};
-  padding: ${({ $size }) => ($size === "large" ? "12px 20px" : "0 20px")};
+  padding: ${({ $size }) => ($size === "large" ? "var(--spacing-xs) 20px" : "0 20px")};
   border: 2px solid ${({ $variant }) => getBorderColour($variant)};
   display: inline-flex;
   align-items: center;
@@ -61,7 +61,7 @@ export const ButtonCss = css<ButtonStyleProps>`
   width: ${({ $width }) => ($width === "full" ? "100%" : "auto")};
   line-height: 1;
   text-align: center;
-  min-height: 44px;
+  min-height: var(--tilavaraus-min-target-size);
   &:visited {
     color: var(--color);
   }

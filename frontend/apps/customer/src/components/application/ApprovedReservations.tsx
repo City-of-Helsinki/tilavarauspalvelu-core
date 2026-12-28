@@ -380,10 +380,10 @@ type ReservationSeriesTableElem = {
   pindoraInfo: PindoraSectionFragment | null;
 };
 
-/// Without min-height the table rows are too small on desktop. On mobile the row is a card, and 44px is too much.
+/// Without min-height the table rows are too small on desktop. On mobile the row is a card, and the minimum target size is too much.
 const StyledLinkLikeButton = styled(LinkLikeButton)`
   @media (min-width: ${BREAKPOINT}) {
-    min-height: 44px;
+    min-height: var(--tilavaraus-min-target-size);
   }
 `;
 

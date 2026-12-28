@@ -69,7 +69,7 @@ const StyledDialog = styled(Dialog)`
     width: 100%;
   }
 
-  max-width: 944px;
+  max-width: var(--container-width-l);
 `;
 
 function reservationSeriesInfoText({

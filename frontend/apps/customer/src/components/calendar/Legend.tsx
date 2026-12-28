@@ -53,9 +53,9 @@ const LegendItem = styled.div<{
     content: "";
     display: block;
     background-color: var(--color-bus-dark);
-    width: 6px;
-    height: 6px;
-    border-radius: 3px;
+    width: var(--tilavaraus-calendar-time-indicator-size);
+    height: var(--tilavaraus-calendar-time-indicator-size);
+    border-radius: 50%;
     position: absolute;
     left: 0;
     top: 18px;
@@ -89,7 +89,7 @@ const defaultItemList: LegendItemT[] = [
     border: "var(--color-black-20)",
     css: css`
       background-image: ${unavailableBackgroundSVG};
-      background-size: auto 10px;
+      background-size: auto var(--tilavaraus-calendar-unavailable-stripe-size);
     `,
   },
   {

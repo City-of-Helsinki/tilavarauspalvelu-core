@@ -1,15 +1,15 @@
 :root {
   --tilavaraus-header-background-color: white;
-  --tilavaraus-header-color: rgb(26, 26, 26);
+  --tilavaraus-header-color: var(--color-black-90);
   --tilavaraus-background-color: white;
-  --tilavaraus-content-text-color: rgb(26, 26, 26);
-  --tilavaraus-footer-background-color: #00005e;
+  --tilavaraus-content-text-color: var(--color-black-90);
+  --tilavaraus-footer-background-color: var(--color-bus-dark);
   --tilavaraus-footer-color: #f0f0f0;
-  --tilavaraus-cyan: #9ef0de;
+  --tilavaraus-cyan: var(--color-copper-medium-light);
   --tilavaraus-gray: #f5f6f8;
-  --tilavaraus-blue: #0072c6;
-  --tilavaraus-green: #007a64;
-  --tilavaraus-yellow: #ffda07;
+  --tilavaraus-blue: var(--color-coat-of-arms);
+  --tilavaraus-green: var(--color-success);
+  --tilavaraus-yellow: var(--color-alert);
   --tilavaraus-hero-background-color: var(--color-bus);
   --tilavaraus-link-color: var(--color-bus);
   --tilavaraus-link-visited-color: #551a8b;
@@ -25,7 +25,7 @@
   --tilavaraus-stack-order-calendar-gutter: 101;
   --tilavaraus-stack-order-start-application-bar: 1010;
 
-  --tilavaraus-page-max-width: 1200px;
+  --tilavaraus-page-max-width: var(--container-width-xl);
   /* The width of the HDS Tooltip. HDS has no token for it. */
   --tilavaraus-tooltip-max-width: 21.875rem;
 }
