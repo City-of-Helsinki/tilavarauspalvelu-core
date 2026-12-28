@@ -9,8 +9,8 @@ type ConfirmationDialogProps = Readonly<{
   cancelLabel?: string;
   onAccept?: () => void;
   onCancel?: () => void;
-  heading?: string;
-  content?: string;
+  heading: string;
+  content: string;
   id?: string;
   isOpen: boolean;
   variant?: "danger" | "primary";
@@ -35,10 +35,10 @@ export function ConfirmationDialog(props: ConfirmationDialogProps): React.ReactE
     >
       <Dialog.Header
         id={`${id}-header`}
-        title={heading || t("confirm.heading")}
+        title={heading}
         iconStart={variant === "danger" ? <IconAlertCircleFill color="#b01038" /> : <IconQuestionCircle />}
       />
-      <Dialog.Content id={`${id}-content`}>{content || t("confirm.text")}</Dialog.Content>
+      <Dialog.Content id={`${id}-content`}>{content}</Dialog.Content>
       <Dialog.ActionButtons>
         <Button
           variant={variant === "danger" ? ButtonVariant.Danger : ButtonVariant.Primary}

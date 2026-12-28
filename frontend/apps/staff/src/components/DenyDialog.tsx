@@ -90,33 +90,31 @@ const ReturnMoney = ({
   onChange: (val: ReturnAllowedState) => void;
   price: number;
 }>) => {
-  const { t } = useTranslation("translation", {
-    keyPrefix: "reservation:DenyDialog.refund",
-  });
+  const { t } = useTranslation();
 
   switch (state) {
     case "free":
       return null;
     case "not-allowed":
-      return <div>{t("notAllowed")}</div>;
+      return <div>{t("reservation:DenyDialog.refund.notAllowed")}</div>;
     case "already-refunded":
-      return <div>{t("alreadyRefunded")}</div>;
+      return <div>{t("reservation:DenyDialog.refund.alreadyRefunded")}</div>;
     case "refund":
     case "no-refund":
     case "not-decided":
       return (
-        <SelectionGroup required direction="horizontal" label={t("radioLabel")}>
+        <SelectionGroup required direction="horizontal" label={t("reservation:DenyDialog.refund.radioLabel")}>
           <RadioButton
             id="return-money"
             name="return-money"
-            label={t("returnChoice", { price })}
+            label={t("reservation:DenyDialog.refund.returnChoice", { price })}
             checked={state === "refund"}
             onChange={() => onChange("refund")}
           />
           <RadioButton
             id="no-return-money"
             checked={state === "no-refund"}
-            label={t("noReturnChoice")}
+            label={t("reservation:DenyDialog.refund.noReturnChoice")}
             onChange={() => onChange("no-refund")}
           />
         </SelectionGroup>

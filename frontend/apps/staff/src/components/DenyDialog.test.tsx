@@ -94,7 +94,7 @@ describe("DenyDialog", () => {
     );
 
     // free reservation: no refund radio group rendered
-    expect(screen.queryByText("radioLabel")).not.toBeInTheDocument();
+    expect(screen.queryByText("reservation:DenyDialog.refund.radioLabel")).not.toBeInTheDocument();
 
     const user = await selectDenyReason();
     await user.click(screen.getByTestId("deny-dialog__deny-button"));
@@ -132,13 +132,13 @@ describe("DenyDialog", () => {
       </MockedProvider>
     );
 
-    expect(screen.getByText("radioLabel")).toBeInTheDocument();
+    expect(screen.getByText("reservation:DenyDialog.refund.radioLabel")).toBeInTheDocument();
 
     const user = await selectDenyReason();
     // Deny button should be disabled until a refund choice is made
     expect(screen.getByTestId("deny-dialog__deny-button")).toBeDisabled();
 
-    await user.click(screen.getByRole("radio", { name: "returnChoice" }));
+    await user.click(screen.getByRole("radio", { name: "reservation:DenyDialog.refund.returnChoice" }));
     await user.click(screen.getByTestId("deny-dialog__deny-button"));
 
     await waitFor(() => expect(onReject).toHaveBeenCalledTimes(1));
@@ -158,7 +158,7 @@ describe("DenyDialog", () => {
         />
       </MockedProvider>
     );
-    expect(screen.getByText("notAllowed")).toBeInTheDocument();
+    expect(screen.getByText("reservation:DenyDialog.refund.notAllowed")).toBeInTheDocument();
   });
 
   it("shows 'already refunded' text when the reservation was already refunded", () => {
@@ -174,7 +174,7 @@ describe("DenyDialog", () => {
         />
       </MockedProvider>
     );
-    expect(screen.getByText("alreadyRefunded")).toBeInTheDocument();
+    expect(screen.getByText("reservation:DenyDialog.refund.alreadyRefunded")).toBeInTheDocument();
   });
 
   it("displays an error and does not call onReject when the deny mutation fails", async () => {
@@ -227,7 +227,7 @@ describe("DenyDialogSeries", () => {
       </MockedProvider>
     );
 
-    expect(screen.queryByText("radioLabel")).not.toBeInTheDocument();
+    expect(screen.queryByText("reservation:DenyDialog.refund.radioLabel")).not.toBeInTheDocument();
 
     const user = await selectDenyReason();
     await user.click(screen.getByTestId("deny-dialog__deny-button"));

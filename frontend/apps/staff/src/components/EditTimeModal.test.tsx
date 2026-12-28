@@ -94,7 +94,7 @@ describe("EditTimeModal", () => {
       </MockedProvider>
     );
 
-    expect(screen.getByText("EditTimeModal.title")).toBeInTheDocument();
+    expect(screen.getByText("reservation:EditTimeModal.title")).toBeInTheDocument();
     expect(screen.getByText("EditTimeModal.recurringInfoLabel:", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("EditTimeModal.originalTime:", { exact: false })).toBeInTheDocument();
   });
@@ -139,7 +139,7 @@ describe("EditTimeModal", () => {
     await user.click(screen.getByRole("button", { name: "reservation:EditTimeModal.acceptBtn" }));
 
     await waitFor(() => expect(onAccept).toHaveBeenCalledTimes(1));
-    expect(mockSuccessToast).toHaveBeenCalledWith({ text: "EditTimeModal.successToast" });
+    expect(mockSuccessToast).toHaveBeenCalledWith({ text: "reservation:EditTimeModal.successToast" });
   });
 
   it("disables submission and shows a notification when there are collisions", async () => {
@@ -220,7 +220,7 @@ describe("NewReservationModal", () => {
       </MockedProvider>
     );
 
-    expect(screen.getByText("NewReservationModal.title")).toBeInTheDocument();
+    expect(screen.getByText("reservation:NewReservationModal.title")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "reservation:NewReservationModal.acceptBtn" })).toBeDisabled();
   });
 

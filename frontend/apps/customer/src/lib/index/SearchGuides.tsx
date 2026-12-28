@@ -56,7 +56,7 @@ const OuterWrapper = styled.div`
 `;
 
 export function SearchGuides(): React.ReactElement {
-  const { t } = useTranslation("home");
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
@@ -64,16 +64,16 @@ export function SearchGuides(): React.ReactElement {
       <StyledImageWithCard color="primary" src="images/guide-recurring.png">
         <InfoContainer data-testid="search-guide__recurring">
           <H3 as="h2" $marginTop="none">
-            {t("infoRecurring.heading")}
+            {t("home:infoRecurring.heading")}
           </H3>
-          <p>{t("infoRecurring.text")}</p>
+          <p>{t("home:infoRecurring.text")}</p>
           <Flex $marginTop="s">
             <Button
               id="browseSeriesReservationUnits"
               onClick={() => router.push(seasonalPrefix)}
               iconEnd={<IconArrowRight />}
             >
-              {t("browseReservationSeriesButton")}
+              {t("home:browseReservationSeriesButton")}
             </Button>
           </Flex>
         </InfoContainer>

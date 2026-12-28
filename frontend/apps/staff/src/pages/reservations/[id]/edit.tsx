@@ -143,9 +143,7 @@ function EditReservation({
 }
 
 function EditPage({ pk }: Readonly<{ pk: number }>): React.ReactElement {
-  const { t } = useTranslation("reservation", {
-    keyPrefix: "EditPage",
-  });
+  const { t } = useTranslation();
   const router = useRouter();
 
   const { reservation, loading, refetch } = useReservationEditData(pk);
@@ -160,13 +158,13 @@ function EditPage({ pk }: Readonly<{ pk: number }>): React.ReactElement {
   };
 
   return (
-    <Wrapper reservation={reservation} title={t("title")}>
+    <Wrapper reservation={reservation} title={t("reservation:EditPage.title")}>
       {loading ? (
         <CenterSpinner />
       ) : !reservation ? (
-        t("Reservation failed to load", { pk })
+        t("reservation:EditPage.Reservation failed to load", { pk })
       ) : (
-        <ErrorBoundary fallback={<div>{t("pageThrewError")}</div>}>
+        <ErrorBoundary fallback={<div>{t("reservation:EditPage.pageThrewError")}</div>}>
           <EditReservation reservation={reservation} onCancel={handleCancel} onSuccess={handleSuccess} />
         </ErrorBoundary>
       )}

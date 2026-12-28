@@ -160,7 +160,7 @@ describe("formatting", () => {
 
       expect(result.date).toBeInstanceOf(Date);
       expect(result.time).toMatch("17:30–19:00");
-      expect(result.dayOfWeek).toBe("weekDayLong.1");
+      expect(result.dayOfWeek).toBe("common:weekDayLong.1");
       expect(result.isModified).toBe(false);
     });
 

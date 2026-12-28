@@ -10,11 +10,11 @@ import { Head, IntendedUses, SearchGuides, Units } from "@/lib/index";
 import { createApolloClient } from "@/modules/apolloClient";
 
 function Home({ intendedUses, units }: HomeProps): React.ReactElement {
-  const { t } = useTranslation(["home", "common"]);
+  const { t } = useTranslation();
 
   return (
     <>
-      <Head heading={t("head.heading")} text={t("head.text")} />
+      <Head heading={t("home:head.heading")} text={t("home:head.text")} />
       <IntendedUses intendedUses={intendedUses} />
       <Units units={units} />
       <SearchGuides />

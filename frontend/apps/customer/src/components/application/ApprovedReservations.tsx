@@ -267,7 +267,7 @@ function formatReservationTimes(t: TFunction, aes: ApplicationSectionReservation
     }
     const day = getSeriesWeekday(ats);
     const time = formatApiTimeInterval(series);
-    const dayString = t(`weekDay.${setSundayFirst(day)}`);
+    const dayString = t(`common:weekDay.${setSundayFirst(day)}`);
     times.push({ day, label: `${dayString} ${time}` });
   }
 
@@ -997,7 +997,7 @@ function sectionToReservationUnits(t: TFunction, section: ApplicationSectionT): 
     return {
       reservationUnit,
       // NOTE our translations are sunday first
-      dateOfWeek: t(`weekDayLong.${setSundayFirst(day)}`),
+      dateOfWeek: t(`common:weekDayLong.${setSundayFirst(day)}`),
       time,
       accessType: reservationSeries.accessType,
       usedAccessTypes: filterNonNullable(reservationSeries.usedAccessTypes),

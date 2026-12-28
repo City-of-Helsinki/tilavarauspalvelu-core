@@ -248,7 +248,7 @@ export type NewReservationModalProps = Readonly<
 >;
 
 export function NewReservationModal({ reservationToCopy, onAccept, onClose }: NewReservationModalProps) {
-  const { t } = useTranslation("reservation");
+  const { t } = useTranslation();
   const { isOpen } = useModal();
 
   const reservationUnit = reservationToCopy.reservationUnit;
@@ -291,7 +291,7 @@ export function NewReservationModal({ reservationToCopy, onAccept, onClose }: Ne
       },
     });
     onAccept();
-    successToast({ text: t("NewReservationModal.successToast") });
+    successToast({ text: t("reservation:NewReservationModal.successToast") });
   };
 
   return (
@@ -302,7 +302,7 @@ export function NewReservationModal({ reservationToCopy, onAccept, onClose }: Ne
       isOpen={isOpen}
       focusAfterCloseRef={undefined}
     >
-      <Dialog.Header id="modal-header" title={t("NewReservationModal.title")} />
+      <Dialog.Header id="modal-header" title={t("reservation:NewReservationModal.title")} />
       <ErrorBoundary fallback={<div>{t("errors:unexpectedError")}</div>}>
         <DialogContent
           form={form}
@@ -329,7 +329,7 @@ export function EditTimeModal({
   }
 >) {
   const { isOpen } = useModal();
-  const { t } = useTranslation("reservation");
+  const { t } = useTranslation();
 
   const startDateTime = new Date(reservation.beginsAt);
   const endDateTime = new Date(reservation.endsAt);
@@ -373,7 +373,7 @@ export function EditTimeModal({
         },
       },
     });
-    successToast({ text: t("EditTimeModal.successToast") });
+    successToast({ text: t("reservation:EditTimeModal.successToast") });
     onAccept();
   };
 
@@ -386,7 +386,7 @@ export function EditTimeModal({
       isOpen={isOpen}
       focusAfterCloseRef={undefined}
     >
-      <Dialog.Header id="modal-header" title={t("EditTimeModal.title")} />
+      <Dialog.Header id="modal-header" title={t("reservation:EditTimeModal.title")} />
       <ErrorBoundary fallback={<div>{t("errors:unexpectedError")}</div>}>
         <DialogContent
           form={form}
@@ -399,7 +399,7 @@ export function EditTimeModal({
           topContent={
             <>
               <TimeInfoBox>
-                {t("EditTimeModal.recurringInfoLabel")}:{" "}
+                {t("reservation:EditTimeModal.recurringInfoLabel")}:{" "}
                 <Bold>
                   {reservationSeriesInfoText({
                     weekdays: filterNonNullable(reservation.reservationSeries?.weekdays),
@@ -414,7 +414,7 @@ export function EditTimeModal({
                 </Bold>
               </TimeInfoBox>
               <TimeInfoBox>
-                {t("EditTimeModal.originalTime")}: <Bold>{originalTime}</Bold>
+                {t("reservation:EditTimeModal.originalTime")}: <Bold>{originalTime}</Bold>
               </TimeInfoBox>
             </>
           }

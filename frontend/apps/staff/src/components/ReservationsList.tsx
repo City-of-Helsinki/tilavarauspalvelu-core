@@ -77,28 +77,28 @@ function getStatus(x: NewReservationListItem) {
   if (x.isOverlapping) {
     return {
       isError: true,
-      msg: "overlapping",
+      msg: "myUnits:ReservationSeries.Confirmation.overlapping",
       icon: <IconCross />,
     };
   }
   if (x.reason) {
     return {
       isError: true,
-      msg: `RejectionReadinessChoice.${x.reason}`,
+      msg: `myUnits:ReservationSeries.Confirmation.RejectionReadinessChoice.${x.reason}`,
       icon: <IconCross />,
     };
   }
   if (x.isRemoved) {
     return {
       isError: true,
-      msg: "removed",
+      msg: "myUnits:ReservationSeries.Confirmation.removed",
       icon: <IconCross />,
     };
   }
   if (x.isCancelled) {
     return {
       isError: false,
-      msg: "cancelled",
+      msg: "myUnits:ReservationSeries.Confirmation.cancelled",
       icon: <IconCross />,
     };
   }
@@ -118,7 +118,7 @@ function getStatus(x: NewReservationListItem) {
 
     return {
       isError: true,
-      msg: `failureMessages.${errorCode}`,
+      msg: `myUnits:ReservationSeries.Confirmation.failureMessages.${errorCode}`,
       icon: <IconCross />,
     };
   }
@@ -126,9 +126,7 @@ function getStatus(x: NewReservationListItem) {
 }
 
 function StatusElement({ item }: Readonly<{ item: NewReservationListItem }>) {
-  const { t } = useTranslation("translation", {
-    keyPrefix: "myUnits:ReservationSeries.Confirmation",
-  });
+  const { t } = useTranslation();
 
   const status = getStatus(item);
   if (!status) {

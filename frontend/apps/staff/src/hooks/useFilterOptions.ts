@@ -129,7 +129,7 @@ export function getFilterOptions(
 }
 
 export function useFilterOptions(unitFilter?: number[]): TagOptionsList {
-  const { t } = useTranslation("filters");
+  const { t } = useTranslation();
 
   const { data: freshData, previousData } = useFilterOptionsQuery({
     variables: {

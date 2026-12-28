@@ -80,7 +80,7 @@ const getSearchLink = (intendedUse: IntendedUseCardFragment): string => {
 };
 
 export function IntendedUses({ intendedUses }: IntendedUsesProps): React.ReactElement {
-  const { t, i18n } = useTranslation(["home", "common"]);
+  const { t, i18n } = useTranslation();
   const isMobile = useMedia(`(max-width: ${breakpoints.s})`, false);
   const itemLimit = useMemo(() => (isMobile ? 4 : 8), [isMobile]);
 
@@ -93,7 +93,7 @@ export function IntendedUses({ intendedUses }: IntendedUsesProps): React.ReactEl
     <>
       <Top>
         <H3 as="h2" $noMargin>
-          {t("intendedUsesHeading")}
+          {t("home:intendedUsesHeading")}
         </H3>
         <ReservationUnitSearch />
       </Top>

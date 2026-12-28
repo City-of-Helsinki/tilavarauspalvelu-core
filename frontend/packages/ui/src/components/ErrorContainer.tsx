@@ -101,11 +101,11 @@ function statusCodeText({
     <>
       <H1 data-testid={`error__${statusCode}--title`}>
         {statusCode != null && statusCode !== 500 ? `${statusCode}: ` : ""}
-        {title ?? t(`${statusCodeString}.heading`)}
+        {title ?? t(`errors:${statusCodeString}.heading`)}
       </H1>
-      <Body data-testid={`error__${statusCode}--body`}>{body ?? t(`${statusCodeString}.body`)}</Body>
+      <Body data-testid={`error__${statusCode}--body`}>{body ?? t(`errors:${statusCodeString}.body`)}</Body>
       {STATUS_CODES_WITH_SECOND_PARAGRAPH.has(statusCode ?? 0) && (
-        <Body data-testid={`error__${statusCode}--body2`}>{t(`${statusCodeString}.body2`)}</Body>
+        <Body data-testid={`error__${statusCode}--body2`}>{t(`errors:${statusCodeString}.body2`)}</Body>
       )}
     </>
   );
@@ -120,7 +120,7 @@ export function ErrorContainer({
   imgAlt,
   children,
 }: ErrorContainerProps) {
-  const { t, i18n } = useTranslation("errors");
+  const { t, i18n } = useTranslation();
 
   return (
     <ErrorWrapper>
@@ -132,7 +132,7 @@ export function ErrorContainer({
             ? `/images/${statusCode}-error.png`
             : "/images/generic-error.png")
         }
-        alt={(imgAlt ?? statusCode) ? t(`${statusCode}.heading`) : t("generic.heading")}
+        alt={(imgAlt ?? statusCode) ? t(`errors:${statusCode}.heading`) : t("errors:generic.heading")}
         width={IMAGE_WIDTH}
         height={IMAGE_HEIGHT}
         aria-hidden="true"
@@ -142,7 +142,7 @@ export function ErrorContainer({
         {children || statusCodeText({ statusCode, title, body, t })}
         <Flex $direction="column" $gap="xs">
           <IconButton
-            label={t("buttons.contact")}
+            label={t("errors:buttons.contact")}
             icon={<IconArrowRight />}
             href={constructFeedbackUrl(i18n, feedbackUrl) ?? feedbackUrl}
             rel="noopener noreferrer"
@@ -150,7 +150,7 @@ export function ErrorContainer({
           />
           {STATUS_CODES_WITH_FRONTPAGE_LINK.has(statusCode ?? 0) && (
             <IconButton
-              label={t("buttons.backToHome")}
+              label={t("errors:buttons.backToHome")}
               icon={<IconArrowRight />}
               href="/"
               data-testid="error__frontpage-button"
