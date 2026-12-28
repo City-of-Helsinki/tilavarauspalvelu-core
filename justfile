@@ -31,7 +31,6 @@ claude-setup: claude-hooks
 # Claude Code reads .claude/settings.json only from the directory where the session starts.
 # Create Claude Code hooks from .agents/hooks. Run again after claude-hooks.json changes.
 claude-hooks: (_claude-hooks-in ".") (_claude-hooks-in "backend") (_claude-hooks-in "frontend")
-    @ln -sfn ../.agents/hooks .claude/hooks
 
 _claude-hooks-in dir:
     @mkdir -p {{ dir }}/.claude
