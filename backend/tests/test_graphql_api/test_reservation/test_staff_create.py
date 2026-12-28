@@ -211,16 +211,26 @@ def test_reservation__staff_create__regular_user_cannot_create(graphql: GraphQLC
     assert Reservation.objects.exists() is False
 
 
-@pytest.mark.parametrize("field", ["type", "beginsAt", "endsAt"])
-def test_reservation__staff_create__missing_fields(graphql: GraphQLClient, field: str) -> None:
+@pytest.mark.parametrize(
+    ("field", "required_type"),
+    [
+        ("type", "ReservationTypeChoice!"),
+        ("beginsAt", "DateTime!"),
+        ("endsAt", "DateTime!"),
+    ],
+)
+def test_reservation__staff_create__missing_fields(graphql: GraphQLClient, field: str, required_type: str) -> None:
     reservation_unit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
 
     graphql.login_with_superuser()
-    data = get_staff_create_data(reservation_unit)
+    data = get_staff_create_data(reservation_unit, type=ReservationTypeChoice.STAFF.value)
     data.pop(field)
     response = graphql(CREATE_STAFF_MUTATION, input_data=data)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == (
+        f"Variable '$input' got invalid value {data}; "
+        f"Field '{field}' of required type '{required_type}' was not provided."
+    )
 
 
 def test_reservation__staff_create__end_before_begin(graphql: GraphQLClient) -> None:

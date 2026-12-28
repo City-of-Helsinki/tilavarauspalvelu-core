@@ -673,7 +673,10 @@ def test_reservation__approve__price_lines_missing(graphql: GraphQLClient) -> No
     input_data.pop("priceLines")
     response = graphql(APPROVE_MUTATION, input_data=input_data)
 
-    assert response.has_errors is True
+    assert response.error_message() == (
+        f"Variable '$input' got invalid value {input_data}; "
+        f"Field 'priceLines' of required type '[ReservationPriceLineOverrideSerializerInput]!' was not provided."
+    )
 
     reservation.refresh_from_db()
     assert reservation.state == ReservationStateChoice.REQUIRES_HANDLING

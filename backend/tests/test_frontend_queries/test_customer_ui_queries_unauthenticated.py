@@ -768,7 +768,7 @@ def test_frontend_queries__customer_ui__ApplicationSectionView__unauthenticated(
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access node."
 
 
 def test_frontend_queries__customer_ui__ApplicationSentPage__unauthenticated(graphql: GraphQLClient) -> None:
@@ -851,7 +851,7 @@ def test_frontend_queries__customer_ui__Applications__unauthenticated(graphql: G
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access node."
 
 
 def test_frontend_queries__customer_ui__ListReservations__unauthenticated(graphql: GraphQLClient) -> None:
@@ -873,7 +873,7 @@ def test_frontend_queries__customer_ui__ListReservations__unauthenticated(graphq
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access field."
 
 
 def test_frontend_queries__customer_ui__Order__unauthenticated(graphql: GraphQLClient) -> None:
@@ -923,7 +923,7 @@ def test_frontend_queries__customer_ui__Reservation__unauthenticated(graphql: Gr
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access field."
 
 
 def test_frontend_queries__customer_ui__ReservationCancelPage__unauthenticated(graphql: GraphQLClient) -> None:
@@ -945,7 +945,7 @@ def test_frontend_queries__customer_ui__ReservationCancelPage__unauthenticated(g
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access field."
 
 
 def test_frontend_queries__customer_ui__ReservationEditPage__unauthenticated(graphql: GraphQLClient) -> None:
@@ -978,7 +978,7 @@ def test_frontend_queries__customer_ui__ReservationEditPage__unauthenticated(gra
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access field."
 
 
 def test_frontend_queries__customer_ui__ReservationPage__unauthenticated(graphql: GraphQLClient) -> None:
@@ -1000,4 +1000,4 @@ def test_frontend_queries__customer_ui__ReservationPage__unauthenticated(graphql
 
     response = graphql(query, variables=variables)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == "No permission to access field."

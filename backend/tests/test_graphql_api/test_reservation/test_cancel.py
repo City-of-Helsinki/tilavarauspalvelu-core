@@ -122,7 +122,10 @@ def test_reservation__cancel__fails_if_cancel_reason_not_given(graphql: GraphQLC
     data.pop("cancelReason")
     response = graphql(CANCEL_MUTATION, input_data=data)
 
-    assert response.has_errors
+    assert response.error_message() == (
+        f"Variable '$input' got invalid value {data}; "
+        f"Field 'cancelReason' of required type 'ReservationCancelReasonChoice!' was not provided."
+    )
 
     reservation.refresh_from_db()
     assert reservation.state == ReservationStateChoice.CONFIRMED
