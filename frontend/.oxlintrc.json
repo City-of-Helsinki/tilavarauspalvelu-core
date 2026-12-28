@@ -110,7 +110,12 @@
       {
         "paths": [
           { "name": "react-i18next", "message": "Import from next-i18next/pages." },
-          { "name": "next-i18next", "message": "Import from next-i18next/pages." }
+          { "name": "next-i18next", "message": "Import from next-i18next/pages." },
+          {
+            "name": "hds-react",
+            "importNames": ["Link"],
+            "message": "Do not use HDS Link. Use next/link or a link component from ui/src/components."
+          }
         ]
       }
     ],
