@@ -152,7 +152,7 @@ export function ReservationUnitModalContent({
   const { data, isLoading, error } = query;
   const { handleSearch } = useSearchModify();
   const onSearch: (criteria: SeasonalSearchFormValues) => Promise<void> = async (criteria) => {
-    await handleSearch(criteria, true);
+    await handleSearch(criteria, { force: true });
   };
 
   const reservationUnits = filterNonNullable(data?.reservationUnits?.edges.map((n) => n?.node));

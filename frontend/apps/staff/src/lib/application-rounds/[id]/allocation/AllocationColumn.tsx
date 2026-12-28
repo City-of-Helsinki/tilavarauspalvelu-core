@@ -104,7 +104,7 @@ const EmptyState = styled.div`
 
 function getTimeLabel(selection: WeekdayInterval, t: TFunction): string {
   const dayString = t(`translation:dayLong.${convertWeekday(selection.weekday)}`);
-  const timeString = formatTimeRange(selection.beginMinutes, selection.endMinutes, true);
+  const timeString = formatTimeRange(selection.beginMinutes, selection.endMinutes, { trailingMinutes: true });
   return `${dayString} ${timeString}`;
 }
 

@@ -86,17 +86,25 @@ describe("patternToGrid / gridToPattern", () => {
 
 describe("paintModeFor", () => {
   test("open cell: paint, or erase when it already holds the brush", () => {
-    expect(paintModeFor(undefined, primary, true, shallowEqual)).toEqual({ kind: "paint", data: primary });
-    expect(paintModeFor(secondary, primary, true, shallowEqual)).toEqual({ kind: "paint", data: primary });
-    expect(paintModeFor({ priority: "primary" }, primary, true, shallowEqual)).toEqual({ kind: "erase" });
+    expect(paintModeFor(undefined, primary, { isOpen: true, isDataEqual: shallowEqual })).toEqual({
+      kind: "paint",
+      data: primary,
+    });
+    expect(paintModeFor(secondary, primary, { isOpen: true, isDataEqual: shallowEqual })).toEqual({
+      kind: "paint",
+      data: primary,
+    });
+    expect(paintModeFor({ priority: "primary" }, primary, { isOpen: true, isDataEqual: shallowEqual })).toEqual({
+      kind: "erase",
+    });
   });
   test("no brush means nothing can be painted", () => {
-    expect(paintModeFor(undefined, undefined, true, shallowEqual)).toBeNull();
+    expect(paintModeFor(undefined, undefined, { isOpen: true, isDataEqual: shallowEqual })).toBeNull();
   });
   test("closed cell can only be erased, even without a brush", () => {
-    expect(paintModeFor(undefined, primary, false, shallowEqual)).toBeNull();
-    expect(paintModeFor(secondary, primary, false, shallowEqual)).toEqual({ kind: "erase" });
-    expect(paintModeFor(secondary, undefined, false, shallowEqual)).toEqual({ kind: "erase" });
+    expect(paintModeFor(undefined, primary, { isOpen: false, isDataEqual: shallowEqual })).toBeNull();
+    expect(paintModeFor(secondary, primary, { isOpen: false, isDataEqual: shallowEqual })).toEqual({ kind: "erase" });
+    expect(paintModeFor(secondary, undefined, { isOpen: false, isDataEqual: shallowEqual })).toEqual({ kind: "erase" });
   });
 });
 

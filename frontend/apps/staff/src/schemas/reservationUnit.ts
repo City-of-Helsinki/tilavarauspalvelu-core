@@ -61,7 +61,7 @@ export type PricingFormValues = z.infer<typeof PricingFormSchema>;
 /// The validation, the payment type and the pricing terms use this, so that they agree on which prices are paid.
 export function isShownPaidPricing(
   pricing: Pick<PricingFormValues, "isPaid" | "isFuture">,
-  hasFuturePricing: boolean
+  { hasFuturePricing }: Readonly<{ hasFuturePricing: boolean }>
 ): boolean {
   return pricing.isPaid === true && (!pricing.isFuture || hasFuturePricing);
 }
@@ -571,7 +571,7 @@ export const ReservationUnitEditSchema = z
         pricing == null ||
         pricing.isReadOnly ||
         v.isSharedPricingGroup ||
-        !isShownPaidPricing(pricing, v.hasFuturePricing)
+        !isShownPaidPricing(pricing, { hasFuturePricing: v.hasFuturePricing })
       ) {
         continue;
       }
@@ -765,7 +765,7 @@ export const ReservationUnitEditSchema = z
       });
     }
 
-    const paidPricingList = v.pricings.filter((p) => isShownPaidPricing(p, v.hasFuturePricing));
+    const paidPricingList = v.pricings.filter((p) => isShownPaidPricing(p, { hasFuturePricing: v.hasFuturePricing }));
     const isPaid = paidPricingList.length > 0;
     const hasDiscount = paidPricingList.some((p) => p.canApplyForDiscount);
     if (hasDiscount && v.pricingTerms == null) {

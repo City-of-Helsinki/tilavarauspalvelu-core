@@ -209,7 +209,10 @@ export function dateToMinutes(d: Date | null): number | null {
   return d.getHours() * 60 + d.getMinutes();
 }
 
-export function minutesToHoursString(minutes: number, trailingMinutes = false): string {
+export function minutesToHoursString(
+  minutes: number,
+  { trailingMinutes = false }: Readonly<{ trailingMinutes?: boolean }> = {}
+): string {
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   const showMins = trailingMinutes || mins > 0;

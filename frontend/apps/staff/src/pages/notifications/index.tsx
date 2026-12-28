@@ -176,7 +176,10 @@ function Notifications({ notifications: notificationsOriginal }: NotificationsPa
   );
 }
 
-function transformOrderBy(orderBy: string, desc: boolean): BannerNotificationOrderingChoices | null {
+function transformOrderBy(
+  orderBy: string,
+  { desc }: Readonly<{ desc: boolean }>
+): BannerNotificationOrderingChoices | null {
   switch (orderBy) {
     case "pk":
       return desc ? BannerNotificationOrderingChoices.PkDesc : BannerNotificationOrderingChoices.PkAsc;
@@ -203,7 +206,7 @@ function transformSortString(sort: string | null): BannerNotificationOrderingCho
   }
   const desc = sort.startsWith("-");
   const sortKey = desc ? sort.slice(1) : sort;
-  const orderBy = transformOrderBy(sortKey, desc);
+  const orderBy = transformOrderBy(sortKey, { desc });
   return orderBy ? [orderBy] : [BannerNotificationOrderingChoices.StateDesc];
 }
 

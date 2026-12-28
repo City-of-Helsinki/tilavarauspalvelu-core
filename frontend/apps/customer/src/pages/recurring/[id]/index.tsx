@@ -69,7 +69,7 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
   const portalTarget = useSyncExternalStore(subscribeToNothing, getPortalTarget, getServerPortalTarget);
 
   const onSearch: (criteria: SeasonalSearchFormValues) => Promise<void> = async (criteria) => {
-    await handleSearch(criteria, true);
+    await handleSearch(criteria, { force: true });
   };
 
   const {

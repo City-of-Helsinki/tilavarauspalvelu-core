@@ -216,7 +216,7 @@ describe("formatting", () => {
     });
 
     it("shows trailing minutes when requested", () => {
-      const result = formatTimeRange(900, 1020, true);
+      const result = formatTimeRange(900, 1020, { trailingMinutes: true });
       expect(result).toBe("15:00–17:00");
     });
 
@@ -366,7 +366,7 @@ describe("formatting", () => {
     });
 
     it("uses unabbreviated format", () => {
-      const result = formatDuration(mockT, { hours: 1, minutes: 30 }, false);
+      const result = formatDuration(mockT, { hours: 1, minutes: 30 }, { abbreviated: false });
       expect(result).toBe("common:hour common:minute");
     });
   });

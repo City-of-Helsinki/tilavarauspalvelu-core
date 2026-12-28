@@ -146,7 +146,7 @@ export function SingleSearchForm({
   const onSearch: SubmitHandler<SingleSearchFormValues> = async (criteria: SingleSearchFormValues) => {
     // We need to pass all form values, even empty ones, to the search handler
     // to ensure that all search params are updated/cleared correctly
-    await handleSearch(criteria, true);
+    await handleSearch(criteria, { force: true });
   };
 
   // All fields that are normally initially hidden

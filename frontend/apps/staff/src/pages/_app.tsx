@@ -131,7 +131,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
   }
 
   const commonProps = await getCommonServerSideProps();
-  triggerServerError(commonProps.isErrorTriggerEnabled, context.ctx);
+  triggerServerError({ enabled: commonProps.isErrorTriggerEnabled, ctx: context.ctx });
 
   // The proxy shows 503 when the backend is down, so do not query it
   if (context.router.pathname === "/503") {

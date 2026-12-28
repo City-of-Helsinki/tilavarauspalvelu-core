@@ -392,11 +392,11 @@ describe("conversion", () => {
 
   describe("minutesToHoursString", () => {
     test("should return 0:00 when given 0 when trailingMinutes is true", () => {
-      expect(minutesToHoursString(0, true)).toBe("0:00");
+      expect(minutesToHoursString(0, { trailingMinutes: true })).toBe("0:00");
     });
 
     test("should return 0 when given 0 when trailingMinutes is false", () => {
-      expect(minutesToHoursString(0, false)).toBe("0");
+      expect(minutesToHoursString(0, { trailingMinutes: false })).toBe("0");
     });
 
     it("converts minutes to hours string", () => {
@@ -408,12 +408,12 @@ describe("conversion", () => {
     });
 
     it("shows trailing minutes when requested", () => {
-      expect(minutesToHoursString(900, true)).toBe("15:00");
+      expect(minutesToHoursString(900, { trailingMinutes: true })).toBe("15:00");
     });
 
     it("always shows minutes when non-zero", () => {
       expect(minutesToHoursString(930)).toBe("15:30");
-      expect(minutesToHoursString(930, true)).toBe("15:30");
+      expect(minutesToHoursString(930, { trailingMinutes: true })).toBe("15:30");
     });
 
     it("pads single digit minutes", () => {

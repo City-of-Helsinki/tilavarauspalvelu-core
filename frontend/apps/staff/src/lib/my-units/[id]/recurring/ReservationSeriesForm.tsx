@@ -193,8 +193,8 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
     }
 
     const buffers = {
-      before: getBufferTime(reservationUnit.bufferTimeBefore, data.type, enableBufferTimeBefore),
-      after: getBufferTime(reservationUnit.bufferTimeAfter, data.type, enableBufferTimeAfter),
+      before: getBufferTime(reservationUnit.bufferTimeBefore, data.type, { enabled: enableBufferTimeBefore }),
+      after: getBufferTime(reservationUnit.bufferTimeAfter, data.type, { enabled: enableBufferTimeAfter }),
     };
 
     try {

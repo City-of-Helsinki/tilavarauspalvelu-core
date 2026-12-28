@@ -255,7 +255,10 @@ function SchedulesList({
   );
   const displayError = useDisplayError();
 
-  const updateOption = async (pk: Maybe<number> | undefined, isLocked: boolean): Promise<void> => {
+  const updateOption = async (
+    pk: Maybe<number> | undefined,
+    { isLocked }: Readonly<{ isLocked: boolean }>
+  ): Promise<void> => {
     if (loading) {
       return;
     }
@@ -278,11 +281,11 @@ function SchedulesList({
   };
 
   const handleLock = () => {
-    return updateOption(thisOption?.pk, true);
+    return updateOption(thisOption?.pk, { isLocked: true });
   };
 
   const handleUnlock = () => {
-    return updateOption(thisOption?.pk, false);
+    return updateOption(thisOption?.pk, { isLocked: false });
   };
 
   const nToAllocate = eventsPerWeek - allocatedSchedules.length;

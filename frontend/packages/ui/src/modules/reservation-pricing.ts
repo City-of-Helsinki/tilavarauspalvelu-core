@@ -60,8 +60,7 @@ export function getUnRoundedReservationVolume(minutes: number, unit: PriceUnit):
 export function getReservationPrice(
   price: Maybe<string> | undefined,
   defaultText: string,
-  trailingZeros: boolean,
-  language = "fi"
+  { trailingZeros, language = "fi" }: Readonly<{ trailingZeros: boolean; language?: string }>
 ): string {
   const p = toNumber(price);
   if (p == null || p === 0) {

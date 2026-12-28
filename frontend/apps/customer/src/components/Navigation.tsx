@@ -177,7 +177,7 @@ function constructInitials(firstName?: string, lastName?: string) {
   return null;
 }
 
-function checkActive(pathname: string, routes: string[], exact: boolean) {
+function checkActive(pathname: string, routes: string[], { exact }: Readonly<{ exact: boolean }>) {
   return routes.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
 }
 
@@ -201,7 +201,7 @@ function NavigationMenu({ user }: Readonly<{ user: CurrentUserQuery["currentUser
           return undefined;
         }
         const localisationString = i18n.language === "fi" ? "" : getLocalizationLang(i18n.language);
-        const isActive = checkActive(pathname, item.routes, item.exact ?? false);
+        const isActive = checkActive(pathname, item.routes, { exact: item.exact ?? false });
 
         return (
           <Header.Link

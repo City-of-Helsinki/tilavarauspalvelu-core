@@ -203,11 +203,11 @@ describe("hasSomePermission", () => {
     const user = createUser({
       unitRoles: [{ role: UserRoleChoice.Handler, units: [1] }],
     });
-    expect(hasSomePermission(user, UserPermissionChoice.CanCreateStaffReservations, true)).toBe(false);
+    expect(hasSomePermission(user, UserPermissionChoice.CanCreateStaffReservations, { onlyGeneral: true })).toBe(false);
   });
 
   test("returns true when onlyGeneral is true and user has general role", () => {
     const user = createUser({ generalRoles: [UserRoleChoice.Handler] });
-    expect(hasSomePermission(user, UserPermissionChoice.CanCreateStaffReservations, true)).toBe(true);
+    expect(hasSomePermission(user, UserPermissionChoice.CanCreateStaffReservations, { onlyGeneral: true })).toBe(true);
   });
 });

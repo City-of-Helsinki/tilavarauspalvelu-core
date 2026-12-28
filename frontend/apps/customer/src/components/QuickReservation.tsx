@@ -171,7 +171,10 @@ export function QuickReservation({
   const canApplyForDiscount = reservationPrice?.canApplyForDiscount === true;
   const price =
     reservationPrice != null
-      ? getReservationPriceString(t, getReservationPriceDisplay(reservationPrice, lang), canApplyForDiscount, lang)
+      ? getReservationPriceString(t, getReservationPriceDisplay(reservationPrice, lang), {
+          isDiscountRange: canApplyForDiscount,
+          lang,
+        })
       : null;
 
   const lastPossibleDate = getLastPossibleReservationDate(reservationUnit);

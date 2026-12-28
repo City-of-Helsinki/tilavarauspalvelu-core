@@ -31,7 +31,10 @@ vi.mock("@ui/modules/apollo/helpers", () => ({
   getPermissionErrors: () => [],
 }));
 
-function listMock(totalCount: number = 0, hasNextPage = false): MockedResponse {
+function listMock(
+  totalCount: number = 0,
+  { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
+): MockedResponse {
   const allocatedTimeSlots: AllocatedSectionsTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
     __typename: "AllocatedTimeSlotNode",
     pk: i + 1,

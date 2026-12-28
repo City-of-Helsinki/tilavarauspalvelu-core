@@ -41,7 +41,10 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
   }
 
   const priceDisplay = getReservationPriceDisplayFromLines(reservation, lang);
-  const price = getReservationPriceString(t, priceDisplay, isDiscountPending(reservation), lang);
+  const price = getReservationPriceString(t, priceDisplay, {
+    isDiscountRange: isDiscountPending(reservation),
+    lang,
+  });
 
   const name = getTranslation(reservationUnit, "name", lang);
   const unitName = getTranslation(reservationUnit.unit, "name", lang);

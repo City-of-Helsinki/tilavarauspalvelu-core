@@ -217,15 +217,15 @@ function WeeklyPatternTable<TData extends CalendarData>(
   // A run of two cells or fewer shows the whole range once, on its last cell.
   const getDefaultCellContent = (cell: WeeklyPatternCellInfo<TData>): React.ReactNode => {
     if (!cell.painted) {
-      return minutesToHoursString(cell.beginMinutes, true);
+      return minutesToHoursString(cell.beginMinutes, { trailingMinutes: true });
     }
     // The visible label of a run. A real element rather than generated content, so the end time can be styled on its
     // own (e.g. red when the run is too short). Hidden from assistive technology: the cell's aria-label says it all.
     if (cell.isRunStart && cell.data && getCellAppearance?.(cell.data)) {
       return (
         <span data-run-time aria-hidden>
-          {minutesToHoursString(cell.runBeginMinutes, true)}–
-          <span data-run-end-time>{minutesToHoursString(cell.runEndMinutes, true)}</span>
+          {minutesToHoursString(cell.runBeginMinutes, { trailingMinutes: true })}–
+          <span data-run-end-time>{minutesToHoursString(cell.runEndMinutes, { trailingMinutes: true })}</span>
         </span>
       );
     }
@@ -233,7 +233,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
       return cell.isRunEnd ? formatTimeRange(cell.runBeginMinutes, cell.runEndMinutes) : null;
     }
     if (cell.isRunStart) {
-      return minutesToHoursString(cell.beginMinutes, true);
+      return minutesToHoursString(cell.beginMinutes, { trailingMinutes: true });
     }
     return "|";
   };
@@ -363,8 +363,8 @@ function WeeklyPatternTable<TData extends CalendarData>(
                         data-hour-start={cell.beginMinutes % 60 === 0 ? "" : undefined}
                         data-time-start={formatClock(cell.beginMinutes)}
                         data-time-end={formatClock(cell.endMinutes)}
-                        data-runtime-start={minutesToHoursString(cell.runBeginMinutes, true)}
-                        data-runtime-end={minutesToHoursString(cell.runEndMinutes, true)}
+                        data-runtime-start={minutesToHoursString(cell.runBeginMinutes, { trailingMinutes: true })}
+                        data-runtime-end={minutesToHoursString(cell.runEndMinutes, { trailingMinutes: true })}
                         data-run-start={cell.isRunStart ? "" : undefined}
                         data-run-end={cell.isRunEnd ? "" : undefined}
                         data-block-start={cell.isBlockStart ? "" : undefined}

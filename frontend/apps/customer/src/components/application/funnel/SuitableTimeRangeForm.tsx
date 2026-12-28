@@ -163,7 +163,10 @@ export function describeTime(
 }
 
 /** Why a listed time can't be applied for, or null when it can. */
-function describeProblem(t: TFunction, isOutside: boolean, isTooShort: boolean): string | null {
+function describeProblem(
+  t: TFunction,
+  { isOutside, isTooShort }: Readonly<{ isOutside: boolean; isTooShort: boolean }>
+): string | null {
   // Outside the opening hours is the more basic problem: such a time can't be applied for at all, whatever its length.
   if (isOutside) {
     return t("application:TimeSelector.form.outsideOpeningHours");
@@ -357,7 +360,10 @@ export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeR
               {listed.map(({ weekday: day, beginMinutes, endMinutes, data }, position) => {
                 const priority = priorityKey(data.priority);
                 const priorityLabel = t(`application:TimeSelector.form.priority.${priority}`);
-                const problem = describeProblem(t, isOutsideList[position] ?? false, isTooShortList[position] ?? false);
+                const problem = describeProblem(t, {
+                  isOutside: isOutsideList[position] ?? false,
+                  isTooShort: isTooShortList[position] ?? false,
+                });
                 const time = describeTime(t, day, beginMinutes, endMinutes);
                 return (
                   <TimeListItem

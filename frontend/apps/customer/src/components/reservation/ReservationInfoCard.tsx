@@ -118,8 +118,8 @@ export function ReservationInfoCard({
   // The tax is for the reservation price, so it comes before the material price
   const price =
     taxPercentage != null
-      ? getReservationTotalString(priceDisplay, isPriceRange, lang)
-      : getReservationPriceString(t, priceDisplay, isPriceRange, lang);
+      ? getReservationTotalString(priceDisplay, { isDiscountRange: isPriceRange, lang })
+      : getReservationPriceString(t, priceDisplay, { isDiscountRange: isPriceRange, lang });
   const materialPriceSuffix = taxPercentage != null && priceDisplay.hasMaterialPrice ? getMaterialPriceSuffix(t) : "";
 
   const { state } = reservation;

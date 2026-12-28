@@ -39,7 +39,10 @@ function convertBegins(begins?: string) {
   return formatDate(today);
 }
 
-function convertPriceComponent(component: OwnPriceComponent, isFuture: boolean): PricingFormValues {
+function convertPriceComponent(
+  component: OwnPriceComponent,
+  { isFuture }: Readonly<{ isFuture: boolean }>
+): PricingFormValues {
   const price = toNumber(component.amount) ?? 0;
   return {
     pk: component.pk ?? 0,
@@ -59,7 +62,7 @@ function convertPriceComponent(component: OwnPriceComponent, isFuture: boolean):
   };
 }
 
-function createNewPricing(pk: number, isFuture: boolean): PricingFormValues {
+function createNewPricing(pk: number, { isFuture }: Readonly<{ isFuture: boolean }>): PricingFormValues {
   return {
     pk,
     isReadOnly: false,
@@ -84,19 +87,19 @@ function createNewPricing(pk: number, isFuture: boolean): PricingFormValues {
 /// A saved price can only begin in the future.
 function convertPricingList(ownPricings: OwnPricings | null): PricingFormValues[] {
   if (ownPricings == null) {
-    return [createNewPricing(-1, false), createNewPricing(-2, true)];
+    return [createNewPricing(-1, { isFuture: false }), createNewPricing(-2, { isFuture: true })];
   }
   const { current, futureList } = ownPricings;
   const prices = [
-    ...(current != null ? [convertPriceComponent(current, false)] : []),
-    ...futureList.map((component) => convertPriceComponent(component, true)),
+    ...(current != null ? [convertPriceComponent(current, { isFuture: false })] : []),
+    ...futureList.map((component) => convertPriceComponent(component, { isFuture: true })),
   ];
   // Without a price today, for example a draft with only a future price, staff must be able to add one to publish
   if (current == null) {
-    prices.unshift(createNewPricing(-1, false));
+    prices.unshift(createNewPricing(-1, { isFuture: false }));
   }
   if (!prices.some((p) => p.isFuture)) {
-    prices.push(createNewPricing(-2, true));
+    prices.push(createNewPricing(-2, { isFuture: true }));
   }
   return prices;
 }

@@ -21,7 +21,7 @@ export type TimeOption = { label: string; value: number };
 function timeOptions(beginMinutes: number, endMinutes: number): TimeOption[] {
   const options: TimeOption[] = [];
   for (let minutes = beginMinutes; minutes <= endMinutes; minutes += ALLOCATION_STEP_MINUTES) {
-    options.push({ label: minutesToHoursString(minutes, true), value: minutes });
+    options.push({ label: minutesToHoursString(minutes, { trailingMinutes: true }), value: minutes });
   }
   return options;
 }
@@ -51,7 +51,7 @@ export function formatSuitableTimeRange(
   const begin = timeToMinutes(range.beginTime);
   // The API writes the end of the day as 00:00. Read it as 24:00, so the range keeps its end time.
   const end = endTimeToMinutes(range.endTime);
-  const timeRangeString = formatTimeRange(begin, end, true);
+  const timeRangeString = formatTimeRange(begin, end, { trailingMinutes: true });
   return `${weekday} ${timeRangeString}`;
 }
 

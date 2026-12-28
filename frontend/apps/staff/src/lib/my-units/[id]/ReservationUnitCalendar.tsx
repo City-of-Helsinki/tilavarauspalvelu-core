@@ -190,7 +190,7 @@ export function ReservationUnitCalendar({
         isLoading={isLoading}
         onSelectEvent={(e) => {
           if (hasViewAccess) {
-            window.open(getReservationUrl(e.event?.pk, true), "_blank");
+            window.open(getReservationUrl(e.event?.pk, { includePrefix: true }), "_blank");
           }
         }}
         underlineEvents

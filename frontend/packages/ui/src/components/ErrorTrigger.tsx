@@ -29,7 +29,10 @@ function createTestError(mode: ErrorTriggerMode): Error {
 }
 
 /// Call this in _app getInitialProps. It throws for "?throw=ssr" on the server.
-export function triggerServerError(enabled: boolean, ctx: Pick<NextPageContext, "err" | "query">): void {
+export function triggerServerError({
+  enabled,
+  ctx,
+}: Readonly<{ enabled: boolean; ctx: Pick<NextPageContext, "err" | "query"> }>): void {
   // Next renders the error page through _app getInitialProps too, and sets ctx.err for it.
   // Do not throw again there, or Next shows its own fallback page instead of ours.
   const isErrorPage = ctx.err != null;

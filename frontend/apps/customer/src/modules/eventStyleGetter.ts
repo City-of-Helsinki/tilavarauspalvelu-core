@@ -6,7 +6,7 @@ type ReservationStateWithInitial = string;
 export const eventStyleGetter = (
   { event }: CalendarEvent<ReservationNode>,
   ownReservations: number[],
-  draggable = true
+  { draggable = true }: Readonly<{ draggable?: boolean }> = {}
 ): { style: React.CSSProperties; className?: string } => {
   const style = {
     borderRadius: "0px",

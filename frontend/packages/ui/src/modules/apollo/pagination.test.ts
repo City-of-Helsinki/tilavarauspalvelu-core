@@ -39,7 +39,7 @@ function createCache() {
   });
 }
 
-function createPage(start: number, length: number, hasNextPage: boolean) {
+function createPage(start: number, length: number, { hasNextPage }: Readonly<{ hasNextPage: boolean }>) {
   const pks = Array.from({ length }, (_, i) => start + i);
   return {
     reservations: {
@@ -58,11 +58,15 @@ function createPage(start: number, length: number, hasNextPage: boolean) {
 }
 
 function writeTwoPages(cache: InMemoryCache) {
-  cache.writeQuery({ query: QUERY, variables: { state: "a", first: 2 }, data: createPage(0, 2, true) });
+  cache.writeQuery({
+    query: QUERY,
+    variables: { state: "a", first: 2 },
+    data: createPage(0, 2, { hasNextPage: true }),
+  });
   cache.writeQuery({
     query: QUERY,
     variables: { state: "a", first: 2, after: "cursor-1" },
-    data: createPage(2, 2, true),
+    data: createPage(2, 2, { hasNextPage: true }),
   });
 }
 
@@ -76,7 +80,11 @@ describe("keepLoadedPages", () => {
     const cache = createCache();
     writeTwoPages(cache);
 
-    cache.writeQuery({ query: QUERY, variables: { state: "a", first: 2 }, data: createPage(0, 2, true) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { state: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: true }),
+    });
 
     expect(readPks(cache)).toEqual([0, 1, 2, 3]);
   });
@@ -85,7 +93,11 @@ describe("keepLoadedPages", () => {
     const cache = createCache();
     writeTwoPages(cache);
 
-    cache.writeQuery({ query: QUERY, variables: { state: "a", first: 2 }, data: createPage(0, 2, false) });
+    cache.writeQuery({
+      query: QUERY,
+      variables: { state: "a", first: 2 },
+      data: createPage(0, 2, { hasNextPage: false }),
+    });
 
     expect(readPks(cache)).toEqual([0, 1]);
   });

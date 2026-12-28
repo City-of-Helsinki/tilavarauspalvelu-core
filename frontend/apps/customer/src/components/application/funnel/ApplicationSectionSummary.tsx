@@ -46,7 +46,11 @@ export function ApplicationSectionSummary({
     return null;
   }
 
-  const weeklyDuration = formatDuration(t, { seconds: (appliedReservationsPerWeek ?? 1) * minDuration }, false);
+  const weeklyDuration = formatDuration(
+    t,
+    { seconds: (appliedReservationsPerWeek ?? 1) * minDuration },
+    { abbreviated: false }
+  );
 
   const icons = [
     {
@@ -58,8 +62,8 @@ export function ApplicationSectionSummary({
     {
       icon: <IconClock style={{ flexShrink: 0 }} />,
       text: t(`applicationSectionSummary:${minDuration === maxDuration ? "minDuration" : "durations"}`, {
-        minDuration: formatDuration(t, { seconds: minDuration }, false),
-        maxDuration: formatDuration(t, { seconds: maxDuration }, false),
+        minDuration: formatDuration(t, { seconds: minDuration }, { abbreviated: false }),
+        maxDuration: formatDuration(t, { seconds: maxDuration }, { abbreviated: false }),
       }),
     },
     {

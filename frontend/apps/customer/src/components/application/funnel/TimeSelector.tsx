@@ -173,8 +173,8 @@ export function TimeSelectorForm({
       return null;
     }
     const toDuration = (run: { beginMinutes: number; endMinutes: number }) =>
-      formatDuration(t, { seconds: (run.endMinutes - run.beginMinutes) * 60 }, false);
-    const minDurationString = formatDuration(t, { seconds: minDuration }, false);
+      formatDuration(t, { seconds: (run.endMinutes - run.beginMinutes) * 60 }, { abbreviated: false });
+    const minDurationString = formatDuration(t, { seconds: minDuration }, { abbreviated: false });
     if (reason === "nextToShortPrimary") {
       // A buffer next to a too short primary time is fixed by lengthening that primary time, so say so and name the
       // primary time's duration, found as findTooShortReasons finds it: the touching run before, else the one after.

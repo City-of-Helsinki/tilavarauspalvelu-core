@@ -104,7 +104,7 @@ export default function Page3({
 
   const form = useForm<ApplicationPage3FormValues>({
     mode: "onChange",
-    values: convertApplicationPage3(application, isSportsForm),
+    values: convertApplicationPage3(application, { isSportsForm }),
     resolver: zodResolver(ApplicationPage3Schema),
     reValidateMode: "onChange",
   });

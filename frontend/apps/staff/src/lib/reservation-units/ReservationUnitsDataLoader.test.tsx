@@ -60,7 +60,7 @@ function createReservationUnit(
 function listMock(
   reservationUnits: ReservationUnitTableElementFragment[],
   totalCount: number,
-  hasNextPage = false
+  { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
   return {
     request: { query: SearchReservationUnitsDocument },
@@ -139,7 +139,10 @@ describe("ReservationUnitsDataReader", () => {
 
   it("shows the More button when there are more results, and fetches the next page on click", async () => {
     const user = userEvent.setup();
-    renderLoader([listMock([createReservationUnit()], 2, true), listMock([createReservationUnit()], 2)]);
+    renderLoader([
+      listMock([createReservationUnit()], 2, { hasNextPage: true }),
+      listMock([createReservationUnit()], 2),
+    ]);
 
     expect(await screen.findByText("Reservation Unit 1")).toBeInTheDocument();
     const moreButton = screen.getByRole("button", { name: "common:showMore" });
@@ -150,7 +153,7 @@ describe("ReservationUnitsDataReader", () => {
   });
 
   it("shows the all-results message when every reservation unit has been loaded", async () => {
-    renderLoader([listMock([createReservationUnit()], 1, false)]);
+    renderLoader([listMock([createReservationUnit()], 1, { hasNextPage: false })]);
     expect(await screen.findByText("translation:paging.allResults")).toBeInTheDocument();
   });
 
