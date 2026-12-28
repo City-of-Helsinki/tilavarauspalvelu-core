@@ -168,6 +168,7 @@ export const SINGLEBOOKING_SUBVENTED_PRICE_ADMIN_SIDE = "30,00 €, hakee subven
 export const SINGLEBOOKING_NO_PAYMENT_ADMIN_SIDE = "maksuton, hakee subventiota";
 export const SINGLEBOOKING_SUBVENTED_ADMIN_SIDE_AGE_GROUP = "18-24 vuotiaat";
 export const DEFAULT_PRICE_ALWAYS_REQUESTED_UNIT = "40,00 €";
+// The button of a reservation's calendar, and of a date in the list of its series' dates
 export const CALENDAR_CHANGE_TIME_FI = "Muuta aikaa";
 export const RESERVATIONS_BY_UNITS_FI = "Varausyksiköittäin";
 export const PREFIX_RESERVATIONS_BY_ADMIN_BEHALF_FI = "Puolesta|";
@@ -270,6 +271,14 @@ export const ADMIN_ROUND_REJECTED_DATES_TAB = "Hylätyt ajankohdat";
 export const ADMIN_ROUND_DATE_NOT_AVAILABLE = "Ei saatavilla";
 export const ADMIN_SERIES_DATE_DENIED = "Hylätty";
 export const ADMIN_SERIES_DATE_CANCELLED = "Peruttu";
+// The changes to a series on a reservation's page: the button that denies a date, the button above the list that adds
+// one, and the link to the page that changes the time of the whole series, with that page's save button and the start
+// of its toast. The toast ends with the unit's name.
+export const ADMIN_SERIES_DENY_DATE = "Hylkää";
+export const ADMIN_SERIES_ADD_DATE = "Lisää uusi varaus";
+export const ADMIN_SERIES_CHANGE_TIME = "Muokkaa ajankohtaa";
+export const ADMIN_SERIES_CHANGE_TIME_ACCEPT = "Luo varaukset";
+export const ADMIN_TOAST_SERIES_CHANGED_START = "Varaus tehty kohteeseen";
 // The opening hours service (Aukiolosovellus): the name of a new opening period's group of weekdays (ma–pe), the labels
 // of its fields, the labels of a time field's hours and minutes, and the toast after a save
 export const OPENING_HOURS_WEEKDAYS = "Maanantai-Perjantai aukioloajat";

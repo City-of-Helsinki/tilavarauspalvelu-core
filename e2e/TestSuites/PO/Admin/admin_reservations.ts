@@ -6,19 +6,33 @@ import { BASIC_ADMIN_MALE } from "../../Resources/serial_users";
 import {
   ADMIN_BEHALF_FIRSTNAME_FI,
   ADMIN_BEHALF_PHONE_FI,
+  ADMIN_REASON_REJECTED,
   ADMIN_RESERVEE_TYPE_COMPANY,
   ADMIN_ROUND_DATE_NOT_AVAILABLE,
+  ADMIN_SERIES_ADD_DATE,
+  ADMIN_SERIES_CHANGE_TIME,
+  ADMIN_SERIES_CHANGE_TIME_ACCEPT,
   ADMIN_SERIES_DATE_CANCELLED,
   ADMIN_SERIES_DATE_DENIED,
+  ADMIN_SERIES_DENY_DATE,
   ADMIN_TOAST_NEW_TIME_SAVED,
+  ADMIN_TOAST_REJECTED,
+  ADMIN_TOAST_SERIES_CHANGED_START,
   CALENDAR_CHANGE_TIME_FI,
   JUSTIFICATION_FOR_SUBVENTION,
   PREFIX_RESERVATIONS_BY_ADMIN_BEHALF_FI,
 } from "../../Resources/texts_FI";
-import { TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
+import { HANDLED_ROUND_UNIT, TEXT_CHECK_TIMEOUT } from "../../Resources/variables";
+import type { HandledRoundSection } from "../../Resources/variables";
 import type { SeasonalReservation } from "../../seasonal-reservation";
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
+
+/** A date of a seasonal series as its list writes it, e.g. "ma 25.1.2027, 08:00-10:00". The page shows it capitalised. */
+const seriesDateText = ({ day, date, hours: [begins, ends] }: SeasonalReservation) => {
+  const weekday = day.toLocaleDateString("fi-FI", { weekday: "short" });
+  return `${weekday} ${date}, ${pad2(begins)}:00-${pad2(ends)}:00`;
+};
 
 /**
  * The status label of a date in the list of a seasonal series' dates. A reservation as the round made it and a moved
@@ -37,7 +51,7 @@ const ANY_SERIES_DATE_LABEL = new RegExp(
   `^(${[ADMIN_ROUND_DATE_NOT_AVAILABLE, ADMIN_SERIES_DATE_DENIED, ADMIN_SERIES_DATE_CANCELLED].join("|")})$`
 );
 
-/** The admin's reservation pages: the search of the requested list, a reservation and its dialogs. */
+/** The admin's reservation pages: the search of the requested list, a reservation, its dialogs and its series. */
 export class AdminReservations extends PageObject {
   /** The reservation's info dialog */
   private get infoDialog() {
@@ -474,26 +488,7 @@ export class AdminReservations extends PageObject {
       level: "DEBUG",
     });
 
-    await this.startHoursInput.clear();
-    await this.startHoursInput.pressSequentially(this.state.modifiedHourStarttimeSubventedReservation);
-    await this.startMinutesInput.clear();
-    await this.startMinutesInput.pressSequentially("00");
-    await this.endHoursInput.clear();
-    await this.endHoursInput.pressSequentially(this.state.modifiedHourEndtimeSubventedReservation);
-    await this.endMinutesInput.clear();
-    await this.endMinutesInput.pressSequentially("00");
-    await this.page.locator("#controlled-date-input__date").clear();
-    await this.page
-      .locator("#controlled-date-input__date")
-      .pressSequentially(this.state.modifiedDateSubventedReservation);
-    // The edit time dialog's own submit button
-    const submit = this.infoDialog.locator('button[type="submit"]');
-    await expect(submit, "The new time can be saved: it is free").toBeEnabled();
-    await submit.focus();
-    await submit.click();
-    // Saving the new time closes the dialog
-    await expect(this.infoDialog).toBeHidden({ timeout: 15_000 });
-    await this.pages.popups.checkAndCloseTheToast(ADMIN_TOAST_NEW_TIME_SAVED);
+    await this.fillTheTimeDialogAndSave(date_plus_x_days, start_hour, end_hour);
 
     // Not currently in use
     // This was used to navigate to reservations through calendar view
@@ -507,10 +502,45 @@ export class AdminReservations extends PageObject {
     // Wait For Load State  load  timeout=15s
   }
 
+  /**
+   * Fills the date and the hours, with 00 as the minutes, in the dialog that moves a reservation or adds one to a
+   * series, and saves them.
+   */
+  private async fillTheTimeDialogAndSave(date: string, start_hours: string, end_hours: string) {
+    // The form gets a typed date when the date's field loses focus, so the date is typed before the times
+    await this.page.locator("#controlled-date-input__date").clear();
+    await this.page.locator("#controlled-date-input__date").pressSequentially(date);
+    await this.startHoursInput.clear();
+    await this.startHoursInput.pressSequentially(start_hours);
+    await this.startMinutesInput.clear();
+    await this.startMinutesInput.pressSequentially("00");
+    await this.endHoursInput.clear();
+    await this.endHoursInput.pressSequentially(end_hours);
+    await this.endMinutesInput.clear();
+    await this.endMinutesInput.pressSequentially("00");
+    // The dialog's own submit button
+    const submit = this.infoDialog.locator('button[type="submit"]');
+    await expect(submit, "The new time can be saved: it is free").toBeEnabled();
+    await submit.click();
+    // Saving the new time closes the dialog
+    await expect(this.infoDialog).toBeHidden({ timeout: 15_000 });
+    await this.pages.popups.checkAndCloseTheToast(ADMIN_TOAST_NEW_TIME_SAVED);
+  }
+
   // Seasonal reservation series
   /** The list of the dates of the reservation's series */
   private get seriesDates() {
     return this.page.getByTestId("reservations-list");
+  }
+
+  /** The reservation's row in the list of the series' dates */
+  private seriesDate(reservation: SeasonalReservation) {
+    return this.seriesDates.getByRole("listitem").filter({ hasText: seriesDateText(reservation) });
+  }
+
+  /** The page's own button "Hylkää kaikki". The sticky header of a scrolled page has one too, before it. */
+  private get denyAllButton() {
+    return this.page.getByTestId("approval-buttons-recurring__reject-button").last();
   }
 
   /** Opens the accordion "Toistokerrat", which lists the dates of the reservation's series. It is closed at first. */
@@ -534,27 +564,80 @@ export class AdminReservations extends PageObject {
       // oxlint-disable-next-line no-await-in-loop -- the rows in date order
       await this.checkTheSeriesDate(rows.nth(index), reservation);
     }
-    // The button and the list come from the same query. The sticky header of a scrolled page has the button too.
-    const deny_all = this.page.getByTestId("approval-buttons-recurring__reject-button");
+    // The button and the list come from the same query
     if (reservations.some((reservation) => reservation.isOn)) {
-      await expect(deny_all.first(), "The series can be denied").toBeVisible();
+      await expect(this.denyAllButton, "The series can be denied").toBeVisible();
     } else {
-      await expect(deny_all, "The series has no reservations to deny").toHaveCount(0);
+      await expect(this.denyAllButton, "The series has no reservations to deny").toHaveCount(0);
     }
   }
 
   private async checkTheSeriesDate(row: Locator, reservation: SeasonalReservation) {
-    const [begins, ends] = reservation.hours;
-    // The weekday as the admin UI writes it, e.g. "ma". The page shows it capitalised.
-    const weekday = reservation.day.toLocaleDateString("fi-FI", { weekday: "short" });
-    await expect(row, `The date ${reservation.date}`).toContainText(
-      `${weekday} ${reservation.date}, ${pad2(begins)}:00-${pad2(ends)}:00`
-    );
+    await expect(row, `The date ${reservation.date}`).toContainText(seriesDateText(reservation));
     const label = SERIES_DATE_LABELS[reservation.status];
     if (label === "") {
       await expect(row.getByText(ANY_SERIES_DATE_LABEL), `${reservation.date} has no status`).toHaveCount(0);
     } else {
       await expect(row.getByText(ANY_SERIES_DATE_LABEL), `${reservation.date} is ${label}`).toHaveText(label);
     }
+  }
+
+  /** Moves the reservation to another time with the button "Muuta aikaa" of its row in the list of the series' dates */
+  @step("admin_reservations.Admin Moves The Reservation Of The Series")
+  async adminMovesTheReservationOfTheSeries(reservation: SeasonalReservation, moved: SeasonalReservation) {
+    const [begins, ends] = moved.hours;
+    await this.seriesDate(reservation).getByRole("button", { name: CALENDAR_CHANGE_TIME_FI, exact: true }).click();
+    await this.fillTheTimeDialogAndSave(moved.date, pad2(begins), pad2(ends));
+  }
+
+  /** Adds the reservation to the series with the button "Lisää uusi varaus" above the list of the series' dates */
+  @step("admin_reservations.Admin Adds A Reservation To The Series")
+  async adminAddsAReservationToTheSeries(reservation: SeasonalReservation) {
+    const [begins, ends] = reservation.hours;
+    await this.page.getByRole("button", { name: ADMIN_SERIES_ADD_DATE, exact: true }).click();
+    await this.fillTheTimeDialogAndSave(reservation.date, pad2(begins), pad2(ends));
+  }
+
+  /**
+   * Changes the time of the whole series on the page that the link "Muokkaa ajankohtaa" opens, and opens the list of the
+   * series' dates again. The app replaces the series' future reservations with new ones and opens the page of the first
+   * new one, where the list is closed at first.
+   */
+  @step("admin_reservations.Admin Changes The Time Of The Series")
+  async adminChangesTheTimeOfTheSeries(section: HandledRoundSection, [begins, ends]: readonly [number, number]) {
+    await this.pages.customKeywords.clickAndWaitForPage(
+      this.page.getByRole("link", { name: ADMIN_SERIES_CHANGE_TIME, exact: true })
+    );
+    const start_time = this.page.locator('[name="startTime"]');
+    // The page fills its form when it has loaded the series, over anything typed before that
+    await expect(start_time, "The form has the series' own time").toHaveValue(`${pad2(section.begins)}:00`);
+    await start_time.fill(`${pad2(begins)}:00`);
+    await this.page.locator('[name="endTime"]').fill(`${pad2(ends)}:00`);
+    await this.page.getByRole("button", { name: ADMIN_SERIES_CHANGE_TIME_ACCEPT, exact: true }).click();
+    // The toast shows while the new page is still loading, and closes itself after 5 s
+    await this.pages.popups.checkAndCloseTheToast(`${ADMIN_TOAST_SERIES_CHANGED_START} ${HANDLED_ROUND_UNIT}`);
+    await this.page.waitForURL((url) => /\/reservations\/\d+$/.test(url.pathname));
+    await this.adminOpensTheDatesOfTheSeries();
+  }
+
+  /** Denies the reservation with the button "Hylkää" of its row in the list of the series' dates */
+  @step("admin_reservations.Admin Denies The Reservation Of The Series")
+  async adminDeniesTheReservationOfTheSeries(reservation: SeasonalReservation) {
+    await this.seriesDate(reservation).getByRole("button", { name: ADMIN_SERIES_DENY_DATE, exact: true }).click();
+    await this.denyInTheDialog();
+  }
+
+  /** Denies the future reservations of the series with the button "Hylkää kaikki" */
+  @step("admin_reservations.Admin Denies All The Reservations Of The Series")
+  async adminDeniesAllTheReservationsOfTheSeries() {
+    await this.denyAllButton.click();
+    await this.denyInTheDialog();
+  }
+
+  /** Picks the reason in the dialog that denies one reservation or the whole series, and accepts */
+  private async denyInTheDialog() {
+    await this.adminSelectsReasonForRejection(ADMIN_REASON_REJECTED);
+    await this.page.getByTestId("deny-dialog__deny-button").click();
+    await this.pages.popups.checkAndCloseTheToast(ADMIN_TOAST_REJECTED);
   }
 }

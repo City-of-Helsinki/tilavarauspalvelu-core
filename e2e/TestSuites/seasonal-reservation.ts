@@ -2,7 +2,8 @@
  * A reservation of a section's series in a seasonal application round, as the test expects the series' lists to show
  * it: on the customer's application page and on a reservation's page in the admin UI. The keywords write its date, its
  * time and its status as each list does. `getTheReservationsOfTheHandledRoundSection` returns a section's four dates as
- * reserved ones, and `as` gives a reservation with another status, e.g. a date that the round couldn't reserve.
+ * reserved ones, `as` gives a reservation with another status, e.g. a date that the round couldn't reserve, and
+ * `aWeekLater` gives one a week later, e.g. a date that the admin adds to the series.
  *
  * e.g. on 25.1.2027 from 8 to 10 o'clock, as the round made it
  */
@@ -30,6 +31,12 @@ export class SeasonalReservation {
     return new SeasonalReservation(this.day, hours, status);
   }
 
+  /** A reservation a week later, at the same hours and with the same status */
+  aWeekLater(): SeasonalReservation {
+    const day = new Date(this.day.getFullYear(), this.day.getMonth(), this.day.getDate() + 7);
+    return new SeasonalReservation(day, this.hours, this.status);
+  }
+
   /**
    * A step title and a log line show the reservation by its date, hours and status, not as a JSON object,
    * e.g. 1.2.2027 8–10 rejected
@@ -44,6 +51,6 @@ export class SeasonalReservation {
 /**
  * What happened to a reservation of the series: "reserved" as the round made it, "rejected" when another reservation
  * had the time so the round couldn't reserve it, "denied" by the admin, "cancelled" by the customer, or "moved" to other
- * hours by the admin
+ * hours by the admin. One that the admin adds at other hours than the section's is "moved" too: the lists show it alike.
  */
 export type SeasonalReservationStatus = "reserved" | "rejected" | "denied" | "cancelled" | "moved";
