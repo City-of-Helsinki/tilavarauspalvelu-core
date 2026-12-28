@@ -1,5 +1,6 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AllocatedSectionsTableElementFragment } from "@gql/gql-types";
 import { AllocatedSectionsTable } from "./AllocatedSectionsTable";
@@ -111,7 +112,8 @@ describe("AllocatedSectionsTable", () => {
     expect(link).toBeTruthy();
   });
 
-  it("handles access code alert tooltip when access code is pending", () => {
+  it("shows the pending access code alert in a tooltip", async () => {
+    const user = userEvent.setup();
     const mockSortChanged = vi.fn();
     const { container } = render(
       <AllocatedSectionsTable
@@ -132,6 +134,30 @@ describe("AllocatedSectionsTable", () => {
     );
 
     expect(container.querySelector("table")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /tooltip/i }));
+    expect(await screen.findByText("accessType:accessCodeState.ACCESS_CODE_PENDING")).toBeInTheDocument();
+  });
+
+  it("shows no access code alert when the access code is correct", () => {
+    render(
+      <AllocatedSectionsTable
+        sort={null}
+        sortChanged={vi.fn()}
+        schedules={[
+          createAllocatedSection({
+            reservationSeries: {
+              id: "series-1",
+              pk: 100,
+              shouldHaveActiveAccessCode: true,
+              isAccessCodeIsActiveCorrect: true,
+              reservations: [{ id: "res-1", pk: 1000 }],
+            },
+          }),
+        ]}
+      />
+    );
+
+    expect(screen.queryByRole("button", { name: /tooltip/i })).not.toBeInTheDocument();
   });
 
   it("handles multiple allocated sections", () => {
