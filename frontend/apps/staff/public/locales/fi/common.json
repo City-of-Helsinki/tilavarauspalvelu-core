@@ -52,6 +52,7 @@
   "scrollToTop": "Siirry ylös",
   "helsinkiCity": "Helsingin kaupunki",
   "applicationName": "Tilavarauskäsittely",
+  "timePlaceholder": "tt:mm",
   "gotoFrontpage": "Palaa Tilavarauskäsittelyn etusivulle",
   "weekday": "Viikonpäivä",
   "weekDayLong.0": "Sunnuntai",

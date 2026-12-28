@@ -24,7 +24,7 @@ vi.mock("ui/src/components/toast", () => ({
 }));
 
 vi.mock("./new-space-modal/NewSpaceModal", () => ({
-  NewSpaceModal: () => <div>new-space-modal</div>,
+  NewSpaceModal: () => <div>{"new-space-modal"}</div>,
 }));
 
 function createUnit(overrides: Partial<SpacesTableFragment> = {}): SpacesTableFragment {

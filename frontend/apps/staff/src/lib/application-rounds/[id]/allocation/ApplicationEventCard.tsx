@@ -195,7 +195,7 @@ export function ApplicationSectionCard({
         <div>
           {t("allocation:applicationsWeek")}:{" "}
           <SemiBold>
-            {durationString}, x{applicationSection.appliedReservationsPerWeek}
+            {durationString}, {applicationSection.appliedReservationsPerWeek}x
           </SemiBold>
         </div>
         <div>

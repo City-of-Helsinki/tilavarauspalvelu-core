@@ -8,7 +8,7 @@ describe("AccordionWithIcons", () => {
   test("renders the heading, icon list, and closed children by default", () => {
     render(
       <AccordionWithIcons heading="My heading" icons={[{ text: "5 people", icon: <svg /> }]}>
-        <div>hidden content</div>
+        <div>{"hidden content"}</div>
       </AccordionWithIcons>
     );
 
@@ -20,7 +20,7 @@ describe("AccordionWithIcons", () => {
   test("renders open when initiallyOpen is set", () => {
     render(
       <AccordionWithIcons heading="My heading" initiallyOpen>
-        <div>visible content</div>
+        <div>{"visible content"}</div>
       </AccordionWithIcons>
     );
 
@@ -31,7 +31,7 @@ describe("AccordionWithIcons", () => {
     const user = userEvent.setup();
     render(
       <AccordionWithIcons heading="My heading">
-        <div>toggle content</div>
+        <div>{"toggle content"}</div>
       </AccordionWithIcons>
     );
 
@@ -49,7 +49,7 @@ describe("AccordionWithIcons", () => {
   test("renders an optional textPostfix alongside the icon text", () => {
     render(
       <AccordionWithIcons heading="My heading" icons={[{ text: "Price", textPostfix: "€10", icon: <svg /> }]}>
-        <div>content</div>
+        <div>{"content"}</div>
       </AccordionWithIcons>
     );
 

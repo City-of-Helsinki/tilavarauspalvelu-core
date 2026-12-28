@@ -65,9 +65,9 @@ function RoundsAccordion({
   return (
     <AccordionWithoutTopPadding heading={name} initiallyOpen={initiallyOpen}>
       <Flex $gap="l">
-        {!rounds || rounds.length === 0
-          ? emptyContent || <span>no data {name}</span>
-          : rounds?.map((round) => <ApplicationRoundCard key={round?.pk ?? 0} applicationRound={round} />)}
+        {rounds.length === 0
+          ? emptyContent
+          : rounds.map((round) => <ApplicationRoundCard key={round?.pk ?? 0} applicationRound={round} />)}
       </Flex>
     </AccordionWithoutTopPadding>
   );

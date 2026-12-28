@@ -23,7 +23,7 @@ describe("TrackingWrapper", () => {
   test("renders its children", () => {
     render(
       <TrackingWrapper matomoEnabled={false}>
-        <div>child content</div>
+        <div>{"child content"}</div>
       </TrackingWrapper>
     );
     expect(screen.getByText("child content")).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe("TrackingWrapper", () => {
   test("subscribes to routeChangeComplete when matomo is enabled", () => {
     render(
       <TrackingWrapper matomoEnabled>
-        <div>child content</div>
+        <div>{"child content"}</div>
       </TrackingWrapper>
     );
     expect(mockedOn).toHaveBeenCalledWith("routeChangeComplete", expect.any(Function));
@@ -41,7 +41,7 @@ describe("TrackingWrapper", () => {
   test("does not subscribe when matomo is disabled", () => {
     render(
       <TrackingWrapper matomoEnabled={false}>
-        <div>child content</div>
+        <div>{"child content"}</div>
       </TrackingWrapper>
     );
     expect(mockedOn).not.toHaveBeenCalled();

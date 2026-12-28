@@ -303,6 +303,12 @@
     ],
     "react/incompatible-library": "error",
     "react/jsx-key": "error",
+    "react/jsx-no-literals": [
+      "error",
+      {
+        "allowedStrings": [":", ",", ".", "!", "*", "-", "–", "×", "x", "/", "(", ")", "&nbsp;", "XX.XX.XXXX"]
+      }
+    ],
     "react/jsx-no-comment-textnodes": "error",
     "react/jsx-no-duplicate-props": "error",
     "react/jsx-no-script-url": "error",

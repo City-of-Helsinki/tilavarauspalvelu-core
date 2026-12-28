@@ -66,7 +66,7 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
     initialiseLogWrite();
   }
 
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { hasUserAcceptedStatistics: statisticsAccepted, recheck } = useHasUserAcceptedStatistics();
 
   // Keep one client, otherwise every render drops the cache and fetches all active queries again
@@ -79,7 +79,7 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
   return (
     <>
       <Head>
-        <title>Tilavarauspalvelu</title>
+        <title>{t("common:applicationName")}</title>
         <meta name="version" content={envConfig.version} />
       </Head>
       <TrackingWrapper matomoEnabled={enableMatomo}>

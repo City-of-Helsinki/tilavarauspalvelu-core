@@ -40,7 +40,7 @@ function TestComponent({
 
   return (
     <button type="button" onClick={() => mutationFn(input)}>
-      mutate
+      {"mutate"}
     </button>
   );
 }

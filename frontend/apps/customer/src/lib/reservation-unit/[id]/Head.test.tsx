@@ -141,7 +141,7 @@ describe("Head", () => {
           priceSummary: createPriceSummary({ canApplyForDiscount: true }),
         })}
         reservationUnitIsReservable
-        subventionSuffix={<span>Subvention</span>}
+        subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
 
@@ -156,7 +156,7 @@ describe("Head", () => {
       <ReservationUnitHead
         reservationUnit={createReservationUnit({ priceSummary: createPriceSummary() })}
         reservationUnitIsReservable
-        subventionSuffix={<span>Subvention</span>}
+        subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
 
@@ -171,7 +171,7 @@ describe("Head", () => {
           priceSummary: createPriceSummary({ isFree: true, lowestAmount: "0" }),
         })}
         reservationUnitIsReservable
-        subventionSuffix={<span>Subvention</span>}
+        subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
 
@@ -275,7 +275,7 @@ describe("Head", () => {
           }),
         })}
         reservationUnitIsReservable
-        subventionSuffix={<span>Subvention</span>}
+        subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
 

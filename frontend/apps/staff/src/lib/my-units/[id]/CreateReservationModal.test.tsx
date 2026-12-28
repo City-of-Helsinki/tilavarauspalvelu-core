@@ -69,7 +69,7 @@ vi.mock("@/components/ReservationTypeForm", () => ({
           type="button"
           onClick={() => setValue("type", ReservationTypeChoice.Blocked, { shouldDirty: true, shouldValidate: true })}
         >
-          set-type-blocked
+          {"set-type-blocked"}
         </button>
       </div>
     );

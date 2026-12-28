@@ -8,7 +8,7 @@ describe("Accordion", () => {
   it("keeps the heading in the accessibility tree, with the button inside it", () => {
     render(
       <AccordionWithState heading="Section name" headingLevel={3}>
-        Content
+        {"Content"}
       </AccordionWithState>
     );
 
@@ -18,7 +18,7 @@ describe("Accordion", () => {
 
   it("tells whether it is open", async () => {
     const user = userEvent.setup();
-    render(<AccordionWithState heading="Section name">Content</AccordionWithState>);
+    render(<AccordionWithState heading="Section name">{"Content"}</AccordionWithState>);
 
     const button = screen.getByRole("button", { name: "Section name" });
     expect(button).toHaveAttribute("aria-expanded", "false");

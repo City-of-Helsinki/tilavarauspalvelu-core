@@ -200,7 +200,7 @@ function SelectionProbe(): ReactElement {
           })
         }
       >
-        select
+        {"select"}
       </button>
       <span data-testid="selection">
         {selection == null ? "none" : `${selection.weekday} ${selection.beginMinutes}`}
@@ -282,7 +282,7 @@ function AcceptSlotTestComponent({
 
   return (
     <button type="button" onClick={() => handleAcceptSlot()}>
-      accept
+      {"accept"}
     </button>
   );
 }
@@ -395,7 +395,7 @@ function RemoveAllocationTestComponent({
 
   return (
     <button type="button" onClick={() => handleRemoveAllocation()}>
-      remove
+      {"remove"}
     </button>
   );
 }
