@@ -148,7 +148,7 @@ const PageContentWrapper = styled(Flex).attrs({
 const StyledRelatedUnits = styled(RelatedUnits)`
   grid-row: -1;
   grid-column: 1 / -1;
-  max-width: calc(--tilavaraus-page-max-width - var(--spacing-layout-s) * 2);
+  max-width: calc(var(--tilavaraus-page-max-width) - var(--spacing-layout-s) * 2);
 `;
 
 function ReservationUnit({
