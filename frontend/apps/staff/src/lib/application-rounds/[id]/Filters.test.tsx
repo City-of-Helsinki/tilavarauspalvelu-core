@@ -62,16 +62,14 @@ describe("application-rounds/[id] Filters", () => {
 
   it("only renders the applicant, weekday, reservationUnit and accessCodeState filters when their enable flags are set", () => {
     mockUseSearchParams.mockReturnValue(new URLSearchParams(""));
+    const optionalFilterList = ["applicant", "weekday", "reservationUnit", "accessCodeState"];
+    const hasFilter = (name: string) => screen.queryAllByText(`filters:label.${name}`).length > 0;
 
     const { rerender } = render(<Filters options={OPTIONS} />);
-    const baseCount = screen.getAllByRole("combobox").length + screen.getAllByRole("textbox").length;
+    expect(optionalFilterList.filter(hasFilter)).toEqual([]);
 
     rerender(<Filters options={OPTIONS} enableApplicant enableWeekday enableReservationUnit enableAccessCodeState />);
-    const expandedCount = screen.getAllByRole("combobox").length + screen.getAllByRole("textbox").length;
-
-    expect(expandedCount).toBeGreaterThan(baseCount);
-
-    expect(screen.getAllByRole("combobox").length).toBeGreaterThan(2);
+    expect(optionalFilterList.filter(hasFilter)).toEqual(optionalFilterList);
   });
 
   it("submits the search text as a search param", async () => {
@@ -90,13 +88,17 @@ describe("application-rounds/[id] Filters", () => {
     expect(params.get("search")).toBe("hall");
   });
 
-  it("maps the weekday search param through convertWeekday", () => {
+  it("keeps the selected weekdays through the conversion to the form and back", async () => {
+    const user = userEvent.setup();
+    const setSearchParams = vi.fn();
     mockUseSearchParams.mockReturnValue(new URLSearchParams("weekday=0&weekday=3"));
+    mockUseSetSearchParams.mockReturnValue(setSearchParams);
 
     render(<Filters options={OPTIONS} enableWeekday />);
+    await user.click(screen.getByTestId("searchButton"));
 
-    expect(screen.getByLabelText("filters:label.search")).toBeInTheDocument();
-    const weekdayComboboxList = screen.getAllByRole("combobox");
-    expect(weekdayComboboxList.length).toBeGreaterThan(0);
+    expect(setSearchParams).toHaveBeenCalledTimes(1);
+    const params = setSearchParams.mock.calls[0]?.[0] as URLSearchParams;
+    expect(params.getAll("weekday")).toEqual(["0", "3"]);
   });
 });
