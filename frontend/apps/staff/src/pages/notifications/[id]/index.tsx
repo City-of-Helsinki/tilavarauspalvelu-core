@@ -346,6 +346,8 @@ const NotificationForm = ({
             onClick={async () => {
               setValue("isDraft", true);
               await handleSubmit(onSubmit)();
+              // The publish button submits the same form, so a failed draft save must not leave it a draft.
+              setValue("isDraft", false);
             }}
             data-testid="Notification__Page--save-draft-button"
           >
