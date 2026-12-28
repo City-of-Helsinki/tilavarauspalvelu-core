@@ -6,7 +6,7 @@ import NukaCarousel from "nuka-carousel";
 import styled from "styled-components";
 import { focusStyles } from "ui/src/styled";
 
-type Props = {
+type CarouselProps = {
   children: React.ReactNode[];
   slidesToShow?: number;
   slidesToScroll?: number;
@@ -92,7 +92,7 @@ export const Carousel = forwardRef(function Carousel(
     hideCenterControls = false,
     controlAriaLabel = "",
     ...rest
-  }: Readonly<Props>,
+  }: Readonly<CarouselProps>,
   ref: Ref<HTMLDivElement>
 ): React.ReactElement {
   const { t } = useTranslation();

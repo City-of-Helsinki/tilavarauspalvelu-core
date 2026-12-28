@@ -32,7 +32,7 @@ import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
 import { SuitableTimeRangeForm } from "./SuitableTimeRangeForm";
 import { hasSameTimes } from "./timeSelectorModule";
 
-export type TimeSelectorProps = {
+export type TimeSelectorFormProps = {
   index: number;
   reservationUnitOptions: Array<{ label: string; value: number }>;
   reservationUnitOpeningHours: ReadonlyArray<Readonly<TimeSelectorFragment>>;
@@ -72,7 +72,7 @@ export function TimeSelectorForm({
   reservationUnitOpeningHours,
   sectionOpeningHours,
   allSectionsOpeningHours,
-}: TimeSelectorProps): React.ReactElement | null {
+}: TimeSelectorFormProps): React.ReactElement | null {
   const { t } = useTranslation();
   const { control, getValues, setValue } = useFormContext<ApplicationPage2FormValues>();
   const applicationSections = useWatch({ name: "applicationSections", control });

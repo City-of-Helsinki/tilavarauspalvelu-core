@@ -20,8 +20,8 @@ import { useCurrentUser } from "@/hooks";
 import { ApplicationsGroup } from "@/lib/applications";
 import { createApolloClient } from "@/modules/apolloClient";
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ApplicationsPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 const VALID_STATUSES = [
   ApplicationStatusChoice.Draft,
@@ -73,7 +73,7 @@ function ApplicationGroups({
   );
 }
 
-function ApplicationsPage({ data: initialData }: PropsNarrowed): React.ReactElement | null {
+function ApplicationsPage({ data: initialData }: ApplicationsPageProps): React.ReactElement | null {
   const { t } = useTranslation();
 
   const { currentUser } = useCurrentUser();

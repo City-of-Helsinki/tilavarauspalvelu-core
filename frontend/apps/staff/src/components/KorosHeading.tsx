@@ -4,7 +4,7 @@ import { Koros } from "hds-react";
 import styled, { css } from "styled-components";
 import { Flex, H1 } from "ui/src/styled";
 
-interface IProps {
+interface KorosHeadingProps {
   heroImage: string;
   children?: ReactNode | ReactNode[];
   className?: string;
@@ -57,7 +57,7 @@ const StyledKoros = styled(Koros)`
   height: 84px;
 `;
 
-export function KorosHeading({ heroImage, className, style, children }: IProps): React.ReactElement {
+export function KorosHeading({ heroImage, className, style, children }: KorosHeadingProps): React.ReactElement {
   return (
     <Wrapper $image={heroImage} className={className} style={style}>
       <Content>{children}</Content>

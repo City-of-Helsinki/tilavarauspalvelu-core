@@ -19,7 +19,7 @@ import { WeeklyPatternRoot, WeeklyPatternScroller, WeeklyPatternStickyHeader } f
 import type {
   CalendarData,
   CellAvailability,
-  WeeklyPatternCalendarProps,
+  WeeklyPatternTableProps,
   WeeklyPatternCellInfo,
   WeeklyPatternHandle,
 } from "./types";
@@ -55,7 +55,7 @@ function weekdayNames(style: "long" | "short", t: TFunction): Record<Weekday, st
 }
 
 function WeeklyPatternTable<TData extends CalendarData>(
-  props: WeeklyPatternCalendarProps<TData>,
+  props: WeeklyPatternTableProps<TData>,
   ref: ForwardedRef<WeeklyPatternHandle>
 ): ReactElement {
   const { t } = useTranslation("application");
@@ -404,5 +404,5 @@ function WeeklyPatternTable<TData extends CalendarData>(
 
 // forwardRef erases the generic. The cast restores it for call sites.
 export const WeeklyPatternCalendar = forwardRef(WeeklyPatternTable) as <TData extends CalendarData>(
-  props: WeeklyPatternCalendarProps<TData> & { ref?: Ref<WeeklyPatternHandle> }
+  props: WeeklyPatternTableProps<TData> & { ref?: Ref<WeeklyPatternHandle> }
 ) => ReactElement;

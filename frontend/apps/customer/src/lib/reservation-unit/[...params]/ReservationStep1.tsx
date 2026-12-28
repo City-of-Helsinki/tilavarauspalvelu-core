@@ -18,13 +18,13 @@ import { getReservationInProgressPath, getReservationPath, getReservationUnitPat
 import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 
 type NodeT = NonNullable<ReservationQuery["reservation"]>;
-type Props = {
+type ReservationStep1Props = {
   reservation: NodeT;
   options: Omit<OptionsRecord, "municipality">;
   requiresPayment: boolean;
 };
 
-export function ReservationStep1({ reservation, options, requiresPayment }: Props): React.ReactElement {
+export function ReservationStep1({ reservation, options, requiresPayment }: ReservationStep1Props): React.ReactElement {
   const { t, i18n } = useTranslation();
   // empty react-hook-form on purpose (still using old useState for data)
   const {

@@ -30,7 +30,7 @@ export const APPROVAL_BUTTONS_FRAGMENT = gql`
   }
 `;
 
-type Props = {
+type ApprovalButtonsProps = {
   reservation: ApprovalButtonsFragment;
   isFree: boolean;
   handleClose: () => void;
@@ -38,7 +38,13 @@ type Props = {
   disableNonEssentialButtons?: boolean;
 };
 
-export function ApprovalButtons({ isFree, reservation, handleClose, handleAccept, disableNonEssentialButtons }: Props) {
+export function ApprovalButtons({
+  isFree,
+  reservation,
+  handleClose,
+  handleAccept,
+  disableNonEssentialButtons,
+}: ApprovalButtonsProps) {
   const { setModalContent } = useModal();
   const approvalButtonRef = useRef<HTMLButtonElement>(null);
   const denyButtonRef = useRef<HTMLButtonElement>(null);

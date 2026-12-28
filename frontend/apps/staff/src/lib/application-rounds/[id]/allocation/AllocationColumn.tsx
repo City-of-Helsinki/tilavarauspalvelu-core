@@ -28,7 +28,7 @@ import { getBeginTimeOptions, getEndTimeOptions } from "./modules/applicationRou
 import type { AllocatedTimeSlotNodeT, SectionNodeT } from "./modules/applicationRoundAllocation";
 import { useSelectedSlots } from "./SelectedSlotsContext";
 
-type Props = {
+type AllocationColumnProps = {
   applicationSections: SectionNodeT[] | null;
   reservationUnit: Pick<ReservationUnitNode, "pk">;
   refetchApplicationEvents: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
@@ -124,7 +124,7 @@ function isSameInterval(a: WeekdayInterval, b: WeekdayInterval): boolean {
   return a.weekday === b.weekday && a.beginMinutes === b.beginMinutes && a.endMinutes === b.endMinutes;
 }
 
-type FormProps = {
+type AllocationTimeFormProps = {
   extent: VisibleHours;
   formId: string;
   /** How many request cards the Selection has. The status line reads the number back. */
@@ -139,7 +139,12 @@ type FormProps = {
  * All three fields are always visible, and the grid's skip link lands on the fieldset around them. The times come from the
  * hours the grid draws, at the grid's own 15 minute step, so the two ways of saying a time offer the same times.
  */
-function AllocationTimeForm({ extent, formId, requestCardCount, allocationCardCount }: FormProps): React.ReactElement {
+function AllocationTimeForm({
+  extent,
+  formId,
+  requestCardCount,
+  allocationCardCount,
+}: AllocationTimeFormProps): React.ReactElement {
   const { t } = useTranslation();
   // Every field needs a stable id, or the HDS Select makes a new one on each render.
   const weekdayId = useId();
@@ -286,7 +291,7 @@ export function AllocationColumn({
   priorityFilter,
   extent,
   formId,
-}: Props): React.ReactElement | null {
+}: AllocationColumnProps): React.ReactElement | null {
   const { t } = useTranslation();
   const { selection, setSelection } = useSelectedSlots();
 
@@ -355,7 +360,7 @@ function toSelectionCards({
   applicationSections,
   reservationUnit,
   priorityFilter,
-}: Pick<Props, "applicationSections" | "reservationUnit" | "priorityFilter"> & {
+}: Pick<AllocationColumnProps, "applicationSections" | "reservationUnit" | "priorityFilter"> & {
   selection: WeekdayInterval;
 }): SelectionCardsData {
   const sections = applicationSections ?? [];
@@ -391,7 +396,7 @@ function SelectionCards({
   refetchApplicationEvents,
   applicationRoundStatus,
   affecting,
-}: Omit<Props, "extent" | "priorityFilter" | "formId"> & {
+}: Omit<AllocationColumnProps, "extent" | "priorityFilter" | "formId"> & {
   cards: SelectionCardsData;
   selection: WeekdayInterval;
 }): React.ReactElement {

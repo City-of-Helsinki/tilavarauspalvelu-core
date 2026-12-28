@@ -38,13 +38,13 @@ const StickyContent = styled.div`
   }
 `;
 
-type Props = {
+type StickyHeaderProps = {
   name: string;
   tagline: string;
   buttons?: React.ReactNode;
 };
 
-export function StickyHeader({ name, tagline, buttons }: Props): React.ReactElement {
+export function StickyHeader({ name, tagline, buttons }: StickyHeaderProps): React.ReactElement {
   return (
     <Sticky>
       <StickyContent>

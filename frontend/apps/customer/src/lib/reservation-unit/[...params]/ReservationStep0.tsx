@@ -26,7 +26,7 @@ import { getReservationInProgressPath, getReservationUnitPath } from "@/modules/
 import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 
 type ReservationT = NonNullable<ReservationQuery["reservation"]>;
-type Props = {
+type ReservationStep0Props = {
   cancelReservation: () => void;
   reservation: ReservationT;
   /// From the price calculation of the backend
@@ -39,7 +39,7 @@ export function ReservationStep0({
   canApplyForDiscount,
   cancelReservation,
   options,
-}: Props): React.ReactElement {
+}: ReservationStep0Props): React.ReactElement {
   const { t, i18n } = useTranslation();
   const router = useRouter();
 

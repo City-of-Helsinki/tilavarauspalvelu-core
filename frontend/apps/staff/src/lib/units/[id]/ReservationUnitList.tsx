@@ -2,12 +2,12 @@ import React from "react";
 import type { ReservationUnitCardFragment } from "@gql/gql-types";
 import { ReservationUnitCard } from "./ReservationUnitCard";
 
-interface IProps {
+interface ReservationUnitListProps {
   reservationUnits: Readonly<ReservationUnitCardFragment[]>;
   unitPk: number;
 }
 
-export function ReservationUnitList({ reservationUnits, unitPk }: IProps): React.ReactElement {
+export function ReservationUnitList({ reservationUnits, unitPk }: ReservationUnitListProps): React.ReactElement {
   return (
     <>
       {reservationUnits.map((resUnit) => (

@@ -85,7 +85,7 @@ const N_RESERVATIONS_TO_SHOW = 20;
 
 type ApplicationT = Pick<ApplicationNode, "id" | "pk">;
 type ApplicationRoundT = Pick<ApplicationRoundNode, "reservationPeriodBeginDate" | "reservationPeriodEndDate">;
-type Props = {
+type ApprovedReservationsProps = {
   application: ApplicationT;
   applicationRound: ApplicationRoundT;
 };
@@ -282,7 +282,7 @@ function accessCodeSafe(pindoraInfo: PindoraSectionFragment | null, t: TFunction
   return pindoraInfo.accessCode;
 }
 
-export function ApprovedReservations({ application, applicationRound }: Readonly<Props>) {
+export function ApprovedReservations({ application, applicationRound }: Readonly<ApprovedReservationsProps>) {
   const { t, i18n } = useTranslation();
   const searchParams = useSearchParams();
   const { data, loading } = useApplicationReservationsQuery({

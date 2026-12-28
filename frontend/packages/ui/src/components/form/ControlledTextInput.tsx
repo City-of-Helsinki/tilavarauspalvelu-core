@@ -20,7 +20,7 @@ const TextInputWrapper = styled(Flex).attrs({ $direction: "column", $gap: "s" })
   width: 100%;
 `;
 
-interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledTextInputProps<T extends FieldValues> extends UseControllerProps<T> {
   id?: string;
   min?: number;
   max?: number;
@@ -50,7 +50,7 @@ export function ControlledTextInput<T extends FieldValues>({
   errorText,
   style,
   invalid,
-}: ControllerProps<T>) {
+}: ControlledTextInputProps<T>) {
   const {
     field: { value, onChange },
   } = useController({ control, name, rules: { required } });

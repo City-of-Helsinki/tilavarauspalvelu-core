@@ -13,7 +13,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { createApolloClient } from "@/modules/apolloClient";
 import { applicationsPrefix, getApplicationPath } from "@/modules/urls";
 
-function ViewAll({ applicationSection }: PropsNarrowed): React.ReactElement {
+function ViewAll({ applicationSection }: ViewAllProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const headingPrefix = t("application:view.allReservations");
   const heading = `${applicationSection.name} - ${headingPrefix}`;
@@ -43,8 +43,8 @@ function ViewAll({ applicationSection }: PropsNarrowed): React.ReactElement {
   );
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ViewAllProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export const APPLICATION_SECTION_VIEW_QUERY = gql`
   query ApplicationSectionView($pk: Int!, $beginDate: Date = null) {

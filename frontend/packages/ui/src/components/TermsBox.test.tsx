@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, describe, test, expect } from "vitest";
 import { TermsBox } from "./TermsBox";
-import type { TermBoxProps } from "./TermsBox";
+import type { TermsBoxProps } from "./TermsBox";
 
 const bodyText = `Excepteur ut veniam minim id. Veniam laboris laborum cupidatat nisi sunt est magna id voluptate. Ullamco elit do tempor et dolore. Sit dolore laborum excepteur laborum qui eiusmod. Nisi proident officia labore sunt sit labore. Non aute ut exercitation elit sint. Aute irure reprehenderit reprehenderit amet sunt velit irure voluptate.`;
 
@@ -21,7 +21,7 @@ const defaultProps = {
   setAccepted: vi.fn(),
 };
 
-const renderComponent = (props: TermBoxProps) => render(<TermsBox {...props} />);
+const renderComponent = (props: TermsBoxProps) => render(<TermsBox {...props} />);
 
 describe("TermsBox", () => {
   test("should render with all props", () => {

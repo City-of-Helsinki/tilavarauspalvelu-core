@@ -91,7 +91,8 @@ function BaseSelectFilter({
   );
 }
 
-interface ControlledSelectProps<T extends FieldValues> extends UseControllerProps<T>, Omit<SelectFilterProps, "name"> {
+interface ControlledSelectFilterProps<T extends FieldValues>
+  extends UseControllerProps<T>, Omit<SelectFilterProps, "name"> {
   name: Path<T>;
   control: Control<T>;
   enableSearch?: boolean;
@@ -100,7 +101,7 @@ interface ControlledSelectProps<T extends FieldValues> extends UseControllerProp
 export function ControlledSelectFilter<T extends FieldValues>({
   control,
   ...props
-}: ControlledSelectProps<T>): React.ReactElement {
+}: ControlledSelectFilterProps<T>): React.ReactElement {
   const { name, enableSearch } = props;
   const {
     field: { value, onChange },

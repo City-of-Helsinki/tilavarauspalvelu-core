@@ -395,11 +395,11 @@ function ReservationUnitEditor({
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type EditorPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 /// Wrap the editor so we never reset the form after async loading (because of HDS TimeInput bug)
-export default function EditorPage(props: PropsNarrowed): React.ReactElement {
+export default function EditorPage(props: EditorPageProps): React.ReactElement {
   const { reservationUnitPk, unitPk } = props;
   const {
     data,

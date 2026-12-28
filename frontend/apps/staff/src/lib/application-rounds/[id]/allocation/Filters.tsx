@@ -23,7 +23,7 @@ import { clearHighlightParams } from "./hooks";
 
 type UnitFilterQueryType = ApplicationRoundFilterUnitFragment;
 
-interface FilterProps {
+interface FiltersProps {
   hideSearchTags: string[];
   units: UnitFilterQueryType[];
   isLoading?: boolean;
@@ -40,7 +40,7 @@ type SearchFormValues = {
   purpose: number[];
 };
 
-export function Filters({ hideSearchTags, units, isLoading }: FilterProps): React.ReactElement {
+export function Filters({ hideSearchTags, units, isLoading }: FiltersProps): React.ReactElement {
   const { t } = useTranslation();
   const setSearchParams = useSetSearchParams();
   const searchParams = useSearchParams();

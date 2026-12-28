@@ -175,7 +175,7 @@ const DownButton = styled(OrderButton)`
 `;
 
 type ReservationUnitType = OrderedReservationUnitCardFragment;
-interface Props extends HTMLAttributes<HTMLDivElement> {
+interface OrderedReservationUnitCardProps extends HTMLAttributes<HTMLDivElement> {
   order: number;
   reservationUnit: ReservationUnitType;
   onDelete: (reservationUnit: ReservationUnitType) => void;
@@ -197,7 +197,7 @@ export function OrderedReservationUnitCard({
   onMoveDown,
   error,
   ...rest
-}: Readonly<Props>): React.ReactElement {
+}: Readonly<OrderedReservationUnitCardProps>): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

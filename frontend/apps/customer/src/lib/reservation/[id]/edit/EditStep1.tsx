@@ -21,7 +21,7 @@ import { convertReservationFormToApi } from "@/modules/reservation";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
 import { getReservationPath } from "@/modules/urls";
 
-type Props = {
+type EditStep1Props = {
   reservation: EditPageReservationFragment;
   options: OptionsRecord;
   onBack: () => void;
@@ -81,7 +81,7 @@ const StyledForm = styled.form`
   }
 `;
 
-export function EditStep1({ reservation, options, onBack, form }: Props): React.ReactElement {
+export function EditStep1({ reservation, options, onBack, form }: EditStep1Props): React.ReactElement {
   const { t } = useTranslation();
 
   const reservationUnit = reservation.reservationUnit;

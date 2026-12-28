@@ -14,9 +14,9 @@ import { createClient } from "@/modules/apolloClient";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { ReservationSeriesForm } from "@lib/my-units/[id]/recurring/ReservationSeriesForm";
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
-export default function Page({ unitPk, reservationUnits }: PropsNarrowed): React.ReactElement {
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+export default function Page({ unitPk, reservationUnits }: PageProps): React.ReactElement {
   const { t } = useTranslation();
 
   const reservationUnitOptions = reservationUnits.map((unit) => ({

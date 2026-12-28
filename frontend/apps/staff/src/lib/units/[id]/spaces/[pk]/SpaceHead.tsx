@@ -9,7 +9,7 @@ import type { Maybe, SpaceQuery } from "@gql/gql-types";
 import { formatAddress } from "@/modules/helpers";
 import { getUnitUrl } from "@/modules/urls";
 
-interface IProps {
+interface SpaceHeadProps {
   title: string;
   space?: SpaceQuery["space"];
   maxPersons?: Maybe<number>;
@@ -42,7 +42,7 @@ const Value = styled(Flex).attrs({
   ${({ $disabled }) => $disabled && "opacity: 0.4;"}
 `;
 
-export function SpaceHead({ title, space, surfaceArea, maxPersons }: IProps): React.ReactElement {
+export function SpaceHead({ title, space, surfaceArea, maxPersons }: SpaceHeadProps): React.ReactElement {
   const { unit } = space || {};
   const { t } = useTranslation();
 

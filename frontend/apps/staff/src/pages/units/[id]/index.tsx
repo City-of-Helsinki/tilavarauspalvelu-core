@@ -132,9 +132,9 @@ function Unit({ unitPk }: { unitPk: number }): React.ReactElement {
   );
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
-export default function Page({ pk }: PropsNarrowed): React.ReactElement {
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+export default function Page({ pk }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageReservationUnits}>
       <Unit unitPk={pk} />

@@ -7,7 +7,7 @@ import { InProgressReservationNotification } from "@/components/InProgressReserv
 import { Footer } from "./Footer";
 import { Navigation } from "./Navigation";
 
-interface PageProps {
+interface PageWrapperProps {
   children: React.ReactNode;
   overrideBackgroundColor?: string;
   profileLink: string;
@@ -18,7 +18,7 @@ const Main = styled.main`
   ${mainStyles}
 `;
 
-export function PageWrapper({ profileLink, feedbackUrl, children }: PageProps): React.ReactElement {
+export function PageWrapper({ profileLink, feedbackUrl, children }: PageWrapperProps): React.ReactElement {
   return (
     <>
       <Navigation profileLink={profileLink} />

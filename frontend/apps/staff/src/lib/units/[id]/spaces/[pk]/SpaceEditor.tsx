@@ -28,12 +28,12 @@ const Form = styled.form`
   max-width: var(--prose-width);
 `;
 
-type Props = {
+type SpaceEditorProps = {
   space: number;
   unit: number;
 };
 
-export function SpaceEditor({ space, unit }: Props): React.ReactElement {
+export function SpaceEditor({ space, unit }: SpaceEditorProps): React.ReactElement {
   const router = useRouter();
   const { t } = useTranslation();
   const [mutation, { loading: isMutationLoading }] = useUpdateSpaceMutation();

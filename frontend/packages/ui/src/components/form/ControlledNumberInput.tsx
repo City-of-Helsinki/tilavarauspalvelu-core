@@ -9,7 +9,7 @@ import { NumberInput, Tooltip } from "hds-react";
 import { filterEmpty, toNumber } from "@ui/modules/helpers";
 import { DecimalInput } from "./DecimalInput";
 
-interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledNumberInputProps<T extends FieldValues> extends UseControllerProps<T> {
   id?: string;
   // a minus sign is allowed only if min is negative or not set
   min?: number;
@@ -46,7 +46,7 @@ export function ControlledNumberInput<T extends FieldValues>({
   style,
   className,
   tooltipText,
-}: ControllerProps<T>) {
+}: ControlledNumberInputProps<T>) {
   const {
     field: { value, onChange },
   } = useController({ control, name, rules: { required, deps } });

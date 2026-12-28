@@ -22,8 +22,8 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { createApolloClient } from "@/modules/apolloClient";
 import { getApplicationRoundPath, seasonalPrefix } from "@/modules/urls";
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type CriteriaProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 const ContentWrapper = styled.div`
   display: grid;
@@ -51,7 +51,7 @@ const ContentWrapper = styled.div`
   }
 `;
 
-function Criteria({ applicationRound }: Readonly<PropsNarrowed>): React.ReactElement | null {
+function Criteria({ applicationRound }: Readonly<CriteriaProps>): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const name = getTranslation(applicationRound, "name", lang);

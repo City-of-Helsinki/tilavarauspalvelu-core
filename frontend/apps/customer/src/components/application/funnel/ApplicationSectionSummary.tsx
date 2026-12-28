@@ -18,7 +18,7 @@ const Box = styled(Flex).attrs({
   padding: var(--spacing-l) var(--spacing-m);
 `;
 
-type Props = {
+type ApplicationSectionSummaryProps = {
   applicationSection: SectionFormValues | undefined;
   name: string;
   /** The level of the title. It is one level below the heading of the part that shows the summary. */
@@ -33,7 +33,7 @@ export function ApplicationSectionSummary({
   applicationSection,
   name,
   headingLevel = 3,
-}: Props): React.ReactElement | null {
+}: ApplicationSectionSummaryProps): React.ReactElement | null {
   const { t } = useTranslation();
 
   if (!applicationSection) {

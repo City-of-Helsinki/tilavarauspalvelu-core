@@ -43,7 +43,7 @@ const StyledH2 = styled(H2)`
 
 type ApplicationPageT = "page1" | "page2" | "page3" | "page4";
 
-type ApplicationPageProps = {
+type ApplicationFunnelWrapperProps = {
   application: ReadonlyDeep<ApplicationFormFragment>;
   page: ApplicationPageT;
   // The price options of the application round, needed to validate the application for the stepper
@@ -59,7 +59,7 @@ export function ApplicationFunnelWrapper({
   page,
   offeredPriceOptionPkList,
   children,
-}: Readonly<ApplicationPageProps>): React.ReactElement {
+}: Readonly<ApplicationFunnelWrapperProps>): React.ReactElement {
   const { t } = useTranslation();
   const routes = [
     {

@@ -6,7 +6,7 @@ import { RadioButton, SelectionGroup, Tooltip } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { filterEmpty } from "../../modules/helpers";
 
-interface RadioGroupProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledRadioGroupProps<T extends FieldValues> extends UseControllerProps<T> {
   name: Path<T>;
   control: Control<T>;
   options: Array<{ label: string; value: string | number }>;
@@ -28,7 +28,7 @@ export function ControlledRadioGroup<T extends FieldValues>({
   noTranslation,
   tooltip,
   error,
-}: RadioGroupProps<T>): ReactElement {
+}: ControlledRadioGroupProps<T>): ReactElement {
   const { t } = useTranslation();
   const { field } = useController({ name, control });
 

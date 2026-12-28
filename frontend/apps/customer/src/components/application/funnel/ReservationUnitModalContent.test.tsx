@@ -6,7 +6,7 @@ import { createGraphQLMocks } from "@test/gql.mocks";
 import type { CreateGraphQLMockProps } from "@test/test.gql.utils";
 import { MockedGraphQLProvider } from "@test/test.react.utils";
 import { ReservationUnitModalContent } from "./ReservationUnitModalContent";
-import type { ReservationUnitModalProps } from "./ReservationUnitModalContent";
+import type { ReservationUnitModalContentProps } from "./ReservationUnitModalContent";
 
 const { mockedSearchParams, useSearchParams } = vi.hoisted(() => {
   const params = vi.fn();
@@ -38,7 +38,7 @@ vi.mock("next/router", () => ({
 interface CustomRenderProps extends CreateGraphQLMockProps {
   handleAdd?: () => void;
   handleRemove?: () => void;
-  currentReservationUnits?: ReservationUnitModalProps["currentReservationUnits"];
+  currentReservationUnits?: ReservationUnitModalContentProps["currentReservationUnits"];
 }
 
 function customRender(
@@ -51,12 +51,12 @@ function customRender(
 ): ReturnType<typeof render> {
   const mocks = createGraphQLMocks(mockProps);
   const round = createMockApplicationRound();
-  const options: ReservationUnitModalProps["options"] = {
+  const options: ReservationUnitModalContentProps["options"] = {
     units: [],
     intendedUses: [],
     reservationUnitTypes: [],
   } as const;
-  const props: ReservationUnitModalProps = {
+  const props: ReservationUnitModalContentProps = {
     handleAdd,
     handleRemove,
     currentReservationUnits,

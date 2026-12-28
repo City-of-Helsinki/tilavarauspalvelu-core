@@ -11,14 +11,19 @@ import { UnitInfo } from "../UnitInfo";
 import { Page1 } from "./Page1";
 import { Page2 } from "./Page2";
 
-type Props = {
+type NewSpaceModalProps = {
   unit: NewResourceUnitFieldsFragment;
   parentSpacePk?: number | null;
   closeModal: () => void;
   refetch: () => Promise<unknown>;
 };
 
-export function NewSpaceModal({ unit, closeModal, refetch, parentSpacePk }: Props): React.ReactElement | null {
+export function NewSpaceModal({
+  unit,
+  closeModal,
+  refetch,
+  parentSpacePk,
+}: NewSpaceModalProps): React.ReactElement | null {
   const [mutation] = useCreateSpaceMutation();
 
   const createSpace = (input: SpaceCreateMutationInput) => mutation({ variables: { input } });

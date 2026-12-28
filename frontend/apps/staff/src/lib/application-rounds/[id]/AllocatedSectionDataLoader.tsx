@@ -17,12 +17,12 @@ import { useSort } from "@/hooks/useSort";
 import { LIST_PAGE_SIZE } from "@/modules/const";
 import { AllocatedSectionsTable, SORT_KEYS } from "./AllocatedSectionsTable";
 
-type Props = {
+type TimeSlotDataLoaderProps = {
   applicationRoundPk: number;
   unitOptions: Array<{ label: string; value: number }>;
 };
 
-export function TimeSlotDataLoader({ unitOptions, applicationRoundPk }: Props): React.ReactElement {
+export function TimeSlotDataLoader({ unitOptions, applicationRoundPk }: TimeSlotDataLoaderProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [orderBy, handleSortChanged] = useSort(SORT_KEYS);

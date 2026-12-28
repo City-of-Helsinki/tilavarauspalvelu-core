@@ -27,7 +27,7 @@ export type SportsFormOptions = Readonly<{
   defaultParticipantGender: number | null;
 }>;
 
-type Props = Readonly<{
+type ApplicationSectionPage1Props = Readonly<{
   index: number;
   applicationRound: ApplicationRoundForApplicationFragment;
   options: Readonly<OptionsListT>;
@@ -43,7 +43,7 @@ function ApplicationSectionInner({
   priceOptionList,
   sportsFormOptions,
   onDeleteEvent,
-}: Props): React.ReactElement {
+}: ApplicationSectionPage1Props): React.ReactElement {
   const { t, i18n } = useTranslation();
   const form = useFormContext<ApplicationPage1FormValues>();
   const {
@@ -352,7 +352,7 @@ function ApplicationDateRangePicker({
   );
 }
 
-export function ApplicationSectionPage1(props: Props): React.ReactElement {
+export function ApplicationSectionPage1(props: ApplicationSectionPage1Props): React.ReactElement {
   const { index } = props;
 
   const { t } = useTranslation();

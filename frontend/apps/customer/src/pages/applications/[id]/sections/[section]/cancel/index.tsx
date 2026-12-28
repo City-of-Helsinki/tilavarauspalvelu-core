@@ -31,9 +31,9 @@ import { isReservationCancellable } from "@/modules/reservation";
 import { getApplicationPath } from "@/modules/urls";
 import { ReservationPageWrapper } from "@/styled/reservation";
 
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ReservationCancelPageProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
-function ReservationCancelPage(props: PropsNarrowed): React.ReactElement {
+function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const { applicationSection } = props;
   const applicationPk = applicationSection?.application?.pk;
@@ -213,7 +213,7 @@ function ApplicationSectionInfoCard({
   return <ApplicationInfo heading={name ?? ""} text={text} variant="vertical" infos={icons} />;
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, params } = ctx;

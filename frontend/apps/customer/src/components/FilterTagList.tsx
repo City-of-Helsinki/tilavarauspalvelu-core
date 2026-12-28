@@ -5,7 +5,7 @@ import type { TFunction } from "i18next";
 import { SearchTagContainer, SearchTag, TagResetButton } from "ui/src/styled/tags";
 import { useSearchModify } from "@/hooks/useSearchValues";
 
-type FilterTagProps = {
+type FilterTagListProps = {
   filters: ReadonlyArray<string>;
   multiSelectFilters: ReadonlyArray<string>;
   hideList: ReadonlyArray<string>;
@@ -28,7 +28,7 @@ function translateDuration(t: TFunction, duration: number): string {
 /// @param multiSelectFilters - list of filters that can have multiple values
 /// @param hideList - list of filters that should not be displayed
 /// @param translateTag - function to translate the tag
-export function FilterTagList({ filters, multiSelectFilters, hideList, translateTag }: Readonly<FilterTagProps>) {
+export function FilterTagList({ filters, multiSelectFilters, hideList, translateTag }: Readonly<FilterTagListProps>) {
   const { t } = useTranslation();
 
   const { handleRemoveTag, handleResetTags } = useSearchModify();

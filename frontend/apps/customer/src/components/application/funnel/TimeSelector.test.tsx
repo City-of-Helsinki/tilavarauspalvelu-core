@@ -16,7 +16,7 @@ import type { ApplicationMock } from "@test/application.mocks";
 import { getSelectOptionLabels, getSelectOptions, selectOption } from "@test/test.utils";
 import { convertApplicationPage2 } from "./form";
 import { TimeSelectorForm } from "./TimeSelector";
-import type { TimeSelectorProps } from "./TimeSelector";
+import type { TimeSelectorFormProps } from "./TimeSelector";
 import { TimesErrorSummary } from "./TimesErrorSummary";
 
 const STEP = 15;
@@ -33,24 +33,24 @@ const OPEN_ALL_WEEK: TimeSelectorFragment[] = WEEKDAYS_SORTED.map((weekday, inde
   reservableTimes: [{ begin: "07:00:00", end: "00:00:00" }],
 }));
 
-interface TimeSelectorMockProps {
+interface WrapTimeSelectorProps {
   /** Defaults to an application with valid page 1 data. */
   application?: ApplicationMock;
   onSubmit?: (appToSave: ApplicationPage2FormValues) => Promise<void>;
-  reservationUnitOpeningHours?: TimeSelectorProps["reservationUnitOpeningHours"];
+  reservationUnitOpeningHours?: TimeSelectorFormProps["reservationUnitOpeningHours"];
   /** Defaults to the shown unit's opening hours, as if the section listed only that unit. */
-  sectionOpeningHours?: TimeSelectorProps["sectionOpeningHours"];
+  sectionOpeningHours?: TimeSelectorFormProps["sectionOpeningHours"];
   /** Validates with the page's schema, and adds a "validate" button that runs it. */
   validate?: boolean;
   /** Overrides the mock's applied reservations per week. */
   appliedReservationsPerWeek?: number;
   /** Defaults to `sectionOpeningHours` for every section. */
-  allSectionsOpeningHours?: TimeSelectorProps["allSectionsOpeningHours"];
+  allSectionsOpeningHours?: TimeSelectorFormProps["allSectionsOpeningHours"];
   /** Called when a section's link in the error summary is followed. */
   onShowSection?: (index: number) => void;
 }
 
-function customRender(props: TimeSelectorMockProps = {}): ReturnType<typeof render> {
+function customRender(props: WrapTimeSelectorProps = {}): ReturnType<typeof render> {
   return render(<WrapTimeSelector {...props} />);
 }
 
@@ -64,7 +64,7 @@ function WrapTimeSelector({
   appliedReservationsPerWeek,
   onShowSection = vi.fn(),
   application = applicationFilledUpTo({ page: "page1" }),
-}: TimeSelectorMockProps) {
+}: WrapTimeSelectorProps) {
   const sectionsOpeningHours =
     allSectionsOpeningHours ?? application.applicationSections.map(() => sectionOpeningHours);
   const defaultValues = convertApplicationPage2(application);

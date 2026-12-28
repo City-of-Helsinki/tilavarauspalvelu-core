@@ -64,7 +64,7 @@ const Image = styled.img`
   }
 `;
 
-type Props = {
+type IntendedUsesProps = {
   intendedUses: IntendedUseCardFragment[];
 };
 
@@ -79,7 +79,7 @@ const getSearchLink = (intendedUse: IntendedUseCardFragment): string => {
   return `${getSingleSearchPath(params)}#content`;
 };
 
-export function IntendedUses({ intendedUses }: Props): React.ReactElement {
+export function IntendedUses({ intendedUses }: IntendedUsesProps): React.ReactElement {
   const { t, i18n } = useTranslation(["home", "common"]);
   const isMobile = useMedia(`(max-width: ${breakpoints.s})`, false);
   const itemLimit = useMemo(() => (isMobile ? 4 : 8), [isMobile]);

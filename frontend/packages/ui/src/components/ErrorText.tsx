@@ -8,7 +8,7 @@ const StyledNotification = styled(Notification)`
   }
 `;
 
-type Props = {
+type ErrorTextProps = {
   children: React.ReactNode;
   size?: NotificationSize;
   noTitle?: boolean;
@@ -25,7 +25,7 @@ type Props = {
 /// - label is mandatory if we want icon to show
 /// - any other size than small shows the label as massive title text
 /// - default font-size does not match input error text
-export function ErrorText({ children, size, noTitle, title, ...rest }: Props) {
+export function ErrorText({ children, size, noTitle, title, ...rest }: ErrorTextProps) {
   const label = noTitle ? undefined : (title ?? children);
   return (
     <StyledNotification {...rest} size={size ?? NotificationSize.Small} type="error" label={label}>

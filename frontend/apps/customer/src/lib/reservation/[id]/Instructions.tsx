@@ -6,10 +6,10 @@ import { H4 } from "ui/src/styled";
 import { ReservationStateChoice } from "@gql/gql-types";
 import type { InstructionsFragment, Maybe } from "@gql/gql-types";
 
-type Props = {
+type InstructionsProps = {
   reservation: InstructionsFragment;
 };
-export function Instructions({ reservation }: Props): React.ReactElement | null {
+export function Instructions({ reservation }: InstructionsProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
 
   const lang = getLocalizationLang(i18n.language);

@@ -19,12 +19,12 @@ import { ResourceUpdateSchema } from "@/schemas";
 import type { ResourceUpdateForm } from "@/schemas";
 import { SubPageHead, ResourceEditorFields, Editor } from "@lib/units/[id]";
 
-type Props = {
+type ResourceEditorProps = {
   resourcePk?: number;
   unitPk: number;
 };
 
-export function ResourceEditor({ resourcePk, unitPk }: Props) {
+export function ResourceEditor({ resourcePk, unitPk }: ResourceEditorProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const displayError = useDisplayError();

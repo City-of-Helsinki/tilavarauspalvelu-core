@@ -11,13 +11,17 @@ import {
   RESERVATION_FIELD_MAX_TEXT_LENGTH,
 } from "./utils";
 
-type Props = {
+type ReservationFormFieldProps = {
   field: keyof ReservationFormValueT;
   reserveeType?: ReserveeType;
   form: UseFormReturn<ReservationFormValueT>;
 };
 
-export function ReservationFormField({ field, reserveeType, form }: Props): React.ReactElement | null {
+export function ReservationFormField({
+  field,
+  reserveeType,
+  form,
+}: ReservationFormFieldProps): React.ReactElement | null {
   const { t } = useTranslation();
 
   const {

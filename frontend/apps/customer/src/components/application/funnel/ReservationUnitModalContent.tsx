@@ -120,7 +120,7 @@ function ReservationUnitCard({ reservationUnit, handleAdd, handleRemove, isSelec
 
 type AppRoundNode = Omit<ApplicationReservationUnitListFragment, "reservationUnits">;
 
-export type ReservationUnitModalProps = Readonly<{
+export type ReservationUnitModalContentProps = Readonly<{
   applicationRound: AppRoundNode;
   handleAdd: (ru: Pick<RecurringCardFragment, "pk">) => void;
   handleRemove: (ru: Pick<RecurringCardFragment, "pk">) => void;
@@ -136,7 +136,7 @@ export function ReservationUnitModalContent({
   handleRemove,
   currentReservationUnits,
   options,
-}: ReservationUnitModalProps): React.ReactElement {
+}: ReservationUnitModalContentProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

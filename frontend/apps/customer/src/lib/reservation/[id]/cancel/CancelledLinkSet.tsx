@@ -6,11 +6,11 @@ import { signOut } from "ui/src/modules/browserHelpers";
 import { Flex } from "ui/src/styled";
 import { getSingleSearchPath } from "@/modules/urls";
 
-type Props = {
+type BaseLinkSetProps = {
   reservationUnitHome?: string;
 };
 
-function BaseLinkSet({ reservationUnitHome }: Props): React.ReactElement {
+function BaseLinkSet({ reservationUnitHome }: BaseLinkSetProps): React.ReactElement {
   const { t } = useTranslation();
   const resUnitUrl = reservationUnitHome ?? null;
 

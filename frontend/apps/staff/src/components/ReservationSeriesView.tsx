@@ -14,7 +14,7 @@ import { useReservationSeries, useSession } from "@/hooks";
 import { hasPermission } from "@/modules/permissionHelper";
 import { isPossibleToDeny, isPossibleToEdit } from "@/modules/reservationModificationRules";
 
-type Props = {
+type ReservationSeriesViewProps = {
   reservationSeriesPk: number;
   onSelect?: (selected: number) => void;
   onChange?: () => Promise<unknown>;
@@ -30,7 +30,7 @@ export function ReservationSeriesView({
   onChange,
   onReservationUpdated,
   reservationToCopy,
-}: Readonly<Props>) {
+}: Readonly<ReservationSeriesViewProps>) {
   const { t } = useTranslation();
   const { setModalContent } = useModal();
   const { user } = useSession();

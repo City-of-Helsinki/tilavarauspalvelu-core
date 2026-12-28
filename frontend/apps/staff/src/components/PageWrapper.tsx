@@ -12,7 +12,7 @@ import { useModal } from "@/context/ModalContext";
 import { useSession } from "@/hooks";
 import { Navigation } from "./Navigation";
 
-type Props = {
+type PageWrapperProps = {
   children: React.ReactElement;
 };
 
@@ -25,7 +25,7 @@ const FallbackComponent = (err: unknown) => {
   return <ErrorGeneric />;
 };
 
-export function PageWrapper({ children }: Props): React.ReactElement {
+export function PageWrapper({ children }: PageWrapperProps): React.ReactElement {
   const { modalContent } = useModal();
   const { isAuthenticated } = useSession();
 

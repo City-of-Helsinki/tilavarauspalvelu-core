@@ -13,7 +13,7 @@ import { hasPermission } from "@/modules/permissionHelper";
 import { getName } from "@/modules/reservation";
 import { getApplicationUrl } from "@/modules/urls";
 
-type Props = Readonly<{
+type ReservationTitleSectionProps = Readonly<{
   reservation: ReservationTitleSectionFieldsFragment;
   tagline: string;
   overrideTitle?: string;
@@ -49,8 +49,8 @@ function useApplicationLink({ reservation }: { reservation: ReservationTitleSect
   };
 }
 
-export const ReservationTitleSection = forwardRef<HTMLDivElement, Props>(
-  ({ reservation, tagline, overrideTitle, noMargin }: Props, ref) => {
+export const ReservationTitleSection = forwardRef<HTMLDivElement, ReservationTitleSectionProps>(
+  ({ reservation, tagline, overrideTitle, noMargin }: ReservationTitleSectionProps, ref) => {
     const { t } = useTranslation();
 
     const { applicationLink, applicationLinkLabel } = useApplicationLink({ reservation });

@@ -16,7 +16,7 @@ import { calculateAppliedReservationTime, formatAppliedReservationTime } from ".
 const unitsTruncateLen = 23;
 const applicantTruncateLen = 20;
 
-type Props = {
+type ApplicationSectionsTableProps = {
   sort: string | null;
   sortChanged: (field: string) => void;
   applicationSections: ApplicationSectionTableElementFragment[];
@@ -133,7 +133,7 @@ export function ApplicationSectionsTable({
   sortChanged: onSortChanged,
   applicationSections,
   isLoading,
-}: Props): React.ReactElement {
+}: ApplicationSectionsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
   const views = applicationSections.map((ae) => sectionMapper(ae));

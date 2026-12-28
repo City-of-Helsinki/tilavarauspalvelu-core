@@ -46,9 +46,9 @@ function ErrorComponent() {
   return <div>{t("errors:errorReservationSeriesDoneDisplay")}</div>;
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
-export default function Page({ pk, unitPk }: PropsNarrowed) {
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+export default function Page({ pk, unitPk }: PageProps) {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanCreateStaffReservations} unitPk={unitPk}>
       <ErrorBoundary FallbackComponent={ErrorComponent}>

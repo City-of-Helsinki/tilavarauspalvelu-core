@@ -7,7 +7,7 @@ import { DateInput } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { filterEmpty, getLocalizationLang } from "../../modules/helpers";
 
-interface ControllerProps<T extends FieldValues> extends UseControllerProps<T> {
+interface ControlledDateInputProps<T extends FieldValues> extends UseControllerProps<T> {
   error?: string;
   required?: boolean;
   disabled?: boolean;
@@ -35,7 +35,7 @@ export function ControlledDateInput<T extends FieldValues>({
   initialMonth,
   disableConfirmation,
   ...rest
-}: ControllerProps<T>) {
+}: ControlledDateInputProps<T>) {
   const {
     field: { value, onChange },
   } = useController({ control, name, rules: { required } });

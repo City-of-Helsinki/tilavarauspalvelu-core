@@ -149,7 +149,7 @@ const QuillEditor = forwardRef<Quill | null, QuillEditorProps>(({ id, value, def
   return <div id={id} ref={containerRef} />;
 });
 
-type RichTextProps = {
+type RichTextInputProps = {
   required?: boolean;
   disabled?: boolean;
   label?: string;
@@ -174,7 +174,7 @@ export function RichTextInput({
   onChange,
   maxLength,
   ...rest
-}: RichTextProps): React.ReactElement {
+}: RichTextInputProps): React.ReactElement {
   return (
     <Container {...rest} $disabled={disabled} id={`${id}-container`}>
       <Flex $justifyContent="space-between" $direction="row">

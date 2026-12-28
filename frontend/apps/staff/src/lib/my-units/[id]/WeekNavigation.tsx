@@ -11,13 +11,13 @@ const Btn = styled(Button)`
   padding: 0;
 `;
 
-type Props = {
+type WeekNavigationProps = {
   date: string;
   onNext: () => void;
   onPrev: () => void;
 };
 
-export function WeekNavigation({ date, onNext, onPrev }: Props): React.ReactElement {
+export function WeekNavigation({ date, onNext, onPrev }: WeekNavigationProps): React.ReactElement {
   const d = new Date(date);
   const { t } = useTranslation();
 

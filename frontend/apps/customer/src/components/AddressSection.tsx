@@ -90,12 +90,12 @@ export function createAccessibilityUrl(
   return `https://palvelukartta.hel.fi/${locale}/unit/${unit.tprekId}?p=1&t=accessibilityDetails`;
 }
 
-type Props = {
+type AddressSectionProps = {
   title: string;
   unit: Maybe<AddressFieldsFragment> | undefined;
 };
 
-export function AddressSection({ title, unit }: Props): React.ReactElement | null {
+export function AddressSection({ title, unit }: AddressSectionProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
 
   const lang = getLocalizationLang(i18n.language);

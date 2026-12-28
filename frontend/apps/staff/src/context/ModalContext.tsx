@@ -14,11 +14,11 @@ const ModalContext = createContext<ModalContextProps>({
 
 export const useModal = (): ModalContextProps => useContext(ModalContext);
 
-type Props = {
+type ModalContextProviderProps = {
   children: React.ReactNode;
 };
 
-export const ModalContextProvider: React.FC<Props> = ({ children }: Props) => {
+export const ModalContextProvider: React.FC<ModalContextProviderProps> = ({ children }: ModalContextProviderProps) => {
   const [modalContent, setModalContent] = useState<{
     content: React.ReactElement | null;
   }>({ content: null });

@@ -4,7 +4,7 @@ import { SearchTag } from "../styled";
 import { getStatusBackgroundColor, getStatusBorderColor } from "./StatusLabel";
 import type { StatusLabelType } from "./StatusLabel";
 
-type TagPropsType = {
+type TagProps = {
   ariaLabel?: string;
   type?: StatusLabelType;
   onClick?: () => void;
@@ -22,7 +22,7 @@ const ColoredTag = styled(SearchTag)<{ $type: StatusLabelType }>`
   }
 `;
 
-export function Tag({ ariaLabel, type = "neutral", children, onClick }: TagPropsType): React.ReactElement {
+export function Tag({ ariaLabel, type = "neutral", children, onClick }: TagProps): React.ReactElement {
   return (
     <ColoredTag $type={type} aria-label={ariaLabel} onClick={onClick}>
       {children}

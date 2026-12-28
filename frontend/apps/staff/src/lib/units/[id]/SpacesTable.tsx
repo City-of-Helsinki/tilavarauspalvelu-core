@@ -37,12 +37,12 @@ type SpacesTableColumn = {
   transform?: (space: SpaceT) => React.ReactElement | string;
 };
 
-interface IProps {
+interface SpacesTableProps {
   unit: SpacesTableFragment;
   refetch: () => Promise<unknown>;
 }
 
-export function SpacesTable({ unit, refetch }: IProps): React.ReactElement {
+export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactElement {
   const { t } = useTranslation();
   const { setModalContent } = useModal();
 

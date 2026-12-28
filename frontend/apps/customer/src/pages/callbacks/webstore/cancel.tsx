@@ -15,7 +15,7 @@ import { getReservationByOrderUuid } from "@/modules/serverUtils";
 import { getReservationPath, reservationsPrefix } from "@/modules/urls";
 
 // This is the callback page from webstore if user cancels the order
-function Cancel({ state }: NarrowedProps): React.ReactElement {
+function Cancel({ state }: CancelProps): React.ReactElement {
   const { t } = useTranslation();
   const routes = [
     {
@@ -96,7 +96,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 }
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type NarrowedProps = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type CancelProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
 export default Cancel;

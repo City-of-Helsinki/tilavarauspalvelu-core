@@ -28,12 +28,12 @@ type Node = NonNullable<ApplicationPage2Query["application"]>;
 
 const getSectionId = (index: number) => `timeSelector-${index}`;
 
-type Props = {
+type Page2Props = {
   application: Pick<Node, "applicationSections" | "applicationRound" | "pk">;
   onNext: (appToSave: ApplicationPage2FormValues) => void;
 };
 
-export function Page2({ application, onNext }: Props): React.ReactElement {
+export function Page2({ application, onNext }: Page2Props): React.ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
   const { watch, handleSubmit, formState } = useFormContext<ApplicationPage2FormValues>();

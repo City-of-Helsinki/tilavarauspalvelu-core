@@ -3,7 +3,7 @@ import sanitizeHtml from "sanitize-html";
 import styled from "styled-components";
 import { sanitizeConfig } from "@ui/modules/helpers";
 
-type Props = {
+type SanitizeProps = {
   html: string;
 };
 
@@ -22,7 +22,7 @@ const StyledContent = styled.div`
   }
 `;
 
-export function Sanitize({ html }: Props): React.ReactElement | null {
+export function Sanitize({ html }: SanitizeProps): React.ReactElement | null {
   if (!html) {
     return null;
   }

@@ -56,11 +56,11 @@ function Stat({ value, label }: { value: number; label: string }): React.ReactEl
   );
 }
 
-interface ApplicationCardProps {
+interface ApplicationRoundCardProps {
   applicationRound: NonNullable<ApplicationRoundCardFragment>;
 }
 
-export function ApplicationRoundCard({ applicationRound }: ApplicationCardProps): React.ReactElement {
+export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardProps): React.ReactElement {
   const { t } = useTranslation();
 
   const name = applicationRound.nameFi;

@@ -16,7 +16,7 @@ const STATUS_CODES_WITH_SECOND_PARAGRAPH = new Set([403]);
 const STATUS_CODES_WITH_FRONTPAGE_LINK = new Set([403, 404, 500]);
 const STATUS_CODES_WITH_NONGENERIC_CONTENT = new Set([403, 404, 500, 503]);
 
-type ErrorPageProps = {
+type ErrorContainerProps = {
   statusCode?: number;
   title?: string;
   body?: string;
@@ -119,7 +119,7 @@ export function ErrorContainer({
   imgSrc,
   imgAlt,
   children,
-}: Readonly<ErrorPageProps>) {
+}: Readonly<ErrorContainerProps>) {
   const { t, i18n } = useTranslation("errors");
 
   return (

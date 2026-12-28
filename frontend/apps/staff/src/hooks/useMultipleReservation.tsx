@@ -9,14 +9,14 @@ type ReservationUnitBufferType = {
   bufferTimeAfter: number;
 };
 
-interface GenerateReservationsProps {
+interface UseGenerateReservationsProps {
   values: Partial<RescheduleReservationSeriesForm>;
   reservationUnit: Maybe<ReservationUnitBufferType>;
 }
 
 // This is only used in recurring form so we can rework it
 // we want to remove the early generation of reservations
-function useGenerateReservations({ values, reservationUnit }: GenerateReservationsProps) {
+function useGenerateReservations({ values, reservationUnit }: UseGenerateReservationsProps) {
   // NOTE useMemo is useless here, watcher already filters out unnecessary runs
   const result = generateReservations({
     startingDate: values.startingDate ?? "",

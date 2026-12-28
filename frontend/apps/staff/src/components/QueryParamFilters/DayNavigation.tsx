@@ -45,11 +45,11 @@ const Btn = styled(Button)`
   padding: 0;
 `;
 
-type Props = {
+type DayNavigationProps = {
   name: string;
 };
 
-export function DayNavigation({ name }: Props): React.ReactElement {
+export function DayNavigation({ name }: DayNavigationProps): React.ReactElement {
   if (name.length === 0) {
     throw new Error("name must not be empty");
   }

@@ -10,7 +10,7 @@ import { truncate } from "@/modules/helpers";
 import { getMyUnitUrl, getUnitUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-type Props = {
+type UnitsTableProps = {
   sort: string;
   sortChanged: (field: string) => void;
   units: UnitTableElementFragment[];
@@ -63,7 +63,7 @@ export function UnitsTable({
   units,
   isMyUnits,
   isLoading,
-}: Props): React.ReactElement {
+}: UnitsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
   const cols = memoize(() => getColConfig(t, isMyUnits))();

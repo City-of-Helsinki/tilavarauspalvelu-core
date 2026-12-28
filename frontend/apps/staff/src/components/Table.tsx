@@ -45,14 +45,19 @@ const StyledTable = styled(Table)<TableWrapperProps>`
 `;
 
 // Custom sort callback for backwards compatibility (can be refactored out)
-type Props = Omit<TableProps, "onSort"> & {
+type CustomTableProps = Omit<TableProps, "onSort"> & {
   setSort?: (col: string) => void;
   isLoading?: boolean;
   enableFrontendSorting?: boolean;
 };
 
 // @param isLoading - if true, table is rendered with a loading overlay
-export function CustomTable({ isLoading, setSort, enableFrontendSorting, ...props }: Props): React.ReactElement {
+export function CustomTable({
+  isLoading,
+  setSort,
+  enableFrontendSorting,
+  ...props
+}: CustomTableProps): React.ReactElement {
   const [keyOverride, setKeyOverride] = useState<number>(0);
   const onSort = (order: "asc" | "desc", colKey: string) => {
     const field = order === "asc" ? colKey : `-${colKey}`;

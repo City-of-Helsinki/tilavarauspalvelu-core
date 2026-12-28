@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styled from "styled-components";
 
-type SingleLabelRangeInputProps = {
+type SingleLabelInputGroupProps = {
   label: string;
   children: ReactNode;
 };
@@ -31,7 +31,7 @@ const Label = styled.label`
 // A wrapper to supply a singular label to two related input fields:
 // Visually hides the original input labels from HDS-components while retaining their aria-attributes for a18y,
 // thus removing the need to try using hacks like empty label strings for the desired effect
-export const SingleLabelInputGroup = ({ label, children }: SingleLabelRangeInputProps) => {
+export const SingleLabelInputGroup = ({ label, children }: SingleLabelInputGroupProps) => {
   return (
     <div>
       <Label aria-hidden="true">{label}</Label>

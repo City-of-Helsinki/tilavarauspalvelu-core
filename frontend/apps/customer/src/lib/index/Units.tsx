@@ -47,11 +47,11 @@ const UnitItemLink = styled(Link)`
   }
 `;
 
-type Props = {
+type UnitsProps = {
   units: Readonly<UnitListFieldsFragment[]>;
 };
 
-export function Units({ units }: Props): React.ReactElement | null {
+export function Units({ units }: UnitsProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 

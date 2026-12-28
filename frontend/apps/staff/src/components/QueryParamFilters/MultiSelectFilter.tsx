@@ -74,7 +74,7 @@ function BaseMultiSelectFilter({
   );
 }
 
-interface ControlledMultiSelectProps<T extends FieldValues>
+interface ControlledMultiSelectFilterProps<T extends FieldValues>
   extends UseControllerProps<T>, Omit<MultiSelectFilterProps, "name"> {
   name: Path<T>;
   control: Control<T>;
@@ -89,7 +89,7 @@ export function ControlledMultiSelectFilter<T extends FieldValues>({
   style,
   className,
   enableSearch = false,
-}: ControlledMultiSelectProps<T>): React.ReactElement {
+}: ControlledMultiSelectFilterProps<T>): React.ReactElement {
   const {
     field: { value, onChange },
   } = useController({ name, control });

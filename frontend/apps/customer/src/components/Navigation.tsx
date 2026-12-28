@@ -21,7 +21,7 @@ import {
   singleSearchPrefix,
 } from "@/modules/urls";
 
-type HeaderProps = {
+type NavigationProps = {
   profileLink: string;
 };
 
@@ -221,7 +221,7 @@ function NavigationMenu({ user }: { user: CurrentUserQuery["currentUser"] }) {
   );
 }
 
-function ActionBar({ profileLink }: Readonly<HeaderProps>) {
+function ActionBar({ profileLink }: Readonly<NavigationProps>) {
   const { t, i18n } = useTranslation();
   const { isAuthenticated, user } = useSession();
   const { firstName, lastName } = user ?? {};
@@ -275,7 +275,7 @@ function ActionBar({ profileLink }: Readonly<HeaderProps>) {
   );
 }
 
-export function Navigation({ profileLink }: Readonly<HeaderProps>) {
+export function Navigation({ profileLink }: Readonly<NavigationProps>) {
   const { t, i18n } = useTranslation();
   const { user } = useSession();
   const router = useRouter();

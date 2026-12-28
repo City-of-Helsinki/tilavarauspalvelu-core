@@ -456,9 +456,9 @@ function PageWrapped({ pk }: { pk?: number }): React.ReactElement {
   return isLoading ? <CenterSpinner /> : <LoadedContent isNew={isNew} notification={notification} />;
 }
 
-type PageProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<PageProps, { notFound: boolean }>;
-export default function Page({ pk }: PropsNarrowed): React.ReactElement {
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type PageProps = Exclude<ServerSideProps, { notFound: boolean }>;
+export default function Page({ pk }: PageProps): React.ReactElement {
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanManageNotifications}>
       <PageWrapped pk={pk} />

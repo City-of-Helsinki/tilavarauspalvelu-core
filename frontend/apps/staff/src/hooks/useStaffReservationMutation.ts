@@ -16,13 +16,13 @@ type ExtraParamsT = { seriesName?: string };
 
 export type MutationInputParams = Omit<InputT, "pk"> & Omit<MemoT, "pk"> & ExtraParamsT;
 
-type Props = {
+type UseStaffReservationMutationProps = {
   reservation: UseStaffReservationFragment;
   onSuccess: () => void;
 };
 
 /// Combines regular and recurring reservation change mutation
-export function useStaffReservationMutation({ reservation, onSuccess }: Props) {
+export function useStaffReservationMutation({ reservation, onSuccess }: UseStaffReservationMutationProps) {
   const { t } = useTranslation();
   const displayError = useDisplayError();
   const [mutation] = useUpdateStaffReservationMutation();

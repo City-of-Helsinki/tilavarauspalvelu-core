@@ -13,12 +13,15 @@ import { useSort } from "@/hooks/useSort";
 import { LIST_PAGE_SIZE } from "@/modules/const";
 import { RejectedOccurrencesTable, SORT_KEYS } from "./RejectedOccurrencesTable";
 
-type Props = {
+type RejectedOccurrencesDataLoaderProps = {
   applicationRoundPk: number;
   unitOptions: Array<{ label: string; value: number }>;
 };
 
-export function RejectedOccurrencesDataLoader({ applicationRoundPk, unitOptions }: Props): React.ReactElement {
+export function RejectedOccurrencesDataLoader({
+  applicationRoundPk,
+  unitOptions,
+}: RejectedOccurrencesDataLoaderProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [orderBy, handleSortChanged] = useSort(SORT_KEYS);

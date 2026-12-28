@@ -57,7 +57,7 @@ function getCustomerApplicationStatusLabelProps(status: ApplicationStatusChoice)
   }
 }
 
-type Props = {
+type ApplicationStatusLabelProps = {
   status: Maybe<ApplicationStatusChoice> | undefined;
   testId?: string;
   slim?: boolean;
@@ -69,7 +69,12 @@ type Props = {
  *  @param slim - Optional boolean for table version.
  *  @param user - The type of user viewing the label.
  * */
-export function ApplicationStatusLabel({ status, testId, slim, user }: Props): React.ReactElement | null {
+export function ApplicationStatusLabel({
+  status,
+  testId,
+  slim,
+  user,
+}: ApplicationStatusLabelProps): React.ReactElement | null {
   const { t } = useTranslation();
   if (!status) {
     return null;

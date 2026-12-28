@@ -15,14 +15,19 @@ import { Editor } from "./modules/resourceEditor";
 import { ResourceEditorFields } from "./ResourceEditForm";
 import { UnitInfo } from "./UnitInfo";
 
-interface ModalProps {
+interface NewResourceModalProps {
   unit: NewResourceUnitFieldsFragment;
   spacePk: number;
   closeModal: () => void;
   refetch: () => Promise<unknown>;
 }
 
-export function NewResourceModal({ unit, closeModal, refetch, spacePk }: ModalProps): React.ReactElement | null {
+export function NewResourceModal({
+  unit,
+  closeModal,
+  refetch,
+  spacePk,
+}: NewResourceModalProps): React.ReactElement | null {
   const { t } = useTranslation();
   const displayError = useDisplayError();
 

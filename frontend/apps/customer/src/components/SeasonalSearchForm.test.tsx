@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, test, expect, vi, afterEach, beforeEach } from "vitest";
 import { selectOption } from "@test/test.utils";
 import { SeasonalSearchForm } from "./SeasonalSearchForm";
-import type { SearchFormProps } from "./SeasonalSearchForm";
+import type { SeasonalSearchFormProps } from "./SeasonalSearchForm";
 
 const { mockedRouterReplace, useRouter } = vi.hoisted(() => {
   const mockedRouterReplace = vi.fn();
@@ -44,7 +44,7 @@ function constructOptions({
   nReservationUnitTypeOptions = 6,
   nPurposeOptions = 5,
   nUnitOptions = 8,
-} = {}): SearchFormProps["options"] {
+} = {}): SeasonalSearchFormProps["options"] {
   return {
     reservationUnitTypes: constructOption("reservationUnitTypes", nReservationUnitTypeOptions),
     intendedUses: constructOption("intendedUses", nPurposeOptions),
@@ -55,8 +55,8 @@ function constructOptions({
 function constructProps({
   options = constructOptions(),
 }: {
-  options?: SearchFormProps["options"];
-} = {}): SearchFormProps {
+  options?: SeasonalSearchFormProps["options"];
+} = {}): SeasonalSearchFormProps {
   return {
     handleSearch: vi.fn(),
     options,

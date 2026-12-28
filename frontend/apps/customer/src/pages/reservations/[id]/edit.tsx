@@ -24,10 +24,10 @@ import { getReservationPath, reservationsPrefix } from "@/modules/urls";
 import { ReservationPageWrapper, ReservationTitleSection } from "@/styled/reservation";
 import { StyledStepper } from "@/styled/utils";
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
+type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
+type ReservationEditPageWrapperProps = Exclude<ServerSideProps, { notFound: boolean }>;
 
-function ReservationEditPage(props: PropsNarrowed): React.ReactElement {
+function ReservationEditPage(props: ReservationEditPageWrapperProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const { reservation } = props;
 
@@ -91,7 +91,7 @@ function ReservationEditPage(props: PropsNarrowed): React.ReactElement {
   );
 }
 
-function ReservationEditPageWrapper(props: PropsNarrowed): React.ReactElement {
+function ReservationEditPageWrapper(props: ReservationEditPageWrapperProps): React.ReactElement {
   const { t } = useTranslation();
 
   const { reservation } = props;

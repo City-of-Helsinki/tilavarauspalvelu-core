@@ -29,7 +29,7 @@ type CommonProps = {
   focusSlot: FocusTimeSlot;
   submitReservation: SubmitHandler<PendingReservationFormType>;
 };
-type Props =
+type ReservationCalendarControlsProps =
   | (CommonProps & {
       mode: "create";
       submitButton: React.ReactElement;
@@ -129,7 +129,7 @@ export function ReservationCalendarControls({
   startingTimeOptions,
   submitReservation,
   ...rest
-}: Props): React.ReactElement {
+}: ReservationCalendarControlsProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const isMobile = useMedia(`(max-width: ${breakpoints.m})`, false);

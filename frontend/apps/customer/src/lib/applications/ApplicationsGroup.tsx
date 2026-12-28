@@ -4,13 +4,17 @@ import { Flex, H2 } from "ui/src/styled";
 import type { ApplicationsGroupFragment } from "@gql/gql-types";
 import { ApplicationCard } from "./ApplicationCard";
 
-type Props = {
+type ApplicationsGroupProps = {
   name: string;
   applications: ApplicationsGroupFragment[];
   actionCallback: (string: "error" | "cancel") => Promise<void>;
 };
 
-export function ApplicationsGroup({ name, applications, actionCallback }: Props): React.ReactElement | null {
+export function ApplicationsGroup({
+  name,
+  applications,
+  actionCallback,
+}: ApplicationsGroupProps): React.ReactElement | null {
   if (applications.length === 0) {
     return null;
   }

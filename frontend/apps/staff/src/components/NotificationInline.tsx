@@ -3,7 +3,7 @@ import { IconAlertCircleFill, IconErrorFill, IconSize, Notification } from "hds-
 import styled from "styled-components";
 import type { NotificationProps } from "hds-react";
 
-type Props = {
+type NotificationInlineProps = {
   children: React.ReactNode;
   type: NotificationProps["type"];
 };
@@ -45,7 +45,7 @@ function getIcon(type: NotificationProps["type"]): React.ReactNode {
 /// Inline replacement for HDS Notification component.
 /// Without this the inline icon is not aligned properly.
 /// Doesn't include the title (label) prop of HDS Notification.
-export function NotificationInline({ children, type }: Props): React.ReactElement {
+export function NotificationInline({ children, type }: NotificationInlineProps): React.ReactElement {
   return (
     <StyledNotification type={type}>
       {getIcon(type)}

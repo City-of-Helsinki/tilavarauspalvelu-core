@@ -34,14 +34,19 @@ function getCustomerLabelProps(status: ApplicationSectionStatusChoice): StatusPr
   }
 }
 
-type Props = {
+type ApplicationSectionStatusLabelProps = {
   status: ApplicationSectionStatusChoice;
   testId?: string;
   user: UserTypeChoice;
   slim?: boolean;
 };
 
-export function ApplicationSectionStatusLabel({ status, testId, user, slim }: Props): React.ReactElement {
+export function ApplicationSectionStatusLabel({
+  status,
+  testId,
+  user,
+  slim,
+}: ApplicationSectionStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();
 
   const { type, icon } = user === "customer" ? getCustomerLabelProps(status) : getStaffLabelProps(status);
