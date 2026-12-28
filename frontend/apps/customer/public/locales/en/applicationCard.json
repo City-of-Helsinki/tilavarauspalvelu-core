@@ -1,7 +1,6 @@
 {
   "cancelHeading": "Are you sure you want to cancel your application?",
   "cancelContent": "If you cancel your application, you can no longer edit or send it.",
-  "cancelFailed": "Application cancellation failed",
   "cancelled": "Your application has been cancelled.",
   "view": "View",
   "saved": "Last saved:"

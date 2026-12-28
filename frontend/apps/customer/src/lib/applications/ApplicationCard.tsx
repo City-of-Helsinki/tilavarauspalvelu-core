@@ -9,6 +9,7 @@ import { Card } from "ui/src/components";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { ConfirmationDialog } from "ui/src/components/ConfirmationDialog";
 import { ApplicationStatusLabel } from "ui/src/components/statuses";
+import { useDisplayError } from "ui/src/hooks";
 import { breakpoints } from "ui/src/modules/const";
 import { formatDateTime, parseValidDateObject } from "ui/src/modules/date-utils";
 import { ApplicationStatusChoice, useCancelApplicationMutation } from "@gql/gql-types";
@@ -50,14 +51,15 @@ function isEditable(status: Maybe<ApplicationStatusChoice> | undefined): boolean
 
 type ApplicationCardProps = Readonly<{
   application: ApplicationCardFragment;
-  actionCallback: (string: "error" | "cancel") => Promise<void>;
+  onCancelled: () => Promise<void>;
 }>;
 
-export function ApplicationCard({ application, actionCallback }: ApplicationCardProps): React.ReactElement {
+export function ApplicationCard({ application, onCancelled }: ApplicationCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 
   const [isWaitingForDelete, setIsWaitingForDelete] = useState(false);
+  const displayError = useDisplayError();
 
   const [mutation, { loading: isLoading }] = useCancelApplicationMutation({
     variables: {
@@ -71,9 +73,9 @@ export function ApplicationCard({ application, actionCallback }: ApplicationCard
     try {
       await mutation();
       setIsWaitingForDelete(false);
-      await actionCallback("cancel");
-    } catch {
-      await actionCallback("error");
+      await onCancelled();
+    } catch (err) {
+      displayError(err);
     }
   };
 

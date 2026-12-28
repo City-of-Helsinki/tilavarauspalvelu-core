@@ -7,13 +7,13 @@ import { ApplicationCard } from "./ApplicationCard";
 type ApplicationsGroupProps = Readonly<{
   name: string;
   applications: ApplicationsGroupFragment[];
-  actionCallback: (string: "error" | "cancel") => Promise<void>;
+  onCancelled: () => Promise<void>;
 }>;
 
 export function ApplicationsGroup({
   name,
   applications,
-  actionCallback,
+  onCancelled,
 }: ApplicationsGroupProps): React.ReactElement | null {
   if (applications.length === 0) {
     return null;
@@ -28,7 +28,7 @@ export function ApplicationsGroup({
         {name}
       </H2>
       {applications.map((application) => (
-        <ApplicationCard key={application.pk} application={application} actionCallback={actionCallback} />
+        <ApplicationCard key={application.pk} application={application} onCancelled={onCancelled} />
       ))}
     </Flex>
   );

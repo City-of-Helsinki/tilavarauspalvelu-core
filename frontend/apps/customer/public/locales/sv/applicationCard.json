@@ -1,7 +1,6 @@
 {
   "cancelHeading": "Är du säker på att du vill ångra din ansökan?",
   "cancelContent": "Om du ångrar din ansökan kan du inte längre redigera eller skicka den.",
-  "cancelFailed": "Ansökningen kunde inte ångras",
   "cancelled": "Din ansökan har avbrutits.",
   "view": "Visa",
   "saved": "Senast sparad:"
