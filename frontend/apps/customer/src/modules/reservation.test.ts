@@ -1,7 +1,7 @@
-import { addDays, addHours, addMinutes, format, setHours, startOfDay, startOfToday } from "date-fns";
+import { addDays, addHours, addMinutes, setHours, startOfDay, startOfToday } from "date-fns";
 import { vi, describe, test, expect, beforeAll, afterAll, afterEach } from "vitest";
 import type { TFunction } from "i18next";
-import { formatApiDate } from "ui/src/modules/date-utils";
+import { formatApiDate, formatDate } from "ui/src/modules/date-utils";
 import { createNodeId } from "ui/src/modules/helpers";
 import {
   ReservationStateChoice,
@@ -498,7 +498,7 @@ describe("reservation form transformations", () => {
     expect(
       convertFormToFocustimeSlot({
         data: {
-          date: format(start, "d.M.yyyy"),
+          date: formatDate(start),
           duration: 60,
           time: "10:00",
           isControlsVisible: false,

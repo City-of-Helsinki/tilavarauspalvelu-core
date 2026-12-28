@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { addDays, formatISO, startOfDay, subDays } from "date-fns";
+import { addDays, startOfDay, subDays } from "date-fns";
 import { useSearchParams } from "next/navigation";
 import { toNumber } from "ui/src/modules/helpers";
 import { AutoGrid, Flex } from "ui/src/styled";
@@ -16,9 +16,7 @@ export function ReservationUnitCalendarView({
 }>): React.ReactElement {
   const params = useSearchParams();
   const reservationUnitPk = toNumber(params.get("reservationUnit")) ?? reservationUnitOptions[0]?.value;
-  const today = formatISO(startOfDay(new Date()));
-
-  const [begin, setBegin] = useState(today);
+  const [begin, setBegin] = useState(() => startOfDay(new Date()));
 
   return (
     <>
@@ -35,10 +33,10 @@ export function ReservationUnitCalendarView({
         <WeekNavigation
           date={begin}
           onPrev={() => {
-            setBegin(subDays(new Date(begin), 7).toISOString());
+            setBegin(subDays(begin, 7));
           }}
           onNext={() => {
-            setBegin(addDays(new Date(begin), 7).toISOString());
+            setBegin(addDays(begin, 7));
           }}
         />
       </Flex>

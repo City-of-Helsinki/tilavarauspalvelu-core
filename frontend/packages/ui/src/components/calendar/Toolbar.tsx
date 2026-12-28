@@ -1,11 +1,12 @@
 import React from "react";
 import type { NavigateAction, View } from "react-big-calendar";
-import { endOfWeek, format, startOfWeek } from "date-fns";
-import { fi } from "date-fns/locale/fi";
+import { endOfWeek, isSameYear, isThisYear, startOfWeek } from "date-fns";
 import { IconAngleLeft, IconAngleRight, IconCalendarRecurring } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { breakpoints } from "@ui/modules/const";
+import { formatDate, formatDateRange } from "@ui/modules/date-utils";
+import { getLocalizationLang } from "@ui/modules/helpers";
 import { Flex, fontMedium, NoWrap } from "@ui/styled";
 
 const DateNavigationWrapper = styled(Flex).attrs({
@@ -85,35 +86,22 @@ type ToolbarProps = Readonly<{
 }>;
 
 export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarProps) {
-  const culture = { locale: fi };
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocalizationLang(i18n.language);
 
   let title = "";
   switch (view) {
-    case "day": {
-      const year = format(date, "yyyy", culture);
-      const currentYear = format(new Date(), "yyyy");
-      const dateStr = currentYear !== year ? "EEEEEE d.M yyyy" : "EEEEEE d.M";
-
-      title = format(date, dateStr, culture);
+    case "day":
+      title = formatDate(date, { includeWeekday: true, locale });
       break;
-    }
     case "week":
     case "month":
     case "work_week":
     case "agenda": {
-      const start = startOfWeek(date, culture);
-      const end = endOfWeek(date, culture);
-      const startDay = format(start, "d", culture);
-      const endDay = format(end, "d", culture);
-      const startMonth = format(start, "M", culture);
-      const endMonth = format(end, "M", culture);
-      const startYear = format(start, "yyyy", culture);
-      const endYear = format(end, "yyyy", culture);
-      const currentYear = format(new Date(), "yyyy", culture);
-      title = `${startDay}.${startMonth !== endMonth ? `${startMonth}.` : ""}${
-        startYear !== endYear ? startYear : ""
-      } – ${endDay}.${endMonth}.${startYear !== endYear || endYear !== currentYear ? endYear : ""}`;
+      const start = startOfWeek(date, { weekStartsOn: 1 });
+      const end = endOfWeek(date, { weekStartsOn: 1 });
+      const showYear = !isSameYear(start, end) || !isThisYear(end);
+      title = formatDateRange(start, end, { includeWeekday: false, showYear, locale });
     }
   }
 

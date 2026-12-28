@@ -12,17 +12,16 @@ const Btn = styled(Button)`
 `;
 
 type WeekNavigationProps = Readonly<{
-  date: string;
+  date: Date;
   onNext: () => void;
   onPrev: () => void;
 }>;
 
 export function WeekNavigation({ date, onNext, onPrev }: WeekNavigationProps): React.ReactElement {
-  const d = new Date(date);
   const { t } = useTranslation();
 
-  const week = getISOWeek(d);
-  const dateRange = formatDateRange(startOfISOWeek(d), endOfISOWeek(d), { showYear: false });
+  const week = getISOWeek(date);
+  const dateRange = formatDateRange(startOfISOWeek(date), endOfISOWeek(date), { showYear: false });
   return (
     <Flex $alignItems="center" $direction="row">
       <Btn
