@@ -29,22 +29,37 @@ const buttonStyles = css`
   white-space: nowrap;
 `;
 
-// These props only drive the styles. Do not pass them to the DOM element.
-const STYLE_ONLY_PROPS = new Set<string>(["variant", "size", "fontSize", "width"]);
-const shouldForwardProp = (prop: string) => !STYLE_ONLY_PROPS.has(prop);
-
-export const NextLink = styled(Link).withConfig({ shouldForwardProp })<ButtonStyleProps>`
+export const NextLink = styled(Link)<ButtonStyleProps>`
   ${buttonStyles}
 `;
 
-export const AnchorLink = styled.a.withConfig({ shouldForwardProp })<ButtonStyleProps>`
+export const AnchorLink = styled.a<ButtonStyleProps>`
   ${buttonStyles}
 `;
 
-export const ButtonLikeLink = ({ disabled, href, external, ...rest }: ButtonLikeLinkProps) => {
+export const ButtonLikeLink = ({
+  disabled,
+  href,
+  external,
+  variant,
+  size,
+  fontSize,
+  width,
+  ...rest
+}: ButtonLikeLinkProps) => {
   const realHref = disabled || href == null || href === "" ? undefined : href;
   if (!realHref || !!external) {
-    return <AnchorLink {...rest} href={realHref} disabled={realHref == null} />;
+    return (
+      <AnchorLink
+        {...rest}
+        href={realHref}
+        disabled={realHref == null}
+        $variant={variant}
+        $size={size}
+        $fontSize={fontSize}
+        $width={width}
+      />
+    );
   }
-  return <NextLink {...rest} href={href} />;
+  return <NextLink {...rest} href={href} $variant={variant} $size={size} $fontSize={fontSize} $width={width} />;
 };
