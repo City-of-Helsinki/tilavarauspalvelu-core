@@ -5,7 +5,7 @@ import { GraphQLError } from "graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockedResponse } from "@apollo/client/testing";
 import { CancelReservationDocument, ReservationCancelReasonChoice } from "@gql/gql-types";
-import type { CancelReservationMutationVariables, ReservationCancelPageQuery } from "@gql/gql-types";
+import type { CancelReservationMutationVariables, ReservationCancellationFragment } from "@gql/gql-types";
 import { getApplicationPath, getReservationPath } from "@/modules/urls";
 import { createMockReservation } from "@test/reservation.mocks";
 import { ReservationCancellation } from "./ReservationCancellation";
@@ -24,7 +24,7 @@ const { mockedRouterPush, useRouter, mockDisplayError } = vi.hoisted(() => {
 vi.mock("next/router", () => ({ useRouter }));
 vi.mock("ui/src/hooks", () => ({ useDisplayError: () => mockDisplayError }));
 
-type ReservationT = NonNullable<ReservationCancelPageQuery["reservation"]>;
+type ReservationT = ReservationCancellationFragment;
 
 function buildReservation(overrides: Partial<ReservationT> = {}): ReservationT {
   const base = createMockReservation({ pk: 5 });

@@ -25,14 +25,12 @@ import {
   useReservationProfileDataContactInfoQuery,
   useReservationProfileDataSsnQuery,
 } from "@gql/gql-types";
-import type { ReservationPageQuery } from "@gql/gql-types";
+import type { ReservationReserveeDetailsSectionFieldsFragment } from "@gql/gql-types";
 import { useSession } from "@/hooks";
 import { Accordion, ApplicationDatas } from "@/styled";
 import { DataWrapper } from "./DataWrapper";
 
 registerCountryLocale(countriesJson);
-
-type ReservationType = NonNullable<ReservationPageQuery["reservation"]>;
 
 const ReserveeDetailsAccordion = styled(Accordion)`
   div {
@@ -79,7 +77,7 @@ function ReserveeDetailsButton({
 export function ReservationReserveeDetailsSection({
   reservation,
 }: Readonly<{
-  reservation: ReservationType;
+  reservation: ReservationReserveeDetailsSectionFieldsFragment;
 }>) {
   const { t } = useTranslation();
   const { user: currentUser } = useSession();
@@ -250,6 +248,21 @@ export function ReservationReserveeDetailsSection({
     </ReserveeDetailsAccordion>
   );
 }
+
+export const RESERVATION_RESERVEE_DETAILS_SECTION_FRAGMENT = gql`
+  fragment ReservationReserveeDetailsSectionFields on ReservationNode {
+    id
+    pk
+    user {
+      id
+      email
+      firstName
+      lastName
+      isStronglyAuthenticated
+      isAdAuthenticated
+    }
+  }
+`;
 
 // NOTE separate query because all requests for dateOfBirth/profileData are logged,
 // so don't make them automatically or inside other queries

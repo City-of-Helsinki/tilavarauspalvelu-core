@@ -88,6 +88,7 @@ export function NewSpaceModal({
 export const NEW_RESOURCE_UNIT_FRAGMENT = gql`
   fragment NewResourceUnitFields on UnitNode {
     ...UnitResourceInfoFields
+    ...NewSpacePage1Fields
     spaces {
       id
       pk

@@ -1,12 +1,12 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { ReservationPageQuery } from "@gql/gql-types";
+import type { TermsInfoSectionFragment } from "@gql/gql-types";
 import { createMockReservation, createTermsOfUseMock, generateTextFragment } from "@test/reservation.mocks";
 import { generateNameFragment } from "@test/test.gql.utils";
 import { TermsInfoSection } from "./TermsInfoSection";
 
-type NodeT = NonNullable<ReservationPageQuery["reservation"]>;
+type NodeT = TermsInfoSectionFragment;
 
 const customRender = (
   reservation: NodeT,

@@ -12,7 +12,7 @@ import { formatDate, applicationReservationDateTime } from "ui/src/modules/date-
 import type { LocalizationLanguages } from "ui/src/modules/urlBuilder";
 import { H1 } from "ui/src/styled";
 import { useCancelReservationMutation } from "@gql/gql-types";
-import type { ReservationCancelPageQuery } from "@gql/gql-types";
+import type { ReservationCancellationFragment } from "@gql/gql-types";
 import { CancellationForm } from "@/components/CancellationForm";
 import type { CancelFormValues } from "@/components/CancellationForm";
 import { ReservationInfoCard } from "@/components/reservation";
@@ -30,9 +30,8 @@ const StyledReservationInfoCard = styled(ReservationInfoCard)`
   ${infoCss}
 `;
 
-type NodeT = ReservationCancelPageQuery["reservation"];
 type ReservationCancellationProps = Readonly<{
-  reservation: NonNullable<NodeT>;
+  reservation: ReservationCancellationFragment;
 }>;
 
 export function ReservationCancellation(props: ReservationCancellationProps): React.ReactElement {
@@ -107,7 +106,7 @@ const ApplicationInfo = styled(Card)`
   ${infoCss}
 `;
 
-function ApplicationInfoCard({ reservation }: Readonly<{ reservation: ReservationCancellationProps["reservation"] }>) {
+function ApplicationInfoCard({ reservation }: Readonly<{ reservation: ReservationCancellationFragment }>) {
   // NOTE assumes that the name of the reservationSeries is copied from applicationSection when it's created
   const name = reservation.reservationSeries?.name;
   const { t, i18n } = useTranslation();
@@ -133,11 +132,11 @@ function ApplicationInfoCard({ reservation }: Readonly<{ reservation: Reservatio
   return <ApplicationInfo heading={name ?? ""} text={text} variant="vertical" infos={icons} />;
 }
 
-function isPartOfApplication(reservation: Pick<NonNullable<NodeT>, "reservationSeries">): boolean {
+function isPartOfApplication(reservation: Pick<ReservationCancellationFragment, "reservationSeries">): boolean {
   return reservation?.reservationSeries != null;
 }
 
-function getBackPath(reservation: Pick<NonNullable<NodeT>, "reservationSeries" | "pk">): string {
+function getBackPath(reservation: Pick<ReservationCancellationFragment, "reservationSeries" | "pk">): string {
   if (reservation == null) {
     return "";
   }
@@ -151,7 +150,7 @@ function getBackPath(reservation: Pick<NonNullable<NodeT>, "reservationSeries" |
 
 /// For applications use application round terms of use
 function getTranslatedTerms(
-  reservation: Pick<NonNullable<NodeT>, "reservationSeries" | "reservationUnit" | "pk">,
+  reservation: Pick<ReservationCancellationFragment, "reservationSeries" | "reservationUnit" | "pk">,
   lang: LocalizationLanguages
 ) {
   if (reservation.reservationSeries) {
@@ -175,6 +174,44 @@ export const CANCEL_RESERVATION = gql`
   mutation CancelReservation($input: ReservationCancellationMutationInput!) {
     cancelReservation(input: $input) {
       pk
+    }
+  }
+`;
+
+export const RESERVATION_CANCELLATION_FRAGMENT = gql`
+  fragment ReservationCancellation on ReservationNode {
+    id
+    pk
+    ...ReservationInfoCard
+    reservationUnit {
+      id
+      cancellationTerms {
+        ...TermsOfUseTextFields
+      }
+    }
+    reservationSeries {
+      id
+      name
+      allocatedTimeSlot {
+        id
+        pk
+        reservationUnitOption {
+          id
+          applicationSection {
+            id
+            application {
+              id
+              pk
+              applicationRound {
+                id
+                termsOfUse {
+                  ...TermsOfUseTextFields
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 `;

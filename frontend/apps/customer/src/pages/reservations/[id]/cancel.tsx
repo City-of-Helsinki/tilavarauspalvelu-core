@@ -108,39 +108,12 @@ export const RESERVATION_CANCEL_PAGE_QUERY = gql`
   query ReservationCancelPage($id: ID!) {
     reservation(id: $id) {
       id
-      ...ReservationInfoCard
       name
       reservationUnit {
         id
         ...CancellationRuleFields
-        cancellationTerms {
-          ...TermsOfUseTextFields
-        }
       }
-      reservationSeries {
-        id
-        name
-        allocatedTimeSlot {
-          id
-          pk
-          reservationUnitOption {
-            id
-            applicationSection {
-              id
-              application {
-                id
-                pk
-                applicationRound {
-                  id
-                  termsOfUse {
-                    ...TermsOfUseTextFields
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+      ...ReservationCancellation
     }
   }
 `;

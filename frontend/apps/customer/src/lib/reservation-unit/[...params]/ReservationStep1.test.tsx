@@ -5,7 +5,7 @@ import { GraphQLError } from "graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockedResponse } from "@apollo/client/testing";
 import { ConfirmReservationDocument, ReservationStateChoice } from "@gql/gql-types";
-import type { ReservationQuery } from "@gql/gql-types";
+import type { ReservationStep1Fragment } from "@gql/gql-types";
 import { getCheckoutUrl } from "@/modules/reservation";
 import { getReservationInProgressPath, getReservationPath, getReservationUnitPath } from "@/modules/urls";
 import { createMockReservation, createOptionsMock } from "@test/reservation.mocks";
@@ -32,20 +32,12 @@ const { mockedRouterPush, useRouter } = vi.hoisted(() => {
 
 vi.mock("next/router", () => ({ useRouter }));
 
-type ReservationT = NonNullable<ReservationQuery["reservation"]>;
+type ReservationT = ReservationStep1Fragment;
 
 function buildReservation(overrides: Partial<ReservationT> = {}): ReservationT {
   const base = createMockReservation({ pk: 1 });
   return {
     ...base,
-    bufferTimeBefore: 0,
-    bufferTimeAfter: 0,
-    reservationUnit: {
-      ...base.reservationUnit,
-      minPersons: 1,
-      maxPersons: 10,
-      requireReservationHandling: false,
-    },
     ...overrides,
   };
 }

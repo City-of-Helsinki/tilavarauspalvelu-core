@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, test, expect, vi, beforeEach } from "vitest";
-import type { CurrentUserQuery } from "@gql/gql-types";
+import type { CurrentUserFieldsFragment } from "@gql/gql-types";
 import { Navigation } from "./Navigation";
 
 const mockUseSession = vi.fn();
@@ -27,9 +27,7 @@ vi.mock("ui/src/modules/browserHelpers", () => ({
   signOut: (...args: unknown[]) => mockSignOut(...args),
 }));
 
-function createMockUser(
-  overrides: Partial<NonNullable<CurrentUserQuery["currentUser"]>> = {}
-): NonNullable<CurrentUserQuery["currentUser"]> {
+function createMockUser(overrides: Partial<CurrentUserFieldsFragment> = {}): CurrentUserFieldsFragment {
   return {
     id: "user-1",
     pk: 1,
@@ -37,7 +35,7 @@ function createMockUser(
     lastName: "Doe",
     isAdAuthenticated: false,
     ...overrides,
-  } as NonNullable<CurrentUserQuery["currentUser"]>;
+  } as CurrentUserFieldsFragment;
 }
 
 describe("Navigation", () => {

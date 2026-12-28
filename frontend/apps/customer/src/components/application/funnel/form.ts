@@ -6,7 +6,7 @@ import { ApplicationFormType, Priority, ReserveeType } from "@gql/gql-types";
 import type {
   ApplicantFieldsFragment,
   ApplicationFormFragment,
-  ApplicationPage2Query,
+  ApplicationPage2FieldsFragment,
   ApplicationUpdateMutationInput,
   Maybe,
   SuitableTimeRangeSerializerInput,
@@ -29,8 +29,7 @@ import type {
 
 type SectionType = NonNullable<ApplicationFormFragment["applicationSections"]>[0];
 
-type NodePage2 = NonNullable<ApplicationPage2Query["application"]>;
-type SectionTypePage2 = NonNullable<NodePage2["applicationSections"]>[0];
+type SectionTypePage2 = NonNullable<ApplicationPage2FieldsFragment["applicationSections"]>[0];
 
 function transformApplicationSectionPage2(
   values: ApplicationSectionPage2FormValues
@@ -226,7 +225,7 @@ export function transformApplicationPage1(values: ApplicationPage1FormValues): A
 }
 
 export function convertApplicationPage2(
-  app: ReadonlyDeep<Pick<NodePage2, "pk" | "applicationSections">>
+  app: ReadonlyDeep<Pick<ApplicationPage2FieldsFragment, "pk" | "applicationSections">>
 ): ApplicationPage2FormValues {
   return {
     pk: app?.pk ?? 0,

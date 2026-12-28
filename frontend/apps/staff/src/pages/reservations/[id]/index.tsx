@@ -378,6 +378,7 @@ export const RESERVATION_PAGE_QUERY = gql`
       ...TimeBlockSection
       ...ReservationTitleSectionFields
       ...ReservationKeylessEntry
+      ...ReservationReserveeDetailsSectionFields
       reservationSeries {
         id
         pk

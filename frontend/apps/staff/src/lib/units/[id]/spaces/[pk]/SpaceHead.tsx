@@ -1,17 +1,18 @@
 import React from "react";
+import { gql } from "@apollo/client";
 import { IconGroup, IconLocation } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import Link from "next/link";
 import styled from "styled-components";
 import { breakpoints } from "ui/src/modules/const";
 import { Flex, fontMedium, H1 } from "ui/src/styled";
-import type { Maybe, SpaceQuery } from "@gql/gql-types";
+import type { Maybe, SpaceHeadFieldsFragment } from "@gql/gql-types";
 import { formatAddress } from "@/modules/helpers";
 import { getUnitUrl } from "@/modules/urls";
 
 type SpaceHeadProps = Readonly<{
   title: string;
-  space?: SpaceQuery["space"];
+  space?: SpaceHeadFieldsFragment | null;
   maxPersons?: Maybe<number>;
   surfaceArea?: Maybe<number>;
 }>;
@@ -68,3 +69,12 @@ export function SpaceHead({ title, space, surfaceArea, maxPersons }: SpaceHeadPr
     </div>
   );
 }
+
+export const SPACE_HEAD_FRAGMENT = gql`
+  fragment SpaceHeadFields on SpaceNode {
+    id
+    unit {
+      ...UnitSubpageHead
+    }
+  }
+`;

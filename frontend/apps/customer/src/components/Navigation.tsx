@@ -10,7 +10,7 @@ import { signIn, signOut } from "ui/src/modules/browserHelpers";
 import { breakpoints } from "ui/src/modules/const";
 import { getLocalizationLang } from "ui/src/modules/helpers";
 import { fontBold, fontMedium } from "ui/src/styled";
-import type { CurrentUserQuery } from "@gql/gql-types";
+import type { CurrentUserFieldsFragment } from "@gql/gql-types";
 import { env } from "@/env.mjs";
 import { useSession } from "@/hooks";
 import {
@@ -181,7 +181,7 @@ function checkActive(pathname: string, routes: string[], { exact }: Readonly<{ e
   return routes.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
 }
 
-function NavigationMenu({ user }: Readonly<{ user: CurrentUserQuery["currentUser"] }>) {
+function NavigationMenu({ user }: Readonly<{ user: CurrentUserFieldsFragment | null }>) {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const router = useRouter();

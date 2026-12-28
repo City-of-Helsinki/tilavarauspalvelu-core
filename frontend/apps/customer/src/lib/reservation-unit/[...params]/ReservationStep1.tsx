@@ -10,16 +10,15 @@ import { getLocalizationLang } from "@ui/modules/helpers";
 import { Flex } from "@ui/styled";
 import type { OptionsRecord } from "@ui/types";
 import { ReservationStateChoice, useConfirmReservationMutation } from "@gql/gql-types";
-import type { ReservationQuery } from "@gql/gql-types";
+import type { ReservationStep1Fragment } from "@gql/gql-types";
 import { AcceptTerms } from "@/components/AcceptTerms";
 import { SummaryGeneralFields, SummaryReserveeFields } from "@/components/reservation";
 import { getCheckoutUrl } from "@/modules/reservation";
 import { getReservationInProgressPath, getReservationPath, getReservationUnitPath } from "@/modules/urls";
 import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 
-type NodeT = NonNullable<ReservationQuery["reservation"]>;
 type ReservationStep1Props = Readonly<{
-  reservation: NodeT;
+  reservation: ReservationStep1Fragment;
   options: Omit<OptionsRecord, "municipality">;
   requiresPayment: boolean;
 }>;
@@ -138,6 +137,19 @@ export const CONFIRM_RESERVATION = gql`
         id
         checkoutUrl
       }
+    }
+  }
+`;
+
+export const RESERVATION_STEP1_FRAGMENT = gql`
+  fragment ReservationStep1 on ReservationNode {
+    id
+    pk
+    ...ReservationFormFields
+    reservationUnit {
+      id
+      pk
+      ...TermsOfUse
     }
   }
 `;

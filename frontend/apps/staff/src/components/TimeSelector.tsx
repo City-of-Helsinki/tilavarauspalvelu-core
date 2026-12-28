@@ -1,4 +1,5 @@
 import React from "react";
+import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { WeeklyPatternLegend } from "@ui/components/WeeklyPatternCalendar/styles";
 import { WeeklyPatternCalendar } from "@ui/components/WeeklyPatternCalendar/WeeklyPatternCalendar";
@@ -12,12 +13,10 @@ import {
 } from "ui/src/modules/suitableTimes";
 import type { SuitableTimeData } from "ui/src/modules/suitableTimes";
 import { Priority } from "@gql/gql-types";
-import type { ApplicationAdminQuery } from "@gql/gql-types";
+import type { TimeSelectorFieldsFragment } from "@gql/gql-types";
 
-type ApplicationType = NonNullable<ApplicationAdminQuery["application"]>;
-type ApplicationSectionType = NonNullable<ApplicationType["applicationSections"]>[0];
 type TimeSelectorProps = Readonly<{
-  applicationSection: ApplicationSectionType;
+  applicationSection: TimeSelectorFieldsFragment;
   /** Id of the element that lists the same times as text. */
   alternativeId: string;
 }>;
@@ -66,3 +65,20 @@ export function TimeSelector({ applicationSection, alternativeId }: TimeSelector
     </div>
   );
 }
+
+export const TIME_SELECTOR_FRAGMENT = gql`
+  fragment TimeSelectorFields on ApplicationSectionNode {
+    suitableTimeRanges {
+      ...SuitableTime
+    }
+    reservationUnitOptions {
+      id
+      reservationUnit {
+        id
+        applicationRoundTimeSlots {
+          ...ApplicationRoundTimeSlots
+        }
+      }
+    }
+  }
+`;

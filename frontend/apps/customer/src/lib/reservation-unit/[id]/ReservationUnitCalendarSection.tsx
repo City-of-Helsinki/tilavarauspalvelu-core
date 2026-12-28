@@ -5,13 +5,15 @@ import { Notification } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { getLocalizationLang, getTranslation } from "ui/src/modules/helpers";
 import { Flex, H4 } from "ui/src/styled";
-import type { ReservationQuotaReachedFragment, ReservationUnitNode, ReservationUnitPageQuery } from "@gql/gql-types";
+import type {
+  ReservationQuotaReachedFragment,
+  ReservationUnitCalendarSectionFragment,
+  ReservationUnitNode,
+} from "@gql/gql-types";
 import { ReservationTimePicker } from "@/components/reservation";
 import type { ReservationTimePickerProps } from "@/components/reservation/ReservationTimePicker";
 import { useReservableTimes } from "@/hooks";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
-
-type ReservationUnitT = NonNullable<ReservationUnitPageQuery["reservationUnit"]>;
 
 export function ReservationUnitCalendarSection({
   reservationUnit,
@@ -21,7 +23,7 @@ export function ReservationUnitCalendarSection({
   ...rest
 }: Readonly<
   {
-    reservationUnit: ReservationUnitT;
+    reservationUnit: ReservationUnitCalendarSectionFragment;
     reservationForm: UseFormReturn<PendingReservationFormType>;
     isQuotaReached: boolean;
     refreshedQuotaReservationUnit: ReservationQuotaReachedFragment;
@@ -52,6 +54,16 @@ export function ReservationUnitCalendarSection({
     </Flex>
   );
 }
+
+export const RESERVATION_UNIT_CALENDAR_SECTION_FRAGMENT = gql`
+  fragment ReservationUnitCalendarSection on ReservationUnitNode {
+    id
+    nameFi
+    nameEn
+    nameSv
+    ...ReservationTimePickerFields
+  }
+`;
 
 export const RESERVATION_QUOTA_REACHED_FRAGMENT = gql`
   fragment ReservationQuotaReached on ReservationUnitNode {
