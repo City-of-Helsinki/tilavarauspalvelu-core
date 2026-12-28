@@ -31,6 +31,7 @@ from utils.date_utils import (
     DEFAULT_TIMEZONE,
     get_date_range,
     get_periods_between,
+    local_combine,
     local_date,
     local_datetime,
     next_date_matching_weekday,
@@ -184,7 +185,7 @@ def _create_normal_reservations(
                 handled_at = local_datetime() if reservation_state == ReservationStateChoice.CONFIRMED else None
 
             begin_time = datetime.time(hour=random.randint(6, 10))
-            begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+            begin_datetime = local_combine(reservation_date, begin_time)
 
             while reservation_date == begin_datetime.date():
                 customer_type = weighted_choice(reservee_type_choice, weights=[5, 1, 1])
@@ -503,7 +504,7 @@ def _create_full_day_reservations(
                 continue
 
             begin_time = datetime.time(hour=random.randint(6, 10))
-            begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+            begin_datetime = local_combine(reservation_date, begin_time)
 
             customer_type = weighted_choice(reservee_type_choices, weights=[5, 1, 1])
             reservation_type = weighted_choice(reservation_type_choices, weights=[5, 1, 1])
@@ -599,7 +600,7 @@ def _create_reservations_for_reservation_units_affecting_other_reservation_units
 
     for reservation_unit in space_reservation_units:
         begin_time = datetime.time(hour=random.randint(8, 12))
-        begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+        begin_datetime = local_combine(reservation_date, begin_time)
 
         customer_type = weighted_choice(reservee_type_choices, weights=[5, 1, 1])
 
@@ -632,7 +633,7 @@ def _create_reservations_for_reservation_units_affecting_other_reservation_units
 
     for reservation_unit in resource_reservation_units:
         begin_time = datetime.time(hour=random.randint(8, 12))
-        begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+        begin_datetime = local_combine(reservation_date, begin_time)
 
         customer_type = weighted_choice(reservee_type_choices, weights=[5, 1, 1])
 

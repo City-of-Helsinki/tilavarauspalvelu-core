@@ -13,7 +13,7 @@ from tilavarauspalvelu.enums import (
     TermsOfUseTypeChoices,
 )
 from tilavarauspalvelu.models import ReservableTimeSpan
-from utils.date_utils import DEFAULT_TIMEZONE, local_date
+from utils.date_utils import local_combine, local_date
 
 from tests.factories import (
     EquipmentCategoryFactory,
@@ -594,16 +594,8 @@ def _create_caisa(*, tax_levels: dict[TaxLevelKey, TaxLevel], payment_merchant: 
     reservable_times = [
         ReservableTimeSpanFactory.build(
             resource=hauki_resource,
-            start_datetime=datetime.datetime.combine(
-                date=today + datetime.timedelta(days=day),
-                time=datetime.time(10),
-                tzinfo=DEFAULT_TIMEZONE,
-            ),
-            end_datetime=datetime.datetime.combine(
-                date=today + datetime.timedelta(days=day),
-                time=datetime.time(20),
-                tzinfo=DEFAULT_TIMEZONE,
-            ),
+            start_datetime=local_combine(today + datetime.timedelta(days=day), datetime.time(10)),
+            end_datetime=local_combine(today + datetime.timedelta(days=day), datetime.time(20)),
         )
         for hauki_resource in [
             aina_kasiteltava_kellarikerros_hauki,

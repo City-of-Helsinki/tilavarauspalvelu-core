@@ -16,7 +16,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import ReservationSeries, ReservationStatistic
 from tilavarauspalvelu.tasks import create_statistics_for_reservations_task
 from tilavarauspalvelu.typing import ReservationDetails, ReservationSeriesRescheduleData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_combine, local_datetime
 from utils.external_service.errors import external_service_errors_as_validation_errors
 from utils.fields.serializer import input_only_field
 
@@ -198,7 +198,7 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
             now_utc = now.astimezone(datetime.UTC)
 
             # If new reservation would already have started, don't create it.
-            todays_begin = datetime.datetime.combine(today, instance.begin_time, tzinfo=DEFAULT_TIMEZONE)
+            todays_begin = local_combine(today, instance.begin_time)
             todays_begin_utc = todays_begin.astimezone(datetime.UTC)
             if todays_begin_utc <= now_utc:
                 skip_dates.add(today)

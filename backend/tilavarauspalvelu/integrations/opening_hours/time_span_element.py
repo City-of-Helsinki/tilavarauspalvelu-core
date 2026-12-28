@@ -4,7 +4,13 @@ from typing import TYPE_CHECKING, Any
 
 from tilavarauspalvelu.enums import HaukiResourceState
 from tilavarauspalvelu.exceptions import TimeSpanElementError
-from utils.date_utils import DEFAULT_TIMEZONE, datetime_range_as_string, local_date_of, local_start_of_day
+from utils.date_utils import (
+    DEFAULT_TIMEZONE,
+    datetime_range_as_string,
+    local_combine,
+    local_date_of,
+    local_start_of_day,
+)
 
 if TYPE_CHECKING:
     import zoneinfo
@@ -283,22 +289,14 @@ class TimeSpanElement:
                 closed_time_spans.append(
                     TimeSpanElement(
                         start_datetime=local_start_of_day(day),
-                        end_datetime=datetime.datetime.combine(
-                            day,
-                            filter_time_start,
-                            tzinfo=DEFAULT_TIMEZONE,
-                        ),
+                        end_datetime=local_combine(day, filter_time_start),
                         is_reservable=False,
                     )
                 )
             if filter_time_end and filter_time_end != datetime.time.min:
                 closed_time_spans.append(
                     TimeSpanElement(
-                        start_datetime=datetime.datetime.combine(
-                            day,
-                            filter_time_end,
-                            tzinfo=DEFAULT_TIMEZONE,
-                        ),
+                        start_datetime=local_combine(day, filter_time_end),
                         end_datetime=local_start_of_day(day) + datetime.timedelta(days=1),
                         is_reservable=False,
                     )

@@ -16,7 +16,14 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation, ReservationSeries, ReservationUnitHierarchy
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, local_end_of_day, local_start_of_day
+from utils.date_utils import (
+    DEFAULT_TIMEZONE,
+    local_combine,
+    local_date,
+    local_datetime,
+    local_end_of_day,
+    local_start_of_day,
+)
 
 from tests.factories import (
     AgeGroupFactory,
@@ -566,8 +573,8 @@ def test_reservation_series__create_series__overlapping_reservations(graphql: Gr
 
     start = datetime.date(next_year, 1, 1)
     end = datetime.date(next_year, 1, 8)
-    reservation_begin = datetime.datetime.combine(end, datetime.time(10), tzinfo=DEFAULT_TIMEZONE)
-    reservation_end = datetime.datetime.combine(end, datetime.time(12), tzinfo=DEFAULT_TIMEZONE)
+    reservation_begin = local_combine(end, datetime.time(10))
+    reservation_end = local_combine(end, datetime.time(12))
 
     ReservationFactory.create(
         reservation_unit=reservation_unit,
@@ -610,8 +617,8 @@ def test_reservation_series__create_series__overlapping_reservations__ends_at_mi
 
     start = datetime.date(next_year, 1, 1)
     end = datetime.date(next_year, 1, 8)
-    reservation_begin = datetime.datetime.combine(end, datetime.time(21), tzinfo=DEFAULT_TIMEZONE)
-    reservation_end = datetime.datetime.combine(end, datetime.time(22), tzinfo=DEFAULT_TIMEZONE)
+    reservation_begin = local_combine(end, datetime.time(21))
+    reservation_end = local_combine(end, datetime.time(22))
 
     ReservationFactory.create(
         reservation_unit=reservation_unit,
