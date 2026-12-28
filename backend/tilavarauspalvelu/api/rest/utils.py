@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 
 
 __all__ = [
+    "Pagination",
     "ReservationUnitParams",
     "StatisticsParams",
     "validate_pagination",
@@ -185,7 +186,13 @@ class ReservableTimeSpansParams:
         )
 
 
-def validate_pagination(request: WSGIRequest) -> tuple[int, int]:
+@dataclasses.dataclass(frozen=True, slots=True)
+class Pagination:
+    start: int
+    stop: int
+
+
+def validate_pagination(request: WSGIRequest) -> Pagination:
     # Set max page size to avoid timeouts
     max_page_size = 100
 
@@ -200,7 +207,7 @@ def validate_pagination(request: WSGIRequest) -> tuple[int, int]:
         msg = f"The difference between 'start' and 'stop' should be no more than {max_page_size}."
         raise ValidationError(msg)
 
-    return start, stop
+    return Pagination(start=start, stop=stop)
 
 
 def parse_int(request: WSGIRequest, param: str, *, default: int) -> int:

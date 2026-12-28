@@ -100,12 +100,12 @@ class ReservationSeriesFactory(GenericDjangoModelFactory[ReservationSeries]):
                 interval=series.recurrence_in_days,
                 tzinfo=DEFAULT_TIMEZONE,
             )
-            for begin, end in periods:
+            for period in periods:
                 reservation = ReservationFactory.build(
                     reservation_series=series,
                     user=series.user,
-                    begins_at=begin,
-                    ends_at=end,
+                    begins_at=period.begin,
+                    ends_at=period.end,
                     reservation_unit=series.reservation_unit,
                     **sub_kwargs,
                 )

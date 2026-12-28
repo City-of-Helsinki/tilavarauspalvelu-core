@@ -298,9 +298,9 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans(
 
     parsed_time_spans = _get_parsed_time_spans()
 
-    reservable_time_spans, closed_time_spans = client._split_to_reservable_and_closed_time_spans(parsed_time_spans)
-    assert reservable_time_spans == _get_reservable_and_closed_time_spans()[0]
-    assert closed_time_spans == _get_reservable_and_closed_time_spans()[1]
+    split_time_spans = client._split_to_reservable_and_closed_time_spans(parsed_time_spans)
+    assert split_time_spans.reservable == _get_reservable_and_closed_time_spans()[0]
+    assert split_time_spans.closed == _get_reservable_and_closed_time_spans()[1]
 
 
 def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__reservable__adjacent_not_overlapping(
@@ -336,9 +336,9 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
         ),
     ]
 
-    reservable_time_spans, closed_time_spans = client._split_to_reservable_and_closed_time_spans(parsed_time_spans)
+    split_time_spans = client._split_to_reservable_and_closed_time_spans(parsed_time_spans)
 
-    assert reservable_time_spans == [
+    assert split_time_spans.reservable == [
         # First two time spans are combined
         TimeSpanElement(
             start_datetime=_get_date(day=1, hour=10),
@@ -358,7 +358,7 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
             is_reservable=True,
         ),
     ]
-    assert closed_time_spans == []
+    assert split_time_spans.closed == []
 
 
 def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__reservable__overlapping(
@@ -406,9 +406,9 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
         ),
     ]
 
-    reservable_time_spans, closed_time_spans = client._split_to_reservable_and_closed_time_spans(parsed_time_spans)
+    split_time_spans = client._split_to_reservable_and_closed_time_spans(parsed_time_spans)
 
-    assert reservable_time_spans == [
+    assert split_time_spans.reservable == [
         # First two time spans are "combined", as they are the same
         TimeSpanElement(
             start_datetime=_get_date(day=1, hour=10),
@@ -424,7 +424,7 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
             is_reservable=True,
         ),
     ]
-    assert closed_time_spans == []
+    assert split_time_spans.closed == []
 
 
 ##########################################################

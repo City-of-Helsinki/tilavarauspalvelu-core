@@ -1,5 +1,5 @@
 import datetime
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal, NamedTuple, TypedDict
 
 from django.utils.timezone import get_default_timezone
 
@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 __all__ = [
     "DEFAULT_TIMEZONE",
     "AwareTimeError",
+    "DatetimePeriod",
     "NaiveDatetimeError",
     "add_elapsed_time",
     "from_iso_format",
@@ -490,6 +491,11 @@ def merge_time_slots(time_slots: list[TimeSlot]) -> list[TimeSlot]:
     return merged_slots
 
 
+class DatetimePeriod(NamedTuple):
+    begin: datetime.datetime
+    end: datetime.datetime
+
+
 def get_periods_between(
     *,
     start_date: datetime.date,
@@ -498,7 +504,7 @@ def get_periods_between(
     end_time: datetime.time,
     tzinfo: zoneinfo.ZoneInfo | datetime.timezone,
     interval: int = 7,
-) -> Generator[tuple[datetime.datetime, datetime.datetime]]:
+) -> Generator[DatetimePeriod]:
     """
     Generate datetimes based on the given start and end dates (both inclusive).
 
@@ -527,7 +533,10 @@ def get_periods_between(
         end_datetime = datetime.datetime.combine(start_date, end_time, tzinfo=tzinfo)
 
     for delta in range(0, (end_date - start_date).days + 1, interval):
-        yield start_datetime + datetime.timedelta(days=delta), end_datetime + datetime.timedelta(days=delta)
+        yield DatetimePeriod(
+            begin=start_datetime + datetime.timedelta(days=delta),
+            end=end_datetime + datetime.timedelta(days=delta),
+        )
 
 
 def get_date_range(

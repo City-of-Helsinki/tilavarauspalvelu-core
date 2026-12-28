@@ -874,9 +874,9 @@ def _create_reservations_for_series(
             tzinfo=DEFAULT_TIMEZONE,
         )
 
-        for begin, end in periods:
-            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(begin)
-            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(end)
+        for period in periods:
+            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(period.begin)
+            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(period.end)
 
             reservation = (
                 ReservationBuilder()
@@ -887,8 +887,8 @@ def _create_reservations_for_series(
                     reservation_unit=series.reservation_unit,
                     reservation_series=series,
                     #
-                    begins_at=begin,
-                    ends_at=end,
+                    begins_at=period.begin,
+                    ends_at=period.end,
                     buffer_time_before=buffer_time_before,
                     buffer_time_after=buffer_time_after,
                     #

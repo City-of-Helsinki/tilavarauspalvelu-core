@@ -9,6 +9,7 @@ from graphene_django_extensions.testing import parametrize_helper
 from utils.date_utils import (
     DEFAULT_TIMEZONE,
     AwareTimeError,
+    DatetimePeriod,
     NaiveDatetimeError,
     add_elapsed_time,
     datetime_difference,
@@ -326,7 +327,7 @@ class Params(NamedTuple):
     end_date: datetime.date
     start_time: datetime.time
     end_time: datetime.time
-    periods: list[tuple[datetime.datetime, datetime.datetime]]
+    periods: list[DatetimePeriod]
     interval: int = 7
 
 
@@ -339,9 +340,9 @@ class Params(NamedTuple):
                 start_time=datetime.time(12, 0, 0),
                 end_time=datetime.time(14, 0, 0),
                 periods=[
-                    (
-                        datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     )
                 ],
             ),
@@ -351,17 +352,17 @@ class Params(NamedTuple):
                 start_time=datetime.time(12, 0, 0),
                 end_time=datetime.time(14, 0, 0),
                 periods=[
-                    (
-                        datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
-                    (
-                        datetime.datetime(2024, 1, 8, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 8, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 8, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 8, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
-                    (
-                        datetime.datetime(2024, 1, 15, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 15, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 15, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
                 ],
             ),
@@ -372,17 +373,17 @@ class Params(NamedTuple):
                 end_time=datetime.time(14, 0, 0),
                 interval=4,
                 periods=[
-                    (
-                        datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
-                    (
-                        datetime.datetime(2024, 1, 5, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 5, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 5, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 5, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
-                    (
-                        datetime.datetime(2024, 1, 9, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 9, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 9, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 9, 14, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
                 ],
             ),
@@ -392,17 +393,17 @@ class Params(NamedTuple):
                 start_time=datetime.time(21, 0, 0),
                 end_time=datetime.time(0, 0, 0),
                 periods=[
-                    (
-                        datetime.datetime(2024, 1, 1, 21, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 2, 0, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 1, 21, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
-                    (
-                        datetime.datetime(2024, 1, 8, 21, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 9, 0, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 8, 21, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 9, 0, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
-                    (
-                        datetime.datetime(2024, 1, 15, 21, 0, tzinfo=DEFAULT_TIMEZONE),
-                        datetime.datetime(2024, 1, 16, 0, 0, tzinfo=DEFAULT_TIMEZONE),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2024, 1, 15, 21, 0, tzinfo=DEFAULT_TIMEZONE),
+                        end=datetime.datetime(2024, 1, 16, 0, 0, tzinfo=DEFAULT_TIMEZONE),
                     ),
                 ],
             ),
@@ -414,7 +415,7 @@ def test_date_utils__get_periods_between(
     end_date: datetime.date,
     start_time: datetime.time,
     end_time: datetime.time,
-    periods: list[tuple[datetime.datetime, datetime.datetime]],
+    periods: list[DatetimePeriod],
     interval: int,
 ) -> None:
     results = get_periods_between(

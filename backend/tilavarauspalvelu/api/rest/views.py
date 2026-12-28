@@ -245,7 +245,7 @@ def reservation_unit_export(request: WSGIRequest) -> HttpResponse:
 
     # --- Pagination -------------------------------------------------------------------------------------------------
 
-    start, stop = validate_pagination(request)
+    pagination = validate_pagination(request)
 
     # --- Filtering --------------------------------------------------------------------------------------------------
 
@@ -261,7 +261,7 @@ def reservation_unit_export(request: WSGIRequest) -> HttpResponse:
         queryset = queryset.filter(updated_at__lt=params.updated_before)
 
     total_count = queryset.count()
-    queryset = queryset[start:stop]
+    queryset = queryset[pagination.start : pagination.stop]
 
     # --- Export -----------------------------------------------------------------------------------------------------
 
@@ -303,7 +303,7 @@ def reservation_statistics_export(request: WSGIRequest) -> HttpResponse:
 
     # --- Pagination -------------------------------------------------------------------------------------------------
 
-    start, stop = validate_pagination(request)
+    pagination = validate_pagination(request)
 
     # --- Filtering --------------------------------------------------------------------------------------------------
 
@@ -323,7 +323,7 @@ def reservation_statistics_export(request: WSGIRequest) -> HttpResponse:
         queryset = queryset.filter(updated_at__lt=params.updated_before)
 
     total_count = queryset.count()
-    queryset = queryset[start:stop]
+    queryset = queryset[pagination.start : pagination.stop]
 
     # --- Export -----------------------------------------------------------------------------------------------------
 
@@ -366,7 +366,7 @@ def reservable_time_spans_export(request: WSGIRequest) -> HttpResponse:
 
     # --- Pagination -------------------------------------------------------------------------------------------------
 
-    start, stop = validate_pagination(request)
+    pagination = validate_pagination(request)
 
     # --- Filtering --------------------------------------------------------------------------------------------------
 
@@ -384,7 +384,7 @@ def reservable_time_spans_export(request: WSGIRequest) -> HttpResponse:
         queryset = queryset.filter(start_datetime__lte=params.before)
 
     total_count = queryset.count()
-    queryset = queryset[start:stop]
+    queryset = queryset[pagination.start : pagination.stop]
 
     # --- Export -----------------------------------------------------------------------------------------------------
 

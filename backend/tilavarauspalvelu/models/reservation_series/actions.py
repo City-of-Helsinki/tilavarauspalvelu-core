@@ -109,21 +109,21 @@ class ReservationSeriesActions:
                 interval=recurrence_in_days,
                 tzinfo=DEFAULT_TIMEZONE,
             )
-            for begin, end in periods:
-                if begin.date() in skip_dates:
+            for period in periods:
+                if period.begin.date() in skip_dates:
                     continue
 
                 reservation_timespan = TimeSpanElement(
-                    start_datetime=begin,
-                    end_datetime=end,
+                    start_datetime=period.begin,
+                    end_datetime=period.end,
                     is_reservable=True,
                     buffer_time_before=(
-                        reservation_unit.actions.get_actual_before_buffer(begin, buffer_time_before)
+                        reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before)
                         if check_buffers
                         else None
                     ),
                     buffer_time_after=(
-                        reservation_unit.actions.get_actual_after_buffer(end, buffer_time_after)
+                        reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after)
                         if check_buffers
                         else None
                     ),
@@ -138,7 +138,7 @@ class ReservationSeriesActions:
                     reservation_timespan.overlaps_with(timespan) or timespan.overlaps_with(reservation_timespan)
                     for timespan in timespans
                 ):
-                    results.overlapping.append(ReservationPeriod(begin=begin, end=end))
+                    results.overlapping.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
                 # Would the reservation be fully inside any reservable timespans for the resource?
@@ -146,21 +146,23 @@ class ReservationSeriesActions:
                 if check_opening_hours and not any(
                     reservation_timespan.fully_inside_of(reservable) for reservable in reservable_timespans
                 ):
-                    results.not_reservable.append(ReservationPeriod(begin=begin, end=end))
+                    results.not_reservable.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
                 # Would the reservation overlap with any explicitly closed opening hours for the resource?
                 if closed_hours and any(
                     reservation_timespan.overlaps_with(closed_time_span) for closed_time_span in closed_hours
                 ):
-                    results.not_reservable.append(ReservationPeriod(begin=begin, end=end))
+                    results.not_reservable.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
-                if check_start_interval and not reservation_unit.actions.is_valid_staff_start_interval(begin.timetz()):
-                    results.invalid_start_interval.append(ReservationPeriod(begin=begin, end=end))
+                if check_start_interval and not reservation_unit.actions.is_valid_staff_start_interval(
+                    period.begin.timetz()
+                ):
+                    results.invalid_start_interval.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
-                results.non_overlapping.append(ReservationPeriod(begin=begin, end=end))
+                results.non_overlapping.append(ReservationPeriod(begin=period.begin, end=period.end))
 
         return results
 
