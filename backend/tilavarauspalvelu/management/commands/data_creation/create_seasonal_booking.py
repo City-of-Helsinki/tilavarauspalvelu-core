@@ -1050,20 +1050,24 @@ def _create_application_round_time_slots(reservation_units: list[ReservationUnit
             closed: bool = weighted_choice([True, False], weights=[1, 4])
 
             if not closed:
+                begin_hour = random.randint(7, 12)
+                # Ends before the second reservable time begins, since the admin UI rejects touching times.
+                end_hour = random.randint(13, 18)
                 reservable_times.append(
                     TimeSlotDB(
-                        begin=datetime.time(hour=random.randint(7, 12)).isoformat(timespec="seconds"),
-                        # Ends before the second reservable time begins, since the admin UI rejects touching times.
-                        end=datetime.time(hour=random.randint(13, 18)).isoformat(timespec="seconds"),
+                        begin=datetime.time(hour=begin_hour).isoformat(timespec="seconds"),
+                        end=datetime.time(hour=end_hour).isoformat(timespec="seconds"),
                     )
                 )
                 # 1/3 chance of having a second reservable time
                 if weighted_choice([True, False], weights=[1, 2]):
+                    begin_hour = random.randint(19, 20)
+                    # 1/2 chance of ending at 22:00, 1/2 chance of ending at 00:00
+                    end_hour = random.choice([22, 0])
                     reservable_times.append(
                         TimeSlotDB(
-                            begin=datetime.time(hour=random.randint(19, 20)).isoformat(timespec="seconds"),
-                            # 1/2 chance of ending at 22:00, 1/2 chance of ending at 00:00
-                            end=datetime.time(hour=random.choice([22, 0])).isoformat(timespec="seconds"),
+                            begin=datetime.time(hour=begin_hour).isoformat(timespec="seconds"),
+                            end=datetime.time(hour=end_hour).isoformat(timespec="seconds"),
                         )
                     )
 
@@ -1208,7 +1212,8 @@ def _create_suitable_time_ranges_for_section(
         begin_time = datetime.time(hour=random.randint(8, 12), tzinfo=DEFAULT_TIMEZONE)
 
         if weekday in suitable_time_info.primary_applied_weekdays:
-            end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
+            end_hour = min(23, begin_time.hour + random.randint(1, 4))
+            end_time = begin_time.replace(hour=end_hour)
 
             suitable = SuitableTimeRangeBuilder().build(
                 priority=Priority.PRIMARY,
@@ -1222,7 +1227,8 @@ def _create_suitable_time_ranges_for_section(
             begin_time = end_time  # Set so that secondary time begins after primary time.
 
         if weekday in suitable_time_info.secondary_applied_weekdays:
-            end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
+            end_hour = min(23, begin_time.hour + random.randint(1, 4))
+            end_time = begin_time.replace(hour=end_hour)
 
             suitable = SuitableTimeRangeBuilder().build(
                 priority=Priority.SECONDARY,
@@ -1237,7 +1243,8 @@ def _create_suitable_time_ranges_for_section(
 
         if suitable_time_info.applied_morning_and_evening and weekday in suitable_time_info.primary_applied_weekdays:
             begin_time = begin_time.replace(hour=max(17, begin_time.hour))
-            end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
+            end_hour = min(23, begin_time.hour + random.randint(1, 4))
+            end_time = begin_time.replace(hour=end_hour)
 
             suitable = SuitableTimeRangeBuilder().build(
                 priority=Priority.PRIMARY,

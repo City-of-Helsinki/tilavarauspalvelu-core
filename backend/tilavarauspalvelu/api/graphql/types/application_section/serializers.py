@@ -197,7 +197,8 @@ class ApplicationSectionSerializer(NestingModelSerializer[ApplicationSection]):
             return
 
         # Check preferred_order is sequential, starting from zero
-        for index, (tracked, pks) in enumerate(sorted(tracked_ordering.items(), key=operator.itemgetter(0))):
+        sorted_ordering = sorted(tracked_ordering.items(), key=operator.itemgetter(0))
+        for index, (tracked, pks) in enumerate(sorted_ordering):
             if index != tracked:
                 # There should be only one pk in the list, since we raised errors early
                 option_errors.append(

@@ -497,10 +497,12 @@ class FirstReservableTimeHelper:
         2. From: The filter date end or now (whichever is earlier)
            To: The end of the universe
         """
+        filter_start_or_now = max(local_start_of_day(self.filter_date_start), self.now)
+
         return [
             TimeSpanElement(
                 start_datetime=utc_datetime_min(),
-                end_datetime=max(local_start_of_day(self.filter_date_start), self.now),
+                end_datetime=filter_start_or_now,
                 is_reservable=False,
             ),
             TimeSpanElement(

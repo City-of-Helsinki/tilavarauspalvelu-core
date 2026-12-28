@@ -720,8 +720,10 @@ def robot_email_cache(request: WSGIRequest) -> HttpResponse:
     # `keys` comes from django-redis.
     robot_email_data = cache.get_many(cache.keys(cache_key_template))  # type: ignore[attr-defined]
 
+    newest_first = sorted(robot_email_data.values(), key=operator.itemgetter("timestamp"), reverse=True)
+
     return JsonResponse(
-        sorted(robot_email_data.values(), key=operator.itemgetter("timestamp"), reverse=True),
+        newest_first,
         safe=False,
         status=200,
     )
