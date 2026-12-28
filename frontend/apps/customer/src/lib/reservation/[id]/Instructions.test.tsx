@@ -40,9 +40,7 @@ describe("Component: Instructions", () => {
     } else {
       instructionsText = mockReservationUnit.reservationPendingInstructionsFi ?? "FAIL HERE";
     }
-    // check that the heading is present...
     expect(view.queryByText("reservation:reservationInfo")).toBeInTheDocument();
-    // ...and that the text matches with the query result
     expect(view.getByText(instructionsText)).toBeInTheDocument();
   });
 
@@ -52,7 +50,6 @@ describe("Component: Instructions", () => {
       const mockReservation = createMockReservation({ state });
       const view = customRender(mockReservation);
 
-      // check that the section isn't shown at all === the heading text isn't found
       expect(view.queryByText("reservation:reservationInfo")).not.toBeInTheDocument();
     }
   );

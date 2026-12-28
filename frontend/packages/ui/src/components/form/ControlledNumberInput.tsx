@@ -1,7 +1,5 @@
-// The number input for a react-hook-form form. It sends null for an empty field, never NaN.
-// With isInteger, it is a number input that blocks the keys and the pasted text that give a non-integer.
-// With isInteger={false}, it is a DecimalInput that accepts a comma or a dot as the decimal separator.
-// Use this for all number fields in forms. isInteger is required, so that each field selects its input.
+// The number input for all number fields in forms. It sends null for an empty field.
+// isInteger is required. It selects an integer input or a DecimalInput that accepts a comma or a dot.
 import React from "react";
 import { useController } from "react-hook-form";
 import type { FieldPath, FieldValues, UseControllerProps } from "react-hook-form";
@@ -154,7 +152,7 @@ function IntegerInput({
     }
   };
 
-  // NOTE the value must be "" for an empty field, otherwise it defaults to 0
+  // The value must be "" for an empty field, otherwise it defaults to 0.
   return (
     <NumberInput
       // @ts-expect-error The HDS type leaves out placeholder, but the component gives it to the input element

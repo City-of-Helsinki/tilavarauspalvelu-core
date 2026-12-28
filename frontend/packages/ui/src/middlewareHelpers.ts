@@ -15,16 +15,13 @@ export const NON_PAGE_PATH = new RegExp(
   `^(/[^/?]+)?(/(_next|api)/|/monitoring/?(\\?|$))|^[^?]*\\.(${FILE_EXTENSIONS})(\\?|$)`
 );
 
-/// Matches the paths of public files, such as /favicon.svg. Paths under /_next/ do not match.
-/// The Sentry server configs drop the transactions for these files.
-/// NOTE Do not include /_next/ here. Requests to /_next/data/ run getServerSideProps on client navigation.
+/// Matches the paths of public files, such as /favicon.svg. The Sentry server configs drop the transactions for these files.
+/// Paths under /_next/ do not match, because requests to /_next/data/ run getServerSideProps on client navigation.
 export const PUBLIC_FILE_PATH = new RegExp(`^(?![^?]*/_next/)[^?]*\\.(${FILE_EXTENSIONS})(\\?|$)`);
 
-/// Check if the request is a page request
-/// @param url - URL
 export function isPageRequest(url: URL, basePath = ""): boolean {
   if (
-    // ignore healthcheck because it's for automated test suite that can't do redirects
+    // The healthcheck is for an automated test suite that cannot follow redirects.
     url.pathname.startsWith(`${basePath}/healthcheck`) ||
     NON_PAGE_PATH.test(url.pathname) ||
     url.pathname.startsWith(`${basePath}/503`) ||
@@ -40,7 +37,6 @@ export function isPageRequest(url: URL, basePath = ""): boolean {
 /// Use it for urls that go back to the browser, for example redirects.
 /// req.url has the address that the server listens on, for example "http://0.0.0.0:3000" in a container.
 /// Internal rewrites can use req.url.
-/// @param req - NextRequest
 export function getClientUrl(req: NextRequest): URL {
   const url = new URL(req.url);
   const origin = getClientOrigin(req.headers, url.protocol.replace(/:$/, ""));
@@ -54,8 +50,6 @@ export function getClientUrl(req: NextRequest): URL {
 const LINK_PREVIEW_BOT_USER_AGENT =
   /WhatsApp\/|facebookexternalhit|Slackbot|TelegramBot|Twitterbot|LinkedInBot|Discordbot|SkypeUriPreview/;
 
-/// Check if the request comes from a bot that fetches a link to show a preview of it in a chat app
-/// @param req - NextRequest
 export function isLinkPreviewBot(req: NextRequest): boolean {
   return LINK_PREVIEW_BOT_USER_AGENT.test(req.headers.get("user-agent") ?? "");
 }
@@ -69,11 +63,8 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-/// Returns a small page with the title and the url for a link preview bot.
-/// Use it when the bot has no csrftoken cookie. Link preview bots do not keep cookies,
-/// and the server side queries of the page fail without the cookie.
-/// @param req - NextRequest
-/// @param title - Title of the app
+/// Returns a small page with the title and the url for a link preview bot that has no csrftoken cookie.
+/// Without the cookie, the server side queries of the page fail.
 export function linkPreviewResponse(req: NextRequest, title: string): Response {
   const url = escapeHtml(getClientUrl(req).href);
   const safeTitle = escapeHtml(title);
@@ -94,11 +85,8 @@ export function linkPreviewResponse(req: NextRequest, title: string): Response {
   });
 }
 
-/// check if csrftoken is missing and construct redirect url for it
-/// if we should redirect then construct the backend url with (original) req url as the return address
+/// Returns the backend csrf url that redirects back to the request url. Returns undefined if the request has the csrftoken cookie.
 /// The backend is at getBrowserApiBaseUrl. When it is empty, the backend is on the same origin as the client.
-/// @param req The request processed in the middleware
-/// @return redirect url or undefined if we should not redirect
 export function redirectCsrfToken(req: NextRequest): URL | undefined {
   const { cookies } = req;
   const hasCsrfToken = cookies.has("csrftoken");
@@ -124,11 +112,7 @@ export type GqlQuery = {
   variables?: Record<string, unknown>;
 };
 
-/// Fetch a query from the backend
-/// @param req - NextRequest used to read cookies and the referer
-/// @param query - Query object with query and variables
-/// @returns Promise<Response>
-/// custom function so we don't have to import apollo client in middleware
+/// Sends a query to the backend without the Apollo client, so that the middleware does not import it.
 export async function gqlQueryFetch(req: NextRequest, query: GqlQuery, apiUrl: string): Promise<unknown> {
   const { cookies, headers } = req;
   const newHeaders = new Headers({
@@ -163,8 +147,6 @@ export async function gqlQueryFetch(req: NextRequest, query: GqlQuery, apiUrl: s
   if (acceptLanguage != null) {
     newHeaders.set("Accept-Language", acceptLanguage);
   }
-  // Use of fetch requires a string body (vs. gql query object)
-  // the request returns either a valid user (e.g. pk) or null if user was not found
   const body: string = JSON.stringify(query);
 
   try {

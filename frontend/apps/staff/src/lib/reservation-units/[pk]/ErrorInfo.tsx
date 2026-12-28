@@ -20,7 +20,7 @@ export function ErrorInfo({
     return null;
   }
 
-  // NOTE the type information for access type errors is too complex to handle (hence runtime checks)
+  // The error types of access types are too complex, so check them at runtime.
   const nonNullAccessTypes = accessTypes != null && Array.isArray(accessTypes) ? accessTypes : [];
   const accessTypeErrors = nonNullAccessTypes.flatMap((pricing) =>
     Object.entries(pricing ?? {})
@@ -50,7 +50,7 @@ export function ErrorInfo({
     accessTypeErrors.push(`${label} : ${errMsg}`);
   }
 
-  // NOTE the type information for pricings errors is too complex to handle (hence runtime checks)
+  // The error types of pricings are too complex, so check them at runtime.
   const nonNullPricings = pricings != null && Array.isArray(pricings) ? pricings : [];
   const pricingErrors = nonNullPricings.flatMap((pricing) =>
     Object.entries(pricing ?? {})

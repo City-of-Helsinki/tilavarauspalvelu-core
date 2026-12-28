@@ -120,8 +120,8 @@ function createMockCanUserCancelReservation({
   state = ReservationStateChoice.Confirmed,
   canBeCancelledTimeBefore = 0,
 }: {
-  beginsAt: Date; // reservation begin time
-  state?: ReservationStateChoice; // reservation state
+  beginsAt: Date;
+  state?: ReservationStateChoice;
   canBeCancelledTimeBefore?: number; // in seconds
 }): CanUserCancelReservationFragment {
   return {

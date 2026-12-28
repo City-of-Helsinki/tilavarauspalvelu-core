@@ -16,14 +16,10 @@ type Connection = {
   pageInfo?: { endCursor?: string | null; hasNextPage?: boolean };
 };
 
-/* Keep the pages that fetchMore loaded when the first page is fetched again.
- * A list fetches the first page again on mount (cache-and-network). relayStylePagination then replaces
- * all edges with the first page, so after navigating back only the first page is visible.
- * If the first page has the same nodes in the same order as the cached list, keep the cached pages after it.
- * If not, the list has changed, so show only the new first page.
- * The wrapped policy sets hasNextPage of the new first page. If it is not true, the list ends there,
- * so the cached pages are old and are not kept.
- * Don't use for lists that are polled to see changes made by other users, because the later pages are not refetched.
+/* Keep the pages that fetchMore loaded when a list fetches its first page again, for example on mount.
+ * relayStylePagination replaces all edges with the first page, so after navigating back only the first page shows.
+ * The cached pages stay only if the new first page has the same nodes in the same order and hasNextPage is true.
+ * Do not use it for a polled list, because the later pages are not fetched again.
  */
 export function keepLoadedPages(policy: FieldPolicy): FieldPolicy {
   return {

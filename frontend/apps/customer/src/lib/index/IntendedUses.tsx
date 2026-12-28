@@ -74,7 +74,7 @@ const getImg = (item: Pick<IntendedUseCardFragment, "smallUrl" | "imageUrl">) =>
 
 const getSearchLink = (intendedUse: IntendedUseCardFragment): string => {
   const params = new URLSearchParams();
-  // next/link so it's safer to return invalid search params than empty link
+  // next/link gets the result. An invalid search param is safer than an empty link.
   params.set("intendedUses", intendedUse.pk?.toString() ?? "");
   return `${getSingleSearchPath(params)}#content`;
 };

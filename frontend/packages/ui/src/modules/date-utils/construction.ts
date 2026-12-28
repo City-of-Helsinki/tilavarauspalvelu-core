@@ -3,19 +3,7 @@ import { parseUIDate, parseApiDate, isValidDate, parseStringTimeStruct } from "@
 import { UI_DATE_FORMAT, UI_TIME_FORMAT } from "@ui/modules/date-utils/formatting";
 import type { TimeStruct } from "./types";
 
-/**
- * DateTime construction utilities
- */
-
-/**
- * Constructs a Date object from UI date and time strings
- * @param date - Date string in UI format (d.M.yyyy)
- * @param time - Time string in HH:mm format
- * @returns Date object or null if invalid
- * @example
- *   fromUIDateTime("25.12.2023", "15:30") // Date for Dec 25, 2023 at 3:30 PM
- *   fromUIDateTime("invalid", "values") // null
- */
+/** Builds a local Date from a UI date (d.M.yyyy) and a time (HH:mm). Returns null if either is invalid. */
 export function fromUIDateTime(date: string, time: string): Date | null {
   if (!date || !time) {
     return null;
@@ -34,16 +22,7 @@ export function fromUIDateTime(date: string, time: string): Date | null {
   }
 }
 
-/**
- * Constructs a Date object from UI date and time strings - throws on invalid input
- * @param date - Date string in UI format (d.M.yyyy)
- * @param time - Time string in HH:mm format
- * @returns Date object
- * @throws Error if date or time is invalid
- * @example
- *   fromUIDateTimeUnsafe("25.12.2023", "15:30" }) // Date for Dec 25, 2023 at 3:30 PM
- *   fromUIDateTimeUnsafe("invalid", "values" }) // Throws error
- */
+/** Same as fromUIDateTime, but throws if the date or the time is invalid. */
 export function fromUIDateTimeUnsafe(date: string, time: string): Date {
   const uiDateTime = fromUIDateTime(date, time);
   if (uiDateTime == null) {
@@ -52,15 +31,7 @@ export function fromUIDateTimeUnsafe(date: string, time: string): Date {
   return uiDateTime;
 }
 
-/**
- * Constructs a Date object from API date and time strings
- * @param date - Date string in API format (yyyy-MM-dd)
- * @param time - Time string in HH:mm format
- * @returns Date object or null if invalid
- * @example
- *   fromApiDateTime("2023-12-25", "15:30" }) // Date for Dec 25, 2023 at 3:30 PM
- *   fromApiDateTime("invalid", "values" }) // null
- */
+/** Builds a local Date from an API date (yyyy-MM-dd) and a time (HH:mm). Returns null if either is invalid. */
 export function fromApiDateTime(date: string | null | undefined, time: string | null | undefined): Date | null {
   if (!date || !time) {
     return null;
@@ -79,13 +50,7 @@ export function fromApiDateTime(date: string | null | undefined, time: string | 
   }
 }
 
-/**
- * Sets time on an existing Date object
- * @param date - Base date object
- * @param {string | TimeStruct} time - Time in HH:mm format or TimeStruct
- * @returns New Date object with time set
- * @example setTimeOnDate({ date: new Date("2023-12-25"), hours: 15, minutes: 30 }) // Dec 25, 2023 at 3:30 PM
- */
+/** Returns a copy of the date with the given time and zero seconds. An invalid time string returns the date as it is. */
 export function setTimeOnDate(date: Date, time: string | TimeStruct): Date {
   if (typeof time === "string") {
     const timeComponents = parseStringTimeStruct(time);
@@ -107,12 +72,7 @@ export function setTimeOnDate(date: Date, time: string | TimeStruct): Date {
   });
 }
 
-/**
- * Constructs a Date from combined date and time string in UI format
- * @param dateTime - Combined string in format "dd.MM.yyyy HH:mm"
- * @returns Date object or null if invalid
- * @example parseCombinedUIDateTime("25.12.2023 15:30") // Date for Dec 25, 2023 at 3:30 PM
- */
+/** Parses a UI date and time, such as "25.12.2023 15:30". Returns null if it is invalid. */
 export function parseCombinedUIDateTime(dateTime: string): Date | null {
   if (!dateTime) {
     return null;
@@ -126,12 +86,7 @@ export function parseCombinedUIDateTime(dateTime: string): Date | null {
   }
 }
 
-/**
- * Parses a Date to TimeStruct
- * @param {Date} date - Date object
- * @returns {TimeStruct} - Time components object
- * @example parseDateTimeStruct(new Date("2023-12-25T15:30:00")) // { hours: 15, minutes: 30 }
- */
+/** Returns the hours and minutes of the date. Seconds are dropped. */
 export function parseDateTimeStruct(date: Date | null | undefined): TimeStruct | null {
   if (!date) {
     return null;

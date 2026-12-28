@@ -121,7 +121,6 @@ describe("Terms of Use", () => {
   test("should show terms of use", () => {
     const checkTerms = vi.fn();
     const view = customRender();
-    // Check that we have the terms of use checkboxes
     expect(view.getByText("reservationCalendar:heading.cancellationPaymentTerms")).toBeInTheDocument();
     expect(view.getByText("reservationCalendar:heading.termsOfUse")).toBeInTheDocument();
     const genericTermsContainer = view.getByTestId("terms-box__container--general-terms");

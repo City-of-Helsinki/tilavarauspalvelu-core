@@ -205,7 +205,7 @@ describe("hasTooShortTimes", () => {
     expect(hasTooShortTimes([range(Weekday.Sunday, "23:00", "00:00", Priority.Primary)], HOUR)).toBe(false);
   });
 
-  // Overlapping ranges are judged as the calendar and the time list show them: a later range replaces an earlier one.
+  // Overlapping ranges are judged as the calendar and the time list show them. A later range replaces an earlier one.
   test("a later range that cuts an earlier one short makes it too short", () => {
     const ranges = [
       range(Weekday.Monday, "10:00", "11:00", Priority.Primary),

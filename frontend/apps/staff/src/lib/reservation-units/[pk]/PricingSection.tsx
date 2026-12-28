@@ -208,8 +208,6 @@ export function PricingSection({
   );
 }
 
-// Internals
-
 /// The first time the handler adds a future price, it starts as a copy of the current price.
 /// The copy is made once, so the changes of the handler stay if the future price is hidden and shown again.
 function useCopyCurrentPricingToFuture(form: UseFormReturn<ReservationUnitEditFormValues>): void {

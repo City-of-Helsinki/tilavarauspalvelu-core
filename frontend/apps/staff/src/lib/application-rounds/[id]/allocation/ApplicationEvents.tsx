@@ -51,7 +51,7 @@ const Content = styled.div`
     }
   }
 
-  /* Dim the old content while new data loads. Opacity works in all the browsers that Next.js targets. */
+  /* Dim the old content while new data loads. */
   &[inert] {
     opacity: 0.3;
   }
@@ -144,8 +144,8 @@ export function AllocationPageContent(props: AllocationPageContentProps): React.
 }
 
 /**
- * The three columns of the allocation view. It sits inside the Selection's own provider, because the hours the
- * grid draws cover the Selection, so that a poll cannot push it out of view.
+ * The three columns of the allocation view. It is inside the provider of the Selection,
+ * because the hours that the grid draws include the Selection. Then a poll cannot push it out of view.
  */
 function AllocationContent({
   applicationSections,
@@ -162,8 +162,7 @@ function AllocationContent({
   const [focusedAllocation] = useFocusAllocatedSlot();
   const formId = useId();
 
-  // NOTE left hand cards include other reservation units as well (if they are allocated)
-  // remove those from the calendar and the right hand side
+  // The left column also shows other reservation units. The calendar and the right column use only this one.
   const aesForThisUnit = filterNonNullable(applicationSections)
     .filter((ae) => {
       if (ae.reservationUnitOptions.length === 0) {
@@ -176,8 +175,7 @@ function AllocationContent({
       reservationUnitOptions: ae.reservationUnitOptions?.filter((ruo) => ruo.reservationUnit.pk === reservationUnit.pk),
     }));
 
-  // One pass over the data for the whole view. Demand is counted once, and the grid and the column read the same
-  // hours, so the cells and the time selects cannot disagree about what the week holds.
+  // One pass over the data for the whole view, so the cells and the time selects use the same hours and Demand.
   const { pattern, extent } = toAllocationPattern({
     sections: aesForThisUnit,
     affecting: relatedAllocations,
@@ -224,7 +222,7 @@ function AllocationContent({
   );
 }
 
-// allocations are not specific to the reservation unit
+// The allocation count covers all reservation units.
 const isAllocated = (section: AllocationPageContentProps["applicationSections"][0]) => {
   return section.allocations != null && section.allocations > 0;
 };
@@ -272,12 +270,11 @@ function ApplicationSectionColumn({
 
   const partiallyAllocated = sections.filter((sec) => isPartiallyAllocated(sec));
 
-  // locked or rejected but not in the allocated list
+  // The allocated sections that are locked or rejected
   const locked = sections
     .filter((x) => allocated.some((y) => x.pk === y.pk))
     .filter((as) => isLocked(as) || isRejected(as));
 
-  // take certain states and omit colliding application events
   const unallocatedApplicationEvents = (applicationSections ?? []).filter(
     (as) => !isAllocated(as) && !isLocked(as) && !isRejected(as)
   );

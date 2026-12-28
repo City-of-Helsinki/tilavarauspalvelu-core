@@ -54,8 +54,8 @@ export function FormErrorSummary<T extends FieldValues>({
             const label = t(`forms:ErrorSummary.errorLabel`, {
               index: index + 1,
             });
-            // TODO: this is a massive hack, but the whole component is outdated
-            // since the spaces pages should be rewritten using new styles.
+            // TODO: The error message is used as part of a translation key.
+            // Replace this component when the space and resource pages get the new styles.
             const message: unknown = err?.message;
             const fieldName = typeof message === "string" ? t(`forms:${prefix}${message}`) : "";
             return (

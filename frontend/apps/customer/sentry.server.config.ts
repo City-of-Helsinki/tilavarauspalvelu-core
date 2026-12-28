@@ -27,7 +27,6 @@ if (env.SENTRY_DSN) {
       // Public files, such as /favicon.svg. Their transaction is named "GET /*".
       { op: "http.server", attributes: { "http.target": PUBLIC_FILE_PATH } },
     ],
-    // Setting this option to true will print useful information to the console while you're setting up Sentry.
     debug: false,
   });
 }

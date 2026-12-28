@@ -9,7 +9,7 @@ export const SearchButtonContainer = styled(Flex).attrs({
   $alignItems: "center",
 })`
   && {
-    /* have to use flex-flow: otherwise on desktop the button will be split to the second line */
+    /* Without flex-flow, the button wraps to a second line on desktop */
     flex-flow: column nowrap;
     @media (min-width: ${breakpoints.m}) {
       flex-flow: row nowrap;

@@ -46,9 +46,8 @@ vi.mock("next/router", () => ({
   useRouter: () => ({ pathname: "/my-units/1", query: {}, replace: mockRouterReplace }),
 }));
 
-// Stub the HDS time-picker so `endTime` (not part of the component's
-// defaultValues) can be driven with a plain text input instead of the HDS
-// hour/minute segmented widget.
+// Stub the HDS time picker, so a test can type `endTime` into a plain input.
+// The component has no default value for `endTime`.
 vi.mock("@/components/ControlledTimeInput", () => ({
   ControlledTimeInput: ({ name }: { name: "startTime" | "endTime" }) => {
     const { register } = useFormContext();
@@ -56,9 +55,8 @@ vi.mock("@/components/ControlledTimeInput", () => ({
   },
 }));
 
-// Stub the heavy reservee/metadata form (GQL-backed filter options, terms of
-// use, etc.) with just enough to set `type` and register `comments`, the two
-// fields required by the schema that this component doesn't default.
+// Stub the reservee form. The stub sets `type` and registers `comments`.
+// The schema requires these two fields and the component has no default for them.
 vi.mock("@/components/ReservationTypeForm", () => ({
   ReservationTypeForm: () => {
     const { register, setValue } = useFormContext();
@@ -101,9 +99,7 @@ function createReservationUnitFragment(
 
 const reservationUnitOptions = [{ label: "Reservation unit", value: 1 }];
 
-// A fixed near-future date at a 15-minute-aligned hour, so both the "date not
-// in the past" and "time matches reservation interval" schema checks pass
-// deterministically regardless of when the suite runs.
+// One week ahead at a full hour, so the past date check and the interval check pass on any day.
 const START = new Date();
 START.setDate(START.getDate() + 7);
 START.setHours(10, 0, 0, 0);

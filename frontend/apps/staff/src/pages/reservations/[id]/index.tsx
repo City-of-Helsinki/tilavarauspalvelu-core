@@ -327,7 +327,7 @@ type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 export default function Page({ reservation }: PageProps): React.ReactElement {
   const [_fetch, query] = useReservationPageLazyQuery({
-    // NOTE have to be no-cache because we have some key collisions (tag line disappears if cached)
+    // No cache, because a cache key collision hides the tag line.
     fetchPolicy: "no-cache",
     variables: { id: createNodeId("ReservationNode", reservation.pk ?? 0) },
   });

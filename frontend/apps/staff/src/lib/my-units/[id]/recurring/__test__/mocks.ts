@@ -64,7 +64,7 @@ function createReservationUnitFragment({ pk, nameFi }: { pk: number; nameFi: str
   };
 }
 
-// First monday off the month has reservation from 9:00 - 12:00
+// The first Monday after the first day of each month has a reservation from 9:00 to 12:00.
 export const mondayMorningReservations = [...Array.from({ length: 12 }).keys()].map((x) => {
   const firstMonday = nextMonday(new Date(YEAR, x, 1));
   const begin = set(firstMonday, { hours: 9, minutes: 0, milliseconds: 0 });
@@ -75,7 +75,7 @@ export const mondayMorningReservations = [...Array.from({ length: 12 }).keys()].
   };
 });
 
-// Every day has 5 x 1 hour reservations from 15 - 21
+// Every day has five one hour reservations from 15:00 to 20:00.
 const firstDay = new Date(YEAR, 1, 1);
 const everydayReservations = [...Array.from({ length: 365 }).keys()].reduce(
   (agv: Array<{ begin: Date; end: Date }>, i) => {
@@ -105,8 +105,7 @@ const reservationsByUnitResponse: CalendarReservationFragment[] = [
   ...mondayMorningReservations,
   ...everydayReservations,
 ]
-  // backend returns days unsorted but our mondays are first
-  // we could also randomize the array so blocking times are neither at the start nor the end
+  // Sort by time, so that the Monday reservations are not all at the start.
   .sort((x, y) => x.begin.getTime() - y.begin.getTime())
   .map((x) => ({
     __typename: "ReservationNode",
@@ -250,7 +249,7 @@ export function createGraphQLMocks({ begin, end }: { begin: Date; end: Date }) {
   return [
     createInIntervalQueryMock({ begin: now, end: addDays(Date.now(), 1) }),
     createInIntervalQueryMock({ begin, end }),
-    // NOTE: Apollo mock provider is a stack so add as many results as there are fetches
+    // The Apollo mock provider uses each mock once, so add one result for each fetch.
     createInIntervalQueryMock({ begin, end: addDays(end, 1) }),
     createInIntervalQueryMock({ begin, end: addDays(end, 1) }),
     ...otherMocks,

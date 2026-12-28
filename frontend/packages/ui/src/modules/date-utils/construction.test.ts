@@ -143,7 +143,7 @@ describe("construction", () => {
       const result = setTimeOnDate(baseDate, { hours: 15, minutes: 30 });
 
       expect(result).not.toBe(baseDate);
-      expect(baseDate.getHours()).toBe(10); // Original unchanged
+      expect(baseDate.getHours()).toBe(10);
       expect(result.getHours()).toBe(15);
     });
 

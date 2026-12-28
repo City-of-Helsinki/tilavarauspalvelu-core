@@ -20,7 +20,7 @@ function checkStartIsBeforeEnd(
   if (start && end && start > end) {
     ctx.addIssue({
       code: "custom",
-      // NOTE Don't add to multiple paths, it hides the error message
+      // Use one path only. More paths hide the error message.
       path: ["activeUntil"],
       message: "End time needs to be after start time.",
     });
@@ -49,20 +49,15 @@ export const NotificationFormSchema = z
     activeFromTime: z.string(),
     activeUntil: z.string(),
     activeUntilTime: z.string(),
-    // NOTE max length is because backend doesn't allow over 1000 characters
-    // strip HTML when validating string length
-    // for now only finnish is mandatory but all have max length
+    // The backend limits the length. The checks strip the HTML first. Only the Finnish message is required.
     messageFi: getHTMLMessageSchema(1, NOTIFICATION_MAX_MESSAGE_LENGTH),
     messageEn: getHTMLMessageSchema(0, NOTIFICATION_MAX_MESSAGE_LENGTH),
     messageSv: getHTMLMessageSchema(0, NOTIFICATION_MAX_MESSAGE_LENGTH),
-    // refinement is not empty for these two (not having empty as an option forces a default value)
+    // These enums have no empty value, so the user must choose one.
     targetGroup: z.enum(BannerNotificationTarget, { error: "Required" }),
     level: z.enum(BannerNotificationLevel, { error: "Required" }),
     pk: z.number(),
   })
-  // skip date time validation for drafts if both fields are empty
-  // if draft and time or date input validate both (can't construct date without both)
-  // published requires a DateTime (past is fine)
   .superRefine((x, ctx) => {
     if (!x.isDraft && (x.activeFrom !== "" || x.activeFromTime !== "")) {
       checkTimeStringFormat(x.activeFromTime, ctx, ["activeFromTime"]);

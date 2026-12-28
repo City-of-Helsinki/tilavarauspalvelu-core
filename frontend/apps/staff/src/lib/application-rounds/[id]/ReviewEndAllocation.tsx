@@ -51,7 +51,7 @@ export function ReviewEndAllocation({
     } catch (err) {
       displayError(err);
     }
-    // refetch even on errors (someone else might have ended the allocation)
+    // Refetch also after an error, because another user can have ended the allocation.
     await refetch();
   };
 

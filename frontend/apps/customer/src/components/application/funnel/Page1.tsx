@@ -29,7 +29,6 @@ export function Page1({
 }: Page1Props): React.ReactElement | null {
   const { t } = useTranslation();
 
-  // get the user selected defaults for reservationUnits field
   const { getReservationUnits } = useReservationUnitList(applicationRound);
 
   const form = useFormContext<ApplicationPage1FormValues>();

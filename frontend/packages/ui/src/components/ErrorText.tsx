@@ -20,11 +20,8 @@ type ErrorTextProps = Readonly<{
   [key: `aria-${string}`]: string;
 }>;
 
-/// Specialize HDS notification
-/// issues with the default HDS notification component
-/// - label is mandatory if we want icon to show
-/// - any other size than small shows the label as massive title text
-/// - default font-size does not match input error text
+/// An HDS Notification that looks like an input error. The HDS default needs a label to show the icon,
+/// shows the label as a large title above size small, and has a font size that does not match the input error text.
 export function ErrorText({ children, size, noTitle, title, ...rest }: ErrorTextProps) {
   const label = noTitle ? undefined : (title ?? children);
   return (

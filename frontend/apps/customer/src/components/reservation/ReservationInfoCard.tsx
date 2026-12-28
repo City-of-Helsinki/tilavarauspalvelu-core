@@ -62,9 +62,7 @@ type ReservationInfoCardProps = Readonly<{
   reservationPrice?: ReservationPriceCalculationFieldsFragment | null;
   /// Show the price as a range from 0, because the customer applies for a discount
   isDiscountRange?: boolean;
-  // Background color of the card
   bgColor?: "gold" | "silver";
-  // Hide the reservation unit image
   disableImage?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -91,8 +89,6 @@ export function ReservationInfoCard({
   const shouldDisplayAccessCode = accessCodeData?.reservation?.pindoraInfo?.accessCodeIsActive;
 
   const { beginsAt, endsAt } = reservation || {};
-  // NOTE can be removed after this has been refactored not to be used for PendingReservation
-
   const timeString = capitalize(
     formatDateTimeRange(new Date(beginsAt), new Date(endsAt), {
       locale: getLocalizationLang(i18n.language),

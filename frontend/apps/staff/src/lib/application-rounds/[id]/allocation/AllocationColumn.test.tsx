@@ -21,8 +21,8 @@ import type {
 } from "./modules/applicationRoundAllocation";
 import { SelectedSlotsContextProvider, useSelectedSlots } from "./SelectedSlotsContext";
 
-// The status line counts, so this fake t appends a count where the component passes one. Every other key reads as
-// its own name, the same way the shared test setup does it.
+// The status line counts, so this fake t appends the count when the component passes one.
+// Other keys read as their own name, as in the shared test setup.
 vi.mock("next-i18next/pages", () => ({
   useTranslation: () => ({
     t: (key: string, params?: { count?: number }) => (params?.count == null ? key : `${key}:${params.count}`),

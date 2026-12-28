@@ -19,7 +19,6 @@ import {
   formatApiTimeUnsafe,
 } from "./formatting";
 
-// Mock translation function
 const mockT = ((key: string) => key) as TFunction;
 
 describe("formatting", () => {
@@ -252,7 +251,7 @@ describe("formatting", () => {
       const end = new Date("2023-12-25T15:00:00");
       const result = formatDateRange(start, end, {});
       expect(result).toContain("25.12.2023");
-      expect(result).not.toContain("–"); // Should not have range separator for same day
+      expect(result).not.toContain("–");
     });
 
     it("formats multi-day range", () => {
@@ -362,7 +361,7 @@ describe("formatting", () => {
 
     it("handles zero duration", () => {
       const result = formatDuration(mockT, {});
-      expect(result).toBe("common:abbreviations:minute"); // 0 min
+      expect(result).toBe("common:abbreviations:minute");
     });
 
     it("uses unabbreviated format", () => {

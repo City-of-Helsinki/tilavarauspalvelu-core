@@ -28,13 +28,13 @@ const ActionButtons = styled(Dialog.ActionButtons)`
 `;
 
 type ReturnAllowedState =
-  // state selection
+  // The user chooses one of these.
   | "refund"
   | "no-refund"
   | "not-decided"
-  // invalid type (i.e. multi reservation)
+  // The order cannot be refunded, for example because it is not paid.
   | "not-allowed"
-  // no refunds
+  // There is nothing to refund.
   | "free"
   | "already-refunded";
 

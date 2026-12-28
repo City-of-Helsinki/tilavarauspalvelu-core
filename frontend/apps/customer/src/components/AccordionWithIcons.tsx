@@ -78,7 +78,7 @@ const IconLabel = styled(Flex).attrs({
   $alignItems: "center",
   $direction: "row",
 })`
-  /* truncate the first child span while not touch the postfix */
+  /* Truncate the label text, but keep the last span at full width */
   min-width: 0;
   max-width: 100%;
   span {
@@ -101,10 +101,7 @@ const ToggleButton = styled.button`
   ${toggleButtonCss}
 `;
 
-/// Stylistically different from regular Accordion
-/// Regular accordion uses the card title as a button to open/close the card
-/// and has no options for other content inside the accordion.
-/// Includes internal state
+/// Unlike Accordion, the heading is not the toggle button, and the closed card can show other content.
 export function AccordionWithIcons({
   heading,
   headingLevel = 2,
@@ -150,7 +147,7 @@ export function AccordionWithIcons({
         <ButtonListWrapper>
           <ToggleButton
             onClick={handleToggle}
-            // we are hiding the text on mobile
+            // The text is hidden on mobile, so the button needs its own name
             aria-label={isOpen ? t("common:close") : t("common:show")}
           >
             {isOpen ? <IconAngleUp aria-hidden /> : <IconAngleDown aria-hidden />}

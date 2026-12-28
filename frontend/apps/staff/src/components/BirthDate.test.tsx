@@ -129,7 +129,6 @@ describe("BirthDate", () => {
     expect(screen.getByText("XX.XX.XXXX")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /show/i }));
-    // Date should not be masked anymore - just verify the mask is gone
     expect(screen.queryByText("XX.XX.XXXX")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /hide/i }));
@@ -157,7 +156,6 @@ describe("BirthDate", () => {
     expect(screen.getByText("XX.XX.XXXX")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /show/i }));
-    // Date should not be masked anymore
     expect(screen.queryByText("XX.XX.XXXX")).not.toBeInTheDocument();
   });
 

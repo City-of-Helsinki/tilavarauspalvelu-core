@@ -794,9 +794,8 @@ describe("WeeklyPatternCalendar in select mode", () => {
     expect(last).not.toHaveAttribute("data-selection-start");
   });
 
-  // Every offset of the frame has to be a length. A browser drops the whole box shadow when one of them is not,
-  // and then only the cell that sets its own value keeps a frame. jsdom does not check a length, so this test
-  // reads the offsets instead and fails if any of them loses its unit.
+  // A browser drops the whole box shadow when one offset is not a length. jsdom does not check this, so the test
+  // reads the offsets.
   test("every cell of the Selection keeps all four shadows of the frame", () => {
     render(<SelectHarness initialSelection={monday(480, 570)} />);
 

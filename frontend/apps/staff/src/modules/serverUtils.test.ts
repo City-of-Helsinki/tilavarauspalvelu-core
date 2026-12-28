@@ -46,7 +46,6 @@ describe("serverUtils", () => {
 
   describe("getCommonServerSideProps", () => {
     beforeEach(() => {
-      // Mock the env module
       vi.doMock("@/env.mjs", () => ({
         env: {
           TILAVARAUS_API_URL: "https://api.example.com",

@@ -82,7 +82,7 @@ function equipmentFilterFunc(n: EquipmentFieldsFragment, category: string): bool
   return category === "Muu" && !equipmentCategoryOrder.some((order) => order === n.category.nameFi);
 }
 
-// Why are we doing complex frontend sorting? and always in finnish?
+// Sorts by the Finnish name in each category, in all languages.
 export function getEquipmentList(
   equipments: Readonly<EquipmentFieldsFragment[]>,
   lang: LocalizationLanguages
@@ -102,29 +102,25 @@ export function getEquipmentList(
   return sortedEquipment.map((n) => getTranslation(n, "name", lang));
 }
 
-/// Returns true if the given time is 'inside' the time span
-/// inside in this case means it's either the same day or the time span is multiple days
+/// True if the date is on the start day of the time span, or between its start and end.
 export function isInTimeSpan(date: Date, timeSpan: NonNullable<ReservationUnitNode["reservableTimeSpans"]>[0]) {
   const { startDatetime, endDatetime } = timeSpan ?? {};
 
   if (!startDatetime || !endDatetime) return false;
   const startDate = new Date(startDatetime);
   const endDate = new Date(endDatetime);
-  // either we have per day open time, or we have a span of multiple days
-  // another option would be to move the starting time to 00:00
   if (isSameDay(date, startDate)) return true;
   if (isBefore(date, startDate)) return false;
   if (isAfter(date, endDate)) return false;
   return true;
 }
 
-/// Generate a list of intervals for a day
 export function getDayIntervals(
   startTime: { h: number; m: number },
   endTime: { h: number; m: number },
   interval: ReservationStartInterval
 ): Array<{ h: number; m: number }> {
-  // normalize end time to allow comparison
+  // An end of 00:00 means the end of the day.
   const nEnd = endTime.h === 0 && endTime.m === 0 ? { h: 23, m: 59 } : endTime;
   const iMins = getIntervalMinutes(interval);
 
@@ -136,7 +132,7 @@ export function getDayIntervals(
 
   const intervals: Array<{ h: number; m: number }> = [];
   for (let i = startMins; i < endMins; i += iMins) {
-    // don't allow interval overflow but handle 0:00 as 23:59
+    // An interval cannot go past the end. The + 1 lets an end of 23:59 work as 00:00.
     if (i + iMins > endMins + 1) {
       break;
     }
@@ -158,8 +154,7 @@ export type GetPossibleTimesForDayProps = {
   date: Readonly<Date>;
 } & PossibleTimesCommonProps;
 
-// Returns an timeslot array (in HH:mm format) with the time-slots that are
-// available for reservation on the given date
+// The reservable start times of the day, in HH:mm format.
 export function getPossibleTimesForDay({
   reservableTimes,
   date,
@@ -229,7 +224,6 @@ export type LastPossibleReservationDateProps = Pick<
   "reservationsMaxDaysBefore" | "reservableTimeSpans" | "reservationEndsAt"
 >;
 
-// Returns the last possible reservation date for the given reservation unit
 export function getLastPossibleReservationDate(reservationUnit: LastPossibleReservationDateProps): Date | null {
   if (!reservationUnit) {
     return null;
@@ -244,7 +238,6 @@ export function getLastPossibleReservationDate(reservationUnit: LastPossibleRese
       ? addDays(new Date(), reservationsMaxDaysBefore)
       : undefined;
   const reservationUnitNotReservable = reservationEndsAt ? new Date(reservationEndsAt) : undefined;
-  // Why does this return now instead of null if there are no reservableTimeSpans?
   const endDateTime = reservableTimeSpans.at(-1)?.endDatetime ?? undefined;
   const lastOpeningDate = endDateTime ? new Date(endDateTime) : new Date();
   return dayMin([reservationUnitNotReservable, lastPossibleReservationDate, lastOpeningDate]) ?? null;
@@ -268,7 +261,6 @@ export type AvailableTimesProps = {
   fromStartOfDay?: boolean;
 };
 
-// Returns an array of available times for the given duration and day
 function getAvailableTimesForDay({
   start,
   duration,
@@ -314,7 +306,6 @@ function getAvailableTimesForDay({
     .filter((n): n is NonNullable<typeof n> => n != null);
 }
 
-// Returns the next available time, after the given time (Date object)
 export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
   const { start, reservationUnit, reservableTimes } = props;
   if (reservationUnit == null) {
@@ -325,8 +316,7 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
   const minReservationDate = addDays(new Date(), reservationsMinDaysBefore ?? 0);
   const possibleEndDay = getLastPossibleReservationDate(reservationUnit);
   const endDay = possibleEndDay ? addDays(possibleEndDay, 1) : undefined;
-  // NOTE there is still a case where application rounds have a hole but there are no reservable times
-  // this is not a real use case but technically possible
+  // A gap between application rounds with no reservable times is not handled. It does not occur in real data.
   const openAfterRound: Date | undefined = props.activeApplicationRounds.reduce<Date | undefined>((acc, round) => {
     if (round.reservationPeriodEndDate == null) {
       return acc;
@@ -387,7 +377,7 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
   const intervalStart = interval?.start;
   const startDay = dayMax([intervalStart, minDay]) ?? minDay;
 
-  // 2 years is the absolute maximum, use max days before as a performance optimization
+  // Search at most 2 years ahead. A max days before value makes the search shorter.
   const MAX_DAYS = 2 * 365;
   const maxDaysBefore = reservationsMaxDaysBefore ?? 0;
   const maxDays = maxDaysBefore > 0 ? maxDaysBefore : MAX_DAYS;
@@ -395,7 +385,7 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
   // Find the first possible time for that day, continue for each day until we find one
   for (let i = 0; i < maxDays; i++) {
     const singleDay = addDays(startDay, i);
-    // have to run this complex check to remove already reserved times
+    // This check removes the times that are already reserved.
     const availableTimesForDay = getAvailableTimesForDay({
       ...props,
       start: singleDay,
@@ -459,7 +449,6 @@ export type NotReservableFieldsFragmentNarrow = Omit<
   | "minPersons"
 >;
 
-// Why doesn't this check reservationEndsAt?
 function getNotReservableReason(reservationUnit: NotReservableFieldsFragmentNarrow): string | null {
   const {
     minReservationDuration,
@@ -481,7 +470,7 @@ function getNotReservableReason(reservationUnit: NotReservableFieldsFragmentNarr
   if (!hasReservableTimes) {
     return "reservationUnit has no reservable times";
   }
-  // null -> no limit
+  // No reservationBeginsAt means no limit.
   if (resBegins != null && resBegins > new Date()) {
     return "reservationUnit reservation begins in future";
   }
@@ -509,7 +498,6 @@ export function getReservationUnitAccessPeriods(
     nextEndDate: Date | null;
     array: AccessTypeDurationsExtended[];
   };
-  // map the access type periods to a list of objects with the begin and end dates in Date format
   const accessTypeDurationDates = filterNonNullable(
     accessTypes.map((aT) => {
       const begin = parseApiDate(aT.beginDate);

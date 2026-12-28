@@ -31,7 +31,6 @@ export type CollisionInterval = {
   reservationSeriesPk?: number;
 };
 
-/// @brief Check if two intervals collide
 export function doesIntervalCollide(a: CollisionInterval, b: CollisionInterval): boolean {
   const aEndBuffer = Math.max(a.buffers.after, b.buffers.before);
   const bEndBuffer = Math.max(a.buffers.before, b.buffers.after);
@@ -53,11 +52,7 @@ export function getBufferTime(
   return buffer ?? 0;
 }
 
-/// @brief Create a collision interval from a reservation
-/// @param x Reservation
-/// @param comparisonReservationType the type of the reservation that is being compared to
-/// @return Interval
-/// @desc Special handling for Blocked reservations since they don't collide with buffers.
+/// Blocked reservations do not collide with buffers, so they keep their own type for the buffer times.
 export function reservationToInterval(
   x: Pick<
     CalendarReservationFragment,
@@ -81,8 +76,8 @@ export function reservationToInterval(
   };
 }
 
-// NOTE: because we are combining two queries here we need to manually define the type
-// this is type safe because this is gonna type error if the endpoints change
+// The type is written by hand, because it combines two queries.
+// It fails the type check if the queries change.
 type AffectedReservations = {
   reservationUnit: Readonly<{
     reservations: ReadonlyArray<CombineAffectedReservationsFragment> | null;
@@ -114,7 +109,6 @@ export function combineAffectingReservations<T extends AffectedReservations>(
     return [];
   }
 
-  // NOTE we could use a regular concat here (we only have single reservationUnit here)
   const affectingReservations = filterNonNullable(data.affectingReservations).filter((y) =>
     isAffecting(y, reservationUnitPk)
   );
@@ -183,10 +177,7 @@ export function isApplicationRoundInProgress(
   );
 }
 
-/// @brief Normalize the interval to 15 or 30 minutes
-/// @param interval
-/// @return Normalized interval
-/// @desc reservations made in the admin ui don't follow the customer interval rules
+/// Reservations made in the staff UI do not follow the customer interval rules, so only 15 or 30 minutes are used.
 export function getNormalizedInterval(interval: Maybe<ReservationStartInterval> | undefined) {
   return interval === ReservationStartInterval.Interval_15Minutes
     ? ReservationStartInterval.Interval_15Minutes

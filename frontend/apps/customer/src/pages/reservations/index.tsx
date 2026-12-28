@@ -56,7 +56,7 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
       orderBy:
         tab === "upcoming" ? [ReservationOrderingChoices.BeginsAtAsc] : [ReservationOrderingChoices.BeginsAtDesc],
       user: currentUser?.pk ?? 0,
-      // NOTE today's reservations are always shown in upcoming (even when they are in the past)
+      // Today's reservations are in upcoming, also the ones that have ended.
       beginDate: tab === "upcoming" ? formatApiDate(today) : undefined,
       endDate: tab === "past" ? formatApiDate(addDays(today, -1)) : undefined,
       reservationType: ReservationTypeChoice.Normal,
@@ -72,7 +72,7 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
     }
   }, [routerError, t]);
 
-  // NOTE should never happen since the middleware should redirect
+  // The middleware redirects a user who is not logged in, so this is only a guard.
   if (!isAuthenticated) {
     return <div>{t("common:error.notAuthenticated")}</div>;
   }
@@ -146,10 +146,6 @@ export async function getServerSideProps({ locale }: GetServerSidePropsContext) 
 
 export default Reservations;
 
-// NOTE hard coded NORMAL type so only ment to be used in client ui.
-// reservationType valid values: "normal", "behalf", "staff", "blocked"
-// even though the ReservationsReservationTypeChoices says they are uppercase
-// NOTE bang user ID so this doesn't get abused (don't use it without a user)
 export const LIST_RESERVATIONS = gql`
   query ListReservations(
     $beginDate: Date

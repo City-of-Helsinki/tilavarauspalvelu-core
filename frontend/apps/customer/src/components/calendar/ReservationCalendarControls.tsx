@@ -71,7 +71,6 @@ const Content = styled.div<{ $isAnimated: boolean }>`
       overflow-y: hidden;
     }
   `}
-  /* necessary but not a fan of doing it like this, make a separate component or use html defaults */
   label {
     ${fontMedium};
   }

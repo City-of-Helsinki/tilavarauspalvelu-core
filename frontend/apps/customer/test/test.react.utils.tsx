@@ -12,9 +12,8 @@ export function MockedGraphQLProvider({
   return (
     <MockedProvider
       mocks={mocks}
-      // Have to cache bypass (setting cache to InMemoryCache is not enough)
-      // NOTE if copying this approach any override in the query will take precedence
-      // so for query specific fetchPolicies an alternative approach to cache is required
+      // Bypass the cache, because an InMemoryCache alone is not enough.
+      // A fetchPolicy that a query sets overrides these defaults.
       defaultOptions={{
         watchQuery: { fetchPolicy: "no-cache" },
         query: { fetchPolicy: "no-cache" },

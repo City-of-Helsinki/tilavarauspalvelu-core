@@ -10,8 +10,8 @@ import { getTranslatedError } from "@/modules/helpers";
 const DateRangeFilterWrapper = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  {/* Reserve room for label with no text so that the inputs are shown in the same row + avoid double border between
-   the inputs */}
+
+  /* Reserve room for the empty label, so that the inputs show in one row. Remove the double border between them. */
   [class*="DateInput-module_wrapper"]:nth-child(2) {
     [class*="TextInput-module_inputWrapper"] {
       margin-top: 28px;

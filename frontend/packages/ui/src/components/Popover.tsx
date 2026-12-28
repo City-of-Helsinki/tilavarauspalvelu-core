@@ -25,15 +25,11 @@ type PopoverProps = Readonly<{
   renderTrigger: (props: PopoverTriggerProps, isOpen: boolean) => React.ReactNode;
   /// Content of the popover. Use the function form to close the popover from the content.
   children: React.ReactNode | ((close: () => void) => React.ReactNode);
-  /// Which edge of the trigger the panel aligns to
   align?: "start" | "end";
 }>;
 
-/// Button that opens a panel below it (or above it if there is no space below).
-/// The panel is rendered in document.body with a fixed position,
-/// so containers with overflow do not clip it and tables do not grow because of it.
-/// The panel closes on Escape, on a click outside it, and when the page scrolls or resizes.
-/// Focus moves into the panel when it opens and goes back to the trigger when it closes.
+/// A button that opens a panel below it, or above it when there is no space below.
+/// The panel is in document.body with a fixed position, so overflow does not clip it and tables do not grow.
 export function Popover({ renderTrigger, children, align = "start" }: PopoverProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);

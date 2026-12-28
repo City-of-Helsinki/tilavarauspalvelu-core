@@ -31,7 +31,6 @@ export function ApplicationDataLoader({ applicationRoundPk }: ApplicationDataLoa
       textSearch: textFilter,
       unit: unitFilter,
       unitGroup: unitGroupFilter,
-      // Hack for the old graphql API
       status: applicationStatusFilter ?? [],
       applicantType: applicantTypeFilter,
     },

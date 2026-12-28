@@ -1,6 +1,4 @@
-// This file configures the initialization of Sentry on the client.
-// The added config here will be used whenever a users loads a page in their browser.
-// https://docs.sentry.io/platforms/javascript/guides/nextjs/
+// Sentry setup for the browser. See https://docs.sentry.io/platforms/javascript/guides/nextjs/
 import { thirdPartyErrorFilterIntegration } from "@sentry/core";
 import * as Sentry from "@sentry/nextjs";
 import { captureRouterTransitionStart } from "@sentry/nextjs";

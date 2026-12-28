@@ -167,8 +167,7 @@ function createMockWithMissingField({
   };
 }
 
-// We need to filter out the reserveeType field from the supported fields, to have it not be tested for being rendered
+// Leave out reserveeType, so that the tests do not expect it to render
 function getFilteredSupportedFields(type: ReserveeType | "reservation" = "reservation") {
-  //: Omit<ReturnType<typeof createSupportedFieldsMock>, "reserveeType"> {
   return createSupportedFieldsMock(type).filter((field) => field !== "reserveeType");
 }

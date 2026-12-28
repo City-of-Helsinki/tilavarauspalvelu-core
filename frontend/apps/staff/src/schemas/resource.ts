@@ -4,7 +4,7 @@ export const ResourceUpdateSchema = z.object({
   nameFi: z.string().max(80).min(1, { error: "Required" }),
   nameSv: z.string().max(80).nullish(),
   nameEn: z.string().max(80).nullish(),
-  // optional because of types. update mutation requires it, create mutation can't have it
+  // Optional, because the create mutation cannot have it. The update mutation requires it.
   pk: z.number().min(1).optional(),
   space: z.number({ error: "Required" }).min(1, { error: "Required" }),
 });

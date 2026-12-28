@@ -15,9 +15,8 @@ import { getReservationPath } from "@/modules/urls";
 import { createMockReservation, createOptionsMock } from "@test/reservation.mocks";
 import { EditStep1 } from "./EditStep1";
 
-// SummaryGeneralFields/SummaryReserveeFields are already covered by
-// SummaryFields.test.tsx - stub them so this test can focus on EditStep1's
-// own submit/terms-acceptance/navigation logic.
+// SummaryFields.test.tsx covers SummaryGeneralFields and SummaryReserveeFields.
+// Stub them, so this test covers only the submit, terms and navigation logic of EditStep1.
 vi.mock("@/components/reservation", async (importOriginal) => ({
   ...(await importOriginal()),
   SummaryGeneralFields: () => <div data-testid="mock-general-fields" />,

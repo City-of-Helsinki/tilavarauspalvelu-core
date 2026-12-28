@@ -5,14 +5,10 @@ import { InvalidEnvError } from "./errors";
 export type UserTypeChoice = "customer" | "admin";
 export type LocalizationLanguages = "fi" | "sv" | "en";
 
-/// Returns url for graphql endpoint
-/// @param apiUrl - base url for api (hostname typically)
-/// @returns url for graphql endpoint
 export function buildGraphQLUrl(apiUrl: string) {
   return `${apiUrl}${apiUrl.endsWith("/") ? "" : "/"}graphql/`;
 }
 
-/// Works both in the browser and on the server (including middleware)
 export function removeTrailingSlash(url: string): string {
   return url.endsWith("/") ? url.slice(0, -1) : url;
 }
@@ -28,8 +24,6 @@ function getFirstHeaderValue(headers: Headers | IncomingHttpHeaders, name: strin
 /// Only for the server. In the browser use window.location.
 /// The request url on the server has the address that the server listens on, for example "http://0.0.0.0:3000".
 /// A gateway sets the x-forwarded headers. Without a gateway, the Host header has the host that the client used.
-/// @param headers - request headers in the proxy (Headers) or in getServerSideProps (IncomingHttpHeaders)
-/// @param requestProtocol - protocol of the connection to this server, "http" or "https"
 /// The origin does not have the default port of the protocol, for example ":443" for https.
 /// Some clients send "Host: varaamo.hel.fi:443". Django CSRF compares the Referer host and port exactly,
 /// so a Referer with the default port fails with 403.
@@ -91,11 +85,8 @@ export function warnIfLocalApiUrlMissing(): void {
 
 const AUTH_PATH = "/helauth/";
 
-/// Returns href url for sign in dialog when given redirect url as parameter
-/// The url starts with getBrowserApiBaseUrl, so it is a path on the server environments.
-/// @param callBackUrl - url to redirect after successful login
-/// @param originOverride - when behind a gateway on a server the url.origin is incorrect
-/// @returns url to sign in dialog
+/// Returns the url of the sign in dialog. It starts with getBrowserApiBaseUrl, so it is a path on the server environments.
+/// @param originOverride - the client origin, for a server behind a gateway where url.origin is wrong
 export function getSignInUrl({
   callBackUrl,
   language,
@@ -111,7 +102,7 @@ export function getSignInUrl({
   const params = new URLSearchParams();
 
   if (callBackUrl.includes(`/logout`)) {
-    // NOTE this is unsound if the callback url is not a full url but at least it redirects to an error page
+    // new URL throws for a callback url that is not a full url. Then the user sees an error page.
     params.set("next", originOverride ?? new URL(callBackUrl).origin);
     return `${loginUrl}?${params.toString()}`;
   }
@@ -125,7 +116,7 @@ export function getSignInUrl({
   return `${loginUrl}?${params.toString()}`;
 }
 
-/// @return url for logging out. It starts with getBrowserApiBaseUrl.
+/// Returns the logout url. It starts with getBrowserApiBaseUrl.
 export function getSignOutUrl(): string {
   return `${getBrowserApiBaseUrl()}${AUTH_PATH}logout/`;
 }

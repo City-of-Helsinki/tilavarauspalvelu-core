@@ -83,10 +83,8 @@ const APPLICATION_QUERY = `
     }
   }`;
 
-/// Get the current user from the backend
-/// @param req - NextRequest
-/// @param opts - optional parameters for fetching additional data
-/// @returns Promise<number | null> - user id or null if not logged in
+/// Get the current user from the backend, and the reservation or the application if opts has a pk.
+/// Returns null if the user is not logged in.
 async function fetchUserData(
   req: NextRequest,
   opts?: {
@@ -105,7 +103,7 @@ async function fetchUserData(
   const applicationId = opts?.applicationPk != null ? createNodeId("ApplicationNode", opts.applicationPk) : null;
   const reservationId = opts?.reservationPk != null ? createNodeId("ReservationNode", opts.reservationPk) : null;
 
-  // NOTE: need to build queries dynamically because of the optional parameters
+  // Build the query here, because the parameters are optional.
   const params =
     reservationId != null || applicationId != null
       ? `(
@@ -155,7 +153,6 @@ ${applicationId ? "$applicationId: ID!" : ""}
   };
 }
 
-/// Get language code from the url
 function getLocalizationFromUrl(url: URL): LocalizationLanguages {
   // frontpage has no trailing slash
   if (url.pathname.startsWith("/en/") || url.pathname === "/en") {
@@ -167,13 +164,8 @@ function getLocalizationFromUrl(url: URL): LocalizationLanguages {
   return "fi";
 }
 
-/// Save user language to the backend if it has changed
-/// @param req - NextRequest
-/// @param user - user id or null if not logged in
-/// @returns Promise<string | undefined> - the new language or undefined if it hasn't changed
-/// uses the following cookies: sessionid, csrftoken, (language)
-/// only saves the language if the user is logged in
-/// NOTE The responsibility to update the cookie is on the caller (who creates the next request).
+/// Save the language of the url for a logged in user, if it is not the same as the language cookie.
+/// Returns the new language or undefined. The caller must set the language cookie.
 async function maybeSaveUserLanguage(req: NextRequest, user: User | null): Promise<string | undefined> {
   const { cookies } = req;
   const url = new URL(req.url);
@@ -212,10 +204,7 @@ async function maybeSaveUserLanguage(req: NextRequest, user: User | null): Promi
   }
 }
 
-/// Check if the user is logged in and redirect to the sign in page if not
-/// @param req - NextRequest
-/// @param user - user id or null if not logged in
-/// @returns Promise<string | undefined> - the redirect url or null if no redirect is needed
+/// The sign in url if the user is not logged in, or null.
 function getRedirectProtectedRoute(req: NextRequest, user: User | null): string | null {
   if (user == null) {
     const url = getClientUrl(req);
@@ -229,22 +218,12 @@ function getRedirectProtectedRoute(req: NextRequest, user: User | null): string 
   return null;
 }
 
-// Run the middleware only on paths that require authentication
-// NOTE don't define nested routes, only single word top level routes are supported
-// refactor the matcher or fix the underlining matcher issue in nextjs
-// matcher syntax: /hard-path/:path* -> /hard-path/anything
-// our syntax: hard-path
-const RESERVATION_ROUTES = [
-  "reservation", //:path*',
-  "reservations", //:path*',
-];
-const APPLICATION_ROUTES = [
-  "applications", //:path*',
-  "application", //:path*',
-];
+// The paths that require authentication. A route is one path segment, such as "reservations".
+// Nested routes are not supported.
+const RESERVATION_ROUTES = ["reservation", "reservations"];
+const APPLICATION_ROUTES = ["applications", "application"];
 const AUTHENTICATED_ROUTES = [...RESERVATION_ROUTES, ...APPLICATION_ROUTES, "success"];
 
-// url matcher that is very specific to our case
 function doesUrlMatch(url: string, route: string) {
   const ref: string[] = url.split("/");
   return ref.includes(route);
@@ -272,7 +251,7 @@ async function handleRequest(req: NextRequest) {
     if (isLinkPreviewBot(req)) {
       return linkPreviewResponse(req, "Tilavarauspalvelu");
     }
-    // block infinite redirect loop (there is no graceful way to handle this)
+    // Stop an infinite redirect loop.
     if (req.url.includes("redirect_to")) {
       logError(`Middleware: Infinite redirect loop detected at ${req.url}`);
       return NextResponse.next();
@@ -310,7 +289,6 @@ async function handleRequest(req: NextRequest) {
 
   const langPrefix = getLangPrefix(url);
 
-  // Fallback all query errors to 503 page
   try {
     const data = await fetchUserData(req, options);
 
@@ -324,7 +302,7 @@ async function handleRequest(req: NextRequest) {
     // listing page has no reservation data
     const checkReservationPage = url.pathname.match(reservationsPath);
     if (data?.reservation != null && checkReservationPage) {
-      // type can be null for regular users
+      // The state is null when the user has no access to the reservation.
       if (data.reservation.state == null) {
         return NextResponse.error();
       }
@@ -337,7 +315,7 @@ async function handleRequest(req: NextRequest) {
         );
         return NextResponse.redirect(redirectUrl);
       }
-      // Because we use url rewrite for Seasonal we have to allow both here (and do per page SSR checks instead)
+      // A url rewrite serves Seasonal reservations, so allow both here. The pages check the type on the server.
       if (
         data.reservation.type != null &&
         data.reservation.type !== ReservationTypeChoice.Normal &&
@@ -369,8 +347,7 @@ async function handleRequest(req: NextRequest) {
     return NextResponse.next();
   } catch (err) {
     logError(err);
-    // NOTE all backend errors will return the 503 page
-    // if the middleware request fails there is no way to recover
+    // Show the 503 page for all backend errors. The middleware cannot recover from them.
     const rewriteUrl = new URL(`${langPrefix}/503`, req.url);
     return NextResponse.rewrite(rewriteUrl);
   }
@@ -381,7 +358,5 @@ async function handleRequest(req: NextRequest) {
 export const proxy = Sentry.wrapMiddlewareWithSentry(handleRequest);
 
 export const config = {
-  /* i18n locale router and middleware have a bug in nextjs, matcher breaks the router
-  matcher: undefined
-  */
+  // No matcher. A matcher breaks the i18n locale router of Next.js.
 };

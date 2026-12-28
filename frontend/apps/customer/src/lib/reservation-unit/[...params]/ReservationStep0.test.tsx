@@ -10,9 +10,8 @@ import { getReservationInProgressPath, getReservationUnitPath } from "@/modules/
 import { createMockReservation, createOptionsMock } from "@test/reservation.mocks";
 import { ReservationStep0 } from "./ReservationStep0";
 
-// The general/reservee form sections render the full metadata-set driven UI
-// (heavy, already covered by their own tests) - stub them so this test can
-// focus on ReservationStep0's own submit/transform/navigation logic.
+// The general and reservee form sections are heavy and have their own tests. Stub them, so that this test
+// covers only the submit, transform and navigation logic of ReservationStep0.
 vi.mock("@ui/components/reservation-form", () => ({
   ReservationFormGeneralSection: () => <div data-testid="mock-general-section" />,
   ReservationFormReserveeSection: () => <div data-testid="mock-reservee-section" />,

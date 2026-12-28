@@ -13,10 +13,8 @@ import type { PendingReservationFormType } from "@/modules/schemas/reservationUn
 import { createMockReservation, createReservationPriceQueryMock } from "@test/reservation.mocks";
 import { EditStep0 } from "./EditStep0";
 
-// Heavy calendar/quick-reservation UI + polling hook are covered elsewhere -
-// stub them so this test can focus on EditStep0's own submitReservation
-// orchestration logic (early-return/throw branches chaining already-tested
-// pure functions).
+// Other tests cover the calendar UI, the quick reservation UI and the polling hook.
+// Stub them, so this test covers only the submitReservation logic of EditStep0.
 vi.mock("@/components/QuickReservation", () => ({
   QuickReservation: () => <div data-testid="mock-quick-reservation" />,
 }));
@@ -91,9 +89,8 @@ function Wrapper({
     mode: "onChange",
     resolver: zodResolver(PendingReservationFormSchema),
   });
-  // The real form is dirtied by interacting with the (here stubbed) date/time
-  // pickers - mark it dirty directly so the continue button reflects the
-  // (mocked) focusSlot state instead of always being disabled.
+  // The stubbed date and time pickers cannot make the form dirty. Make it dirty here,
+  // so the continue button follows the mocked focusSlot and is not always disabled.
   useEffect(() => {
     const currentDuration = reservationForm.getValues("duration");
     reservationForm.setValue("duration", currentDuration + 30, { shouldDirty: true });
@@ -123,7 +120,7 @@ beforeEach(() => {
   mockIsRangeReservable.mockReset();
   mockIsReservationEditable.mockReset();
   mockErrorToast.mockReset();
-  // sensible defaults, overridden per test
+  // Defaults that a test can override.
   mockConvertFormToFocustimeSlot.mockReturnValue({
     isReservable: true,
     start: SLOT_START,
@@ -203,8 +200,7 @@ describe("EditStep0", () => {
     const nextStep = vi.fn();
     customRender({ nextStep });
 
-    // the button is disabled based on the same (mocked) focusSlot, so
-    // submit the underlying form directly to exercise submitReservation
+    // The mocked focusSlot also disables the button, so submit the form directly.
     const form = screen.getByTestId("reservation__button--continue").closest("form");
     expect(form).toBeInTheDocument();
     form?.requestSubmit();

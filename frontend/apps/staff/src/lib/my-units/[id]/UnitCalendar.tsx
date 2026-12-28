@@ -88,19 +88,8 @@ const rowCommonCss = css`
   border-left: 2px solid transparent;
 `;
 
-// NOTE sticky times
-// Decided: the container has a fixed height and both overflows, the times are sticky and the content is scrollable.
-//
-// What doesn't work:
-// 1. Sticky doesn't work with overflow-x (so naive approach of adding CSS sticky to the times doesn't work).
-// 2. Tracking the position with JS becomes too complicated and has other issues
-//  - would have to calculate the absolute position from the whole tree
-//  - if there is layout (or size) change that doesn't affect this component directly, there is no way to know.
-// 3. Setting CSS top from scrollY with absolute position, animation lags when user scrolls.
-//
-// Other options:
-// 1. Dynamically set an absolute size for the table and use CSS sticky (no vertical scroll because the container matches the content size).
-// 2. Use absolute position for the header and set it in JS (crude) (set element position, not CSS top).
+// The container has a fixed height and scrolls in both directions, so that the times can be sticky.
+// CSS sticky does not work in a container that only scrolls horizontally.
 const HeadingRow = styled.div`
   background: var(--color-white);
   position: sticky;
@@ -228,8 +217,8 @@ type RowCellsProps = Readonly<{
 }>;
 
 function getIsCellClosed(offset: number, reservableTimeSpans: TimeSpanType[], selectedDate: Date): boolean {
-  // Use date from the first reservable time span instead of `date` to prevent flickering when day is changed, which
-  // causes an API request and `reservableTimeSpans` contains `previousData`, but `selectedDate` has already changed
+  // Take the date from the first reservable time span. While a new day loads, `reservableTimeSpans` still holds the
+  // previous day, and `selectedDate` alone would make the cells flicker.
   const reservableStartTimeDate = reservableTimeSpans[0]?.start ?? selectedDate;
 
   const isOpen = reservableTimeSpans.some((span) => {
@@ -241,8 +230,6 @@ function getIsCellClosed(offset: number, reservableTimeSpans: TimeSpanType[], se
     const cellStart = setMinutes(setHours(reservableStartTimeDate, cellHours), cellMinutes);
     const cellEnd = addMinutes(cellStart, 30);
 
-    // Cell is open, if it overlaps with any reservable time span
-    // i.e. if the cell start is after the span end or the cell end is before the span start
     return isCellOverlappingSpan(cellStart, cellEnd, span.start, span.end);
   });
 
@@ -481,8 +468,7 @@ function scrollCalendarToCurrentTime(ref: React.RefObject<HTMLDivElement | null>
   const now = new Date();
   const cellToScroll = isToday(date) ? Math.min(now.getHours(), 24) : Math.min(FIRST_HOUR, 24);
   const firstElementOfHeader = calendarEl.querySelector(`.calendar-header > div:nth-of-type(${cellToScroll})`);
-  // horizontal scroll the calendar element
-  // NOTE Don't use scrollIntoView because it changes focus on Chrome
+  // Do not use scrollIntoView, because it changes the focus on Chrome.
   if (firstElementOfHeader && calendarEl.parentElement) {
     const elementPos = firstElementOfHeader.getBoundingClientRect().left;
     // move a bit backwards to handle row title on mobile

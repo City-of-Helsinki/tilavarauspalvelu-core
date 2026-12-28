@@ -108,7 +108,7 @@ function ApplicationSectionInner({
     return undefined;
   };
 
-  // convert from minutes to seconds (search page uses minutes, this uses seconds)
+  // The search page uses minutes, this form uses seconds
   const durationOptions = getDurationOptions(t).map((x) => ({
     label: x.label,
     value: x.value * 60,
@@ -386,7 +386,7 @@ export function ApplicationSectionPage1(props: ApplicationSectionPage1Props): Re
       open={shouldRenderInner}
       heading={eventName || t("application:Page1.defaultSectionName")}
     >
-      {/* Accordion doesn't remove from DOM on hide, but this is too slow if it's visible */}
+      {/* Accordion keeps hidden content in the DOM. This content is slow, so render it only when open. */}
       {shouldRenderInner && <ApplicationSectionInner {...props} />}
     </Accordion>
   );

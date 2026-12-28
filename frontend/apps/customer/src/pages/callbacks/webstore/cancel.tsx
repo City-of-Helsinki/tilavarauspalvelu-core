@@ -14,7 +14,7 @@ import { createApolloClient } from "@/modules/apolloClient";
 import { getReservationByOrderUuid } from "@/modules/serverUtils";
 import { getReservationPath, reservationsPrefix } from "@/modules/urls";
 
-// This is the callback page from webstore if user cancels the order
+// The webstore sends the user here when the user cancels the order.
 function Cancel({ state }: CancelProps): React.ReactElement {
   const { t } = useTranslation();
   const routes = [

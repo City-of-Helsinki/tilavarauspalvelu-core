@@ -4,8 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 async function withMockedEnv(env: Record<string, any>, fn: (utils: any) => Promise<void>) {
   vi.resetModules();
   vi.doMock("../env.mjs", () => ({ env }));
-  // Dynamic import is required here because vi.doMock only affects modules that are imported after the mock is set up.
-  // This ensures each test gets a fresh version of baseUtils using the current mocked environment variables.
+  // vi.doMock affects only modules imported after it, so import baseUtils here with the current mocked env.
   const utils = await import("./baseUtils");
   await fn(utils);
 }

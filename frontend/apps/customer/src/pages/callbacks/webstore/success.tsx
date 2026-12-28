@@ -13,8 +13,8 @@ import { getWebstoreSuccessRedirectUrl } from "@/modules/reservation";
 import { getReservationByOrderUuid } from "@/modules/serverUtils";
 import { getReservationPath } from "@/modules/urls";
 
-// This is webstore callback page for successful payments
-// this can't be tied to a reservationPk because webstore doesn't have that information
+// The webstore sends the user here after a successful payment.
+// The webstore does not know the reservation pk, so the page finds the reservation by the order id.
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale, query } = ctx;
 
@@ -24,7 +24,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   }
 
   const apolloClient = createApolloClient(ctx);
-  // The reservation exists already if the orderUuid is valid
+  // The reservation exists already if the order id is valid.
   const reservation = await getReservationByOrderUuid(apolloClient, orderId);
   if (reservation == null) {
     return NOT_FOUND_SSR_VALUE;
@@ -55,11 +55,9 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
-/// Show loading page if the reservation is still waiting for payment
-/// assuming the user landed here correctly from the webstore callback
-/// the reservation is paid and confirmed but our backend hasn't updated the state yet
+/// Shows a loading page until the backend gets the payment webhook.
+/// The reservation is paid, but the backend has not updated its state yet.
 export default function Page({ reservation }: PageProps): React.ReactElement {
-  // is there a point where we stop polling and return an error to the user?
   const { data, stopPolling } = useReservationStateQuery({
     variables: {
       id: reservation.id,

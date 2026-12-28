@@ -9,13 +9,8 @@ function validSort(keys: string[], sort: string | null): boolean {
   return keys.includes(cleanSort);
 }
 
-/// store sorting order in orderBy query param
-/// @param validSortKeys - list of valid sort keys
-/// @returns [orderBy, handleSortChanged]
-/// supports single sort keys (e.g. pk) or combined keys (e.g. application_id,pk), one at a time
-/// matching keys are updated to be reversed (e.g. pk -> -pk)
-/// new keys replace existing keys (e.g. pk -> application_id)
-/// all state is stored in the URL only
+/// Keeps one sort key in the orderBy search param. A key is one field (pk) or combined fields (application_id,pk).
+/// The current key again reverses the order (pk -> -pk). A new key replaces the old one.
 export function useSort(validSortKeys: string[]): [string | null, (field: string) => void] {
   const searchParams = useSearchParams();
   const setParams = useSetSearchParams();
@@ -23,7 +18,6 @@ export function useSort(validSortKeys: string[]): [string | null, (field: string
   const sort = searchParams.get("orderBy");
   const orderBy = validSort(validSortKeys, sort) ? sort : null;
 
-  // Only supports a single sort key
   const handleSortChanged: (field: string) => Promise<void> = async (field) => {
     const params = new URLSearchParams(searchParams);
     if (field === orderBy) {

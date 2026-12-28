@@ -19,8 +19,8 @@ type ReservationSeriesViewProps = Readonly<{
   onSelect?: (selected: number) => void;
   onChange?: () => Promise<unknown>;
   onReservationUpdated?: () => Promise<unknown>;
-  // optional reservation to copy when creating a new reservation (e.g. one reservation from that series)
-  // contains a lot more information than the ReservationSeriesQuery
+  // A reservation to copy for a new reservation, for example one from this series.
+  // It has much more data than the ReservationSeriesQuery.
   reservationToCopy?: ReservationToCopyFragment;
 }>;
 

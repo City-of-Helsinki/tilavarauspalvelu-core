@@ -65,7 +65,7 @@ const filterOrder = [
   "accessTypes",
 ] as const;
 const multiSelectFilters = ["units", "reservationUnitTypes", "intendedUses", "equipments", "accessTypes"] as const;
-// we don't want to show "showOnlyReservable" as a FilterTag, as it has its own checkbox in the form
+// "showOnlyReservable" has its own checkbox in the form, so it is not a FilterTag.
 const hideTagList = ["showOnlyReservable", "order", "sort", "ref"];
 
 type SingleSearchFormProps = Readonly<{
@@ -73,7 +73,7 @@ type SingleSearchFormProps = Readonly<{
   isLoading: boolean;
 }>;
 
-// Handle possible number / string comparison
+// The option value can be a number or a string.
 const compFn = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
 
 export function SingleSearchForm({
@@ -144,12 +144,11 @@ export function SingleSearchForm({
   };
 
   const onSearch: SubmitHandler<SingleSearchFormValues> = async (criteria: SingleSearchFormValues) => {
-    // We need to pass all form values, even empty ones, to the search handler
-    // to ensure that all search params are updated/cleared correctly
+    // Pass all form values, also the empty ones, so the handler updates or clears every search param.
     await handleSearch(criteria, { force: true });
   };
 
-  // All fields that are normally initially hidden
+  // Show the optional filters if one of them has a value.
   const showOptionalFilters = !!(
     formValues.timeBegin ||
     formValues.timeEnd ||

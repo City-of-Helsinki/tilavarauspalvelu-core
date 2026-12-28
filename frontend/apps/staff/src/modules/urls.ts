@@ -23,10 +23,7 @@ export function getApplicationRoundUrl(
   return `${APPLICATION_ROUNDS_URL_PREFIX}/${applicationRoundId}/${page}`;
 }
 
-/// @param pk is the primary key of the reservation
-/// @param includePrefix is for anchor or vanilla js route manipulation
-/// @returns the url for the reservation
-/// Generally never enable includePrefix use react-router-dom link / router instead.
+/// Use includePrefix only for an anchor or a plain JS route change. Prefer the Next.js router or Link.
 export function getReservationUrl(
   pk: Maybe<number> | undefined,
   { includePrefix = false }: Readonly<{ includePrefix?: boolean }> = {}

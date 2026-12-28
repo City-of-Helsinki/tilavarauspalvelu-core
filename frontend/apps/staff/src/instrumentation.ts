@@ -3,9 +3,7 @@ import { warnIfLocalApiUrlMissing } from "@ui/modules/urlBuilder";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    // NOTE A Sentry tunnel request (tunnelRoute) adds 12 close listeners to one ServerResponse.
-    // Next.js, its proxy for the rewrite (httpxy) and the Sentry SDK each add their own.
-    // This is not a leak. The count is fixed per response.
+    // A Sentry tunnel request adds a fixed 12 close listeners to one ServerResponse. This is not a leak.
     // With the default limit of 10, Node.js logs a MaxListenersExceededWarning for each tunnel request.
     // Remove this if the tunnel moves out of Next.js or the listener count goes down.
     const { default: events } = await import("node:events");

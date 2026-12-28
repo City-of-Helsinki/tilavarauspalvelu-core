@@ -90,7 +90,7 @@ export function ApprovalButtons({
 
   const endTime = new Date(reservation.endsAt);
 
-  /* For now editing recurring is disabled (not implemented) */
+  /* Editing a reservation of a series is not implemented */
   const isAllowedToModify = !reservation.reservationSeries && isPossibleToEdit(state, endTime);
 
   return (

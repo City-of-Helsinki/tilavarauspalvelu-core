@@ -59,20 +59,8 @@ type RunErrorTooltipProps = Readonly<{
 }>;
 
 /**
- * Shows why a run is invalid, above the run (or below it when there is no room above).
- *
- * When the grid has scrolled part of the run out of sight, the tooltip points at the part that can still be seen
- * instead of an end that can't. When neither end can be seen, it points at the active cell. It always stays inside the
- * window.
- *
- * Rendered in document.body with a fixed position, like Popover, because the grid scrolls sideways: overflow-x makes
- * the scroller clip in both directions, so a tooltip inside it would be cut off at the top of the grid.
- *
- * Hidden from assistive technology. The reason is already part of every cell's accessible name in the run, which is
- * announced reliably while moving in the grid, unlike a description.
- *
- * WCAG 1.4.13: Escape dismisses it, the pointer can move onto it without it closing, and it stays until the run loses
- * hover and focus.
+ * Shows why a run is invalid. It is in document.body with a fixed position, because overflow-x on the grid scroller
+ * also clips at the top. It is hidden from assistive technology, because each cell of the run has the reason in its name.
  */
 export function RunErrorTooltip({
   root,

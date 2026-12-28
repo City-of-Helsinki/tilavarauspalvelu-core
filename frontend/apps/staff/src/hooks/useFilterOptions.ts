@@ -119,11 +119,11 @@ export function getFilterOptions(
     reserveeTypes,
     orderChoices: orderOptions,
     priorityChoices: priorities,
-    // intendedUses are not used for filter options in admin-ui
+    // The staff UI does not filter by intended use.
     intendedUses: [],
     reservationPurposes,
     ageGroups: ageGroups,
-    // Not used by admin at all, common interface issue
+    // The staff UI has no equipment filter, but the shared type needs the field.
     equipments: [],
   };
 }
@@ -140,10 +140,9 @@ export function useFilterOptions(unitFilter?: number[]): TagOptionsList {
   return getFilterOptions(t, data);
 }
 
-/// Safe (never throw) variant of filter options query
-/// Used to fetch possible options for selects in SSR. Failure is non critical and we never want SSR to have uncaught exceptions.
-/// SSR runs also when the session has expired. Then `unitGroups` gives FILTER_PERMISSION_DENIED.
-/// The page shows the login page in that case, so the error is not sent to Sentry.
+/// Fetches the select options in the SSR. It returns null on a failure, because the options are not critical.
+/// When the session has expired, `unitGroups` gives FILTER_PERMISSION_DENIED.
+/// The page then shows the login page, so that error does not go to Sentry.
 export async function fetchFilterOptionsSafe(
   client: ReturnType<typeof createClient>,
   variables: FilterOptionsQueryVariables = {}

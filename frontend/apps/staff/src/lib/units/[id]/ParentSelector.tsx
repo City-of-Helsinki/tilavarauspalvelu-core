@@ -72,7 +72,7 @@ export function ParentSelector({
 
   const unitSpaces = spacesAsHierarchy(data?.unit, "\u2007");
 
-  // NOTE this handles the first level of children, but deeper hierarchy is not handled
+  // This only removes the direct children. A deeper hierarchy is not handled.
   const opts = unitSpaces
     .filter((space) => selfPk == null || (space.pk !== selfPk && space.parent?.pk !== selfPk))
     .map((space) => ({

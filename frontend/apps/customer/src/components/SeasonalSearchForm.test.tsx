@@ -108,7 +108,6 @@ describe("SeasonalSearchForm", () => {
       const options = { ...constructOptions() };
       options[key] = [];
       const view = customRender({ options });
-      // const view = render(<SeasonalSearchForm {...props} options={options} />);
       const btn = view.getByLabelText(`searchForm:labels.${key}`, {
         selector: "button",
       });

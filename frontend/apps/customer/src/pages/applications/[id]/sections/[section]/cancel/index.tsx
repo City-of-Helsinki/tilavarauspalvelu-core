@@ -47,7 +47,7 @@ function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactEl
       title: t("breadcrumb:application", { id: applicationPk }),
     },
     {
-      // NOTE Don't set slug. It hides the mobile breadcrumb
+      // Do not set slug. It hides the mobile breadcrumb.
       slug: "",
       title: t("reservation:cancel.reservation"),
     },
@@ -170,7 +170,6 @@ function ApplicationSectionInfoCard({
 }: Readonly<{
   applicationSection: ApplicationSectionCancelQuery["applicationSection"];
 }>) {
-  // NOTE assumes that the name of the reservationSeries is copied from applicationSection when it's created
   const name = applicationSection?.name;
   const opts = applicationSection?.reservationUnitOptions;
   const reservationUnits = filterNonNullable(opts?.flatMap((option) => option?.reservationUnit));

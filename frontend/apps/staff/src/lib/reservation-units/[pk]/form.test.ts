@@ -70,8 +70,7 @@ function createPricingQueryData({
   } as unknown as QueryData;
 }
 
-// Non-null array access helper: avoids `!` (banned by lint) while still failing loudly
-// (instead of silently continuing with `undefined`) if the index doesn't exist.
+// Fails at once if the index does not exist. Lint bans the `!` operator.
 function at<T>(arr: T[], index: number): T {
   const item = arr[index];
   if (item == null) {
@@ -80,9 +79,7 @@ function at<T>(arr: T[], index: number): T {
   return item;
 }
 
-// A minimal (but publish-ready) set of values for the schema: names/descriptions in all
-// languages, at least one space, an access type, a reservation unit type and reservation
-// duration bounds that are valid multiples of the (default 15 minute) start interval.
+// The smallest set of values that the schema accepts for publishing.
 function createValidFormValues(overrides: Partial<ReservationUnitEditFormValues> = {}): ReservationUnitEditFormValues {
   const base = convertReservationUnit(undefined);
   // A new price has no choice of paid or free, so choose free for the current price

@@ -39,7 +39,7 @@ import { ReservationCalendarControls } from "../calendar/ReservationCalendarCont
 
 type WeekOptions = "day" | "week" | "month";
 
-// NOTE necessary for mobile touch events
+// Needed for mobile touch events
 function TouchCellWrapper({
   children,
   value,
@@ -151,15 +151,7 @@ function useCalendarEventChange({
         }
       : null;
 
-    return [
-      ...events,
-      ...getEventBuffers([
-        ...evts,
-        // focusSlot has invalid reservations when the slot isn't properly selected
-        // similar check is in calendarEvents
-        ...(pendingReservation != null ? [pendingReservation] : []),
-      ]),
-    ];
+    return [...events, ...getEventBuffers([...evts, ...(pendingReservation != null ? [pendingReservation] : [])])];
   }, [reservationUnit, t, focusSlot, blockingReservations]);
 }
 

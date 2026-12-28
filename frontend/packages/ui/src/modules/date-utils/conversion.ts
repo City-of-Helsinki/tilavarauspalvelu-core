@@ -11,10 +11,6 @@ import type { TimeStruct } from "./types";
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * API/UI date format conversion utilities
- */
-
-/**
  * Converts an API date string (yyyy-MM-dd) to a Date object at local midnight.
  * Use it for a calendar day that the UI shows or sends back, such as a form value.
  * A date has no time zone. The UI formats dates in the local time zone of the browser,
@@ -22,9 +18,6 @@ const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
  * To compare a date with an exact time, such as a reservation slot, use
  * `parseApiDateAsHelsinkiStartOfDay` or `parseApiDateAsHelsinkiEndOfDay` instead.
  * A string with a time component is parsed as an ISO date time.
- * @param date - API date string
- * @returns Date object or null if invalid
- * @example parseApiDate("2023-12-25") // Date object for Dec 25, 2023
  */
 export function parseApiDate(date: string): Date | null {
   if (!date) return null;
@@ -41,8 +34,6 @@ export function parseApiDate(date: string): Date | null {
  * Converts an API date string (yyyy-MM-dd) to the first moment of that day in Helsinki.
  * Use it to compare a date with an exact time, such as a reservation slot.
  * The backend checks these dates in Helsinki, so the result does not depend on the zone of the browser.
- * @param date - API date string
- * @returns Date object or null if invalid
  * @example parseApiDateAsHelsinkiStartOfDay("2026-05-31") // 2026-05-30T21:00:00.000Z
  */
 export function parseApiDateAsHelsinkiStartOfDay(date: string): Date | null {
@@ -53,8 +44,6 @@ export function parseApiDateAsHelsinkiStartOfDay(date: string): Date | null {
  * Converts an API date string (yyyy-MM-dd) to the last moment of that day in Helsinki.
  * Use it to compare the last day of a period with an exact time, such as a reservation slot.
  * The backend checks these dates in Helsinki, so the result does not depend on the zone of the browser.
- * @param date - API date string
- * @returns Date object or null if invalid
  * @example parseApiDateAsHelsinkiEndOfDay("2026-05-31") // 2026-05-31T20:59:59.999Z
  */
 export function parseApiDateAsHelsinkiEndOfDay(date: string): Date | null {
@@ -70,12 +59,7 @@ function parseApiDateAtHelsinkiTime(date: string, time: string): Date | null {
   return isValidDate(parsedDate) ? parsedDate : null;
 }
 
-/**
- * Converts a UI date string (d.M.yyyy) to Date object
- * @param date - UI date string
- * @returns Date object or null if invalid
- * @example parseUIDate("25.12.2023") // Date object for Dec 25, 2023
- */
+/** Parses a UI date (d.M.yyyy) at local midnight. Returns null if it is invalid. */
 export function parseUIDate(date: string): Date | null {
   if (!date) return null;
 
@@ -87,13 +71,7 @@ export function parseUIDate(date: string): Date | null {
   }
 }
 
-/**
- * Converts a UI date string (d.M.yyyy) to Date object - throws on invalid input
- * @param date - UI date string
- * @returns Date object
- * @throws Error if date is invalid
- * @example fromUIDateUnsafe("25.12.2023") // Date object for Dec 25, 2023
- */
+/** Same as parseUIDate, but throws if the date is invalid. */
 export function parseUIDateUnsafe(date: string): Date {
   const uiDate = parseUIDate(date);
   if (uiDate == null) {
@@ -102,20 +80,12 @@ export function parseUIDateUnsafe(date: string): Date {
   return uiDate;
 }
 
-/**
- * Prepares a date value for HTML date input
- * @param date - Date object, date string, or null
- * @returns Formatted date string suitable for date input
- * @example
- *   dateForInput(new Date("2023-12-25")) // "25.12.2023"
- *   dateForInput(null) // Current date in UI format
- */
+/** Formats a Date, an API date or a UI date as a UI date. A string that does not parse gives the current date. */
 export function dateForInput(date: Date | string): string {
   if (date instanceof Date) {
     const formatted = formatDate(date, {});
     return formatted || "";
   }
-  // Try to parse as API date first, then as UI date
   const apiDate = parseApiDate(date);
   if (apiDate) {
     const formatted = formatDate(apiDate, {});
@@ -126,18 +96,11 @@ export function dateForInput(date: Date | string): string {
     const formatted = formatDate(uiDate, {});
     return formatted || "";
   }
-  // Fallback to current date
   const formatted = formatDate(new Date(), {});
   return formatted || "";
 }
 
-/**
- * Parses a time string into TimeStruct
- * @param timeString - Time in HH:mm or H:mm format
- * @returns Time components or null if invalid
- * @example parseStringTimeStruct("15:30") // { hours: 15, minutes: 30 }
- * @example parseStringTimeStruct("9:05") // { hours: 9, minutes: 5 }
- */
+/** Parses a time in H:mm or HH:mm. Returns null if it is invalid. */
 export function parseStringTimeStruct(timeString: string): TimeStruct | null {
   // Seconds and fractions after the minutes are ignored, such as "15:30:00" from the API.
   const match = /^(\d{1,2}):(\d{2})(:|$)/.exec(timeString);
@@ -154,14 +117,7 @@ export function parseStringTimeStruct(timeString: string): TimeStruct | null {
   return { hours, minutes, seconds: 0 };
 }
 
-/**
- * Prepares a time value for HTML time input
- * @param time - Date object, time string, or null
- * @returns Formatted time string suitable for time input
- * @example
- *   timeForInput(new Date("2023-12-25T15:30:00")) // "15:30"
- *   timeForInput(null) // Current time
- */
+/** Formats a Date or a time string as HH:mm. An invalid value gives the current time. */
 export function timeForInput(time: Date | string): string {
   if (time instanceof Date) {
     const formatted = formatTime(time);
@@ -179,29 +135,16 @@ export function timeForInput(time: Date | string): string {
   if (isValidDate(date)) {
     return formatTime(date);
   }
-  // Fallback to current time
   const fallback = formatTime(new Date());
   return fallback || "00:00";
 }
 
-/**
- * Checks if a date is valid and after year 1000
- * @param date - Date to validate
- * @returns true if date is valid and reasonable
- * @description This function checks if the provided date is a valid Date object and ensures it is after January 1, 1000. This helps filter out obviously incorrect dates that may arise from parsing errors or invalid inputs.
- * @example
- *   isValidDate(new Date()) // true
- *   isValidDate(new Date("999-12-31")) // false
- *   isValidDate(new Date("invalid-date")) // false
- */
+/** True if the date is valid and after the year 1000. The year check filters out wrong parse results. */
 export function isValidDate(date: Date): boolean {
   return date != null && isValid(date) && isAfter(date, new Date("1000-01-01"));
 }
 
-/**
- * Converts a date to only amount of minutes (discarding date and seconds)
- * @param {Date} d - Date object
- */
+/** Minutes since midnight. The date and the seconds are dropped. */
 export function dateToMinutes(d: Date | null): number | null {
   if (!d || !isValidDate(d)) {
     return null;
@@ -222,12 +165,7 @@ export function minutesToHoursString(
   return `${hours}`;
 }
 
-/**
- * Convert time string "HH:MM" to minutes, removes trailing seconds if present - safe for invalid time
- * strings but not for invalid time values
- * @param time - Time string in format "HH:MM" or "HH:MM:SS"
- * @return 0 if time is invalid otherwise the time in minutes
- */
+/** Converts "HH:mm" or "HH:mm:ss" to minutes. A string that does not parse gives 0. The range is not checked. */
 export function timeToMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
   if (hours != null && minutes != null && Number.isFinite(hours) && Number.isFinite(minutes)) {
@@ -236,15 +174,7 @@ export function timeToMinutes(time: string): number {
   return 0;
 }
 
-/**
- * Converts JS Date.getDay() (0=Sun..6=Sat) to (0=Mon..6=Sun)
- * @param {DayT} day - Day of week from Date.getDay()
- * @returns {DayT} Converted day of week
- * @example
- *   setMondayFirst(0) // 6 (Sunday)
- *   setMondayFirst(4) // 3 (Wednesday)
- *   setMondayFirst(6) // 5 (Monday)
- */
+/** Converts a Date.getDay() value (0 is Sunday) to a day where 0 is Monday. */
 export function setMondayFirst(day: number): DayT {
   if (day < 0 || day > 6) {
     throw new Error(`Invalid day ${day}`);
@@ -252,15 +182,7 @@ export function setMondayFirst(day: number): DayT {
   return day === 0 ? 6 : ((day - 1) as DayT);
 }
 
-/**
- * Converts JS Date.getDay() (0=Mon..6=Sun) to (0=Sun..6=Sat)
- * @param {DayT} day - Day of week from Date.getDay()
- * @returns {DayT} Converted day of week
- * @example
- *   setSundayFirst(0) // 1 (Monday)
- *   setSundayFirst(3) // 4 (Wednesday)
- *   setSundayFirst(6) // 0 (Sunday)
- */
+/** Converts a day where 0 is Monday to a Date.getDay() value (0 is Sunday). */
 export function setSundayFirst(day: number): DayT {
   if (day < 0) {
     throw new Error(`Invalid day ${day}`);

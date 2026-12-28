@@ -24,7 +24,6 @@ const ActionButton = styled(Button)`
   }
 `;
 
-/// The unit specific space and resources listing
 function SpacesResources({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
   const { t } = useTranslation();
 

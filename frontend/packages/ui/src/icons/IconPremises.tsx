@@ -1,8 +1,8 @@
 import React from "react";
 import type { SVGProps } from "react";
 
-// generated with SVGR from svg but the viewBox needs to be added manually
-// Use this instead of the svg in common components since NextJS doesn't include SVGR
+// Made with SVGR, with the viewBox added by hand.
+// Next.js does not include SVGR, so common components use this instead of the svg file.
 export const SvgComponent = (props: Readonly<SVGProps<SVGSVGElement>>) => (
   <svg width={18} height={17} viewBox="0 0 18 17" xmlns="http://www.w3.org/2000/svg" {...props}>
     <g transform="translate(1 1)" fill="none" fillRule="evenodd">

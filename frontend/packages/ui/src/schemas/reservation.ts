@@ -20,7 +20,7 @@ function getTimeStringSchema(key: string) {
 
 export const TimeFormSchema = z.object({
   pk: z.number().optional(),
-  // NOTE date needs to be string that is not coerced because it uses FI format
+  // A string, not a coerced date, because the value is in the Finnish format.
   date: z
     .string({ error: "Required" })
     .min(1, { error: "Required" })
@@ -98,10 +98,8 @@ export function checkReservationInterval(
   }
 }
 
-/// Separate schema for staff because the form fields are not mandatory
-/// Date can't be in past
-/// Time is allowed to be in the past on purpose so it's not validated
-/// i.e. you can make a reservation for today 10:00 even if it's 10:30
+/// A separate schema for staff, because the form fields are not mandatory.
+/// The date cannot be in the past, but the time can. For example, staff can reserve 10:00 today when it is 10:30.
 export function getCreateStaffReservationFormSchema(interval: ReservationStartInterval) {
   return CreateStaffReservationFormSchema.extend(ReservationFormMetaSchema.shape)
     .superRefine((val, ctx) => checkStartEndTime(val, ctx))
@@ -113,7 +111,7 @@ export function getCreateStaffReservationFormSchema(interval: ReservationStartIn
     });
 }
 
-// NOTE duplicated schema because schemas need to be refined after merge (only times in this case)
+// The same time refinements as above, because a schema must be refined after the merge.
 export function getTimeChangeFormSchemaRefined(interval: ReservationStartInterval) {
   return TimeFormSchema.superRefine((val, ctx) => checkStartEndTime(val, ctx))
     .superRefine((val, ctx) => checkReservationInterval(val.startTime, ctx, "startTime", getIntervalMinutes(interval)))
@@ -141,7 +139,7 @@ const ContactInfoFormSchema = z.object({
   reserveeLastName: z.string().min(2, "Required"),
   reserveePhone: z.string().min(3, "Required"),
   reserveeEmail: emailField,
-  // Optional for all forms based on the reservationUnit settings (could be added dynamically)
+  // A reservation unit setting controls these fields, so they are optional in all forms.
   applyingForFreeOfCharge: z.boolean().optional(),
   freeOfChargeReason: z.string().optional(),
 });
@@ -193,7 +191,7 @@ const AgeGroupFormSchema = (params: SchemaParams) =>
 const PkSchema = z.object({
   pk: z.number(),
 });
-// NOTE min / max don't matter for types
+// The min and max values do not change the type.
 const PartialFormSchema = AgeGroupFormSchema({ minPersons: 1, maxPersons: 2, numPersonsRequired: false })
   .partial()
   .extend(PkSchema.shape);
@@ -223,9 +221,8 @@ export function isNumPersonsRequired(reservationForm: ReservationFormType): bool
   }
 }
 
-/// The single source of truth for the form fields used by a form type.
-/// only for internal use (type / refinements)
-/// this returns incorrect schema for ContactInfo, but makes schema refinement possible
+/// The form fields of a form type, without refinements.
+/// For ContactInfoForm it returns the ReserveeInfoForm schema, so that the refinements below type check.
 function getReservationSchemaUnrefined(reservationUnit: ReservationUnitForRefinement) {
   const maxPersons = reservationUnit.maxPersons ?? Infinity;
   const minPersons = reservationUnit.minPersons ?? 1;
@@ -243,7 +240,7 @@ function getReservationSchemaUnrefined(reservationUnit: ReservationUnitForRefine
 
 type ReservationUnitForRefinement = Pick<ReservationUnitNode, "reservationForm" | "minPersons" | "maxPersons">;
 
-// NOTE infered type is not exactly correct it doesn't create all four discrimating unions
+// The inferred type does not have a separate member for each of the four form types.
 type ReservationSchemaT = ReturnType<typeof getReservationSchemaUnrefined> | typeof ContactInfoFormSchema;
 
 function getReservationFormSchemaImpl(reservationUnit: ReservationUnitForRefinement): ReservationSchemaT {
@@ -280,7 +277,6 @@ function getReservationFormSchemaImpl(reservationUnit: ReservationUnitForRefinem
     );
 }
 
-/// Get the schema that matches the selected FormType
 export function getReservationFormSchema(reservationUnit: ReservationUnitForRefinement): ReservationSchemaT {
   return getReservationFormSchemaImpl(reservationUnit);
 }

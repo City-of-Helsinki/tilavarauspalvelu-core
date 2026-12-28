@@ -117,7 +117,6 @@ beforeEach(() => {
 describe("RejectedOccurrencesDataLoader", () => {
   it("shows the loading spinner until the query resolves", () => {
     renderLoader([listMock([createRejectedOccurrence()], 1)]);
-    // Table is not rendered while loading (spinner is shown instead)
     expect(screen.queryByTestId("hds-table-sorting-header-applicant")).not.toBeInTheDocument();
   });
 
@@ -151,15 +150,13 @@ describe("RejectedOccurrencesDataLoader", () => {
       },
     ]);
 
-    // Wait for table to render with first page
     expect(await screen.findByTestId("hds-table-sorting-header-applicant")).toBeInTheDocument();
     const moreButton = screen.getByRole("button", { name: "common:showMore" });
     expect(moreButton).toBeInTheDocument();
 
-    // Click More to fetch second page
     await user.click(moreButton);
 
-    // fetchMore should request the next page using the cursor returned by the first page
+    // The next page uses the cursor of the first page.
     await waitFor(() => {
       expect(secondPageMatcher).toHaveBeenCalledWith(expect.objectContaining({ after: "cursor-1" }));
     });

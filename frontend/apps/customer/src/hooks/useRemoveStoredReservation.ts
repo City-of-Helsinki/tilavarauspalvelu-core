@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { useLocalStorage } from "react-use";
 
-/// Local storage usage has been removed
-/// leaving this hook for now to cleanup any existing users
+/// Removes the "reservation" key that some browsers still have in local storage. The app does not write it.
 export function useRemoveStoredReservation() {
   const [storedReservation, , removeStoredReservation] = useLocalStorage<unknown>("reservation");
 

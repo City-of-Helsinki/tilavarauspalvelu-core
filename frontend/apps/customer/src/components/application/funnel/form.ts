@@ -34,7 +34,7 @@ type SectionTypePage2 = NonNullable<ApplicationPage2FieldsFragment["applicationS
 function transformApplicationSectionPage2(
   values: ApplicationSectionPage2FormValues
 ): UpdateApplicationSectionForApplicationSerializerInput {
-  // NOTE: there is a type issue somewhere that causes this to be a string for some cases
+  // pk can be a string at runtime, although its type is number
   return {
     pk: Number(values.pk),
     suitableTimeRanges: values.suitableTimeRanges.map((timeRange) => transformSuitableTimeRange(timeRange)),
@@ -46,7 +46,7 @@ function convertApplicationSectionPage2(section: ReadonlyDeep<SectionTypePage2>)
   const reservationUnitPk = section.reservationUnitOptions.find(() => true)?.reservationUnit.pk ?? 0;
   const { name, appliedReservationsPerWeek, multipleReservationsPerDayWish } = section;
   return {
-    // NOTE: there is a type issue somewhere that causes the mutation output to be a string for some cases
+    // The mutation output can have pk as a string at runtime
     pk: Number(section.pk ?? 0),
     name,
     suitableTimeRanges: filterNonNullable(section.suitableTimeRanges).map((timeRanges) => convertTimeRange(timeRanges)),
@@ -157,7 +157,7 @@ function transformDateString(date?: string | null): string | null {
   return null;
 }
 
-// On purpose not return typed create / update compatible objects
+// Not typed as a create or update input, on purpose
 const transformEventReservationUnit = (pk: number, priority: number) => ({
   preferredOrder: priority,
   reservationUnit: pk,
@@ -167,8 +167,7 @@ function transformSuitableTimeRange(timeRange: SuitableTimeRangeFormValues): Sui
   return timeRange;
 }
 
-// NOTE this works only for subsections of an application mutation
-// if needed without an application mutation needs to use a different SerializerInput
+// Works only for the sections inside an application mutation. A section mutation of its own needs a different input type.
 function transformApplicationSection(
   ae: ApplicationSectionPage1FormValues
 ): UpdateApplicationSectionForApplicationSerializerInput {
@@ -233,8 +232,7 @@ export function convertApplicationPage2(
   };
 }
 
-/// @param reservationUnits to have a default selection for a new application section
-/// @param defaultParticipantGender to have a default selection for a new application section
+/// reservationUnits and defaultParticipantGender are the defaults for a new application section.
 export function convertApplicationPage1(
   app: ReadonlyDeep<ApplicationFormFragment>,
   reservationUnits: number[],
@@ -294,8 +292,7 @@ export function convertApplicationPage3(
     app?.applicantType === ReserveeType.Individual ||
     (app?.billingStreetAddress != null && app?.billingStreetAddress !== "");
 
-  // complex due to we want to default this to false even for Nonprofits unless the user
-  // is editing an existing application (they have once set this explicitly to true)
+  // False by default, also for a Nonprofit. A saved Nonprofit application with organisation data but no identifier is unregistered.
   const isUnregisteredAssociation =
     app != null &&
     app.applicantType === ReserveeType.Nonprofit &&
@@ -363,7 +360,7 @@ export function transformPage3Application(values: ApplicationPage3FormValues): A
     ...(isOrganisation
       ? {
           organisationName: values.organisationName || undefined,
-          // force update to empty
+          // An empty string clears a saved identifier
           organisationIdentifier: shouldSaveIdentifier ? (values.organisationIdentifier ?? "") : "",
           organisationCoreBusiness: values.organisationCoreBusiness || undefined,
           organisationStreetAddress: isOrganisationAddressValid ? values.organisationStreetAddress : undefined,

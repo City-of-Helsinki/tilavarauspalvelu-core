@@ -95,7 +95,7 @@ const GridForm = styled.form`
   }
 `;
 
-/// @brief This is the create / edit page for a single notification.
+/// Form to create or edit one notification.
 const NotificationForm = ({
   notification,
 }: Readonly<{ notification?: BannerNotificationPageQuery["bannerNotification"] }>) => {
@@ -120,7 +120,7 @@ const NotificationForm = ({
     defaultValues: {
       name: notification?.name ?? "",
       inFuture: notification ? notification?.state === BannerNotificationState.Scheduled : false,
-      // draft mode is set separately on button press
+      // The save as draft button sets this.
       isDraft: false,
       activeFrom,
       activeUntil,
@@ -147,8 +147,7 @@ const NotificationForm = ({
 
     const input = {
       name: data.name,
-      // either both needs to be defined or neither
-      // for drafts null is fine, published it's not (schema checks)
+      // Send both dates or neither. The schema requires them for a notification that is not a draft.
       activeFrom: start != null && end != null ? start.toISOString() : null,
       activeUntil: start != null && end != null ? end.toISOString() : null,
       draft: data.isDraft,
@@ -449,9 +448,7 @@ function LoadedContent({
   );
 }
 
-/// @param pk: primary key of the notification to edit, null for new notification, NaN for error
-/// Client only: uses hooks, window, and react-router-dom
-/// We don't have proper layouts yet, so just separate the container stuff here
+/// pk is 0 for a new notification.
 function PageWrapped({ pk }: Readonly<{ pk?: number }>): React.ReactElement {
   const { data, loading: isLoading } = useBannerNotificationPageQuery({
     skip: !pk,

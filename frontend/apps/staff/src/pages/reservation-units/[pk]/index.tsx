@@ -62,22 +62,21 @@ import type { SalesItemOption, TaxLevelOption } from "@lib/reservation-units/[pk
 type QueryData = ReservationUnitEditQuery["reservationUnit"];
 type Node = NonNullable<QueryData>;
 
-// Override the Accordion style: force border even if the accordion is open
-// because the last section is not an accordion but a button and it looks funny otherwise
+// Show a bottom border on the last accordion also when it is open. The section after it is a button, not an accordion.
 const StyledContainerMedium = styled(Flex)`
   & > div:nth-last-of-type(2) > div {
     /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
     border-bottom: 1px solid var(--border-color);
   }
 
-  /* NOTE some magic values so the sticky buttons don't hide the bottom of the page */
+  /* Space so that the sticky buttons do not hide the bottom of the page */
   padding-bottom: 6rem;
   @media (min-width: ${breakpoints.m}) {
     padding-bottom: 5rem;
   }
 `;
 
-// Terms PK is not a number but any valid string
+// The terms pk is a string, not a number.
 function makeTermsOptions(
   parameters: ReservationUnitEditorParametersQuery | undefined,
   termsType: TermsOfUseTypeChoices
@@ -165,7 +164,6 @@ function ReservationUnitEditor({
   previewUrlPrefix: string;
   unitPk: number;
 }>): React.ReactElement | null {
-  // ----------------------------- State and Hooks ----------------------------
   const { t } = useTranslation();
   const router = useRouter();
   const { setModalContent } = useModal();
@@ -184,7 +182,7 @@ function ReservationUnitEditor({
     },
   });
 
-  // Fetch unit data only when creating a new reservation unit
+  // A new reservation unit gets its unit from this query.
   const { data: unitData } = useReservationUnitCreateUnitQuery({
     variables: { id: createNodeId("UnitNode", unitPk) },
     fetchPolicy: "network-only",
@@ -201,8 +199,6 @@ function ReservationUnitEditor({
     type: "error",
   });
 
-  // ----------------------------- Constants ---------------------------------
-
   const taxLevelOptions = makeTaxLevelOptions(parametersData);
   const salesItemOptions = makeSalesItemOptions(parametersData);
   const pricingTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Pricing);
@@ -218,14 +214,13 @@ function ReservationUnitEditor({
     label: n?.nameFi ?? "no-name",
   }));
 
-  // ----------------------------- Callbacks ----------------------------------
   const { getValues, watch, handleSubmit } = form;
 
   const kind = watch("reservationKind");
   const isDirect = kind === ReservationKind.Direct || kind === ReservationKind.DirectAndSeason;
   const isSeasonal = kind === ReservationKind.Season || kind === ReservationKind.DirectAndSeason;
 
-  // unsafe because the handleSubmit doesn't pass return value (so throw is the only way to manipulate control flow)
+  // Errors throw, because handleSubmit drops the return value.
   const onSubmit = async (formValues: ReservationUnitEditFormValues) => {
     const { pk, ...input } = transformReservationUnit(formValues, taxLevelOptions);
     const promise =
@@ -245,13 +240,12 @@ function ReservationUnitEditor({
     const upPk = getPk(data);
     const isHaukiExportFailed = getIsHaukiExportFailed(data);
 
-    // crude way to handle different logic for archive vs save (avoids double toast)
     if (upPk) {
       if (isHaukiExportFailed) {
         warningToast({ text: t("reservationUnitEditor:haukiExportFailedNotification") });
       }
       const { images } = formValues;
-      // res unit is saved, we can save changes to images
+      // Save the images after the reservation unit, because they need its pk.
       const isImagesSaved = await reconcileImageChanges(upPk, images);
       if (isImagesSaved && !isHaukiExportFailed) {
         const tkey =
@@ -331,7 +325,6 @@ function ReservationUnitEditor({
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 type EditorPageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
 
-/// Wrap the editor so we never reset the form after async loading (because of HDS TimeInput bug)
 export default function EditorPage(props: EditorPageProps): React.ReactElement {
   const { reservationUnitPk, unitPk } = props;
   const {
@@ -349,9 +342,7 @@ export default function EditorPage(props: EditorPageProps): React.ReactElement {
 
   const form = useForm<ReservationUnitEditFormValues>({
     mode: "onBlur",
-    // NOTE disabling because it throws an error when submitting because it can't focus the field
-    // this happens for field errors in the zod schema where the field is created using an array
-    // for example notesWhenApplyingEn, notesWhenApplyingFi, notesWhenApplyingSv
+    // Focus on error throws for zod errors on fields made from an array, such as notesWhenApplyingFi.
     shouldFocusError: false,
     defaultValues: {
       ...convertReservationUnit(reservationUnit),

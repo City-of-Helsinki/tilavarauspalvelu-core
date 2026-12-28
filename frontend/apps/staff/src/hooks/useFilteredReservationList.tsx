@@ -24,14 +24,13 @@ function useReservationsInInterval({
 }>) {
   const { t } = useTranslation();
   const apiStart = formatApiDate(begin);
-  // NOTE backend error, it returns all till 00:00 not 23:59
+  // The backend returns reservations only until 00:00 of the end date, so add one day.
   const apiEnd = formatApiDate(addDays(end, 1));
   const isIntervalValid = begin < end;
   const isValidQuery =
     isIntervalValid && reservationUnitPk != null && reservationUnitPk > 0 && apiStart != null && apiEnd != null;
 
-  // NOTE unlike array fetches this fetches a single element with an included array
-  // so it doesn't have the 100 limitation of array fetch nor does it have pagination
+  // This fetches one reservation unit with its reservations, so the limit of 100 and pagination do not apply.
   const { loading, data, refetch, error } = useReservationsByReservationUnitQuery({
     skip: !isValidQuery,
     variables: {
@@ -116,7 +115,7 @@ export function useFilteredReservationList({
   return { reservations: data, refetch };
 }
 
-// unsafe
+// Throws on an invalid date.
 function listItemToInterval(
   date: Date,
   startTime: number,

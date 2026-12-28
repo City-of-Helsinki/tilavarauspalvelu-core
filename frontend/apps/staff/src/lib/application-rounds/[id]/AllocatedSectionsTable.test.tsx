@@ -131,7 +131,6 @@ describe("AllocatedSectionsTable", () => {
       />
     );
 
-    // Tooltip is rendered when access code is pending
     expect(container.querySelector("table")).toBeTruthy();
   });
 

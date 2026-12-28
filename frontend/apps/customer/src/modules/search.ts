@@ -1,5 +1,4 @@
-/// This file contains the search query for reservation units
-/// e.g. the common search pages (both seasonal and single)
+/// The reservation unit search, for the seasonal and the single search pages.
 import { gql } from "@apollo/client";
 import { startOfDay } from "date-fns";
 import type { ApolloClient } from "@apollo/client";
@@ -72,7 +71,7 @@ function transformSortString(
   { desc, hasTextSearch }: Readonly<{ desc: boolean; hasTextSearch: boolean }>
 ): ReservationUnitOrderingChoices[] {
   const lang = getLocalizationLang(language);
-  // NOTE a weird backend issue that requires two orderBy params (otherwise 2nd+ page is sometimes incorrect)
+  // The backend needs two orderBy values. With one, the second and later pages are sometimes wrong.
   const sec = desc ? ReservationUnitOrderingChoices.PkDesc : ReservationUnitOrderingChoices.PkAsc;
   const transformed = transformOrderBy(orderBy, { desc, language: lang });
   if (transformed != null) {

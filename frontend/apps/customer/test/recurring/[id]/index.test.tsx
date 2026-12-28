@@ -90,10 +90,8 @@ describe("Page: SeasonalSearch", () => {
 
     await isReady(view);
 
-    // list of ten cards
     const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
     expect(cardsSelects).toHaveLength(10);
-    // sanity check that the cards have some data
     for (let i = 0; i < 10; i++) {
       expect(view.getByRole("heading", { name: `ReservationUnit ${i + 1} FI` })).toBeInTheDocument();
     }
@@ -245,8 +243,8 @@ describe("Page: SeasonalSearch", () => {
   test.todo("pagination should work");
 });
 
-// Client side query will return loading on first render
-// submit button in this case works as a proxy for the query loading state
+// The client side query is loading on the first render.
+// The submit button is enabled when the query is done.
 async function isReady(view: ReturnType<typeof customRender>): Promise<HTMLElement> {
   const submitBtn = view.getByRole("button", {
     name: "searchForm:searchButton",

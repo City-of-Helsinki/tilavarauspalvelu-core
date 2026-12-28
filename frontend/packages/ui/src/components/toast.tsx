@@ -26,13 +26,12 @@ const Container = styled(TC)`
   --toastify-toast-width: max(30%, 320px);
   --toastify-toast-min-height: 48px;
 
-  /* We need to define the active color for the toast, to use it as the progress bar color... */
+  /* The progress bar and the icons use these colors. */
   --toastify-color-progress-info: var(--color-info);
   --toastify-color-progress-success: var(--color-success);
   --toastify-color-progress-warning: var(--color-gold);
   --toastify-color-progress-error: var(--color-brick);
 
-  /* ...and use the same color for the icons */
   [class*="Toastify__toast--info"] {
     color: var(--toastify-color-progress-info);
   }
@@ -46,7 +45,6 @@ const Container = styled(TC)`
     color: var(--toastify-color-progress-error);
   }
 
-  /* Styles for the toastify icon to play nice with HDS style definitions */
   [class^="Toastify__toast-icon"] {
     position: absolute;
     width: var(--spacing-m);
@@ -81,7 +79,7 @@ const Container = styled(TC)`
 
 const HDSNotification = styled(Notification)`
   && {
-    /* We are using the border as progress bar, so we need to hide the default border */
+    /* The progress bar replaces the border. */
     border-width: 0;
   }
   [class^="Notification-module_content"] {
@@ -98,7 +96,7 @@ const HDSNotification = styled(Notification)`
   }
 `;
 
-// any component can use this function to show a toast, as long as <ToastContainer /> is rendered somewhere in the app
+// The app must render <ToastContainer /> for the toast to show.
 export function toast({
   label,
   text,
@@ -112,7 +110,6 @@ export function toast({
   if (duration) {
     toastOptions.autoClose = duration * 1000;
   }
-  // toastify uses "warning" instead of "alert", so we need to convert it from HDS to toastify
   toastOptions.type = type === "alert" ? "warning" : type;
   switch (type) {
     case "error":
@@ -138,7 +135,6 @@ export function toast({
   );
 }
 
-// This component is used to render the toast content, in our case it's a HDS Notification
 function ToastNotification({
   type,
   text,
@@ -156,8 +152,7 @@ function ToastNotification({
       data-testid={dataTestId}
     >
       {
-        // toastify doesn't show the progress-bar if the toast doesn't have an autoClose duration defined
-        // so we need to add a custom "progress-bar" to comply with the HDS design
+        // toastify shows no progress bar without autoClose, but the HDS design has one.
         !duration && <div className="progress-bar" />
       }
       {text}
@@ -182,7 +177,6 @@ function ToastContainer(): React.ReactElement {
   );
 }
 
-// Helper functions to show toasts with predefined types, which won't allow setting type manually
 const errorToast = (props: Omit<ToastNotificationProps, "type">) => {
   return toast({ ...props, type: "error" });
 };

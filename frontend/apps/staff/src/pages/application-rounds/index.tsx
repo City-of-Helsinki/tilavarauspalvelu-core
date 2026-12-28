@@ -31,7 +31,7 @@ const AccordionWithoutTopPadding = styled(Accordion).attrs({
   }
 `;
 
-// NOTE fix table overflowing the page on mobile
+// Keep the table inside the page on mobile.
 const StyledAccordion = styled(AccordionWithoutTopPadding).attrs({
   closeButton: false,
 })`
@@ -39,7 +39,8 @@ const StyledAccordion = styled(AccordionWithoutTopPadding).attrs({
     display: grid;
     width: 100%;
   }
-  {/* This is to give more space to the name-column in the previous rounds table */}
+
+  /* more space for the name column in the previous rounds table */
   &.previous-rounds td:first-child {
     width: 50%;
   }

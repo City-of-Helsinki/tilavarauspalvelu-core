@@ -20,7 +20,6 @@ import { UnitMap } from "@/components/UnitMap";
 import { JustForMobile } from "@/modules/style/layout";
 import { ReservationInfoSection } from "./ReservationInfoSection";
 
-/// Below the fold content
 export function ReservationUnitMoreDetails({
   reservationUnit,
   isReservable,

@@ -1,8 +1,7 @@
 import { css } from "styled-components";
 import { breakpoints } from "../modules/const";
 
-// the dynamic side margins for the page layout
-// NOTE these are copied from HDS --header-margin but it's a local variable so we can't use it here
+// The side margins of the page. They copy the HDS --header-margin, which is a local variable that we cannot use here.
 export const pageSideMargins = css`
   box-sizing: border-box;
   padding-left: var(--spacing-xs);
@@ -37,7 +36,7 @@ export const mainStyles = css`
     gap: var(--spacing-l);
   }
 
-  /* add bit bottom padding so content doesn't touch the bottom (or the footer Koros) */
+  /* Bottom padding, so that the content does not touch the footer Koros. */
   padding-bottom: var(--spacing-xl);
 
   ${pageSideMargins}

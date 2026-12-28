@@ -44,12 +44,8 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
   // Keep one client, otherwise every render drops the cache and fetches all active queries again
   const [apolloClient] = useState(() => createClient());
 
-  // Manual rehydration of currentUser (otherwise we have flashes of unauthenticated state)
-  // DO NOT use useEffect / async here
-  // React rendering loop
-  // -> render the component without currentUser
-  // -> run useEffect
-  // -> redraw component with currentUser
+  // Write currentUser to the cache during the render, so the page does not flash an unauthenticated state.
+  // Do not use useEffect here, because it runs after the first render.
   if (currentUser !== undefined) {
     apolloClient.writeQuery({
       query: CurrentUserDocument,
@@ -109,10 +105,8 @@ type AppOwnProps = {
   envConfig: StaffEnvConfig;
 };
 
-// Override the data fetching for the whole app
-// this is done because we need currentUser and ACL list on every page
-// NOTE this is not recommended but the alternative is to migrate to app router
-// it disables automatic static page generation (we don't care) but might disable other optimizations
+// Every page needs currentUser and the permission list, so fetch them for the whole app.
+// This turns off automatic static page generation.
 MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppInitialProps> => {
   const ctx = await App.getInitialProps(context);
 
@@ -202,5 +196,5 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
   };
 };
 
-// NOTE inferred type problem so casting to FC
+// The inferred type is wrong, so cast to FC.
 export default appWithTranslation(MyApp) as FC;

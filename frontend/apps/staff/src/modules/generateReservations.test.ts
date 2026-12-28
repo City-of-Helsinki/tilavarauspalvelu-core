@@ -98,7 +98,6 @@ describe("generate reservations", () => {
     expect(res).toHaveLength(0);
   });
 
-  //  - (biweekly vs. weekly)
   test("four weeks once a week weekly", () => {
     const today = new Date();
     const res = generateReservations(
@@ -134,7 +133,6 @@ describe("generate reservations", () => {
     expect(res).toHaveLength(0);
   });
 
-  // start date === end date doesn't pass validators so it's going to be empty
   test("start date === end date => one", () => {
     const today = new Date();
     const res = generateReservations(

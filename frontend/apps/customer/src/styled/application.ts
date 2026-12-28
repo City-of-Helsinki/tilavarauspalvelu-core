@@ -19,7 +19,7 @@ export const ApplicationSection = styled.section`
   padding: 0;
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--color-black-90);
-  /* --application-content-border is the dashed border used between items within an ApplicationSection */
+  /* The dashed border between the items of an ApplicationSection */
   --application-content-border: 1px dashed var(--color-black-30);
   border-bottom: 0;
 

@@ -5,7 +5,7 @@ import { isBrowser } from "./helpers";
 import { getSignOutUrl, getSignInUrl, removeTrailingSlash } from "./urlBuilder";
 import type { LocalizationLanguages, UserTypeChoice } from "./urlBuilder";
 
-/// NOTE have to cleanup because HDS components might be passing event here
+/// HDS components can pass an event here, so accept only a url string.
 function cleanupUrlParam(url: unknown): string | undefined {
   if (typeof url === "string" && url.length > 0) {
     return z.url().safeParse(url).data ?? undefined;
@@ -13,9 +13,8 @@ function cleanupUrlParam(url: unknown): string | undefined {
   return undefined;
 }
 
-// Redirect the user to the sign in dialog and return to returnUrl (or
-// current url if none is provided) after sign in
-/// Throws if called on the server
+/// Opens the sign in dialog. After the sign in, the user returns to returnUrl or to the current url.
+/// Throws if called on the server.
 export function signIn({
   language,
   client,
@@ -29,7 +28,6 @@ export function signIn({
     throw new NotBrowserError("singIn requires window.location.href");
   }
   const returnUrlParam = cleanupUrlParam(returnUrl);
-  // encode otherwise backend will drop the query params
   const returnTo = returnUrlParam ?? window.location.href;
   window.location.href = getSignInUrl({
     language,
@@ -40,9 +38,9 @@ export function signIn({
 
 export const isTouchDevice = (): boolean => isBrowser && window?.matchMedia("(any-hover: none)").matches;
 
-/// Sign the user out and redirect to route /auth/logout/ after the session is destroyed
-/// Throws if called on the server
-/// @param appUrlBasePath - base path for the app (only required if next app is not in host root)
+/// Signs the user out and redirects to /auth/logout/ after the backend ends the session.
+/// Throws if called on the server.
+/// @param appUrlBasePath - base path of the app, if it is not at the host root
 export function signOut(appUrlBasePath = "") {
   if (!isBrowser) {
     throw new NotBrowserError("singOut requires window.location.href");
@@ -58,8 +56,7 @@ export function signOut(appUrlBasePath = "") {
     throw new CsrfTokenNotFound();
   }
 
-  // NOTE dynamically create a form and submit it so this function can be used anywhere
-  // can't use fetch because the logout goes through redirects after Django logout
+  // Submit a form, because fetch cannot follow the redirects after the Django logout.
   const form = document.createElement("form");
   form.method = "POST";
   form.action = logoutUrl;
@@ -84,11 +81,11 @@ export function isWindowVisible(): boolean {
 }
 
 export function initialiseLogWrite() {
-  // browser logger doesn't work on node (use a proper transport)
+  // This writer works only in the browser. Node.js needs a real transport.
   if (typeof window !== "undefined") {
-    // @ts-expect-error -- this is fine
+    // @ts-expect-error -- ROARR is not in the globalThis type
     globalThis.ROARR = globalThis.ROARR ?? {};
-    // @ts-expect-error -- this is fine
+    // @ts-expect-error -- ROARR is not in the globalThis type
     globalThis.ROARR.write = (message: string) => {
       const res = LogMessageSchema.safeParse(JSON.parse(message));
       if (res.success) {

@@ -6,9 +6,6 @@ import { createNodeId, filterNonNullable } from "ui/src/modules/helpers";
 import { useReservationSeriesQuery } from "@gql/gql-types";
 import type { Maybe } from "@gql/gql-types";
 
-/// @param recurringPk fetch reservations related to this pk
-/// @param state optionally only fetch some reservation states
-/// @param limit allows to over fetch: 100 is the limit per query, larger amounts are done with multiple fetches
 export function useReservationSeries(recurringPk: Maybe<number> | undefined) {
   const { t } = useTranslation();
 

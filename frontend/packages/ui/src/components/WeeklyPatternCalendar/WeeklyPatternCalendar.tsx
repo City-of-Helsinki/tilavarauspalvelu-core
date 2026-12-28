@@ -1,8 +1,7 @@
 "use client";
 
-// A native <table role="grid"> is the APG pattern for a keyboard-navigable grid. The row, cell and header
-// roles are spelled out even though the table elements imply them, because not every assistive technology
-// (or test tool) derives them from a table that has been given the grid role.
+// The row, cell and header roles repeat what the table elements imply. Some assistive technology and test tools
+// do not get them from a table that has the grid role.
 // oxlint-disable jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role
 
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
@@ -96,8 +95,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
     [t, weekdayNameStyle, longNames]
   );
 
-  // The three select mode props travel together, so the grid is given one object or nothing and can never be
-  // left in a half-built mode.
+  // The three select mode props go together, so the grid gets one object or nothing.
   const select =
     onSelectionChange && selectionAnnouncements
       ? { selection: selection ?? null, onSelectionChange, announcements: selectionAnnouncements }
@@ -141,26 +139,21 @@ function WeeklyPatternTable<TData extends CalendarData>(
     </colgroup>
   );
 
-  // The time being painted isn't validated until the paint ends, so a run on its way to a valid length isn't flagged
-  // at its first cell. Every other run, also on the same day, keeps its error.
   const runErrorOf = (cell: WeeklyPatternCellInfo<TData>) =>
     cell.painted && !grid.isPaintPending(cell.weekday, cell.beginMinutes / step)
       ? (getRunError?.(cell, grid.dayRuns(cell.weekday)) ?? null)
       : null;
 
-  // The run error tooltip follows the hovered cell, or else the cell focused from the keyboard. Only the cell position is
-  // kept in state, and the run is looked up again on render, so the tooltip follows the run as it is painted longer or
-  // shorter.
+  // The tooltip follows the hovered cell, else the keyboard focused cell. State keeps only the cell position,
+  // so the tooltip follows the run when the paint makes it longer or shorter.
   const rootRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<CellPosition | null>(null);
   const [focused, setFocused] = useState<CellPosition | null>(null);
-  // A click focuses the cell too (the grid keeps one cell focusable). That focus must not open the tooltip, or it would
-  // show once the pointer leaves the calendar. Only keyboard use does, like :focus-visible, which jsdom can't tell.
+  // A click also focuses a cell. That focus must not open the tooltip, else it shows when the pointer leaves the calendar.
   const isPointerFocus = useRef(false);
   const [dismissedRun, setDismissedRun] = useState<string | null>(null);
-  // Leaving a run whose tooltip is shown moves `hovered` on only after a delay, so the pointer can cross the cells
-  // between the run and the tooltip. The delay starts when the pointer leaves the run and isn't restarted by the cells
-  // it crosses: only the cell it ends on is kept, in `pendingHover`.
+  // `hovered` leaves a run with a tooltip only after a delay, so the pointer can cross cells to the tooltip.
+  // Crossed cells do not restart the delay. `pendingHover` keeps the last one.
   const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingHover = useRef<CellPosition | null>(null);
   const cancelHide = useCallback(() => {
@@ -191,8 +184,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
   const activeError = activeInfo ? runErrorOf(activeInfo) : null;
   const activeRun = activeInfo && activeError ? runKeyOf(activeInfo) : null;
   const dismissTooltip = useCallback(() => setDismissedRun(activeRun), [activeRun]);
-  // Escape hides the tooltip of that run only. Another run, or coming back later, shows it again.
-  // Reset while rendering when the run changes (React's "adjusting state on a prop change" pattern), not in an effect.
+  // Escape hides the tooltip of that run only. The dismissal resets during render when the active run changes.
   const [previousActiveRun, setPreviousActiveRun] = useState(activeRun);
   if (activeRun !== previousActiveRun) {
     setPreviousActiveRun(activeRun);
@@ -219,8 +211,8 @@ function WeeklyPatternTable<TData extends CalendarData>(
     if (!cell.painted) {
       return minutesToHoursString(cell.beginMinutes, { trailingMinutes: true });
     }
-    // The visible label of a run. A real element rather than generated content, so the end time can be styled on its
-    // own (e.g. red when the run is too short). Hidden from assistive technology: the cell's aria-label says it all.
+    // A real element, so the end time can have its own style, such as red for a run that is too short.
+    // Hidden from assistive technology, because the cell aria-label has the same text.
     if (cell.isRunStart && cell.data && getCellAppearance?.(cell.data)) {
       return (
         <span data-run-time aria-hidden>

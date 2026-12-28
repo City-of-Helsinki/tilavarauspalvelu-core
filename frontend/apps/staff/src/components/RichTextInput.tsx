@@ -1,5 +1,4 @@
-/// NOTE client only
-/// Quill is not SSR compatible
+/// Client only, because Quill does not support SSR.
 import React, { forwardRef, useEffect, useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { IconAlertCircleFill, Tooltip } from "hds-react";
@@ -99,7 +98,7 @@ const QuillEditor = forwardRef<Quill | null, QuillEditorProps>(({ id, value, def
     const editorContainer = container.appendChild(container.ownerDocument.createElement("div"));
     const quill = new Quill(editorContainer, {
       theme: "snow",
-      // formats has to be permissive to match Django editor / sanitize rules (otherwise quill will remove the elements)
+      // Allow all formats to match the Django editor and sanitize rules. Otherwise Quill removes the elements.
       formats: null,
       modules: {
         toolbar: TOOLBAR_OPTIONS,
@@ -138,7 +137,7 @@ const QuillEditor = forwardRef<Quill | null, QuillEditorProps>(({ id, value, def
 
     // Only update if different to avoid cursor jumps
     if (quill.root.innerHTML !== value) {
-      const selection = quill.getSelection(); // Preserve cursor position
+      const selection = quill.getSelection();
       quill.root.innerHTML = value;
       if (selection) {
         quill.setSelection(selection);

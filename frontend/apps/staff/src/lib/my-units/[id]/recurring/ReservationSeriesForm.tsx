@@ -48,8 +48,8 @@ type ReservationSeriesFormWrapperProps = Readonly<{
   unitPk: number;
 }>;
 
-/// Wrap the form with a separate reservationUnit selector
-/// the schema validator requires us to know the start interval from reservationUnit
+/// Wrap the form in a reservation unit selector.
+/// The schema needs the reservation start interval of the reservation unit.
 function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: ReservationSeriesFormWrapperProps) {
   const { t } = useTranslation();
   const params = useSearchParams();
@@ -65,7 +65,7 @@ function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: Reserv
   }
 
   const reservationUnit = queryData?.reservationUnit ?? null;
-  // NOTE requires a second auto grid so that the select scales similar to others
+  // A second auto grid makes the select scale like the other fields.
   return (
     <>
       <AutoGrid>
@@ -131,8 +131,6 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
 
   const [removedReservations, setRemovedReservations] = useState<NewReservationListItem[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
-
-  // Reset removed when time change (infi loop if array is unwrapped)
 
   const values = useWatch({ control });
   const startTime = useWatch({ control, name: "startTime" });
@@ -216,7 +214,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
         document.querySelector("#create-recurring__reservations-list")?.scrollIntoView();
       } else {
         displayError(err);
-        // We don't need to cleanup the ReservationSeries that has zero connections backend will do this.
+        // The backend removes a ReservationSeries that has no reservations.
       }
       await checkedReservations.refetch();
     }

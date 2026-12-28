@@ -90,7 +90,7 @@ type CalendarStyleProps = {
 };
 
 const styles = css<CalendarStyleProps>`
-  /* responsivity breaks when inside a grid */
+  /* Without this, the calendar overflows inside a grid */
   max-width: calc(100vw - 2 * var(--spacing-s));
 
   ${({ $isLoading }) =>

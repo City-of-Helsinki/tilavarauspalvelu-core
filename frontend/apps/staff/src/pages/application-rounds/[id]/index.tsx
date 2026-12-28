@@ -65,7 +65,7 @@ export default function ApplicationRound({
   const { t } = useTranslation();
   const [isInProgress, setIsInProgress] = useState(false);
 
-  /// NOTE always valid since the application round exists if we are here
+  /// Always valid, because the page only renders for an existing application round
   const pk = applicationRoundOriginal?.pk ?? 0;
   const { data, previousData, refetch } = useApplicationRoundQuery({
     variables: { id: createNodeId("ApplicationRoundNode", pk) },
@@ -79,7 +79,7 @@ export default function ApplicationRound({
   const searchParams = useSearchParams();
   const setParams = useSetSearchParams();
 
-  // NOTE: useEffect works, onCompleted does not work with refetch
+  // onCompleted does not run on a refetch, so use useEffect.
   useEffect(() => {
     if (data) {
       // oxlint-disable-next-line react/set-state-in-effect -- this is correct if we poll

@@ -67,8 +67,7 @@ const OrderBtn = styled.button`
   }
 `;
 
-// without min-width the select size changes depending on the content
-// correct way would be calculate the width based on the content
+// Without min-width, the select size changes with the content
 const StyledSelect = styled(Select)`
   /* we want to align the Select horizontally here */
   && {

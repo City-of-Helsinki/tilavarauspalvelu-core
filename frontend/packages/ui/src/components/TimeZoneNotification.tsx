@@ -6,7 +6,7 @@ import { ClientOnly } from "./ClientOnly";
 export function TimeZoneNotification() {
   const { t } = useTranslation();
 
-  // We do NOT care about Server's TimeZone
+  // Only the time zone of the browser matters.
   if (typeof window === "undefined") {
     return null;
   }

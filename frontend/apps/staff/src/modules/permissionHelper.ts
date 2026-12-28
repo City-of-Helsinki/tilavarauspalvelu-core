@@ -51,7 +51,6 @@ function hasUnitPermission(permission: UserPermissionChoice, unitPk: number, use
       return true;
     }
 
-    // Check unit specific permissions
     if (role.units.some((x) => x.pk === unitPk)) {
       return true;
     }
@@ -92,8 +91,8 @@ export function hasPermission(
   return false;
 }
 
-/// Returns true if the user if the user is allowed to perform what the permission is for
-/// e.g. if the user allowed to view some reservations but not all this will return true
+/// True if the user can do what the permission is for in at least one place.
+/// For example, a user who can view some reservations but not all gets true.
 export function hasSomePermission(
   user: CurrentUserQuery["currentUser"],
   permission: UserPermissionChoice,

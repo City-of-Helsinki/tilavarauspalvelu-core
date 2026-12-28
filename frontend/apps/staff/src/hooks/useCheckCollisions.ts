@@ -62,7 +62,7 @@ export function useCheckCollisions({
   return { isLoading: loading, hasCollisions: collisions.length > 0 };
 }
 
-// this is used by both the check collisions and the calendar
+// The collision check, the calendar and the reservation list use this query.
 export const RESERVATIONS_BY_RESERVATIONUNITS = gql`
   query ReservationsByReservationUnit(
     $id: ID!

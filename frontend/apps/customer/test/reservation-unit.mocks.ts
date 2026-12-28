@@ -45,7 +45,7 @@ export function createMockReservableTimes(): ReservableMap {
   return map;
 }
 
-/// create a mock for IsReservableFragment (not a full reservation unit)
+/// A mock of IsReservableFragment. It is not a full reservation unit.
 export function createMockIsReservableFieldsFragment({
   bufferTimeBefore = 0,
   bufferTimeAfter = 0,
@@ -113,9 +113,7 @@ export function createMockReservationUnit({ pk }: { pk: number }): ReservationUn
       },
     ] as const,
     accessTypes: [],
-    // Everything below is only for completeness of the mock type (not used for application tests)
-    // applicationRoundTimeSlots: [] as const, // ReadonlyArray<ApplicationRoundTimeSlotNode>;
-    // Tuesday is painted in the page 2 tests, Wednesday holds the mock application's saved suitable time.
+    // The page 2 tests paint Tuesday. Wednesday holds the saved suitable time of the mock application.
     applicationRoundTimeSlots: [
       timeSelector,
       {
@@ -124,63 +122,63 @@ export function createMockReservationUnit({ pk }: { pk: number }): ReservationUn
         weekday: Weekday.Wednesday,
       },
     ],
-    applicationRounds: [] as const, // ReadonlyArray<ApplicationRoundNode>;
+    applicationRounds: [] as const,
     authentication: AuthenticationType.Weak,
-    bufferTimeAfter: 0, //Scalars["Duration"]["output"];
-    bufferTimeBefore: 0, // Scalars["Duration"]["output"];
-    calculatedSurfaceArea: 0, // Scalars["Int"]["output"];
-    cancellationRule: null, // Maybe<ReservationUnitCancellationRuleNode>;
-    cancellationTerms: null, // Maybe<TermsOfUseNode>;
-    contactInformation: "", // admin-ui only feature
+    bufferTimeAfter: 0,
+    bufferTimeBefore: 0,
+    calculatedSurfaceArea: 0,
+    cancellationRule: null,
+    cancellationTerms: null,
+    contactInformation: "", // Only the staff UI uses this.
     descriptionEn: "Description EN",
     descriptionFi: "Description FI",
     descriptionSv: "Description SV",
-    equipments: [] as const, // ReadonlyArray<EquipmentNode>;
-    haukiUrl: null, // Maybe<Scalars["String"]["output"]>;
+    equipments: [] as const,
+    haukiUrl: null,
     isArchived: false,
     isDraft: false,
-    maxReservationDuration: null, // Maybe<Scalars["Duration"]["output"]>;
-    maxReservationsPerUser: null, //Maybe<Scalars["Int"]["output"]>;
-    minPersons: null, //Maybe<Scalars["Int"]["output"]>;
-    minReservationDuration: null, // Maybe<Scalars["Duration"]["output"]>;
-    numActiveUserReservations: 0, // Scalars["Int"]["output"];
-    paymentMerchant: null, //Maybe<PaymentMerchantNode>;
-    paymentProduct: null, //Maybe<PaymentProductNode>;
-    paymentTerms: null, // Maybe<TermsOfUseNode>;
-    pricingTerms: null, //Maybe<TermsOfUseNode>;
-    publishBeginsAt: null, // Maybe<Scalars["DateTime"]["output"]>;
-    publishEndsAt: null, // Maybe<Scalars["DateTime"]["output"]>;
+    maxReservationDuration: null,
+    maxReservationsPerUser: null,
+    minPersons: null,
+    minReservationDuration: null,
+    numActiveUserReservations: 0,
+    paymentMerchant: null,
+    paymentProduct: null,
+    paymentTerms: null,
+    pricingTerms: null,
+    publishBeginsAt: null,
+    publishEndsAt: null,
     publishingState: ReservationUnitPublishingState.Published,
-    intendedUses: [] as const, // ReadonlyArray<IntendedUseNode>;
-    rank: pk, // Scalars["Int"]["output"];
-    requireAdultReservee: true, // Scalars["Boolean"]["output"];
-    requireReservationHandling: false, // Scalars["Boolean"]["output"];
-    reservableTimeSpans: [] as const, // Maybe<ReadonlyArray<ReservableTimeSpanType>>;
-    reservationBlockWholeDay: false, // Scalars["Boolean"]["output"];
-    reservationCancelledInstructionsEn: null /* Maybe< Scalars["String"]["output"] >;*/,
-    reservationCancelledInstructionsFi: null, // Maybe< Scalars["String"]["output"] >;
-    reservationCancelledInstructionsSv: null, // Maybe< Scalars["String"]["output"] >;
-    reservationConfirmedInstructionsEn: null, // Maybe< Scalars["String"]["output"] >;
-    reservationConfirmedInstructionsFi: null, // Maybe< Scalars["String"]["output"] >;
-    reservationConfirmedInstructionsSv: null, // Maybe< Scalars["String"]["output"] >;
+    intendedUses: [] as const,
+    rank: pk,
+    requireAdultReservee: true,
+    requireReservationHandling: false,
+    reservableTimeSpans: [] as const,
+    reservationBlockWholeDay: false,
+    reservationCancelledInstructionsEn: null,
+    reservationCancelledInstructionsFi: null,
+    reservationCancelledInstructionsSv: null,
+    reservationConfirmedInstructionsEn: null,
+    reservationConfirmedInstructionsFi: null,
+    reservationConfirmedInstructionsSv: null,
     reservationKind: ReservationKind.DirectAndSeason,
-    reservationPendingInstructionsEn: null, // Maybe<Scalars["String"]["output"]>;
-    reservationPendingInstructionsFi: null, // Maybe<Scalars["String"]["output"]>;
-    reservationPendingInstructionsSv: null, // Maybe<Scalars["String"]["output"]>;
+    reservationPendingInstructionsEn: null,
+    reservationPendingInstructionsFi: null,
+    reservationPendingInstructionsSv: null,
     reservationStartInterval: ReservationStartInterval.Interval_30Minutes,
     reservationState: ReservationUnitReservationState.Reservable,
-    reservations: null, //Maybe<ReadonlyArray<ReservationNode>>;
-    reservationsMaxDaysBefore: null, // Maybe<Scalars["Int"]["output"]>;
-    reservationsMinDaysBefore: null, // Maybe<Scalars["Int"]["output"]>;
-    resources: [] as const, // ReadonlyArray<ResourceNode>;
-    searchTerms: [] as const, // ReadonlyArray<Scalars["String"]["output"]>;
-    serviceSpecificTerms: null, // Maybe<TermsOfUseNode>;
-    spaces: [] as const, // ReadonlyArray<SpaceNode>;
-    surfaceArea: null, // Maybe<Scalars["Int"]["output"]>;
-    notesWhenApplyingEn: null, // Maybe<Scalars["String"]["output"]>;
-    notesWhenApplyingFi: null, // Maybe<Scalars["String"]["output"]>;
-    notesWhenApplyingSv: null, // Maybe<Scalars["String"]["output"]>;
-    extUuid: "dummy-uuid", // Scalars["UUID"]["output"];
+    reservations: null,
+    reservationsMaxDaysBefore: null,
+    reservationsMinDaysBefore: null,
+    resources: [] as const,
+    searchTerms: [] as const,
+    serviceSpecificTerms: null,
+    spaces: [] as const,
+    surfaceArea: null,
+    notesWhenApplyingEn: null,
+    notesWhenApplyingFi: null,
+    notesWhenApplyingSv: null,
+    extUuid: "dummy-uuid",
     reservationForm: ReservationFormType.ReserveeInfoForm,
     paymentType: null,
   };
@@ -189,10 +187,10 @@ export function createMockReservationUnit({ pk }: { pk: number }): ReservationUn
 function createMockUnit({ pk }: { pk: number }): UnitNode {
   return {
     id: createNodeId("UnitNode", 1),
-    pk, // Maybe<Scalars["Int"]["output"]>;
+    pk,
     ...generateNameFragment(`Unit ${pk}`),
     ...generateDescriptionFragment(`Unit Description ${pk}`),
-    email: "", // Scalars["String"]["output"];
+    email: "",
     addressCityEn: null,
     addressCityFi: null,
     addressCitySv: null,
@@ -200,15 +198,15 @@ function createMockUnit({ pk }: { pk: number }): UnitNode {
     addressStreetFi: null,
     addressStreetSv: null,
     addressZip: "",
-    paymentMerchant: null, // Maybe<PaymentMerchantNode>;
-    phone: "", // Scalars["String"]["output"];
-    reservationUnits: [] as const, // ReadonlyArray<ReservationUnitNode>;
-    shortDescriptionEn: `Short description ${pk} EN`, // Scalars["String"]["output"];
-    shortDescriptionFi: `Short description ${pk} FI`, // Scalars["String"]["output"];
-    shortDescriptionSv: `Short description ${pk} SV`, // Scalars["String"]["output"];
-    spaces: [] as const, //; ReadonlyArray<SpaceNode>;
-    tprekId: null, // Maybe<Scalars["String"]["output"]>;
-    unitGroups: [] as const, // ReadonlyArray<UnitGroupNode>;
-    webPage: "", // Scalars["String"]["output"];
+    paymentMerchant: null,
+    phone: "",
+    reservationUnits: [] as const,
+    shortDescriptionEn: `Short description ${pk} EN`,
+    shortDescriptionFi: `Short description ${pk} FI`,
+    shortDescriptionSv: `Short description ${pk} SV`,
+    spaces: [] as const,
+    tprekId: null,
+    unitGroups: [] as const,
+    webPage: "",
   };
 }

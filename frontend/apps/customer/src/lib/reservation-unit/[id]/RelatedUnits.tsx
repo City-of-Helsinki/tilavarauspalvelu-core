@@ -27,7 +27,7 @@ type RelatedUnitsProps = Readonly<{
   style?: React.CSSProperties;
 }>;
 
-/// Below the fold content so use a fetch inside this
+/// The content is below the fold, so the component fetches its own data.
 export function RelatedUnits({
   thisReservationUnitPk,
   unitPk,

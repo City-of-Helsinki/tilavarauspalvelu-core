@@ -582,8 +582,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
     return <CenterSpinner />;
   }
 
-  // NOTE id query will return null if the application is not found or the user does not have permission
-  // we can't distinguish between these two cases
+  // The query returns null both when the application does not exist and when the user has no permission.
   const canView = application != null;
   if (!canView) {
     return <Error403 />;
@@ -770,7 +769,7 @@ export const APPLICATION_PAGE_SECTION_FRAGMENT = gql`
   }
 `;
 
-// NOTE only include fields here that need to be passed to other components
+// Only include fields here that other components need.
 export const APPLICATION_PAGE_FRAGMENT = gql`
   fragment ApplicationPageFields on ApplicationNode {
     id

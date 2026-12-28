@@ -14,8 +14,7 @@ export const LARGE_LIST_PAGE_SIZE = 100;
 export const NUMBER_OF_DECIMALS = 6;
 
 /// Poll updates to application sections on the allocation page (in milliseconds), 0 to disable.
-/// If there are multiple users working on the same allocation they will see updates.
-/// NOTE seems to work fine without backoff logic (the next query is run after the previous one is finished)
+/// Staff users who work on the same allocation see the changes of each other.
 export const ALLOCATION_POLL_INTERVAL_MS = 30 * 1000;
 /// Poll the current user lazily if user doesn't navigate to another page.
 export const CURRENT_USER_POLL_INTERVAL_MS = 5 * 60 * 1000;

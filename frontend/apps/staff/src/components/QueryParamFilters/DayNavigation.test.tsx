@@ -122,7 +122,6 @@ describe("DayNavigation", () => {
     mockUseSetSearchParams.mockReturnValue(vi.fn());
 
     render(<DayNavigation name="date" />);
-    // Should still render with some date (current date as fallback)
     expect(screen.getByDisplayValue("invalid")).toBeInTheDocument();
   });
 

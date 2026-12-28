@@ -200,7 +200,7 @@ function correctReservationSeriesQueryResult(
         },
       },
     },
-    // NOTE apollo mocks are consumed on use (unlike MSW which uses functions) so create two of them
+    // Apollo uses each mock only once, so the retry needs a second mock.
     ...[
       { fail: (options?.shouldFailAll || options?.shouldFailOnce) ?? false },
       { fail: options?.shouldFailAll ?? false },
@@ -231,7 +231,7 @@ function correctReservationSeriesQueryResult(
 
 export function createMocks() {
   return [
-    // single reservation success
+    // A single reservation that succeeds
     {
       request: {
         query: UpdateStaffReservationDocument,
@@ -247,7 +247,7 @@ export function createMocks() {
         },
       },
     },
-    // single reservation Failure mocks: networkError once then succceed
+    // A single reservation that gets a network error once, then succeeds
     ...[{ fail: true }, { fail: false }].map(({ fail }) => ({
       request: {
         query: UpdateStaffReservationDocument,

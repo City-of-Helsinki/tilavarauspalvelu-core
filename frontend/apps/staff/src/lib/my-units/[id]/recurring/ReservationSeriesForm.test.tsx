@@ -58,9 +58,8 @@ function customRender(
   return render(
     <MockedProvider
       mocks={mocks}
-      // Have to cache bypass (setting cache to InMemoryCache is not enough)
-      // NOTE if copying this approach any override in the query will take precedence
-      // so for query specific fetchPolicies an alternative approach to cache is required
+      // Bypass the cache. Setting the cache to InMemoryCache is not enough.
+      // A fetchPolicy in a query overrides this default.
       defaultOptions={{
         watchQuery: { fetchPolicy: "no-cache" },
         query: { fetchPolicy: "no-cache" },
@@ -195,8 +194,7 @@ describe("With unit selected", () => {
 
     await user.click(typeBehalf);
 
-    // we only really need to know that one of the meta fields is there to test this forms logic
-    // all meta fields should have separate tests
+    // One meta field is enough to test the logic of this form. The meta fields have their own tests.
     const metaView = view.getByTestId("reservation__form--reservee-info");
     expect(metaView).toBeInTheDocument();
     const emailInput = await within(metaView).findByLabelText(/reserveeEmail/);
@@ -265,7 +263,7 @@ describe("Filling the form", () => {
     await user.keyboard("00");
     await user.tab();
 
-    // Label selectors don't work for HDS components for some reason
+    // Label selectors do not work for these HDS components.
     const startTime = screen.getByTestId("recurring-reservation-start-time");
     expect(startTime).toBeInTheDocument();
     expect(startTime).toHaveValue("10:00");
@@ -283,8 +281,7 @@ describe("Filling the form", () => {
     expect(button).toBeInTheDocument();
     await user.click(button);
 
-    // NOTE this logic is wrong in the component (should use checked attribute not classes and component state)
-    // toBeChecked doesn't work even though the role is checkbox, type is button
+    // The component marks a selected day with a class, not with a checked state. So toBeChecked does not work.
     expect(button.getAttribute("class")).toContain("active");
   }
 
@@ -426,7 +423,7 @@ describe("Filling the form", () => {
   }, 20_000);
 });
 
-// NOTE this requires us to fix submission checking
+// This needs a fix to the submission check first.
 test.todo("Removed reservations are not included in the mutation");
 
 test.todo("Submit without any valid dates is disabled even though form is fully filled");

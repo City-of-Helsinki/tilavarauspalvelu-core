@@ -5,7 +5,7 @@ import type { SamplingContext, TracesSamplerSamplingContext } from "@sentry/core
 
 // https://github.com/getsentry/sentry-python/blob/8094c9e4462c7af4d73bfe3b6382791f9949e7f0/sentry_sdk/scrubber.py#L14
 const DEFAULT_DENYLIST = [
-  // stolen from relay
+  // relay
   "password",
   "passwd",
   "secret",
@@ -47,10 +47,7 @@ const DEFAULT_DENYLIST = [
   "XSRF-TOKEN", // Angular, Laravel
 ];
 
-const SENTRY_DENYLIST = new Set(
-  DEFAULT_DENYLIST
-  // Custom denylist entries for this project can be added here
-);
+const SENTRY_DENYLIST = new Set(DEFAULT_DENYLIST);
 
 export const cleanSensitiveData = (data: Record<string, unknown>) => {
   const normalized = normalize(data);
@@ -58,7 +55,6 @@ export const cleanSensitiveData = (data: Record<string, unknown>) => {
 
   for (const [key, value] of Object.entries(normalized)) {
     if (SENTRY_DENYLIST.has(key) || SENTRY_DENYLIST.has(snakeCase(key))) {
-      // skip this key
       continue;
     } else if (Array.isArray(value)) {
       cleaned[key] = value.map((item) => (isObject(item) ? cleanSensitiveData(item as Record<string, unknown>) : item));
@@ -75,10 +71,7 @@ export const cleanSensitiveData = (data: Record<string, unknown>) => {
 const cleanSentryPayload = <T extends object>(payload: T): T =>
   cleanSensitiveData(payload as Record<string, unknown>) as T;
 
-/**
- * Sentry beforeSend hook - processes events before sending to Sentry
- * Logs events in development mode for debugging
- */
+/** Removes sensitive data from the Sentry event. Logs the event in development. */
 export const beforeSend = <T extends object>(event: T, hint: unknown): T => {
   if (process.env.NODE_ENV === "development") {
     // eslint-disable-next-line no-console
@@ -89,17 +82,10 @@ export const beforeSend = <T extends object>(event: T, hint: unknown): T => {
   return cleanSentryPayload(event);
 };
 
-/**
- * Sentry beforeSendTransaction hook - processes transactions before sending to Sentry
- * Logs transactions in development mode for debugging
- */
+/** Removes sensitive data from the Sentry transaction. */
 export const beforeSendTransaction = <T extends object>(event: T, _hint?: unknown): T => cleanSentryPayload(event);
 
-/**
- * Parses a sample rate env var, clamps to [0, 1], and returns 0 if not finite.
- * @param {string | undefined} value
- * @returns {number}
- */
+/** Parses a sample rate and clamps it to the range 0 to 1. A value that does not parse gives 0. */
 export function parseSampleRate(value?: string): number {
   const n = Number.parseFloat(value ?? "");
   if (!Number.isFinite(n)) {

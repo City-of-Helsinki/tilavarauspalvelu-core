@@ -70,12 +70,7 @@ function NotificationsListItem({ notification, closeFn, closedArray }: Notificat
   );
 }
 
-/// @brief List of banner notifications
-/// @param displayAmount {number} - the amount of notifications to display at one time
-/// @param targets {BannerNotificationTarget[]} - the targets that the notification is targeted to ("STAFF", "USER", "ALL")
-/// @param centered {boolean} - whether the notification should be centered when page width exceeds xl-breakpoint
-/// @return A list of banner notifications targeted to the specified targets, ordered by level (EXCEPTION, WARNING, NORMAL)
-/// @desc A component which returns a list of styled banner notifications, clipped at the specified amount, targeted to the specified targets and ordered by level
+/// Shows the banner notifications for the target, the most severe first. It shows at most displayAmount of them.
 export const BannerNotificationsList = ({ target, displayAmount = 2 }: BannerNotificationsListProps) => {
   const { data } = useShowNotificationsListQuery({
     variables: {
@@ -92,13 +87,10 @@ export const BannerNotificationsList = ({ target, displayAmount = 2 }: BannerNot
     []
   );
 
-  // Separate notifications by level
   const errorNotificationsList = notificationsList.filter((item) => item?.level === "EXCEPTION");
   const alertNotificationsList = notificationsList.filter((item) => item?.level === "WARNING");
   const infoNotificationsList = notificationsList.filter((item) => item?.level === "NORMAL");
-  // Merge grouped notifications prioritised by level
   const groupedNotificationsList = [...errorNotificationsList, ...alertNotificationsList, ...infoNotificationsList];
-  // Filter out notifications that have been closed by the user
   const displayedNotificationsList = groupedNotificationsList.filter(
     (item) =>
       closedNotificationsList != null &&
@@ -108,7 +100,7 @@ export const BannerNotificationsList = ({ target, displayAmount = 2 }: BannerNot
 
   return (
     <PositionWrapper>
-      {/* Because of the use of Local storage this has to be ClientOnly, causing page layout shift */}
+      {/* ClientOnly, because the list reads local storage. This causes a layout shift. */}
       <ClientOnly>
         {displayedNotificationsList?.slice(0, displayAmount).map((notification) => (
           <NotificationsListItem
@@ -134,7 +126,7 @@ export const BANNER_NOTIFICATION_COMMON_FRAGMENT = gql`
   }
 `;
 
-// Always get ALL target + either USER or STAFF target
+// Get the ALL target and also the USER or the STAFF target.
 export const NOTIFICATIONS_LIST_ALL = gql`
   query ShowNotificationsList($target: BannerNotificationTarget!) {
     bannerNotifications(isVisible: true, target: $target) {

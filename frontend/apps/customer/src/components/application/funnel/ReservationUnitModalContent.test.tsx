@@ -187,7 +187,7 @@ describe("modal card actions", () => {
     const view = customRender({
       handleAdd: addCb,
       handleRemove: removeCb,
-      // select all we expect the correct one to be deselected
+      // Select all, and expect only the clicked one to be removed
       currentReservationUnits: Array.from({ length: 10 })
         .map((_, i) => i + 1)
         .map((pk) => ({ pk })),

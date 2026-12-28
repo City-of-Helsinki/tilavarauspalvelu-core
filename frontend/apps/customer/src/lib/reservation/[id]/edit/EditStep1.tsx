@@ -138,9 +138,9 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
 
   const termsAccepted = isTermsAccepted.space && isTermsAccepted.service;
 
-  // We need to modify reservation because we want to show the new time
+  // Show the new time of the reservation.
   const apiValues = convertReservationFormToApi(watch());
-  // NOTE enforce no unknown keys to avoid mistakes in the key names
+  // The type annotation blocks unknown keys, so a wrong key name is a type error.
   const modifiedReservation: typeof reservation = {
     ...reservation,
     beginsAt: apiValues?.beginsAt ?? reservation.beginsAt,

@@ -21,9 +21,8 @@ import { createApolloClient } from "@/modules/apolloClient";
 import { getApplicationRoundPriceOptions, getGenericTerms, toPriceOptionPkList } from "@/modules/serverUtils";
 import { getApplicationPath } from "@/modules/urls";
 
-// User has to accept the terms of service then on submit we change the application status
-// This uses separate Send mutation (not update) so no onNext like the other pages
-// we could also remove the FormContext here
+// The user accepts the terms of service, and submit sends the application.
+// Submit uses the Send mutation, not the update, so there is no onNext like on the other pages.
 function Page4({
   application,
   tos,

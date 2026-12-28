@@ -216,7 +216,7 @@ function ApplicationRoundAllocation({
 
   const affectingAllocations = filterNonNullable(data?.affectingAllocatedTimeSlots);
 
-  // NOTE get the count of all application sections for the selected reservation unit
+  // The count of all application sections of the selected reservation unit
   const { data: allEventsData, previousData: allEventsPreviousData } = useAllApplicationEventsQuery({
     skip: selectedReservationUnit == null || unitFilter == null,
     variables: {
@@ -228,8 +228,7 @@ function ApplicationRoundAllocation({
     fetchPolicy: "cache-and-network",
   });
 
-  // NOTE totalCount is fine, but we need to query the things we want to count otherwise it's off by a mile.
-  // default to zero because filter returns empty array if no data
+  // The query must also fetch the counted sections, or totalCount is wrong.
   const totalCount =
     allEventsData?.applicationSections?.totalCount ?? allEventsPreviousData?.applicationSections?.totalCount ?? 0;
   const allEvents = filterNonNullable(
@@ -245,9 +244,8 @@ function ApplicationRoundAllocation({
 
   const appEventsData = data ?? previousData;
 
-  // NOTE we can't filter the query because we need to show allocated in different units
-  // so for all data we remove non allocated that don't match the preferredOrder
-  // for calendar / right hand side we do more extensive filtering later.
+  // The query is not filtered, because allocations on other units must show.
+  // So drop the unallocated options that do not match preferredOrder here. The calendar filters more later.
   const applicationSections = filterNonNullable(appEventsData?.applicationSections?.edges.map((e) => e?.node))
     .filter((section) => {
       const opts = section.reservationUnitOptions.filter((r) => {
@@ -267,9 +265,8 @@ function ApplicationRoundAllocation({
       return opts.length > 0;
     })
     .map((section) => {
-      // query includes locked and rejected show we can show them in the left column
-      // but no allocation can be made to those
-      // which are made using suitableTimeRanges so filter them out
+      // The query includes locked and rejected options for the left column.
+      // They cannot be allocated, so remove them here.
       const opts = section.reservationUnitOptions.filter((r) => {
         if (r.reservationUnit.pk !== selectedReservationUnit) {
           return false;
@@ -306,7 +303,6 @@ function ApplicationRoundAllocation({
     return refetch();
   };
 
-  // NOTE findIndex returns -1 if not found
   const initiallyActiveTab = unitReservationUnits.findIndex((x) => x.pk != null && x.pk === selectedReservationUnit);
 
   const reservationUnit =
@@ -322,9 +318,7 @@ function ApplicationRoundAllocation({
         <Ingress>{roundName}</Ingress>
       </div>
       <Filters units={units} hideSearchTags={hideSearchTags} isLoading={loading} />
-      {/* using a key here is a hack to force remounting the tabs
-       * remount causes flickering but HDS doesn't allow programmatically changing the active tab
-       */}
+      {/* HDS cannot change the active tab from code, so the key remounts the tabs. This causes a flicker. */}
       <TabWrapper>
         <Tabs initiallyActiveTab={Math.max(initiallyActiveTab, 0)} key={unitFilter ?? "unit-none"}>
           <TabList>
@@ -334,7 +328,7 @@ function ApplicationRoundAllocation({
               </Tab>
             ))}
           </TabList>
-          {/* NOTE: we want the tabs as buttons, without this the HDS tabs break */}
+          {/* The tabs are buttons. Without a panel the HDS tabs break. */}
           <Tabs.TabPanel />
         </Tabs>
       </TabWrapper>
@@ -391,9 +385,7 @@ function useFilteredUnits(applicationRound: ApplicationRoundFilterQueryType | nu
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 type ApplicationRoundRoutedProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
-// NOTE any use of searchParams does a full "redraw" though React is smart enough that components
-// are not actually remounted, but all hooks are re-evaluated
-// so every apollo query is sent to the server (including user query, filter query, etc.)
+// A searchParams change runs all hooks of the page again, so every Apollo query of the page runs again.
 export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProps): React.ReactElement {
   const { applicationRound } = props;
 
@@ -402,7 +394,7 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
   const setParams = useSetSearchParams();
   useEffect(() => {
     const setUnitFilter = (value: number) => {
-      // NOTE different logic because values are not atomic and we need to set two params
+      // This sets two params in one write.
       const vals = new URLSearchParams(searchParams);
       vals.set("unit", value.toString());
       vals.delete("reservationUnit");
@@ -415,7 +407,7 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
     // eslint-disable-next-line react-hooks/exhaustive-deps -- this is the correct list, but should be refactored
   }, [filteredUnits]);
 
-  // user has no accesss to specific unit through URL with search params -> reset the filter
+  // user has no access to specific unit through URL with search params -> reset the filter
   useEffect(() => {
     const unit = toNumber(searchParams.get("unit"));
     if (unit != null && !filteredUnits.some((u) => u.pk === unit)) {

@@ -19,9 +19,7 @@ const DateNavigationWrapper = styled(Flex).attrs({
     flex-grow: 1;
   }
 
-  /* looks better as last on mobile
-   * could also make it first but then it has to be greedy
-   * so the buttons will always break to the next line  */
+  /* Last on mobile. As the first item it would have to fill the row, and the buttons would always wrap. */
   order: 2;
   @media (min-width: ${breakpoints.s}) {
     order: unset;

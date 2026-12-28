@@ -102,7 +102,6 @@ describe("Navigation", () => {
 
     render(<Navigation />);
 
-    // My Units menu item should be rendered
     expect(screen.getByText("navigation:myUnits")).toBeInTheDocument();
   });
 
@@ -121,9 +120,7 @@ describe("Navigation", () => {
 
     render(<Navigation />);
 
-    // Navigation header should still be present
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    // My Units menu item should be absent
     expect(screen.queryByText("navigation:myUnits")).not.toBeInTheDocument();
   });
 

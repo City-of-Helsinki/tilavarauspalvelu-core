@@ -15,10 +15,8 @@ function getServerPageOrigin(): string | null {
   return null;
 }
 
-/// Returns the payment url of a reservation.
 /// The url for a handled reservation needs the page origin, which only the browser knows.
-/// The server render and the first browser render use null, so the html from the server matches the hydration.
-/// Then React renders again with the page origin.
+/// The server render and the first browser render use null, so the hydration matches. React then renders again with the origin.
 export function usePaymentUrl(
   reservation: ReservationPaymentUrlFragment,
   lang: LocalizationLanguages

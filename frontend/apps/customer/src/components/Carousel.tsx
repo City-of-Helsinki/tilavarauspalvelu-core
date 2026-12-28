@@ -38,7 +38,7 @@ const SmallArrowButton = styled.button`
 const StyledCarousel = styled(NukaCarousel)<{
   children: React.ReactNode;
 }>`
-  /* hack otherwise the carousel spans over 100%, probably related to children being a grid */
+  /* Without this, the carousel is wider than the view */
   max-width: calc(100vw - var(--spacing-m) * 4);
 
   &&& {

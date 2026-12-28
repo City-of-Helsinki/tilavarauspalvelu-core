@@ -41,7 +41,7 @@ const InfoContainer = styled(Flex).attrs({
   word-break: normal;
   overflow-wrap: anywhere;
 
-  /* fix weird global positioning issues in the image card */
+  /* Fixes a position problem that global styles cause in the image card */
   @media (min-width: ${breakpoints.m}) {
     padding-top: var(--spacing-m);
     padding-bottom: var(--spacing-m);

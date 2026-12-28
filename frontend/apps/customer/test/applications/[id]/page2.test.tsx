@@ -155,7 +155,7 @@ describe("Application Page2", () => {
   });
 });
 
-// Tuesday as the mocked t returns it: the translation key
+// The mocked t returns the translation key.
 const TUESDAY = "common:weekdayLongEnum.TUESDAY";
 
 function tuesdayCell(view: ReturnType<typeof render>, begin: string) {
@@ -177,7 +177,7 @@ async function sweepDown(
 // A too short error lists the times instead of showing a message.
 const ERROR_TEXTS = 3;
 
-// errors require form context so have to test on this level
+// The errors need the form context, so test them at the page level.
 describe("Application page2 validation errors", () => {
   test("no error messages by default", () => {
     const view = customRender({ application: applicationFilledUpTo({ page: "page1" }) });
@@ -205,7 +205,6 @@ describe("Application page2 validation errors", () => {
         .map((li) => li.textContent)
     ).toEqual([`${TUESDAY} 14:00–14:15, application:TimeSelector.legend.primary`]);
     const validationErrors = view.getAllByText(/application:validation/);
-    // summary title + section's link + the too short times' label, nothing else
     expect(validationErrors).toHaveLength(ERROR_TEXTS);
   });
 

@@ -33,10 +33,9 @@ export const Regular = styled.span`
   ${fontRegular}
 `;
 
-/// @param $large - If true, use larger font size (use case: hero headings)
-/// @param $noMargin - If true, remove margin: use on pages with breadcrumbs
-/// @param $marginTop - Margin top size: should only be used on pages without breadcrumbs
-/// @param $marginBottom - Margin bottom size: should only be used on pages without breadcrumbs
+/// @param $large - Use on hero headings.
+/// @param $noMargin - Use on pages with breadcrumbs.
+/// Use $marginTop and $marginBottom only on pages without breadcrumbs.
 export const H1 = styled.h1<{
   $large?: boolean;
   $noMargin?: boolean;

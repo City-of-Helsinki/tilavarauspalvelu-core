@@ -18,8 +18,7 @@ type SummaryReserveeFieldsProps = Readonly<{
   options: OptionsRecord;
 }>;
 
-/// Component to show the application fields in the reservation confirmation
-/// This requires the reservation to be finalized (reserveeType is set)
+/// Shows the reservee fields in the reservation confirmation. The reservation must have a reserveeType.
 export function SummaryReserveeFields({ reservation, options }: SummaryReserveeFieldsProps): React.ReactElement {
   const { t } = useTranslation();
   const formType = reservation.reservationUnit.reservationForm;

@@ -128,8 +128,7 @@ export type ReservationUnitModalContentProps = Readonly<{
   options: Pick<OptionsListT, "intendedUses" | "reservationUnitTypes" | "units">;
 }>;
 
-/// Does queries to get a list of reservation units based on user selected filters
-/// search queries do not change query params (unlike other pages)
+/// Lists the reservation units that match the filters. Unlike other pages, the filters do not change the query params.
 export function ReservationUnitModalContent({
   applicationRound,
   handleAdd,

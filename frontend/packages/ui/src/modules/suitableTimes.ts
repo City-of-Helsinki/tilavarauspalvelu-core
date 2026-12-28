@@ -52,24 +52,21 @@ function minutesToTime(minutes: number): string {
 export type PriorityRun = { priority: Priority; beginMinutes: number; endMinutes: number };
 
 /**
- * Which of one day's runs are shorter than the minimum duration (in seconds), index for index.
- * `runs` must be in order, with touching runs of the same priority merged (as the calendar draws them).
- *
- * A primary run must be long enough by itself.
- * A secondary run long enough by itself is always fine.
- * A shorter secondary run can be a buffer next to primary time, so it counts together with every run it touches (its
- * block). But a buffer only helps a long enough primary run: touching a too short primary run, it is too short too.
- * E.g. with a 60 min minimum, 60 min primary + 30 min secondary is fine, in 30 min primary + 30 min secondary both are
- * too short, and in 30 min primary + 60 min secondary only the primary is.
+ * Which runs of one day are shorter than the minimum duration (in seconds), index for index.
+ * `runs` must be in order, with touching runs of the same priority merged, as the calendar draws them.
+ * A primary run must be long enough by itself. A short secondary run counts together with the runs it touches.
+ * But a secondary run that touches a too short primary run is too short too.
+ * For example, with a 60 min minimum, 60 min primary + 30 min secondary is fine.
+ * In 30 min primary + 60 min secondary, only the primary is too short.
  */
 export function findTooShortRuns(runs: ReadonlyArray<PriorityRun>, minDurationSeconds: number): boolean[] {
   return findTooShortReasons(runs, minDurationSeconds).map((reason) => reason != null);
 }
 
 /**
- * Why a run is too short, by the rules of `findTooShortRuns`: `tooShort` when it (or the block it buffers) is shorter
- * than the minimum, `nextToShortPrimary` when it is a secondary buffer that is too short only because the primary run
- * it touches is. The latter is fixed by lengthening that primary run.
+ * Why a run is too short, by the rules of `findTooShortRuns`.
+ * `tooShort`: the run, or the block of runs it touches, is shorter than the minimum.
+ * `nextToShortPrimary`: a secondary run that is too short only because it touches a too short primary run.
  */
 export type TooShortReason = "tooShort" | "nextToShortPrimary";
 
@@ -116,9 +113,8 @@ export function findTooShortReasons(
 }
 
 /**
- * The times as the calendar and the time list show them: each range painted on the grid in order, so a later range
- * replaces an earlier one where they overlap, and neighbouring times of the same priority joined. Validation judges
- * these times too, so a saved list is valid exactly when what the user sees is.
+ * The times as the calendar and the time list show them. A later range replaces an earlier one where they overlap.
+ * Touching times of the same priority are joined. Validation uses these times too, so it judges what the user sees.
  */
 export function listSuitableTimes(
   ranges: ReadonlyArray<SuitableTimeRangeValues>
@@ -160,10 +156,8 @@ export function hasTooShortTimes(ranges: ReadonlyArray<SuitableTimeRangeValues>,
 }
 
 /**
- * How many reservations of the minimum duration (in seconds) fit in the times, side by side.
- * A reservation can be allocated anywhere inside touching times of any priority (as the backend merges them), so each
- * block of touching times fits as many as its length allows. Several fit on one day, in one block or in separate ones.
- * E.g. with a 60 min minimum, 10:00-13:00 fits three, and 10:00-11:00 with 12:00-13:00 on the same day fits two.
+ * How many reservations of the minimum duration (in seconds) fit side by side in the times.
+ * The backend merges touching times of any priority, so each block of touching times fits as many as its length allows.
  */
 export function countFittingReservations(
   ranges: ReadonlyArray<Pick<SuitableTimeRangeValues, "dayOfTheWeek" | "beginTime" | "endTime">>,
@@ -185,7 +179,7 @@ export function countFittingReservations(
   return count;
 }
 
-/** Whether every range is fully inside the opening hours, i.e. can be applied for. */
+/** Whether every range is fully inside the opening hours, so that the user can apply for it. */
 export function isInsideOpeningHours(
   ranges: ReadonlyArray<Pick<SuitableTimeRangeValues, "dayOfTheWeek" | "beginTime" | "endTime">>,
   openingHours: ReservableTimeSlots

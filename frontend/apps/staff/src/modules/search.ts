@@ -27,7 +27,7 @@ export type TagOptionsList = {
 export function translateTag(t: TFunction, options: Readonly<TagOptionsList>) {
   return function f(tag: string, value: string): string {
     switch (tag) {
-      // application-round/[id]/allocation/Filters
+      // application-rounds/[id]/allocation/Filters
       case "municipality":
         return t(`common:municipalities.${value.toUpperCase()}`);
       case "applicantType":
@@ -40,7 +40,7 @@ export function translateTag(t: TFunction, options: Readonly<TagOptionsList>) {
         return options.priorityChoices.find((o) => String(o.value) === value)?.label ?? "";
       case "order":
         return options.orderChoices.find((o) => String(o.value) === value)?.label ?? "";
-      // application-round/[id]/Filters
+      // application-rounds/[id]/Filters
       case "unitGroup":
         return options.unitGroups.find((u) => u.value === Number(value))?.label ?? "-";
       case "status":
@@ -72,7 +72,7 @@ export function translateTag(t: TFunction, options: Readonly<TagOptionsList>) {
         return t("filters:tag.surfaceAreaLte", {
           value: value,
         });
-      // reservation/Filters
+      // reservations/Filters
       case "reservationType":
         return t(`filters:tag.reservationType`, {
           type: t(`filters:reservationTypeChoice.${value}`),
