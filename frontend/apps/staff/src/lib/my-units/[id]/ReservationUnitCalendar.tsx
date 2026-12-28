@@ -25,7 +25,7 @@ import { getReservationUrl } from "@/modules/urls";
 import { eventStyleGetter, legend } from "./eventStyleGetter";
 
 type ReservationUnitCalendarProps = Readonly<{
-  begin: string;
+  begin: Date;
   reservationUnitPk: number;
   unitPk: number;
 }>;
@@ -135,7 +135,6 @@ export function ReservationUnitCalendar({
 
   const calendarEventExcludedLegends = new Set(["RESERVATION_UNIT_RELEASED", "RESERVATION_UNIT_DRAFT"]);
 
-  const beginDate = new Date(begin);
   const {
     data,
     loading: isLoading,
@@ -147,8 +146,8 @@ export function ReservationUnitCalendar({
       id: createNodeId("ReservationUnitNode", reservationUnitPk),
       pk: reservationUnitPk,
       state: RELATED_RESERVATION_STATES,
-      beginDate: formatApiDate(startOfISOWeek(beginDate)) ?? "",
-      endDate: formatApiDate(addDays(endOfISOWeek(beginDate), 1)) ?? "",
+      beginDate: formatApiDate(startOfISOWeek(begin)) ?? "",
+      endDate: formatApiDate(addDays(endOfISOWeek(begin), 1)) ?? "",
     },
   });
 
@@ -185,7 +184,7 @@ export function ReservationUnitCalendar({
       <CommonCalendar
         events={events}
         slotPropGetter={slotPropGetter}
-        begin={startOfISOWeek(beginDate)}
+        begin={startOfISOWeek(begin)}
         eventStyleGetter={eventStyleGetter(reservationUnitPk)}
         isLoading={isLoading}
         onSelectEvent={(e) => {
