@@ -146,6 +146,13 @@ class ReservationSeriesCreateSerializer(NestingModelSerializer[ReservationSeries
             "recurrence_in_days": {"required": True},
         }
 
+    # Times are read as local time. The offset is removed, since the right one changes with daylight saving time.
+    def validate_begin_time(self, begin_time: datetime.time) -> datetime.time:
+        return begin_time.replace(tzinfo=None)
+
+    def validate_end_time(self, end_time: datetime.time) -> datetime.time:
+        return end_time.replace(tzinfo=None)
+
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         begin_date: datetime.date = self.get_or_default("begin_date", data)
         begin_time: datetime.time = self.get_or_default("begin_time", data)
