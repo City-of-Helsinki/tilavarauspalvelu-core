@@ -1,7 +1,6 @@
 {
   "cancelHeading": "Oletko varma, että haluat perua hakemuksesi?",
   "cancelContent": "Jos perut hakemuksen, et voi enää muokata tai lähettää sitä.",
-  "cancelFailed": "Hakemuksen peruminen epäonnistui",
   "cancelled": "Hakemus on peruutettu onnistuneesti.",
   "view": "Näytä",
   "saved": "Viimeksi tallennettu:"

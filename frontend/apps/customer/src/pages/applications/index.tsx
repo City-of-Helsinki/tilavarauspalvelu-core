@@ -4,7 +4,7 @@ import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { NOT_FOUND_SSR_VALUE } from "@ui/modules/const";
-import { errorToast, successToast } from "ui/src/components/toast";
+import { successToast } from "ui/src/components/toast";
 import { filterNonNullable } from "ui/src/modules/helpers";
 import { H1 } from "ui/src/styled";
 import {
@@ -33,10 +33,10 @@ const VALID_STATUSES = [
 
 function ApplicationGroups({
   applications,
-  actionCallback,
+  onCancelled,
 }: Readonly<{
   applications: Array<NonNullable<NonNullable<NonNullable<ApplicationsQuery["applications"]>["edges"][0]>["node"]>>;
-  actionCallback: (string: "error" | "cancel") => Promise<void>;
+  onCancelled: () => Promise<void>;
 }>) {
   const { t } = useTranslation();
   if (applications.length === 0) {
@@ -57,18 +57,14 @@ function ApplicationGroups({
 
   return (
     <>
-      <ApplicationsGroup name={t(`applications:group.sent`)} applications={sent} actionCallback={actionCallback} />
-      <ApplicationsGroup
-        name={t(`applications:group.received`)}
-        applications={received}
-        actionCallback={actionCallback}
-      />
+      <ApplicationsGroup name={t(`applications:group.sent`)} applications={sent} onCancelled={onCancelled} />
+      <ApplicationsGroup name={t(`applications:group.received`)} applications={received} onCancelled={onCancelled} />
       <ApplicationsGroup
         name={t(`applications:group.processing`)}
         applications={processing}
-        actionCallback={actionCallback}
+        onCancelled={onCancelled}
       />
-      <ApplicationsGroup name={t(`applications:group.draft`)} applications={draft} actionCallback={actionCallback} />
+      <ApplicationsGroup name={t(`applications:group.draft`)} applications={draft} onCancelled={onCancelled} />
     </>
   );
 }
@@ -90,16 +86,9 @@ function ApplicationsPage({ data: initialData }: ApplicationsPageProps): React.R
   const data = appData ?? initialData;
   const applications = filterNonNullable(data.applications?.edges?.map((n) => n?.node));
 
-  const actionCallback = async (type: "cancel" | "error") => {
-    switch (type) {
-      case "cancel":
-        await fetch();
-        successToast({ text: t("applicationCard:cancelled") });
-        break;
-      case "error":
-        errorToast({ text: t("applicationCard:cancelFailed") });
-        break;
-    }
+  const onCancelled = async () => {
+    await fetch();
+    successToast({ text: t("applicationCard:cancelled") });
   };
 
   const routes = [
@@ -115,7 +104,7 @@ function ApplicationsPage({ data: initialData }: ApplicationsPageProps): React.R
         <H1 $marginTop="none">{t("applications:heading")}</H1>
         <p>{t("applications:subHeading")}</p>
       </div>
-      <ApplicationGroups applications={applications} actionCallback={actionCallback} />
+      <ApplicationGroups applications={applications} onCancelled={onCancelled} />
     </>
   );
 }
