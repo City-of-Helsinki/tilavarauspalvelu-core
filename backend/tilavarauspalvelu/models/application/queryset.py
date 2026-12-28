@@ -16,7 +16,7 @@ from tilavarauspalvelu.enums import (
 )
 from tilavarauspalvelu.models import Application, ApplicationSection, Reservation, Unit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
-from utils.date_utils import local_date, local_datetime, utc_datetime
+from utils.date_utils import local_date, utc_datetime
 from utils.mixins import SerializableModelManagerMixin
 
 __all__ = [
@@ -119,12 +119,14 @@ class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application
         Cancel the future reservations of paid applications that the applicants did not confirm
         before the confirmation deadline of their round.
         """
+        now = utc_datetime()
+
         # The past paid reservations of a cancelled application still require confirmation.
         # Without this filter, the task would check the application again on every run.
         application_pk = OuterRef("pk")
         future_reservations = Reservation.objects.filter(
             reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=application_pk,
-            begins_at__gt=local_datetime(),
+            begins_at__gt=now,
             state__in=ReservationStateChoice.states_going_to_occur,
         )
 
@@ -133,7 +135,7 @@ class ApplicationManager(SerializableModelManagerMixin, ModelManager[Application
             .filter(
                 L(requires_confirmation=True),
                 Exists(future_reservations),
-                application_round__confirmation_deadline__lte=utc_datetime(),
+                application_round__confirmation_deadline__lte=now,
             )
             .filter(
                 models.Q(subscription__isnull=True)
