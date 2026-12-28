@@ -9,7 +9,7 @@ from auditlog.registry import auditlog
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
-from tilavarauspalvelu.exceptions import PriceCalculationError
+from tilavarauspalvelu.exceptions import MissingValueError, PriceCalculationError
 from tilavarauspalvelu.models import Reservation, ReservationPriceLine
 from tilavarauspalvelu.services.pricing.price_calculation import load_pricing_data
 from tilavarauspalvelu.services.pricing.price_lines import (
@@ -563,3 +563,15 @@ def test_create_order_in_verkkokauppa__sets_price_line_taxes_on_the_order_date(
 
     line.refresh_from_db()
     assert line.tax_percentage == Decimal("25.5")
+
+
+def test_create_order_in_verkkokauppa__paid_price_line_has_no_payment_product(settings: Settings) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = False
+    reservation = ReservationFactory.create()
+    ReservationPriceLineFactory.create(reservation=reservation, amount=Decimal(10))
+
+    with pytest.raises(MissingValueError, match=exact("A paid price line of an order has a payment product.")):
+        reservation.actions.create_order_in_verkkokauppa()
+
+    line = ReservationPriceLine.objects.get(reservation=reservation)
+    assert line.payment_product is None

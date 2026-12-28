@@ -384,8 +384,6 @@ class ReservationActions:
         """
         Give each price line with a positive final amount the verkkokauppa product
         of its reservation unit and sales item, for the current merchant.
-
-        :raises ValidationError: If a price line has no product.
         """
         reservation_unit: ReservationUnit = self.reservation.reservation_unit
         merchant = reservation_unit.actions.get_merchant()
@@ -403,9 +401,10 @@ class ReservationActions:
 
         for line in paid_lines:
             product = products_by_sales_item_pk.get(line.sales_item_id)
+            # Callers validate that the price lines have their payment products.
             if product is None:
-                msg = "Reservation unit is missing payment product"
-                raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_MISSING_PAYMENT_PRODUCT)
+                msg = "A paid price line of an order has a payment product."
+                raise MissingValueError(msg)
 
             line.payment_product = product
 
