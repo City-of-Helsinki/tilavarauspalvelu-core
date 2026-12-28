@@ -15,12 +15,10 @@ vi.mock("next-i18next/pages", () => ({
   }),
 }));
 
-vi.mock("ui/src/modules/date-utils", () => ({
+vi.mock("ui/src/modules/date-utils", async (importOriginal) => ({
+  ...(await importOriginal()),
   formatDateTime: (date: Date) => date.toISOString(),
   formatDateTimeRange: (start: Date, end: Date) => `${start.toISOString()} - ${end.toISOString()}`,
-  parseValidDateObject: (dateStr: string) => new Date(dateStr),
-  parseUIDate: (value: string) => new Date(value),
-  formatApiDate: (date: Date) => date.toISOString().slice(0, 10),
 }));
 
 vi.mock("ui/src/components/statuses", () => ({
@@ -191,5 +189,28 @@ describe("ReservationsDataLoader", () => {
     mockedSearchParams.mockReturnValue(new URLSearchParams({ recurring: "onlyNot" }));
     renderLoader([listMock([createReservation()], 1)]);
     expect(await screen.findByText("1000")).toBeInTheDocument();
+  });
+
+  it("sends the date filters as API dates", async () => {
+    mockedSearchParams.mockReturnValue(
+      new URLSearchParams({
+        dateGte: "1.6.2024",
+        dateLte: "30.6.2024",
+        createdAtGte: "2.5.2024",
+        createdAtLte: "3.5.2024",
+      })
+    );
+    const variableMatcher = vi.fn(() => true);
+    renderLoader([{ ...listMock([createReservation()], 1), variableMatcher }]);
+
+    expect(await screen.findByText("1000")).toBeInTheDocument();
+    expect(variableMatcher).toHaveBeenCalledWith(
+      expect.objectContaining({
+        beginDate: "2024-06-01",
+        endDate: "2024-06-30",
+        createdAtGte: "2024-05-02",
+        createdAtLte: "2024-05-03",
+      })
+    );
   });
 });
