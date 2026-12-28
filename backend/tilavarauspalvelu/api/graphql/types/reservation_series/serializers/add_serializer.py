@@ -67,7 +67,7 @@ class ReservationSeriesAddReservationSerializer(NestingModelSerializer[Reservati
         buffer_time_before = data.setdefault("buffer_time_before", reservation_unit.buffer_time_before)
         buffer_time_after = data.setdefault("buffer_time_after", reservation_unit.buffer_time_after)
 
-        reservation_unit.validators.validate_begin_before_end(begins_at, ends_at)
+        reservation_unit.validators.validate_begin_before_end(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_reservation_begin_time_staff(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(
             begins_at=begins_at,

@@ -136,7 +136,7 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
         with transaction.atomic():
             super().update(instance, validated_data)
             reservations = self.recreate_reservations(
-                instance,
+                instance=instance,
                 buffer_time_before=buffer_time_before,
                 buffer_time_after=buffer_time_after,
                 skip_dates=skip_dates,
@@ -166,6 +166,7 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
 
     def recreate_reservations(
         self,
+        *,
         instance: ReservationSeries,
         buffer_time_before: datetime.timedelta | None,
         buffer_time_after: datetime.timedelta | None,

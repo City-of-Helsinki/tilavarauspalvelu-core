@@ -446,13 +446,14 @@ def _create_payment_accountings() -> list[PaymentAccounting]:
 
 
 def _fetch_and_build_reservation_unit_image(
+    *,
     reservation_unit: ReservationUnit,
     image_url: str,
     filename: str,
     extension: str = ".jpg",
     image_type: ReservationUnitImageType = ReservationUnitImageType.MAIN,
 ) -> ReservationUnitImage | None:
-    path = get_image_path(image_url, filename, extension)
+    path = get_image_path(image_url=image_url, filename=filename, extension=extension)
     if not path:
         return None
 

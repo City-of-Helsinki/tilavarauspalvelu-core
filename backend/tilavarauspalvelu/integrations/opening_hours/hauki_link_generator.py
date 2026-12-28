@@ -18,6 +18,7 @@ __all__ = [
 
 
 def generate_hauki_link(
+    *,
     reservation_unit_uuid: uuid.UUID | str,
     user_email: str,
     organization_id: str,

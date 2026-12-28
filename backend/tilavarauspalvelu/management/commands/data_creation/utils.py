@@ -392,7 +392,7 @@ class IntendedUseData:
     extension: str = ".jpg"
 
 
-def get_image_path(image_url: str, filename: str, extension: str = ".jpg") -> str | None:
+def get_image_path(*, image_url: str, filename: str, extension: str = ".jpg") -> str | None:
     """
     Build a new reservation unit image using the image from the given URL.
     Save image using the given filename and extension. If this function is called later for the same filename,

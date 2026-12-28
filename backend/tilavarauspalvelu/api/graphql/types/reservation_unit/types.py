@@ -387,7 +387,7 @@ class ReservationUnitNode(DjangoNode[ReservationUnit, AnyUser]):
             queryset=(
                 ReservableTimeSpan.objects
                 .filter(resource=models.OuterRef("origin_hauki_resource"))
-                .overlapping_with_period(start_date, end_date)
+                .overlapping_with_period(start=start_date, end=end_date)
                 .annotate(
                     data=JSONObject(
                         start_datetime=models.F("start_datetime"),

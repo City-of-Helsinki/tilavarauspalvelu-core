@@ -1084,6 +1084,7 @@ def _create_application_round_time_slots(reservation_units: list[ReservationUnit
 
 
 def _create_application_for_round(
+    *,
     application_round: ApplicationRound,
     sent_at: datetime.datetime | None,
     age_groups: list[AgeGroup],
@@ -1137,6 +1138,7 @@ def _create_application_for_round(
 
 
 def _create_application_sections_for_application(
+    *,
     application: Application,
     purposes: list[ReservationPurpose],
     reservation_units: list[ReservationUnit],
@@ -1326,7 +1328,7 @@ def _create_allocated_time_slots_for_section(
                 continue
 
             # For simplicity, allocate on even hours only.
-            for begin_time in get_time_range(suitable.begin_time, suitable.end_time):
+            for begin_time in get_time_range(start_time=suitable.begin_time, end_time=suitable.end_time):
                 if begin_time.hour + duration_hours > suitable.end_time.hour:
                     break
 

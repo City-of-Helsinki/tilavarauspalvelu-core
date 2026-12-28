@@ -241,6 +241,7 @@ class TimeSpanElement:
 
     def generate_closed_time_spans_outside_filter(
         self,
+        *,
         filter_time_start: datetime.time | None,
         filter_time_end: datetime.time | None,
     ) -> list[TimeSpanElement]:

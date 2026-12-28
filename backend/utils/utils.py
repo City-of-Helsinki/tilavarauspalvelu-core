@@ -177,7 +177,7 @@ def safe_getattr(obj: object, dotted_path: str, default: Any = None) -> Any:
         return default
 
 
-def log_text_search(where: str, text: str) -> None:
+def log_text_search(*, where: str, text: str) -> None:
     """
     Log text search to the cache for the next 4 weeks.
     This is used for analysis of the text search performance.

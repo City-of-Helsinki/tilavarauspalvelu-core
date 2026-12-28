@@ -76,7 +76,7 @@ class ApplicationExportRow(BaseExportRow):
     secondary_saturday: str = ""
     secondary_sunday: str = ""
 
-    def add_time_range(self, priority: str, day_of_the_week: str, time_range: SuitableTimeRange) -> None:
+    def add_time_range(self, *, priority: str, day_of_the_week: str, time_range: SuitableTimeRange) -> None:
         """Add suitable time range to the correct position in the row."""
         key = f"{priority.lower()}_{day_of_the_week.lower()}"
         current_value: str | None = getattr(self, key, None)
@@ -253,7 +253,9 @@ class ApplicationRoundApplicationsCSVExporter(BaseCSVExporter["ExportedApplicati
             row.organisation_active_members = str(application.organisation_active_members)
 
         for time_range in instance.suitable_time_ranges.all():
-            row.add_time_range(time_range.priority, time_range.day_of_the_week, time_range)
+            row.add_time_range(
+                priority=time_range.priority, day_of_the_week=time_range.day_of_the_week, time_range=time_range
+            )
 
         # Add reservation unit options to the end.
         options_part: list[str] = self.options_part_template.copy()

@@ -205,7 +205,7 @@ class ReservationSeriesActions:
 
         begin_date = min(period["begin"].date() for period in periods)
         end_date = max(period["begin"].date() for period in periods)
-        access_type_map = reservation_unit.actions.get_access_types_on_period(begin_date, end_date)
+        access_type_map = reservation_unit.actions.get_access_types_on_period(begin_date=begin_date, end_date=end_date)
 
         reservations: list[Reservation] = []
 
@@ -236,6 +236,7 @@ class ReservationSeriesActions:
 
     def bulk_create_rejected_occurrences_for_periods(
         self,
+        *,
         overlapping: Iterable[ReservationPeriod],
         not_reservable: Iterable[ReservationPeriod],
         invalid_start_interval: Iterable[ReservationPeriod],

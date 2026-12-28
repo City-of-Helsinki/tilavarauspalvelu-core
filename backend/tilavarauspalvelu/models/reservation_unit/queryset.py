@@ -144,6 +144,7 @@ class ReservationUnitQuerySet(TranslatedModelQuerySet[_TModel_co, _TRow_co]):
 
     def with_available_access_types_on_period(
         self,
+        *,
         begin_date: datetime.date | None = None,  # inclusive
         end_date: datetime.date | None = None,  # inclusive
     ) -> Self:
@@ -167,6 +168,7 @@ class ReservationUnitQuerySet(TranslatedModelQuerySet[_TModel_co, _TRow_co]):
 
     def with_access_type_at(
         self,
+        *,
         allowed_access_types: list[AccessType | str],
         begin_date: datetime.date | None = None,  # inclusive
         end_date: datetime.date | None = None,  # inclusive

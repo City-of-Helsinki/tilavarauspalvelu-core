@@ -209,9 +209,9 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
 
     def has_overlapping_reservations(
         self,
+        *,
         start_datetime: datetime.datetime,
         end_datetime: datetime.datetime,
-        *,
         buffer_time_before: datetime.timedelta | None = None,
         buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
@@ -312,13 +312,14 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
 
         return possible_start_times
 
-    def is_open(self, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
+    def is_open(self, *, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
         origin_hauki_resource = self.reservation_unit.origin_hauki_resource
         if not origin_hauki_resource:
             return False
-        return origin_hauki_resource.actions.is_reservable(start_datetime, end_datetime)
 
-    def is_in_open_application_round(self, start_date: datetime.date, end_date: datetime.date) -> bool:
+        return origin_hauki_resource.actions.is_reservable(start_datetime=start_datetime, end_datetime=end_datetime)
+
+    def is_in_open_application_round(self, *, start_date: datetime.date, end_date: datetime.date) -> bool:
         from tilavarauspalvelu.models import ApplicationRound
 
         return (
@@ -372,6 +373,7 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
 
     def get_access_types_on_period(
         self,
+        *,
         begin_date: datetime.date,
         end_date: datetime.date,
     ) -> dict[datetime.date, AccessType]:

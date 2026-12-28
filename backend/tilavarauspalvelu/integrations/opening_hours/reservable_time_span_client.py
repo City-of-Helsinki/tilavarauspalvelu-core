@@ -52,7 +52,9 @@ class ReservableTimeSpanClient:
 
         # The Hauki data may contain conflicting data, such as overlapping reservable and closed time spans,
         # so we normalise the reservable timespans by the closed timespans.
-        normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+        normalised_time_spans = override_reservable_with_closed_time_spans(
+            reservable_time_spans=reservable_time_spans, closed_time_spans=closed_time_spans
+        )
 
         created_reservable_time_spans = self._create_reservable_time_spans(normalised_time_spans)
 

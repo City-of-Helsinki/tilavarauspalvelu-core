@@ -418,10 +418,10 @@ def test_date_utils__get_periods_between(
     interval: int,
 ) -> None:
     results = get_periods_between(
-        start_date,
-        end_date,
-        start_time,
-        end_time,
+        start_date=start_date,
+        end_date=end_date,
+        start_time=start_time,
+        end_time=end_time,
         tzinfo=DEFAULT_TIMEZONE,
         interval=interval,
     )
@@ -436,7 +436,15 @@ def test_date_utils__get_periods_between__end_date_before_start_date() -> None:
 
     msg = "End date cannot be before start date."
     with pytest.raises(ValueError, match=exact(msg)):
-        list(get_periods_between(start_date, end_date, start_time, end_time, tzinfo=DEFAULT_TIMEZONE))
+        list(
+            get_periods_between(
+                start_date=start_date,
+                end_date=end_date,
+                start_time=start_time,
+                end_time=end_time,
+                tzinfo=DEFAULT_TIMEZONE,
+            )
+        )
 
 
 def test_date_utils__get_periods_between__end_time_before_start_time() -> None:
@@ -447,7 +455,15 @@ def test_date_utils__get_periods_between__end_time_before_start_time() -> None:
 
     msg = "End time cannot be at or before start time."
     with pytest.raises(ValueError, match=exact(msg)):
-        list(get_periods_between(start_date, end_date, start_time, end_time, tzinfo=DEFAULT_TIMEZONE))
+        list(
+            get_periods_between(
+                start_date=start_date,
+                end_date=end_date,
+                start_time=start_time,
+                end_time=end_time,
+                tzinfo=DEFAULT_TIMEZONE,
+            )
+        )
 
 
 def test_date_utils__get_periods_between__end_time_before_start_time__many_days() -> None:
@@ -458,7 +474,15 @@ def test_date_utils__get_periods_between__end_time_before_start_time__many_days(
 
     msg = "End time cannot be at or before start time."
     with pytest.raises(ValueError, match=exact(msg)):
-        list(get_periods_between(start_date, end_date, start_time, end_time, tzinfo=DEFAULT_TIMEZONE))
+        list(
+            get_periods_between(
+                start_date=start_date,
+                end_date=end_date,
+                start_time=start_time,
+                end_time=end_time,
+                tzinfo=DEFAULT_TIMEZONE,
+            )
+        )
 
 
 def test_date_utils__get_periods_between__end_time_same_as_start_time() -> None:
@@ -469,7 +493,15 @@ def test_date_utils__get_periods_between__end_time_same_as_start_time() -> None:
 
     msg = "End time cannot be at or before start time."
     with pytest.raises(ValueError, match=exact(msg)):
-        list(get_periods_between(start_date, end_date, start_time, end_time, tzinfo=DEFAULT_TIMEZONE))
+        list(
+            get_periods_between(
+                start_date=start_date,
+                end_date=end_date,
+                start_time=start_time,
+                end_time=end_time,
+                tzinfo=DEFAULT_TIMEZONE,
+            )
+        )
 
 
 def test_date_utils__datetime_range_as_string() -> None:

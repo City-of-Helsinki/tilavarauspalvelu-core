@@ -84,7 +84,7 @@ class ReservationUnitValidator:
             msg = "Reservation unit is not direct bookable."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_NOT_DIRECT_BOOKABLE)
 
-    def validate_begin_before_end(self, begin: datetime.datetime, end: datetime.datetime) -> None:
+    def validate_begin_before_end(self, *, begin: datetime.datetime, end: datetime.datetime) -> None:
         begin_utc = begin.astimezone(datetime.UTC)
         end_utc = end.astimezone(datetime.UTC)
         if begin_utc >= end_utc:
@@ -144,9 +144,9 @@ class ReservationUnitValidator:
 
     def validate_no_overlapping_reservations(
         self,
+        *,
         begins_at: datetime.datetime,
         ends_at: datetime.datetime,
-        *,
         new_buffer_time_before: datetime.timedelta | None = None,
         new_buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
@@ -176,13 +176,13 @@ class ReservationUnitValidator:
             msg = f"Reservation start time is later than {min_days_before} days before."
             raise ValidationError(msg, code=error_codes.RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE)
 
-    def validate_reservation_unit_is_open(self, begin: datetime.datetime, end: datetime.datetime) -> None:
-        if not self.reservation_unit.actions.is_open(begin, end):
+    def validate_reservation_unit_is_open(self, *, begin: datetime.datetime, end: datetime.datetime) -> None:
+        if not self.reservation_unit.actions.is_open(start_datetime=begin, end_datetime=end):
             msg = "Reservation unit is not open within desired reservation time."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_NOT_RESERVABLE)
 
-    def validate_not_in_open_application_round(self, begin: datetime.date, end: datetime.date) -> None:
-        if self.reservation_unit.actions.is_in_open_application_round(begin, end):
+    def validate_not_in_open_application_round(self, *, begin: datetime.date, end: datetime.date) -> None:
+        if self.reservation_unit.actions.is_in_open_application_round(start_date=begin, end_date=end):
             msg = "Reservation unit is in an open application round."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_IN_OPEN_ROUND)
 

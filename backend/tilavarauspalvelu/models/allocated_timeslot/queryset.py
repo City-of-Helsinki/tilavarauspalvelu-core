@@ -115,7 +115,9 @@ class AllocatedTimeSlotQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
             for slot in merged
         )
 
-    def affecting_allocations(self, reservation_unit: int, begin_date: datetime.date, end_date: datetime.date) -> Self:
+    def affecting_allocations(
+        self, *, reservation_unit: int, begin_date: datetime.date, end_date: datetime.date
+    ) -> Self:
         return (
             self
             .distinct()

@@ -91,6 +91,7 @@ class EmailData:
     @classmethod
     def build(
         cls,
+        *,
         recipients: Iterable[str],
         context: EmailContext,
         email_type: EmailTemplateType,

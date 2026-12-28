@@ -33,6 +33,7 @@ class SuitableTimeRangeQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
     def fits_in_time_range(
         self: SuitableTimeRangeQuerySet,
+        *,
         application_section: ApplicationSection,
         day_of_the_week: Weekday,
         begin_time: datetime.time,

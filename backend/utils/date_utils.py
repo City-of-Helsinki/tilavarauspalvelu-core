@@ -491,11 +491,11 @@ def merge_time_slots(time_slots: list[TimeSlot]) -> list[TimeSlot]:
 
 
 def get_periods_between(
+    *,
     start_date: datetime.date,
     end_date: datetime.date,
     start_time: datetime.time,
     end_time: datetime.time,
-    *,
     tzinfo: zoneinfo.ZoneInfo | datetime.timezone,
     interval: int = 7,
 ) -> Generator[tuple[datetime.datetime, datetime.datetime]]:
@@ -546,9 +546,9 @@ def get_date_range(
 
 
 def get_time_range(
+    *,
     start_time: datetime.time,
     end_time: datetime.time,
-    *,
     delta_seconds: int = 3600,  # 1 hour
 ) -> Generator[datetime.time]:
     """

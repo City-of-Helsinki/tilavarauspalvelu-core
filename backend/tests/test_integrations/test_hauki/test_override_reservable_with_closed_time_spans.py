@@ -13,7 +13,9 @@ from tests.test_integrations.test_hauki.test_reservable_time_spans_client import
 def test__override_reservable_with_closed_time_spans__mixed_overlaps() -> None:
     reservable_time_spans, closed_time_spans = _get_reservable_and_closed_time_spans()
 
-    normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+    normalised_time_spans = override_reservable_with_closed_time_spans(
+        reservable_time_spans=reservable_time_spans, closed_time_spans=closed_time_spans
+    )
 
     assert normalised_time_spans == _get_normalised_time_spans()
 
@@ -35,7 +37,9 @@ def test__override_reservable_with_closed_time_spans__not_overlapping() -> None:
         ),
     ]
 
-    normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+    normalised_time_spans = override_reservable_with_closed_time_spans(
+        reservable_time_spans=reservable_time_spans, closed_time_spans=closed_time_spans
+    )
 
     assert normalised_time_spans == [
         TimeSpanElement(
@@ -86,7 +90,9 @@ def test__override_reservable_with_closed_time_spans__partial_overlap_same_start
         ),
     ]
 
-    normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+    normalised_time_spans = override_reservable_with_closed_time_spans(
+        reservable_time_spans=reservable_time_spans, closed_time_spans=closed_time_spans
+    )
 
     assert normalised_time_spans == [
         TimeSpanElement(
@@ -152,7 +158,9 @@ def test__override_reservable_with_closed_time_spans__full_overlap_same_start_or
         ),
     ]
 
-    normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+    normalised_time_spans = override_reservable_with_closed_time_spans(
+        reservable_time_spans=reservable_time_spans, closed_time_spans=closed_time_spans
+    )
 
     assert normalised_time_spans == []
 
@@ -194,7 +202,9 @@ def test__override_reservable_with_closed_time_spans__reservable_split_into_many
         ),
     ]
 
-    normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+    normalised_time_spans = override_reservable_with_closed_time_spans(
+        reservable_time_spans=reservable_time_spans, closed_time_spans=closed_time_spans
+    )
 
     assert normalised_time_spans == [
         TimeSpanElement(
