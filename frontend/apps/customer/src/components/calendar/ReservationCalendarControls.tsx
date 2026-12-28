@@ -30,13 +30,9 @@ type CommonProps = {
   submitReservation: SubmitHandler<PendingReservationFormType>;
 };
 type ReservationCalendarControlsProps = Readonly<
-  | (CommonProps & {
-      mode: "create";
-      submitButton: React.ReactElement;
-    })
-  | (CommonProps & {
-      mode: "edit";
-    })
+  CommonProps & {
+    submitButton?: React.ReactElement;
+  }
 >;
 
 const ToggleButton = styled.button`
@@ -123,13 +119,12 @@ function TogglerLabelContent({
 
 export function ReservationCalendarControls({
   reservationUnit,
-  mode,
   reservationForm,
   durationOptions,
   focusSlot,
   startingTimeOptions,
   submitReservation,
-  ...rest
+  submitButton,
 }: ReservationCalendarControlsProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
@@ -156,8 +151,6 @@ export function ReservationCalendarControls({
   const areControlsVisible = watch("isControlsVisible");
   // nodeRef avoids react-transition-group falling back to findDOMNode (removed in React 19)
   const transitionRef = useRef<HTMLDivElement>(null);
-
-  const submitButton = "submitButton" in rest ? rest.submitButton : null;
 
   return (
     <form
@@ -224,7 +217,7 @@ export function ReservationCalendarControls({
             >
               {t("common:clear")}
             </Button>
-            {mode === "create" && submitButton ? (
+            {submitButton != null ? (
               <Flex
                 style={{
                   gridColumnEnd: "-1",

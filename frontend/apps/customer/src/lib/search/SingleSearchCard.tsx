@@ -85,7 +85,13 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
   const img = getMainImage(reservationUnit);
   const imgSrc = getImageSource(img, "small");
 
-  const tags = [<StatusTag key={`status-tag-${reservationUnit.pk}`} {...reservationUnit} />];
+  const tags = [
+    <StatusTag
+      key={`status-tag-${reservationUnit.pk}`}
+      isClosed={reservationUnit.isClosed}
+      firstReservableDatetime={reservationUnit.firstReservableDatetime}
+    />,
+  ];
 
   const infos = [];
   if (reservationUnitTypeName) {

@@ -56,16 +56,15 @@ function customRender(
     intendedUses: [],
     reservationUnitTypes: [],
   } as const;
-  const props: ReservationUnitModalContentProps = {
-    handleAdd,
-    handleRemove,
-    currentReservationUnits,
-    applicationRound: round,
-    options: options,
-  };
   return render(
     <MockedGraphQLProvider mocks={mocks}>
-      <ReservationUnitModalContent {...props} />
+      <ReservationUnitModalContent
+        handleAdd={handleAdd}
+        handleRemove={handleRemove}
+        currentReservationUnits={currentReservationUnits}
+        applicationRound={round}
+        options={options}
+      />
     </MockedGraphQLProvider>
   );
 }

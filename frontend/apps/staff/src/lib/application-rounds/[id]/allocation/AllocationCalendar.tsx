@@ -340,7 +340,15 @@ function AllocationLegend(): React.ReactElement {
     <LegendList data-testid="allocation-calendar__legend">
       {LEGEND_ROWS.map(({ key, attributes, icon }) => (
         <LegendItem key={key}>
-          <LegendBox {...attributes} aria-hidden="true">
+          <LegendBox
+            data-state={attributes["data-state"]}
+            data-demand={attributes["data-demand"]}
+            data-selected={attributes["data-selected"]}
+            data-highlight={attributes["data-highlight"]}
+            data-highlight-start={attributes["data-highlight-start"]}
+            data-highlight-end={attributes["data-highlight-end"]}
+            aria-hidden="true"
+          >
             {icon}
           </LegendBox>
           <span>{t(`allocation:calendar.legend.${key}`)}</span>

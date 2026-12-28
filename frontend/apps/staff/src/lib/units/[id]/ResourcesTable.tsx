@@ -58,7 +58,7 @@ function getColConfig({
       key: "type",
       transform: (resource: ResourceT) => (
         <ResourceMenu
-          {...resource}
+          locationType={resource.locationType}
           onEdit={() => handleEditResource(resource.pk)}
           onDelete={() => handleDeleteResource(resource)}
         />
@@ -151,7 +151,7 @@ function ResourceMenu({
   locationType,
   onEdit,
   onDelete,
-}: Readonly<ResourceT & { onDelete: () => void; onEdit: () => void }>) {
+}: Readonly<Pick<ResourceT, "locationType"> & { onDelete: () => void; onEdit: () => void }>) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 

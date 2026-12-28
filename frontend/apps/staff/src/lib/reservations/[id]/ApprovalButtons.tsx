@@ -90,12 +90,6 @@ export function ApprovalButtons({
 
   const endTime = new Date(reservation.endsAt);
 
-  const btnCommon = {
-    size: ButtonSize.Small,
-    variant: ButtonVariant.Secondary,
-    disabled: false,
-  } as const;
-
   /* For now editing recurring is disabled (not implemented) */
   const isAllowedToModify = !reservation.reservationSeries && isPossibleToEdit(state, endTime);
 
@@ -103,7 +97,8 @@ export function ApprovalButtons({
     <>
       {endTime > new Date() && isPossibleToApprove(state, endTime) && (
         <Button
-          {...btnCommon}
+          size={ButtonSize.Small}
+          variant={ButtonVariant.Secondary}
           onClick={handleApproveClick}
           data-testid="approval-buttons__approve-button"
           ref={approvalButtonRef}
@@ -113,7 +108,8 @@ export function ApprovalButtons({
       )}
       {isPossibleToDeny(state, endTime) && (
         <Button
-          {...btnCommon}
+          size={ButtonSize.Small}
+          variant={ButtonVariant.Secondary}
           onClick={handleDenyClick}
           data-testid="approval-buttons__reject-button"
           ref={denyButtonRef}
@@ -123,7 +119,8 @@ export function ApprovalButtons({
       )}
       {isPossibleToReturn(state, endTime) && (
         <Button
-          {...btnCommon}
+          size={ButtonSize.Small}
+          variant={ButtonVariant.Secondary}
           onClick={handleReturnToHandlingClick}
           data-testid="approval-buttons__return-to-handling-button"
           ref={returnToHandlingButtonRef}

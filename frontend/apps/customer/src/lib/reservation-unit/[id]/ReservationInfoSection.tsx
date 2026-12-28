@@ -69,10 +69,18 @@ export function ReservationInfoSection({
   return (
     <div data-testid="reservation-unit__reservation-info">
       <Subheading>{t("reservationCalendar:reservationInfo")}</Subheading>
-      {isReservable && <ReservationMinMaxDaysBefore {...reservationUnit} />}
+      {isReservable && (
+        <ReservationMinMaxDaysBefore
+          reservationsMaxDaysBefore={reservationUnit.reservationsMaxDaysBefore}
+          reservationsMinDaysBefore={reservationUnit.reservationsMinDaysBefore}
+        />
+      )}
       <ReservationStatus reservationUnit={reservationUnit} />
-      <ReservationDuration {...reservationUnit} />
-      <ReservationMaxReservationsPerUser {...reservationUnit} />
+      <ReservationDuration
+        minReservationDuration={reservationUnit.minReservationDuration}
+        maxReservationDuration={reservationUnit.maxReservationDuration}
+      />
+      <ReservationMaxReservationsPerUser maxReservationsPerUser={reservationUnit.maxReservationsPerUser} />
     </div>
   );
 }

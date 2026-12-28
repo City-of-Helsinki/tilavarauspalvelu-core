@@ -14,7 +14,7 @@ describe("RecurringCard", () => {
       name: "foobar",
       unitName: "Unit",
     });
-    const view = render(<RecurringCard {...input} />);
+    const view = renderCard(input);
     // For these cards neither the title nor image are links
     const showLink = view.getByRole("link", { name: "common:show" });
     expect(showLink).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("RecurringCard", () => {
       unitName: "Unit",
     });
     input.containsReservationUnit.mockReturnValue(true);
-    const view = render(<RecurringCard {...input} />);
+    const view = renderCard(input);
     const removeBtn = view.getByRole("button", {
       name: "common:removeReservationUnit",
     });
@@ -52,7 +52,7 @@ describe("RecurringCard", () => {
       name: "foobar",
       unitName: "Unit",
     });
-    const view = render(<RecurringCard {...input} />);
+    const view = renderCard(input);
     const user = userEvent.setup();
     const selectBtn = view.getByRole("button", {
       name: "common:selectReservationUnit",
@@ -68,7 +68,7 @@ describe("RecurringCard", () => {
       unitName: "Unit",
       maxPersons: null,
     });
-    const view = render(<RecurringCard {...input} />);
+    const view = renderCard(input);
     expect(view.queryByText(/reservationUnitCard:maxPersons/)).not.toBeInTheDocument();
   });
 
@@ -78,7 +78,7 @@ describe("RecurringCard", () => {
       unitName: "Unit",
       reservationUnitType: null,
     });
-    const view = render(<RecurringCard {...input} />);
+    const view = renderCard(input);
     expect(view.queryByTestId("reservation-unit-card__icon--home")).not.toBeInTheDocument();
   });
 
@@ -88,7 +88,7 @@ describe("RecurringCard", () => {
       unitName: "Unit",
       currentAccessType: null,
     });
-    const view = render(<RecurringCard {...input} />);
+    const view = renderCard(input);
     expect(view.queryByText(/reservationUnit:accessTypes/)).not.toBeInTheDocument();
   });
 });
@@ -140,4 +140,15 @@ function createInput(props: MockReservationUnitInputs) {
     containsReservationUnit: vi.fn(),
     removeReservationUnit: vi.fn(),
   };
+}
+
+function renderCard(input: ReturnType<typeof createInput>) {
+  return render(
+    <RecurringCard
+      reservationUnit={input.reservationUnit}
+      selectReservationUnit={input.selectReservationUnit}
+      containsReservationUnit={input.containsReservationUnit}
+      removeReservationUnit={input.removeReservationUnit}
+    />
+  );
 }

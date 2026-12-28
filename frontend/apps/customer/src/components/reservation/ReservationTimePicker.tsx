@@ -325,16 +325,6 @@ export function ReservationTimePicker({
 
   const userReservations = filterNonNullable(data?.reservations?.edges?.map((e) => e?.node));
 
-  const controlProps =
-    loginAndSubmitButton != null
-      ? ({
-          mode: "create",
-          submitButton: loginAndSubmitButton,
-        } as const)
-      : ({
-          mode: "edit",
-        } as const);
-
   const areControlsVisible = watch("isControlsVisible");
 
   return (
@@ -377,13 +367,13 @@ export function ReservationTimePicker({
       </div>
       <CalendarFooter aria-live="polite" aria-expanded={areControlsVisible}>
         <ReservationCalendarControls
-          {...controlProps}
           reservationUnit={reservationUnit}
           reservationForm={reservationForm}
           durationOptions={durationOptions}
           focusSlot={focusSlot}
           startingTimeOptions={startingTimeOptions}
           submitReservation={submitReservation}
+          submitButton={loginAndSubmitButton}
         />
       </CalendarFooter>
       <Legend />
