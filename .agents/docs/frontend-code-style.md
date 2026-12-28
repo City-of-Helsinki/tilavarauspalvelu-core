@@ -77,7 +77,8 @@ Before you call the work done, read every comment you added again and delete the
   or in a `styles.tsx` next to it when there are many.
 - Prefix a prop that only styling reads with `$`, such as `$isSummary`, so it does not reach the DOM.
 - Use HDS tokens and the CSS variables in `styles/variables.css`. Do not hard-code colours and sizes except for a few
-  pixel transformations that are highly case specific.
+  pixel transformations that are highly case specific. Border, outline and shadow widths can be in px, because HDS has
+  no tokens for them.
 - Precise per pixel offsetting should be the last tool. When needed it should use translate or transform not padding.
 - Use the shared styled components in `ui/src/styled` before you write a new one.
 
