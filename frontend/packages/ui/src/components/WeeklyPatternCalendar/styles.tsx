@@ -62,14 +62,14 @@ const secondaryFragment = css`
 // An absolute cell would leave its row, and the cells after it would slide one column to the left.
 const eventBackground = (appearance: CellAppearance) => css`
   background: transparent;
-  padding-right: 4px;
+  padding-right: var(--spacing-3-xs);
   &::before {
     display: block;
     content: "";
     position: absolute;
     z-index: 1;
     inset: 0 var(--event-gap) -2px; /* Draw over the bottom border of the cell. */
-    padding-inline: 4px;
+    padding-inline: var(--spacing-3-xs);
     ${appearance === "secondary" && "border-inline: 1px solid var(--border-color)"};
     font-size: var(--fontsize-body-s);
     text-align: right;
@@ -85,8 +85,8 @@ const eventBackground = (appearance: CellAppearance) => css`
       position: absolute;
       z-index: 2;
       inset: 0 var(--event-gap) auto;
-      padding-top: 2px;
-      padding-inline: 4px;
+      padding-top: var(--spacing-4-xs);
+      padding-inline: var(--spacing-3-xs);
       ${appearance === "secondary" && "border-inline: 1px solid transparent"};
       font-size: var(--fontsize-body-s);
       text-align: right;
@@ -166,7 +166,7 @@ export const WeeklyPatternRoot = styled.div`
     /* The shared table styles read --step-height, so the override arrives through it. */
     --step-height: var(--weekly-pattern-step-height, 12px);
     --time-column-width: 30px; /* Just wide enough for a time label like "14". The other columns split the rest evenly. */
-    --event-gap: 4px;
+    --event-gap: var(--spacing-3-xs);
     --event-border-radius: 4px;
   }
 

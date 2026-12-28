@@ -132,8 +132,8 @@ const styles = css<CalendarStyleProps>`
       content: "";
       display: block;
       background: var(--color-bus-dark);
-      height: 6px;
-      width: 6px;
+      height: var(--tilavaraus-calendar-time-indicator-size);
+      width: var(--tilavaraus-calendar-time-indicator-size);
       border-radius: 50%;
       position: absolute;
       top: -4px;
@@ -418,7 +418,7 @@ const styles = css<CalendarStyleProps>`
 
   .rbc-timeslot-inactive {
     background-image: ${unavailableBackgroundSVG};
-    background-size: auto 10px;
+    background-size: auto var(--tilavaraus-calendar-unavailable-stripe-size);
     background-color: var(--color-black-5);
     border-left: 2px solid var(--color-black-30);
   }
@@ -441,7 +441,7 @@ const styles = css<CalendarStyleProps>`
     width: 100% !important;
     left: 0 !important;
     z-index: 2 !important;
-    padding-top: 2px;
+    padding-top: var(--spacing-4-xs);
   }
 
   .rbc-event-buffer {

@@ -80,7 +80,7 @@ const OrderButtonContainer = styled.div`
     margin-top: 0;
     padding: 0;
     background: var(--color-black-20);
-    row-gap: 2px;
+    row-gap: var(--spacing-4-xs);
   }
 `;
 

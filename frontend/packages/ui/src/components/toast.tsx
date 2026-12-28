@@ -83,7 +83,7 @@ const HDSNotification = styled(Notification)`
     border-width: 0;
   }
   [class^="Notification-module_content"] {
-    padding: 8px var(--spacing-l) 0;
+    padding: var(--spacing-2-xs) var(--spacing-l) 0;
     white-space: pre-line;
   }
   .progress-bar {

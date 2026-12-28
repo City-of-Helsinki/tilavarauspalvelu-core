@@ -103,7 +103,7 @@ const HeaderTime = styled.div`
   display: flex;
   align-items: center;
   border-left: ${CELL_BORDER};
-  padding-left: 4px;
+  padding-left: var(--spacing-3-xs);
   font-size: var(--fontsize-body-s);
 `;
 

@@ -36,7 +36,7 @@ export function ConfirmationDialog(props: ConfirmationDialogProps): React.ReactE
       <Dialog.Header
         id={`${id}-header`}
         title={heading}
-        iconStart={variant === "danger" ? <IconAlertCircleFill color="#b01038" /> : <IconQuestionCircle />}
+        iconStart={variant === "danger" ? <IconAlertCircleFill color="var(--color-error)" /> : <IconQuestionCircle />}
       />
       <Dialog.Content id={`${id}-content`}>{content}</Dialog.Content>
       <Dialog.ActionButtons>

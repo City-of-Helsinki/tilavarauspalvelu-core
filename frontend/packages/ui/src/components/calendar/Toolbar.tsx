@@ -50,7 +50,7 @@ export const ToolbarBtn = styled.button.attrs({ type: "button" })<{
     user-select: none;
     color: var(--color-black);
     font-size: var(--fontsize-body-m);
-    height: 44px;
+    height: var(--tilavaraus-min-target-size);
 
     ${fontMedium}
     ${(props) =>

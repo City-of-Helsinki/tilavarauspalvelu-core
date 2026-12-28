@@ -23,7 +23,7 @@ const StyledNotification = styled(Notification)`
 `;
 
 const WarningIcon = <IconAlertCircleFill size={IconSize.Small} color="#D18200" />;
-const ErrorIcon = <IconErrorFill size={IconSize.Small} color="#B01038" />;
+const ErrorIcon = <IconErrorFill size={IconSize.Small} color="var(--color-error)" />;
 const SuccessIcon = <IconAlertCircleFill size={IconSize.Small} color="#006442" />;
 const InfoIcon = <IconAlertCircleFill size={IconSize.Small} color="#006442" />;
 

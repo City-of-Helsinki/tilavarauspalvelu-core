@@ -13,7 +13,7 @@ const StyledTextInput = styled(TextInput)`
   &&& input {
     font-size: var(--fontsize-body-m);
     padding-right: var(--spacing-2-xl);
-    height: 44px;
+    height: var(--tilavaraus-min-target-size);
     border-color: var(--color-black-30);
   }
 

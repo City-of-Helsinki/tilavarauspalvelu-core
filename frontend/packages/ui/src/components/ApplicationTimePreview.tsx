@@ -17,7 +17,7 @@ const WeekWrapper = styled.div`
 
 const Label = styled.div`
   ${fontBold};
-  padding-right: 4px;
+  padding-right: var(--spacing-3-xs);
   max-width: 4ch;
   width: 100%;
 `;
