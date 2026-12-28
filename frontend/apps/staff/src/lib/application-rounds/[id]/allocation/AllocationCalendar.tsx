@@ -79,73 +79,6 @@ function renderCellContent(cell: WeeklyPatternCellInfo<AllocationCellData>): Rea
   return state.count;
 }
 
-/**
- * The allocation grid. It is the shared calendar in select mode.
- * The builder resolves one state per cell, and this file turns the states into words, icons and data attributes.
- */
-export function AllocationCalendar({
-  pattern,
-  extent,
-  highlights: highlightList,
-  formId,
-}: AllocationCalendarProps): React.ReactElement {
-  const { t } = useTranslation();
-  const { selection, setSelection } = useSelectedSlots();
-
-  const getStateLabel = (cell: WeeklyPatternCellInfo<AllocationCellData>): string => {
-    const state = cell.data;
-    const word =
-      state == null
-        ? t("allocation:calendar.state.free")
-        : state.state === "demand"
-          ? t("allocation:calendar.state.demand", { count: state.count })
-          : t(`allocation:calendar.state.${state.state}`);
-    // `aria-selected` already says a cell is in the Selection, so only the Highlight needs a word.
-    if (findHighlight(highlightList, cell) == null) {
-      return word;
-    }
-    return `${word}, ${t("allocation:calendar.state.highlighted")}`;
-  };
-
-  const getCellProps = (cell: WeeklyPatternCellInfo<AllocationCellData>): WeeklyPatternCellProps => {
-    const state = cell.data;
-    const highlight = findHighlight(highlightList, cell);
-    return {
-      "data-state": state?.state ?? "free",
-      "data-demand": state?.state === "demand" ? demandBucket(state.count) : undefined,
-      "data-highlight": highlight?.kind,
-      "data-highlight-start": highlight != null && highlight.beginMinutes === cell.beginMinutes ? "" : undefined,
-      "data-highlight-end": highlight != null && highlight.endMinutes === cell.endMinutes ? "" : undefined,
-    };
-  };
-
-  return (
-    <div>
-      <Grid>
-        <WeeklyPatternCalendar<AllocationCellData>
-          value={pattern}
-          selection={selection}
-          onSelectionChange={setSelection}
-          selectionAnnouncements={{
-            chosen: t("allocation:calendar.announcements.chosen"),
-            cleared: t("allocation:calendar.announcements.cleared"),
-          }}
-          step={ALLOCATION_STEP_MINUTES}
-          availability={EVERY_DAY_OPEN}
-          visibleHours={extent}
-          weekdayNameStyle="short"
-          getStateLabel={getStateLabel}
-          getCellProps={getCellProps}
-          renderCellContent={renderCellContent}
-          alternative={{ id: formId, label: t("allocation:calendar.skipToForm") }}
-          aria-label={t("allocation:calendar.label")}
-        />
-      </Grid>
-      <AllocationLegend />
-    </div>
-  );
-}
-
 /* One colour pair per cell state. */
 const cellStateList = css`
   &[data-state="demand"][data-demand="one"] {
@@ -259,6 +192,73 @@ const Grid = styled.div`
     ${selectionTint};
   }
 `;
+
+/**
+ * The allocation grid. It is the shared calendar in select mode.
+ * The builder resolves one state per cell, and this file turns the states into words, icons and data attributes.
+ */
+export function AllocationCalendar({
+  pattern,
+  extent,
+  highlights: highlightList,
+  formId,
+}: AllocationCalendarProps): React.ReactElement {
+  const { t } = useTranslation();
+  const { selection, setSelection } = useSelectedSlots();
+
+  const getStateLabel = (cell: WeeklyPatternCellInfo<AllocationCellData>): string => {
+    const state = cell.data;
+    const word =
+      state == null
+        ? t("allocation:calendar.state.free")
+        : state.state === "demand"
+          ? t("allocation:calendar.state.demand", { count: state.count })
+          : t(`allocation:calendar.state.${state.state}`);
+    // `aria-selected` already says a cell is in the Selection, so only the Highlight needs a word.
+    if (findHighlight(highlightList, cell) == null) {
+      return word;
+    }
+    return `${word}, ${t("allocation:calendar.state.highlighted")}`;
+  };
+
+  const getCellProps = (cell: WeeklyPatternCellInfo<AllocationCellData>): WeeklyPatternCellProps => {
+    const state = cell.data;
+    const highlight = findHighlight(highlightList, cell);
+    return {
+      "data-state": state?.state ?? "free",
+      "data-demand": state?.state === "demand" ? demandBucket(state.count) : undefined,
+      "data-highlight": highlight?.kind,
+      "data-highlight-start": highlight != null && highlight.beginMinutes === cell.beginMinutes ? "" : undefined,
+      "data-highlight-end": highlight != null && highlight.endMinutes === cell.endMinutes ? "" : undefined,
+    };
+  };
+
+  return (
+    <div>
+      <Grid>
+        <WeeklyPatternCalendar<AllocationCellData>
+          value={pattern}
+          selection={selection}
+          onSelectionChange={setSelection}
+          selectionAnnouncements={{
+            chosen: t("allocation:calendar.announcements.chosen"),
+            cleared: t("allocation:calendar.announcements.cleared"),
+          }}
+          step={ALLOCATION_STEP_MINUTES}
+          availability={EVERY_DAY_OPEN}
+          visibleHours={extent}
+          weekdayNameStyle="short"
+          getStateLabel={getStateLabel}
+          getCellProps={getCellProps}
+          renderCellContent={renderCellContent}
+          alternative={{ id: formId, label: t("allocation:calendar.skipToForm") }}
+          aria-label={t("allocation:calendar.label")}
+        />
+      </Grid>
+      <AllocationLegend />
+    </div>
+  );
+}
 
 const LegendList = styled.ul`
   display: grid;
