@@ -34,7 +34,7 @@ export function ReservationUnitCalendarSection({
 >): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
-  const reservableTimes = useReservableTimes(reservationUnit);
+  const reservableTimeMap = useReservableTimes(reservationUnit);
 
   return (
     <Flex $gap="m" data-testid="reservation-unit__calendar--wrapper">
@@ -47,7 +47,7 @@ export function ReservationUnitCalendarSection({
       <ReservationTimePicker
         reservationUnit={reservationUnit}
         reservationForm={reservationForm}
-        reservableTimes={reservableTimes}
+        reservableTimes={reservableTimeMap}
         isReservationQuotaReached={isQuotaReached}
         {...rest}
       />

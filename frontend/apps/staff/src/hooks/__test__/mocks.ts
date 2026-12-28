@@ -138,13 +138,13 @@ function correctReservationSeriesQueryResult(
     allDenied?: boolean;
   }
 ) {
-  const reservations = createReservationEdge({
+  const reservationList = createReservationEdge({
     startingPk,
     recurringPk,
   });
   const reservationSeries: NonNullable<ReservationSeriesQuery["reservationSeries"]> = {
     id: createNodeId("ReservationSeriesNode", recurringPk),
-    reservations,
+    reservations: reservationList,
     rejectedOccurrences: [],
   };
 

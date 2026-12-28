@@ -50,12 +50,12 @@ function Harness({
 }
 
 /// Like the editor page, the form gets the saved prices after the first render
-function LateDataHarness({ pricings }: Readonly<{ pricings: ReservationUnitEditFormValues["pricings"] }>) {
+function LateDataHarness({ pricings: pricingList }: Readonly<{ pricings: ReservationUnitEditFormValues["pricings"] }>) {
   const form = useForm<ReservationUnitEditFormValues>({ defaultValues: convertReservationUnit(undefined) });
   const { reset } = form;
   useEffect(() => {
-    reset({ ...convertReservationUnit(undefined), pricings, hasFuturePricing: true });
-  }, [reset, pricings]);
+    reset({ ...convertReservationUnit(undefined), pricings: pricingList, hasFuturePricing: true });
+  }, [reset, pricingList]);
   return (
     <PricingSection
       form={form}

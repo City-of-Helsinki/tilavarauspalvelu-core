@@ -39,8 +39,8 @@ const StyledTable = styled(Table)<TableWrapperProps>`
       background: ${({ $tableBackground = "transparent" }) => $tableBackground};
     }
 
-    ${({ $colWidths }) =>
-      $colWidths && $colWidths.map((width, idx) => `td:nth-of-type(${idx + 1}) {width: ${width};}`)};
+    ${({ $colWidths: $colWidthList }) =>
+      $colWidthList && $colWidthList.map((width, idx) => `td:nth-of-type(${idx + 1}) {width: ${width};}`)};
   }
 `;
 

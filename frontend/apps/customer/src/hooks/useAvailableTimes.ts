@@ -6,8 +6,8 @@ export function useAvailableTimes({
   duration,
   reservableTimes,
   reservationUnit,
-  activeApplicationRounds,
-  blockingReservations,
+  activeApplicationRounds: activeApplicationRoundList,
+  blockingReservations: blockingReservationList,
 }: Omit<GetPossibleTimesForDayProps, "reservationUnit"> & {
   reservationUnit: AvailableTimesProps["reservationUnit"];
 }) {
@@ -15,10 +15,10 @@ export function useAvailableTimes({
     duration,
     reservableTimes,
     reservationUnit,
-    activeApplicationRounds,
-    blockingReservations,
+    activeApplicationRounds: activeApplicationRoundList,
+    blockingReservations: blockingReservationList,
   } as const;
-  const startingTimeOptions = getPossibleTimesForDay({
+  const startingTimeOptionList = getPossibleTimesForDay({
     ...common,
     date: focusDate,
   });
@@ -28,7 +28,7 @@ export function useAvailableTimes({
   });
 
   return {
-    startingTimeOptions,
+    startingTimeOptions: startingTimeOptionList,
     nextAvailableTime,
   };
 }

@@ -149,8 +149,8 @@ export function QuickReservation({
   subventionSuffix,
   reservationForm,
   focusSlot,
-  durationOptions,
-  startingTimeOptions,
+  durationOptions: durationOptionList,
+  startingTimeOptions: startingTimeOptionList,
   nextAvailableTime,
   submitReservation,
   LoginAndSubmit,
@@ -205,17 +205,17 @@ export function QuickReservation({
           name="duration"
           control={control}
           label={t("reservationCalendar:duration")}
-          options={durationOptions}
+          options={durationOptionList}
         />
       </Selects>
 
       <Subheading>{t("reservationCalendar:quickReservation.subheading")}</Subheading>
       <SlotContainer>
         <TimeChunkSection
-          startingTimeOptions={startingTimeOptions}
+          startingTimeOptions={startingTimeOptionList}
           reservationForm={reservationForm}
           nextAvailableTime={nextAvailableTime}
-          durationString={durationOptions.find((opt) => opt.value === duration)?.label ?? ""}
+          durationString={durationOptionList.find((opt) => opt.value === duration)?.label ?? ""}
         />
       </SlotContainer>
       {/* The row is hidden, not removed, when the time is not reservable, so that the layout does not jump */}
@@ -252,7 +252,7 @@ function chunkArray<T>(array: T[], size: number): T[][] {
 }
 
 function TimeChunkSection({
-  startingTimeOptions,
+  startingTimeOptions: startingTimeOptionList,
   reservationForm: form,
   nextAvailableTime,
   durationString,
@@ -265,27 +265,27 @@ function TimeChunkSection({
   const { setValue, watch } = form;
 
   // One carousel slide for each group of 8 times
-  const timeChunks: string[][] = useMemo(() => {
+  const timeChunkList: string[][] = useMemo(() => {
     const itemsPerChunk = 8;
 
     return chunkArray(
-      startingTimeOptions.map((opt) => opt.label),
+      startingTimeOptionList.map((opt) => opt.label),
       itemsPerChunk
     );
-  }, [startingTimeOptions]);
+  }, [startingTimeOptionList]);
 
   const time = watch("time");
   const activeChunk: number = useMemo(() => {
     let runner = 0;
-    for (let i = 0; i < timeChunks.length; i++) {
-      if (timeChunks[i]?.some((item) => item === time)) {
+    for (let i = 0; i < timeChunkList.length; i++) {
+      if (timeChunkList[i]?.some((item) => item === time)) {
         runner = i;
       }
     }
     return runner;
-  }, [timeChunks, time]);
+  }, [timeChunkList, time]);
 
-  const hasTimes = startingTimeOptions.length > 0;
+  const hasTimes = startingTimeOptionList.length > 0;
   const nextAvailableTimeLabel = t("reservationCalendar:quickReservation.nextAvailableTime");
 
   return (
@@ -320,7 +320,7 @@ function TimeChunkSection({
       </NoTimes>
       {hasTimes && (
         <Carousel hideCenterControls wrapAround={false} slideIndex={activeChunk}>
-          {timeChunks.map((chunk: string[]) => (
+          {timeChunkList.map((chunk: string[]) => (
             <SlotGroup key={chunk[0]}>
               {chunk.map((value: string) => (
                 <Slot $active={watch("time") === value} key={value}>

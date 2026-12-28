@@ -19,9 +19,9 @@ vi.mock("ui/src/modules/conversion", () => ({
 
 vi.mock("ui/src/modules/date-utils", () => ({
   timeToMinutes: (time: string) => {
-    const parts = time.split(":").map(Number);
-    const h = parts[0] ?? 0;
-    const m = parts[1] ?? 0;
+    const partList = time.split(":").map(Number);
+    const h = partList[0] ?? 0;
+    const m = partList[1] ?? 0;
     return h * 60 + m;
   },
   formatTimeRange: (start: number, end: number) => `${start}-${end}`,
@@ -136,13 +136,13 @@ describe("AllocatedSectionsTable", () => {
 
   it("handles multiple allocated sections", () => {
     const mockSortChanged = vi.fn();
-    const schedules = [
+    const scheduleList = [
       createAllocatedSection({ pk: 1 }),
       createAllocatedSection({ pk: 2 }),
       createAllocatedSection({ pk: 3 }),
     ];
     const { container } = render(
-      <AllocatedSectionsTable sort={null} sortChanged={mockSortChanged} schedules={schedules} />
+      <AllocatedSectionsTable sort={null} sortChanged={mockSortChanged} schedules={scheduleList} />
     );
 
     const rows = container.querySelectorAll("tbody tr");

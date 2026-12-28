@@ -37,8 +37,8 @@ export function shallowEqual(a: CalendarData, b: CalendarData): boolean {
   return keysA.length === keysB.length && keysA.every((key) => key in b && Object.is(a[key], b[key]));
 }
 
-export function mergeRanges(ranges: ReadonlyArray<Range>): Range[] {
-  const sorted = ranges
+export function mergeRanges(rangeList: ReadonlyArray<Range>): Range[] {
+  const sorted = rangeList
     .filter((range) => range.endMinutes > range.beginMinutes)
     .map((range) => ({ beginMinutes: range.beginMinutes, endMinutes: range.endMinutes }))
     .sort((a, b) => a.beginMinutes - b.beginMinutes || a.endMinutes - b.endMinutes);
@@ -70,8 +70,8 @@ export function groupAvailability(availability: WeeklyPatternAvailability): Reco
 }
 
 // A span is open only if it sits entirely inside one merged range.
-export function isRangeOpen(ranges: ReadonlyArray<Range>, beginMinutes: number, endMinutes: number): boolean {
-  return ranges.some((range) => range.beginMinutes <= beginMinutes && endMinutes <= range.endMinutes);
+export function isRangeOpen(rangeList: ReadonlyArray<Range>, beginMinutes: number, endMinutes: number): boolean {
+  return rangeList.some((range) => range.beginMinutes <= beginMinutes && endMinutes <= range.endMinutes);
 }
 
 // Widens a range outward to the step boundaries so e.g. 08:30 at a 60-minute step still gets a full row.
@@ -82,13 +82,13 @@ export function snapOutward(range: Range, step: number): Range {
   };
 }
 
-function extentOf(ranges: ReadonlyArray<Range>): Range | null {
-  if (ranges.length === 0) {
+function extentOf(rangeList: ReadonlyArray<Range>): Range | null {
+  if (rangeList.length === 0) {
     return null;
   }
   return {
-    beginMinutes: Math.min(...ranges.map((range) => range.beginMinutes)),
-    endMinutes: Math.max(...ranges.map((range) => range.endMinutes)),
+    beginMinutes: Math.min(...rangeList.map((range) => range.beginMinutes)),
+    endMinutes: Math.max(...rangeList.map((range) => range.endMinutes)),
   };
 }
 
@@ -136,25 +136,25 @@ export function patternToGrid<TData extends CalendarData>(
 
 // One day of gridToPattern: consecutive cells with equal data collapse into one span, in order.
 export function dayToSpans<TData extends CalendarData>(
-  cells: DayCells<TData>,
+  cellList: DayCells<TData>,
   weekday: Weekday,
   step: number,
   isDataEqual: (a: TData, b: TData) => boolean
 ): Array<WeeklyPatternSpan<TData>> {
-  const spans: Array<WeeklyPatternSpan<TData>> = [];
+  const spanList: Array<WeeklyPatternSpan<TData>> = [];
   let run: { start: number; data: TData } | null = null;
 
-  for (let index = 0; index <= cells.length; index++) {
-    const data = cells[index];
+  for (let index = 0; index <= cellList.length; index++) {
+    const data = cellList[index];
     if (run && data !== undefined && isDataEqual(run.data, data)) {
       continue;
     }
     if (run) {
-      spans.push({ weekday, beginMinutes: run.start * step, endMinutes: index * step, data: run.data });
+      spanList.push({ weekday, beginMinutes: run.start * step, endMinutes: index * step, data: run.data });
     }
     run = data !== undefined ? { start: index, data } : null;
   }
-  return spans;
+  return spanList;
 }
 
 // The inverse of patternToGrid: consecutive cells with equal data collapse into one span.
@@ -200,21 +200,21 @@ export function paintRange<TData>(
   isEditable: (index: number) => boolean,
   isDataEqual: (a: TData, b: TData) => boolean
 ): CellGrid<TData> {
-  const cells = grid[weekday];
+  const cellList = grid[weekday];
   const first = Math.max(0, Math.min(from, to));
-  const last = Math.min(cells.length - 1, Math.max(from, to));
+  const last = Math.min(cellList.length - 1, Math.max(from, to));
   const nextData = mode.kind === "paint" ? mode.data : undefined;
 
   // Clone lazily so a drag over already-correct cells doesn't allocate.
   let next: Array<TData | undefined> | null = null;
   for (let index = first; index <= last; index++) {
-    const existing = (next ?? cells)[index];
+    const existing = (next ?? cellList)[index];
     const unchanged =
       existing === undefined || nextData === undefined ? existing === nextData : isDataEqual(existing, nextData);
     if (!isEditable(index) || unchanged) {
       continue;
     }
-    next ??= [...cells];
+    next ??= [...cellList];
     next[index] = nextData;
   }
   return next ? { ...grid, [weekday]: next } : grid;
@@ -228,16 +228,16 @@ export type CellRun = { first: number; last: number };
  * E.g. a run (painted with equal data) or a block (painted with any data).
  */
 export function cellExtent<TData>(
-  cells: DayCells<TData>,
+  cellList: DayCells<TData>,
   index: number,
   belongs: (cell: TData | undefined) => boolean
 ): CellRun {
   let first = index;
-  while (first > 0 && belongs(cells[first - 1])) {
+  while (first > 0 && belongs(cellList[first - 1])) {
     first -= 1;
   }
   let last = index;
-  while (last + 1 < cells.length && belongs(cells[last + 1])) {
+  while (last + 1 < cellList.length && belongs(cellList[last + 1])) {
     last += 1;
   }
   return { first, last };
@@ -253,7 +253,7 @@ export function changedRuns<TData>(
   first: number,
   last: number
 ): CellRun[] {
-  const runs: CellRun[] = [];
+  const runList: CellRun[] = [];
   let open: CellRun | null = null;
   for (let index = first; index <= last; index++) {
     if (before[index] === after[index]) {
@@ -264,8 +264,8 @@ export function changedRuns<TData>(
       open.last = index;
     } else {
       open = { first: index, last: index };
-      runs.push(open);
+      runList.push(open);
     }
   }
-  return runs;
+  return runList;
 }

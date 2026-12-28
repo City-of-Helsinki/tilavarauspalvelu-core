@@ -212,15 +212,15 @@ function UnitPrice({ priceSummary, subventionSuffix }: UnitPriceProps): React.Re
 }
 
 function AccessTypeTooltip({
-  accessTypes,
+  accessTypes: accessTypeList,
 }: Readonly<Pick<ReservationUnitHeadFragment, "accessTypes">>): React.ReactElement {
   const { t } = useTranslation();
 
-  const accessTypeDurations = getReservationUnitAccessPeriods(accessTypes);
+  const accessTypeDurationList = getReservationUnitAccessPeriods(accessTypeList);
   return (
     <Tooltip>
       <ul>
-        {accessTypeDurations.map((accessTypeDuration) => (
+        {accessTypeDurationList.map((accessTypeDuration) => (
           <li key={formatDate(accessTypeDuration.beginDate)}>
             <span>
               {t(`reservationUnit:accessTypes.${accessTypeDuration.accessType}`)}
@@ -257,7 +257,7 @@ function IconList({
     text: Readonly<string | React.ReactElement>;
   }>;
 
-  const iconsTexts: IconTextType = filterNonNullable([
+  const iconsTextList: IconTextType = filterNonNullable([
     reservationUnit.reservationUnitType != null
       ? {
           key: "reservationUnitType",
@@ -309,7 +309,7 @@ function IconList({
   ] as const);
   return (
     <IconListWrapper>
-      {iconsTexts.map(({ icon, key, text }) => {
+      {iconsTextList.map(({ icon, key, text }) => {
         switch (key) {
           case "accessType":
             return (

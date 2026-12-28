@@ -138,8 +138,8 @@ type ApplicationRoundAllocationProps = Readonly<{
 
 function ApplicationRoundAllocation({
   applicationRound,
-  units,
-  reservationUnits,
+  units: unitList,
+  reservationUnits: reservationUnitList,
 }: ApplicationRoundAllocationProps): React.ReactElement {
   const { t } = useTranslation();
 
@@ -165,16 +165,16 @@ function ApplicationRoundAllocation({
   };
 
   const unitFilter = toNumber(searchParams.get("unit"));
-  const selectedUnitReservationUnits = reservationUnits.filter(
+  const selectedUnitReservationUnitList = reservationUnitList.filter(
     (ru) => ru.unit?.pk != null && ru.unit.pk === unitFilter
   );
   // remove invalid unit selection (from manipulating query param, or user has no access to the unit)
-  const unitReservationUnits =
-    selectedUnitReservationUnits.length > 0
-      ? selectedUnitReservationUnits
-      : reservationUnits.filter((ru) => ru.unit?.pk != null && ru.unit.pk === units[0]?.pk);
+  const unitReservationUnitList =
+    selectedUnitReservationUnitList.length > 0
+      ? selectedUnitReservationUnitList
+      : reservationUnitList.filter((ru) => ru.unit?.pk != null && ru.unit.pk === unitList[0]?.pk);
 
-  const queryVariables = useQueryVariables(applicationRound, unitReservationUnits[0]?.pk ?? 0);
+  const queryVariables = useQueryVariables(applicationRound, unitReservationUnitList[0]?.pk ?? 0);
   const query = useApplicationSectionAllocationsQuery({
     // skip if the reservation unit is not selected (it is required)
     skip: queryVariables.reservationUnit === 0,
@@ -214,7 +214,7 @@ function ApplicationRoundAllocation({
     logError("Skipping allocation query because reservation unit", "warning");
   }
 
-  const affectingAllocations = filterNonNullable(data?.affectingAllocatedTimeSlots);
+  const affectingAllocationList = filterNonNullable(data?.affectingAllocatedTimeSlots);
 
   // The count of all application sections of the selected reservation unit
   const { data: allEventsData, previousData: allEventsPreviousData } = useAllApplicationEventsQuery({
@@ -231,11 +231,11 @@ function ApplicationRoundAllocation({
   // The query must also fetch the counted sections, or totalCount is wrong.
   const totalCount =
     allEventsData?.applicationSections?.totalCount ?? allEventsPreviousData?.applicationSections?.totalCount ?? 0;
-  const allEvents = filterNonNullable(
+  const allEventList = filterNonNullable(
     (allEventsData ?? allEventsPreviousData)?.applicationSections?.edges.map((e) => e?.node)
   );
-  if (allEvents.length !== totalCount && totalCount < 100) {
-    const msg = `Total count of application sections "${totalCount}" does not match array length "${allEvents.length}"`;
+  if (allEventList.length !== totalCount && totalCount < 100) {
+    const msg = `Total count of application sections "${totalCount}" does not match array length "${allEventList.length}"`;
     logError(msg, "warning");
   }
   const totalNumberOfEvents = totalCount;
@@ -246,7 +246,7 @@ function ApplicationRoundAllocation({
 
   // The query is not filtered, because allocations on other units must show.
   // So drop the unallocated options that do not match preferredOrder here. The calendar filters more later.
-  const applicationSections = filterNonNullable(appEventsData?.applicationSections?.edges.map((e) => e?.node))
+  const applicationSectionList = filterNonNullable(appEventsData?.applicationSections?.edges.map((e) => e?.node))
     .filter((section) => {
       const opts = section.reservationUnitOptions.filter((r) => {
         if (r.allocatedTimeSlots.some((ats) => ats.reservationUnitOption.pk === r.pk)) {
@@ -283,12 +283,12 @@ function ApplicationRoundAllocation({
       return section;
     });
 
-  const hideSearchTags = ["unit", "reservationUnit", "aes", "selectionBegin", "selectionEnd", "allocated"];
+  const hideSearchTagList = ["unit", "reservationUnit", "aes", "selectionBegin", "selectionEnd", "allocated"];
 
   const handleResetFilters = () => {
     const newParams = new URLSearchParams();
     for (const [key, value] of searchParams) {
-      if (hideSearchTags.includes(key) && value !== "") {
+      if (hideSearchTagList.includes(key) && value !== "") {
         newParams.append(key, value);
       }
     }
@@ -303,10 +303,10 @@ function ApplicationRoundAllocation({
     return refetch();
   };
 
-  const initiallyActiveTab = unitReservationUnits.findIndex((x) => x.pk != null && x.pk === selectedReservationUnit);
+  const initiallyActiveTab = unitReservationUnitList.findIndex((x) => x.pk != null && x.pk === selectedReservationUnit);
 
   const reservationUnit =
-    unitReservationUnits.find((x) => x.pk != null && x.pk === selectedReservationUnit) ?? reservationUnits[0];
+    unitReservationUnitList.find((x) => x.pk != null && x.pk === selectedReservationUnit) ?? reservationUnitList[0];
 
   const roundName = applicationRound?.nameFi ?? "-";
   const applicationRoundStatus = applicationRound.status;
@@ -317,12 +317,12 @@ function ApplicationRoundAllocation({
         <H1 $noMargin>{t("allocation:allocationTitle")}</H1>
         <Ingress>{roundName}</Ingress>
       </div>
-      <Filters units={units} hideSearchTags={hideSearchTags} isLoading={loading} />
+      <Filters units={unitList} hideSearchTags={hideSearchTagList} isLoading={loading} />
       {/* HDS cannot change the active tab from code, so the key remounts the tabs. This causes a flicker. */}
       <TabWrapper>
         <Tabs initiallyActiveTab={Math.max(initiallyActiveTab, 0)} key={unitFilter ?? "unit-none"}>
           <TabList>
-            {unitReservationUnits.map((ru) => (
+            {unitReservationUnitList.map((ru) => (
               <Tab onClick={() => setSelectedReservationUnit(ru.pk)} key={ru?.pk}>
                 {truncate(ru?.nameFi ?? "-", MAX_RES_UNIT_NAME_LENGTH)}
               </Tab>
@@ -333,12 +333,12 @@ function ApplicationRoundAllocation({
         </Tabs>
       </TabWrapper>
       <NumberOfResultsContainer $isHidden={isCountOutOfDate}>
-        {applicationSections.length === totalNumberOfEvents ? (
+        {applicationSectionList.length === totalNumberOfEvents ? (
           t("allocation:countAllResults", { count: totalNumberOfEvents })
         ) : (
           <>
             <Strong>
-              {applicationSections.length} / {totalNumberOfEvents}
+              {applicationSectionList.length} / {totalNumberOfEvents}
             </Strong>
             {t("allocation:countResultsPostfix")}
             <button type="button" onClick={handleResetFilters}>
@@ -349,9 +349,9 @@ function ApplicationRoundAllocation({
       </NumberOfResultsContainer>
       {reservationUnit ? (
         <AllocationPageContent
-          applicationSections={applicationSections}
+          applicationSections={applicationSectionList}
           reservationUnit={reservationUnit}
-          relatedAllocations={affectingAllocations}
+          relatedAllocations={affectingAllocationList}
           refetchApplicationEvents={handleRefetchApplicationEvents}
           applicationRoundStatus={applicationRoundStatus}
           isLoading={isLoadingNewData}
@@ -370,17 +370,19 @@ function useFilteredUnits(applicationRound: ApplicationRoundFilterQueryType | nu
   const canManageApplications = (unit: ApplicationRoundFilterQueryType["reservationUnits"][0]["unit"]) =>
     unit.pk != null && hasUnitPermission(user, UserPermissionChoice.CanManageApplications, unit?.pk);
 
-  const resUnits = filterNonNullable(applicationRound?.reservationUnits).filter((ru) => canManageApplications(ru.unit));
-  const units = uniqBy(filterNonNullable(resUnits.map((ru) => ru?.unit)), "pk");
+  const resUnitList = filterNonNullable(applicationRound?.reservationUnits).filter((ru) =>
+    canManageApplications(ru.unit)
+  );
+  const unitList = uniqBy(filterNonNullable(resUnitList.map((ru) => ru?.unit)), "pk");
 
-  const sortedUnits = sort(
-    units.filter((x) => canManageApplications(x)),
+  const sortedUnitList = sort(
+    unitList.filter((x) => canManageApplications(x)),
     (a, b) => a.nameFi?.localeCompare(b.nameFi ?? "") ?? 0
   );
 
-  const reservationUnits = sort(uniqBy(resUnits, "pk"), (a, b) => a.nameFi?.localeCompare(b.nameFi ?? "") ?? 0);
+  const reservationUnitList = sort(uniqBy(resUnitList, "pk"), (a, b) => a.nameFi?.localeCompare(b.nameFi ?? "") ?? 0);
 
-  return [sortedUnits, reservationUnits] as const;
+  return [sortedUnitList, reservationUnitList] as const;
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
@@ -389,7 +391,7 @@ type ApplicationRoundRoutedProps = Readonly<Exclude<ServerSideProps, { notFound:
 export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProps): React.ReactElement {
   const { applicationRound } = props;
 
-  const [filteredUnits, resUnits] = useFilteredUnits(applicationRound);
+  const [filteredUnitList, resUnitList] = useFilteredUnits(applicationRound);
   const searchParams = useSearchParams();
   const setParams = useSetSearchParams();
   useEffect(() => {
@@ -401,23 +403,23 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
       void setParams(vals);
     };
     const unitFilter = toNumber(searchParams.get("unit"));
-    if (filteredUnits.length > 0 && (unitFilter == null || unitFilter < 1)) {
-      setUnitFilter(filteredUnits[0]?.pk ?? 0);
+    if (filteredUnitList.length > 0 && (unitFilter == null || unitFilter < 1)) {
+      setUnitFilter(filteredUnitList[0]?.pk ?? 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- this is the correct list, but should be refactored
-  }, [filteredUnits]);
+  }, [filteredUnitList]);
 
   // user has no access to specific unit through URL with search params -> reset the filter
   useEffect(() => {
     const unit = toNumber(searchParams.get("unit"));
-    if (unit != null && !filteredUnits.some((u) => u.pk === unit)) {
+    if (unit != null && !filteredUnitList.some((u) => u.pk === unit)) {
       const p = new URLSearchParams(searchParams);
       p.delete("unit");
       void setParams(p);
     }
-  }, [filteredUnits, searchParams, setParams]);
+  }, [filteredUnitList, searchParams, setParams]);
 
-  if (filteredUnits.length === 0) {
+  if (filteredUnitList.length === 0) {
     return <Error403 />;
   }
 
@@ -426,8 +428,8 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
       <LinkPrev />
       <ApplicationRoundAllocation
         applicationRound={applicationRound}
-        units={filteredUnits}
-        reservationUnits={resUnits}
+        units={filteredUnitList}
+        reservationUnits={resUnitList}
       />
     </>
   );

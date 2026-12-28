@@ -36,12 +36,12 @@ export function useBlockingReservations(
     onShow: () => startPolling(BLOCKING_RESERVATIONS_POLL_INTERVAL_MS),
   });
 
-  const blockingReservations = filterNonNullable(data?.affectingReservations).filter(
+  const blockingReservationList = filterNonNullable(data?.affectingReservations).filter(
     (r) => r.pk !== currentReservationPk
   );
 
   return {
-    blockingReservations,
+    blockingReservations: blockingReservationList,
     ...rest,
   };
 }

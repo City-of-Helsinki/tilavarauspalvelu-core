@@ -48,16 +48,16 @@ export function RecurringCard({
   const img = getMainImage(reservationUnit);
   const imgSrc = getImageSource(img, "small");
 
-  const infos: CardInfoItem[] = [];
+  const infoList: CardInfoItem[] = [];
   if (reservationUnitTypeName) {
-    infos.push({
+    infoList.push({
       key: "reservationUnitType",
       icon: <IconHome size={IconSize.Small} data-testid="reservation-unit-card__icon--home" />,
       value: reservationUnitTypeName,
     });
   }
   if (reservationUnit.maxPersons) {
-    infos.push({
+    infoList.push({
       key: "maxPersons",
       icon: <IconGroup size={IconSize.Small} />,
       value: t("reservationUnitCard:maxPersons", {
@@ -66,7 +66,7 @@ export function RecurringCard({
     });
   }
   if (reservationUnit.effectiveAccessType) {
-    infos.push({
+    infoList.push({
       key: "accessType",
       icon: <IconLock aria-hidden="false" aria-label={t("reservationUnit:accessType")} size={IconSize.Small} />,
       value: t(`reservationUnit:accessTypes.${reservationUnit.effectiveAccessType}`),
@@ -82,8 +82,8 @@ export function RecurringCard({
     }
   };
 
-  const buttons: React.ReactElement[] = [];
-  buttons.push(
+  const buttonList: React.ReactElement[] = [];
+  buttonList.push(
     <Button
       size={ButtonSize.Small}
       variant={isSelected ? ButtonVariant.Primary : ButtonVariant.Secondary}
@@ -95,7 +95,7 @@ export function RecurringCard({
       {isSelected ? t("common:removeReservationUnit") : t("common:selectReservationUnit")}
     </Button>
   );
-  buttons.push(
+  buttonList.push(
     <ButtonLikeLink
       href={getReservationUnitPath(reservationUnit.pk)}
       target="_blank"
@@ -108,7 +108,7 @@ export function RecurringCard({
     </ButtonLikeLink>
   );
 
-  return <Card imageSrc={imgSrc} heading={name ?? ""} text={unitName ?? ""} infos={infos} buttons={buttons} />;
+  return <Card imageSrc={imgSrc} heading={name ?? ""} text={unitName ?? ""} infos={infoList} buttons={buttonList} />;
 }
 
 export const RECURRING_CARD_FRAGMENT = gql`

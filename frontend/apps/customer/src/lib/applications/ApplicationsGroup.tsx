@@ -12,13 +12,13 @@ type ApplicationsGroupProps = Readonly<{
 
 export function ApplicationsGroup({
   name,
-  applications,
+  applications: applicationList,
   onCancelled,
 }: ApplicationsGroupProps): React.ReactElement | null {
-  if (applications.length === 0) {
+  if (applicationList.length === 0) {
     return null;
   }
-  applications.sort((a, b) => {
+  applicationList.sort((a, b) => {
     return new Date(a.sentAt ?? 0).getTime() - new Date(b.sentAt ?? 0).getTime();
   });
 
@@ -27,7 +27,7 @@ export function ApplicationsGroup({
       <H2 $marginTop="l" $marginBottom="none">
         {name}
       </H2>
-      {applications.map((application) => (
+      {applicationList.map((application) => (
         <ApplicationCard key={application.pk} application={application} onCancelled={onCancelled} />
       ))}
     </Flex>

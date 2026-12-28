@@ -21,26 +21,26 @@ export const SEARCH_PAGING_LIMIT = 36;
 
 type DurationOption = { label: string; value: number };
 function durationMinuteOptions(t: TFunction) {
-  const durations: DurationOption[] = [];
+  const durationList: DurationOption[] = [];
   let minute = 30; // No zero option. A reservation always has a positive duration.
   while (minute <= 90) {
-    durations.push({
+    durationList.push({
       label: t("common:minute_other", { count: minute }),
       value: minute,
     });
     minute += 30;
   }
-  return durations;
+  return durationList;
 }
 
 /// @returns an array of duration options in minutes
 export function getDurationOptions(t: TFunction): DurationOption[] {
-  const times: DurationOption[] = [];
+  const timeList: DurationOption[] = [];
   let hour = 2;
   let minute = 0;
 
   while (hour < 24) {
-    times.push({
+    timeList.push({
       label: t("common:hour_other", { count: hour + minute / 60 }),
       value: hour * 60 + minute,
     });
@@ -51,5 +51,5 @@ export function getDurationOptions(t: TFunction): DurationOption[] {
     }
   }
 
-  return [...durationMinuteOptions(t), ...times];
+  return [...durationMinuteOptions(t), ...timeList];
 }

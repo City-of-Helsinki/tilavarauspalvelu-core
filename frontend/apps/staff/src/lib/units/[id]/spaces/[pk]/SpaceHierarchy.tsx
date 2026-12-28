@@ -16,13 +16,13 @@ const Tree = styled.div`
 
 type SpaceNode = Pick<SpaceHierarchyFieldsFragment, "pk" | "nameFi" | "parent">;
 
-function getParents(root: SpaceNode | null | undefined, spaces?: SpaceNode[], hierarchy: SpaceNode[] = []) {
+function getParents(root: SpaceNode | null | undefined, spaceList?: SpaceNode[], hierarchy: SpaceNode[] = []) {
   if (root) {
     hierarchy.push(root);
     const nextParentId = root.parent?.pk;
-    const nextParent = spaces?.find((s) => s.pk === nextParentId);
+    const nextParent = spaceList?.find((s) => s.pk === nextParentId);
     if (nextParentId) {
-      getParents(nextParent, spaces, hierarchy);
+      getParents(nextParent, spaceList, hierarchy);
     }
   }
   return hierarchy;
@@ -30,9 +30,9 @@ function getParents(root: SpaceNode | null | undefined, spaces?: SpaceNode[], hi
 
 // This doesn't work properly because we can't do a recursive query
 export function SpaceHierarchy({ space }: SpaceHierarchyProps): React.ReactElement {
-  const unitSpaces = space?.unit?.spaces ?? [];
+  const unitSpaceList = space?.unit?.spaces ?? [];
   // @ts-expect-error -- the tree traversal is broken
-  const tree = getParents(space, unitSpaces, []).reverse();
+  const tree = getParents(space, unitSpaceList, []).reverse();
 
   return <Tree>{tree.map((parent, i) => `${i !== 0 ? " › " : ""} ${parent.nameFi}`)}</Tree>;
 }

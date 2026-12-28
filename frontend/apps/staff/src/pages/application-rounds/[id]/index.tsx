@@ -60,7 +60,7 @@ type ApplicationRoundProps = Readonly<Exclude<ServerSideProps, { notFound: boole
 export default function ApplicationRound({
   applicationRound: applicationRoundOriginal,
   optionsData,
-  unitOptions,
+  unitOptions: unitOptionList,
 }: ApplicationRoundProps): React.ReactElement {
   const { t } = useTranslation();
   const [isInProgress, setIsInProgress] = useState(false);
@@ -91,25 +91,25 @@ export default function ApplicationRound({
   useEffect(() => {
     const unitParam = searchParams.getAll("unit");
     if (unitParam.length > 0) {
-      const filteredUnits = unitParam.filter((u) => unitOptions.some((unit) => unit.value === Number(u)));
-      if (filteredUnits.length !== unitParam.length) {
+      const filteredUnitList = unitParam.filter((u) => unitOptionList.some((unit) => unit.value === Number(u)));
+      if (filteredUnitList.length !== unitParam.length) {
         const p = new URLSearchParams(searchParams);
         p.delete("unit");
-        for (const u of filteredUnits) {
+        for (const u of filteredUnitList) {
           p.append("unit", u);
         }
         void setParams(p);
       }
     }
-  }, [unitOptions, searchParams, setParams]);
+  }, [unitOptionList, searchParams, setParams]);
 
   const originalOptions = getFilterOptions(t, optionsData);
-  const reservationUnitOptions = getRoundReservationUnitOptions(applicationRound);
+  const reservationUnitOptionList = getRoundReservationUnitOptions(applicationRound);
   const options: TagOptionsList = {
     ...originalOptions,
     // overloads because we are filtering these (and because of the translations we have to do it on the client)
-    reservationUnits: reservationUnitOptions,
-    units: unitOptions,
+    reservationUnits: reservationUnitOptionList,
+    units: unitOptionList,
   };
 
   const selectedTab = searchParams.get("tab") ?? "applications";
@@ -190,7 +190,7 @@ export default function ApplicationRound({
           <Tabs.TabPanel>
             <TabContent>
               <Filters options={options} enableApplicant enableWeekday enableReservationUnit enableAccessCodeState />
-              <TimeSlotDataLoader applicationRoundPk={applicationRound.pk ?? 0} unitOptions={unitOptions} />
+              <TimeSlotDataLoader applicationRoundPk={applicationRound.pk ?? 0} unitOptions={unitOptionList} />
             </TabContent>
           </Tabs.TabPanel>
 
@@ -200,7 +200,7 @@ export default function ApplicationRound({
                 <Filters options={options} enableReservationUnit />
                 <RejectedOccurrencesDataLoader
                   applicationRoundPk={applicationRound.pk ?? 0}
-                  unitOptions={unitOptions}
+                  unitOptions={unitOptionList}
                 />
               </TabContent>
             </Tabs.TabPanel>
@@ -225,7 +225,7 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
     variables: { id: createNodeId("ApplicationRoundNode", pk) },
   });
   const { applicationRound } = data;
-  const units = filterNonNullable(applicationRound?.reservationUnits.map((x) => x.unit?.pk));
+  const unitList = filterNonNullable(applicationRound?.reservationUnits.map((x) => x.unit?.pk));
 
   if (!applicationRound) {
     return NOT_FOUND_SSR_VALUE;
@@ -234,7 +234,7 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
   const { data: viewPermissionData } = await client.query<CheckPermissionsQuery, CheckPermissionsQueryVariables>({
     query: CheckPermissionsDocument,
     variables: {
-      units,
+      units: unitList,
       permission: UserPermissionChoice.CanViewApplications,
     },
   });
@@ -242,7 +242,7 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
   const { data: managePermissionData } = await client.query<CheckPermissionsQuery, CheckPermissionsQueryVariables>({
     query: CheckPermissionsDocument,
     variables: {
-      units,
+      units: unitList,
       permission: UserPermissionChoice.CanManageApplications,
     },
   });
@@ -255,9 +255,9 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
   const user = await client.query<CurrentUserQuery>({
     query: CurrentUserDocument,
   });
-  const unitOptions = getUserPermissionFilteredUnits(applicationRound, user.data.currentUser);
+  const unitOptionList = getUserPermissionFilteredUnits(applicationRound, user.data.currentUser);
 
-  if (!canSeePage || unitOptions.length === 0) {
+  if (!canSeePage || unitOptionList.length === 0) {
     return NOT_FOUND_SSR_VALUE;
   }
 
@@ -265,7 +265,7 @@ export async function getServerSideProps({ locale, query, req }: GetServerSidePr
     props: {
       pk,
       optionsData: options?.data ?? null,
-      unitOptions,
+      unitOptions: unitOptionList,
       applicationRound,
       ...(await serverSideTranslations(locale ?? "fi")),
     },
@@ -292,8 +292,8 @@ function getRoundReservationUnitOptions(
   return filterNonNullable(applicationRound?.reservationUnits.map((reservationUnit) => toOption(reservationUnit)));
 }
 
-function getRoundUnitOptions(reservationUnits: ApplicationRoundAdminFragment["reservationUnits"]) {
-  return filterNonNullable(reservationUnits.map((x) => toOption(x?.unit)));
+function getRoundUnitOptions(reservationUnitList: ApplicationRoundAdminFragment["reservationUnits"]) {
+  return filterNonNullable(reservationUnitList.map((x) => toOption(x?.unit)));
 }
 
 function getUserPermissionFilteredUnits(
@@ -301,13 +301,13 @@ function getUserPermissionFilteredUnits(
   user: CurrentUserQuery["currentUser"]
 ): Array<{ label: string; value: number }> {
   // Return all units that the user has permission to view or manage in the application round
-  const reservationUnits = filterNonNullable(applicationRound?.reservationUnits);
-  const unitOptions = getRoundUnitOptions(reservationUnits).filter(
+  const reservationUnitList = filterNonNullable(applicationRound?.reservationUnits);
+  const unitOptionList = getRoundUnitOptions(reservationUnitList).filter(
     (unit) =>
       hasPermission(user, UserPermissionChoice.CanViewApplications, unit.value) ||
       hasPermission(user, UserPermissionChoice.CanManageApplications, unit.value)
   );
-  return uniqBy(unitOptions, (unit) => unit.value).sort((a, b) => a.label.localeCompare(b.label));
+  return uniqBy(unitOptionList, (unit) => unit.value).sort((a, b) => a.label.localeCompare(b.label));
 }
 
 function isAllocationEnabled(

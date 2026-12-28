@@ -118,7 +118,7 @@ function SelectionProbe({ grid }: Readonly<{ grid: WeekdayInterval }>): React.Re
 }
 
 function renderColumn({
-  sections = [],
+  sections: sectionList = [],
   grid = { weekday: Weekday.Monday, beginMinutes: 630, endMinutes: 690 },
 }: {
   sections?: SectionNodeT[];
@@ -128,7 +128,7 @@ function renderColumn({
     <MockedProvider mocks={[]}>
       <SelectedSlotsContextProvider reservationUnitPk={RESERVATION_UNIT.pk}>
         <AllocationColumn
-          applicationSections={sections}
+          applicationSections={sectionList}
           reservationUnit={RESERVATION_UNIT}
           refetchApplicationEvents={vi.fn()}
           applicationRoundStatus={ApplicationRoundStatusChoice.InAllocation}
@@ -298,7 +298,7 @@ describe("a second Allocation on the same day", () => {
 
   it("shows a card for each Allocation of the section that the Selection covers", async () => {
     const user = userEvent.setup();
-    const allocations = [
+    const allocationList = [
       { pk: 5, dayOfTheWeek: Weekday.Monday, beginTime: "10:00:00", endTime: "10:30:00" },
       { pk: 6, dayOfTheWeek: Weekday.Monday, beginTime: "11:00:00", endTime: "11:30:00" },
     ] as AllocatedTimeSlotNodeT[];
@@ -306,7 +306,7 @@ describe("a second Allocation on the same day", () => {
       ...createRequesting(1),
       status: ApplicationSectionStatusChoice.InAllocation,
       appliedReservationsPerWeek: 3,
-      reservationUnitOptions: [createOption({ allocatedTimeSlots: allocations })],
+      reservationUnitOptions: [createOption({ allocatedTimeSlots: allocationList })],
     });
     renderColumn({ sections: [section], grid: { weekday: Weekday.Monday, beginMinutes: 600, endMinutes: 720 } });
 

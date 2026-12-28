@@ -11,7 +11,7 @@ function createInput({
   endingDate,
   startTime = "00:00",
   endTime = "01:00",
-  repeatOnDays = [Weekday.Tuesday],
+  repeatOnDays: repeatOnDayList = [Weekday.Tuesday],
   repeatPattern = "weekly" as const,
 }: {
   startingDate?: Date;
@@ -32,7 +32,7 @@ function createInput({
     endingDate: formatDate(end),
     startTime,
     endTime,
-    repeatOnDays,
+    repeatOnDays: repeatOnDayList,
     repeatPattern,
   };
 }

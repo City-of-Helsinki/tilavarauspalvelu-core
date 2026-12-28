@@ -2,9 +2,9 @@
 /// from the container environment, so the same image runs in all environments.
 /// Static pages (404, 500) are rendered at build time, so they get the build environment.
 /// Only pass keys that are safe to send to the browser.
-export function getRuntimeConfigScript(keys: ReadonlyArray<string>): string {
+export function getRuntimeConfigScript(keyList: ReadonlyArray<string>): string {
   const runtimeConfig = Object.fromEntries(
-    keys.flatMap((key) => {
+    keyList.flatMap((key) => {
       const value = process.env[key];
       return value === undefined ? [] : [[key, value]];
     })

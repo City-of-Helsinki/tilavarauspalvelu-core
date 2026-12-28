@@ -114,7 +114,7 @@ export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactEle
     await router.push(link);
   }
 
-  const cols: SpacesTableColumn[] = [
+  const colList: SpacesTableColumn[] = [
     {
       headerName: t("spaces:headings.name"),
       key: "nameFi",
@@ -182,14 +182,14 @@ export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactEle
 
   const ref = useRef<HTMLElement>(null);
 
-  const rows = [...(unit?.spaces ?? [])];
+  const rowList = [...(unit?.spaces ?? [])];
 
   return (
     <>
       <CustomTable
         indexKey="pk"
-        rows={rows}
-        cols={cols}
+        rows={rowList}
+        cols={colList}
         // no sort on purpose
       />
       {spaceWaitingForDelete && (

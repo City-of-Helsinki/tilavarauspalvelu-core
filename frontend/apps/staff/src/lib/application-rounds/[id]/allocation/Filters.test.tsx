@@ -55,8 +55,8 @@ describe("application-rounds/[id]/allocation Filters", () => {
 
     expect(screen.getByLabelText("filters:label.search")).toBeInTheDocument();
     expect(screen.getByTestId("searchButton")).toBeInTheDocument();
-    const comboboxes = screen.getAllByRole("combobox");
-    expect(comboboxes.length).toBeGreaterThan(0);
+    const comboboxList = screen.getAllByRole("combobox");
+    expect(comboboxList.length).toBeGreaterThan(0);
   });
 
   it("shows a loading spinner on the search button when isLoading is true", () => {

@@ -64,7 +64,7 @@ const filterOrder = [
   "equipments",
   "accessTypes",
 ] as const;
-const multiSelectFilters = ["units", "reservationUnitTypes", "intendedUses", "equipments", "accessTypes"] as const;
+const multiSelectFilterList = ["units", "reservationUnitTypes", "intendedUses", "equipments", "accessTypes"] as const;
 // "showOnlyReservable" has its own checkbox in the form, so it is not a FilterTag.
 const hideTagList = ["showOnlyReservable", "order", "sort", "ref"];
 
@@ -77,7 +77,12 @@ type SingleSearchFormProps = Readonly<{
 const compFn = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
 
 export function SingleSearchForm({
-  options: { reservationUnitTypes, intendedUses, units, equipments },
+  options: {
+    reservationUnitTypes: reservationUnitTypeList,
+    intendedUses: intendedUseList,
+    units: unitList,
+    equipments: equipmentList,
+  },
   isLoading,
 }: SingleSearchFormProps): React.ReactElement | null {
   const { handleSearch } = useSearchModify();
@@ -113,8 +118,8 @@ export function SingleSearchForm({
     await trigger(["startDate", "endDate"]);
   };
 
-  const durationOptions = getDurationOptions(t);
-  const accessTypeOptions = Object.values(AccessType).map((value) => ({
+  const durationOptionList = getDurationOptions(t);
+  const accessTypeOptionList = Object.values(AccessType).map((value) => ({
     value,
     label: t(`reservationUnit:accessTypes.${value}`),
   }));
@@ -122,17 +127,17 @@ export function SingleSearchForm({
   const translateTag = (key: string, value: string): string | undefined => {
     switch (key) {
       case "units":
-        return units.find((n) => compFn(n, value))?.label;
+        return unitList.find((n) => compFn(n, value))?.label;
       case "reservationUnitTypes":
-        return reservationUnitTypes.find((n) => compFn(n, value))?.label;
+        return reservationUnitTypeList.find((n) => compFn(n, value))?.label;
       case "intendedUses":
-        return intendedUses.find((n) => compFn(n, value))?.label;
+        return intendedUseList.find((n) => compFn(n, value))?.label;
       case "equipments":
-        return equipments.find((n) => compFn(n, value))?.label;
+        return equipmentList.find((n) => compFn(n, value))?.label;
       case "duration":
-        return durationOptions.find((n) => compFn(n, value))?.label;
+        return durationOptionList.find((n) => compFn(n, value))?.label;
       case "accessTypes":
-        return accessTypeOptions.find((n) => compFn(n, value))?.label;
+        return accessTypeOptionList.find((n) => compFn(n, value))?.label;
       case "startDate":
       case "endDate":
       case "timeBegin":
@@ -199,7 +204,7 @@ export function SingleSearchForm({
           name="reservationUnitTypes"
           label={t("searchForm:labels.reservationUnitTypes")}
           control={control}
-          options={reservationUnitTypes}
+          options={reservationUnitTypeList}
           multiselect
           clearable
           enableSearch
@@ -250,14 +255,14 @@ export function SingleSearchForm({
           name="duration"
           label={t("searchForm:labels.duration", { duration: "" })}
           control={control}
-          options={durationOptions}
+          options={durationOptionList}
           clearable
         />
         <ControlledSelect
           name="units"
           label={t("searchForm:labels.units")}
           control={control}
-          options={units}
+          options={unitList}
           multiselect
           clearable
           enableSearch
@@ -276,7 +281,7 @@ export function SingleSearchForm({
         <ControlledSelect
           name="intendedUses"
           label={t("searchForm:labels.intendedUses")}
-          options={intendedUses}
+          options={intendedUseList}
           control={control}
           multiselect
           clearable
@@ -286,7 +291,7 @@ export function SingleSearchForm({
           name="equipments"
           label={t("searchForm:labels.equipments")}
           control={control}
-          options={equipments}
+          options={equipmentList}
           multiselect
           clearable
           enableSearch
@@ -296,7 +301,7 @@ export function SingleSearchForm({
           name="accessTypes"
           label={t("searchForm:labels.accessTypes")}
           control={control}
-          options={accessTypeOptions}
+          options={accessTypeOptionList}
           multiselect
           clearable
         />
@@ -305,7 +310,7 @@ export function SingleSearchForm({
         <FilterTagList
           translateTag={translateTag}
           filters={filterOrder}
-          multiSelectFilters={multiSelectFilters}
+          multiSelectFilters={multiSelectFilterList}
           hideList={hideTagList}
         />
         <SearchButton isLoading={isLoading} labelKey="searchForm:searchButton" />

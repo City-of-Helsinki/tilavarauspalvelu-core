@@ -18,32 +18,32 @@ export function isReservationEq(a: NewReservationListItem, b: NewReservationList
 /// The removed reservations are in a separate array, because a change to items runs the hooks again.
 export function ReservationListEditor({
   items,
-  removedReservations,
+  removedReservations: removedReservationList,
   setRemovedReservations,
   isTall,
 }: ReservationListEditorProps) {
   const { t } = useTranslation();
 
   const handleRemove = (item: NewReservationListItem) => {
-    const fid = removedReservations.findIndex((x) => isReservationEq(item, x));
+    const fid = removedReservationList.findIndex((x) => isReservationEq(item, x));
     if (fid === -1) {
-      setRemovedReservations([...removedReservations, item]);
+      setRemovedReservations([...removedReservationList, item]);
     }
   };
 
   const handleRestore = (item: NewReservationListItem) => {
     items.refetch();
-    const fid = removedReservations.findIndex((x) => isReservationEq(item, x));
+    const fid = removedReservationList.findIndex((x) => isReservationEq(item, x));
     if (fid !== -1) {
-      setRemovedReservations([...removedReservations.slice(0, fid), ...removedReservations.slice(fid + 1)]);
+      setRemovedReservations([...removedReservationList.slice(0, fid), ...removedReservationList.slice(fid + 1)]);
     }
   };
 
-  const itemsWithButtons = items.reservations.map((x) => {
+  const itemsWithButtonList = items.reservations.map((x) => {
     if (x.isOverlapping) {
       return x;
     }
-    const elem = removedReservations.find((y) => isReservationEq(x, y));
+    const elem = removedReservationList.find((y) => isReservationEq(x, y));
     const isRemoved = elem !== undefined;
 
     return {
@@ -59,5 +59,5 @@ export function ReservationListEditor({
     };
   });
 
-  return <ReservationList items={itemsWithButtons} hasPadding isTall={isTall} />;
+  return <ReservationList items={itemsWithButtonList} hasPadding isTall={isTall} />;
 }

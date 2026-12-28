@@ -30,7 +30,7 @@ function getMinSurfaceArea(spaceList: Array<Pick<Node, "surfaceArea">>) {
 
 export function BasicSection({
   form,
-  spaces,
+  spaces: spaceList,
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   spaces: ReservationUnitEditUnitFragment["spaces"];
@@ -39,20 +39,20 @@ export function BasicSection({
   const { control, formState, register, watch, setValue } = form;
   const { errors } = formState;
 
-  const spaceOptions = filterNonNullable(spaces).map((s) => ({
+  const spaceOptionList = filterNonNullable(spaceList).map((s) => ({
     label: s?.nameFi ?? "-",
     value: s?.pk ?? 0,
   }));
-  const resourceOptions = filterNonNullable(spaces?.flatMap((s) => s?.resources)).map((r) => ({
+  const resourceOptionList = filterNonNullable(spaceList?.flatMap((s) => s?.resources)).map((r) => ({
     label: r?.nameFi ?? "-",
     value: r?.pk ?? 0,
   }));
 
-  const spacePks = watch("spaces");
-  const selectedSpaces = filterNonNullable(spacePks.map((pk) => spaces?.find((s) => s.pk === pk)));
-  const minSurfaceArea = getMinSurfaceArea(selectedSpaces);
-  const maxPersons = getMaxPersons(selectedSpaces);
-  const reservationKindOptions = Object.values(ReservationKind);
+  const spacePkList = watch("spaces");
+  const selectedSpaceList = filterNonNullable(spacePkList.map((pk) => spaceList?.find((s) => s.pk === pk)));
+  const minSurfaceArea = getMinSurfaceArea(selectedSpaceList);
+  const maxPersons = getMaxPersons(selectedSpaceList);
+  const reservationKindOptionList = Object.values(ReservationKind);
 
   const hasErrors =
     errors.reservationKind != null ||
@@ -71,7 +71,7 @@ export function BasicSection({
         <FullRow>
           <SpecializedRadioGroup
             name="reservationKind"
-            options={reservationKindOptions}
+            options={reservationKindOptionList}
             control={control}
             direction="horizontal"
             required
@@ -96,13 +96,13 @@ export function BasicSection({
           required
           label={t("reservationUnitEditor:label.spaces")}
           placeholder={t("reservationUnitEditor:spacesPlaceholder")}
-          options={spaceOptions}
+          options={spaceOptionList}
           afterChange={(vals) => {
             // recalculate the min surface area and max persons after update
-            const sPks = Array.isArray(vals) ? vals.map((y) => y) : [];
-            const sspaces = filterNonNullable(sPks.map((pk) => spaces?.find((s) => s.pk === pk)));
-            const minArea = getMinSurfaceArea(sspaces);
-            const maxPer = getMaxPersons(sspaces);
+            const sPkList = Array.isArray(vals) ? vals.map((y) => y) : [];
+            const sspaceList = filterNonNullable(sPkList.map((pk) => spaceList?.find((s) => s.pk === pk)));
+            const minArea = getMinSurfaceArea(sspaceList);
+            const maxPer = getMaxPersons(sspaceList);
             if (minArea > 0) {
               setValue("surfaceArea", minArea);
             }
@@ -121,8 +121,8 @@ export function BasicSection({
           multiselect
           label={t("reservationUnitEditor:label.resources")}
           placeholder={t("reservationUnitEditor:resourcesPlaceholder")}
-          options={resourceOptions}
-          disabled={resourceOptions.length === 0}
+          options={resourceOptionList}
+          disabled={resourceOptionList.length === 0}
           error={getTranslatedError(t, errors.resources?.message)}
           tooltip={t("reservationUnitEditor:tooltip.resources")}
           enableSearch

@@ -183,13 +183,13 @@ function createSingleTagString(reservation: CreateTagStringFragment, t: TFunctio
 
 function createRecurringTagString(reservation: CreateTagStringFragment, t: TFunction): string {
   const { reservationSeries } = reservation;
-  const { beginDate, beginTime, endDate, endTime, weekdays } = reservationSeries ?? {};
+  const { beginDate, beginTime, endDate, endTime, weekdays: weekdayList } = reservationSeries ?? {};
   if (
     endDate == null ||
     beginDate == null ||
     beginTime == null ||
     endTime == null ||
-    filterNonNullable(weekdays).length === 0
+    filterNonNullable(weekdayList).length === 0
   ) {
     return "";
   }
@@ -205,7 +205,7 @@ function createRecurringTagString(reservation: CreateTagStringFragment, t: TFunc
     return "";
   }
 
-  const weekDayTag = sort(filterNonNullable(weekdays), (a, b) => convertWeekday(a) - convertWeekday(b))
+  const weekDayTag = sort(filterNonNullable(weekdayList), (a, b) => convertWeekday(a) - convertWeekday(b))
     .map((x) => t(`translation:dayShort.${x}`))
     .reduce((agv, x) => `${agv}${agv.length > 0 ? "," : ""} ${x}`, "");
 

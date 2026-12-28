@@ -98,7 +98,7 @@ function View({ application, tos }: Readonly<Pick<PropsNarrowed, "application" |
     application.status === ApplicationStatusChoice.ResultsSent &&
     application.applicationSections?.some((section) => section.hasReservations);
 
-  const routes = [
+  const routeList = [
     {
       slug: applicationsPrefix,
       title: t("breadcrumb:applications"),
@@ -113,7 +113,7 @@ function View({ application, tos }: Readonly<Pick<PropsNarrowed, "application" |
     : undefined;
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ApplicationHead title={applicationRoundName} status={application.status} />
       <p style={{ marginTop: 0 }}>{subTitle}</p>
       {showReservations ? (

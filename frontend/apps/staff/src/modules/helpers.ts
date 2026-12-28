@@ -109,11 +109,11 @@ export function combineAffectingReservations<T extends AffectedReservations>(
     return [];
   }
 
-  const affectingReservations = filterNonNullable(data.affectingReservations).filter((y) =>
+  const affectingReservationList = filterNonNullable(data.affectingReservations).filter((y) =>
     isAffecting(y, reservationUnitPk)
   );
-  const reservationSet = [...filterNonNullable(data?.reservationUnit?.reservations), ...affectingReservations];
-  return filterNonNullable(reservationSet);
+  const reservationList = [...filterNonNullable(data?.reservationUnit?.reservations), ...affectingReservationList];
+  return filterNonNullable(reservationList);
 }
 
 export const APPLICANT_NAME_FRAGMENT = gql`

@@ -9,7 +9,7 @@ const today = new Date();
 
 describe("ReservationsList", () => {
   test("Render reservations list", async () => {
-    const items = [
+    const itemList = [
       {
         date: new Date(),
         startTime: "19:00",
@@ -17,7 +17,7 @@ describe("ReservationsList", () => {
       },
     ];
 
-    const screen = render(<ReservationList items={items} />);
+    const screen = render(<ReservationList items={itemList} />);
 
     const dstring = formatDate(today);
     expect(await screen.findByText(/19:00/)).toBeInTheDocument();
@@ -27,13 +27,13 @@ describe("ReservationsList", () => {
 
   test("Render reservations list", async () => {
     const N_DAYS = 5;
-    const items = Array.from({ length: N_DAYS }).map((_, i) => ({
+    const itemList = Array.from({ length: N_DAYS }).map((_, i) => ({
       date: addDays(new Date(), i),
       startTime: "19:00",
       endTime: "20:00",
     }));
 
-    const screen = render(<ReservationList items={items} />);
+    const screen = render(<ReservationList items={itemList} />);
 
     const dstring = formatDate(today);
     expect(await screen.findAllByText(/19:00/)).toHaveLength(N_DAYS);
@@ -42,7 +42,7 @@ describe("ReservationsList", () => {
   });
 
   test("Error message is translated correctly", async () => {
-    const items = [
+    const itemList = [
       {
         date: new Date(),
         error: "ApolloError: Overlapping reservations are not allowed.",
@@ -51,13 +51,13 @@ describe("ReservationsList", () => {
       },
     ];
 
-    const screen = render(<ReservationList items={items} />);
+    const screen = render(<ReservationList items={itemList} />);
     expect(await screen.findAllByText(/19:00/)).toHaveLength(1);
     expect(screen.getByText(/overlap/)).toBeInTheDocument();
   });
 
   test("Error message that has no translation has a default message", async () => {
-    const items = [
+    const itemList = [
       {
         date: new Date(),
         error: "failExistsOnPurpose",
@@ -66,7 +66,7 @@ describe("ReservationsList", () => {
       },
     ];
 
-    const screen = render(<ReservationList items={items} />);
+    const screen = render(<ReservationList items={itemList} />);
     expect(await screen.findAllByText(/19:00/)).toHaveLength(1);
     expect(screen.getByText(/default/)).toBeInTheDocument();
   });

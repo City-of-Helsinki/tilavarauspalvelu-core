@@ -132,10 +132,10 @@ export function processVariables({
   const duration = dur != null && dur > 0 ? dur : undefined;
   const isSeasonal = kind === ReservationKind.Season;
   const personsAllowed = filterEmpty(toNumber(values.get("personsAllowed")));
-  const intendedUses = filterEmptyArray(mapParamToInteger(values.getAll("intendedUses"), 1));
+  const intendedUseList = filterEmptyArray(mapParamToInteger(values.getAll("intendedUses"), 1));
   const unit = filterEmptyArray(mapParamToInteger(values.getAll("units"), 1));
-  const reservationUnitTypes = filterEmptyArray(mapParamToInteger(values.getAll("reservationUnitTypes"), 1));
-  const equipments = filterEmptyArray(mapParamToInteger(values.getAll("equipments"), 1));
+  const reservationUnitTypeList = filterEmptyArray(mapParamToInteger(values.getAll("reservationUnitTypes"), 1));
+  const equipmentList = filterEmptyArray(mapParamToInteger(values.getAll("equipments"), 1));
   const showOnlyReservable = ignoreMaybeArray(values.getAll("showOnlyReservable")) !== "false";
   const applicationRound = "applicationRound" in rest && isSeasonal ? rest.applicationRound : undefined;
 
@@ -153,10 +153,10 @@ export function processVariables({
 
   return {
     textSearch: filterEmpty(textSearch),
-    intendedUses,
+    intendedUses: intendedUseList,
     unit,
-    reservationUnitType: reservationUnitTypes,
-    equipments,
+    reservationUnitType: reservationUnitTypeList,
+    equipments: equipmentList,
     accessType,
     accessTypeBeginDate: filterEmpty(isSeasonal ? undefined : reservableDateStart),
     accessTypeEndDate: filterEmpty(isSeasonal ? undefined : reservableDateEnd),
@@ -218,37 +218,37 @@ export async function getSearchOptions(
     },
   });
 
-  const reservationUnitTypes = filterNonNullable(
+  const reservationUnitTypeList = filterNonNullable(
     optionsData?.reservationUnitTypes?.edges?.map((edge) => edge?.node)
   ).map((n) => translateOption(n, lang));
-  const intendedUses = filterNonNullable(optionsData?.intendedUses?.edges?.map((edge) => edge?.node)).map((n) =>
+  const intendedUseList = filterNonNullable(optionsData?.intendedUses?.edges?.map((edge) => edge?.node)).map((n) =>
     translateOption(n, lang)
   );
 
-  const equipments = filterNonNullable(optionsData?.equipmentsAll).map((n) => translateOption(n, lang));
-  const units = filterNonNullable(optionsData?.unitsAll).map((n) => translateOption(n, lang));
-  const ageGroupNodes = filterNonNullable(optionsData.ageGroups?.edges?.map((edge) => edge?.node));
-  const ageGroups = sortAgeGroups(ageGroupNodes).map((n) => ({
+  const equipmentList = filterNonNullable(optionsData?.equipmentsAll).map((n) => translateOption(n, lang));
+  const unitList = filterNonNullable(optionsData?.unitsAll).map((n) => translateOption(n, lang));
+  const ageGroupNodeList = filterNonNullable(optionsData.ageGroups?.edges?.map((edge) => edge?.node));
+  const ageGroupList = sortAgeGroups(ageGroupNodeList).map((n) => ({
     value: n.pk ?? 0,
     label: `${n.minimum} - ${n.maximum ?? ""}`,
   }));
-  const reservationPurposes = filterNonNullable(optionsData?.reservationPurposes?.edges?.map((edge) => edge?.node)).map(
-    (n) => translateOption(n, lang)
-  );
+  const reservationPurposeList = filterNonNullable(
+    optionsData?.reservationPurposes?.edges?.map((edge) => edge?.node)
+  ).map((n) => translateOption(n, lang));
 
-  const municipalities = Object.values(MunicipalityChoice).map((value) => ({
+  const municipalityList = Object.values(MunicipalityChoice).map((value) => ({
     label: value.toString(),
     value: value,
   }));
 
   return {
-    units,
-    equipments,
-    intendedUses,
-    reservationPurposes,
-    reservationUnitTypes,
-    ageGroups,
-    municipalities,
+    units: unitList,
+    equipments: equipmentList,
+    intendedUses: intendedUseList,
+    reservationPurposes: reservationPurposeList,
+    reservationUnitTypes: reservationUnitTypeList,
+    ageGroups: ageGroupList,
+    municipalities: municipalityList,
   };
 }
 

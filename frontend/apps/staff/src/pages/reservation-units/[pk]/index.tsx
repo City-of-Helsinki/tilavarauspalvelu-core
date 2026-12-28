@@ -199,15 +199,15 @@ function ReservationUnitEditor({
     type: "error",
   });
 
-  const taxLevelOptions = makeTaxLevelOptions(parametersData);
-  const salesItemOptions = makeSalesItemOptions(parametersData);
-  const pricingTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Pricing);
+  const taxLevelOptionList = makeTaxLevelOptions(parametersData);
+  const salesItemOptionList = makeSalesItemOptions(parametersData);
+  const pricingTermsOptionList = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Pricing);
 
-  const serviceSpecificTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Service);
-  const paymentTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Payment);
-  const cancellationTermsOptions = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Cancellation);
+  const serviceSpecificTermsOptionList = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Service);
+  const paymentTermsOptionList = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Payment);
+  const cancellationTermsOptionList = makeTermsOptions(parametersData, TermsOfUseTypeChoices.Cancellation);
 
-  const cancellationRuleOptions = filterNonNullable(
+  const cancellationRuleOptionList = filterNonNullable(
     parametersData?.reservationUnitCancellationRules?.edges.map((e) => e?.node)
   ).map((n) => ({
     value: n?.pk ?? -1,
@@ -222,7 +222,7 @@ function ReservationUnitEditor({
 
   // Errors throw, because handleSubmit drops the return value.
   const onSubmit = async (formValues: ReservationUnitEditFormValues) => {
-    const { pk, ...input } = transformReservationUnit(formValues, taxLevelOptions);
+    const { pk, ...input } = transformReservationUnit(formValues, taxLevelOptionList);
     const promise =
       pk != null
         ? updateMutation({ variables: { input: { ...input, pk } } })
@@ -230,10 +230,10 @@ function ReservationUnitEditor({
             variables: { input: { ...input, unit: unitPk } },
           });
 
-    const { data, errors: mutationErrors } = await promise;
-    if (mutationErrors != null && mutationErrors.length > 0) {
+    const { data, errors: mutationErrorList } = await promise;
+    if (mutationErrorList != null && mutationErrorList.length > 0) {
       throw new ApolloError({
-        graphQLErrors: mutationErrors,
+        graphQLErrors: mutationErrorList,
       });
     }
 
@@ -244,9 +244,9 @@ function ReservationUnitEditor({
       if (isHaukiExportFailed) {
         warningToast({ text: t("reservationUnitEditor:haukiExportFailedNotification") });
       }
-      const { images } = formValues;
+      const { images: imageList } = formValues;
       // Save the images after the reservation unit, because they need its pk.
-      const isImagesSaved = await reconcileImageChanges(upPk, images);
+      const isImagesSaved = await reconcileImageChanges(upPk, imageList);
       if (isImagesSaved && !isHaukiExportFailed) {
         const tkey =
           formValues.pk === 0
@@ -286,20 +286,20 @@ function ReservationUnitEditor({
             parametersData?.reservationUnitTypes?.edges.map((edge) => edge?.node)
           )}
         />
-        <ReservationUnitSettingsSection form={form} cancellationRuleOptions={cancellationRuleOptions} />
+        <ReservationUnitSettingsSection form={form} cancellationRuleOptions={cancellationRuleOptionList} />
         <PricingSection
           form={form}
-          taxLevelOptions={taxLevelOptions}
-          salesItemOptions={salesItemOptions}
-          pricingTermsOptions={pricingTermsOptions}
+          taxLevelOptions={taxLevelOptionList}
+          salesItemOptions={salesItemOptionList}
+          pricingTermsOptions={pricingTermsOptionList}
         />
         {isDirect && (
           <TermsSection
             form={form}
             options={{
-              service: serviceSpecificTermsOptions,
-              payment: paymentTermsOptions,
-              cancellation: cancellationTermsOptions,
+              service: serviceSpecificTermsOptionList,
+              payment: paymentTermsOptionList,
+              cancellation: cancellationTermsOptionList,
             }}
           />
         )}

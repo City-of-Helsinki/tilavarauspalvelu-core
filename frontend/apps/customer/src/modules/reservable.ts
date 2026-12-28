@@ -55,8 +55,8 @@ export function dateToKey(date: Date): ReservableMapKey {
 
 /// Converts time spans into a map of days with their time spans.
 /// A day can have many time spans, and a time span can cover many days.
-export function generateReservableMap(reservableTimeSpans: ReadonlyArray<ReservableTimeSpanType>): ReservableMap {
-  const converted = reservableTimeSpans
+export function generateReservableMap(reservableTimeSpanList: ReadonlyArray<ReservableTimeSpanType>): ReservableMap {
+  const converted = reservableTimeSpanList
     .map((n) => {
       if (n.startDatetime == null || n.endDatetime == null) {
         return null;
@@ -177,9 +177,9 @@ const shouldReservationBlock = (r: Pick<ReservationNode, "state">) => {
 export function isRangeReservable({
   range,
   reservationUnit,
-  activeApplicationRounds,
-  reservableTimes,
-  blockingReservations,
+  activeApplicationRounds: activeApplicationRoundList,
+  reservableTimes: reservableTimeMap,
+  blockingReservations: blockingReservationList,
 }: ReservationUnitReservableProps): boolean {
   const {
     bufferTimeBefore,
@@ -222,26 +222,26 @@ export function isRangeReservable({
     }
   }
 
-  if (!isStartTimeValid(start, reservableTimes, reservationStartInterval)) {
+  if (!isStartTimeValid(start, reservableTimeMap, reservationStartInterval)) {
     return false;
   }
 
   if (
     !isRangeReservable_({
       range: [start, end],
-      reservableTimes,
+      reservableTimes: reservableTimeMap,
       reservationBeginsAt: reservationBeginsAt ? new Date(reservationBeginsAt) : undefined,
       reservationEndsAt: reservationEndsAt ? new Date(reservationEndsAt) : undefined,
       reservationsMaxDaysBefore: reservationsMaxDaysBefore ?? 0,
       reservationsMinDaysBefore: reservationsMinDaysBefore ?? 0,
-      activeApplicationRounds,
+      activeApplicationRounds: activeApplicationRoundList,
     })
   ) {
     return false;
   }
 
   // This is the slowest check, so run it last. blockingReservations has the reservations of all days.
-  const others = blockingReservations
+  const otherList = blockingReservationList
     .filter((x) => shouldReservationBlock(x))
     .filter((r) => {
       const rStart = new Date(r.beginsAt);
@@ -257,7 +257,7 @@ export function isRangeReservable({
     bufferTimeBefore,
     bufferTimeAfter,
   };
-  const isBufferCollision = others.some((r) => hasCollisions(r, reservation));
+  const isBufferCollision = otherList.some((r) => hasCollisions(r, reservation));
   if (isBufferCollision) {
     return false;
   }
@@ -266,8 +266,8 @@ export function isRangeReservable({
 }
 
 export type TimeFrameSlot = { start: Date; end: Date };
-export function isStartTimeValid(date: Date, timeSlots: ReservableMap, interval: ReservationStartInterval): boolean {
-  const slotsForDay = timeSlots.get(dateToKey(date));
+export function isStartTimeValid(date: Date, timeSlotMap: ReservableMap, interval: ReservationStartInterval): boolean {
+  const slotsForDay = timeSlotMap.get(dateToKey(date));
   if (slotsForDay == null) {
     return false;
   }
@@ -279,12 +279,12 @@ export function isStartTimeValid(date: Date, timeSlots: ReservableMap, interval:
 
 function isRangeReservable_({
   range,
-  reservableTimes,
+  reservableTimes: reservableTimeMap,
   reservationBeginsAt,
   reservationEndsAt,
   reservationsMinDaysBefore,
   reservationsMaxDaysBefore,
-  activeApplicationRounds,
+  activeApplicationRounds: activeApplicationRoundList,
 }: {
   range: Date[];
   reservableTimes: ReservableMap;
@@ -299,9 +299,9 @@ function isRangeReservable_({
   if (!start || !end) {
     return false;
   }
-  const slots = generateSlots(start, end, ReservationStartInterval.Interval_15Minutes);
+  const slotList = generateSlots(start, end, ReservationStartInterval.Interval_15Minutes);
 
-  const res = slots.map((slot) => areReservableTimesAvailable(reservableTimes, slot));
+  const res = slotList.map((slot) => areReservableTimesAvailable(reservableTimeMap, slot));
   if (!res.every(Boolean)) {
     return false;
   }
@@ -316,7 +316,7 @@ function isRangeReservable_({
   );
   // The end is checked too. A reservation that ends at midnight when a round begins is not reservable.
   // The backend does the same: it compares the date of the end with the round days.
-  const collides = range.some((slot) => doesSlotCollideWithApplicationRounds(slot, activeApplicationRounds));
+  const collides = range.some((slot) => doesSlotCollideWithApplicationRounds(slot, activeApplicationRoundList));
   return isInFrame && !collides;
 }
 
@@ -372,18 +372,18 @@ function hasCollisions(
 function generateSlots(start: Date, end: Date, reservationStartInterval: ReservationStartInterval): Date[] {
   if (!start || !end || !reservationStartInterval) return [];
 
-  const slots = [];
+  const slotList = [];
   const intervalMinutes = getIntervalMinutes(reservationStartInterval);
 
   for (let i = new Date(start); i < end; i = addMinutes(i, intervalMinutes)) {
-    slots.push(i);
+    slotList.push(i);
   }
 
-  return slots;
+  return slotList;
 }
 
-function areReservableTimesAvailable(reservableTimes: ReservableMap, slotDate: Date): boolean {
-  const reservableTimesForDay = reservableTimes.get(dateToKey(slotDate));
+function areReservableTimesAvailable(reservableTimeMap: ReservableMap, slotDate: Date): boolean {
+  const reservableTimesForDay = reservableTimeMap.get(dateToKey(slotDate));
   if (reservableTimesForDay == null) {
     return false;
   }
@@ -427,10 +427,10 @@ function isSlotWithinTimeframe(
   return isLegalTimeframe && isAfterMinDaysBefore && isBeforeMaxDaysBefore;
 }
 
-function doesSlotCollideWithApplicationRounds(slot: Date, rounds: ReadonlyArray<RoundPeriod>): boolean {
-  if (rounds.length === 0) return false;
+function doesSlotCollideWithApplicationRounds(slot: Date, roundList: ReadonlyArray<RoundPeriod>): boolean {
+  if (roundList.length === 0) return false;
 
-  return rounds.some((round) => {
+  return roundList.some((round) => {
     const start = parseApiDateAsHelsinkiStartOfDay(round.reservationPeriodBeginDate);
     const end = parseApiDateAsHelsinkiEndOfDay(round.reservationPeriodEndDate);
     if (!start || !end) {
@@ -441,19 +441,19 @@ function doesSlotCollideWithApplicationRounds(slot: Date, rounds: ReadonlyArray<
 }
 
 function areSlotsReservable(
-  slots: Date[],
-  reservableTimes: ReservableMap,
+  slotList: Date[],
+  reservableTimeMap: ReservableMap,
   minStart: Date,
   reservationsMaxDaysBefore: number,
   reservationBeginsAt?: Date,
   reservationEndsAt?: Date,
-  activeApplicationRounds: ReadonlyArray<RoundPeriod> = []
+  activeApplicationRoundList: ReadonlyArray<RoundPeriod> = []
 ): boolean {
-  return slots.every(
+  return slotList.every(
     (slotDate) =>
       isSlotWithinTimeframe(slotDate, minStart, reservationsMaxDaysBefore, reservationBeginsAt, reservationEndsAt) &&
-      areReservableTimesAvailable(reservableTimes, slotDate) &&
-      !doesSlotCollideWithApplicationRounds(slotDate, activeApplicationRounds)
+      areReservableTimesAvailable(reservableTimeMap, slotDate) &&
+      !doesSlotCollideWithApplicationRounds(slotDate, activeApplicationRoundList)
   );
 }
 
@@ -467,8 +467,8 @@ type PropGetterProps = {
   reservationEndsAt?: Date;
 };
 export const getSlotPropGetter = ({
-  reservableTimes,
-  activeApplicationRounds,
+  reservableTimes: reservableTimeMap,
+  activeApplicationRounds: activeApplicationRoundList,
   reservationBeginsAt,
   reservationEndsAt,
   reservationsMinDaysBefore,
@@ -483,12 +483,12 @@ export const getSlotPropGetter = ({
     if (
       areSlotsReservable(
         [date],
-        reservableTimes,
+        reservableTimeMap,
         minStart,
         reservationsMaxDaysBefore,
         reservationBeginsAt,
         reservationEndsAt,
-        activeApplicationRounds
+        activeApplicationRoundList
       ) &&
       (customValidation ? customValidation(date) : true)
     ) {
@@ -506,7 +506,7 @@ export function getBoundCheckedReservation({
   start,
   end,
   reservationUnit,
-  durationOptions,
+  durationOptions: durationOptionList,
 }: {
   start: Date;
   end: Date;
@@ -531,7 +531,7 @@ export function getBoundCheckedReservation({
     originalDuration,
     minReservationDurationMinutes,
     maxReservationDurationMinutes,
-    durationOptions
+    durationOptionList
   );
   if (duration % interval !== 0) {
     duration = Math.ceil(duration / interval) * interval;
@@ -562,8 +562,8 @@ export function clampDuration(
   duration: number,
   minReservationDurationMinutes: number,
   maxReservationDurationMinutes: number,
-  durationOptions: Array<{ label: string; value: number }>
+  durationOptionList: Array<{ label: string; value: number }>
 ): number {
-  const initialDuration = Math.max(minReservationDurationMinutes, durationOptions[0]?.value ?? 0);
+  const initialDuration = Math.max(minReservationDurationMinutes, durationOptionList[0]?.value ?? 0);
   return Math.min(Math.max(duration, initialDuration), maxReservationDurationMinutes);
 }

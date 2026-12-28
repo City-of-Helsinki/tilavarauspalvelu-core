@@ -198,18 +198,18 @@ const formatReservationSlot = (item: NewReservationListItem) =>
 
 /// Used by the ReservationSeries pages to show a list of reservations
 export function ReservationList(props: Readonly<Props | ExtendedProps>) {
-  const { header, items, hasPadding, isTall } = props;
-  if (items.length === 0) {
+  const { header, items: itemList, hasPadding, isTall } = props;
+  if (itemList.length === 0) {
     return null;
   }
 
   const hasReservation = "reservationToCopy" in props && !!props.reservationToCopy;
 
-  const hasReservationsInFuture = items.some((item) => !item.isRemoved && item.date >= startOfDay(new Date()));
+  const hasReservationsInFuture = itemList.some((item) => !item.isRemoved && item.date >= startOfDay(new Date()));
   const showNewReservationButton = hasReservation && hasReservationsInFuture;
 
-  const removed = items.filter((x) => x.isRemoved).length;
-  const count = items.length - removed;
+  const removed = itemList.filter((x) => x.isRemoved).length;
+  const count = itemList.length - removed;
 
   return (
     <ListWrapper data-testid="reservations-list" $isTall={isTall}>
@@ -226,7 +226,7 @@ export function ReservationList(props: Readonly<Props | ExtendedProps>) {
         )}
       </TitleWrapper>
       <StyledList $hasPadding={hasPadding ?? false}>
-        {items.map((item) => (
+        {itemList.map((item) => (
           <StyledListItem key={`${item.date.toString()}-${item.startTime}-${item.endTime}`}>
             <TextWrapper $failed={!!item.error}>
               <DateElement $isRemoved={(item.isRemoved || item.isOverlapping || item.isCancelled) ?? false}>

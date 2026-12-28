@@ -53,7 +53,7 @@ export function useCreateReservationSeries() {
       startTime,
       endingDate,
       endTime,
-      repeatOnDays,
+      repeatOnDays: repeatOnDayList,
       repeatPattern,
       reserveeType,
       reserveeIsUnregisteredAssociation,
@@ -78,17 +78,17 @@ export function useCreateReservationSeries() {
       user: user.pk,
     };
 
-    const skipDates: string[] = props.skipDates.map((d) => formatApiDateUnsafe(d));
+    const skipDateList: string[] = props.skipDates.map((d) => formatApiDateUnsafe(d));
     const input: ReservationSeriesCreateMutationInput = {
       reservationDetails,
-      skipDates,
+      skipDates: skipDateList,
       ageGroup: !Number.isNaN(ageGroup) ? ageGroup : undefined,
       reservationUnit: reservationUnitPk,
       beginDate: formatApiDateUnsafe(parseUIDateUnsafe(startingDate)),
       beginTime: startTime,
       endDate: formatApiDateUnsafe(parseUIDateUnsafe(endingDate)),
       endTime,
-      weekdays: repeatOnDays,
+      weekdays: repeatOnDayList,
       recurrenceInDays: repeatPattern === "weekly" ? 7 : 14,
       name,
       description: comments,

@@ -219,8 +219,8 @@ function createDirectSearchVariablesMock({
   textSearch,
   unit,
   reservationUnitType,
-  intendedUses,
-  equipments,
+  intendedUses: intendedUseList,
+  equipments: equipmentList,
   accessType,
   accessTypeBeginDate,
   accessTypeEndDate,
@@ -263,8 +263,8 @@ function createDirectSearchVariablesMock({
   }
   if (unit != null) variables.unit = unit;
   if (reservationUnitType != null) variables.reservationUnitType = reservationUnitType;
-  if (intendedUses != null) variables.intendedUses = intendedUses;
-  if (equipments != null) variables.equipments = equipments;
+  if (intendedUseList != null) variables.intendedUses = intendedUseList;
+  if (equipmentList != null) variables.equipments = equipmentList;
   if (accessType != null) variables.accessType = accessType;
   if (accessTypeBeginDate != null) variables.accessTypeBeginDate = accessTypeBeginDate;
   if (accessTypeEndDate != null) variables.accessTypeEndDate = accessTypeEndDate;

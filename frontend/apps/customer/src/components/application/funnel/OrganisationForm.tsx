@@ -26,7 +26,7 @@ export function OrganisationForm({ isSportsForm }: OrganisationFormProps): React
 
   const translateError = (errorMsg?: string) => (errorMsg ? t(`application:validation.${errorMsg}`) : "");
 
-  const municipalityOptions = Object.values(MunicipalityChoice).map((value) => ({
+  const municipalityOptionList = Object.values(MunicipalityChoice).map((value) => ({
     label: t(`common:municipalities.${value.toUpperCase()}`),
     value: value,
   }));
@@ -40,7 +40,7 @@ export function OrganisationForm({ isSportsForm }: OrganisationFormProps): React
         required
         name="municipality"
         label={t("application:Page3.municipality")}
-        options={municipalityOptions}
+        options={municipalityOptionList}
         error={translateError(errors.municipality?.message)}
       />
       {isSportsForm && <OrganisationActiveMembersInput />}

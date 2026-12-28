@@ -54,9 +54,9 @@ describe("CreateStaffReservation schema", () => {
   });
 
   describe("15 min interval", () => {
-    const possibleMinutes = [0, 15, 30, 45] as const;
+    const possibleMinuteList = [0, 15, 30, 45] as const;
     const schema = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes);
-    test.for(possibleMinutes)(`valid interval for %s minutes`, (start) => {
+    test.for(possibleMinuteList)(`valid interval for %s minutes`, (start) => {
       const tomorrow = addDays(new Date(), 1);
       const input = createInput({
         date: tomorrow,
@@ -67,7 +67,7 @@ describe("CreateStaffReservation schema", () => {
       expect(res.success).toBeTruthy();
     });
 
-    test.for(generateFuzzyIntegers(20, 0, 59, possibleMinutes))("%d is invalid for 15 min interval", (minutes) => {
+    test.for(generateFuzzyIntegers(20, 0, 59, possibleMinuteList))("%d is invalid for 15 min interval", (minutes) => {
       const tomorrow = addDays(new Date(), 1);
       const input = createInput({
         date: tomorrow,
@@ -83,10 +83,10 @@ describe("CreateStaffReservation schema", () => {
   });
 
   describe("half an hour interval", () => {
-    const possibleMinutes = [0, 30] as const;
+    const possibleMinuteList = [0, 30] as const;
 
     const schema = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_30Minutes);
-    test.for(possibleMinutes)(`valid interval for %d minutes`, (start) => {
+    test.for(possibleMinuteList)(`valid interval for %d minutes`, (start) => {
       const tomorrow = addDays(new Date(), 1);
       const input = createInput({
         date: tomorrow,
@@ -97,7 +97,7 @@ describe("CreateStaffReservation schema", () => {
       expect(res.success).toBeTruthy();
     });
 
-    test.for(generateFuzzyIntegers(20, 0, 59, possibleMinutes))("%d is invalid for 30 min interval", (minutes) => {
+    test.for(generateFuzzyIntegers(20, 0, 59, possibleMinuteList))("%d is invalid for 30 min interval", (minutes) => {
       const tomorrow = addDays(new Date(), 1);
       const input = createInput({
         date: tomorrow,

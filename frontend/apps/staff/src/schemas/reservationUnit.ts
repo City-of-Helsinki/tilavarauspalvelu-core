@@ -172,11 +172,11 @@ const AccessTypesFormSchema = z.object({
 });
 export type AccessTypesFormType = z.infer<typeof AccessTypesFormSchema>;
 
-function validateAccessTypes(accessTypes: AccessTypesFormType[], ctx: z.RefinementCtx): void {
-  const seenDates: string[] = [];
+function validateAccessTypes(accessTypeList: AccessTypesFormType[], ctx: z.RefinementCtx): void {
+  const seenDateList: string[] = [];
 
-  for (const at of accessTypes) {
-    const index = accessTypes.indexOf(at);
+  for (const at of accessTypeList) {
+    const index = accessTypeList.indexOf(at);
     if (parseUIDate(at.beginDate) == null) {
       ctx.addIssue({
         code: "custom",
@@ -185,14 +185,14 @@ function validateAccessTypes(accessTypes: AccessTypesFormType[], ctx: z.Refineme
       });
     }
 
-    if (seenDates.includes(at.beginDate)) {
+    if (seenDateList.includes(at.beginDate)) {
       ctx.addIssue({
         code: "custom",
         message: "access type duplicate beginDate",
         path: ["accessTypes", index, "beginDate"],
       });
     }
-    seenDates.push(at.beginDate);
+    seenDateList.push(at.beginDate);
   }
 }
 

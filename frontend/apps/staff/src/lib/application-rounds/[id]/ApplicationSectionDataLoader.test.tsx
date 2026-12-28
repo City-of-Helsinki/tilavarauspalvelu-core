@@ -31,10 +31,13 @@ function listMock(
   totalCount: number = 0,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
-  const applicationSections: ApplicationSectionTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
-    __typename: "ApplicationSectionNode",
-    pk: i + 1,
-  })) as unknown as ApplicationSectionTableElementFragment[];
+  const applicationSectionList: ApplicationSectionTableElementFragment[] = Array.from(
+    { length: totalCount },
+    (_, i) => ({
+      __typename: "ApplicationSectionNode",
+      pk: i + 1,
+    })
+  ) as unknown as ApplicationSectionTableElementFragment[];
 
   return {
     request: { query: ApplicationSectionsDocument },
@@ -43,7 +46,7 @@ function listMock(
       data: {
         applicationSections: {
           __typename: "ApplicationSectionNodeConnection",
-          edges: applicationSections.map((node) => ({
+          edges: applicationSectionList.map((node) => ({
             __typename: "ApplicationSectionNodeEdge",
             node,
           })),

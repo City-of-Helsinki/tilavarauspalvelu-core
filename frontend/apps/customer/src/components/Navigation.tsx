@@ -125,7 +125,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const menuItems = [
+const menuItemList = [
   {
     label: "navigation:Item.home",
     routes: ["/"],
@@ -177,8 +177,8 @@ function constructInitials(firstName?: string, lastName?: string) {
   return null;
 }
 
-function checkActive(pathname: string, routes: string[], { exact }: Readonly<{ exact: boolean }>) {
-  return routes.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
+function checkActive(pathname: string, routeList: string[], { exact }: Readonly<{ exact: boolean }>) {
+  return routeList.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
 }
 
 function NavigationMenu({ user }: Readonly<{ user: CurrentUserFieldsFragment | null }>) {
@@ -193,7 +193,7 @@ function NavigationMenu({ user }: Readonly<{ user: CurrentUserFieldsFragment | n
 
   return (
     <Header.NavigationMenu aria-label={t("navigation:navigation")}>
-      {menuItems.map((item) => {
+      {menuItemList.map((item) => {
         if (item.requireLogin && !user) {
           return null;
         }
@@ -280,7 +280,7 @@ export function Navigation({ profileLink }: NavigationProps) {
   const { user } = useSession();
   const router = useRouter();
 
-  const languageOptions: LanguageOption[] = [
+  const languageOptionList: LanguageOption[] = [
     { label: t("navigation:languages.fi"), value: getLocalizationLang("fi") },
     { label: t("navigation:languages.sv"), value: getLocalizationLang("sv") },
     { label: t("navigation:languages.en"), value: getLocalizationLang("en") },
@@ -293,7 +293,11 @@ export function Navigation({ profileLink }: NavigationProps) {
 
   return (
     <Wrapper>
-      <Header onDidChangeLanguage={languageChangeHandler} defaultLanguage={router.locale} languages={languageOptions}>
+      <Header
+        onDidChangeLanguage={languageChangeHandler}
+        defaultLanguage={router.locale}
+        languages={languageOptionList}
+      >
         <ActionBar profileLink={profileLink} />
         <NavigationMenu user={user ?? null} />
       </Header>

@@ -71,15 +71,15 @@ function constructEventTitle(res: ReservationType, resUnitPk: number, t: TFuncti
 }
 
 function useSlotPropGetter(
-  reservableTimeSpans: ReservableTimeSpanType[],
-  events: ReservationEventType[]
+  reservableTimeSpanList: ReservableTimeSpanType[],
+  eventList: ReservationEventType[]
 ): (date: Readonly<Date>) => SlotProps {
-  const reservableTimeSpanDates: TimeSpanType[] = reservableTimeSpans?.map((rts) => ({
+  const reservableTimeSpanDateList: TimeSpanType[] = reservableTimeSpanList?.map((rts) => ({
     start: new Date(rts.startDatetime),
     end: new Date(rts.endDatetime),
   }));
 
-  const bufferTimeSpans = getBuffersFromEvents(events);
+  const bufferTimeSpanList = getBuffersFromEvents(eventList);
 
   return (cellStart: Readonly<Date>): SlotProps => {
     const isPast = cellStart < new Date();
@@ -87,7 +87,7 @@ function useSlotPropGetter(
 
     const cellEnd = addMinutes(cellStart, 30);
 
-    const buffer = bufferTimeSpans.find((span) => isCellOverlappingSpan(cellStart, cellEnd, span.start, span.end));
+    const buffer = bufferTimeSpanList.find((span) => isCellOverlappingSpan(cellStart, cellEnd, span.start, span.end));
     if (buffer) {
       // Show clock icon only for the first and last buffer cell
       const beginOfDay = addHours(startOfDay(cellStart), 6);
@@ -111,7 +111,7 @@ function useSlotPropGetter(
       return { style: EVENT_BUFFER.style };
     }
 
-    const isClosed = !reservableTimeSpanDates.some((span) =>
+    const isClosed = !reservableTimeSpanDateList.some((span) =>
       isCellOverlappingSpan(cellStart, cellEnd, span.start, span.end)
     );
     if (isClosed) return { style: NOT_RESERVABLE.style };
@@ -130,7 +130,7 @@ export function ReservationUnitCalendar({
 
   const hasViewAccess = hasPermission(user, UserPermissionChoice.CanViewReservations, unitPk);
 
-  const calendarEventExcludedLegends = new Set(["RESERVATION_UNIT_RELEASED", "RESERVATION_UNIT_DRAFT"]);
+  const calendarEventExcludedLegendSet = new Set(["RESERVATION_UNIT_RELEASED", "RESERVATION_UNIT_DRAFT"]);
 
   const {
     data,
@@ -156,9 +156,9 @@ export function ReservationUnitCalendar({
     });
   }, [error, t]);
 
-  const reservations = combineAffectingReservations(data, reservationUnitPk);
+  const reservationList = combineAffectingReservations(data, reservationUnitPk);
 
-  const events = reservations.map((reservation) => {
+  const eventList = reservationList.map((reservation) => {
     const isBlocked = reservation.type === ReservationTypeChoice.Blocked;
     const title = !isBlocked
       ? constructEventTitle(reservation, reservationUnitPk, t)
@@ -173,13 +173,13 @@ export function ReservationUnitCalendar({
 
   const slotPropGetter = useSlotPropGetter(
     filterNonNullable(data?.reservationUnit?.reservableTimeSpans),
-    filterNonNullable(reservations)
+    filterNonNullable(reservationList)
   );
 
   return (
     <Container>
       <CommonCalendar
-        events={events}
+        events={eventList}
         slotPropGetter={slotPropGetter}
         begin={startOfISOWeek(begin)}
         eventStyleGetter={eventStyleGetter(reservationUnitPk)}
@@ -193,7 +193,7 @@ export function ReservationUnitCalendar({
       />
       <LegendsWrapper>
         {legend
-          .filter((l) => !calendarEventExcludedLegends.has(l.key))
+          .filter((l) => !calendarEventExcludedLegendSet.has(l.key))
           .map((l) => (
             <Legend key={l.label} style={l.style} label={t(l.label)} />
           ))}

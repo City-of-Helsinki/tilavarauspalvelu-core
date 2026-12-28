@@ -136,27 +136,27 @@ export function InProgressReservationNotification(): React.ReactElement {
     fetchPolicy: "no-cache",
   });
 
-  const reservations = filterNonNullable(data?.reservations?.edges.map((e) => e?.node));
+  const reservationList = filterNonNullable(data?.reservations?.edges.map((e) => e?.node));
 
   // Hide the payment notification on the cancel and success pages.
   // Hide the Created notification in the funnel, because the user is already there.
-  const hidePaymentNotificationRoutes = ["/reservation/cancel", "/success"];
-  const hideCreatedNotificationRoutes = ["/reservation-unit/[...params]"];
+  const hidePaymentNotificationRouteList = ["/reservation/cancel", "/success"];
+  const hideCreatedNotificationRouteList = ["/reservation-unit/[...params]"];
 
   const router = useRouter();
 
-  const shouldHidePaymentNotification = hidePaymentNotificationRoutes.some((route) =>
+  const shouldHidePaymentNotification = hidePaymentNotificationRouteList.some((route) =>
     router.pathname.startsWith(route)
   );
-  const shouldHideCreatedNotification = hideCreatedNotificationRoutes.some((route) =>
+  const shouldHideCreatedNotification = hideCreatedNotificationRouteList.some((route) =>
     router.pathname.startsWith(route)
   );
 
-  const unpaidReservation = reservations
+  const unpaidReservation = reservationList
     .filter(() => !shouldHidePaymentNotification)
     .filter((r) => r.paymentOrder?.expiresInMinutes != null && r.paymentOrder?.expiresInMinutes > 0)
     .find((r) => r.state === ReservationStateChoice.WaitingForPayment);
-  const createdReservation = reservations
+  const createdReservation = reservationList
     .filter(() => !shouldHideCreatedNotification)
     .find((r) => r.state === ReservationStateChoice.Created);
 

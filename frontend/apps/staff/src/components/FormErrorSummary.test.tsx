@@ -33,8 +33,8 @@ describe("FormErrorSummary", () => {
   it("renders error list items for each error", () => {
     const errors = makeErrors({ field1: "field1Error", field2: "field2Error" });
     render(<FormErrorSummary errors={errors} />);
-    const listItems = screen.getAllByRole("listitem");
-    expect(listItems).toHaveLength(2);
+    const listItemList = screen.getAllByRole("listitem");
+    expect(listItemList).toHaveLength(2);
   });
 
   it("uses default error prefix when fieldNamePrefix is not provided", () => {
@@ -75,7 +75,7 @@ describe("FormErrorSummary", () => {
       email: "emailError",
     });
     render(<FormErrorSummary errors={errors} />);
-    const listItems = screen.getAllByRole("listitem");
-    expect(listItems).toHaveLength(3);
+    const listItemList = screen.getAllByRole("listitem");
+    expect(listItemList).toHaveLength(3);
   });
 });

@@ -225,7 +225,7 @@ function FormErrors<T extends FieldValues>({
   } = form;
 
   // Doesn't require filtering since we can't get errors if the field doesn't exist
-  const generalFields = getExtendedGeneralFormFields();
+  const generalFieldList = getExtendedGeneralFormFields();
 
   if (Object.keys(errors).length === 0) {
     return null;
@@ -233,7 +233,7 @@ function FormErrors<T extends FieldValues>({
 
   const errorList = Object.keys(errors).map((key) => {
     const parentTrKey =
-      key === "reserveeType" || generalFields.some((x) => x === key)
+      key === "reserveeType" || generalFieldList.some((x) => x === key)
         ? "common"
         : reserveeType?.toLocaleLowerCase() || "individual";
     const label = t(`reservationApplication:label.${parentTrKey}.${key}`);

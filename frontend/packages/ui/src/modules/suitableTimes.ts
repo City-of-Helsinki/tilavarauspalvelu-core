@@ -59,8 +59,8 @@ export type PriorityRun = { priority: Priority; beginMinutes: number; endMinutes
  * For example, with a 60 min minimum, 60 min primary + 30 min secondary is fine.
  * In 30 min primary + 60 min secondary, only the primary is too short.
  */
-export function findTooShortRuns(runs: ReadonlyArray<PriorityRun>, minDurationSeconds: number): boolean[] {
-  return findTooShortReasons(runs, minDurationSeconds).map((reason) => reason != null);
+export function findTooShortRuns(runList: ReadonlyArray<PriorityRun>, minDurationSeconds: number): boolean[] {
+  return findTooShortReasons(runList, minDurationSeconds).map((reason) => reason != null);
 }
 
 /**
@@ -72,7 +72,7 @@ export type TooShortReason = "tooShort" | "nextToShortPrimary";
 
 /** Like `findTooShortRuns`, but with the reason for each too short run, and `null` for the fine ones. */
 export function findTooShortReasons(
-  runs: ReadonlyArray<PriorityRun>,
+  runList: ReadonlyArray<PriorityRun>,
   minDurationSeconds: number
 ): Array<TooShortReason | null> {
   const isShort = (beginMinutes: number, endMinutes: number) => (endMinutes - beginMinutes) * 60 < minDurationSeconds;
@@ -81,28 +81,28 @@ export function findTooShortReasons(
   const touches = (earlier: PriorityRun | undefined, later: PriorityRun | undefined) =>
     earlier != null && later != null && earlier.endMinutes === later.beginMinutes;
 
-  return runs.map((run, index) => {
+  return runList.map((run, index) => {
     if (run.priority === Priority.Primary) {
       return isShortPrimary(run) ? "tooShort" : null;
     }
     if (!isShort(run.beginMinutes, run.endMinutes)) {
       return null;
     }
-    const before = runs[index - 1];
-    const after = runs[index + 1];
+    const before = runList[index - 1];
+    const after = runList[index + 1];
     if ((touches(before, run) && isShortPrimary(before)) || (touches(run, after) && isShortPrimary(after))) {
       return "nextToShortPrimary";
     }
     // The block: this run and every run touching it, outwards in both directions.
     let first = run;
-    for (const candidate of runs.slice(0, index).reverse()) {
+    for (const candidate of runList.slice(0, index).reverse()) {
       if (!touches(candidate, first)) {
         break;
       }
       first = candidate;
     }
     let last = run;
-    for (const candidate of runs.slice(index + 1)) {
+    for (const candidate of runList.slice(index + 1)) {
       if (!touches(last, candidate)) {
         break;
       }
@@ -117,10 +117,10 @@ export function findTooShortReasons(
  * Touching times of the same priority are joined. Validation uses these times too, so it judges what the user sees.
  */
 export function listSuitableTimes(
-  ranges: ReadonlyArray<SuitableTimeRangeValues>
+  rangeList: ReadonlyArray<SuitableTimeRangeValues>
 ): WeeklyPatternValue<SuitableTimeData> {
   const step = SUITABLE_TIME_STEP_MINUTES;
-  return gridToPattern(patternToGrid(toPattern(ranges), step), step, shallowEqual);
+  return gridToPattern(patternToGrid(toPattern(rangeList), step), step, shallowEqual);
 }
 
 /**
@@ -131,28 +131,31 @@ export function findTooShortListed(
   listed: WeeklyPatternValue<SuitableTimeData>,
   minDurationSeconds: number
 ): boolean[] {
-  const flags = listed.map(() => false);
+  const flagList = listed.map(() => false);
   const byDay = groupBy(
     listed.map((run, position) => ({ run, position })),
     ({ run }) => run.weekday
   );
-  for (const entries of Object.values(byDay)) {
-    const runs = entries.map(({ run: { beginMinutes, endMinutes, data } }) => ({
+  for (const entryList of Object.values(byDay)) {
+    const runList = entryList.map(({ run: { beginMinutes, endMinutes, data } }) => ({
       priority: data.priority,
       beginMinutes,
       endMinutes,
     }));
-    const results = findTooShortRuns(runs, minDurationSeconds);
-    for (const [i, { position }] of entries.entries()) {
-      flags[position] = results[i] ?? false;
+    const results = findTooShortRuns(runList, minDurationSeconds);
+    for (const [i, { position }] of entryList.entries()) {
+      flagList[position] = results[i] ?? false;
     }
   }
-  return flags;
+  return flagList;
 }
 
 /** Whether any of the times as listed (see `listSuitableTimes`) is shorter than the minimum duration (in seconds). */
-export function hasTooShortTimes(ranges: ReadonlyArray<SuitableTimeRangeValues>, minDurationSeconds: number): boolean {
-  return findTooShortListed(listSuitableTimes(ranges), minDurationSeconds).includes(true);
+export function hasTooShortTimes(
+  rangeList: ReadonlyArray<SuitableTimeRangeValues>,
+  minDurationSeconds: number
+): boolean {
+  return findTooShortListed(listSuitableTimes(rangeList), minDurationSeconds).includes(true);
 }
 
 /**
@@ -160,19 +163,19 @@ export function hasTooShortTimes(ranges: ReadonlyArray<SuitableTimeRangeValues>,
  * The backend merges touching times of any priority, so each block of touching times fits as many as its length allows.
  */
 export function countFittingReservations(
-  ranges: ReadonlyArray<Pick<SuitableTimeRangeValues, "dayOfTheWeek" | "beginTime" | "endTime">>,
+  rangeList: ReadonlyArray<Pick<SuitableTimeRangeValues, "dayOfTheWeek" | "beginTime" | "endTime">>,
   minDurationSeconds: number
 ): number {
-  const byDay = groupBy(ranges, (range) => range.dayOfTheWeek);
+  const byDay = groupBy(rangeList, (range) => range.dayOfTheWeek);
   let count = 0;
-  for (const dayRanges of Object.values(byDay)) {
-    const blocks = mergeRanges(
-      dayRanges.map(({ beginTime, endTime }) => ({
+  for (const dayRangeList of Object.values(byDay)) {
+    const blockList = mergeRanges(
+      dayRangeList.map(({ beginTime, endTime }) => ({
         beginMinutes: timeToMinutes(beginTime),
         endMinutes: endTimeToMinutes(endTime),
       }))
     );
-    for (const { beginMinutes, endMinutes } of blocks) {
+    for (const { beginMinutes, endMinutes } of blockList) {
       count += minDurationSeconds > 0 ? Math.floor(((endMinutes - beginMinutes) * 60) / minDurationSeconds) : 1;
     }
   }
@@ -181,20 +184,20 @@ export function countFittingReservations(
 
 /** Whether every range is fully inside the opening hours, so that the user can apply for it. */
 export function isInsideOpeningHours(
-  ranges: ReadonlyArray<Pick<SuitableTimeRangeValues, "dayOfTheWeek" | "beginTime" | "endTime">>,
-  openingHours: ReservableTimeSlots
+  rangeList: ReadonlyArray<Pick<SuitableTimeRangeValues, "dayOfTheWeek" | "beginTime" | "endTime">>,
+  openingHourList: ReservableTimeSlots
 ): boolean {
-  const open = groupAvailability(toAvailability(openingHours));
-  return ranges.every(({ dayOfTheWeek, beginTime, endTime }) =>
+  const open = groupAvailability(toAvailability(openingHourList));
+  return rangeList.every(({ dayOfTheWeek, beginTime, endTime }) =>
     isRangeOpen(open[dayOfTheWeek], timeToMinutes(beginTime), endTimeToMinutes(endTime))
   );
 }
 
-export function toAvailability(slots: ReservableTimeSlots): WeeklyPatternAvailability {
-  return slots.flatMap(({ weekday, isClosed, reservableTimes }) =>
+export function toAvailability(slotList: ReservableTimeSlots): WeeklyPatternAvailability {
+  return slotList.flatMap(({ weekday, isClosed, reservableTimes: reservableTimeList }) =>
     isClosed
       ? []
-      : filterNonNullable(reservableTimes).map(({ begin, end }) => ({
+      : filterNonNullable(reservableTimeList).map(({ begin, end }) => ({
           weekday,
           beginMinutes: timeToMinutes(begin),
           endMinutes: endTimeToMinutes(end),
@@ -202,8 +205,8 @@ export function toAvailability(slots: ReservableTimeSlots): WeeklyPatternAvailab
   );
 }
 
-export function toPattern(ranges: ReadonlyArray<SuitableTimeRangeValues>): WeeklyPatternValue<SuitableTimeData> {
-  return ranges.map(({ dayOfTheWeek, beginTime, endTime, priority }) => ({
+export function toPattern(rangeList: ReadonlyArray<SuitableTimeRangeValues>): WeeklyPatternValue<SuitableTimeData> {
+  return rangeList.map(({ dayOfTheWeek, beginTime, endTime, priority }) => ({
     weekday: dayOfTheWeek,
     beginMinutes: timeToMinutes(beginTime),
     endMinutes: endTimeToMinutes(endTime),

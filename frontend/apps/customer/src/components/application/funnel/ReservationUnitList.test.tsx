@@ -162,17 +162,17 @@ describe("reservation unit list render", () => {
   test("render multiple reservation unit cards", () => {
     const view = customRender({ nReservationUnits: 3 });
 
-    const delBtns = view.getAllByRole("button", {
+    const delBtnList = view.getAllByRole("button", {
       name: "reservationUnitList:buttonRemove",
     });
-    expect(delBtns.length).toBe(3);
-    const cardHeadings = view.getAllByRole("heading", {
+    expect(delBtnList.length).toBe(3);
+    const cardHeadingList = view.getAllByRole("heading", {
       name: /ReservationUnit \d+ FI/,
     });
-    expect(cardHeadings.length).toBe(3);
+    expect(cardHeadingList.length).toBe(3);
 
-    const cardTexts = view.getAllByText(/^Unit \d+ FI/);
-    expect(cardTexts.length).toBe(3);
+    const cardTextList = view.getAllByText(/^Unit \d+ FI/);
+    expect(cardTextList.length).toBe(3);
   });
 
   test("should display error message", () => {
@@ -195,17 +195,17 @@ describe("up / down buttons", () => {
   test("should be disabled if only one unit is selected", () => {
     const view = customRender({});
 
-    const cardUpBtns = view.getAllByRole("button", {
+    const cardUpBtnList = view.getAllByRole("button", {
       name: "reservationUnitList:buttonUp",
     });
-    expect(cardUpBtns.length).toBe(1);
-    expect(cardUpBtns[0]).toBeDisabled();
+    expect(cardUpBtnList.length).toBe(1);
+    expect(cardUpBtnList[0]).toBeDisabled();
 
-    const cardDownBtns = view.getAllByRole("button", {
+    const cardDownBtnList = view.getAllByRole("button", {
       name: "reservationUnitList:buttonDown",
     });
-    expect(cardDownBtns.length).toBe(1);
-    expect(cardDownBtns[0]).toBeDisabled();
+    expect(cardDownBtnList.length).toBe(1);
+    expect(cardDownBtnList[0]).toBeDisabled();
   });
 
   test("should be enabled for the middle unit", () => {

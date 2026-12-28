@@ -81,9 +81,9 @@ export function ApplicationCard({ application, onCancelled }: ApplicationCardPro
 
   const editable = isEditable(application.status);
 
-  const tags = [<ApplicationStatusLabel status={application.status} user="customer" key="status" />];
+  const tagList = [<ApplicationStatusLabel status={application.status} user="customer" key="status" />];
 
-  const buttons = [
+  const buttonList = [
     <StyledButton
       onClick={() => setIsWaitingForDelete(true)}
       size={ButtonSize.Small}
@@ -119,8 +119,8 @@ export function ApplicationCard({ application, onCancelled }: ApplicationCardPro
       heading={getTranslation(application.applicationRound, "name", lang)}
       headingLevel={3}
       text={formatApplicant(t, application)}
-      tags={tags}
-      buttons={buttons}
+      tags={tagList}
+      buttons={buttonList}
     >
       <br />
       {t("applicationCard:saved")} {formatDateTime(parseValidDateObject(application.updatedAt), { t, locale: lang })}

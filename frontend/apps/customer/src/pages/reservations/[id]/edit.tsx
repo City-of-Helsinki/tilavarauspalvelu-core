@@ -65,7 +65,7 @@ function ReservationEditPage(props: ReservationEditPageWrapperProps): React.Reac
   } = form;
   // Only the date and time fields count. The other fields are controls.
   const isDirty = dirtyFields.date || dirtyFields.time || dirtyFields.duration;
-  const steps = [
+  const stepList = [
     {
       label: `1. ${t("reservation:steps.1")}`,
       state: step === 0 ? StepState.available : StepState.completed,
@@ -80,7 +80,7 @@ function ReservationEditPage(props: ReservationEditPageWrapperProps): React.Reac
     <ReservationPageWrapper $nRows={5}>
       <ReservationTitleSection>
         <H1 $marginTop="none">{t(title)}</H1>
-        <StyledStepper language={i18n.language} selectedStep={step} onStepClick={handleStepClick} steps={steps} />
+        <StyledStepper language={i18n.language} selectedStep={step} onStepClick={handleStepClick} steps={stepList} />
       </ReservationTitleSection>
       {step === 0 ? (
         <EditStep0 reservation={reservation} reservationForm={form} nextStep={() => setStep(1)} />
@@ -95,7 +95,7 @@ function ReservationEditPageWrapper(props: ReservationEditPageWrapperProps): Rea
   const { t } = useTranslation();
 
   const { reservation } = props;
-  const routes = [
+  const routeList = [
     {
       slug: reservationsPrefix,
       title: t("breadcrumb:reservations"),
@@ -111,7 +111,7 @@ function ReservationEditPageWrapper(props: ReservationEditPageWrapperProps): Rea
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ReservationEditPage {...props} />
     </>
   );

@@ -18,11 +18,11 @@ const pattern: WeeklyPatternValue<AllocationCellData> = [
 
 const FORM_ID = "allocation-form";
 
-function renderCalendar(highlights: ReadonlyArray<AllocationHighlight> = []) {
+function renderCalendar(highlightList: ReadonlyArray<AllocationHighlight> = []) {
   // The form is in another column of the page. A stand-in is enough, so the skip link has a target.
   return render(
     <>
-      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={FORM_ID} />
+      <AllocationCalendar pattern={pattern} extent={extent} highlights={highlightList} formId={FORM_ID} />
       <fieldset id={FORM_ID} tabIndex={-1} />
     </>
   );

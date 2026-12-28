@@ -53,7 +53,7 @@ export function getDurationOptions(
     return "";
   };
 
-  const durationOptions: Array<{ label: string; value: number }> = [];
+  const durationOptionList: Array<{ label: string; value: number }> = [];
   const minReservationDurationMinutes = opts.minReservationDuration / 60;
   const maxReservationDurationMinutes = opts.maxReservationDuration / 60;
   const start = minReservationDurationMinutes > intervalMinutes ? minReservationDurationMinutes : intervalMinutes;
@@ -63,13 +63,13 @@ export function getDurationOptions(
     const hourString = i > 90 ? t("common:abbreviations.hour", { count: hours }) : "";
 
     const optionString = `${hourString} ${minuteString(i, hours)}`;
-    durationOptions.push({
+    durationOptionList.push({
       label: optionString,
       value: i,
     });
   }
 
-  return durationOptions;
+  return durationOptionList;
 }
 
 function isReservationInThePast(reservation: Pick<ReservationNode, "beginsAt">): boolean {
@@ -328,9 +328,9 @@ export type FocusTimeSlot = { isReservable: false } | Slot;
 export function convertFormToFocustimeSlot({
   data,
   reservationUnit,
-  reservableTimes,
-  activeApplicationRounds,
-  blockingReservations,
+  reservableTimes: reservableTimeMap,
+  activeApplicationRounds: activeApplicationRoundList,
+  blockingReservations: blockingReservationList,
 }: {
   data: PendingReservationFormType;
   reservationUnit: Omit<IsReservableFieldsFragment, "reservableTimeSpans">;
@@ -355,14 +355,14 @@ export function convertFormToFocustimeSlot({
 
   const end = addMinutes(start, data.duration);
   const isReservable = isRangeReservable({
-    blockingReservations,
+    blockingReservations: blockingReservationList,
     range: {
       start,
       end,
     },
     reservationUnit,
-    reservableTimes,
-    activeApplicationRounds,
+    reservableTimes: reservableTimeMap,
+    activeApplicationRounds: activeApplicationRoundList,
   });
 
   return {

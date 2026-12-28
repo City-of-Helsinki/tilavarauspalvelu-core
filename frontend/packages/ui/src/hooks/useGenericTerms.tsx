@@ -11,8 +11,8 @@ export function useGenericTerms() {
     },
   });
 
-  const genericTerms = filterNonNullable(data?.termsOfUse?.edges?.map((n) => n?.node));
-  return genericTerms.find(() => true) ?? null;
+  const genericTermList = filterNonNullable(data?.termsOfUse?.edges?.map((n) => n?.node));
+  return genericTermList.find(() => true) ?? null;
 }
 
 export const TERMS_OF_USE_QUERY = gql`

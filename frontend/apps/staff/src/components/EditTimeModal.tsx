@@ -73,7 +73,7 @@ const StyledDialog = styled(Dialog)`
 `;
 
 function reservationSeriesInfoText({
-  weekdays,
+  weekdays: weekdayList,
   begin,
   end,
   t,
@@ -84,7 +84,7 @@ function reservationSeriesInfoText({
   t: TFunction;
 }) {
   return t("reservation:EditTimeModal.recurringInfoTimes", {
-    weekdays: weekdays
+    weekdays: weekdayList
       .sort((a, b) => convertWeekday(a) - convertWeekday(b))
       .map((weekday) => t(`translation:dayShort.${weekday}`))
       .join(", "),

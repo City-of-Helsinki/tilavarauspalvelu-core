@@ -47,7 +47,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
   const { data, isLoading, error, fetchMore, previousData } = query;
 
   const currData = data ?? previousData;
-  const reservationUnits = filterNonNullable(currData?.reservationUnits?.edges?.map((e) => e?.node));
+  const reservationUnitList = filterNonNullable(currData?.reservationUnits?.edges?.map((e) => e?.node));
   const pageInfo = currData?.reservationUnits?.pageInfo;
 
   const content = useRef<HTMLElement>(null);
@@ -69,7 +69,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
     }
   }, [currData?.reservationUnits, isMobile]);
 
-  const routes = [
+  const routeList = [
     {
       title: t("breadcrumb:searchSingle"),
     },
@@ -77,7 +77,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <H1 $noMargin>{t("search:single.heading")}</H1>
       <SingleSearchForm options={options} isLoading={isLoading} />
       {error ? (
@@ -87,7 +87,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
       ) : null}
       <Flex as="section" ref={content}>
         <ListWithPagination
-          items={filterNonNullable(reservationUnits).map((ru) => (
+          items={filterNonNullable(reservationUnitList).map((ru) => (
             <SingleSearchCard reservationUnit={ru} key={ru.pk} />
           ))}
           isLoading={isLoading}

@@ -51,11 +51,11 @@ type UnitsProps = Readonly<{
   units: Readonly<UnitListFieldsFragment[]>;
 }>;
 
-export function Units({ units }: UnitsProps): React.ReactElement | null {
+export function Units({ units: unitList }: UnitsProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 
-  if (units.length === 0) {
+  if (unitList.length === 0) {
     return null;
   }
 
@@ -66,7 +66,7 @@ export function Units({ units }: UnitsProps): React.ReactElement | null {
       </H3>
       <Flex $gap="none">
         <UnitContainer>
-          {units.slice(0, ITEM_LIMIT).map((unit) => (
+          {unitList.slice(0, ITEM_LIMIT).map((unit) => (
             <UnitItemLink
               key={unit.pk}
               href={`${singleSearchPrefix}?units=${unit.pk}#content`}
@@ -78,7 +78,7 @@ export function Units({ units }: UnitsProps): React.ReactElement | null {
           ))}
         </UnitContainer>
       </Flex>
-      {units.length > ITEM_LIMIT && (
+      {unitList.length > ITEM_LIMIT && (
         <Flex $justifyContent="flex-end" $gap="2-xs" $direction="row">
           <IconButton
             href={singleSearchPrefix}

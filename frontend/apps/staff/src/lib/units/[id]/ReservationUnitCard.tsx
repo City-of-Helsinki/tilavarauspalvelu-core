@@ -22,9 +22,9 @@ export function ReservationUnitCard({ reservationUnit, unitPk }: ReservationUnit
   const link = getReservationUnitUrl(unitPk, reservationUnit.pk);
   const imgSrc = getImageSource(image, "medium");
 
-  const infos = [];
+  const infoList = [];
   if (hasPurposes) {
-    infos.push({
+    infoList.push({
       key: "purposes",
       icon: <IconLayers />,
       value: t("reservationUnitCard:purpose", {
@@ -33,36 +33,36 @@ export function ReservationUnitCard({ reservationUnit, unitPk }: ReservationUnit
     });
   }
   if (reservationUnit.reservationUnitType) {
-    infos.push({
+    infoList.push({
       key: "reservationUnitType",
       icon: <IconHome />,
       value: reservationUnit.reservationUnitType.nameFi ?? "",
     });
   }
   if (reservationUnit.maxPersons) {
-    infos.push({
+    infoList.push({
       key: "maxPersons",
       icon: <IconGroup />,
       value: `${t("reservationUnit:headings.maxPersons")} ${reservationUnit.maxPersons}`,
     });
   }
 
-  const tags = [];
+  const tagList = [];
   if (reservationUnit.isDraft) {
-    tags.push(
+    tagList.push(
       <StatusLabel type="draft" icon={<IconPen />} key="draft">
         {t("reservationUnitCard:stateDraft")}
       </StatusLabel>
     );
   } else {
-    tags.push(
+    tagList.push(
       <StatusLabel type="success" icon={<IconCheck />} key="success">
         {t("reservationUnitCard:statePublished")}
       </StatusLabel>
     );
   }
 
-  const buttons = [
+  const buttonList = [
     <ButtonLikeLink href={link} key="seeMore">
       {t("common:view")}
       <IconArrowRight />
@@ -79,9 +79,9 @@ export function ReservationUnitCard({ reservationUnit, unitPk }: ReservationUnit
       )}
       link={link}
       imageSrc={imgSrc}
-      infos={infos}
-      tags={tags}
-      buttons={buttons}
+      infos={infoList}
+      tags={tagList}
+      buttons={buttonList}
     />
   );
 }

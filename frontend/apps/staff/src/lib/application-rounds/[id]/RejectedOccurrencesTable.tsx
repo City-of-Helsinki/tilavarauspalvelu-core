@@ -135,17 +135,17 @@ const getColConfig = (t: TFunction) =>
 export const SORT_KEYS = COLS.filter((c) => c.isSortable).map((c) => c.key);
 
 export function RejectedOccurrencesTable({
-  rejectedOccurrences,
+  rejectedOccurrences: rejectedOccurrenceList,
   isLoading,
   sort,
   sortChanged: onSortChanged,
 }: RejectedOccurrencesTableProps) {
   const { t } = useTranslation();
 
-  const rows = rejectedOccurrences.map((ro) => timeSlotMapper(t, ro));
-  const cols = memoize(() => getColConfig(t))();
+  const rowList = rejectedOccurrenceList.map((ro) => timeSlotMapper(t, ro));
+  const colList = memoize(() => getColConfig(t))();
 
-  if (rows.length === 0) {
+  if (rowList.length === 0) {
     const name = t("applicationSection:emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -157,8 +157,8 @@ export function RejectedOccurrencesTable({
       setSort={onSortChanged}
       indexKey="pk"
       isLoading={isLoading}
-      rows={rows}
-      cols={cols}
+      rows={rowList}
+      cols={colList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

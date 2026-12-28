@@ -5,10 +5,10 @@ import { generateReservableMap } from "@/modules/reservable";
 import type { ReservableMap } from "@/modules/reservable";
 
 export function useReservableTimes(reservationUnit: Pick<ReservationUnitNode, "reservableTimeSpans">): ReservableMap {
-  const timespans: ReservableMap = useMemo(() => {
-    const reservableTimeSpans = filterNonNullable(reservationUnit.reservableTimeSpans);
-    return generateReservableMap(reservableTimeSpans);
+  const timespanMap: ReservableMap = useMemo(() => {
+    const reservableTimeSpanList = filterNonNullable(reservationUnit.reservableTimeSpans);
+    return generateReservableMap(reservableTimeSpanList);
   }, [reservationUnit.reservableTimeSpans]);
 
-  return timespans;
+  return timespanMap;
 }

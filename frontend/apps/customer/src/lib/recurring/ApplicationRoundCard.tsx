@@ -60,7 +60,7 @@ export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardP
     reservationPeriodEndDate,
   });
 
-  const buttons = [
+  const buttonList = [
     <ButtonLikeLink
       href={getApplicationRoundPath(applicationRound.pk, "criteria")}
       target="_blank"
@@ -73,7 +73,7 @@ export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardP
   ];
 
   if (applicationRound.status === ApplicationRoundStatusChoice.Open) {
-    buttons.push(
+    buttonList.push(
       <ButtonLikeLink key="button" href={getApplicationRoundPath(applicationRound.pk)} width="full">
         {t("applicationRound:startNewApplication")}
         <IconArrowRight />
@@ -82,7 +82,7 @@ export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardP
   }
 
   return (
-    <Card heading={name} text={timeString} buttons={buttons}>
+    <Card heading={name} text={timeString} buttons={buttonList}>
       {reservationPeriod}
     </Card>
   );

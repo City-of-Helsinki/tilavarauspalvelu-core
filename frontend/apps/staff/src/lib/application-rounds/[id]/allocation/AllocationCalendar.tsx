@@ -54,10 +54,10 @@ function demandBucket(count: number): string {
  * An Allocation wins over a Suitable Time Range, because the Allocation lies inside the section's ranges.
  */
 function findHighlight(
-  highlights: ReadonlyArray<AllocationHighlight>,
+  highlightList: ReadonlyArray<AllocationHighlight>,
   cell: { weekday: AllocationHighlight["weekday"]; beginMinutes: number; endMinutes: number }
 ): AllocationHighlight | null {
-  const covering = highlights.filter(
+  const covering = highlightList.filter(
     (span) =>
       span.weekday === cell.weekday && span.beginMinutes <= cell.beginMinutes && span.endMinutes >= cell.endMinutes
   );
@@ -86,7 +86,7 @@ function renderCellContent(cell: WeeklyPatternCellInfo<AllocationCellData>): Rea
 export function AllocationCalendar({
   pattern,
   extent,
-  highlights,
+  highlights: highlightList,
   formId,
 }: AllocationCalendarProps): React.ReactElement {
   const { t } = useTranslation();
@@ -101,7 +101,7 @@ export function AllocationCalendar({
           ? t("allocation:calendar.state.demand", { count: state.count })
           : t(`allocation:calendar.state.${state.state}`);
     // `aria-selected` already says a cell is in the Selection, so only the Highlight needs a word.
-    if (findHighlight(highlights, cell) == null) {
+    if (findHighlight(highlightList, cell) == null) {
       return word;
     }
     return `${word}, ${t("allocation:calendar.state.highlighted")}`;
@@ -109,7 +109,7 @@ export function AllocationCalendar({
 
   const getCellProps = (cell: WeeklyPatternCellInfo<AllocationCellData>): WeeklyPatternCellProps => {
     const state = cell.data;
-    const highlight = findHighlight(highlights, cell);
+    const highlight = findHighlight(highlightList, cell);
     return {
       "data-state": state?.state ?? "free",
       "data-demand": state?.state === "demand" ? demandBucket(state.count) : undefined,
@@ -147,7 +147,7 @@ export function AllocationCalendar({
 }
 
 /* One colour pair per cell state. */
-const cellStates = css`
+const cellStateList = css`
   &[data-state="demand"][data-demand="one"] {
     background-color: var(--tilavaraus-allocation-calendar-colour-bg-one);
     color: var(--tilavaraus-allocation-calendar-colour-text-one);
@@ -249,13 +249,13 @@ const Grid = styled.div`
 
   &&& tbody td {
     ${cellContent};
-    ${cellStates};
+    ${cellStateList};
     ${selectionTint};
     ${highlightFrame};
   }
 
   &&& tbody td:hover {
-    ${cellStates};
+    ${cellStateList};
     ${selectionTint};
   }
 `;
@@ -287,7 +287,7 @@ const LegendBox = styled.div`
   height: 30px;
   border: 1px solid var(--color-black-50);
   background-color: var(--color-white);
-  ${cellStates};
+  ${cellStateList};
   ${highlightFrame};
 
   /* The swatch has no run around it, so it carries the whole frame of the Selection itself. */

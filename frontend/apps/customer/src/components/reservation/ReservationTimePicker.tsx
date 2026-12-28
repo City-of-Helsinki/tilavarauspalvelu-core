@@ -77,14 +77,14 @@ export type ReservationTimePickerProps = Readonly<{
 }>;
 
 function useSlotPropGetter({
-  reservableTimes,
+  reservableTimes: reservableTimeMap,
   reservationUnit,
 }: Pick<ReservationTimePickerProps, "reservableTimes" | "reservationUnit">): (date: Date) => SlotProps {
-  const activeApplicationRounds = reservationUnit.applicationRounds;
+  const activeApplicationRoundList = reservationUnit.applicationRounds;
   return useMemo(() => {
     return getSlotPropGetter({
-      reservableTimes,
-      activeApplicationRounds,
+      reservableTimes: reservableTimeMap,
+      activeApplicationRounds: activeApplicationRoundList,
       reservationBeginsAt: reservationUnit.reservationBeginsAt
         ? new Date(reservationUnit.reservationBeginsAt)
         : undefined,
@@ -93,8 +93,8 @@ function useSlotPropGetter({
       reservationsMaxDaysBefore: reservationUnit.reservationsMaxDaysBefore ?? 0,
     });
   }, [
-    reservableTimes,
-    activeApplicationRounds,
+    reservableTimeMap,
+    activeApplicationRoundList,
     reservationUnit.reservationBeginsAt,
     reservationUnit.reservationEndsAt,
     reservationUnit.reservationsMinDaysBefore,
@@ -105,7 +105,7 @@ function useSlotPropGetter({
 function useCalendarEventChange({
   reservationUnit,
   focusSlot,
-  blockingReservations,
+  blockingReservations: blockingReservationList,
 }: Pick<ReservationTimePickerProps, "reservationUnit"> & {
   focusSlot: ReturnType<typeof convertFormToFocustimeSlot>;
   blockingReservations: ReadonlyArray<BlockingReservationFieldsFragment>;
@@ -125,7 +125,7 @@ function useCalendarEventChange({
       };
     }
 
-    const events = [...blockingReservations, ...(focusEvent != null ? [focusEvent] : [])].map((n) => {
+    const eventList = [...blockingReservationList, ...(focusEvent != null ? [focusEvent] : [])].map((n) => {
       const suffix = n.state === "INITIAL" ? n.durationString : "";
       const event: CalendarEvent<ReservationNode> = {
         title: n.state === "CANCELLED" ? `${t("reservationCalendar:prefixForCancelled")}: ` : suffix,
@@ -139,7 +139,7 @@ function useCalendarEventChange({
     });
 
     const { bufferTimeBefore, bufferTimeAfter } = reservationUnit;
-    const evts = filterNonNullable(events.map((e) => e.event));
+    const evtList = filterNonNullable(eventList.map((e) => e.event));
     const pendingReservation = focusSlot.isReservable
       ? {
           beginsAt: focusSlot.start.toISOString(),
@@ -151,24 +151,27 @@ function useCalendarEventChange({
         }
       : null;
 
-    return [...events, ...getEventBuffers([...evts, ...(pendingReservation != null ? [pendingReservation] : [])])];
-  }, [reservationUnit, t, focusSlot, blockingReservations]);
+    return [
+      ...eventList,
+      ...getEventBuffers([...evtList, ...(pendingReservation != null ? [pendingReservation] : [])]),
+    ];
+  }, [reservationUnit, t, focusSlot, blockingReservationList]);
 }
 
 export function ReservationTimePicker({
   reservationUnit,
-  reservableTimes,
+  reservableTimes: reservableTimeMap,
   reservationForm,
   isReservationQuotaReached,
   loginAndSubmitButton,
   submitReservation,
-  startingTimeOptions,
-  blockingReservations,
+  startingTimeOptions: startingTimeOptionList,
+  blockingReservations: blockingReservationList,
 }: ReservationTimePickerProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const [calendarViewType, setCalendarViewType] = useState<WeekOptions>("week");
   const { watch, setValue } = reservationForm;
-  const activeApplicationRounds = reservationUnit.applicationRounds;
+  const activeApplicationRoundList = reservationUnit.applicationRounds;
   const locale = getLocalizationLang(i18n.language);
   const dateValue = watch("date");
 
@@ -184,24 +187,24 @@ export function ReservationTimePicker({
   const focusSlot = convertFormToFocustimeSlot({
     data: watch(),
     reservationUnit,
-    activeApplicationRounds,
-    reservableTimes,
-    blockingReservations,
+    activeApplicationRounds: activeApplicationRoundList,
+    reservableTimes: reservableTimeMap,
+    blockingReservations: blockingReservationList,
   });
 
-  const calendarEvents = useCalendarEventChange({
+  const calendarEventList = useCalendarEventChange({
     reservationUnit,
     focusSlot,
-    blockingReservations,
+    blockingReservations: blockingReservationList,
   });
   const slotPropGetter = useSlotPropGetter({
-    reservableTimes,
+    reservableTimes: reservableTimeMap,
     reservationUnit,
   });
 
   const { currentUser } = useCurrentUser();
 
-  const durationOptions = getDurationOptions(reservationUnit, t);
+  const durationOptionList = getDurationOptions(reservationUnit, t);
 
   const handleCalendarEventChange = ({ start, end }: CalendarEvent<ReservationNode>): boolean => {
     if (isReservationQuotaReached) {
@@ -213,7 +216,7 @@ export function ReservationTimePicker({
         start,
         end,
         reservationUnit,
-        durationOptions,
+        durationOptions: durationOptionList,
       }) ?? {};
 
     if (newEnd == null || newStart == null) {
@@ -227,9 +230,9 @@ export function ReservationTimePicker({
         end: newEnd,
       },
       reservationUnit,
-      reservableTimes,
-      activeApplicationRounds,
-      blockingReservations,
+      reservableTimes: reservableTimeMap,
+      activeApplicationRounds: activeApplicationRoundList,
+      blockingReservations: blockingReservationList,
     });
 
     if (!isReservable) {
@@ -264,7 +267,7 @@ export function ReservationTimePicker({
         start,
         end,
         reservationUnit,
-        durationOptions,
+        durationOptions: durationOptionList,
       }) ?? {};
 
     if (newEnd == null || newStart == null) {
@@ -280,9 +283,9 @@ export function ReservationTimePicker({
         end: realEnd,
       },
       reservationUnit,
-      reservableTimes,
-      activeApplicationRounds,
-      blockingReservations,
+      reservableTimes: reservableTimeMap,
+      activeApplicationRounds: activeApplicationRoundList,
+      blockingReservations: blockingReservationList,
     });
     if (!isReservable) {
       return false;
@@ -315,7 +318,7 @@ export function ReservationTimePicker({
     },
   });
 
-  const userReservations = filterNonNullable(data?.reservations?.edges?.map((e) => e?.node));
+  const userReservationList = filterNonNullable(data?.reservations?.edges?.map((e) => e?.node));
 
   const areControlsVisible = watch("isControlsVisible");
 
@@ -323,11 +326,11 @@ export function ReservationTimePicker({
     <>
       <div aria-hidden>
         <Calendar<ReservationNode>
-          events={calendarEvents}
+          events={calendarEventList}
           begin={focusDate}
           onNavigate={(d: Date) => setValue("date", formatDate(d))}
           eventStyleGetter={(event) =>
-            eventStyleGetter(event, filterNonNullable(userReservations?.map((n) => n?.pk)), {
+            eventStyleGetter(event, filterNonNullable(userReservationList?.map((n) => n?.pk)), {
               draggable: !isReservationQuotaReached,
             })
           }
@@ -361,9 +364,9 @@ export function ReservationTimePicker({
         <ReservationCalendarControls
           reservationUnit={reservationUnit}
           reservationForm={reservationForm}
-          durationOptions={durationOptions}
+          durationOptions={durationOptionList}
           focusSlot={focusSlot}
-          startingTimeOptions={startingTimeOptions}
+          startingTimeOptions={startingTimeOptionList}
           submitReservation={submitReservation}
           submitButton={loginAndSubmitButton}
         />

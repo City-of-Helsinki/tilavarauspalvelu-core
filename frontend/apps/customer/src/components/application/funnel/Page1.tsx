@@ -33,7 +33,11 @@ export function Page1({
 
   const form = useFormContext<ApplicationPage1FormValues>();
   const { control } = form;
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields: fieldList,
+    append,
+    remove,
+  } = useFieldArray({
     control,
     name: "applicationSections",
   });
@@ -46,11 +50,11 @@ export function Page1({
     append(createDefaultPage1Section(getReservationUnits(), sportsFormOptions.defaultParticipantGender));
   };
 
-  const submitDisabled = filterNonNullable(fields).length === 0;
+  const submitDisabled = filterNonNullable(fieldList).length === 0;
 
   return (
     <>
-      {fields.map((event, index) => (
+      {fieldList.map((event, index) => (
         <ApplicationSectionPage1
           key={event.id}
           index={index}

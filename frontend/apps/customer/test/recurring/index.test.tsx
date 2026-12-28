@@ -32,7 +32,7 @@ describe("RecurringLander", () => {
   });
 
   test("should render recurring lander with only active roudns", () => {
-    const rounds = [
+    const roundList = [
       createMockApplicationRound({
         pk: 1,
         applicationPeriod: { beginsAt: new Date("2024-04-01"), endsAt: new Date("2024-05-01") },
@@ -49,7 +49,7 @@ describe("RecurringLander", () => {
         status: ApplicationRoundStatusChoice.Open,
       }),
     ];
-    const view = render(<RecurringLander applicationRounds={rounds} />);
+    const view = render(<RecurringLander applicationRounds={roundList} />);
     expect(view.getByRole("heading", { name: "recurringLander:heading" })).toBeInTheDocument();
     expect(view.getByText("recurringLander:subHeading")).toBeInTheDocument();
     expect(
@@ -61,18 +61,18 @@ describe("RecurringLander", () => {
     expect(view.queryByText("recurringLander:roundHeadings.pending")).not.toBeInTheDocument();
     expect(view.queryByText("recurringLander:roundHeadings.past")).not.toBeInTheDocument();
 
-    const startLinks = view.queryAllByRole("link", {
+    const startLinkList = view.queryAllByRole("link", {
       name: "applicationRound:startNewApplication",
     });
-    expect(startLinks).toHaveLength(3);
-    const criteriaLinks = view.queryAllByRole("link", {
+    expect(startLinkList).toHaveLength(3);
+    const criteriaLinkList = view.queryAllByRole("link", {
       name: "applicationRound:card.criteria",
     });
-    expect(criteriaLinks).toHaveLength(3);
+    expect(criteriaLinkList).toHaveLength(3);
   });
 
   test("should render recurring lander with one of each status", () => {
-    const rounds = [
+    const roundList = [
       createMockApplicationRound({
         pk: 1,
         applicationPeriod: { beginsAt: new Date("2024-04-01"), endsAt: new Date("2024-05-01") },
@@ -89,7 +89,7 @@ describe("RecurringLander", () => {
         status: ApplicationRoundStatusChoice.Open,
       }),
     ];
-    const view = render(<RecurringLander applicationRounds={rounds} />);
+    const view = render(<RecurringLander applicationRounds={roundList} />);
     expect(view.getByRole("heading", { name: "recurringLander:heading" })).toBeInTheDocument();
     expect(view.getByText("recurringLander:subHeading")).toBeInTheDocument();
     expect(
@@ -101,14 +101,14 @@ describe("RecurringLander", () => {
     expect(view.queryByText("recurringLander:roundHeadings.pending")).toBeInTheDocument();
     expect(view.queryByText("recurringLander:roundHeadings.past")).toBeInTheDocument();
 
-    const startLinks = view.queryAllByRole("link", {
+    const startLinkList = view.queryAllByRole("link", {
       name: "applicationRound:startNewApplication",
     });
-    expect(startLinks).toHaveLength(1);
-    const criteriaLinks = view.queryAllByRole("link", {
+    expect(startLinkList).toHaveLength(1);
+    const criteriaLinkList = view.queryAllByRole("link", {
       name: "applicationRound:card.criteria",
     });
-    expect(criteriaLinks).toHaveLength(3);
+    expect(criteriaLinkList).toHaveLength(3);
   });
 
   test.todo("should render recurring lander with only upcoming rounds");

@@ -64,8 +64,8 @@ export type FormField = keyof Omit<ReservationFormFieldsFragment, "id" | "reserv
 export type FormFieldArray = ReadonlyArray<FormField>;
 
 export function getReservationFormReserveeFields({ reserveeType }: { reserveeType: ReserveeType | null }) {
-  const baseFields = RESERVATION_FIELDS[convertTypeToKey(reserveeType ?? ReserveeType.Individual)];
-  return baseFields.filter((n) => n !== "reserveeType");
+  const baseFieldList = RESERVATION_FIELDS[convertTypeToKey(reserveeType ?? ReserveeType.Individual)];
+  return baseFieldList.filter((n) => n !== "reserveeType");
 }
 
 export function getFilteredGeneralFields(formType: ReservationFormType): FormFieldArray {
@@ -74,14 +74,14 @@ export function getFilteredGeneralFields(formType: ReservationFormType): FormFie
 
 function getFormFields(type: ReservationFormType): FormFieldArray {
   const schema = getReservationSchemaBase(type)({ minPersons: 1, maxPersons: Infinity, numPersonsRequired: false });
-  const keys = schema.keyof().options;
+  const keyList = schema.keyof().options;
   // @ts-expect-error -- keyof returns incorrect type (picking the first option from discriminating union)
-  return keys.filter((x) => x !== ("reserveeIsUnregisteredAssociation" as const)) satisfies FormFieldArray;
+  return keyList.filter((x) => x !== ("reserveeIsUnregisteredAssociation" as const)) satisfies FormFieldArray;
 }
 
 export function formContainsField(type: ReservationFormType, fieldName: keyof ReservationFormFieldsFragment): boolean {
-  const fields = getFormFields(type);
-  return fields.some((k) => k === fieldName);
+  const fieldList = getFormFields(type);
+  return fieldList.some((k) => k === fieldName);
 }
 
 export function translateReserveeFormError(

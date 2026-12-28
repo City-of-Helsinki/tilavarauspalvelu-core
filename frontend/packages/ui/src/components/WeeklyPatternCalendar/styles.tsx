@@ -480,10 +480,12 @@ const LegendBox = styled.div<{ $state: LegendState }>`
   }
 `;
 
-export function WeeklyPatternLegend({ items }: Readonly<{ items: ReadonlyArray<LegendItem> }>): React.ReactElement {
+export function WeeklyPatternLegend({
+  items: itemList,
+}: Readonly<{ items: ReadonlyArray<LegendItem> }>): React.ReactElement {
   return (
     <LegendList data-testid="weekly-pattern__legend">
-      {items.map(({ state, label, current }) => (
+      {itemList.map(({ state, label, current }) => (
         <LegendItemRow key={state} aria-current={current ? "true" : undefined}>
           <LegendBox $state={state} aria-hidden="true" />
           <span>{label}</span>

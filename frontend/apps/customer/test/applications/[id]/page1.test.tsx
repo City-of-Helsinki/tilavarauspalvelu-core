@@ -456,10 +456,10 @@ describe("Page1: multiple sections", () => {
     });
     expect(addSectionBtn).toBeInTheDocument();
     await user.click(addSectionBtn);
-    const headings = view.getAllByRole("heading", {
+    const headingList = view.getAllByRole("heading", {
       name: "application:Page1.basicInformationSubHeading",
     });
-    expect(headings).toHaveLength(2);
+    expect(headingList).toHaveLength(2);
   });
 
   test("shows no errors in a new section", async () => {
@@ -482,15 +482,15 @@ describe("Page1: multiple sections", () => {
     // The HDS Select also announces its error in a span for a short time, so check only the visible error texts.
     const getVisibleErrorTexts = (section: typeof firstSection) =>
       section.queryAllByText(/application:validation/, { selector: "div" }).map((element) => element.textContent);
-    const firstSectionErrorTexts = getVisibleErrorTexts(firstSection);
-    expect(firstSectionErrorTexts).not.toHaveLength(0);
+    const firstSectionErrorTextList = getVisibleErrorTexts(firstSection);
+    expect(firstSectionErrorTextList).not.toHaveLength(0);
 
     await user.click(view.getByRole("button", { name: "application:Page1.createNew" }));
 
     const addedSection = within(view.getByTestId("application__applicationSection_1"));
     await addedSection.findByRole("heading", { name: "application:Page1.basicInformationSubHeading" });
     expect(addedSection.queryAllByText(/application:validation/)).toStrictEqual([]);
-    expect(getVisibleErrorTexts(firstSection)).toStrictEqual(firstSectionErrorTexts);
+    expect(getVisibleErrorTexts(firstSection)).toStrictEqual(firstSectionErrorTextList);
   });
 
   test.todo("adding reservation units should not affect other sections");

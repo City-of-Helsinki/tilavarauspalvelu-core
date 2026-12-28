@@ -86,8 +86,8 @@ describe("ApplicationsTable", () => {
 
   it("handles multiple applications", () => {
     const mockSortChanged = vi.fn();
-    const applications = [createApplication({ pk: 1 }), createApplication({ pk: 2 }), createApplication({ pk: 3 })];
-    render(<ApplicationsTable sort={null} sortChanged={mockSortChanged} applications={applications} />);
+    const applicationList = [createApplication({ pk: 1 }), createApplication({ pk: 2 }), createApplication({ pk: 3 })];
+    render(<ApplicationsTable sort={null} sortChanged={mockSortChanged} applications={applicationList} />);
 
     expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();

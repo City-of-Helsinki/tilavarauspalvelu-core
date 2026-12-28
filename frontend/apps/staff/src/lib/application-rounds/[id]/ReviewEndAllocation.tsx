@@ -91,9 +91,9 @@ export function ReviewEndAllocation({
       ? t("applicationRound:info.sendResultsBtn")
       : t("applicationRound:info.createBtn");
 
-  const units = filterNonNullable(applicationRound.reservationUnits.flatMap((ru) => ru.unit?.pk));
+  const unitList = filterNonNullable(applicationRound.reservationUnits.flatMap((ru) => ru.unit?.pk));
   const { hasPermission: canEndAllocation } = useCheckPermission({
-    units,
+    units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
     requireAll: true,
   });

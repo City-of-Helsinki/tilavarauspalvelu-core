@@ -17,7 +17,7 @@ export function ControlledNumberFilter<T extends FieldValues>({
   name,
   control,
   isInteger,
-  deps,
+  deps: depList,
 }: ControlledNumberFilterProps<T>): React.ReactElement {
   const { t } = useTranslation();
   // ControlledNumberInput owns the controller, so read only the error here
@@ -32,7 +32,7 @@ export function ControlledNumberFilter<T extends FieldValues>({
       label=" "
       min={0}
       isInteger={isInteger}
-      deps={deps}
+      deps={depList}
       placeholder={t(`filters:placeholder.${name.toString()}`)}
       errorText={getTranslatedError(t, error?.message)}
     />

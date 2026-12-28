@@ -41,13 +41,13 @@ function populateTimes(populateTimesProps?: PopulateTimesProps): Option[] {
   const beginHour = populateTimesProps?.beginHour ?? 0;
   const endHour = populateTimesProps?.endHour ?? 23.98;
   const interval = populateTimesProps?.intervalMinutes ?? 30;
-  const times: Option[] = [];
+  const timeList: Option[] = [];
   let hour = beginHour ?? 0;
   let minute = beginHour % 1 ? (beginHour % 1) * 60 : 0;
 
   while (hour < endHour) {
     const label = `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
-    times.push({
+    timeList.push({
       label: `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`,
       value: label,
     });
@@ -57,7 +57,7 @@ function populateTimes(populateTimesProps?: PopulateTimesProps): Option[] {
       hour += 1;
     }
   }
-  return times;
+  return timeList;
 }
 
 /// Two selects for a begin and an end time in 30 minute steps. They have no wrapper element.
@@ -82,7 +82,7 @@ export function TimeRangePicker<T extends FieldValues>({
   });
   const { t } = useTranslation();
 
-  const populatedTimeOptions = populateTimes();
+  const populatedTimeOptionList = populateTimes();
   const endTimeIsBeforeStartTime =
     beginField.value && endField.value && timeToMinutes(beginField.value) >= timeToMinutes(endField.value);
 
@@ -97,7 +97,7 @@ export function TimeRangePicker<T extends FieldValues>({
         control={control}
         label={labels?.begin ?? t("common:beginLabel")}
         placeholder={placeholders?.begin}
-        options={populatedTimeOptions}
+        options={populatedTimeOptionList}
         required={required?.begin}
         clearable={clearable?.begin}
         data-testid="search-form__filter--fields--timeBegin"
@@ -107,7 +107,7 @@ export function TimeRangePicker<T extends FieldValues>({
         control={control}
         label={labels?.end ?? t("common:endLabel")}
         placeholder={placeholders?.end}
-        options={populatedTimeOptions}
+        options={populatedTimeOptionList}
         required={required?.end}
         clearable={clearable?.end}
         data-testid="search-form__filter--fields--timeEnd"

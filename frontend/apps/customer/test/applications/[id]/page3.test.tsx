@@ -20,17 +20,17 @@ function deferred<T>() {
 
 const { mockedRouterPush, useRouter } = vi.hoisted(() => {
   type Handler = (...args: unknown[]) => void;
-  const handlers = new Map<string, Set<Handler>>();
+  const handlerMap = new Map<string, Set<Handler>>();
   const events = {
-    on: (type: string, fn: Handler) => handlers.set(type, (handlers.get(type) ?? new Set<Handler>()).add(fn)),
-    off: (type: string, fn: Handler) => handlers.get(type)?.delete(fn),
+    on: (type: string, fn: Handler) => handlerMap.set(type, (handlerMap.get(type) ?? new Set<Handler>()).add(fn)),
+    off: (type: string, fn: Handler) => handlerMap.get(type)?.delete(fn),
   };
   const mockedRouterReplace = vi.fn();
   // Like Next.js, push emits routeChangeStart, so the unsaved changes warning runs.
   // A cancelled route change resolves to false here. Next.js rejects instead.
   const mockedRouterPush = vi.fn((url: string) => {
     try {
-      for (const fn of handlers.get("routeChangeStart") ?? []) {
+      for (const fn of handlerMap.get("routeChangeStart") ?? []) {
         fn(url);
       }
     } catch {

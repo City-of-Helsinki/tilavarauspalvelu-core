@@ -15,7 +15,7 @@ import type { SelectedRow } from "@lib/reservation-units/";
 function ReservationUnits({ optionsData }: Readonly<{ optionsData: PageProps["optionsData"] }>): React.ReactElement {
   const { t } = useTranslation();
   const options = getFilterOptions(t, optionsData);
-  const [selectedRows, setSelectedRows] = useState<SelectedRow[]>([]);
+  const [selectedRowList, setSelectedRowList] = useState<SelectedRow[]>([]);
   const params = useSearchParams();
 
   useToastIfQueryParam({
@@ -36,9 +36,9 @@ function ReservationUnits({ optionsData }: Readonly<{ optionsData: PageProps["op
         <H1 $marginTop="l">{t("reservationUnit:reservationUnitListHeading")}</H1>
         <p>{t("reservationUnit:reservationUnitListDescription")}</p>
       </div>
-      <Filters options={options} onChangedCriteria={() => setSelectedRows([])} />
+      <Filters options={options} onChangedCriteria={() => setSelectedRowList([])} />
       <HR />
-      <ReservationUnitsDataReader selectedRows={selectedRows} setSelectedRows={setSelectedRows} />
+      <ReservationUnitsDataReader selectedRows={selectedRowList} setSelectedRows={setSelectedRowList} />
     </>
   );
 }

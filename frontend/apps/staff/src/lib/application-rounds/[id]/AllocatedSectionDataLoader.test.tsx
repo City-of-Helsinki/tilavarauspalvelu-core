@@ -35,7 +35,7 @@ function listMock(
   totalCount: number = 0,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
-  const allocatedTimeSlots: AllocatedSectionsTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
+  const allocatedTimeSlotList: AllocatedSectionsTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
     __typename: "AllocatedTimeSlotNode",
     pk: i + 1,
   })) as unknown as AllocatedSectionsTableElementFragment[];
@@ -47,7 +47,7 @@ function listMock(
       data: {
         allocatedTimeSlots: {
           __typename: "AllocatedTimeSlotNodeConnection",
-          edges: allocatedTimeSlots.map((node) => ({
+          edges: allocatedTimeSlotList.map((node) => ({
             __typename: "AllocatedTimeSlotNodeEdge",
             node,
           })),

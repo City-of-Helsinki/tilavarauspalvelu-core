@@ -13,7 +13,7 @@ import {
 } from "@/modules/calendarStyling";
 import type { EventStyleType } from "@/modules/calendarStyling";
 
-const selected_legends = new Set([
+const selected_legendSet = new Set([
   "CONFIRMED",
   "WAITING_PAYMENT",
   "UNCONFIRMED",
@@ -26,7 +26,7 @@ const selected_legends = new Set([
   "RESERVATION_UNIT_RELEASED",
   "RESERVATION_UNIT_DRAFT",
 ]);
-export const legend: EventStyleType[] = CALENDAR_LEGENDS.filter((x) => selected_legends.has(x.key));
+export const legend: EventStyleType[] = CALENDAR_LEGENDS.filter((x) => selected_legendSet.has(x.key));
 
 type CalendarEventType = CalendarEvent<ReservationUnitReservationsFragment>;
 // TODO: merge this with eventStyleGetter in apps/staff/src/lib/reservations/[id]/eventStyleGetter.ts

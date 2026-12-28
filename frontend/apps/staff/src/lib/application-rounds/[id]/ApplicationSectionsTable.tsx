@@ -38,11 +38,11 @@ type ApplicationSectionView = {
 };
 
 function sectionMapper(aes: ApplicationSectionTableElementFragment): ApplicationSectionView {
-  const resUnits = aes.reservationUnitOptions?.flatMap((eru) => ({
+  const resUnitList = aes.reservationUnitOptions?.flatMap((eru) => ({
     ...eru.reservationUnit?.unit,
     priority: eru.preferredOrder,
   }));
-  const units = orderBy(uniqBy(resUnits, "pk"), "priority", "asc")
+  const unitList = orderBy(uniqBy(resUnitList, "pk"), "priority", "asc")
     .map((unit) => ({
       pk: unit.pk,
       name: unit.nameFi,
@@ -59,7 +59,7 @@ function sectionMapper(aes: ApplicationSectionTableElementFragment): Application
     applicationPk: aes.application.pk,
     pk: aes.pk,
     applicantName,
-    units,
+    units: unitList,
     nameFi: name,
     applicationCount,
     status,
@@ -93,13 +93,13 @@ const getColConfig = (t: TFunction) =>
     {
       headerTKey: "applicationSection:headings.unit",
       key: "preferredUnitNameFi",
-      transform: ({ units }: ApplicationSectionView) => {
-        const allUnits = units.map((u) => u.name).join(", ");
+      transform: ({ units: unitList }: ApplicationSectionView) => {
+        const allUnits = unitList.map((u) => u.name).join(", ");
 
         return (
           <span title={allUnits}>
             {truncate(
-              units
+              unitList
                 .filter((_u, i) => i < 2)
                 .map((u) => u.name)
                 .join(", "),
@@ -131,16 +131,16 @@ const getColConfig = (t: TFunction) =>
 export function ApplicationSectionsTable({
   sort,
   sortChanged: onSortChanged,
-  applicationSections,
+  applicationSections: applicationSectionList,
   isLoading,
 }: ApplicationSectionsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const views = applicationSections.map((ae) => sectionMapper(ae));
+  const viewList = applicationSectionList.map((ae) => sectionMapper(ae));
 
-  const cols = memoize(() => getColConfig(t))();
+  const colList = memoize(() => getColConfig(t))();
 
-  if (views.length === 0) {
+  if (viewList.length === 0) {
     const name = t("applicationSection:emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -152,8 +152,8 @@ export function ApplicationSectionsTable({
       setSort={onSortChanged}
       indexKey="pk"
       isLoading={isLoading}
-      rows={views}
-      cols={cols}
+      rows={viewList}
+      cols={colList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

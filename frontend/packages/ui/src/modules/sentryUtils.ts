@@ -97,8 +97,8 @@ export function parseSampleRate(value?: string): number {
 /// Returns true if the request URL has isPostLogin=true.
 /// Such a page runs a mutation in getServerSideProps, for example CreateReservation.
 function isPostLoginRequest({ normalizedRequest, attributes }: SamplingContext): boolean {
-  const candidates = [normalizedRequest?.url, normalizedRequest?.query_string, attributes?.["http.target"]];
-  for (const value of candidates) {
+  const candidateList = [normalizedRequest?.url, normalizedRequest?.query_string, attributes?.["http.target"]];
+  for (const value of candidateList) {
     if (typeof value !== "string") {
       continue;
     }

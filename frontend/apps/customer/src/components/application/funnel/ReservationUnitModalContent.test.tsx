@@ -42,7 +42,12 @@ type CustomRenderProps = {
 } & CreateGraphQLMockProps;
 
 function customRender(
-  { handleAdd = vi.fn(), handleRemove = vi.fn(), currentReservationUnits = [], ...mockProps }: CustomRenderProps = {
+  {
+    handleAdd = vi.fn(),
+    handleRemove = vi.fn(),
+    currentReservationUnits: currentReservationUnitList = [],
+    ...mockProps
+  }: CustomRenderProps = {
     handleAdd: vi.fn(),
     handleRemove: vi.fn(),
     currentReservationUnits: [],
@@ -61,7 +66,7 @@ function customRender(
       <ReservationUnitModalContent
         handleAdd={handleAdd}
         handleRemove={handleRemove}
-        currentReservationUnits={currentReservationUnits}
+        currentReservationUnits={currentReservationUnitList}
         applicationRound={round}
         options={options}
       />
@@ -85,8 +90,8 @@ describe("Modal render", () => {
     const view = customRender();
     await isReady(view);
 
-    const cards = view.getAllByTestId("ModalContent__reservationUnitCard");
-    expect(cards).toHaveLength(10);
+    const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
+    expect(cardList).toHaveLength(10);
     for (let i = 0; i < 10; i++) {
       expect(view.getByRole("heading", { name: `ReservationUnit ${i + 1} FI` })).toBeInTheDocument();
     }
@@ -95,9 +100,9 @@ describe("Modal render", () => {
   test("should render buttons to all cards", async () => {
     const view = customRender();
     await isReady(view);
-    const cards = view.getAllByTestId("ModalContent__reservationUnitCard");
-    expect(cards).toHaveLength(10);
-    for (const card of cards) {
+    const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
+    expect(cardList).toHaveLength(10);
+    for (const card of cardList) {
       expect(
         within(card).getByRole("button", {
           name: "reservationUnitModal:selectReservationUnit",
@@ -109,9 +114,9 @@ describe("Modal render", () => {
   test("should have an external link in all cards", async () => {
     const view = customRender();
     await isReady(view);
-    const cards = view.getAllByTestId("ModalContent__reservationUnitCard");
-    expect(cards).toHaveLength(10);
-    for (const card of cards) {
+    const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
+    expect(cardList).toHaveLength(10);
+    for (const card of cardList) {
       expect(
         within(card).getByRole("link", {
           name: "reservationUnitModal:openLinkToNewTab",
@@ -121,12 +126,12 @@ describe("Modal render", () => {
   });
 
   test("should render remove button for all", async () => {
-    const currentReservationUnits = Array.from({ length: 10 }, (_, i) => i + 1).map((i) => ({ pk: i }));
-    const view = customRender({ currentReservationUnits });
+    const currentReservationUnitList = Array.from({ length: 10 }, (_, i) => i + 1).map((i) => ({ pk: i }));
+    const view = customRender({ currentReservationUnits: currentReservationUnitList });
     await isReady(view);
-    const cards = view.getAllByTestId("ModalContent__reservationUnitCard");
-    expect(cards).toHaveLength(10);
-    for (const card of cards) {
+    const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
+    expect(cardList).toHaveLength(10);
+    for (const card of cardList) {
       expect(
         within(card).getByRole("button", {
           name: "reservationUnitModal:deselectReservationUnit",
@@ -151,9 +156,9 @@ describe("modal card actions", () => {
     await isReady(view);
     const user = userEvent.setup();
 
-    const cards = view.getAllByTestId("ModalContent__reservationUnitCard");
-    expect(cards).toHaveLength(10);
-    const card = cards[index];
+    const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
+    expect(cardList).toHaveLength(10);
+    const card = cardList[index];
     if (!card) {
       throw new Error("No card found");
     }
@@ -195,9 +200,9 @@ describe("modal card actions", () => {
     await isReady(view);
     const user = userEvent.setup();
 
-    const cards = view.getAllByTestId("ModalContent__reservationUnitCard");
-    expect(cards).toHaveLength(10);
-    const card = cards[index];
+    const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
+    expect(cardList).toHaveLength(10);
+    const card = cardList[index];
     if (!card) {
       throw new Error("No card found");
     }

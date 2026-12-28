@@ -93,16 +93,16 @@ const getColConfig = (t: TFunction) => [
 export function ReservationUnitsTable({
   sort,
   sortChanged: onSortChanged,
-  reservationUnits,
+  reservationUnits: reservationUnitList,
   isLoading,
-  selectedRows,
+  selectedRows: selectedRowList,
   setSelectedRows,
 }: ReservationUnitsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const cols = getColConfig(t);
+  const colList = getColConfig(t);
 
-  if (reservationUnits.length === 0) {
+  if (reservationUnitList.length === 0) {
     const name = t("reservationUnit:emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -111,18 +111,18 @@ export function ReservationUnitsTable({
       setSort={onSortChanged}
       indexKey="pk"
       renderIndexCol={false}
-      rows={reservationUnits}
-      cols={cols}
+      rows={reservationUnitList}
+      cols={colList}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}
       isLoading={isLoading}
       checkboxSelection
       ariaLabelCheckboxSelection={t("common:select")}
-      selectedRows={selectedRows}
+      selectedRows={selectedRowList}
       selectAllRowsText={t("common:selectAllRows")}
       clearSelectionsText={t("common:clearAllSelections")}
       setSelectedRows={setSelectedRows}
-      customActionButtons={[<ActionButtons key="table-custom-action-buttons" selectedRows={selectedRows} />]}
+      customActionButtons={[<ActionButtons key="table-custom-action-buttons" selectedRows={selectedRowList} />]}
     />
   );
 }
@@ -130,12 +130,12 @@ export function ReservationUnitsTable({
 type ActionButtonsProps = Readonly<{
   selectedRows: SelectedRow[];
 }>;
-function ActionButtons({ selectedRows }: ActionButtonsProps): React.ReactElement {
+function ActionButtons({ selectedRows: selectedRowList }: ActionButtonsProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const selectedPks = selectedRows.map(Number).filter((id) => !Number.isNaN(id));
+  const selectedPkList = selectedRowList.map(Number).filter((id) => !Number.isNaN(id));
   const redirectOnErrorUrl = isBrowser ? window.location.href : undefined;
-  const openingHoursUrl = getOpeningHoursUrl(selectedPks, redirectOnErrorUrl);
+  const openingHoursUrl = getOpeningHoursUrl(selectedPkList, redirectOnErrorUrl);
   const editLink = openingHoursUrl !== "" ? openingHoursUrl : undefined;
   return (
     <Flex $gap="s" $direction="row" $wrap="wrap" $justifyContent="space-between" $grow>

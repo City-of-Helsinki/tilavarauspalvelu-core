@@ -96,7 +96,7 @@ const StyledAccordion = styled(Accordion)<{ $fontLarge?: boolean }>`
 `;
 
 function EventGroupList({
-  applicationSections,
+  applicationSections: applicationSectionList,
   reservationUnit,
   type,
   refetch,
@@ -106,13 +106,13 @@ function EventGroupList({
   type: AllocationApplicationSectionCardType;
   refetch: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>;
 }>): React.ReactElement {
-  if (applicationSections.length === 0) {
+  if (applicationSectionList.length === 0) {
     return <div>-</div>;
   }
 
   return (
     <Flex $gap="2-xs">
-      {applicationSections.map((ae) => (
+      {applicationSectionList.map((ae) => (
         <ApplicationSectionCard
           key={`${ae.pk}-${reservationUnit?.pk}`}
           applicationSection={ae}
@@ -148,11 +148,11 @@ export function AllocationPageContent(props: AllocationPageContentProps): React.
  * because the hours that the grid draws include the Selection. Then a poll cannot push it out of view.
  */
 function AllocationContent({
-  applicationSections,
+  applicationSections: applicationSectionList,
   reservationUnit,
   refetchApplicationEvents,
   applicationRoundStatus,
-  relatedAllocations,
+  relatedAllocations: relatedAllocationList,
   isLoading,
 }: AllocationPageContentProps): React.ReactElement {
   const { t } = useTranslation();
@@ -163,7 +163,7 @@ function AllocationContent({
   const formId = useId();
 
   // The left column also shows other reservation units. The calendar and the right column use only this one.
-  const aesForThisUnit = filterNonNullable(applicationSections)
+  const aesForThisUnit = filterNonNullable(applicationSectionList)
     .filter((ae) => {
       if (ae.reservationUnitOptions.length === 0) {
         return false;
@@ -178,11 +178,11 @@ function AllocationContent({
   // One pass over the data for the whole view, so the cells and the time selects use the same hours and Demand.
   const { pattern, extent } = toAllocationPattern({
     sections: aesForThisUnit,
-    affecting: relatedAllocations,
+    affecting: relatedAllocationList,
     priorityFilter,
     selection,
   });
-  const highlights = toHighlightRanges({
+  const highlightList = toHighlightRanges({
     sections: aesForThisUnit,
     sectionPk: focusedSection,
     allocationPk: focusedAllocation,
@@ -194,17 +194,17 @@ function AllocationContent({
       {/* The old content keeps its place, so the page does not jump. It takes no input while it is out of date. */}
       <Content inert={isLoading}>
         <ApplicationSectionColumn
-          applicationSections={applicationSections}
+          applicationSections={applicationSectionList}
           reservationUnit={reservationUnit}
           refetchApplicationEvents={refetchApplicationEvents}
         />
-        <AllocationCalendar pattern={pattern} extent={extent} highlights={highlights} formId={formId} />
+        <AllocationCalendar pattern={pattern} extent={extent} highlights={highlightList} formId={formId} />
         <AllocationColumn
           applicationSections={aesForThisUnit}
           reservationUnit={reservationUnit}
           refetchApplicationEvents={refetchApplicationEvents}
           applicationRoundStatus={applicationRoundStatus}
-          affecting={relatedAllocations}
+          affecting={relatedAllocationList}
           priorityFilter={priorityFilter}
           extent={extent}
           formId={formId}
@@ -228,7 +228,7 @@ const isAllocated = (section: AllocationPageContentProps["applicationSections"][
 };
 
 function ApplicationSectionColumn({
-  applicationSections,
+  applicationSections: applicationSectionList,
   reservationUnit,
   refetchApplicationEvents,
 }: Readonly<
@@ -236,21 +236,21 @@ function ApplicationSectionColumn({
 >): React.ReactElement {
   const { t } = useTranslation();
 
-  const sections = filterNonNullable(applicationSections);
+  const sectionList = filterNonNullable(applicationSectionList);
 
-  const isAllocatedToThisUnit = (as: (typeof sections)[0]) =>
+  const isAllocatedToThisUnit = (as: (typeof sectionList)[0]) =>
     as.reservationUnitOptions
       .filter((ruo) => ruo.reservationUnit.pk === reservationUnit.pk)
       ?.map((ruo) => ruo.allocatedTimeSlots.length > 0)
       .some(Boolean);
 
   // Locked is specific to this reservation unit
-  const isLocked = (as: (typeof sections)[0]) =>
+  const isLocked = (as: (typeof sectionList)[0]) =>
     as.reservationUnitOptions
       .filter((ruo) => ruo.reservationUnit.pk === reservationUnit.pk)
       ?.map((ruo) => ruo.isLocked)
       .some(Boolean);
-  const isRejected = (as: (typeof sections)[0]) =>
+  const isRejected = (as: (typeof sectionList)[0]) =>
     as.reservationUnitOptions
       .filter((ruo) => ruo.reservationUnit.pk === reservationUnit.pk)
       ?.map((ruo) => ruo.isRejected)
@@ -259,23 +259,23 @@ function ApplicationSectionColumn({
   // one of:
   // - handled
   // - allocated here and locked
-  const allocated = sections.filter(
+  const allocated = sectionList.filter(
     (as) =>
       as.status === ApplicationSectionStatusChoice.Handled ||
       (isAllocated(as) && isAllocatedToThisUnit(as) && isLocked(as))
   );
 
-  const isPartiallyAllocated = (as: (typeof sections)[0]) =>
+  const isPartiallyAllocated = (as: (typeof sectionList)[0]) =>
     as.status !== ApplicationSectionStatusChoice.Handled && isAllocated(as) && !isLocked(as) && !isRejected(as);
 
-  const partiallyAllocated = sections.filter((sec) => isPartiallyAllocated(sec));
+  const partiallyAllocated = sectionList.filter((sec) => isPartiallyAllocated(sec));
 
   // The allocated sections that are locked or rejected
-  const locked = sections
+  const locked = sectionList
     .filter((x) => allocated.some((y) => x.pk === y.pk))
     .filter((as) => isLocked(as) || isRejected(as));
 
-  const unallocatedApplicationEvents = (applicationSections ?? []).filter(
+  const unallocatedApplicationEventList = (applicationSectionList ?? []).filter(
     (as) => !isAllocated(as) && !isLocked(as) && !isRejected(as)
   );
 
@@ -284,7 +284,7 @@ function ApplicationSectionColumn({
       <StyledAccordion initiallyOpen $fontLarge headingLevel="h2" heading={t("allocation:inAllocationHeader")}>
         <p>{t("allocation:selectApplicant")}</p>
         <EventGroupList
-          applicationSections={unallocatedApplicationEvents}
+          applicationSections={unallocatedApplicationEventList}
           reservationUnit={reservationUnit}
           type="unallocated"
           refetch={refetchApplicationEvents}

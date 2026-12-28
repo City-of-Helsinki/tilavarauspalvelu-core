@@ -94,14 +94,16 @@ describe("getFilterSearchParams", () => {
   });
 
   it("falls back to the units the user has permission to when no unit is selected", () => {
-    const unitOptions = [
+    const unitOptionList = [
       { label: "Unit 1", value: 1 },
       { label: "Unit 2", value: 2 },
     ];
-    expect(getFilterSearchParams({ searchParams: toSearchParams([]), unitOptions }).unitFilter).toEqual([1, 2]);
-    expect(getFilterSearchParams({ searchParams: toSearchParams([["unit", "2"]]), unitOptions }).unitFilter).toEqual([
-      2,
-    ]);
+    expect(getFilterSearchParams({ searchParams: toSearchParams([]), unitOptions: unitOptionList }).unitFilter).toEqual(
+      [1, 2]
+    );
+    expect(
+      getFilterSearchParams({ searchParams: toSearchParams([["unit", "2"]]), unitOptions: unitOptionList }).unitFilter
+    ).toEqual([2]);
   });
 
   it("clips the person and surface area limits to integers", () => {

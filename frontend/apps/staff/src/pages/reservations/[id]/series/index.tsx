@@ -66,9 +66,9 @@ type NodeT = NonNullable<SeriesPageQuery["reservation"]>["reservationSeries"];
 function convertToForm(value: NodeT): RescheduleReservationSeriesForm {
   // Each reservation can have its own buffer times and the series does not save a base value.
   // So use the median of the future reservations.
-  const reservations = filterNonNullable(value?.reservations).filter((x) => new Date(x.beginsAt) >= new Date());
-  const bufferTimeBefore = calculateMedian(reservations.map((x) => x.bufferTimeBefore));
-  const bufferTimeAfter = calculateMedian(reservations.map((x) => x.bufferTimeAfter));
+  const reservationList = filterNonNullable(value?.reservations).filter((x) => new Date(x.beginsAt) >= new Date());
+  const bufferTimeBefore = calculateMedian(reservationList.map((x) => x.bufferTimeBefore));
+  const bufferTimeAfter = calculateMedian(reservationList.map((x) => x.bufferTimeAfter));
   const begin = fromApiDateTime(value?.beginDate, value?.beginTime);
   const end = fromApiDateTime(value?.endDate, value?.endTime);
 
@@ -80,7 +80,7 @@ function convertToForm(value: NodeT): RescheduleReservationSeriesForm {
     repeatOnDays: filterNonNullable(value?.weekdays),
     enableBufferTimeBefore: bufferTimeBefore > 0,
     enableBufferTimeAfter: bufferTimeAfter > 0,
-    type: reservations[0]?.type ?? ReservationTypeChoice.Staff,
+    type: reservationList[0]?.type ?? ReservationTypeChoice.Staff,
     repeatPattern: value?.recurrenceInDays === 14 ? "biweekly" : "weekly",
   };
 }
@@ -151,8 +151,8 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
   const reservationUnit = reservation?.reservationUnit ?? null;
   const values = useWatch({ control });
 
-  const [removedReservations, setRemovedReservations] = useState<NewReservationListItem[]>([]);
-  const newReservations = useMultipleReservation({
+  const [removedReservationList, setRemovedReservationList] = useState<NewReservationListItem[]>([]);
+  const newReservationList = useMultipleReservation({
     values,
     reservationUnit,
   });
@@ -176,11 +176,11 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
     const result = generateReservations(vals);
     const removed = result.filter((x) => !existingDaySet.has(formatApiDate(x.date)));
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
-    setRemovedReservations(removed);
+    setRemovedReservationList(removed);
   }, [reservationSeries]);
 
   const checkedReservations = useFilteredReservationList({
-    items: newReservations,
+    items: newReservationList,
     reservationUnitPk: reservationUnit?.pk ?? 0,
     begin: parseUIDate(values.startingDate ?? "") ?? new Date(),
     end: parseUIDate(values.endingDate ?? "") ?? new Date(),
@@ -196,16 +196,17 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
 
   const onSubmit = async (values: RescheduleReservationSeriesForm) => {
     setLocalError(null);
-    const skipDates: Date[] = [];
-    for (const date of [...removedReservations, ...checkedReservations.reservations.filter((x) => x.isOverlapping)].map(
-      (x) => x.date
-    )) {
-      if (!skipDates.some((y) => isSameDay(y, date))) {
-        skipDates.push(date);
+    const skipDateList: Date[] = [];
+    for (const date of [
+      ...removedReservationList,
+      ...checkedReservations.reservations.filter((x) => x.isOverlapping),
+    ].map((x) => x.date)) {
+      if (!skipDateList.some((y) => isSameDay(y, date))) {
+        skipDateList.push(date);
       }
     }
 
-    if (checkedReservations.reservations.length - skipDates.length === 0) {
+    if (checkedReservations.reservations.length - skipDateList.length === 0) {
       errorToast({ text: t("reservationForm:errors.noReservations") });
       return;
     }
@@ -235,7 +236,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
         weekdays: values.repeatOnDays,
         bufferTimeBefore: bufferTimeBefore.toString(),
         bufferTimeAfter: bufferTimeAfter.toString(),
-        skipDates: skipDates.map((x) => formatApiDateUnsafe(x)),
+        skipDates: skipDateList.map((x) => formatApiDateUnsafe(x)),
       };
       const mutRes = await mutate({ variables: { input } });
       if (mutRes.data?.rescheduleReservationSeries?.pk == null) {
@@ -250,8 +251,8 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
         fetchPolicy: "no-cache",
       });
       const d = res.data?.reservationSeries;
-      const createdReservations = filterNonNullable(d?.reservations);
-      const first = createdReservations.find((x) => new Date(x.beginsAt) >= new Date()) ?? createdReservations[0];
+      const createdReservationList = filterNonNullable(d?.reservations);
+      const first = createdReservationList.find((x) => new Date(x.beginsAt) >= new Date()) ?? createdReservationList[0];
       if (first == null) {
         throw new Error("No reservations found");
       }
@@ -263,9 +264,9 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       await router.push(getReservationUrl(first.pk));
     } catch (err) {
       if (err instanceof ApolloError) {
-        const errs = getSeriesOverlapErrors(err);
-        const overlaps = errs.flatMap((x) => x.overlapping);
-        const count = overlaps.length;
+        const errList = getSeriesOverlapErrors(err);
+        const overlapList = errList.flatMap((x) => x.overlapping);
+        const count = overlapList.length;
         if (count > 0) {
           await checkedReservations.refetch();
           setLocalError(t("myUnits:ReservationSeriesForm.newOverlapError", { count }));
@@ -282,7 +283,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
   const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
 
   const reservationsCount =
-    checkedReservations.reservations.filter((x) => !x.isRemoved).length - removedReservations.length;
+    checkedReservations.reservations.filter((x) => !x.isRemoved).length - removedReservationList.length;
 
   if (loading && !reservationSeries) {
     return <CenterSpinner />;
@@ -362,8 +363,8 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
               </Strong>
               {localError && <Notification type="alert">{localError}</Notification>}
               <ReservationListEditor
-                setRemovedReservations={setRemovedReservations}
-                removedReservations={removedReservations}
+                setRemovedReservations={setRemovedReservationList}
+                removedReservations={removedReservationList}
                 items={checkedReservations}
                 isTall
               />

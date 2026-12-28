@@ -3,7 +3,7 @@ import { useCheckPermissionsQuery } from "@gql/gql-types";
 import type { UserPermissionChoice } from "@gql/gql-types";
 
 export function useCheckPermission({
-  units,
+  units: unitList,
   permission,
   requireAll = false,
 }: Readonly<{
@@ -18,7 +18,7 @@ export function useCheckPermission({
   } = useCheckPermissionsQuery({
     variables: {
       permission,
-      units,
+      units: unitList,
       requireAll,
     },
   });

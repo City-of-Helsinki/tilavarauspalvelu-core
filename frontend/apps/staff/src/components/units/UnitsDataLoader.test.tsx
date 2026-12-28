@@ -43,7 +43,7 @@ function createUnit(overrides: Partial<UnitTableElementFragment> = {}): UnitTabl
 }
 
 function listMock(
-  units: UnitTableElementFragment[],
+  unitList: UnitTableElementFragment[],
   totalCount: number,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
@@ -54,7 +54,7 @@ function listMock(
       data: {
         units: {
           __typename: "UnitNodeConnection",
-          edges: units.map((node) => ({ __typename: "UnitNodeEdge", node })),
+          edges: unitList.map((node) => ({ __typename: "UnitNodeEdge", node })),
           pageInfo: { __typename: "PageInfo", endCursor: "cursor-1", hasNextPage },
           totalCount,
         },

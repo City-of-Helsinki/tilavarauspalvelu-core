@@ -27,8 +27,8 @@ export function SummaryReserveeFields({ reservation, options }: SummaryReserveeF
 
   const reserveeType = includesReserveeType ? reservation.reserveeType : null;
 
-  const reserveeFields = getReservationFormReserveeFields({ reserveeType });
-  const filteredReserveeFields = reserveeFields.filter((key) => isNotEmpty(key, reservation));
+  const reserveeFieldList = getReservationFormReserveeFields({ reserveeType });
+  const filteredReserveeFieldList = reserveeFieldList.filter((key) => isNotEmpty(key, reservation));
 
   const hasReserveeType = includesReserveeType && reservation.reserveeType != null;
 
@@ -44,7 +44,7 @@ export function SummaryReserveeFields({ reservation, options }: SummaryReserveeF
             isWide
           />
         )}
-        {filteredReserveeFields.map((key) => {
+        {filteredReserveeFieldList.map((key) => {
           const value = convertMaybeOptionValue(t, key, reservation, options);
           const typeNamespace = reserveeType?.toLocaleLowerCase() ?? "individual";
           const label = t(`reservationApplication:label.${typeNamespace}.${key}`);
@@ -67,10 +67,10 @@ export function SummaryGeneralFields({
 }>): React.ReactElement | null {
   const { t } = useTranslation();
 
-  const generalFields = getExtendedGeneralFormFields();
-  const filteredGeneralFields = generalFields.filter((key) => isNotEmpty(key, reservation));
+  const generalFieldList = getExtendedGeneralFormFields();
+  const filteredGeneralFieldList = generalFieldList.filter((key) => isNotEmpty(key, reservation));
 
-  if (filteredGeneralFields.length === 0) {
+  if (filteredGeneralFieldList.length === 0) {
     return null;
   }
 
@@ -78,7 +78,7 @@ export function SummaryGeneralFields({
     <>
       <H4 as="h2">{t("reservationCalendar:reservationInfo")}</H4>
       <AutoGrid>
-        {filteredGeneralFields.map((key) => {
+        {filteredGeneralFieldList.map((key) => {
           const value = convertMaybeOptionValue(t, key, reservation, options);
           const isWide = WIDE_FIELDS.has(key);
           const label = t(`reservationApplication:label.common.${key}`);
@@ -98,13 +98,13 @@ function convertMaybeOptionValue(
   options: OptionsRecord
 ): string {
   const rawValue = reservation[key];
-  const municipalityOptions = Object.values(MunicipalityChoice).map((value) => ({
+  const municipalityOptionList = Object.values(MunicipalityChoice).map((value) => ({
     label: t(`common:municipalities.${value.toUpperCase()}`),
     value: value,
   }));
   const extendedOptions = {
     ...options,
-    municipality: municipalityOptions,
+    municipality: municipalityOptionList,
   };
   type OptionsType = typeof extendedOptions;
   if (key in extendedOptions) {

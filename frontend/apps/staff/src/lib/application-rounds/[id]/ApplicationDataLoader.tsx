@@ -46,7 +46,7 @@ export function ApplicationDataLoader({ applicationRoundPk }: ApplicationDataLoa
     return <CenterSpinner />;
   }
 
-  const applications = filterNonNullable(dataToUse?.applications?.edges?.map((edge) => edge?.node));
+  const applicationList = filterNonNullable(dataToUse?.applications?.edges?.map((edge) => edge?.node));
   const totalCount = dataToUse?.applications?.totalCount ?? 0;
 
   return (
@@ -58,13 +58,13 @@ export function ApplicationDataLoader({ applicationRoundPk }: ApplicationDataLoa
       </span>
       <ApplicationsTable
         isLoading={loading}
-        applications={applications}
+        applications={applicationList}
         sort={orderBy}
         sortChanged={handleSortChanged}
       />
       <More
         totalCount={totalCount}
-        count={applications.length}
+        count={applicationList.length}
         pageInfo={dataToUse?.applications?.pageInfo}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />

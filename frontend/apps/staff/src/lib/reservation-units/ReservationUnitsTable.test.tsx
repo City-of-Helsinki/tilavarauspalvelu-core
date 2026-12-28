@@ -39,20 +39,20 @@ function createReservationUnit(
 }
 
 function ReservationUnitsTableWrapper({
-  reservationUnits,
+  reservationUnits: reservationUnitList,
 }: Readonly<{
   reservationUnits: ReservationUnitTableElementFragment[];
 }>) {
-  const [selectedRows, setSelectedRows] = useState<Array<number | string>>([]);
+  const [selectedRowList, setSelectedRowList] = useState<Array<number | string>>([]);
   const mockSortChanged = vi.fn();
 
   return (
     <ReservationUnitsTable
       sort=""
       sortChanged={mockSortChanged}
-      reservationUnits={reservationUnits}
-      selectedRows={selectedRows}
-      setSelectedRows={setSelectedRows}
+      reservationUnits={reservationUnitList}
+      selectedRows={selectedRowList}
+      setSelectedRows={setSelectedRowList}
     />
   );
 }
@@ -87,8 +87,8 @@ describe("ReservationUnitsTable", () => {
   it("displays surface area with locale formatting", () => {
     render(<ReservationUnitsTableWrapper reservationUnits={[createReservationUnit()]} />);
 
-    const cells = screen.getAllByRole("cell");
-    const surfaceAreaCell = cells.find((c) => c.textContent?.includes("25") || c.textContent?.includes("m²"));
+    const cellList = screen.getAllByRole("cell");
+    const surfaceAreaCell = cellList.find((c) => c.textContent?.includes("25") || c.textContent?.includes("m²"));
     expect(surfaceAreaCell).toBeTruthy();
   });
 
@@ -105,17 +105,17 @@ describe("ReservationUnitsTable", () => {
       />
     );
 
-    const cells = screen.getAllByText("-");
-    expect(cells.length).toBeGreaterThan(0);
+    const cellList = screen.getAllByText("-");
+    expect(cellList.length).toBeGreaterThan(0);
   });
 
   it("handles multiple reservation units with different states", () => {
-    const units = [
+    const unitList = [
       createReservationUnit({ pk: 1 }),
       createReservationUnit({ pk: 2 }),
       createReservationUnit({ pk: 3 }),
     ];
-    render(<ReservationUnitsTableWrapper reservationUnits={units} />);
+    render(<ReservationUnitsTableWrapper reservationUnits={unitList} />);
 
     expect(screen.getAllByRole("link", { name: /Reservation Unit/ })).toHaveLength(3);
   });

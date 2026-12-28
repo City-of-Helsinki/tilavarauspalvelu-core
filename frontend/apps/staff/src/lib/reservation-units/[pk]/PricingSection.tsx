@@ -92,14 +92,14 @@ export function formatNetPrice(price: number | null, taxPercentage: number | und
 
 export function PricingSection({
   form,
-  taxLevelOptions,
-  salesItemOptions,
-  pricingTermsOptions,
+  taxLevelOptions: taxLevelOptionList,
+  salesItemOptions: salesItemOptionList,
+  pricingTermsOptions: pricingTermsOptionList,
 }: Readonly<PricingOptionsProps & { form: UseFormReturn<ReservationUnitEditFormValues> }>) {
   const { t } = useTranslation();
   const { control, formState } = form;
   const { errors } = formState;
-  const pricings = useWatch({ control, name: "pricings" });
+  const pricingList = useWatch({ control, name: "pricings" });
   const hasFuturePricing = useWatch({ control, name: "hasFuturePricing" });
   const isSharedPricingGroup = useWatch({ control, name: "isSharedPricingGroup" });
   const pricingTerms = useWatch({ control, name: "pricingTerms" });
@@ -120,22 +120,22 @@ export function PricingSection({
     );
   }
 
-  const currentPricing = pricings.find((p) => !p.isFuture);
-  const futurePricingList = pricings.filter((p) => p.isFuture);
+  const currentPricing = pricingList.find((p) => !p.isFuture);
+  const futurePricingList = pricingList.filter((p) => p.isFuture);
   // The pricing terms are of the reservation unit, so they are shown once, with the first price that has a discount
-  const pricingTermsPk = pricings.find(
+  const pricingTermsPk = pricingList.find(
     (p) => !p.isReadOnly && isShownPaidPricing(p, { hasFuturePricing }) && p.canApplyForDiscount
   )?.pk;
 
-  const futurePricingFields = futurePricingList.map((pricing) => (
+  const futurePricingFieldList = futurePricingList.map((pricing) => (
     <PricingFields
       key={pricing.pk}
       form={form}
       pricing={pricing}
       isPricingTermsShown={pricing.pk === pricingTermsPk}
-      taxLevelOptions={taxLevelOptions}
-      salesItemOptions={salesItemOptions}
-      pricingTermsOptions={pricingTermsOptions}
+      taxLevelOptions={taxLevelOptionList}
+      salesItemOptions={salesItemOptionList}
+      pricingTermsOptions={pricingTermsOptionList}
     />
   ));
 
@@ -157,20 +157,22 @@ export function PricingSection({
               pricing={currentPricing}
               futureBegins={futureBegins}
               pricingTerms={pricingTerms}
-              taxLevelOptions={taxLevelOptions}
-              salesItemOptions={salesItemOptions}
-              pricingTermsOptions={pricingTermsOptions}
+              taxLevelOptions={taxLevelOptionList}
+              salesItemOptions={salesItemOptionList}
+              pricingTermsOptions={pricingTermsOptionList}
             />
           </section>
           <PaymentTypeSelect form={form} />
-          {isCurrentPricingTermsShown && <PricingTermsSelect form={form} pricingTermsOptions={pricingTermsOptions} />}
+          {isCurrentPricingTermsShown && (
+            <PricingTermsSelect form={form} pricingTermsOptions={pricingTermsOptionList} />
+          )}
           <ControlledCheckbox
             control={control}
             name="hasFuturePricing"
             label={t("reservationUnitEditor:label.changePricing")}
           />
           {hasFuturePricing && (
-            <Fieldset heading={t("reservationUnitEditor:label.newPricing")}>{futurePricingFields}</Fieldset>
+            <Fieldset heading={t("reservationUnitEditor:label.newPricing")}>{futurePricingFieldList}</Fieldset>
           )}
         </Flex>
       </EditAccordion>
@@ -187,9 +189,9 @@ export function PricingSection({
               pricing={currentPricing}
               isPaymentTypeShown
               isPricingTermsShown={currentPricing.pk === pricingTermsPk}
-              taxLevelOptions={taxLevelOptions}
-              salesItemOptions={salesItemOptions}
-              pricingTermsOptions={pricingTermsOptions}
+              taxLevelOptions={taxLevelOptionList}
+              salesItemOptions={salesItemOptionList}
+              pricingTermsOptions={pricingTermsOptionList}
             />
           </Fieldset>
         )}
@@ -200,7 +202,7 @@ export function PricingSection({
         />
         {hasFuturePricing && (
           <Fieldset heading={t("reservationUnitEditor:label.futurePricing")} border>
-            {futurePricingFields}
+            {futurePricingFieldList}
           </Fieldset>
         )}
       </Flex>
@@ -251,7 +253,7 @@ function useCopyCurrentPricingToFuture(form: UseFormReturn<ReservationUnitEditFo
 /// The payment type is of the reservation unit, not of one price, and a change to it is saved at once
 function PricingTermsSelect({
   form,
-  pricingTermsOptions,
+  pricingTermsOptions: pricingTermsOptionList,
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   pricingTermsOptions: PricingOptionsProps["pricingTermsOptions"];
@@ -265,7 +267,7 @@ function PricingTermsSelect({
         name="pricingTerms"
         label={t("reservationUnitEditor:label.pricingTerms")}
         required
-        options={pricingTermsOptions}
+        options={pricingTermsOptionList}
         error={getTranslatedError(t, formState.errors.pricingTerms?.message)}
         tooltip={t("reservationUnitEditor:tooltip.pricingTerms")}
         enableSearch
@@ -283,7 +285,7 @@ function PaymentTypeSelect({ form }: Readonly<{ form: UseFormReturn<ReservationU
   // The prices of a shared pricing group are not edited here, so they do not make the payment type required
   const isRequired = !isSharedPricingGroup && pricingList.some((p) => isShownPaidPricing(p, { hasFuturePricing }));
 
-  const paymentTypeOptions = Object.values(PaymentType).map((choice) => ({
+  const paymentTypeOptionList = Object.values(PaymentType).map((choice) => ({
     label: t(`translation:paymentType.${choice}`),
     value: choice,
   }));
@@ -294,7 +296,7 @@ function PaymentTypeSelect({ form }: Readonly<{ form: UseFormReturn<ReservationU
         control={control}
         name="paymentType"
         required={isRequired}
-        options={paymentTypeOptions}
+        options={paymentTypeOptionList}
         label={t("reservationUnitEditor:label.paymentType")}
         tooltip={t("reservationUnitEditor:tooltip.paymentType")}
         error={getTranslatedError(t, formState.errors.paymentType?.message)}
@@ -308,9 +310,9 @@ function PricingFields({
   pricing,
   isPaymentTypeShown = false,
   isPricingTermsShown,
-  taxLevelOptions,
-  salesItemOptions,
-  pricingTermsOptions,
+  taxLevelOptions: taxLevelOptionList,
+  salesItemOptions: salesItemOptionList,
+  pricingTermsOptions: pricingTermsOptionList,
 }: Readonly<
   PricingOptionsProps & {
     form: UseFormReturn<ReservationUnitEditFormValues>;
@@ -334,10 +336,10 @@ function PricingFields({
 
   const today = startOfDay(new Date());
   // The net price changes when the rate of the tax level changes, so it is only shown with today's rate
-  const taxPercentage = taxLevelOptions.find((x) => x.pk === pricing.taxLevel)?.percentage;
+  const taxPercentage = taxLevelOptionList.find((x) => x.pk === pricing.taxLevel)?.percentage;
   const netPrice = formatNetPrice(pricing.price, taxPercentage);
 
-  const unitPriceOptions = Object.values(PriceUnit)
+  const unitPriceOptionList = Object.values(PriceUnit)
     .sort((a, b) => PRICE_UNIT_SORT_INDEX[a] - PRICE_UNIT_SORT_INDEX[b])
     .map((choice) => ({
       label: t(`translation:priceUnit.${choice}`),
@@ -407,7 +409,7 @@ function PricingFields({
             control={control}
             label={t("reservationUnitEditor:label.priceUnit")}
             required
-            options={unitPriceOptions}
+            options={unitPriceOptionList}
             tooltip={t("reservationUnitEditor:tooltip.priceUnit")}
             error={getTranslatedError(t, pricingErrors?.priceUnit?.message)}
           />
@@ -417,7 +419,7 @@ function PricingFields({
             required
             label={t("reservationUnitEditor:label.taxLevel")}
             tooltip={t("reservationUnitEditor:tooltip.taxLevel")}
-            options={taxLevelOptions.map((x) => ({ label: x.label, value: x.pk }))}
+            options={taxLevelOptionList.map((x) => ({ label: x.label, value: x.pk }))}
             // The sales item must have the same tax level
             afterChange={() => setValue(`pricings.${index}.salesItem`, null)}
             error={getTranslatedError(t, pricingErrors?.taxLevel?.message)}
@@ -429,7 +431,7 @@ function PricingFields({
             clearable={!isSalesItemRequired}
             label={t("reservationUnitEditor:label.salesItem")}
             tooltip={t("reservationUnitEditor:tooltip.salesItem")}
-            options={salesItemOptions
+            options={salesItemOptionList
               .filter((x) => x.taxLevel === pricing.taxLevel)
               .map((x) => ({ label: x.label, value: x.pk }))}
             error={getTranslatedError(t, pricingErrors?.salesItem?.message)}
@@ -446,7 +448,7 @@ function PricingFields({
         />
       )}
       {pricing.isPaid && pricing.canApplyForDiscount && isPricingTermsShown && (
-        <PricingTermsSelect form={form} pricingTermsOptions={pricingTermsOptions} />
+        <PricingTermsSelect form={form} pricingTermsOptions={pricingTermsOptionList} />
       )}
       <ControlledCheckbox
         name={`pricings.${index}.hasMaterialPrice`}
@@ -470,9 +472,9 @@ function PricingSummary({
   pricing,
   futureBegins,
   pricingTerms,
-  taxLevelOptions,
-  salesItemOptions,
-  pricingTermsOptions,
+  taxLevelOptions: taxLevelOptionList,
+  salesItemOptions: salesItemOptionList,
+  pricingTermsOptions: pricingTermsOptionList,
 }: Readonly<
   PricingOptionsProps & {
     pricing: PricingFormValues;
@@ -486,9 +488,9 @@ function PricingSummary({
 
   const futureBeginsDate = futureBegins != null ? parseUIDate(futureBegins) : null;
   const validUntil = futureBeginsDate != null ? formatDate(subDays(futureBeginsDate, 1)) : null;
-  const taxLevel = taxLevelOptions.find((x) => x.pk === pricing.taxLevel);
-  const salesItem = salesItemOptions.find((x) => x.pk === pricing.salesItem);
-  const pricingTermsLabel = pricingTermsOptions.find((x) => x.value === pricingTerms)?.label;
+  const taxLevel = taxLevelOptionList.find((x) => x.pk === pricing.taxLevel);
+  const salesItem = salesItemOptionList.find((x) => x.pk === pricing.salesItem);
+  const pricingTermsLabel = pricingTermsOptionList.find((x) => x.value === pricingTerms)?.label;
   const hasDiscount = pricing.isPaid && pricing.canApplyForDiscount;
 
   return (

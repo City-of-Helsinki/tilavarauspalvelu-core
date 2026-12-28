@@ -58,14 +58,14 @@ function createConfirmReservationMock({
 }
 
 async function acceptAllTerms(): Promise<void> {
-  const checkboxes = screen.getAllByTestId("terms-box__checkbox--accept-terms");
-  for (const checkbox of checkboxes) {
+  const checkboxList = screen.getAllByTestId("terms-box__checkbox--accept-terms");
+  for (const checkbox of checkboxList) {
     await userEvent.click(checkbox);
   }
 }
 
-function nthElement(elements: ReadonlyArray<HTMLElement>, index: number): HTMLElement {
-  const element = elements[index];
+function nthElement(elementList: ReadonlyArray<HTMLElement>, index: number): HTMLElement {
+  const element = elementList[index];
   if (element == null) {
     throw new Error(`Expected an element at index ${index}`);
   }
@@ -98,12 +98,12 @@ describe("ReservationStep1", () => {
     const continueButton = screen.getByTestId("reservation__button--continue");
     expect(continueButton).toBeDisabled();
 
-    const checkboxes = screen.getAllByTestId("terms-box__checkbox--accept-terms");
-    expect(checkboxes).toHaveLength(2);
-    await userEvent.click(nthElement(checkboxes, 0));
+    const checkboxList = screen.getAllByTestId("terms-box__checkbox--accept-terms");
+    expect(checkboxList).toHaveLength(2);
+    await userEvent.click(nthElement(checkboxList, 0));
     expect(continueButton).toBeDisabled();
 
-    await userEvent.click(nthElement(checkboxes, 1));
+    await userEvent.click(nthElement(checkboxList, 1));
     expect(continueButton).toBeEnabled();
   });
 

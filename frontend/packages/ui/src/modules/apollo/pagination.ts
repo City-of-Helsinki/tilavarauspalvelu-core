@@ -7,8 +7,8 @@ const PAGING_ARGS = new Set(["first", "last", "after", "before"]);
  * Then a query with other filters returns the list of the previous query from the cache.
  */
 export function keyArgsWithoutPaging(args: Record<string, unknown> | null): string[] | false {
-  const keys = Object.keys(args ?? {}).filter((key) => !PAGING_ARGS.has(key));
-  return keys.length > 0 ? keys : false;
+  const keyList = Object.keys(args ?? {}).filter((key) => !PAGING_ARGS.has(key));
+  return keyList.length > 0 ? keyList : false;
 }
 
 type Connection = {
@@ -29,17 +29,17 @@ export function keepLoadedPages(policy: FieldPolicy): FieldPolicy {
         typeof policy.merge === "function" ? policy.merge(existing, incoming, options) : incoming;
       const { args, readField } = options;
       const isFirstPage = args?.after == null && args?.before == null;
-      const existingEdges = existing?.edges ?? [];
-      const incomingEdges = incoming?.edges ?? [];
-      if (!isFirstPage || merged == null || incomingEdges.length === 0) {
+      const existingEdgeList = existing?.edges ?? [];
+      const incomingEdgeList = incoming?.edges ?? [];
+      if (!isFirstPage || merged == null || incomingEdgeList.length === 0) {
         return merged;
       }
-      if (existingEdges.length <= incomingEdges.length || merged.pageInfo?.hasNextPage !== true) {
+      if (existingEdgeList.length <= incomingEdgeList.length || merged.pageInfo?.hasNextPage !== true) {
         return merged;
       }
-      const isSameFirstPage = incomingEdges.every((edge, i) => {
+      const isSameFirstPage = incomingEdgeList.every((edge, i) => {
         const node = readField<Reference>("node", edge);
-        const existingNode = readField<Reference>("node", existingEdges[i]);
+        const existingNode = readField<Reference>("node", existingEdgeList[i]);
         return node != null && existingNode != null && node.__ref === existingNode.__ref;
       });
       if (!isSameFirstPage) {
@@ -47,7 +47,7 @@ export function keepLoadedPages(policy: FieldPolicy): FieldPolicy {
       }
       return {
         ...merged,
-        edges: [...(merged.edges ?? []), ...existingEdges.slice(incomingEdges.length)],
+        edges: [...(merged.edges ?? []), ...existingEdgeList.slice(incomingEdgeList.length)],
         pageInfo: {
           ...merged.pageInfo,
           endCursor: existing?.pageInfo?.endCursor,

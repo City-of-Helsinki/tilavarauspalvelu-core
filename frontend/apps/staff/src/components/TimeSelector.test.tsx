@@ -11,8 +11,8 @@ function slot(weekday: Weekday, begin: string, end: string) {
   return { id: `slot-${weekday}-${begin}`, pk: 1, weekday, isClosed: false, reservableTimes: [{ begin, end }] };
 }
 
-function option(slots: Array<ReturnType<typeof slot>>) {
-  return { reservationUnit: { applicationRoundTimeSlots: slots } };
+function option(slotList: Array<ReturnType<typeof slot>>) {
+  return { reservationUnit: { applicationRoundTimeSlots: slotList } };
 }
 
 function createSection(overrides: Record<string, unknown> = {}): Section {

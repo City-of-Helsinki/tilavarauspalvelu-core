@@ -52,10 +52,10 @@ function getBreadcrumbs(t: TFunction, reservation: ReservationCancelPageProps["r
 function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactElement {
   const { t } = useTranslation();
   const { reservation } = props;
-  const routes = getBreadcrumbs(t, reservation);
+  const routeList = getBreadcrumbs(t, reservation);
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ReservationCancellation {...props} reservation={reservation} />
     </>
   );

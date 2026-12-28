@@ -17,16 +17,16 @@ export function useImageMutations() {
   const [delImage] = useDeleteImageMutation();
   const [updateImagetype] = useUpdateImageMutation();
 
-  const reconcileImageChanges = async (resUnitPk: number, images: ImageFormType[]): Promise<boolean> => {
+  const reconcileImageChanges = async (resUnitPk: number, imageList: ImageFormType[]): Promise<boolean> => {
     try {
       await Promise.all(
-        images
+        imageList
           .filter((image) => image.deleted)
           .map((image) => delImage({ variables: { pk: image.pk?.toString() ?? "" } }))
       );
 
       await Promise.all(
-        images
+        imageList
           .filter((image) => image.pk == null || image.pk < 0)
           .map((image) =>
             createImage({
@@ -40,7 +40,7 @@ export function useImageMutations() {
       );
 
       await Promise.all(
-        images
+        imageList
           .filter((image) => !image.deleted)
           .filter((image) => image.pk && image.pk > 0)
           .filter((image) => image.imageType !== image.originalImageType)

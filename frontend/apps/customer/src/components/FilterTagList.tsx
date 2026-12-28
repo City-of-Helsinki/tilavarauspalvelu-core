@@ -24,7 +24,12 @@ function translateDuration(t: TFunction, duration: number): string {
 
 /// Shows the search query params as removable tags, on both reservation unit search pages.
 /// @param filters - the filters in display order
-export function FilterTagList({ filters, multiSelectFilters, hideList, translateTag }: FilterTagListProps) {
+export function FilterTagList({
+  filters: filterList,
+  multiSelectFilters: multiSelectFilterList,
+  hideList,
+  translateTag,
+}: FilterTagListProps) {
   const { t } = useTranslation();
 
   const { handleRemoveTag, handleResetTags } = useSearchModify();
@@ -32,16 +37,16 @@ export function FilterTagList({ filters, multiSelectFilters, hideList, translate
 
   const possibleKeys = searchValues.keys() ?? ([] as const);
 
-  const formValueKeys: string[] = [];
+  const formValueKeyList: string[] = [];
   for (const key of possibleKeys) {
-    if (!formValueKeys.includes(key)) {
-      formValueKeys.push(key);
+    if (!formValueKeyList.includes(key)) {
+      formValueKeyList.push(key);
     }
   }
 
-  const keys = [...formValueKeys].sort((a, b) => filters.indexOf(a) - filters.indexOf(b));
+  const keyList = [...formValueKeyList].sort((a, b) => filterList.indexOf(a) - filterList.indexOf(b));
 
-  const filteredTags = keys
+  const filteredTagList = keyList
     .filter((key) => !hideList.includes(key))
     .filter((key) => {
       const value = searchValues.get(key);
@@ -53,11 +58,11 @@ export function FilterTagList({ filters, multiSelectFilters, hideList, translate
       }
       return true;
     });
-  const hasTags = filteredTags.length > 0;
+  const hasTags = filteredTagList.length > 0;
 
   return (
     <SearchTagContainer data-testid="search-form__filter--tags">
-      {filteredTags.map((key) => {
+      {filteredTagList.map((key) => {
         const value = searchValues.getAll(key);
         const label = t(`searchForm:filters.${key}`, {
           label: key,
@@ -65,7 +70,7 @@ export function FilterTagList({ filters, multiSelectFilters, hideList, translate
           count: Number(value),
         });
         // Accept both key=v1&key=v2 and the comma format key=v1,v2 that saved links can still have
-        const isMultiSelect = multiSelectFilters.includes(key);
+        const isMultiSelect = multiSelectFilterList.includes(key);
         if (isMultiSelect) {
           const isOldFormat = value.length === 1 && value[0]?.includes(",");
           const values = isOldFormat ? (value[0]?.split(",") ?? []) : value;

@@ -114,18 +114,18 @@ function EditStep0({
   }
 >): React.ReactElement | null {
   const { t, i18n } = useTranslation();
-  const activeApplicationRounds = reservationUnit.applicationRounds;
+  const activeApplicationRoundList = reservationUnit.applicationRounds;
   const originalBegin = new Date(reservation.beginsAt);
   const originalEnd = new Date(reservation.endsAt);
 
-  const { blockingReservations } = useBlockingReservations(reservationUnit.pk, reservation.pk);
+  const { blockingReservations: blockingReservationList } = useBlockingReservations(reservationUnit.pk, reservation.pk);
 
   const { watch, handleSubmit, formState } = reservationForm;
   const { dirtyFields } = formState;
   // Only the date and time fields count. The other fields are controls.
   const isDirty = dirtyFields.date || dirtyFields.time || dirtyFields.duration;
 
-  const reservableTimes = useReservableTimes(reservationUnit);
+  const reservableTimeMap = useReservableTimes(reservationUnit);
   const [fetchReservationPrice] = useReservationPriceLazyQuery();
 
   const submitReservation = async (data: PendingReservationFormType) => {
@@ -138,9 +138,9 @@ function EditStep0({
     const slot = convertFormToFocustimeSlot({
       data,
       reservationUnit,
-      reservableTimes,
-      activeApplicationRounds,
-      blockingReservations,
+      reservableTimes: reservableTimeMap,
+      activeApplicationRounds: activeApplicationRoundList,
+      blockingReservations: blockingReservationList,
     });
     if (!slot.isReservable) {
       return;
@@ -162,10 +162,10 @@ function EditStep0({
 
     const isNewReservationValid = isRangeReservable({
       range: { start, end },
-      reservableTimes,
+      reservableTimes: reservableTimeMap,
       reservationUnit,
-      activeApplicationRounds,
-      blockingReservations,
+      activeApplicationRounds: activeApplicationRoundList,
+      blockingReservations: blockingReservationList,
     });
 
     if (isNewReservationValid) {
@@ -176,22 +176,22 @@ function EditStep0({
   const durationValue = watch("duration") ?? differenceInMinutes(originalBegin, originalEnd);
   const dateValue = watch("date");
   const timeValue = watch("time");
-  const { startingTimeOptions, nextAvailableTime } = useAvailableTimes({
+  const { startingTimeOptions: startingTimeOptionList, nextAvailableTime } = useAvailableTimes({
     date: createDateTime(dateValue, timeValue),
     duration: durationValue,
-    reservableTimes,
+    reservableTimes: reservableTimeMap,
     reservationUnit,
-    activeApplicationRounds,
-    blockingReservations,
+    activeApplicationRounds: activeApplicationRoundList,
+    blockingReservations: blockingReservationList,
   });
 
-  const durationOptions = getDurationOptions(reservationUnit, t);
+  const durationOptionList = getDurationOptions(reservationUnit, t);
   const focusSlot = convertFormToFocustimeSlot({
     data: watch(),
     reservationUnit,
-    reservableTimes,
-    activeApplicationRounds,
-    blockingReservations,
+    reservableTimes: reservableTimeMap,
+    activeApplicationRounds: activeApplicationRoundList,
+    blockingReservations: blockingReservationList,
   });
 
   const lang = getLocalizationLang(i18n.language);
@@ -211,8 +211,8 @@ function EditStep0({
       <StyledQuickReservation
         reservationUnit={reservationUnit}
         reservationForm={reservationForm}
-        durationOptions={durationOptions}
-        startingTimeOptions={startingTimeOptions}
+        durationOptions={durationOptionList}
+        startingTimeOptions={startingTimeOptionList}
         nextAvailableTime={nextAvailableTime}
         focusSlot={focusSlot}
         submitReservation={submitReservation}
@@ -224,12 +224,12 @@ function EditStep0({
       <StyledCalendarWrapper>
         <ReservationTimePicker
           reservationUnit={reservationUnit}
-          reservableTimes={reservableTimes}
+          reservableTimes={reservableTimeMap}
           reservationForm={reservationForm}
           isReservationQuotaReached={false}
-          startingTimeOptions={startingTimeOptions}
+          startingTimeOptions={startingTimeOptionList}
           submitReservation={submitReservation}
-          blockingReservations={blockingReservations}
+          blockingReservations={blockingReservationList}
         />
       </StyledCalendarWrapper>
       <Form noValidate onSubmit={handleSubmit(submitReservation)}>

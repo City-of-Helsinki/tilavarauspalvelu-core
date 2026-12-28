@@ -90,18 +90,18 @@ function convertPricingList(ownPricings: OwnPricings | null): PricingFormValues[
     return [createNewPricing(-1, { isFuture: false }), createNewPricing(-2, { isFuture: true })];
   }
   const { current, futureList } = ownPricings;
-  const prices = [
+  const priceList = [
     ...(current != null ? [convertPriceComponent(current, { isFuture: false })] : []),
     ...futureList.map((component) => convertPriceComponent(component, { isFuture: true })),
   ];
   // Without a price today, for example a draft with only a future price, staff must be able to add one to publish
   if (current == null) {
-    prices.unshift(createNewPricing(-1, { isFuture: false }));
+    priceList.unshift(createNewPricing(-1, { isFuture: false }));
   }
-  if (!prices.some((p) => p.isFuture)) {
-    prices.push(createNewPricing(-2, { isFuture: true }));
+  if (!priceList.some((p) => p.isFuture)) {
+    priceList.push(createNewPricing(-2, { isFuture: true }));
   }
-  return prices;
+  return priceList;
 }
 
 function convertImage(image?: Node["images"][0]): ImageFormType {
@@ -122,7 +122,7 @@ function convertSeasonalList(
 ): ReservationUnitEditFormValues["seasons"] {
   return WEEKDAYS_SORTED.map((weekday) => {
     const season = data.find((s) => s.weekday === weekday);
-    const times = filterNonNullable(season?.reservableTimes).map((reservableTimes) => ({
+    const timeList = filterNonNullable(season?.reservableTimes).map((reservableTimes) => ({
       begin: convertTime(reservableTimes.begin),
       end: convertTime(reservableTimes.end),
     }));
@@ -131,13 +131,13 @@ function convertSeasonalList(
       pk: season?.pk ?? 0,
       weekday: weekday,
       closed: season?.isClosed ?? false,
-      reservableTimes: times.length > 0 ? times : [{ begin: "", end: "" }],
+      reservableTimes: timeList.length > 0 ? timeList : [{ begin: "", end: "" }],
     };
   });
 }
 
-function convertAccessTypes(accessTypes: NonNullable<Node["accessTypes"]>): AccessTypesFormType[] {
-  return accessTypes.map((at) => ({
+function convertAccessTypes(accessTypeList: NonNullable<Node["accessTypes"]>): AccessTypesFormType[] {
+  return accessTypeList.map((at) => ({
     pk: at?.pk ?? undefined,
     accessType: at.accessType,
     beginDate: convertBegins(at.beginDate),
@@ -236,7 +236,7 @@ function maybeToApiDateTime(date: string, time: string): string | null {
 }
 
 // Too hard to type this because of two separate mutations that have optional fields in them
-export function transformReservationUnit(values: ReservationUnitEditFormValues, taxLevelOptions: TaxLevelOption[]) {
+export function transformReservationUnit(values: ReservationUnitEditFormValues, taxLevelOptionList: TaxLevelOption[]) {
   const {
     pk,
     isDraft,
@@ -252,7 +252,7 @@ export function transformReservationUnit(values: ReservationUnitEditFormValues, 
     publishEndsTime,
     minReservationDuration,
     maxReservationDuration,
-    pricings,
+    pricings: pricingList,
     hasFuturePricing,
     isSharedPricingGroup,
     hasScheduledPublish,
@@ -268,14 +268,14 @@ export function transformReservationUnit(values: ReservationUnitEditFormValues, 
     bufferTimeAfter,
     bufferTimeBefore,
     cancellationRule,
-    seasons,
+    seasons: seasonList,
     accessTypes: accessTypesForm,
-    images, // images are updated with a separate mutation
+    images: imageList, // images are updated with a separate mutation
     ...vals
   } = values;
 
   // This mutation does not take pks, not even for a change. Other mutations do.
-  const applicationRoundTimeSlots: UpdateApplicationRoundTimeSlotSerializerInput[] = seasons
+  const applicationRoundTimeSlotList: UpdateApplicationRoundTimeSlotSerializerInput[] = seasonList
     .filter((s) => s.reservableTimes.some(isReservableTime) || s.closed)
     .map((s) => ({
       weekday: s.weekday,
@@ -283,7 +283,7 @@ export function transformReservationUnit(values: ReservationUnitEditFormValues, 
       reservableTimes: !s.closed ? filterNonNullable(s.reservableTimes.filter(isReservableTime)) : [],
     }));
 
-  const accessTypes: ReservationUnitAccessTypeSerializerInput[] = filterNonNullable(
+  const accessTypeList: ReservationUnitAccessTypeSerializerInput[] = filterNonNullable(
     accessTypesForm.map((at) => ({
       pk: at.pk,
       accessType: at.accessType,
@@ -322,22 +322,22 @@ export function transformReservationUnit(values: ReservationUnitEditFormValues, 
       ? {}
       : {
           // A price without the choice of paid or free is not saved, so a draft is not saved as free by accident
-          ownPricings: pricings
+          ownPricings: pricingList
             .filter((p) => (!p.isFuture || hasFuturePricing) && p.isPaid != null)
-            .map((p) => transformPricing(p, taxLevelOptions)),
+            .map((p) => transformPricing(p, taxLevelOptionList)),
         }),
-    accessTypes,
-    applicationRoundTimeSlots,
+    accessTypes: accessTypeList,
+    applicationRoundTimeSlots: applicationRoundTimeSlotList,
   };
 }
 
 function transformPricing(
   values: PricingFormValues,
-  taxLevelOptions: TaxLevelOption[]
+  taxLevelOptionList: TaxLevelOption[]
 ): OwnPricingInputSerializerInput {
   // The mutation needs a valid taxLevel, also for a free price.
   // A free price has no selected taxLevel, so use the first option.
-  const taxLevel = values.taxLevel > 0 ? values.taxLevel : (taxLevelOptions[0]?.pk ?? 0);
+  const taxLevel = values.taxLevel > 0 ? values.taxLevel : (taxLevelOptionList[0]?.pk ?? 0);
   if (taxLevel === 0) {
     throw new Error("Tax level is required for pricing");
   }

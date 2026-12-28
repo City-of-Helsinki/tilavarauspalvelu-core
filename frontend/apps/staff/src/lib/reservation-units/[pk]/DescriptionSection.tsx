@@ -37,16 +37,16 @@ export function DescriptionSection({
   const { control, formState } = form;
   const { errors } = formState;
 
-  const equipmentOptions = filterNonNullable(equipmentList).map((n) => ({
+  const equipmentOptionList = filterNonNullable(equipmentList).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
 
-  const intendedUsesOptions = filterNonNullable(intendedUseList).map((n) => ({
+  const intendedUsesOptionList = filterNonNullable(intendedUseList).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
-  const reservationUnitTypeOptions = filterNonNullable(reservationUnitTypeList).map((n) => ({
+  const reservationUnitTypeOptionList = filterNonNullable(reservationUnitTypeList).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
@@ -66,7 +66,7 @@ export function DescriptionSection({
           required
           label={t(`reservationUnitEditor:label.reservationUnitType`)}
           placeholder={t(`reservationUnitEditor:reservationUnitTypePlaceholder`)}
-          options={reservationUnitTypeOptions}
+          options={reservationUnitTypeOptionList}
           helper={t("reservationUnitEditor:reservationUnitTypeHelperText")}
           error={getTranslatedError(t, errors.reservationUnitType?.message)}
           tooltip={t("reservationUnitEditor:tooltip.reservationUnitType")}
@@ -78,7 +78,7 @@ export function DescriptionSection({
           multiselect
           label={t("reservationUnitEditor:intendedUsesLabel")}
           placeholder={t("reservationUnitEditor:intendedUsesPlaceholder")}
-          options={intendedUsesOptions}
+          options={intendedUsesOptionList}
           tooltip={t("reservationUnitEditor:tooltip.intendedUses")}
           enableSearch
           clearable
@@ -89,7 +89,7 @@ export function DescriptionSection({
           multiselect
           label={t("reservationUnitEditor:equipmentsLabel")}
           placeholder={t("reservationUnitEditor:equipmentsPlaceholder")}
-          options={equipmentOptions}
+          options={equipmentOptionList}
           tooltip={t("reservationUnitEditor:tooltip.equipments")}
           enableSearch
           clearable

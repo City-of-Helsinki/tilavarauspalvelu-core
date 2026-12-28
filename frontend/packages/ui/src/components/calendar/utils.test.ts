@@ -24,7 +24,7 @@ test("getIntervalMinutes", () => {
 
 describe("getEventBuffers", () => {
   test("outputs correct buffers", () => {
-    const events = [
+    const eventList = [
       {
         id: "1234",
         beginsAt: new Date("2019-09-22T12:00:00+00:00").toString(),
@@ -42,12 +42,12 @@ describe("getEventBuffers", () => {
     ] as ReservationNode[];
 
     expect(getEventBuffers([])).toEqual([]);
-    expect(getEventBuffers(events)).toEqual([
+    expect(getEventBuffers(eventList)).toEqual([
       {
         start: new Date("2019-09-22T11:00:00+00:00"),
         end: new Date("2019-09-22T12:00:00+00:00"),
         event: {
-          ...events[0],
+          ...eventList[0],
           state: "BUFFER",
         },
       },
@@ -55,7 +55,7 @@ describe("getEventBuffers", () => {
         start: new Date("2019-09-22T13:00:00+00:00"),
         end: new Date("2019-09-22T14:30:00+00:00"),
         event: {
-          ...events[0],
+          ...eventList[0],
           state: "BUFFER",
         },
       },
@@ -63,7 +63,7 @@ describe("getEventBuffers", () => {
         start: new Date("2019-09-22T16:00:00+00:00"),
         end: new Date("2019-09-22T18:30:00+00:00"),
         event: {
-          ...events[1],
+          ...eventList[1],
           state: "BUFFER",
         },
       },

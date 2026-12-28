@@ -71,19 +71,19 @@ describe("formatSuitableTimeRange", () => {
 });
 
 describe("formatTimeRangeList", () => {
-  const ranges = [
+  const rangeList = [
     { dayOfTheWeek: Weekday.Wednesday, beginTime: "12:00:00", endTime: "13:00:00", priority: Priority.Primary },
     { dayOfTheWeek: Weekday.Monday, beginTime: "10:00:00", endTime: "11:00:00", priority: Priority.Primary },
     { dayOfTheWeek: Weekday.Monday, beginTime: "08:00:00", endTime: "09:00:00", priority: Priority.Secondary },
   ];
 
   it("filters by priority and sorts by weekday then start time", () => {
-    const result = formatTimeRangeList(t, ranges, Priority.Primary);
+    const result = formatTimeRangeList(t, rangeList, Priority.Primary);
     expect(result).toBe("translation:dayShort.0 10:00–11:00, translation:dayShort.2 12:00–13:00");
   });
 
   it("filters by Secondary priority", () => {
-    expect(formatTimeRangeList(t, ranges, Priority.Secondary)).toBe("translation:dayShort.0 8:00–9:00");
+    expect(formatTimeRangeList(t, rangeList, Priority.Secondary)).toBe("translation:dayShort.0 8:00–9:00");
   });
 
   it("returns an empty string when nothing matches the priority", () => {

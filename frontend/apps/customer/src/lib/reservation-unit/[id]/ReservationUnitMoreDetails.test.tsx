@@ -177,8 +177,8 @@ describe("ReservationUnitMoreDetails", () => {
       />
     );
 
-    const weekdays = screen.getAllByTestId("application-round-time-slot__weekday");
-    expect(weekdays.map((el) => el.textContent)).toEqual([
+    const weekdayList = screen.getAllByTestId("application-round-time-slot__weekday");
+    expect(weekdayList.map((el) => el.textContent)).toEqual([
       "common:weekdayLongEnum.MONDAY",
       "common:weekdayLongEnum.WEDNESDAY",
     ]);

@@ -6,7 +6,7 @@ import { addDays } from "date-fns";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { formatDate } from "ui/src/modules/date-utils";
 import { Weekday } from "@gql/gql-types";
-import { createGraphQLMocks, createReservationUnits, mondayMorningReservations, YEAR } from "./__test__/mocks";
+import { createGraphQLMocks, createReservationUnits, mondayMorningReservationList, YEAR } from "./__test__/mocks";
 import { ReservationSeriesForm } from "./ReservationSeriesForm";
 
 const { mockedSearchParams, useSearchParams } = vi.hoisted(() => {
@@ -51,7 +51,7 @@ function customRender(
   } = DEFAULT_DATES
 ) {
   const mocks = createGraphQLMocks(props);
-  const reservationUnitOptions = createReservationUnits().map((unit) => ({
+  const reservationUnitOptionList = createReservationUnits().map((unit) => ({
     label: unit.nameFi ?? "",
     value: unit.pk ?? 0,
   }));
@@ -66,7 +66,7 @@ function customRender(
         mutate: { fetchPolicy: "no-cache" },
       }}
     >
-      <ReservationSeriesForm reservationUnitOptions={reservationUnitOptions} unitPk={1} />
+      <ReservationSeriesForm reservationUnitOptions={reservationUnitOptionList} unitPk={1} />
     </MockedProvider>
   );
 }
@@ -105,9 +105,9 @@ test("Render recurring reservation form with all but unit field disabled", async
 
   const listbox = view.getByRole("listbox");
 
-  const units = createReservationUnits();
-  const name1 = units[0]?.nameFi;
-  const name2 = units[1]?.nameFi;
+  const unitList = createReservationUnits();
+  const name1 = unitList[0]?.nameFi;
+  const name2 = unitList[1]?.nameFi;
   if (name1 == null || name2 == null) {
     throw new Error("Reservation unit names not defined");
   }
@@ -117,14 +117,14 @@ test("Render recurring reservation form with all but unit field disabled", async
   expect(within(listbox).getByText(name1)).toBeInTheDocument();
   expect(within(listbox).getByText(name2)).toBeInTheDocument();
 
-  const selectorFields = ["repeatPattern"];
-  for (const f of selectorFields) {
+  const selectorFieldList = ["repeatPattern"];
+  for (const f of selectorFieldList) {
     const el = view.getByRole("combobox", { name: new RegExp(f) });
     expect(el).toBeInTheDocument();
     expect(el).toHaveAttribute("aria-disabled", "true");
   }
-  const dateFields = ["startingDate", "endingDate"];
-  for (const f of dateFields) {
+  const dateFieldList = ["startingDate", "endingDate"];
+  for (const f of dateFieldList) {
     const labelElem = view.getByRole("textbox", { name: new RegExp(f) });
     expect(labelElem).toBeInTheDocument();
     expect(labelElem).toBeDisabled();
@@ -161,8 +161,8 @@ describe("With unit selected", () => {
     expect(labelElem).toBeInTheDocument();
     expect(labelElem).not.toBeDisabled();
 
-    const dateFields = ["startingDate", "endingDate"];
-    for (const f of dateFields) {
+    const dateFieldList = ["startingDate", "endingDate"];
+    for (const f of dateFieldList) {
       const labelElem = view.getByRole("textbox", { name: new RegExp(f) });
       expect(labelElem).toBeInTheDocument();
       expect(labelElem).not.toBeDisabled();
@@ -324,10 +324,10 @@ describe("Filling the form", () => {
     const list = view.getByTestId("reservations-list");
     expect(list).toBeInTheDocument();
 
-    const elems = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
-    expect(elems).toHaveLength(4);
-    const overlaps = within(list).queryAllByText(/overlapping/);
-    expect(overlaps).toHaveLength(0);
+    const elemList = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
+    expect(elemList).toHaveLength(4);
+    const overlapList = within(list).queryAllByText(/overlapping/);
+    expect(overlapList).toHaveLength(0);
 
     const submit = screen.getByText(/common:reserve/);
     expect(submit).toBeInTheDocument();
@@ -368,15 +368,15 @@ describe("Filling the form", () => {
 
     const list = view.getByTestId("reservations-list");
     expect(list).toBeInTheDocument();
-    const elems = within(list).getAllByText(/ma (?:\d+\.\d+\.\d+), 10:00-11:00/);
-    expect(elems).toHaveLength(nMondays);
+    const elemList = within(list).getAllByText(/ma (?:\d+\.\d+\.\d+), 10:00-11:00/);
+    expect(elemList).toHaveLength(nMondays);
 
     // Can't check the count printed before the list because it's using i18n (would need to modify the TFunction mock)
     const listCountLabel = view.getByText(/ReservationSeriesForm.reservationsList/);
     expect(listCountLabel).toBeInTheDocument();
 
-    const overlaps = within(list).queryAllByText(/overlapping/);
-    expect(overlaps).toHaveLength(mondayMorningReservations.length);
+    const overlapList = within(list).queryAllByText(/overlapping/);
+    expect(overlapList).toHaveLength(mondayMorningReservationList.length);
   }, 20_000);
 
   test("Reservations can be removed and restored", async () => {
@@ -398,18 +398,18 @@ describe("Filling the form", () => {
     const list = view.getByTestId("reservations-list");
     expect(list).toBeInTheDocument();
 
-    const elems = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
-    expect(elems).toHaveLength(4);
-    const overlaps = within(list).queryAllByText(/overlapping/);
-    expect(overlaps).toHaveLength(0);
+    const elemList = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
+    expect(elemList).toHaveLength(4);
+    const overlapList = within(list).queryAllByText(/overlapping/);
+    expect(overlapList).toHaveLength(0);
 
-    const removeButtons = within(list).queryAllByRole("button");
-    expect(removeButtons).toHaveLength(4);
-    for (const b of removeButtons) {
+    const removeButtonList = within(list).queryAllByRole("button");
+    expect(removeButtonList).toHaveLength(4);
+    for (const b of removeButtonList) {
       expect(b).toHaveTextContent(/common:remove/);
     }
 
-    const testButton = removeButtons[0];
+    const testButton = removeButtonList[0];
     if (testButton == null) {
       throw new Error("No remove button found");
     }

@@ -7,10 +7,13 @@ type ReservationUnitListProps = Readonly<{
   unitPk: number;
 }>;
 
-export function ReservationUnitList({ reservationUnits, unitPk }: ReservationUnitListProps): React.ReactElement {
+export function ReservationUnitList({
+  reservationUnits: reservationUnitList,
+  unitPk,
+}: ReservationUnitListProps): React.ReactElement {
   return (
     <>
-      {reservationUnits.map((resUnit) => (
+      {reservationUnitList.map((resUnit) => (
         <ReservationUnitCard reservationUnit={resUnit} unitPk={unitPk} key={resUnit.pk} />
       ))}
     </>

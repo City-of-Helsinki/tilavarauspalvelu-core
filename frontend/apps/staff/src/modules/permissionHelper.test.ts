@@ -28,8 +28,8 @@ function getPermissionsForRole(role: UserRoleChoice): UserPermissionChoice[] {
 type UserT = CurrentUserQuery["currentUser"];
 function createUser({
   isSuperuser = false,
-  generalRoles = [],
-  unitRoles = [],
+  generalRoles: generalRoleList = [],
+  unitRoles: unitRoleList = [],
 }: {
   isSuperuser?: boolean;
   generalRoles?: UserRoleChoice[];
@@ -41,22 +41,22 @@ function createUser({
     }>;
   }>;
 } = {}): UserT {
-  const generalRolesPermissions = generalRoles.map((role) => ({
+  const generalRolesPermissionList = generalRoleList.map((role) => ({
     id: "",
     permissions: getPermissionsForRole(role),
     role,
   }));
 
-  const unitRolesPermissions = unitRoles.map(({ role, units, unitGroups = [] }) => ({
+  const unitRolesPermissionList = unitRoleList.map(({ role, units: unitList, unitGroups: unitGroupList = [] }) => ({
     id: "",
     role,
     permissions: getPermissionsForRole(role),
-    units: units.map((unit) => ({
+    units: unitList.map((unit) => ({
       id: "",
       pk: unit,
       nameFi: `Unit ${unit} FI`,
     })),
-    unitGroups: unitGroups.map((grp) => ({
+    unitGroups: unitGroupList.map((grp) => ({
       id: "",
       units: grp.units.map((x) => ({
         id: "",
@@ -74,8 +74,8 @@ function createUser({
     email: "foo@bar.com",
     isSuperuser,
     isAdAuthenticated: false,
-    unitRoles: unitRolesPermissions,
-    generalRoles: generalRolesPermissions,
+    unitRoles: unitRolesPermissionList,
+    generalRoles: generalRolesPermissionList,
   } satisfies UserT;
 }
 describe("hasPermission", () => {

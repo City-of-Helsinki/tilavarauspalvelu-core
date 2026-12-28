@@ -42,12 +42,12 @@ type UserNode = CurrentUserQuery["currentUser"];
 
 function hasUnitPermission(permission: UserPermissionChoice, unitPk: number, user: NonNullable<UserNode>): boolean {
   for (const role of user.unitRoles) {
-    const perms = role.permissions.map((x) => x);
-    if (!perms.some((x) => x === permission)) {
+    const permList = role.permissions.map((x) => x);
+    if (!permList.some((x) => x === permission)) {
       continue;
     }
-    const unitPksInGroups = role.unitGroups.flatMap((x) => x.units.map((y) => y.pk));
-    if (unitPksInGroups.some((x) => x === unitPk)) {
+    const unitPksInGroupList = role.unitGroups.flatMap((x) => x.units.map((y) => y.pk));
+    if (unitPksInGroupList.some((x) => x === unitPk)) {
       return true;
     }
 
@@ -60,8 +60,8 @@ function hasUnitPermission(permission: UserPermissionChoice, unitPk: number, use
 }
 
 function hasGeneralPermission(permission: UserPermissionChoice, user: NonNullable<UserNode>): boolean {
-  const roles = user.generalRoles;
-  return roles.some((x) => x.permissions.some((y) => y === permission));
+  const roleList = user.generalRoles;
+  return roleList.some((x) => x.permissions.some((y) => y === permission));
 }
 
 /// Check if the user has a specific permission in any of their roles

@@ -105,19 +105,19 @@ export function ReservationsDataLoader(): React.ReactElement {
 
   const currData = data ?? previousData;
 
-  const reservations = filterNonNullable(currData?.reservations?.edges.map((edge) => edge?.node));
+  const reservationList = filterNonNullable(currData?.reservations?.edges.map((edge) => edge?.node));
   const totalCount = currData?.reservations?.totalCount;
 
-  if (loading && reservations.length === 0) {
+  if (loading && reservationList.length === 0) {
     return <CenterSpinner />;
   }
 
   return (
     <>
-      <ReservationsTable reservations={reservations} sort={sort} sortChanged={onSortChanged} isLoading={loading} />
+      <ReservationsTable reservations={reservationList} sort={sort} sortChanged={onSortChanged} isLoading={loading} />
       <More
         totalCount={totalCount ?? 0}
-        count={reservations.length}
+        count={reservationList.length}
         pageInfo={data?.reservations?.pageInfo}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />

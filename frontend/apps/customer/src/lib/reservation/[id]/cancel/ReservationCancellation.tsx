@@ -115,7 +115,7 @@ function ApplicationInfoCard({ reservation }: Readonly<{ reservation: Reservatio
 
   const { dayOfWeek, time, date } = applicationReservationDateTime({ t, reservation, trailingMinutes: true });
 
-  const icons = [
+  const iconList = [
     {
       key: "time",
       icon: <IconClock aria-hidden="true" />,
@@ -129,7 +129,7 @@ function ApplicationInfoCard({ reservation }: Readonly<{ reservation: Reservatio
   ];
 
   const text = `${formatDate(date)} - ${dayOfWeek}`;
-  return <ApplicationInfo heading={name ?? ""} text={text} variant="vertical" infos={icons} />;
+  return <ApplicationInfo heading={name ?? ""} text={text} variant="vertical" infos={iconList} />;
 }
 
 function isPartOfApplication(reservation: Pick<ReservationCancellationFragment, "reservationSeries">): boolean {

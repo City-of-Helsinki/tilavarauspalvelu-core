@@ -92,7 +92,7 @@ export function SortingComponent() {
   const { t, i18n } = useTranslation();
   const language = getLocalizationLang(i18n.language);
 
-  const sortingOptions = SORTING_OPTIONS.map((option) => ({
+  const sortingOptionList = SORTING_OPTIONS.map((option) => ({
     label: t(option.label),
     value: option.value,
   })).map((option) => convertOptionToHDS(option));
@@ -127,7 +127,7 @@ export function SortingComponent() {
       await handleOrderChange("asc");
     }
   };
-  const sortValue = sortingOptions.find((option) => option.value === value)?.value;
+  const sortValue = sortingOptionList.find((option) => option.value === value)?.value;
 
   return (
     <Wrapper>
@@ -156,7 +156,7 @@ export function SortingComponent() {
           label: t("searchResultList:sortButtonLabel"),
           language,
         }}
-        options={sortingOptions}
+        options={sortingOptionList}
         onChange={handleSelect}
         value={sortValue}
       />

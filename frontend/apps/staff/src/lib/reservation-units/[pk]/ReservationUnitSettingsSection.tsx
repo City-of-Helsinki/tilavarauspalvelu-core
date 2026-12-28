@@ -61,14 +61,14 @@ function ActivationGroup<T extends FieldValues>({
   );
 }
 
-const bufferTimeOptions = [
+const bufferTimeOptionList = [
   { value: 900, label: "15 minuuttia" },
   { value: 1800, label: "30 minuuttia" },
   { value: 3600, label: "60 minuuttia" },
   { value: 5400, label: "90 minuuttia" },
 ];
 
-const reservationsMaxDaysBeforeOptions = [
+const reservationsMaxDaysBeforeOptionList = [
   { value: 14, label: "2 vko" },
   { value: 30, label: "1 kk" },
   { value: 60, label: "2 kk" },
@@ -80,7 +80,7 @@ const reservationsMaxDaysBeforeOptions = [
 
 export function ReservationUnitSettingsSection({
   form,
-  cancellationRuleOptions,
+  cancellationRuleOptions: cancellationRuleOptionList,
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   cancellationRuleOptions: Array<{ value: number; label: string }>;
@@ -89,19 +89,19 @@ export function ReservationUnitSettingsSection({
   const { control, watch, formState } = form;
   const { errors } = formState;
 
-  const reservationStartIntervalOptions = Object.values(ReservationStartInterval).map((choice) => ({
+  const reservationStartIntervalOptionList = Object.values(ReservationStartInterval).map((choice) => ({
     value: choice,
     label: t(`translation:reservationStartInterval.${choice}`),
   }));
 
-  const authenticationOptions = Object.values(AuthenticationType).map((choice) => ({
+  const authenticationOptionList = Object.values(AuthenticationType).map((choice) => ({
     value: choice,
     label: t(`translation:authentication.${choice}`),
   }));
 
   const isDirect = watch("reservationKind") === "DIRECT" || watch("reservationKind") === "DIRECT_AND_SEASON";
 
-  const formOptions = sort(
+  const formOptionList = sort(
     Object.values(ReservationFormType).map((choice) => ({
       value: choice,
       label: t(`translation:reservationForm.${choice}`),
@@ -121,8 +121,8 @@ export function ReservationUnitSettingsSection({
     errors.maxReservationDuration != null ||
     errors.minReservationDuration != null;
 
-  const durationOptions = [
-    ...bufferTimeOptions,
+  const durationOptionList = [
+    ...bufferTimeOptionList,
     ...Array.from({ length: (23 - 2) * 2 + 1 })
       .map((_v, i) => 3600 * 2 + i * 1800)
       .map((v) => ({
@@ -232,7 +232,7 @@ export function ReservationUnitSettingsSection({
             <ControlledSelect
               control={control}
               name="minReservationDuration"
-              options={durationOptions}
+              options={durationOptionList}
               style={{ gridColumnStart: "1" }}
               required
               label={t("reservationUnitEditor:label.minReservationDuration")}
@@ -243,7 +243,7 @@ export function ReservationUnitSettingsSection({
               control={control}
               name="maxReservationDuration"
               required
-              options={durationOptions}
+              options={durationOptionList}
               label={t("reservationUnitEditor:label.maxReservationDuration")}
               error={getTranslatedError(t, errors.maxReservationDuration?.message)}
               tooltip={t("reservationUnitEditor:tooltip.maxReservationDuration")}
@@ -251,7 +251,7 @@ export function ReservationUnitSettingsSection({
             <ControlledSelect
               control={control}
               name="reservationsMaxDaysBefore"
-              options={reservationsMaxDaysBeforeOptions}
+              options={reservationsMaxDaysBeforeOptionList}
               required
               label={t("reservationUnitEditor:label.reservationsMaxDaysBefore")}
               error={getTranslatedError(t, errors.reservationsMaxDaysBefore?.message)}
@@ -269,7 +269,7 @@ export function ReservationUnitSettingsSection({
         <ControlledSelect
           control={control}
           name="reservationStartInterval"
-          options={reservationStartIntervalOptions}
+          options={reservationStartIntervalOptionList}
           required
           error={getTranslatedError(t, errors.reservationStartInterval?.message)}
           label={t("reservationUnitEditor:label.reservationStartInterval")}
@@ -298,7 +298,7 @@ export function ReservationUnitSettingsSection({
                   <ControlledSelect
                     control={control}
                     name="bufferTimeBefore"
-                    options={bufferTimeOptions}
+                    options={bufferTimeOptionList}
                     label={t("reservationUnitEditor:bufferTimeBeforeDuration")}
                   />
                 </ActivationGroup>
@@ -311,7 +311,7 @@ export function ReservationUnitSettingsSection({
                     control={control}
                     name="bufferTimeAfter"
                     label={t("reservationUnitEditor:bufferTimeAfterDuration")}
-                    options={bufferTimeOptions}
+                    options={bufferTimeOptionList}
                   />
                 </ActivationGroup>
               </>
@@ -330,7 +330,7 @@ export function ReservationUnitSettingsSection({
           >
             <SpecializedRadioGroup
               name="cancellationRule"
-              options={cancellationRuleOptions}
+              options={cancellationRuleOptionList}
               control={control}
               noLabel
               noTooltip
@@ -344,7 +344,7 @@ export function ReservationUnitSettingsSection({
               control={control}
               name="reservationForm"
               required
-              options={formOptions}
+              options={formOptionList}
               label={t("reservationUnitEditor:label.reservationForm")}
               error={getTranslatedError(t, errors.reservationForm?.message)}
               tooltip={t("reservationUnitEditor:tooltip.reservationForm")}
@@ -353,7 +353,7 @@ export function ReservationUnitSettingsSection({
               control={control}
               name="authentication"
               required
-              options={authenticationOptions}
+              options={authenticationOptionList}
               label={t("reservationUnitEditor:authenticationLabel")}
               tooltip={t("reservationUnitEditor:tooltip.authentication")}
             />

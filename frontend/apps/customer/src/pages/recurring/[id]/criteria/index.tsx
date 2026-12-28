@@ -56,7 +56,7 @@ function Criteria({ applicationRound }: CriteriaProps): React.ReactElement | nul
   const lang = getLocalizationLang(i18n.language);
   const name = getTranslation(applicationRound, "name", lang);
 
-  const routes = [
+  const routeList = [
     {
       slug: seasonalPrefix,
       title: t("breadcrumb:recurring"),
@@ -76,7 +76,7 @@ function Criteria({ applicationRound }: CriteriaProps): React.ReactElement | nul
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ContentWrapper>
         <Flex $gap="none">
           <H1 $marginTop="none">{title}</H1>

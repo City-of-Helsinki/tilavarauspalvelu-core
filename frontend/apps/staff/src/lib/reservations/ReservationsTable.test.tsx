@@ -105,12 +105,14 @@ describe("ReservationsTable", () => {
 
   it("handles multiple reservations with different states", () => {
     const mockSortChanged = vi.fn();
-    const reservations = [
+    const reservationList = [
       createReservation({ pk: 1000, state: ReservationStateChoice.Confirmed }),
       createReservation({ pk: 1001, state: ReservationStateChoice.Cancelled }),
       createReservation({ pk: 1002, state: ReservationStateChoice.RequiresHandling }),
     ];
-    render(<ReservationsTable sort="pk" sortChanged={mockSortChanged} isLoading={false} reservations={reservations} />);
+    render(
+      <ReservationsTable sort="pk" sortChanged={mockSortChanged} isLoading={false} reservations={reservationList} />
+    );
 
     expect(screen.getByText("1000")).toBeInTheDocument();
     expect(screen.getByText("1001")).toBeInTheDocument();
@@ -128,7 +130,7 @@ describe("ReservationsTable", () => {
       />
     );
 
-    const dashCells = screen.getAllByText("-");
-    expect(dashCells.length).toBeGreaterThan(0);
+    const dashCellList = screen.getAllByText("-");
+    expect(dashCellList.length).toBeGreaterThan(0);
   });
 });

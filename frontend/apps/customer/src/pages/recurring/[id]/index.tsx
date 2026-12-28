@@ -91,10 +91,10 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
   const { data, isLoading, error, fetchMore, previousData } = query;
 
   const currData = data ?? previousData;
-  const reservationUnits = filterNonNullable(currData?.reservationUnits?.edges?.map((e) => e?.node));
+  const reservationUnitList = filterNonNullable(currData?.reservationUnits?.edges?.map((e) => e?.node));
   const pageInfo = currData?.reservationUnits?.pageInfo;
 
-  const routes = [
+  const routeList = [
     {
       slug: seasonalPrefix,
       title: t("breadcrumb:recurring"),
@@ -106,7 +106,7 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <div>
         <H1 $marginTop="none">{t("applicationRound:search.title")}</H1>
         <p>{t("applicationRound:search.subtitle")}</p>
@@ -118,7 +118,7 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
       ) : null}
       <SeasonalSearchForm options={options} isLoading={isLoading} handleSearch={onSearch} />
       <ListWithPagination
-        items={reservationUnits?.map((ru) => (
+        items={reservationUnitList?.map((ru) => (
           <RecurringCard
             selectReservationUnit={selectReservationUnit}
             containsReservationUnit={containsReservationUnit}

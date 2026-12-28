@@ -65,7 +65,7 @@ export default function MyUnitsPage({
 
   const recurringReservationUrl = getReservationSeriesUrl(unit.pk);
 
-  const reservationUnitOptions = unit.reservationUnits.map(({ pk, nameFi, isDraft }) => ({
+  const reservationUnitOptionList = unit.reservationUnits.map(({ pk, nameFi, isDraft }) => ({
     label: nameFi ?? "-",
     value: pk ?? 0,
     isDraft,
@@ -93,7 +93,7 @@ export default function MyUnitsPage({
       <CreateReservationModal
         start={new Date()}
         focusAfterCloseRef={createReservationBtnRef as React.RefObject<HTMLElement>}
-        reservationUnitOptions={reservationUnitOptions}
+        reservationUnitOptions={reservationUnitOptionList}
         onClose={() => setModalContent(null)}
       />
     );
@@ -105,7 +105,8 @@ export default function MyUnitsPage({
 
   const title = unit.nameFi ?? "-";
   const canCreateReservations =
-    hasPermission(user, UserPermissionChoice.CanCreateStaffReservations, unit.pk) && reservationUnitOptions.length > 0;
+    hasPermission(user, UserPermissionChoice.CanCreateStaffReservations, unit.pk) &&
+    reservationUnitOptionList.length > 0;
   const address = formatAddress(unit, "");
 
   return (
@@ -137,20 +138,20 @@ export default function MyUnitsPage({
           </Tabs.TabList>
           <TabPanel>
             <UnitReservations
-              reservationUnitOptions={reservationUnitOptions}
+              reservationUnitOptions={reservationUnitOptionList}
               unitPk={unit.pk ?? 0}
               canCreateReservations={canCreateReservations}
               tagOptions={options}
             />
           </TabPanel>
           <TabPanel>
-            <ReservationUnitCalendarView reservationUnitOptions={reservationUnitOptions} unitPk={unit.pk ?? 0} />
+            <ReservationUnitCalendarView reservationUnitOptions={reservationUnitOptionList} unitPk={unit.pk ?? 0} />
           </TabPanel>
         </Tabs>
       </TabWrapper>
       {isModalOpen && (
         <CreateReservationModal
-          reservationUnitOptions={reservationUnitOptions}
+          reservationUnitOptions={reservationUnitOptionList}
           focusAfterCloseRef={modalCloseRef as React.RefObject<HTMLElement>}
           start={addMinutes(selectedDate, timeOffset * 30)}
           onClose={async () => {

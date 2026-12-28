@@ -31,22 +31,22 @@ describe("Images", () => {
   });
 
   test("renders a carousel image per image using the large size and alt text", () => {
-    const images = [
+    const imageList = [
       createImage({ id: "1", largeUrl: "https://example.com/large-1.jpg" }),
       createImage({ id: "2", largeUrl: "https://example.com/large-2.jpg" }),
     ];
-    render(<Images images={images} contextName="Test Space" />);
+    render(<Images images={imageList} contextName="Test Space" />);
 
-    const carouselImages = screen.getAllByAltText(/common:imgAltForSpace/);
-    expect(carouselImages).toHaveLength(2);
-    expect(carouselImages[0]).toHaveAttribute("src", "https://example.com/large-1.jpg");
-    expect(carouselImages[1]).toHaveAttribute("src", "https://example.com/large-2.jpg");
+    const carouselImageList = screen.getAllByAltText(/common:imgAltForSpace/);
+    expect(carouselImageList).toHaveLength(2);
+    expect(carouselImageList[0]).toHaveAttribute("src", "https://example.com/large-1.jpg");
+    expect(carouselImageList[1]).toHaveAttribute("src", "https://example.com/large-2.jpg");
   });
 
   test("opens the modal with the clicked image shown at large size", async () => {
     const user = userEvent.setup();
-    const images = [createImage({ id: "1", largeUrl: "https://example.com/large-1.jpg" })];
-    render(<Images images={images} contextName="Test Space" />);
+    const imageList = [createImage({ id: "1", largeUrl: "https://example.com/large-1.jpg" })];
+    render(<Images images={imageList} contextName="Test Space" />);
 
     await user.click(screen.getByAltText(/common:imgAltForSpace.*#1/));
 
@@ -57,8 +57,8 @@ describe("Images", () => {
 
   test("opens the modal when pressing Enter on a carousel image", async () => {
     const user = userEvent.setup();
-    const images = [createImage({ id: "1" })];
-    render(<Images images={images} contextName="Test Space" />);
+    const imageList = [createImage({ id: "1" })];
+    render(<Images images={imageList} contextName="Test Space" />);
 
     const carouselImage = screen.getByAltText(/common:imgAltForSpace.*#1/);
     carouselImage.focus();
@@ -69,8 +69,8 @@ describe("Images", () => {
 
   test("does not open the modal when pressing a key other than Enter", async () => {
     const user = userEvent.setup();
-    const images = [createImage({ id: "1" })];
-    render(<Images images={images} contextName="Test Space" />);
+    const imageList = [createImage({ id: "1" })];
+    render(<Images images={imageList} contextName="Test Space" />);
 
     const carouselImage = screen.getByAltText(/common:imgAltForSpace.*#1/);
     carouselImage.focus();
@@ -81,7 +81,7 @@ describe("Images", () => {
 
   test("switches the large image when a thumbnail is clicked", async () => {
     const user = userEvent.setup();
-    const images = [
+    const imageList = [
       createImage({
         id: "1",
         largeUrl: "https://example.com/large-1.jpg",
@@ -93,28 +93,28 @@ describe("Images", () => {
         smallUrl: "https://example.com/small-2.jpg",
       }),
     ];
-    render(<Images images={images} contextName="Test Space" />);
+    render(<Images images={imageList} contextName="Test Space" />);
 
     await user.click(screen.getByAltText(/common:imgAltForSpace.*#1/));
     const dialog = screen.getByRole("dialog");
     // buttons: [close, thumbnail-1, thumbnail-2]
-    const buttons = within(dialog).getAllByRole("button");
-    expect(buttons.length).toBeGreaterThan(2);
-    const secondThumbnailButton = buttons[2];
+    const buttonList = within(dialog).getAllByRole("button");
+    expect(buttonList.length).toBeGreaterThan(2);
+    const secondThumbnailButton = buttonList[2];
     if (!secondThumbnailButton) throw new Error("Second thumbnail button not found");
     await user.click(secondThumbnailButton);
 
-    const largeImages = within(dialog).getAllByAltText("common:imgAltForSpace");
-    expect(largeImages.length).toBeGreaterThan(0);
-    const largeImage = largeImages[0];
+    const largeImageList = within(dialog).getAllByAltText("common:imgAltForSpace");
+    expect(largeImageList.length).toBeGreaterThan(0);
+    const largeImage = largeImageList[0];
     if (!largeImage) throw new Error("Large image not found");
     expect(largeImage).toHaveAttribute("src", "https://example.com/large-2.jpg");
   });
 
   test("closes the modal when the close button is clicked", async () => {
     const user = userEvent.setup();
-    const images = [createImage({ id: "1" })];
-    render(<Images images={images} contextName="Test Space" />);
+    const imageList = [createImage({ id: "1" })];
+    render(<Images images={imageList} contextName="Test Space" />);
 
     await user.click(screen.getByAltText(/common:imgAltForSpace.*#1/));
     expect(screen.getByRole("dialog")).toBeInTheDocument();

@@ -77,11 +77,11 @@ export function WeekdaysSelector({ label, value = [], disabled = false, onChange
 
   const handleDayToggle = (day: Weekday) => {
     if (value.includes(day)) {
-      const vals = value.filter((d) => d !== day);
-      onChange(vals);
+      const valList = value.filter((d) => d !== day);
+      onChange(valList);
     } else {
-      const vals = [...value, day];
-      onChange(vals);
+      const valList = [...value, day];
+      onChange(valList);
     }
   };
 

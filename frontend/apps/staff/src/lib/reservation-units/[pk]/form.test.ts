@@ -465,10 +465,10 @@ describe("ReservationUnitEditSchema", () => {
     const base = createValidFormValues();
     const values = { ...base, pricings: base.pricings.map((pricing) => ({ ...pricing, price, isPaid })) };
     const result = ReservationUnitEditSchema.safeParse(values);
-    const messages = (result.error?.issues ?? [])
+    const messageList = (result.error?.issues ?? [])
       .filter((i) => i.path.join(".") === "pricings.0.price")
       .map((i) => i.message);
-    expect(messages).toEqual(expected);
+    expect(messageList).toEqual(expected);
   });
 
   it("does not check a hidden future price", () => {
@@ -481,10 +481,10 @@ describe("ReservationUnitEditSchema", () => {
     };
     const result = ReservationUnitEditSchema.safeParse(values);
     const futureIndex = values.pricings.findIndex((p) => p.isFuture);
-    const messages = (result.error?.issues ?? [])
+    const messageList = (result.error?.issues ?? [])
       .filter((i) => i.path.join(".") === `pricings.${futureIndex}.price`)
       .map((i) => i.message);
-    expect(messages).toEqual([]);
+    expect(messageList).toEqual([]);
   });
 
   it.for([
@@ -495,8 +495,8 @@ describe("ReservationUnitEditSchema", () => {
     { field: "maxReservationsPerUser", values: { maxReservationsPerUser: 2.5 } },
   ])("refuses a decimal number in $field", ({ field, values }) => {
     const result = ReservationUnitEditSchema.safeParse(createValidFormValues(values));
-    const messages = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
-    expect(messages).toEqual(["integer"]);
+    const messageList = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
+    expect(messageList).toEqual(["integer"]);
   });
 
   it.for([
@@ -504,8 +504,8 @@ describe("ReservationUnitEditSchema", () => {
     { field: "minPersons", values: { minPersons: -1 } },
   ])("refuses a negative number in $field with a translation key", ({ field, values }) => {
     const result = ReservationUnitEditSchema.safeParse(createValidFormValues(values));
-    const messages = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
-    expect(messages).toEqual(["Number must be greater than or equal to 0"]);
+    const messageList = (result.error?.issues ?? []).filter((i) => i.path.join(".") === field).map((i) => i.message);
+    expect(messageList).toEqual(["Number must be greater than or equal to 0"]);
   });
 
   it("skips most validation while the reservation unit is still a draft", () => {
@@ -531,8 +531,8 @@ describe("ReservationUnitEditSchema", () => {
     const result = ReservationUnitEditSchema.safeParse(values);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toEqual(
+      const pathList = result.error.issues.map((i) => i.path.join("."));
+      expect(pathList).toEqual(
         expect.arrayContaining(["nameEn", "nameSv", "spaces", "reservationUnitType", "accessTypes"])
       );
     }
@@ -547,9 +547,9 @@ describe("ReservationUnitEditSchema", () => {
     const result = ReservationUnitEditSchema.safeParse(values);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toContain("minReservationDuration");
-      expect(paths).toContain("maxReservationDuration");
+      const pathList = result.error.issues.map((i) => i.path.join("."));
+      expect(pathList).toContain("minReservationDuration");
+      expect(pathList).toContain("maxReservationDuration");
     }
   });
 
@@ -559,8 +559,8 @@ describe("ReservationUnitEditSchema", () => {
     const result = ReservationUnitEditSchema.safeParse(values);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toEqual(expect.arrayContaining(["pricings.0.taxLevel", "pricings.0.priceUnit", "paymentType"]));
+      const pathList = result.error.issues.map((i) => i.path.join("."));
+      expect(pathList).toEqual(expect.arrayContaining(["pricings.0.taxLevel", "pricings.0.priceUnit", "paymentType"]));
     }
   });
 
@@ -637,8 +637,13 @@ describe("ReservationUnitEditSchema", () => {
 
   it("does not require the payment type for a paid future price that is not shown", () => {
     // The current price is free, and the future price is paid with a discount
-    const { pricings } = convertReservationUnit(createPricingQueryData());
-    const values = createValidFormValues({ pricings, hasFuturePricing: false, paymentType: null, pricingTerms: null });
+    const { pricings: pricingList } = convertReservationUnit(createPricingQueryData());
+    const values = createValidFormValues({
+      pricings: pricingList,
+      hasFuturePricing: false,
+      paymentType: null,
+      pricingTerms: null,
+    });
     values.pricings[0] = { ...at(values.pricings, 0), isPaid: false, price: 0, canApplyForDiscount: false };
     expect(ReservationUnitEditSchema.safeParse(values).success).toBe(true);
   });
@@ -695,8 +700,8 @@ describe("ReservationUnitEditSchema", () => {
     const result = ReservationUnitEditSchema.safeParse(values);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toContain("pricings.0.materialPriceDescriptionFi");
+      const pathList = result.error.issues.map((i) => i.path.join("."));
+      expect(pathList).toContain("pricings.0.materialPriceDescriptionFi");
     }
   });
 
@@ -721,9 +726,9 @@ describe("ReservationUnitEditSchema", () => {
     const result = ReservationUnitEditSchema.safeParse(values);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toContain("accessTypes.1.beginDate");
-      expect(paths).toContain("accessTypes.2.beginDate");
+      const pathList = result.error.issues.map((i) => i.path.join("."));
+      expect(pathList).toContain("accessTypes.1.beginDate");
+      expect(pathList).toContain("accessTypes.2.beginDate");
     }
   });
 
@@ -740,9 +745,9 @@ describe("ReservationUnitEditSchema", () => {
     const result = ReservationUnitEditSchema.safeParse(values);
     expect(result.success).toBe(false);
     if (!result.success) {
-      const paths = result.error.issues.map((i) => i.path.join("."));
-      expect(paths).toContain("seasons.0.reservableTimes.0.begin");
-      expect(paths).toContain("seasons.0.reservableTimes.1.begin");
+      const pathList = result.error.issues.map((i) => i.path.join("."));
+      expect(pathList).toContain("seasons.0.reservableTimes.0.begin");
+      expect(pathList).toContain("seasons.0.reservableTimes.1.begin");
     }
   });
 

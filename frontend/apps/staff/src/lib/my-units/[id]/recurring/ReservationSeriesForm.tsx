@@ -39,8 +39,11 @@ const InnerTextInput = styled(TextInput)`
 
 const TRANS_PREFIX = "myUnits:ReservationSeriesForm";
 
-function filterOutRemovedReservations(items: NewReservationListItem[], removedReservations: NewReservationListItem[]) {
-  return items.filter((x) => !removedReservations.some((y) => isReservationEq(x, y)));
+function filterOutRemovedReservations(
+  itemList: NewReservationListItem[],
+  removedReservationList: NewReservationListItem[]
+) {
+  return itemList.filter((x) => !removedReservationList.some((y) => isReservationEq(x, y)));
 }
 
 type ReservationSeriesFormWrapperProps = Readonly<{
@@ -50,7 +53,10 @@ type ReservationSeriesFormWrapperProps = Readonly<{
 
 /// Wrap the form in a reservation unit selector.
 /// The schema needs the reservation start interval of the reservation unit.
-function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: ReservationSeriesFormWrapperProps) {
+function ReservationSeriesFormWrapper({
+  reservationUnitOptions: reservationUnitOptionList,
+  unitPk,
+}: ReservationSeriesFormWrapperProps) {
   const { t } = useTranslation();
   const params = useSearchParams();
   const reservationUnitPk = toNumber(params.get("reservationUnit"));
@@ -60,7 +66,7 @@ function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: Reserv
     skip: !isValid,
   });
 
-  if (reservationUnitOptions.length === 0) {
+  if (reservationUnitOptionList.length === 0) {
     return <Notification type="alert">{t("unit:noReservationUnits")}</Notification>;
   }
 
@@ -70,7 +76,7 @@ function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: Reserv
     <>
       <AutoGrid>
         <Element $start>
-          <SelectFilter name="reservationUnit" sort options={reservationUnitOptions} />
+          <SelectFilter name="reservationUnit" sort options={reservationUnitOptionList} />
         </Element>
       </AutoGrid>
       <ReservationSeriesForm reservationUnit={reservationUnit} unitPk={unitPk} />
@@ -122,14 +128,14 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
     formState: { errors, isSubmitting },
   } = form;
 
-  const repeatPatternOptions = [
+  const repeatPatternOptionList = [
     { value: "weekly", label: t("common:weekly") },
     { value: "biweekly", label: t("common:biweekly") },
   ] as const;
 
   const mutate = useCreateReservationSeries();
 
-  const [removedReservations, setRemovedReservations] = useState<NewReservationListItem[]>([]);
+  const [removedReservationList, setRemovedReservationList] = useState<NewReservationListItem[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const values = useWatch({ control });
@@ -137,7 +143,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
   const endTime = useWatch({ control, name: "endTime" });
   const startDate = useWatch({ control, name: "startingDate" });
   const endDate = useWatch({ control, name: "endingDate" });
-  const repeatOnDays = useWatch({ control, name: "repeatOnDays" });
+  const repeatOnDayList = useWatch({ control, name: "repeatOnDays" });
   const repeatPattern = useWatch({ control, name: "repeatPattern" });
   const startingDate = useWatch({ control, name: "startingDate" });
   const endingDate = useWatch({ control, name: "endingDate" });
@@ -145,24 +151,24 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
-    setRemovedReservations([]);
+    setRemovedReservationList([]);
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
     setLocalError(null);
   }, [startTime, endTime, reservationUnit]);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
     setLocalError(null);
-  }, [startDate, endDate, repeatOnDays, repeatPattern]);
+  }, [startDate, endDate, repeatOnDayList, repeatPattern]);
 
   const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
 
-  const newReservations = useMultipleReservation({
+  const newReservationList = useMultipleReservation({
     values,
     reservationUnit,
   });
 
   const checkedReservations = useFilteredReservationList({
-    items: newReservations,
+    items: newReservationList,
     reservationUnitPk: reservationUnit?.pk ?? 0,
     begin: parseUIDate(startingDate) ?? new Date(),
     end: parseUIDate(endingDate) ?? new Date(),
@@ -177,11 +183,12 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
   const onSubmit = async ({ enableBufferTimeBefore, enableBufferTimeAfter, ...data }: ReservationSeriesFormValues) => {
     setLocalError(null);
 
-    const skipDates = [...removedReservations, ...checkedReservations.reservations.filter((x) => x.isOverlapping)].map(
-      (x) => x.date
-    );
+    const skipDateList = [
+      ...removedReservationList,
+      ...checkedReservations.reservations.filter((x) => x.isOverlapping),
+    ].map((x) => x.date);
 
-    if (checkedReservations.reservations.length - skipDates.length === 0) {
+    if (checkedReservations.reservations.length - skipDateList.length === 0) {
       errorToast({ text: t(translateError("noReservations")) });
       return;
     }
@@ -199,17 +206,17 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
     try {
       const recurringPk = await mutate({
         data,
-        skipDates,
+        skipDates: skipDateList,
         reservationUnitPk: reservationUnit.pk,
         buffers,
       });
 
       await router.push(getReservationSeriesUrl(unitPk, recurringPk, "completed"));
     } catch (err) {
-      const errs = getSeriesOverlapErrors(err);
-      if (errs.length > 0) {
-        const overlaps = errs.flatMap((x) => x.overlapping);
-        const count = overlaps.length;
+      const errList = getSeriesOverlapErrors(err);
+      if (errList.length > 0) {
+        const overlapList = errList.flatMap((x) => x.overlapping);
+        const count = overlapList.length;
         setLocalError(t("myUnits:ReservationSeriesForm.newOverlapError", { count }));
         document.querySelector("#create-recurring__reservations-list")?.scrollIntoView();
       } else {
@@ -224,7 +231,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
 
   const newReservationsToMake = filterOutRemovedReservations(
     checkedReservations.reservations,
-    removedReservations
+    removedReservationList
   ).filter((x) => !x.isOverlapping);
 
   const isDisabled = !isDirty || newReservationsToMake.length === 0;
@@ -258,11 +265,11 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
             <ControlledSelect
               name="repeatPattern"
               control={control}
-              defaultValue={repeatPatternOptions[0].value}
+              defaultValue={repeatPatternOptionList[0].value}
               disabled={reservationUnit == null}
               label={t(`${TRANS_PREFIX}.repeatPattern`)}
               placeholder={t("common:select")}
-              options={[...repeatPatternOptions]}
+              options={[...repeatPatternOptionList]}
               required
               error={translateError(errors.repeatPattern?.message)}
             />
@@ -314,8 +321,8 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
               </Strong>
               {localError && <Notification type="alert">{localError}</Notification>}
               <ReservationListEditor
-                setRemovedReservations={setRemovedReservations}
-                removedReservations={removedReservations}
+                setRemovedReservations={setRemovedReservationList}
+                removedReservations={removedReservationList}
                 items={checkedReservations}
               />
             </Element>

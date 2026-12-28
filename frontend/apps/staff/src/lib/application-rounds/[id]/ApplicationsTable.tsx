@@ -58,13 +58,13 @@ const getColConfig = (t: TFunction) =>
     {
       headerTKey: "application:headings.unit",
       key: "preferredUnitNameFi",
-      transform: ({ units }: ApplicationView) => {
-        const allUnits = units.map((u) => u.name).join(", ");
+      transform: ({ units: unitList }: ApplicationView) => {
+        const allUnits = unitList.map((u) => u.name).join(", ");
 
         return (
           <span title={allUnits}>
             {truncate(
-              units
+              unitList
                 .filter((_, i) => i < 2)
                 .map((u) => u.name)
                 .join(", "),
@@ -94,13 +94,13 @@ const getColConfig = (t: TFunction) =>
   }));
 
 function appMapper(app: ApplicationsTableElementFragment, t: TFunction): ApplicationView {
-  const applicationSections = (app.applicationSections ?? [])
+  const applicationSectionList = (app.applicationSections ?? [])
     .flatMap((ae) => ae?.reservationUnitOptions)
     .flatMap((eru) => ({
       ...eru?.reservationUnit?.unit,
       priority: eru?.preferredOrder ?? 0,
     }));
-  const units = orderBy(uniqBy(applicationSections, "pk"), "priority", "asc")
+  const unitList = orderBy(uniqBy(applicationSectionList, "pk"), "priority", "asc")
     .map(({ pk, nameFi }) => ({ pk, name: nameFi }))
     .filter((u): u is UnitType => u.pk != null && u.name != null);
 
@@ -129,7 +129,7 @@ function appMapper(app: ApplicationsTableElementFragment, t: TFunction): Applica
     sectionPk,
     applicantName,
     applicantType,
-    units,
+    units: unitList,
     name,
     status,
     applicationCount,
@@ -146,15 +146,15 @@ type ApplicationsTableProps = Readonly<{
 export function ApplicationsTable({
   sort,
   sortChanged: onSortChanged,
-  applications,
+  applications: applicationList,
   isLoading,
 }: ApplicationsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const cols = memoize(() => getColConfig(t))();
-  const rows = applications.map((app) => appMapper(app, t));
+  const colList = memoize(() => getColConfig(t))();
+  const rowList = applicationList.map((app) => appMapper(app, t));
 
-  if (rows.length === 0) {
+  if (rowList.length === 0) {
     const name = t("application:emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -166,8 +166,8 @@ export function ApplicationsTable({
       setSort={onSortChanged}
       indexKey="pk"
       isLoading={isLoading}
-      rows={rows}
-      cols={cols}
+      rows={rowList}
+      cols={colList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

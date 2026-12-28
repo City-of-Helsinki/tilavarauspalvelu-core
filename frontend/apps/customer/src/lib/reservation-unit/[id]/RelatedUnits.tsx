@@ -44,11 +44,11 @@ export function RelatedUnits({
     },
     skip: unitPk === 0,
   });
-  const relatedReservationUnits: RelatedUnitCardFieldsFragment[] = filterNonNullable(
+  const relatedReservationUnitList: RelatedUnitCardFieldsFragment[] = filterNonNullable(
     data?.reservationUnits?.edges?.map((n) => n?.node)
   ).filter((n) => n?.pk !== thisReservationUnitPk);
 
-  if (relatedReservationUnits.length === 0) {
+  if (relatedReservationUnitList.length === 0) {
     return null;
   }
 
@@ -65,7 +65,7 @@ export function RelatedUnits({
         cellSpacing={24}
         frameAriaLabel={t("reservationUnit:relatedReservationUnits")}
       >
-        {relatedReservationUnits.map((ru) => (
+        {relatedReservationUnitList.map((ru) => (
           <RelatedUnitCard key={ru.pk} reservationUnit={ru} />
         ))}
       </Carousel>
@@ -89,16 +89,16 @@ function RelatedUnitCard({
   const img = getMainImage(reservationUnit);
   const imgSrc = getImageSource(img, "medium");
 
-  const infos = [];
+  const infoList = [];
   if (reservationUnitTypeName) {
-    infos.push({
+    infoList.push({
       key: "reservationUnitType",
       icon: <IconHome />,
       value: reservationUnitTypeName,
     });
   }
   if (reservationUnit.maxPersons) {
-    infos.push({
+    infoList.push({
       key: "maxPersons",
       icon: <IconGroup />,
       value: t("reservationUnitCard:maxPersons", {
@@ -107,13 +107,13 @@ function RelatedUnitCard({
     });
   }
   if (unitPrice) {
-    infos.push({
+    infoList.push({
       key: "price",
       icon: <IconEuroSign aria-label={t("prices:reservationUnitPriceLabel")} aria-hidden="false" />,
       value: unitPrice,
     });
   }
-  const buttons = [
+  const buttonList = [
     <ButtonLikeLink href={getReservationUnitPath(reservationUnit.pk)} key={reservationUnit.pk ?? 0}>
       {t("common:show")}
       <IconArrowRight />
@@ -126,8 +126,8 @@ function RelatedUnitCard({
       key={reservationUnit.pk}
       heading={name ?? ""}
       text={unitName}
-      infos={infos}
-      buttons={buttons}
+      infos={infoList}
+      buttons={buttonList}
       imageSrc={imgSrc}
     />
   );

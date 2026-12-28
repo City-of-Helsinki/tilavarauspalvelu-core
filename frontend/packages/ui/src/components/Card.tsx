@@ -202,29 +202,29 @@ export function Card({
   link,
   imageSrc,
   imageAlt = "",
-  tags,
-  infos,
-  buttons,
+  tags: tagList,
+  infos: infoList,
+  buttons: buttonList,
   children,
   className,
   style,
   LinkComponent,
 }: CardProps): React.ReactElement {
-  const wrapperClasses = [`card--${variant ?? "default"}`];
+  const wrapperClassList = [`card--${variant ?? "default"}`];
   let itemCount = 1; // Texts are always present
-  if (imageSrc) wrapperClasses.push("card--with-image");
-  if (link) wrapperClasses.push("card--with-link");
-  if (tags) {
-    wrapperClasses.push("card--with-tags");
+  if (imageSrc) wrapperClassList.push("card--with-image");
+  if (link) wrapperClassList.push("card--with-link");
+  if (tagList) {
+    wrapperClassList.push("card--with-tags");
     itemCount++;
   }
-  if (infos) itemCount++;
-  if (buttons) itemCount++;
+  if (infoList) itemCount++;
+  if (buttonList) itemCount++;
 
   return (
     <Wrapper
       $bgColor={backgroundColor}
-      className={`${className} ${wrapperClasses.join(" ")}`}
+      className={`${className} ${wrapperClassList.join(" ")}`}
       style={style}
       data-testid={testId}
     >
@@ -249,9 +249,9 @@ export function Card({
           LinkComponent={LinkComponent}
         />
         {children && <ChildContainer>{children}</ChildContainer>}
-        {infos && <Infos infos={infos} />}
-        {tags && <Tags tags={tags} />}
-        {buttons && <Buttons buttons={buttons} />}
+        {infoList && <Infos infos={infoList} />}
+        {tagList && <Tags tags={tagList} />}
+        {buttonList && <Buttons buttons={buttonList} />}
       </CardContent>
     </Wrapper>
   );
@@ -403,9 +403,9 @@ function Texts({
   );
 }
 
-function Tags({ tags }: Readonly<{ tags?: React.ReactElement[] }>) {
-  if (!tags) return null;
-  return <TagContainer data-testid="card__tags">{tags}</TagContainer>;
+function Tags({ tags: tagList }: Readonly<{ tags?: React.ReactElement[] }>) {
+  if (!tagList) return null;
+  return <TagContainer data-testid="card__tags">{tagList}</TagContainer>;
 }
 
 const InfoItem = styled(Flex).attrs({
@@ -421,11 +421,11 @@ const InfoItem = styled(Flex).attrs({
   }
 `;
 
-function Infos({ infos }: Readonly<{ infos?: CardInfoItem[] }>) {
-  if (!infos) return null;
+function Infos({ infos: infoList }: Readonly<{ infos?: CardInfoItem[] }>) {
+  if (!infoList) return null;
   return (
     <InfoContainer>
-      {infos.map((info) => (
+      {infoList.map((info) => (
         <Info key={info.key} value={info.value} icon={info.icon} data-testid={info.testId} />
       ))}
     </InfoContainer>
@@ -441,7 +441,7 @@ function Info({ value, icon, ...rest }: Readonly<{ value: string; icon?: React.R
   );
 }
 
-function Buttons({ buttons }: Readonly<{ buttons?: React.ReactElement[] }>) {
-  if (!buttons) return null;
-  return <ButtonContainer>{buttons}</ButtonContainer>;
+function Buttons({ buttons: buttonList }: Readonly<{ buttons?: React.ReactElement[] }>) {
+  if (!buttonList) return null;
+  return <ButtonContainer>{buttonList}</ButtonContainer>;
 }

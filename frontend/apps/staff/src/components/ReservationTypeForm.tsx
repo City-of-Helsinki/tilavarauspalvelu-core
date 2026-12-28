@@ -43,7 +43,7 @@ function TypeSelect({ isDisabled }: Readonly<{ isDisabled?: boolean }>) {
     return <p>{t("reservationApplication:clientReservationCantBeChanged")}</p>;
   }
 
-  const allowedTypesChoices = ReservationTypes.filter(
+  const allowedTypesChoiceList = ReservationTypes.filter(
     (x) => x !== ReservationTypeChoice.Normal && x !== ReservationTypeChoice.Seasonal
   );
 
@@ -58,7 +58,7 @@ function TypeSelect({ isDisabled }: Readonly<{ isDisabled?: boolean }>) {
           label={t("reservationApplication:type")}
           errorText={errors.type?.message != null ? t(`reservationForm:errors.${errors.type?.message}`) : ""}
         >
-          {allowedTypesChoices.map((v) => (
+          {allowedTypesChoiceList.map((v) => (
             <RadioButton
               key={v}
               id={v}
@@ -95,11 +95,11 @@ export function ReservationTypeForm({
   } = useFormContext<CreateStaffReservationFormValues>();
   const type = useWatch({ control, name: "type" });
 
-  const { ageGroups, reservationPurposes } = useFilterOptions();
+  const { ageGroups: ageGroupList, reservationPurposes: reservationPurposeList } = useFilterOptions();
 
   const options: OptionsRecord = {
-    ageGroup: ageGroups,
-    purpose: reservationPurposes,
+    ageGroup: ageGroupList,
+    purpose: reservationPurposeList,
   };
 
   const showAuthWarning =

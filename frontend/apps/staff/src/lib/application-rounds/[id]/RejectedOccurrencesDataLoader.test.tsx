@@ -53,7 +53,7 @@ function createRejectedOccurrence(
 }
 
 function listMock(
-  rejectedOccurrences: RejectedOccurrencesTableElementFragment[],
+  rejectedOccurrenceList: RejectedOccurrencesTableElementFragment[],
   totalCount: number,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
@@ -64,7 +64,7 @@ function listMock(
       data: {
         rejectedOccurrences: {
           __typename: "RejectedOccurrenceNodeConnection",
-          edges: rejectedOccurrences.map((node) => ({
+          edges: rejectedOccurrenceList.map((node) => ({
             __typename: "RejectedOccurrenceNodeEdge",
             node,
           })),

@@ -20,14 +20,14 @@ type RejectedOccurrencesDataLoaderProps = Readonly<{
 
 export function RejectedOccurrencesDataLoader({
   applicationRoundPk,
-  unitOptions,
+  unitOptions: unitOptionList,
 }: RejectedOccurrencesDataLoaderProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [orderBy, handleSortChanged] = useSort(SORT_KEYS);
 
   const { textFilter, unitFilter, unitGroupFilter, reservationUnitFilter } = useGetFilterSearchParams({
-    unitOptions: unitOptions,
+    unitOptions: unitOptionList,
   });
 
   const { data, previousData, loading, fetchMore } = useRejectedOccurrencesQuery({
@@ -41,8 +41,8 @@ export function RejectedOccurrencesDataLoader({
       reservationUnit: reservationUnitFilter,
     },
     onError: (err: ApolloError) => {
-      const permErrors = getPermissionErrors(err);
-      if (permErrors.length > 0) {
+      const permErrorList = getPermissionErrors(err);
+      if (permErrorList.length > 0) {
         errorToast({ text: t("errors:noPermission") });
       } else {
         errorToast({ text: t("errors:errorFetchingData") });
@@ -58,7 +58,7 @@ export function RejectedOccurrencesDataLoader({
   }
 
   const totalCount = dataToUse?.rejectedOccurrences?.totalCount ?? 0;
-  const rejectedOccurrences = filterNonNullable(dataToUse?.rejectedOccurrences?.edges.map((edge) => edge?.node));
+  const rejectedOccurrenceList = filterNonNullable(dataToUse?.rejectedOccurrences?.edges.map((edge) => edge?.node));
 
   return (
     <>
@@ -68,14 +68,14 @@ export function RejectedOccurrencesDataLoader({
         </b>
       </span>
       <RejectedOccurrencesTable
-        rejectedOccurrences={rejectedOccurrences}
+        rejectedOccurrences={rejectedOccurrenceList}
         isLoading={loading}
         sort={orderBy}
         sortChanged={handleSortChanged}
       />
       <More
         totalCount={totalCount}
-        count={rejectedOccurrences.length}
+        count={rejectedOccurrenceList.length}
         pageInfo={dataToUse?.rejectedOccurrences?.pageInfo}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />

@@ -59,7 +59,7 @@ export function ApplicationFunnelWrapper({
   children,
 }: ApplicationFunnelWrapperProps): React.ReactElement {
   const { t } = useTranslation();
-  const routes = [
+  const routeList = [
     {
       slug: applicationsPrefix,
       title: t("breadcrumb:applications"),
@@ -75,7 +75,7 @@ export function ApplicationFunnelWrapper({
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ApplicationHead status={application.status} title={heading} />
       <ApplicationStepper application={application} offeredPriceOptionPkList={offeredPriceOptionPkList} />
       {subtitle && <StyledH2 $marginTop="none">{subtitle}</StyledH2>}

@@ -39,7 +39,7 @@ function createDummyReservationUnit(opt: ReservationUnitOption): ReservationUnit
 export function useUnitResources({
   begin,
   unitPk,
-  reservationUnitOptions, // Prefills the calendar before the data loads
+  reservationUnitOptions: reservationUnitOptionList, // Prefills the calendar before the data loads
   reservationUnitTypeFilter = [],
 }: UseUnitResourcesProps) {
   const { t } = useTranslation();
@@ -58,25 +58,25 @@ export function useUnitResources({
     },
   });
 
-  const { affectingReservations, unit } = data ?? previousData ?? {};
+  const { affectingReservations: affectingReservationList, unit } = data ?? previousData ?? {};
 
-  let reservationUnits =
-    unit?.reservationUnits ?? reservationUnitOptions.map((option) => createDummyReservationUnit(option));
+  let reservationUnitList =
+    unit?.reservationUnits ?? reservationUnitOptionList.map((option) => createDummyReservationUnit(option));
   if (reservationUnitTypeFilter?.length) {
-    reservationUnits = reservationUnits.filter(
+    reservationUnitList = reservationUnitList.filter(
       (ru) => ru.reservationUnitType?.pk != null && reservationUnitTypeFilter.includes(ru.reservationUnitType.pk)
     );
   }
 
-  const resources = reservationUnits.map((x) => {
-    const affecting = affectingReservations?.filter((y) => doesReservationAffectReservationUnit(y, x.pk ?? 0));
-    const events = filterNonNullable(affecting);
+  const resourceList = reservationUnitList.map((x) => {
+    const affecting = affectingReservationList?.filter((y) => doesReservationAffectReservationUnit(y, x.pk ?? 0));
+    const eventList = filterNonNullable(affecting);
 
     return {
       pk: x.pk ?? 0,
       title: x.nameFi ?? "",
       isDraft: x.isDraft,
-      events: events.map((y) => ({
+      events: eventList.map((y) => ({
         event: y,
         title: y.name ?? "",
         start: new Date(y.beginsAt),
@@ -90,7 +90,7 @@ export function useUnitResources({
     };
   });
 
-  return { loading, resources };
+  return { loading, resources: resourceList };
 }
 
 function doesReservationAffectReservationUnit(reservation: ReservationType, reservationUnitPk: number) {

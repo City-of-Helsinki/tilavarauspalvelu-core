@@ -80,8 +80,8 @@ function renderCard(
   );
 }
 
-function lastOrThrow<T>(items: ReadonlyArray<T>): T {
-  const last = items[items.length - 1];
+function lastOrThrow<T>(itemList: ReadonlyArray<T>): T {
+  const last = itemList[itemList.length - 1];
   if (last === undefined) {
     throw new Error("Expected at least one item");
   }
@@ -320,8 +320,8 @@ describe("AllocatedScheduleSection (via ApplicationSectionCard)", () => {
 
     expect(screen.getByText("Mine, Building")).toBeInTheDocument();
 
-    const radios = screen.getAllByRole("radio");
-    await user.click(lastOrThrow(radios));
+    const radioList = screen.getAllByRole("radio");
+    await user.click(lastOrThrow(radioList));
     expect(setFocusedAllocatedSlot).toHaveBeenCalled();
   });
 
@@ -330,8 +330,8 @@ describe("AllocatedScheduleSection (via ApplicationSectionCard)", () => {
     renderCard(sectionWithAllocatedSlot(), "allocated");
     const user = await expandDetails();
 
-    const radios = screen.getAllByRole("radio");
-    await user.click(lastOrThrow(radios));
+    const radioList = screen.getAllByRole("radio");
+    await user.click(lastOrThrow(radioList));
     expect(setFocusedAllocatedSlot).toHaveBeenCalledWith();
   });
 
@@ -348,7 +348,7 @@ describe("AllocatedScheduleSection (via ApplicationSectionCard)", () => {
     renderCard(section, "allocated");
     await expandDetails();
 
-    const radios = screen.getAllByRole("radio");
-    expect(lastOrThrow(radios)).toBeDisabled();
+    const radioList = screen.getAllByRole("radio");
+    expect(lastOrThrow(radioList)).toBeDisabled();
   });
 });

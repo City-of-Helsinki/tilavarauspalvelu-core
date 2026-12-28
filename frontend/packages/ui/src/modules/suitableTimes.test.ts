@@ -29,7 +29,7 @@ describe("toAvailability", () => {
   });
 
   test("keeps every reservable range of a day, without rounding", () => {
-    const openingHours: ReservableTimeSlots = [
+    const openingHourList: ReservableTimeSlots = [
       {
         weekday: Weekday.Thursday,
         isClosed: false,
@@ -40,27 +40,29 @@ describe("toAvailability", () => {
       },
     ];
 
-    expect(toAvailability(openingHours)).toEqual([
+    expect(toAvailability(openingHourList)).toEqual([
       { weekday: Weekday.Thursday, beginMinutes: 510, endMinutes: 660 },
       { weekday: Weekday.Thursday, beginMinutes: 855, endMinutes: 1065 },
     ]);
   });
 
   test("reads an end time of midnight as the end of the day", () => {
-    const openingHours: ReservableTimeSlots = [
+    const openingHourList: ReservableTimeSlots = [
       { weekday: Weekday.Monday, isClosed: false, reservableTimes: [{ begin: "07:00:00", end: "00:00:00" }] },
     ];
 
-    expect(toAvailability(openingHours)).toEqual([{ weekday: Weekday.Monday, beginMinutes: 420, endMinutes: 1440 }]);
+    expect(toAvailability(openingHourList)).toEqual([{ weekday: Weekday.Monday, beginMinutes: 420, endMinutes: 1440 }]);
   });
 
   test("drops closed days and null ranges", () => {
-    const openingHours: ReservableTimeSlots = [
+    const openingHourList: ReservableTimeSlots = [
       { weekday: Weekday.Sunday, isClosed: true, reservableTimes: [{ begin: "10:00:00", end: "12:00:00" }] },
       { weekday: Weekday.Saturday, isClosed: false, reservableTimes: [null, { begin: "10:00:00", end: "12:00:00" }] },
       { weekday: Weekday.Friday, isClosed: false, reservableTimes: [] },
     ];
-    expect(toAvailability(openingHours)).toEqual([{ weekday: Weekday.Saturday, beginMinutes: 600, endMinutes: 720 }]);
+    expect(toAvailability(openingHourList)).toEqual([
+      { weekday: Weekday.Saturday, beginMinutes: 600, endMinutes: 720 },
+    ]);
   });
 });
 
@@ -159,13 +161,13 @@ describe("findTooShortReasons", () => {
   const S = Priority.Secondary;
 
   test("tells a buffer next to a too short primary run from a run that is too short by itself", () => {
-    const runs = [
+    const runList = [
       { priority: P, beginMinutes: 600, endMinutes: 630 },
       { priority: S, beginMinutes: 630, endMinutes: 660 },
       { priority: S, beginMinutes: 700, endMinutes: 730 },
       { priority: P, beginMinutes: 800, endMinutes: 860 },
     ];
-    expect(findTooShortReasons(runs, HOUR)).toEqual(["tooShort", "nextToShortPrimary", "tooShort", null]);
+    expect(findTooShortReasons(runList, HOUR)).toEqual(["tooShort", "nextToShortPrimary", "tooShort", null]);
   });
 });
 
@@ -207,25 +209,25 @@ describe("hasTooShortTimes", () => {
 
   // Overlapping ranges are judged as the calendar and the time list show them. A later range replaces an earlier one.
   test("a later range that cuts an earlier one short makes it too short", () => {
-    const ranges = [
+    const rangeList = [
       range(Weekday.Monday, "10:00", "11:00", Priority.Primary),
       range(Weekday.Monday, "09:00", "10:30", Priority.Secondary),
     ];
     // Shown as secondary 09:00–10:30 and primary 10:30–11:00.
-    expect(listSuitableTimes(ranges).map(({ beginMinutes, endMinutes }) => [beginMinutes, endMinutes])).toEqual([
+    expect(listSuitableTimes(rangeList).map(({ beginMinutes, endMinutes }) => [beginMinutes, endMinutes])).toEqual([
       [540, 630],
       [630, 660],
     ]);
-    expect(hasTooShortTimes(ranges, HOUR)).toBe(true);
+    expect(hasTooShortTimes(rangeList, HOUR)).toBe(true);
   });
 
   test("a too short range hidden under a later one doesn't count", () => {
-    const ranges = [
+    const rangeList = [
       range(Weekday.Monday, "10:00", "10:30", Priority.Primary),
       range(Weekday.Monday, "09:00", "11:00", Priority.Secondary),
     ];
-    expect(listSuitableTimes(ranges)).toHaveLength(1);
-    expect(hasTooShortTimes(ranges, HOUR)).toBe(false);
+    expect(listSuitableTimes(rangeList)).toHaveLength(1);
+    expect(hasTooShortTimes(rangeList, HOUR)).toBe(false);
   });
 });
 

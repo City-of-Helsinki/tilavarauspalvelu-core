@@ -58,49 +58,49 @@ export function createOptionQueryMock({
   nCount?: number;
 } = {}): OptionsQuery {
   const pks = Array.from({ length: nCount }, (_, i) => i + 1);
-  const reservationPurposeOptions = pks.map((pk) => ({
+  const reservationPurposeOptionList = pks.map((pk) => ({
     value: pk,
     label: `Reservation Purpose ${pk}`,
   }));
-  const reservationUnitTypes = pks.map((pk) =>
+  const reservationUnitTypeList = pks.map((pk) =>
     createMockReservationUnitType({
       name: `Reservation Unit Type ${pk}`,
       pk,
     })
   );
-  const ageGroupOptions = pks.map((v) => ({
+  const ageGroupOptionList = pks.map((v) => ({
     pk: v,
     maximum: v,
     minimum: v,
   }));
 
-  const ageGroups = ageGroupOptions.map((val) => ({
+  const ageGroupList = ageGroupOptionList.map((val) => ({
     ...val,
     id: createNodeId("ReservationPurposeNode", val.pk),
   }));
 
-  const reservationPurposes = reservationPurposeOptions.map(({ value, label }) => ({
+  const reservationPurposeList = reservationPurposeOptionList.map(({ value, label }) => ({
     id: createNodeId("ReservationPurposeNode", value),
     pk: value,
     nameFi: label,
     nameSv: label,
     nameEn: label,
   }));
-  const units = Array.from({ length: nCount }, (_, i) => ({
+  const unitList = Array.from({ length: nCount }, (_, i) => ({
     id: createNodeId("UnitNode", i + 1),
     pk: i + 1,
     nameFi: `Unit ${i + 1} FI`,
     nameSv: `Unit ${i + 1} SV`,
     nameEn: `Unit ${i + 1} EN`,
   }));
-  const equipments = Array.from({ length: nCount }, (_, i) => ({
+  const equipmentList = Array.from({ length: nCount }, (_, i) => ({
     id: createNodeId("EquipmentNode", i + 1),
     pk: i + 1,
     nameFi: `Equipment ${i + 1} FI`,
     nameSv: `Equipment ${i + 1} SV`,
     nameEn: `Equipment ${i + 1} EN`,
   }));
-  const intendedUses = Array.from({ length: nCount }, (_, i) => ({
+  const intendedUseList = Array.from({ length: nCount }, (_, i) => ({
     id: createNodeId("PurposeNode", i + 1),
     pk: i + 1,
     nameFi: `Purpose ${i + 1} FI`,
@@ -110,19 +110,19 @@ export function createOptionQueryMock({
 
   return {
     reservationPurposes: {
-      edges: reservationPurposes.map((node) => ({ node })),
+      edges: reservationPurposeList.map((node) => ({ node })),
     },
     ageGroups: {
-      edges: ageGroups.map((node) => ({ node })),
+      edges: ageGroupList.map((node) => ({ node })),
     },
     reservationUnitTypes: {
-      edges: reservationUnitTypes.map((node) => ({ node })),
+      edges: reservationUnitTypeList.map((node) => ({ node })),
     },
     intendedUses: {
-      edges: intendedUses.map((node) => ({ node })),
+      edges: intendedUseList.map((node) => ({ node })),
     },
-    equipmentsAll: equipments,
-    unitsAll: units,
+    equipmentsAll: equipmentList,
+    unitsAll: unitList,
   };
 }
 

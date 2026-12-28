@@ -37,7 +37,7 @@ function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactEl
   const { t, i18n } = useTranslation();
   const { applicationSection } = props;
   const applicationPk = applicationSection?.application?.pk;
-  const routes = [
+  const routeList = [
     {
       slug: "/applications",
       title: t("breadcrumb:applications"),
@@ -116,7 +116,7 @@ function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactEl
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ReservationPageWrapper>
         <div>
           <H1 $marginTop="none">{title}</H1>
@@ -151,11 +151,11 @@ function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactEl
 
 function getNReservations(applicationSection: Readonly<ApplicationSectionCancelQuery["applicationSection"]>) {
   const opts = applicationSection?.reservationUnitOptions;
-  const allocatedSlots = opts?.flatMap((option) => option.allocatedTimeSlots);
-  const reservations = allocatedSlots?.flatMap((slot) =>
+  const allocatedSlotList = opts?.flatMap((option) => option.allocatedTimeSlots);
+  const reservationList = allocatedSlotList?.flatMap((slot) =>
     slot?.reservationSeries?.reservations.filter(isReservationCancellable)
   );
-  return reservations?.length ?? 0;
+  return reservationList?.length ?? 0;
 }
 
 const ApplicationInfo = styled(Card)`
@@ -172,13 +172,13 @@ function ApplicationSectionInfoCard({
 }>) {
   const name = applicationSection?.name;
   const opts = applicationSection?.reservationUnitOptions;
-  const reservationUnits = filterNonNullable(opts?.flatMap((option) => option?.reservationUnit));
+  const reservationUnitList = filterNonNullable(opts?.flatMap((option) => option?.reservationUnit));
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
-  const firstReservationUnit = reservationUnits.find(() => true);
-  const allocatedSlots = opts?.flatMap((option) => option.allocatedTimeSlots);
+  const firstReservationUnit = reservationUnitList.find(() => true);
+  const allocatedSlotList = opts?.flatMap((option) => option.allocatedTimeSlots);
 
-  const times = filterNonNullable(allocatedSlots).map((slot) => {
+  const timeList = filterNonNullable(allocatedSlotList).map((slot) => {
     const dayOfWeek = slot?.dayOfTheWeek;
     const dayOfWeekString = dayOfWeek ? t(`common:weekdayLongEnum.${dayOfWeek}`) : "";
     const { beginTime, endTime } = slot;
@@ -186,9 +186,9 @@ function ApplicationSectionInfoCard({
   });
 
   const reservationUnitName = firstReservationUnit != null ? getTranslation(firstReservationUnit, "name", lang) : "-";
-  const locationString = `${reservationUnitName}${reservationUnits.length > 1 ? ` +${reservationUnits.length - 1}` : ""}`;
+  const locationString = `${reservationUnitName}${reservationUnitList.length > 1 ? ` +${reservationUnitList.length - 1}` : ""}`;
 
-  const icons = [
+  const iconList = [
     {
       key: "reservationCount",
       icon: <IconCalendarEvent aria-hidden="true" />,
@@ -197,7 +197,7 @@ function ApplicationSectionInfoCard({
     {
       key: "times",
       icon: <IconClock aria-hidden="true" />,
-      value: times.join(", "),
+      value: timeList.join(", "),
     },
     {
       key: "location",
@@ -209,7 +209,7 @@ function ApplicationSectionInfoCard({
   const { reservationsBeginDate, reservationsEndDate } = applicationSection ?? {};
   const dateLabel = t("reservation:cancelSection.dateLabel");
   const text = `${dateLabel} ${formatDateRange(parseApiDate(reservationsBeginDate ?? ""), parseApiDate(reservationsEndDate ?? ""), { includeWeekday: false })}`;
-  return <ApplicationInfo heading={name ?? ""} text={text} variant="vertical" infos={icons} />;
+  return <ApplicationInfo heading={name ?? ""} text={text} variant="vertical" infos={iconList} />;
 }
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];

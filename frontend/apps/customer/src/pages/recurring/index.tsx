@@ -32,37 +32,39 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       orderBy: [ApplicationRoundOrderingChoices.PkAsc],
     },
   });
-  const applicationRounds = filterNonNullable(data?.applicationRounds?.edges.map((n) => n?.node));
+  const applicationRoundList = filterNonNullable(data?.applicationRounds?.edges.map((n) => n?.node));
 
-  const filteredApplicationRounds = applicationRounds.filter(
+  const filteredApplicationRoundList = applicationRoundList.filter(
     (applicationRound) =>
       new Date(applicationRound.publicDisplayBeginsAt) <= now && new Date(applicationRound.publicDisplayEndsAt) >= now
   );
 
   return {
     props: {
-      applicationRounds: filteredApplicationRounds,
+      applicationRounds: filteredApplicationRoundList,
       ...(await serverSideTranslations(locale ?? "fi")),
     },
   };
 }
 
-function RecurringLander({ applicationRounds }: Readonly<Pick<Props, "applicationRounds">>): React.ReactElement {
+function RecurringLander({
+  applicationRounds: applicationRoundList,
+}: Readonly<Pick<Props, "applicationRounds">>): React.ReactElement {
   const { t } = useTranslation();
 
-  const active = applicationRounds
+  const active = applicationRoundList
     .filter((x) => isActiveRound(x))
     .sort((a, b) => compTimeStrings(a.applicationPeriodEndsAt, b.applicationPeriodEndsAt));
 
-  const upcoming = applicationRounds
+  const upcoming = applicationRoundList
     .filter((x) => isFutureRound(x))
     .sort((a, b) => compTimeStrings(a.applicationPeriodBeginsAt, b.applicationPeriodBeginsAt));
 
-  const past = applicationRounds
+  const past = applicationRoundList
     .filter((x) => isPastRound(x))
     .sort((a, b) => compTimeStrings(a.applicationPeriodEndsAt, b.applicationPeriodEndsAt));
 
-  const routes = [
+  const routeList = [
     {
       title: t("breadcrumb:recurring"),
     },
@@ -70,7 +72,7 @@ function RecurringLander({ applicationRounds }: Readonly<Pick<Props, "applicatio
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <div>
         <H1 $marginTop="none">{t("recurringLander:heading")}</H1>
         <p>{t("recurringLander:subHeading")}</p>

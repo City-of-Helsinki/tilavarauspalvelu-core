@@ -281,10 +281,10 @@ describe("Tags should modify search params", () => {
     // check that we have one tag + the clear all button
     expect(tags.children).toHaveLength(3);
     expect(within(tags).getByText("common:clear")).toBeInTheDocument();
-    const tagBtns = within(tags).getAllByRole("button", {
+    const tagBtnList = within(tags).getAllByRole("button", {
       name: 'searchForm:removeFilter {"value":"intendedUses 1"}',
     });
-    const removeBtn = tagBtns[0];
+    const removeBtn = tagBtnList[0];
     if (!removeBtn) {
       throw new Error("No remove button found");
     }

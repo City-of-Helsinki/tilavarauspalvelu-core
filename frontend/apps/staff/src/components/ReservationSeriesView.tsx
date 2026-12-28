@@ -34,7 +34,12 @@ export function ReservationSeriesView({
   const { t } = useTranslation();
   const { setModalContent } = useModal();
   const { user } = useSession();
-  const { reservations, loading, refetch, reservationSeries } = useReservationSeries(reservationSeriesPk);
+  const {
+    reservations: reservationList,
+    loading,
+    refetch,
+    reservationSeries,
+  } = useReservationSeries(reservationSeriesPk);
 
   if (loading) {
     return <CenterSpinner />;
@@ -46,7 +51,7 @@ export function ReservationSeriesView({
     void onChange?.();
   };
 
-  const handleChange = (res: (typeof reservations)[0]) => {
+  const handleChange = (res: (typeof reservationList)[0]) => {
     setModalContent(
       <EditTimeModal reservation={res} onAccept={handleChangeSuccess} onClose={() => setModalContent(null)} />
     );
@@ -56,7 +61,7 @@ export function ReservationSeriesView({
     setModalContent(null);
   };
 
-  const handleRemove = (res: (typeof reservations)[0]) => {
+  const handleRemove = (res: (typeof reservationList)[0]) => {
     setModalContent(
       <DenyDialog
         reservation={res}
@@ -70,9 +75,9 @@ export function ReservationSeriesView({
     );
   };
 
-  const { rejectedOccurrences } = reservationSeries ?? {};
+  const { rejectedOccurrences: rejectedOccurrenceList } = reservationSeries ?? {};
   const rejected: NewReservationListItem[] =
-    rejectedOccurrences?.map((x) => {
+    rejectedOccurrenceList?.map((x) => {
       const startDate = new Date(x.beginDatetime);
       const endDate = new Date(x.endDatetime);
       return {
@@ -87,21 +92,21 @@ export function ReservationSeriesView({
 
   const unitPk = reservationToCopy?.reservationUnit?.unit?.pk;
   const hasManageAccess = hasPermission(user, UserPermissionChoice.CanManageReservations, unitPk);
-  const forDisplay: NewReservationListItem[] = reservations.map((x) => {
-    const buttons = [];
+  const forDisplay: NewReservationListItem[] = reservationList.map((x) => {
+    const buttonList = [];
     const startDate = new Date(x.beginsAt);
     const endDate = new Date(x.endsAt);
 
     if (hasManageAccess && onChange && isPossibleToEdit(x.state, endDate)) {
-      buttons.push(<ReservationListButton key="change" callback={() => handleChange(x)} type="change" t={t} />);
+      buttonList.push(<ReservationListButton key="change" callback={() => handleChange(x)} type="change" t={t} />);
     }
 
     const { pk } = x;
     if (onSelect && x.state === ReservationStateChoice.Confirmed && pk != null) {
-      buttons.push(<ReservationListButton key="show" callback={() => onSelect(pk)} type="show" t={t} />);
+      buttonList.push(<ReservationListButton key="show" callback={() => onSelect(pk)} type="show" t={t} />);
     }
     if (hasManageAccess && isPossibleToDeny(x.state, endDate)) {
-      buttons.push(<ReservationListButton key="deny" callback={() => handleRemove(x)} type="deny" t={t} />);
+      buttonList.push(<ReservationListButton key="deny" callback={() => handleRemove(x)} type="deny" t={t} />);
     }
 
     return {
@@ -110,16 +115,16 @@ export function ReservationSeriesView({
       endTime: formatTime(endDate),
       isRemoved: x.state === ReservationStateChoice.Denied,
       isCancelled: x.state === ReservationStateChoice.Cancelled,
-      buttons,
+      buttons: buttonList,
     };
   });
 
-  const items = [...forDisplay, ...rejected].sort((a, b) => a.date.getTime() - b.date.getTime());
+  const itemList = [...forDisplay, ...rejected].sort((a, b) => a.date.getTime() - b.date.getTime());
 
   return (
     <ReservationList
       header={t("reservation:SeriesView.Heading")}
-      items={items}
+      items={itemList}
       reservationToCopy={reservationToCopy}
       refetch={handleChangeSuccess}
     />

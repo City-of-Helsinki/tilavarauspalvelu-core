@@ -10,26 +10,26 @@ import type { UnitSpacesQuery } from "@gql/gql-types";
 type AllSpaces = NonNullable<UnitSpacesQuery["unit"]>["spaces"];
 type SpaceNode = AllSpaces[0];
 
-function recurse(parent: SpaceNode, spaces: SpaceNode[], depth: number, pad: string): SpaceNode[] {
+function recurse(parent: SpaceNode, spaceList: SpaceNode[], depth: number, pad: string): SpaceNode[] {
   const newParent = {
     ...parent,
     nameFi: "".padStart(depth, pad) + (parent.nameFi ?? "-"),
   };
 
-  const children = spaces.filter((e) => e.parent?.pk === parent.pk);
+  const children = spaceList.filter((e) => e.parent?.pk === parent.pk);
 
   if (children.length === 0) {
     return [newParent];
   }
-  const c = children.flatMap((space) => recurse(space, spaces, depth + 1, pad));
+  const c = children.flatMap((space) => recurse(space, spaceList, depth + 1, pad));
   return [newParent, ...c];
 }
 
 function spacesAsHierarchy(unit: UnitSpacesQuery["unit"] | undefined, paddingChar: string) {
-  const allSpaces = filterNonNullable(unit?.spaces);
+  const allSpaceList = filterNonNullable(unit?.spaces);
 
-  const roots = allSpaces.filter((e) => e.parent == null);
-  return roots.flatMap((rootSpace) => recurse(rootSpace, allSpaces, 0, paddingChar));
+  const rootList = allSpaceList.filter((e) => e.parent == null);
+  return rootList.flatMap((rootSpace) => recurse(rootSpace, allSpaceList, 0, paddingChar));
 }
 
 type ParentSelectorProps = Readonly<{
@@ -70,10 +70,10 @@ export function ParentSelector({
 
   const { t } = useTranslation();
 
-  const unitSpaces = spacesAsHierarchy(data?.unit, "\u2007");
+  const unitSpaceList = spacesAsHierarchy(data?.unit, "\u2007");
 
   // This only removes the direct children. A deeper hierarchy is not handled.
-  const opts = unitSpaces
+  const opts = unitSpaceList
     .filter((space) => selfPk == null || (space.pk !== selfPk && space.parent?.pk !== selfPk))
     .map((space) => ({
       label: space.nameFi != null && space.nameFi.length > 0 ? space.nameFi : "-",
@@ -82,7 +82,7 @@ export function ParentSelector({
 
   const options = noParentless ? opts : [...opts, parentLessOption(t)];
 
-  const hdsOptions = options.map((option) => convertOptionToHDS(option));
+  const hdsOptionList = options.map((option) => convertOptionToHDS(option));
   return (
     <Select
       id="parentSelector"
@@ -94,8 +94,8 @@ export function ParentSelector({
       }}
       disabled={options.length === 0}
       clearable={false}
-      options={hdsOptions}
-      value={hdsOptions.find((po) => toNumber(po.value) === value)?.value}
+      options={hdsOptionList}
+      value={hdsOptionList.find((po) => toNumber(po.value) === value)?.value}
       onChange={(selection) => {
         const selected = selection.find(() => true);
         if (selected) {

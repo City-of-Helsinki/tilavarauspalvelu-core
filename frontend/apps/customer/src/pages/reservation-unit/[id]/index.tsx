@@ -154,7 +154,7 @@ const StyledRelatedUnits = styled(RelatedUnits)`
 function ReservationUnit({
   reservationUnit,
   queryParams: { searchDuration, searchDate, searchTime },
-  mutationErrors,
+  mutationErrors: mutationErrorList,
 }: ReservationUnitWrappedProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
@@ -162,7 +162,7 @@ function ReservationUnit({
   useRemoveStoredReservation();
   const [isPricingTermsDialogOpen, setIsPricingTermsDialogOpen] = useState(false);
 
-  const durationOptions = getDurationOptions(reservationUnit, t);
+  const durationOptionList = getDurationOptions(reservationUnit, t);
 
   const minReservationDurationMinutes = getMinReservationDuration(reservationUnit);
   const maxReservationDurationMinutes = getMaxReservationDuration(reservationUnit);
@@ -176,7 +176,7 @@ function ReservationUnit({
       searchDuration ?? 0,
       minReservationDurationMinutes,
       maxReservationDurationMinutes,
-      durationOptions
+      durationOptionList
     ),
     time: searchTime ?? formatTime(defaultDate),
     isControlsVisible: false,
@@ -196,10 +196,10 @@ function ReservationUnit({
   const displayError = useDisplayError();
 
   useEffect(() => {
-    if (mutationErrors == null) {
+    if (mutationErrorList == null) {
       return;
     }
-    if (mutationErrors.length === 0) {
+    if (mutationErrorList.length === 0) {
       // The create failed without a GraphQL error, for example a network error on the server.
       // A client query can fail for the same reason and show a network error toast.
       // Use the same toast id, so the user sees only one toast.
@@ -209,30 +209,30 @@ function ReservationUnit({
       });
       return;
     }
-    const msgs = mutationErrors.map((e) => formatErrorMessage(t, e));
-    for (const text of msgs) {
+    const msgList = mutationErrorList.map((e) => formatErrorMessage(t, e));
+    for (const text of msgList) {
       errorToast({
         text,
       });
     }
-  }, [mutationErrors, t]);
+  }, [mutationErrorList, t]);
 
   // The post login create failed. Remove its query params, so a reload does not try to create it again.
   useEffect(() => {
     // An empty list is still a failed create. The error was not a GraphQL error, for example a network error.
-    if (mutationErrors == null || router.query.isPostLogin == null) {
+    if (mutationErrorList == null || router.query.isPostLogin == null) {
       return;
     }
     const { isPostLogin: _isPostLogin, begin: _begin, end: _end, ...query } = router.query;
     void router.replace({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false });
-  }, [mutationErrors, router]);
+  }, [mutationErrorList, router]);
 
   const focusDate = useMemo(() => {
     return createDateTime(dateValue, timeValue);
   }, [dateValue, timeValue]);
 
-  const activeApplicationRounds = reservationUnit.applicationRounds;
-  const { blockingReservations } = useBlockingReservations(reservationUnit.pk);
+  const activeApplicationRoundList = reservationUnit.applicationRounds;
+  const { blockingReservations: blockingReservationList } = useBlockingReservations(reservationUnit.pk);
 
   const submitReservation = async (data: PendingReservationFormType) => {
     if (reservationUnit.pk == null) {
@@ -241,9 +241,9 @@ function ReservationUnit({
     const slot = convertFormToFocustimeSlot({
       data,
       reservationUnit,
-      reservableTimes,
-      activeApplicationRounds,
-      blockingReservations,
+      reservableTimes: reservableTimeMap,
+      activeApplicationRounds: activeApplicationRoundList,
+      blockingReservations: blockingReservationList,
     });
     if (!slot.isReservable) {
       throw new Error("Reservation slot is not reservable");
@@ -258,7 +258,7 @@ function ReservationUnit({
     return awaitedMutation;
   };
 
-  const reservableTimes = useReservableTimes(reservationUnit);
+  const reservableTimeMap = useReservableTimes(reservationUnit);
 
   const focusSlot: FocusTimeSlot | { isReservable: false } = useMemo(() => {
     const data = {
@@ -270,18 +270,18 @@ function ReservationUnit({
     return convertFormToFocustimeSlot({
       data,
       reservationUnit,
-      reservableTimes,
-      activeApplicationRounds,
-      blockingReservations,
+      reservableTimes: reservableTimeMap,
+      activeApplicationRounds: activeApplicationRoundList,
+      blockingReservations: blockingReservationList,
     });
   }, [
     dateValue,
     durationValue,
     timeValue,
     reservationUnit,
-    reservableTimes,
-    activeApplicationRounds,
-    blockingReservations,
+    reservableTimeMap,
+    activeApplicationRoundList,
+    blockingReservationList,
   ]);
 
   const [createReservationMutation] = useCreateReservationMutation();
@@ -339,13 +339,13 @@ function ReservationUnit({
     message: t("reservationCalendar:errors.invalidReservationRedirect"),
   });
 
-  const { startingTimeOptions, nextAvailableTime } = useAvailableTimes({
+  const { startingTimeOptions: startingTimeOptionList, nextAvailableTime } = useAvailableTimes({
     date: focusDate,
     duration: durationValue,
-    reservableTimes,
+    reservableTimes: reservableTimeMap,
     reservationUnit,
-    activeApplicationRounds,
-    blockingReservations,
+    activeApplicationRounds: activeApplicationRoundList,
+    blockingReservations: blockingReservationList,
   });
 
   const subventionSuffix = useMemo(
@@ -375,8 +375,8 @@ function ReservationUnit({
             <QuickReservation
               reservationUnit={reservationUnit}
               reservationForm={reservationForm}
-              durationOptions={durationOptions}
-              startingTimeOptions={startingTimeOptions}
+              durationOptions={durationOptionList}
+              startingTimeOptions={startingTimeOptionList}
               nextAvailableTime={nextAvailableTime}
               focusSlot={focusSlot}
               submitReservation={submitReservation}
@@ -409,8 +409,8 @@ function ReservationUnit({
             <ReservationUnitCalendarSection
               reservationUnit={reservationUnit}
               reservationForm={reservationForm}
-              startingTimeOptions={startingTimeOptions}
-              blockingReservations={blockingReservations}
+              startingTimeOptions={startingTimeOptionList}
+              blockingReservations={blockingReservationList}
               loginAndSubmitButton={LoginAndSubmit}
               submitReservation={submitReservation}
               isQuotaReached={isQuotaReached}
@@ -437,14 +437,14 @@ function ReservationUnitWrapped(props: ReservationUnitWrappedProps) {
   const { reservationUnit } = props;
   const lang = getLocalizationLang(i18n.language);
   const reservationUnitName = getTranslation(reservationUnit, "name", lang);
-  const routes = [
+  const routeList = [
     { slug: getSingleSearchPath(), title: t("breadcrumb:searchSingle") },
     { title: reservationUnitName ?? "-" },
   ] as const;
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <ReservationUnit {...props} />
     </>
   );
@@ -465,7 +465,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const startTime = performance.now();
 
-  let mutationErrors: ApiError[] | null = null;
+  let mutationErrorList: ApiError[] | null = null;
 
   const beginsAt = ignoreMaybeArray(query.begin);
   const endsAt = ignoreMaybeArray(query.end);
@@ -497,7 +497,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       };
     } catch (err) {
       // Format errors so we can JSON.stringify them and toast them on client
-      mutationErrors = getApiErrors(err);
+      mutationErrorList = getApiErrors(err);
     }
   }
 
@@ -550,7 +550,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
         searchDate,
         searchTime,
       },
-      mutationErrors,
+      mutationErrors: mutationErrorList,
     },
   };
 }

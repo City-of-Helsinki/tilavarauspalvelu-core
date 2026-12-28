@@ -35,7 +35,7 @@ vi.mock("next/router", () => ({
 }));
 
 const options: OptionsListT = createOptionMock();
-const accessTypeOptions = Object.values(AccessType).map((value) => ({
+const accessTypeOptionList = Object.values(AccessType).map((value) => ({
   value,
   label: `access type ${value}`,
 }));
@@ -51,7 +51,7 @@ function customRender(): ReturnType<typeof render> {
 
 describe("SearchSingle read query params", () => {
   function selectFilterParamsForTest(
-    keys: Array<
+    keyList: Array<
       | "textSearch"
       | "startDate"
       | "endDate"
@@ -135,14 +135,14 @@ describe("SearchSingle read query params", () => {
         initiallyOpen: true,
       },
       accessTypes: {
-        value: accessTypeOptions[0]?.value ?? "",
-        tagText: `reservationUnit:accessTypes.${accessTypeOptions[0]?.value ?? ""}`,
-        formFieldText: `reservationUnit:accessTypes.${accessTypeOptions[0]?.value}`,
+        value: accessTypeOptionList[0]?.value ?? "",
+        tagText: `reservationUnit:accessTypes.${accessTypeOptionList[0]?.value ?? ""}`,
+        formFieldText: `reservationUnit:accessTypes.${accessTypeOptionList[0]?.value}`,
         initiallyOpen: true,
       },
     };
 
-    return keys.map((key) => {
+    return keyList.map((key) => {
       return { key, ...filterParams[key] };
     });
   }

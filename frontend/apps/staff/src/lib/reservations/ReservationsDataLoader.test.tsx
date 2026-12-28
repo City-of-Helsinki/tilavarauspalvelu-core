@@ -70,7 +70,7 @@ function createReservation(overrides: Partial<ReservationTableElementFragment> =
 }
 
 function listMock(
-  reservations: ReservationTableElementFragment[],
+  reservationList: ReservationTableElementFragment[],
   totalCount: number,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
@@ -81,7 +81,7 @@ function listMock(
       data: {
         reservations: {
           __typename: "ReservationNodeConnection",
-          edges: reservations.map((node) => ({ __typename: "ReservationNodeEdge", node })),
+          edges: reservationList.map((node) => ({ __typename: "ReservationNodeEdge", node })),
           pageInfo: { __typename: "PageInfo", endCursor: "cursor-1", hasNextPage },
           totalCount,
         },
@@ -155,7 +155,7 @@ describe("ReservationsDataLoader", () => {
 
   it("toggles the sort field for every sortable column when its header is clicked", async () => {
     const user = userEvent.setup();
-    const sortKeys = [
+    const sortKeyList = [
       "pk",
       "reservee_name",
       "reservation_unit_name_fi",
@@ -165,11 +165,11 @@ describe("ReservationsDataLoader", () => {
       "orderStatus",
       "state",
     ];
-    renderLoader(Array.from({ length: sortKeys.length + 2 }, () => listMock([createReservation()], 1)));
+    renderLoader(Array.from({ length: sortKeyList.length + 2 }, () => listMock([createReservation()], 1)));
 
     expect(await screen.findByText("1000")).toBeInTheDocument();
 
-    for (const key of sortKeys) {
+    for (const key of sortKeyList) {
       // eslint-disable-next-line no-await-in-loop
       await user.click(screen.getByTestId(`hds-table-sorting-header-${key}`));
     }

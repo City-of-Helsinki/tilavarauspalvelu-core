@@ -109,13 +109,13 @@ function ApplicationSectionInner({
   };
 
   // The search page uses minutes, this form uses seconds
-  const durationOptions = getDurationOptions(t).map((x) => ({
+  const durationOptionList = getDurationOptions(t).map((x) => ({
     label: x.label,
     value: x.value * 60,
   }));
 
   const lang = getLocalizationLang(i18n.language);
-  const purposesOptions = applicationRound.purposes.map((x) => ({
+  const purposesOptionList = applicationRound.purposes.map((x) => ({
     value: x.pk ?? 0,
     label: getTranslation(x, "name", lang),
   }));
@@ -150,7 +150,7 @@ function ApplicationSectionInner({
         />
         <ControlledSelect
           control={control}
-          options={purposesOptions}
+          options={purposesOptionList}
           name={`applicationSections.${index}.purpose`}
           label={t("application:Page1.purpose")}
           required
@@ -234,7 +234,7 @@ function ApplicationSectionInner({
         <ControlledSelect
           control={control}
           name={`applicationSections.${index}.minDuration`}
-          options={durationOptions}
+          options={durationOptionList}
           label={t("application:Page1.minDuration")}
           required
           error={getTranslatedError("minDuration")}
@@ -242,7 +242,7 @@ function ApplicationSectionInner({
         <ControlledSelect
           control={control}
           name={`applicationSections.${index}.maxDuration`}
-          options={durationOptions}
+          options={durationOptionList}
           label={t("application:Page1.maxDuration")}
           required
           error={getTranslatedError("maxDuration")}

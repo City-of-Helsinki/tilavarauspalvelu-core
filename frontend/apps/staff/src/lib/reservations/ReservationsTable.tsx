@@ -95,13 +95,13 @@ export function ReservationsTable({
   sort,
   sortChanged: onSortChanged,
   isLoading,
-  reservations,
+  reservations: reservationList,
 }: ReservationsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const cols = memoize(() => getColConfig(t))();
+  const colList = memoize(() => getColConfig(t))();
 
-  if (reservations.length === 0) {
+  if (reservationList.length === 0) {
     const name = t("reservation:emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -110,8 +110,8 @@ export function ReservationsTable({
     <CustomTable
       setSort={onSortChanged}
       indexKey="pk"
-      rows={reservations}
-      cols={cols}
+      rows={reservationList}
+      cols={colList}
       isLoading={isLoading}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}

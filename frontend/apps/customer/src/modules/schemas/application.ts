@@ -102,18 +102,18 @@ const ApplicationSectionPage2BaseSchema = z.object({
 /**
  * Add an issue for each problem with the times of a section, most important first: the form shows only the first
  * error of a field, so a time that can't be applied for at all must not be hidden behind the other errors.
- * @param openingHours of the section, or undefined to not check them
+ * @param openingHourList of the section, or undefined to not check them
  */
 function checkSuitableTimes(
   section: z.infer<typeof ApplicationSectionPage2BaseSchema>,
   ctx: z.RefinementCtx,
   path: ReadonlyArray<string | number>,
-  openingHours: ReservableTimeSlots | undefined
+  openingHourList: ReservableTimeSlots | undefined
 ): void {
   const addIssue = (message: string) =>
     ctx.addIssue({ code: "custom", path: [...path, "suitableTimeRanges"], message });
 
-  if (openingHours != null && !isInsideOpeningHours(section.suitableTimeRanges, openingHours)) {
+  if (openingHourList != null && !isInsideOpeningHours(section.suitableTimeRanges, openingHourList)) {
     addIssue(OUTSIDE_OPENING_HOURS_ERROR);
   }
   // No too short times allowed. A primary time must be long enough by itself, a secondary one can be a buffer that
@@ -144,7 +144,7 @@ export type ApplicationPage2FormValues = z.infer<typeof ApplicationPage2Schema>;
  * Page 2 with the times checked against the opening hours of each section, by section index.
  * A time can be applied for if any reservation unit of the section is open. The hours are not form values.
  */
-export function ApplicationPage2SchemaRefined(sectionsOpeningHours: ReadonlyArray<ReservableTimeSlots>) {
+export function ApplicationPage2SchemaRefined(sectionsOpeningHourList: ReadonlyArray<ReservableTimeSlots>) {
   // The section schema does not know the opening hours, so all checks of the times run here, in order.
   return z
     .object({
@@ -158,7 +158,7 @@ export function ApplicationPage2SchemaRefined(sectionsOpeningHours: ReadonlyArra
         for (const [i, section] of val.applicationSections.entries()) {
           const parsed = ApplicationSectionPage2BaseSchema.safeParse(section);
           if (parsed.success) {
-            checkSuitableTimes(parsed.data, ctx, ["applicationSections", i], sectionsOpeningHours[i]);
+            checkSuitableTimes(parsed.data, ctx, ["applicationSections", i], sectionsOpeningHourList[i]);
           }
         }
       },

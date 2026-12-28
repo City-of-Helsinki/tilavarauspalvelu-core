@@ -60,7 +60,7 @@ export function formatTimeRangeList(
   aes: Array<Pick<SuitableTimeRangeNode, "dayOfTheWeek" | "beginTime" | "endTime" | "priority">>,
   priority: Priority
 ): string {
-  const schedules = sort(
+  const scheduleList = sort(
     aes.filter((s) => s.priority === priority),
     (a, b) => {
       const d1 = convertWeekday(a.dayOfTheWeek);
@@ -76,7 +76,7 @@ export function formatTimeRangeList(
     }
   );
 
-  return filterNonNullable(schedules)
+  return filterNonNullable(scheduleList)
     .map((schedule) => formatSuitableTimeRange(t, schedule))
     .join(", ");
 }

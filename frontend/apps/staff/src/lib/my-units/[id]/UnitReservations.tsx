@@ -38,7 +38,7 @@ type UnitReservationsProps = Readonly<{
 
 function UnitReservationsInner({
   unitPk,
-  reservationUnitOptions,
+  reservationUnitOptions: reservationUnitOptionList,
   canCreateReservations,
 }: Readonly<Omit<UnitReservationsProps, "tagOptions">>): React.ReactElement {
   const searchParams = useSearchParams();
@@ -50,10 +50,10 @@ function UnitReservationsInner({
 
   const date = currentDate && isValidDate(currentDate) ? currentDate : new Date();
 
-  const { loading, resources } = useUnitResources({
+  const { loading, resources: resourceList } = useUnitResources({
     begin: date,
     unitPk,
-    reservationUnitOptions,
+    reservationUnitOptions: reservationUnitOptionList,
     reservationUnitTypeFilter,
   });
 
@@ -61,7 +61,7 @@ function UnitReservationsInner({
     <>
       <UnitCalendar
         date={date}
-        resources={resources}
+        resources={resourceList}
         isLoading={loading}
         canCreateReservations={canCreateReservations}
       />
@@ -95,7 +95,7 @@ export function UnitReservations({ tagOptions, ...props }: UnitReservationsProps
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on page load
   }, []);
 
-  const hideTags = ["date", "tab", "reservationUnit", "isModalOpen", "timeOffset", "cellId"];
+  const hideTagList = ["date", "tab", "reservationUnit", "isModalOpen", "timeOffset", "cellId"];
 
   return (
     <Flex>
@@ -109,7 +109,7 @@ export function UnitReservations({ tagOptions, ...props }: UnitReservationsProps
           enableSearch
         />
       </AutoGrid>
-      <SearchTags hide={hideTags} translateTag={translateTag(t, tagOptions)} />
+      <SearchTags hide={hideTagList} translateTag={translateTag(t, tagOptions)} />
       <HR />
       <Flex $gap="none" $direction="row" $justifyContent="space-between" $alignItems="center">
         <Button size={ButtonSize.Small} variant={ButtonVariant.Secondary} onClick={handleTodayClick}>

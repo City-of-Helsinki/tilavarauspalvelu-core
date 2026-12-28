@@ -52,9 +52,9 @@ describe("generateReservableMap", () => {
       start: addDays(addHours(startOfToday(), 9), i),
       end: addDays(addHours(startOfToday(), 21), i),
     }));
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(7);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(7);
+    for (const [key, value] of timeMap) {
       const val = value[0];
       expect(value.length).toBe(1);
       if (val == null) {
@@ -80,9 +80,9 @@ describe("generateReservableMap", () => {
         });
       }
     }
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(7);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(7);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(startHour.length);
       const { y, m, d } = splitDateKey(key);
       for (let i = 0; i < startHour.length; i++) {
@@ -98,9 +98,9 @@ describe("generateReservableMap", () => {
     const start = addDays(addHours(startOfToday(), 9), 0);
     const end = addDays(addHours(startOfToday(), 21), 1);
     const data = [{ start, end }];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(2);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(2);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 9, 0, 0);
@@ -115,9 +115,9 @@ describe("generateReservableMap", () => {
     const start = addDays(addHours(startOfToday(), 9), 0);
     const end = addDays(addHours(startOfToday(), 9), 1);
     const data = [{ start, end }];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(2);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(2);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 9, 0, 0);
@@ -132,9 +132,9 @@ describe("generateReservableMap", () => {
     const start = addDays(startOfToday(), 0);
     const end = addDays(startOfToday(), 1);
     const data = [{ start, end }];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(1);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(1);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 0, 0, 0);
@@ -147,9 +147,9 @@ describe("generateReservableMap", () => {
     const start = addDays(startOfToday(), 0);
     const end = addDays(startOfToday(), 365);
     const data = [{ start, end }];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(365);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(365);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 0, 0, 0);
@@ -162,9 +162,9 @@ describe("generateReservableMap", () => {
     const start = addDays(startOfToday(), -365);
     const end = addDays(startOfToday(), 365);
     const data = [{ start, end }];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(365);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(365);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 0, 0, 0);
@@ -178,9 +178,9 @@ describe("generateReservableMap", () => {
       { start: addDays(startOfToday(), 0), end: addDays(startOfToday(), 1) },
       { start: addDays(startOfToday(), 2), end: addDays(startOfToday(), 3) },
     ];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(2);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(2);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 0, 0, 0);
@@ -200,9 +200,9 @@ describe("generateReservableMap", () => {
     const start = addDays(startOfToday(), 365);
     const end = addDays(startOfToday(), 395);
     const data = [{ start, end }];
-    const times = generateReservableMap(data.map(toRange));
-    expect(times.size).toBe(30);
-    for (const [key, value] of times) {
+    const timeMap = generateReservableMap(data.map(toRange));
+    expect(timeMap.size).toBe(30);
+    for (const [key, value] of timeMap) {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 0, 0, 0);
@@ -217,43 +217,43 @@ describe("isStartTimeValid", () => {
     const date = startOfDay(addDays(new Date(), 1));
     const start = addHours(date, 9);
     const interval = ReservationStartInterval.Interval_15Minutes;
-    const reservableTimes = createMockReservableTimes();
-    expect(isStartTimeValid(start, reservableTimes, interval)).toBe(true);
+    const reservableTimeMap = createMockReservableTimes();
+    expect(isStartTimeValid(start, reservableTimeMap, interval)).toBe(true);
   });
   test("YES for 30 min intervals", () => {
     const date = startOfDay(addDays(new Date(), 1));
     const start = addHours(date, 9);
     const interval = ReservationStartInterval.Interval_30Minutes;
-    const reservableTimes = createMockReservableTimes();
-    expect(isStartTimeValid(start, reservableTimes, interval)).toBe(true);
+    const reservableTimeMap = createMockReservableTimes();
+    expect(isStartTimeValid(start, reservableTimeMap, interval)).toBe(true);
   });
   test("YES for 60 min intervals", () => {
     const date = startOfDay(addDays(new Date(), 1));
     const start = addHours(date, 9);
     const interval = ReservationStartInterval.Interval_60Minutes;
-    const reservableTimes = createMockReservableTimes();
-    expect(isStartTimeValid(start, reservableTimes, interval)).toBe(true);
+    const reservableTimeMap = createMockReservableTimes();
+    expect(isStartTimeValid(start, reservableTimeMap, interval)).toBe(true);
   });
   test("NO for 60 min intervals", () => {
     const date = startOfDay(addDays(new Date(), 1));
     const start = addHours(date, 9.5);
     const interval = ReservationStartInterval.Interval_60Minutes;
-    const reservableTimes = createMockReservableTimes();
-    expect(isStartTimeValid(start, reservableTimes, interval)).toBe(false);
+    const reservableTimeMap = createMockReservableTimes();
+    expect(isStartTimeValid(start, reservableTimeMap, interval)).toBe(false);
   });
   test("YES for 120 min intervals", () => {
     const date = startOfDay(addDays(new Date(), 1));
     const start = addHours(date, 10);
     const interval = ReservationStartInterval.Interval_120Minutes;
-    const reservableTimes = createMockReservableTimes();
-    expect(isStartTimeValid(start, reservableTimes, interval)).toBe(true);
+    const reservableTimeMap = createMockReservableTimes();
+    expect(isStartTimeValid(start, reservableTimeMap, interval)).toBe(true);
   });
   test("NO for 120 min intervals", () => {
     const date = startOfDay(addDays(new Date(), 1));
     const start = addHours(date, 9);
     const interval = ReservationStartInterval.Interval_120Minutes;
-    const reservableTimes = createMockReservableTimes();
-    expect(isStartTimeValid(start, reservableTimes, interval)).toBe(false);
+    const reservableTimeMap = createMockReservableTimes();
+    expect(isStartTimeValid(start, reservableTimeMap, interval)).toBe(false);
   });
 });
 
@@ -261,8 +261,8 @@ describe("isRangeReservable", () => {
   function createInput({
     start,
     end,
-    reservableTimes,
-    activeApplicationRounds,
+    reservableTimes: reservableTimeMap,
+    activeApplicationRounds: activeApplicationRoundList,
     ...rest
   }: {
     start: Date;
@@ -285,8 +285,8 @@ describe("isRangeReservable", () => {
         end,
       },
       reservationUnit: createMockIsReservableFieldsFragment(rest),
-      activeApplicationRounds: activeApplicationRounds ?? [],
-      reservableTimes: reservableTimes ?? createMockReservableTimes(),
+      activeApplicationRounds: activeApplicationRoundList ?? [],
+      reservableTimes: reservableTimeMap ?? createMockReservableTimes(),
       blockingReservations: rest.reservations ?? [],
     };
   }
@@ -777,13 +777,13 @@ describe("isRangeReservable", () => {
 describe("getSlotPropGetter", () => {
   function createGetter({
     customValidation,
-    reservableTimes = createMockReservableTimes(),
+    reservableTimes: reservableTimeMap = createMockReservableTimes(),
   }: {
     customValidation?: (date: Date) => boolean;
     reservableTimes?: ReservableMap;
   } = {}) {
     return getSlotPropGetter({
-      reservableTimes,
+      reservableTimes: reservableTimeMap,
       activeApplicationRounds: [],
       reservationsMinDaysBefore: 0,
       reservationsMaxDaysBefore: 0,

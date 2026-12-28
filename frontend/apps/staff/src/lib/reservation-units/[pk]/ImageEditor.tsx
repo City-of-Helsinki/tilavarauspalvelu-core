@@ -114,38 +114,38 @@ type ImageEditorProps = Readonly<{
   className?: string;
 }>;
 
-export function ImageEditor({ images, setImages, style, className }: ImageEditorProps): React.ReactElement {
+export function ImageEditor({ images: imageList, setImages, style, className }: ImageEditorProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const addImage = (files: File[]) => {
-    const imageType = images.length === 0 ? ReservationUnitImageType.Main : ReservationUnitImageType.Other;
+  const addImage = (fileList: File[]) => {
+    const imageType = imageList.length === 0 ? ReservationUnitImageType.Main : ReservationUnitImageType.Other;
 
     const newImage: ImageFormType = {
       pk: fakePk,
       imageType,
-      bytes: files[0],
+      bytes: fileList[0],
     };
     fakePk -= 1;
-    setImages([newImage, ...images]);
+    setImages([newImage, ...imageList]);
   };
 
   const deleteImage = (pk: number) => {
     // This does not change the main image. The customer UI shows the first other image when there is no main image.
     if (pk > 0) {
       setImages(
-        images.map((image) => ({
+        imageList.map((image) => ({
           ...image,
           deleted: image.pk === pk ? true : image.deleted,
         }))
       );
     } else {
-      setImages(images.filter((image) => image.pk !== pk));
+      setImages(imageList.filter((image) => image.pk !== pk));
     }
   };
 
   const setAsMainImage = (pk: number) => {
     setImages(
-      images.map((image) => ({
+      imageList.map((image) => ({
         ...image,
         imageType: pk === image.pk ? ReservationUnitImageType.Main : ReservationUnitImageType.Other,
       }))
@@ -165,11 +165,11 @@ export function ImageEditor({ images, setImages, style, className }: ImageEditor
             language="fi"
             dragAndDropInputLabel=" "
             maxSize={5_242_880}
-            onChange={(files) => addImage(files)}
+            onChange={(fileList) => addImage(fileList)}
           />
         </FileInputContainer>
       </div>
-      {images
+      {imageList
         .filter((image) => !image.deleted)
         .map((image) => (
           <ReservationUnitImage
