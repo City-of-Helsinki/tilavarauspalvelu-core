@@ -148,6 +148,7 @@ const ChildContainer = styled.div`
 type LinkProps = {
   children: React.ReactNode;
   tabIndex?: number;
+  "aria-hidden"?: boolean;
   to: To;
 };
 type LinkComponent = React.ForwardRefExoticComponent<LinkProps & React.RefAttributes<HTMLAnchorElement>>;
@@ -172,15 +173,17 @@ function WrapWithLink({
   if (!link) {
     return content;
   }
+  // The image link goes to the same page as the heading link, so it stays out of the tab order and the accessibility tree.
+  const hiddenProps = focusable ? {} : { tabIndex: -1, "aria-hidden": true };
   if (LinkComponent) {
     return (
-      <LinkComponent tabIndex={focusable ? 0 : 1} to={link}>
+      <LinkComponent {...hiddenProps} to={link}>
         {content}
       </LinkComponent>
     );
   }
   return (
-    <Link tabIndex={focusable ? 0 : 1} href={link}>
+    <Link {...hiddenProps} href={link}>
       {content}
     </Link>
   );

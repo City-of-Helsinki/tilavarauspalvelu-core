@@ -113,7 +113,6 @@ export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarPro
       $alignItems="center"
       $wrap="wrap"
       className="rbc-toolbar"
-      aria-hidden="true"
     >
       <Flex $direction="row">
         <ToolbarBtn onClick={() => onNavigate("TODAY")}>
@@ -123,11 +122,11 @@ export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarPro
         {children}
       </Flex>
       <DateNavigationWrapper>
-        <ToolbarBtn $borderless onClick={() => onNavigate("PREV")}>
+        <ToolbarBtn $borderless aria-label={t("common:prev")} onClick={() => onNavigate("PREV")}>
           <IconAngleLeft />
         </ToolbarBtn>
         <Label>{title}</Label>
-        <ToolbarBtn $borderless onClick={() => onNavigate("NEXT")}>
+        <ToolbarBtn $borderless aria-label={t("common:next")} onClick={() => onNavigate("NEXT")}>
           <IconAngleRight />
         </ToolbarBtn>
       </DateNavigationWrapper>

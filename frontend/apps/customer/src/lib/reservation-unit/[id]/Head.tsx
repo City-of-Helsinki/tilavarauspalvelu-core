@@ -144,8 +144,12 @@ const MaterialPriceButton = styled.button`
   cursor: pointer;
 `;
 
-// Same look as the HDS tooltip
-const MaterialPricePanel = styled.div`
+// Same look as the HDS tooltip. The reset undoes the browser styles of an open dialog, because Popover places it.
+const MaterialPricePanel = styled.dialog`
+  position: static;
+  inset: auto;
+  margin: 0;
+  color: inherit;
   max-width: var(--tilavaraus-tooltip-max-width);
   padding: var(--spacing-s);
   border: 1px solid var(--color-coat-of-arms);
@@ -192,7 +196,7 @@ function UnitPrice({ priceSummary, subventionSuffix }: UnitPriceProps): React.Re
           </MaterialPriceButton>
         )}
       >
-        <MaterialPricePanel id={materialPricePanelId} role="dialog" aria-label={capitalize(t("prices:materialPrice"))}>
+        <MaterialPricePanel open id={materialPricePanelId} aria-label={capitalize(t("prices:materialPrice"))}>
           <Sanitize html={materialPriceDescription} />
         </MaterialPricePanel>
       </Popover>

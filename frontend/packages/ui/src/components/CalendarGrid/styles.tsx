@@ -28,7 +28,7 @@ export const SkipLink = styled.a`
   }
 `;
 
-export const LiveRegion = styled.div`
+export const LiveRegion = styled.output`
   ${visuallyHidden};
 `;
 
