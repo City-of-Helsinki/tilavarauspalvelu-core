@@ -25,7 +25,8 @@
 - Name a thing for the work it does, so a reader who knows the module can guess the body from the name.
 - Check the names already in the module before adding one. Make sure the reader can tell two similar names apart.
 - Extract a helper for one self-contained job that a reader understands from its name alone.
-- Never add positional boolean args to functions.
+- Never add positional boolean args to functions, except when the boolean is the value that the function stores, such
+  as a setter.
 - Write out each prop by name at the call site. Do not build an object only to spread it into props.
   Spreads are fine where a library gives the object, such as `{...register("name")}`,
   and in a wrapper that passes `{...rest}` to the component it wraps.
