@@ -67,7 +67,7 @@ Before you call the work done, read every comment you added again and delete the
 - Move data logic out of a large component into a `use<Thing>` hook in the same file.
   Move the hook to `hooks/` when another file needs it.
 - Use the generated fragment type for a prop that holds GraphQL data, such as `ReservationTitleSectionFieldsFragment`.
-  Do not write the type by hand.
+  Do not write the type by hand. A component in the same file as the page query can use a type taken from that query.
 - Prefer to use HDS components unless the functionality or styling is completely different.
 - Never use HDS Link.
 
