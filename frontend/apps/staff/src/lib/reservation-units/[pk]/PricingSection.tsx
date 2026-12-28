@@ -96,7 +96,7 @@ export function PricingSection({
   salesItemOptions,
   pricingTermsOptions,
 }: Readonly<PricingOptionsProps & { form: UseFormReturn<ReservationUnitEditFormValues> }>) {
-  const { t } = useTranslation("reservationUnitEditor");
+  const { t } = useTranslation();
   const { control, formState } = form;
   const { errors } = formState;
   const pricings = useWatch({ control, name: "pricings" });
@@ -109,9 +109,11 @@ export function PricingSection({
 
   if (isSharedPricingGroup) {
     return (
-      <EditAccordion forceOpen={hasErrors} heading={t("label.pricings")}>
+      <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
         <Flex $gap="s">
-          <Notification label={t("label.sharedPricingGroup")}>{t("label.sharedPricingGroupHelperText")}</Notification>
+          <Notification label={t("reservationUnitEditor:label.sharedPricingGroup")}>
+            {t("reservationUnitEditor:label.sharedPricingGroupHelperText")}
+          </Notification>
           <PaymentTypeSelect form={form} />
         </Flex>
       </EditAccordion>
@@ -145,11 +147,11 @@ export function PricingSection({
       isShownPaidPricing(currentPricing, { hasFuturePricing }) &&
       currentPricing.canApplyForDiscount;
     return (
-      <EditAccordion forceOpen={hasErrors} heading={t("label.pricings")}>
+      <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
         <Flex $gap="m">
           <section aria-labelledby="current-pricing-heading">
             <H5 as="h3" id="current-pricing-heading" $marginTop="none">
-              {t("label.currentPricing")}
+              {t("reservationUnitEditor:label.currentPricing")}
             </H5>
             <PricingSummary
               pricing={currentPricing}
@@ -162,18 +164,24 @@ export function PricingSection({
           </section>
           <PaymentTypeSelect form={form} />
           {isCurrentPricingTermsShown && <PricingTermsSelect form={form} pricingTermsOptions={pricingTermsOptions} />}
-          <ControlledCheckbox control={control} name="hasFuturePricing" label={t("label.changePricing")} />
-          {hasFuturePricing && <Fieldset heading={t("label.newPricing")}>{futurePricingFields}</Fieldset>}
+          <ControlledCheckbox
+            control={control}
+            name="hasFuturePricing"
+            label={t("reservationUnitEditor:label.changePricing")}
+          />
+          {hasFuturePricing && (
+            <Fieldset heading={t("reservationUnitEditor:label.newPricing")}>{futurePricingFields}</Fieldset>
+          )}
         </Flex>
       </EditAccordion>
     );
   }
 
   return (
-    <EditAccordion forceOpen={hasErrors} heading={t("label.pricings")}>
+    <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
       <Flex $gap="m">
         {currentPricing != null && (
-          <Fieldset heading={t("label.currentPricing")}>
+          <Fieldset heading={t("reservationUnitEditor:label.currentPricing")}>
             <PricingFields
               form={form}
               pricing={currentPricing}
@@ -185,9 +193,13 @@ export function PricingSection({
             />
           </Fieldset>
         )}
-        <ControlledCheckbox control={control} name="hasFuturePricing" label={t("label.hasFuturePrice")} />
+        <ControlledCheckbox
+          control={control}
+          name="hasFuturePricing"
+          label={t("reservationUnitEditor:label.hasFuturePrice")}
+        />
         {hasFuturePricing && (
-          <Fieldset heading={t("label.futurePricing")} border>
+          <Fieldset heading={t("reservationUnitEditor:label.futurePricing")} border>
             {futurePricingFields}
           </Fieldset>
         )}
@@ -246,18 +258,18 @@ function PricingTermsSelect({
   form: UseFormReturn<ReservationUnitEditFormValues>;
   pricingTermsOptions: PricingOptionsProps["pricingTermsOptions"];
 }>) {
-  const { t } = useTranslation("reservationUnitEditor");
+  const { t } = useTranslation();
   const { control, formState } = form;
   return (
     <AutoGrid $gap="xs">
       <ControlledSelect
         control={control}
         name="pricingTerms"
-        label={t("label.pricingTerms")}
+        label={t("reservationUnitEditor:label.pricingTerms")}
         required
         options={pricingTermsOptions}
         error={getTranslatedError(t, formState.errors.pricingTerms?.message)}
-        tooltip={t("tooltip.pricingTerms")}
+        tooltip={t("reservationUnitEditor:tooltip.pricingTerms")}
         enableSearch
       />
     </AutoGrid>
@@ -265,7 +277,7 @@ function PricingTermsSelect({
 }
 
 function PaymentTypeSelect({ form }: Readonly<{ form: UseFormReturn<ReservationUnitEditFormValues> }>) {
-  const { t } = useTranslation("reservationUnitEditor");
+  const { t } = useTranslation();
   const { control, formState } = form;
   const pricingList = useWatch({ control, name: "pricings" });
   const hasFuturePricing = useWatch({ control, name: "hasFuturePricing" });
@@ -285,8 +297,8 @@ function PaymentTypeSelect({ form }: Readonly<{ form: UseFormReturn<ReservationU
         name="paymentType"
         required={isRequired}
         options={paymentTypeOptions}
-        label={t("label.paymentType")}
-        tooltip={t("tooltip.paymentType")}
+        label={t("reservationUnitEditor:label.paymentType")}
+        tooltip={t("reservationUnitEditor:tooltip.paymentType")}
         error={getTranslatedError(t, formState.errors.paymentType?.message)}
       />
     </AutoGrid>
@@ -309,7 +321,7 @@ function PricingFields({
     isPricingTermsShown: boolean;
   }
 >) {
-  const { t } = useTranslation("reservationUnitEditor");
+  const { t } = useTranslation();
   const { control, formState, setValue } = form;
   const { errors } = formState;
   const paymentType = useWatch({ control, name: "paymentType" });
@@ -341,7 +353,7 @@ function PricingFields({
         control={control}
         render={({ field: { value, onChange } }) => (
           <SelectionGroup
-            label={t("label.pricingType")}
+            label={t("reservationUnitEditor:label.pricingType")}
             direction="horizontal"
             required
             errorText={getTranslatedError(t, pricingErrors?.isPaid?.message)}
@@ -351,7 +363,7 @@ function PricingFields({
                 key={type}
                 id={`pricingType.${index}.${type}`}
                 name={`pricingType.${index}`}
-                label={t(`label.pricingTypes.${type}`)}
+                label={t(`reservationUnitEditor:label.pricingTypes.${type}`)}
                 value={type}
                 // Nothing is checked before the handler chooses
                 checked={value != null && value === (type === "paid")}
@@ -365,12 +377,16 @@ function PricingFields({
         <ControlledDateInput
           name={`pricings.${index}.begins`}
           control={control}
-          label={t("label.begins")}
+          label={t("reservationUnitEditor:label.begins")}
           required
           // A new current price can begin in the past, a future price begins tomorrow at the earliest
           minDate={pricing.isFuture ? addDays(today, 1) : addYears(today, -10)}
           maxDate={pricing.isFuture ? undefined : today}
-          helperText={t(pricing.isFuture ? "label.beginsFutureHelperText" : "label.beginsCurrentHelperText")}
+          helperText={t(
+            pricing.isFuture
+              ? "reservationUnitEditor:label.beginsFutureHelperText"
+              : "reservationUnitEditor:label.beginsCurrentHelperText"
+          )}
           disableConfirmation
           error={getTranslatedError(t, pricingErrors?.begins?.message)}
         />
@@ -381,9 +397,9 @@ function PricingFields({
             name={`pricings.${index}.price`}
             required
             control={control}
-            label={t("label.price")}
-            tooltipText={t("tooltip.price")}
-            helperText={netPrice !== "" ? t("label.netPrice", { price: netPrice }) : undefined}
+            label={t("reservationUnitEditor:label.price")}
+            tooltipText={t("reservationUnitEditor:tooltip.price")}
+            helperText={netPrice !== "" ? t("reservationUnitEditor:label.netPrice", { price: netPrice }) : undefined}
             min={0}
             isInteger={false}
             errorText={getTranslatedError(t, pricingErrors?.price?.message)}
@@ -391,18 +407,18 @@ function PricingFields({
           <ControlledSelect
             name={`pricings.${index}.priceUnit`}
             control={control}
-            label={t("label.priceUnit")}
+            label={t("reservationUnitEditor:label.priceUnit")}
             required
             options={unitPriceOptions}
-            tooltip={t("tooltip.priceUnit")}
+            tooltip={t("reservationUnitEditor:tooltip.priceUnit")}
             error={getTranslatedError(t, pricingErrors?.priceUnit?.message)}
           />
           <ControlledSelect
             name={`pricings.${index}.taxLevel`}
             control={control}
             required
-            label={t("label.taxLevel")}
-            tooltip={t("tooltip.taxLevel")}
+            label={t("reservationUnitEditor:label.taxLevel")}
+            tooltip={t("reservationUnitEditor:tooltip.taxLevel")}
             options={taxLevelOptions.map((x) => ({ label: x.label, value: x.pk }))}
             // The sales item must have the same tax level
             afterChange={() => setValue(`pricings.${index}.salesItem`, null)}
@@ -413,8 +429,8 @@ function PricingFields({
             control={control}
             required={isSalesItemRequired}
             clearable={!isSalesItemRequired}
-            label={t("label.salesItem")}
-            tooltip={t("tooltip.salesItem")}
+            label={t("reservationUnitEditor:label.salesItem")}
+            tooltip={t("reservationUnitEditor:tooltip.salesItem")}
             options={salesItemOptions
               .filter((x) => x.taxLevel === pricing.taxLevel)
               .map((x) => ({ label: x.label, value: x.pk }))}
@@ -427,8 +443,8 @@ function PricingFields({
         <ControlledCheckbox
           control={control}
           name={`pricings.${index}.canApplyForDiscount`}
-          label={t("label.canApplyFreeOfCharge")}
-          tooltip={t("tooltip.canApplyFreeOfCharge")}
+          label={t("reservationUnitEditor:label.canApplyFreeOfCharge")}
+          tooltip={t("reservationUnitEditor:tooltip.canApplyFreeOfCharge")}
         />
       )}
       {pricing.isPaid && pricing.canApplyForDiscount && isPricingTermsShown && (
@@ -437,7 +453,7 @@ function PricingFields({
       <ControlledCheckbox
         name={`pricings.${index}.hasMaterialPrice`}
         control={control}
-        label={t("label.hasMaterialPrice")}
+        label={t("reservationUnitEditor:label.hasMaterialPrice")}
       />
       {pricing.hasMaterialPrice && (
         <Flex $gap="xs">
@@ -467,7 +483,7 @@ function PricingSummary({
     pricingTerms: string | null;
   }
 >) {
-  const { t } = useTranslation("reservationUnitEditor");
+  const { t } = useTranslation();
   const formatters = getFormatters("fi");
 
   const futureBeginsDate = futureBegins != null ? parseUIDate(futureBegins) : null;
@@ -480,46 +496,48 @@ function PricingSummary({
   return (
     <SummaryList>
       <div>
-        <dt>{t("label.pricingType")}</dt>
-        <dd>{t(`label.pricingTypes.${pricing.isPaid ? "paid" : "free"}`)}</dd>
+        <dt>{t("reservationUnitEditor:label.pricingType")}</dt>
+        <dd>{t(`reservationUnitEditor:label.pricingTypes.${pricing.isPaid ? "paid" : "free"}`)}</dd>
       </div>
       <div>
-        <dt>{t(validUntil != null ? "label.validRange" : "label.validFrom")}</dt>
+        <dt>
+          {t(validUntil != null ? "reservationUnitEditor:label.validRange" : "reservationUnitEditor:label.validFrom")}
+        </dt>
         <dd>{validUntil != null ? `${pricing.begins}–${validUntil}` : pricing.begins}</dd>
       </div>
       {pricing.isPaid && (
         <>
           <div>
-            <dt>{t("label.priceWithTax")}</dt>
+            <dt>{t("reservationUnitEditor:label.priceWithTax")}</dt>
             <dd>{formatters.currencyWithDecimals?.format(pricing.price)}</dd>
           </div>
           {taxLevel != null && (
             <div>
-              <dt>{t("label.priceWithoutTax")}</dt>
+              <dt>{t("reservationUnitEditor:label.priceWithoutTax")}</dt>
               <dd>{formatNetPrice(pricing.price, taxLevel.percentage)}</dd>
             </div>
           )}
           {pricing.priceUnit != null && (
             <div>
-              <dt>{t("label.priceUnit")}</dt>
+              <dt>{t("reservationUnitEditor:label.priceUnit")}</dt>
               <dd>{t(`translation:priceUnit.${pricing.priceUnit}`)}</dd>
             </div>
           )}
           {taxLevel != null && (
             <div>
-              <dt>{t("label.taxLevel")}</dt>
+              <dt>{t("reservationUnitEditor:label.taxLevel")}</dt>
               <dd>{taxLevel.label}</dd>
             </div>
           )}
           {salesItem != null && (
             <div>
-              <dt>{t("label.salesItem")}</dt>
+              <dt>{t("reservationUnitEditor:label.salesItem")}</dt>
               <dd>{salesItem.label}</dd>
             </div>
           )}
           {hasDiscount && (
             <div>
-              <dt>{t("label.discount")}</dt>
+              <dt>{t("reservationUnitEditor:label.discount")}</dt>
               <dd>{pricingTermsLabel ?? "-"}</dd>
             </div>
           )}
@@ -527,7 +545,7 @@ function PricingSummary({
       )}
       {pricing.hasMaterialPrice && (
         <SummaryFullRow>
-          <dt>{t("label.materialPrice")}</dt>
+          <dt>{t("reservationUnitEditor:label.materialPrice")}</dt>
           <dd>
             <Sanitize html={pricing.materialPriceDescriptionFi} />
           </dd>
@@ -544,8 +562,8 @@ type MaterialPricingDescriptionProps = Readonly<{
 }>;
 
 function MaterialPricingDescription({ control, language, index }: MaterialPricingDescriptionProps) {
-  const { t } = useTranslation("reservationUnitEditor");
-  const label = t(`label.materialPriceDescription${capitalize(language)}`);
+  const { t } = useTranslation();
+  const label = t(`reservationUnitEditor:label.materialPriceDescription${capitalize(language)}`);
   return (
     <Controller
       name={`pricings.${index}.materialPriceDescription${capitalize(language)}`}
@@ -558,7 +576,7 @@ function MaterialPricingDescription({ control, language, index }: MaterialPricin
           onChange={(val) => onChange(val)}
           required
           label={label}
-          helperText={t("label.materialPriceDescriptionHelperText")}
+          helperText={t("reservationUnitEditor:label.materialPriceDescriptionHelperText")}
           maxLength={500}
         />
       )}

@@ -81,7 +81,7 @@ export function ControlledSelect<T extends FieldValues>({
   id,
   ...rest
 }: ControlledSelectProps<T>): React.ReactElement {
-  const { t, i18n } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation();
   const language = getLocalizationLang(i18n.language);
   // HDS Select makes its id from a module counter. That id differs between server and client, so give a stable one.
   const generatedId = useId();

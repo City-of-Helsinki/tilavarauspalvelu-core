@@ -58,7 +58,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
   props: WeeklyPatternTableProps<TData>,
   ref: ForwardedRef<WeeklyPatternHandle>
 ): ReactElement {
-  const { t } = useTranslation("application");
+  const { t } = useTranslation();
   const {
     value,
     onChange = NOOP,

@@ -99,7 +99,7 @@ const GridForm = styled.form`
 const NotificationForm = ({
   notification,
 }: Readonly<{ notification?: BannerNotificationPageQuery["bannerNotification"] }>) => {
-  const { t } = useTranslation("notification");
+  const { t } = useTranslation();
 
   const today = new Date();
   const activeFromDate = notification?.activeFrom ? new Date(notification?.activeFrom) : today;
@@ -167,9 +167,9 @@ const NotificationForm = ({
         },
       });
       successToast({
-        text: t("form.saveSuccessToast", {
+        text: t("notification:form.saveSuccessToast", {
           name: data.name,
-          state: data.pk === 0 ? t("form.created") : t("form.updated"),
+          state: data.pk === 0 ? t("notification:form.created") : t("notification:form.updated"),
         }),
       });
       await router.push(getNotificationListUrl());
@@ -182,11 +182,11 @@ const NotificationForm = ({
 
   const levelOptions = Object.values(BannerNotificationLevel).map((x) => ({
     value: x,
-    label: t(`levelEnum.${x}`),
+    label: t(`notification:levelEnum.${x}`),
   }));
   const targetGroupOptions = Object.values(BannerNotificationTarget).map((x) => ({
     value: x,
-    label: t(`target.${x}`),
+    label: t(`notification:target.${x}`),
   }));
 
   const inFuture = useWatch({ control, name: "inFuture" });
@@ -197,12 +197,12 @@ const NotificationForm = ({
         control={control}
         name="inFuture"
         render={({ field: { onChange, value } }) => (
-          <SelectionGroup label={t("form.selectionWhen")} style={{ gridColumn: "1 / -1" }}>
+          <SelectionGroup label={t("notification:form.selectionWhen")} style={{ gridColumn: "1 / -1" }}>
             <RadioButton
               id="v-radio1"
               name="v-radio"
               value="false"
-              label={t("form.now")}
+              label={t("notification:form.now")}
               checked={!value}
               onChange={(evt) => onChange(!evt.target.checked)}
             />
@@ -210,7 +210,7 @@ const NotificationForm = ({
               id="v-radio2"
               name="v-radio"
               value="true"
-              label={t("form.inFuture")}
+              label={t("notification:form.inFuture")}
               checked={value}
               onChange={(evt) => onChange(evt.target.checked)}
             />
@@ -221,7 +221,7 @@ const NotificationForm = ({
         <>
           <ControlledDateInput
             id="notification-active-from"
-            label={t("form.activeFromDate")}
+            label={t("notification:form.activeFromDate")}
             name="activeFrom"
             control={control}
             error={translateError(errors.activeFrom?.message)}
@@ -229,7 +229,7 @@ const NotificationForm = ({
           />
           <ControlledTimeInput
             id="notification-active-from-time"
-            label={t("form.activeFromTime")}
+            label={t("notification:form.activeFromTime")}
             name="activeFromTime"
             control={control}
             error={translateError(errors.activeFromTime?.message)}
@@ -239,7 +239,7 @@ const NotificationForm = ({
       )}
       <ControlledDateInput
         id="notification-active-until"
-        label={t("form.activeUntilDate")}
+        label={t("notification:form.activeUntilDate")}
         name="activeUntil"
         control={control}
         error={translateError(errors.activeUntil?.message)}
@@ -247,7 +247,7 @@ const NotificationForm = ({
       />
       <ControlledTimeInput
         id="notification-active-until-time"
-        label={t("form.activeUntilTime")}
+        label={t("notification:form.activeUntilTime")}
         name="activeUntilTime"
         control={control}
         error={translateError(errors.activeUntilTime?.message)}
@@ -258,7 +258,7 @@ const NotificationForm = ({
         name="name"
         control={control}
         required
-        label={t("headings.name")}
+        label={t("notification:headings.name")}
         style={{ gridColumn: "1 / -1" }}
         errorText={translateError(errors.name?.message)}
         data-testid="Notification__Page--name-input"
@@ -267,18 +267,18 @@ const NotificationForm = ({
       <ControlledSelect
         control={control}
         name="level"
-        label={t("form.level")}
+        label={t("notification:form.level")}
         options={levelOptions}
-        placeholder={t("form.selectPlaceholder")}
+        placeholder={t("notification:form.selectPlaceholder")}
         error={translateError(errors.level?.message)}
         required
       />
       <ControlledSelect
         control={control}
         name="targetGroup"
-        label={t("headings.targetGroup")}
+        label={t("notification:headings.targetGroup")}
         options={targetGroupOptions}
-        placeholder={t("form.selectPlaceholder")}
+        placeholder={t("notification:form.selectPlaceholder")}
         error={translateError(errors.targetGroup?.message)}
         required
       />
@@ -288,7 +288,7 @@ const NotificationForm = ({
         render={({ field: { value, onChange } }) => (
           <RichTextInput
             id="notification-text-fi"
-            label={t("form.messageFi")}
+            label={t("notification:form.messageFi")}
             style={{ gridColumn: "1 / -1" }}
             onChange={(val) => onChange(val)}
             value={value}
@@ -305,7 +305,7 @@ const NotificationForm = ({
         render={({ field: { value, onChange } }) => (
           <RichTextInput
             id="notification-text-en"
-            label={t("form.messageEn")}
+            label={t("notification:form.messageEn")}
             style={{ gridColumn: "1 / -1" }}
             onChange={(val) => onChange(val)}
             errorText={errors.messageEn?.message ? translateError(errors.messageEn.message) : undefined}
@@ -321,7 +321,7 @@ const NotificationForm = ({
         render={({ field: { value, onChange } }) => (
           <RichTextInput
             id="notification-text-sv"
-            label={t("form.messageSv")}
+            label={t("notification:form.messageSv")}
             style={{ gridColumn: "1 / -1" }}
             onChange={(val) => onChange(val)}
             errorText={errors.messageSv?.message ? translateError(errors.messageSv.message) : undefined}
@@ -339,7 +339,7 @@ const NotificationForm = ({
             href={getNotificationListUrl()}
             data-testid="Notification__Page--cancel-button"
           >
-            {t("form.cancel")}
+            {t("notification:form.cancel")}
           </ButtonLikeLink>
           <Button
             variant={ButtonVariant.Secondary}
@@ -350,12 +350,12 @@ const NotificationForm = ({
             }}
             data-testid="Notification__Page--save-draft-button"
           >
-            {t("form.saveDraft")}
+            {t("notification:form.saveDraft")}
           </Button>
         </InnerButtons>
         <div>
           <Button type="submit" data-testid="Notification__Page--publish-button">
-            {t("form.save")}
+            {t("notification:form.save")}
           </Button>
         </div>
       </ButtonContainer>

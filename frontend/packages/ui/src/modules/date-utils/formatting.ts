@@ -191,7 +191,7 @@ export function applicationReservationDateTime({
 }): ApplicationReservationDateTime {
   const start = new Date(reservation.beginsAt);
   const end = new Date(reservation.endsAt);
-  const dayOfWeek = t(`weekDayLong.${start.getDay()}`);
+  const dayOfWeek = t(`common:weekDayLong.${start.getDay()}`);
 
   const originalBeginMins = orig != null ? timeToMinutes(orig.beginTime) : -1;
   const originalEndMins = orig != null ? timeToMinutes(orig.endTime) : -1;

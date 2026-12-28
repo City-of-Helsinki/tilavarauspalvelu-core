@@ -105,7 +105,15 @@
     "eslint/no-redeclare": "error",
     "eslint/no-regex-spaces": "error",
     "eslint/no-restricted-globals": ["error", "event", "length", "name", "location"],
-    "eslint/no-restricted-imports": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "react-i18next", "message": "Import from next-i18next/pages." },
+          { "name": "next-i18next", "message": "Import from next-i18next/pages." }
+        ]
+      }
+    ],
     "eslint/no-return-assign": "error",
     "eslint/no-script-url": "error",
     "eslint/no-self-assign": "error",

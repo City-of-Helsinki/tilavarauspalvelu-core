@@ -69,13 +69,13 @@ function ReservationNotification({
   isLoading,
 }: ReservationNotificationProps): React.ReactElement | null {
   const [remainingMinutes, setRemainingMinutes] = useState(getRemainingMinutes(reservation));
-  const { t } = useTranslation(["notification, common"]);
+  const { t } = useTranslation();
   const isCreated = reservation.state === ReservationStateChoice.Created;
 
   const translateKey = isCreated ? "notification:createdReservation" : "notification:waitingForPayment";
-  const title = t(`${translateKey}.title`);
-  const submitButtonText = t(`${translateKey}.continueButton`);
-  const text = t(`${translateKey}.body`, {
+  const title = t(`notification:${translateKey}.title`);
+  const submitButtonText = t(`notification:${translateKey}.continueButton`);
+  const text = t(`notification:${translateKey}.body`, {
     time: remainingMinutes,
   });
 

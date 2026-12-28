@@ -84,9 +84,7 @@ export const RESERVATION_QUOTA_REACHED_QUERY = gql`
 function ReservationQuotaReached({
   reservationUnit,
 }: Readonly<{ reservationUnit: ReservationQuotaReachedFragment }>): React.ReactElement | null {
-  const { t } = useTranslation("reservationCalendar", {
-    keyPrefix: "reservationQuota",
-  });
+  const { t } = useTranslation();
 
   const quotaReached = isReservationQuotaReached(reservationUnit);
   const { maxReservationsPerUser, numActiveUserReservations } = reservationUnit;
@@ -96,8 +94,8 @@ function ReservationQuotaReached({
   }
 
   const key = quotaReached ? "full" : "some";
-  const label = t(`${key}.title`);
-  const text = t(`${key}.text`, {
+  const label = t(`reservationCalendar:reservationQuota.${key}.title`);
+  const text = t(`reservationCalendar:reservationQuota.${key}.text`, {
     count: numActiveUserReservations,
     total: maxReservationsPerUser,
   });

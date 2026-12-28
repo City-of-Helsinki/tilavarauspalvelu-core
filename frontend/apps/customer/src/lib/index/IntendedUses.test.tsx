@@ -29,7 +29,7 @@ describe("IntendedUses", () => {
     mockUseMedia.mockReturnValue(false);
     render(<IntendedUses intendedUses={[createIntendedUse()]} />);
 
-    expect(screen.getByText("intendedUsesHeading")).toBeInTheDocument();
+    expect(screen.getByText("home:intendedUsesHeading")).toBeInTheDocument();
     expect(screen.getByTestId("mocked-reservation-unit-search")).toBeInTheDocument();
   });
 

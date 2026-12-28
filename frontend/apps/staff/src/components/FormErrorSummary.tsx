@@ -27,7 +27,7 @@ export function FormErrorSummary<T extends FieldValues>({
   errors,
   fieldNamePrefix,
 }: FormErrorSummaryProps<T>): React.ReactElement | null {
-  const { t } = useTranslation("forms");
+  const { t } = useTranslation();
   const summaryRef = useRef<HTMLDivElement>(null);
 
   const keys: string[] = [];
@@ -48,20 +48,21 @@ export function FormErrorSummary<T extends FieldValues>({
 
   return (
     <Wrapper ref={summaryRef} tabIndex={-1}>
-      <Notification type="alert" label={t("ErrorSummary.label")}>
+      <Notification type="alert" label={t("forms:ErrorSummary.label")}>
         <ul>
           {Object.values(errors).map((err, index: number) => {
-            const label = t(`ErrorSummary.errorLabel`, {
+            const label = t(`forms:ErrorSummary.errorLabel`, {
               index: index + 1,
             });
             // TODO: this is a massive hack, but the whole component is outdated
             // since the spaces pages should be rewritten using new styles.
-            const fieldName = typeof err?.message === "string" ? t(`${prefix}${err?.message}`) : "";
+            const message: unknown = err?.message;
+            const fieldName = typeof message === "string" ? t(`forms:${prefix}${message}`) : "";
             return (
               <li key={keys[index]}>
                 <span>{label}</span>
                 {": "}
-                {t(fieldName)}
+                {fieldName}
               </li>
             );
           })}
