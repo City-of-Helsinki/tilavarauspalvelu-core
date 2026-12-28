@@ -2,15 +2,18 @@ import dataclasses
 from typing import TYPE_CHECKING
 
 from django.db import transaction
-from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PriceComponentKind
 from tilavarauspalvelu.models import PriceComponent, PricingGroup, ReservationUnit, ReservationUnitPricingGroup
-from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
 
 from .application_round_options import check_reservation_unit_schedule_keeps_round_options
 from .changes import save_price_component_changes
+from .validators import (
+    validate_no_pricing_errors,
+    validate_own_pricings_begin_after_shared_group,
+    validate_own_pricings_begin_before_next_group,
+)
 
 if TYPE_CHECKING:
     import datetime
@@ -88,14 +91,7 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
 
             # The new row moves the reservation unit away from a shared pricing group,
             # so its application rounds can lose price options.
-            rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit))
-            round_errors = check_reservation_unit_schedule_keeps_round_options(
-                reservation_unit_pk=reservation_unit.pk,
-                rows=rows,
-            )
-            if round_errors:
-                details = [ErrorDetail(error.message, code=error.code) for error in round_errors]
-                raise ValidationError(details)
+            _validate_round_options_are_kept(reservation_unit)
         else:
             pricing_group = own_row.pricing_group
 
@@ -105,14 +101,7 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
 
                 # The moved row puts the reservation unit in the own pricing group on more days,
                 # which can break the price options of its application rounds.
-                rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit))
-                round_errors = check_reservation_unit_schedule_keeps_round_options(
-                    reservation_unit_pk=reservation_unit.pk,
-                    rows=rows,
-                )
-                if round_errors:
-                    details = [ErrorDetail(error.message, code=error.code) for error in round_errors]
-                    raise ValidationError(details)
+                _validate_round_options_are_kept(reservation_unit)
 
         valid_until_dates = [pricing.begins for pricing in sorted_pricings[1:]] + [None]
         components = [
@@ -151,6 +140,16 @@ def save_own_pricings(*, reservation_unit: ReservationUnit, pricings: list[OwnPr
 
 
 # Internals
+
+
+def _validate_round_options_are_kept(reservation_unit: ReservationUnit) -> None:
+    """Check the application rounds of the reservation unit with its saved pricing group rows."""
+    rows = list(ReservationUnitPricingGroup.objects.filter(reservation_unit=reservation_unit))
+    round_errors = check_reservation_unit_schedule_keeps_round_options(
+        reservation_unit_pk=reservation_unit.pk,
+        rows=rows,
+    )
+    validate_no_pricing_errors(round_errors)
 
 
 def _own_pricing_group_row(
@@ -192,29 +191,15 @@ def _own_pricing_group_row(
     next_row = current_and_future_rows[index + 1] if index + 1 < len(current_and_future_rows) else None
 
     if row.pricing_group.unit_group_id is not None:
-        if next_row is not None:
-            msg = (
-                f"Own prices must begin on or after {next_row.begins.isoformat()}, "
-                f"because the reservation unit uses a shared pricing group before that date."
-            )
-            raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_USES_SHARED_PRICING_GROUP)
-
-        shared_group_in_use_on = max(row.begins, today)
-        if first_pricing_begins <= shared_group_in_use_on:
-            msg = (
-                f"Own prices must begin after {shared_group_in_use_on.isoformat()}, "
-                f"because the reservation unit uses a shared pricing group on that date."
-            )
-            raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_USES_SHARED_PRICING_GROUP)
-
+        validate_own_pricings_begin_after_shared_group(
+            shared_group_row=row,
+            next_row=next_row,
+            first_pricing_begins=first_pricing_begins,
+            today=today,
+        )
         return None
 
-    if next_row is not None and last_pricing_begins >= next_row.begins:
-        msg = (
-            f"Own prices must begin before {next_row.begins.isoformat()}, "
-            f"because the reservation unit uses another pricing group from that date."
-        )
-        raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_OWN_PRICING_BEGINS_IN_NEXT_PRICING_GROUP)
+    validate_own_pricings_begin_before_next_group(next_row=next_row, last_pricing_begins=last_pricing_begins)
 
     reservation_unit_ids = list(
         ReservationUnitPricingGroup.objects.filter(pricing_group=row.pricing_group).values_list(

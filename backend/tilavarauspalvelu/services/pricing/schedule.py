@@ -2,7 +2,6 @@ import dataclasses
 from typing import TYPE_CHECKING
 
 from django.db import models, transaction
-from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.models import (
@@ -18,7 +17,11 @@ from utils.date_utils import local_date
 from .application_round_options import check_reservation_unit_schedule_keeps_round_options
 from .coverage import check_pricing_group_coverage
 from .sales_items import check_sales_items_for_online_payments
-from .validators import validate_reservation_unit_can_use_pricing_group, validate_schedule_begin_dates
+from .validators import (
+    validate_no_pricing_errors,
+    validate_reservation_unit_can_use_pricing_group,
+    validate_schedule_begin_dates,
+)
 
 if TYPE_CHECKING:
     import datetime
@@ -116,10 +119,11 @@ def save_pricing_group_schedule(
                 )
             new_future_rows.append(row)
 
-        _validate_schedule(
+        schedule_errors = _schedule_errors(
             reservation_unit=locked_reservation_unit,
             rows=[*past_rows, *new_future_rows],
         )
+        validate_no_pricing_errors(schedule_errors)
 
         kept_row_pks = {row.pk for row in new_future_rows if row.pk is not None}
         removed_rows = [row for row in future_rows if row.pk not in kept_row_pks]
@@ -141,7 +145,11 @@ def save_pricing_group_schedule(
 # Internals
 
 
-def _validate_schedule(*, reservation_unit: ReservationUnit, rows: list[ReservationUnitPricingGroup]) -> None:
+def _schedule_errors(
+    *,
+    reservation_unit: ReservationUnit,
+    rows: list[ReservationUnitPricingGroup],
+) -> list[CoverageError | SalesItemError | RoundOptionError]:
     """
     Check the pricing groups of the new rows, and the application rounds of the reservation unit with all rows.
 
@@ -186,9 +194,7 @@ def _validate_schedule(*, reservation_unit: ReservationUnit, rows: list[Reservat
 
     errors += check_reservation_unit_schedule_keeps_round_options(reservation_unit_pk=reservation_unit.pk, rows=rows)
 
-    if errors:
-        details = [ErrorDetail(error.message, code=error.code) for error in errors]
-        raise ValidationError(details)
+    return errors
 
 
 def _delete_unused_own_pricing_groups(*, pricing_group_pks: set[int]) -> None:

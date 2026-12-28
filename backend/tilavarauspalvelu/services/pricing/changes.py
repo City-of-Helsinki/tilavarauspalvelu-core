@@ -3,7 +3,6 @@ import enum
 from typing import TYPE_CHECKING
 
 from django.db import transaction
-from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -14,7 +13,7 @@ from .application_round_options import check_pricing_change_keeps_round_options
 from .coverage import CoverageError, check_pricing_group_coverage
 from .price_lines import build_pricing_group_price_lines
 from .sales_items import check_sales_items_for_online_payments
-from .validators import validate_component_edits
+from .validators import validate_component_edits, validate_component_in_pricing_group, validate_no_pricing_errors
 
 if TYPE_CHECKING:
     import datetime
@@ -267,9 +266,7 @@ def _save_component_changes(
         deleted_component_pks=deleted_component_pks,
     )
     group_errors = _pricing_group_errors(pricing_group=pricing_group, components=all_components)
-    if group_errors:
-        details = [ErrorDetail(error.message, code=error.code) for error in group_errors]
-        raise ValidationError(details)
+    validate_no_pricing_errors(group_errors)
 
     PriceComponent.objects.filter(pk__in=deleted_component_pks).delete()
     # Save one by one, so that the audit log gets an entry for every component.
@@ -318,10 +315,8 @@ def _build_components(
             components.append(component)
             continue
 
-        saved_component = saved_components.get(component_input.pk)
-        if saved_component is None:
-            msg = f"Price component {component_input.pk} does not belong to this pricing group."
-            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
+        validate_component_in_pricing_group(pk=component_input.pk, saved_components=saved_components)
+        saved_component = saved_components[component_input.pk]
 
         kind = _given_or_saved(given=component_input.kind, saved=saved_component.kind)
         valid_from = _given_or_saved(given=component_input.valid_from, saved=saved_component.valid_from)

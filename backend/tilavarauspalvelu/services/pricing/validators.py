@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.models import PriceComponent
@@ -13,16 +13,36 @@ if TYPE_CHECKING:
     import datetime
     from collections.abc import Collection
 
-    from tilavarauspalvelu.models import PricingGroup, ReservationUnit
+    from tilavarauspalvelu.models import PricingGroup, ReservationUnit, ReservationUnitPricingGroup
 
+    from .application_round_options import RoundOptionError
+    from .coverage import CoverageError
+    from .sales_items import SalesItemError
     from .schedule import ScheduledPricingGroup
 
 __all__ = [
     "validate_component_edits",
+    "validate_component_in_pricing_group",
+    "validate_no_pricing_errors",
+    "validate_own_pricings_begin_after_shared_group",
+    "validate_own_pricings_begin_before_next_group",
     "validate_reservation_unit_can_use_pricing_group",
     "validate_sales_items_for_payment_type",
     "validate_schedule_begin_dates",
 ]
+
+
+def validate_no_pricing_errors(errors: Collection[CoverageError | SalesItemError | RoundOptionError]) -> None:
+    """Raise all errors of the pricing checks together, so that the user sees every problem at once."""
+    if errors:
+        details = [ErrorDetail(error.message, code=error.code) for error in errors]
+        raise ValidationError(details)
+
+
+def validate_component_in_pricing_group(*, pk: int, saved_components: dict[int, PriceComponent]) -> None:
+    if pk not in saved_components:
+        msg = f"Price component {pk} does not belong to this pricing group."
+        raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
 
 
 def validate_component_edits(
@@ -95,6 +115,46 @@ def validate_reservation_unit_can_use_pricing_group(
         raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_CANNOT_USE_PRICING_GROUP)
 
 
+def validate_own_pricings_begin_after_shared_group(
+    *,
+    shared_group_row: ReservationUnitPricingGroup,
+    next_row: ReservationUnitPricingGroup | None,
+    first_pricing_begins: datetime.date,
+    today: datetime.date,
+) -> None:
+    """
+    The first own pricing must begin after the date when the shared pricing group is in use.
+    If another pricing group comes after the shared one, the own pricings must wait for that group.
+    """
+    if next_row is not None:
+        msg = (
+            f"Own prices must begin on or after {next_row.begins.isoformat()}, "
+            f"because the reservation unit uses a shared pricing group before that date."
+        )
+        raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_USES_SHARED_PRICING_GROUP)
+
+    shared_group_in_use_on = max(shared_group_row.begins, today)
+    if first_pricing_begins <= shared_group_in_use_on:
+        msg = (
+            f"Own prices must begin after {shared_group_in_use_on.isoformat()}, "
+            f"because the reservation unit uses a shared pricing group on that date."
+        )
+        raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_USES_SHARED_PRICING_GROUP)
+
+
+def validate_own_pricings_begin_before_next_group(
+    *,
+    next_row: ReservationUnitPricingGroup | None,
+    last_pricing_begins: datetime.date,
+) -> None:
+    if next_row is not None and last_pricing_begins >= next_row.begins:
+        msg = (
+            f"Own prices must begin before {next_row.begins.isoformat()}, "
+            f"because the reservation unit uses another pricing group from that date."
+        )
+        raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_OWN_PRICING_BEGINS_IN_NEXT_PRICING_GROUP)
+
+
 def validate_sales_items_for_payment_type(
     *, reservation_unit: ReservationUnit, payment_type: PaymentType | None
 ) -> None:
@@ -132,10 +192,8 @@ def _validate_changed_component(
     saved_components: dict[int, PriceComponent],
     pricing_group: PricingGroup,
 ) -> None:
-    saved_component = saved_components.get(component.pk)
-    if saved_component is None:
-        msg = f"Price component {component.pk} does not belong to this pricing group."
-        raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
+    validate_component_in_pricing_group(pk=component.pk, saved_components=saved_components)
+    saved_component = saved_components[component.pk]
 
     component.pricing_group = pricing_group
     saved_component.validators.validate_change(component)
@@ -177,9 +235,6 @@ def _validate_new_component(
 
 
 def _validate_deleted_component(*, pk: int, saved_components: dict[int, PriceComponent]) -> None:
-    saved_component = saved_components.get(pk)
-    if saved_component is None:
-        msg = f"Price component {pk} does not belong to this pricing group."
-        raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
-
+    validate_component_in_pricing_group(pk=pk, saved_components=saved_components)
+    saved_component = saved_components[pk]
     saved_component.validators.validate_can_delete()
