@@ -11,13 +11,10 @@ import { useDisplayError } from "@ui/hooks";
 import { breakpoints } from "@ui/modules/const";
 import { Flex, pageSideMargins, WhiteButton } from "@ui/styled";
 import { useArchiveReservationUnitMutation } from "@gql/gql-types";
-import type { ReservationUnitEditQuery, UnitSubpageHeadFragment } from "@gql/gql-types";
+import type { BottomButtonsStripeFieldsFragment, UnitSubpageHeadFragment } from "@gql/gql-types";
 import { useModal } from "@/context/ModalContext";
 import { getUnitUrl } from "@/modules/urls";
 import type { ReservationUnitEditFormValues } from "@/schemas";
-
-type QueryData = ReservationUnitEditQuery["reservationUnit"];
-type Node = NonNullable<QueryData>;
 
 const ButtonsStripe = styled(Flex).attrs({
   $direction: "row",
@@ -125,7 +122,7 @@ function ArchiveDialog({
   onClose,
   onAccept,
 }: Readonly<{
-  reservationUnit: Pick<Node, "nameFi">;
+  reservationUnit: BottomButtonsStripeFieldsFragment;
   onClose: () => void;
   onAccept: () => void;
 }>): React.ReactElement {
@@ -172,7 +169,7 @@ export function BottomButtonsStripe({
   onSubmit,
   form,
 }: Readonly<{
-  reservationUnit: Node | undefined;
+  reservationUnit: BottomButtonsStripeFieldsFragment | undefined;
   unit?: UnitSubpageHeadFragment | null;
   previewUrlPrefix: string;
   setModalContent: (content: React.ReactElement | null) => void;
@@ -328,5 +325,14 @@ export const ARCHIVE_RESERVATION_UNIT_MUTATION = gql`
     archiveReservationUnit(input: $input) {
       pk
     }
+  }
+`;
+
+export const BOTTOM_BUTTONS_STRIPE_FRAGMENT = gql`
+  fragment BottomButtonsStripeFields on ReservationUnitNode {
+    id
+    pk
+    extUuid
+    nameFi
   }
 `;

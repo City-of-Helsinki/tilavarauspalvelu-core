@@ -1,21 +1,19 @@
 import React from "react";
+import { gql } from "@apollo/client";
 import { IconLinkExternal } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { isBrowser } from "ui/src/modules/helpers";
 import { AutoGrid } from "ui/src/styled";
-import type { ReservationUnitEditQuery } from "@gql/gql-types";
+import type { OpeningHoursSectionFieldsFragment } from "@gql/gql-types";
 import { getOpeningHoursUrl } from "@/modules/urls";
 import { EditAccordion } from "./styled";
-
-type QueryData = ReservationUnitEditQuery["reservationUnit"];
-type Node = NonNullable<QueryData>;
 
 export function OpeningHoursSection({
   reservationUnit,
   previewUrlPrefix,
 }: Readonly<{
-  reservationUnit: Node | undefined;
+  reservationUnit: OpeningHoursSectionFieldsFragment | undefined;
   previewUrlPrefix: string;
 }>) {
   const { t } = useTranslation();
@@ -62,3 +60,12 @@ export function OpeningHoursSection({
     </EditAccordion>
   );
 }
+
+export const OPENING_HOURS_SECTION_FRAGMENT = gql`
+  fragment OpeningHoursSectionFields on ReservationUnitNode {
+    id
+    pk
+    extUuid
+    haukiUrl
+  }
+`;

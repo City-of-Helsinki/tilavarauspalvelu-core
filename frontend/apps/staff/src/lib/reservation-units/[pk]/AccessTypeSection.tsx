@@ -1,6 +1,7 @@
 import React from "react";
 import { useFieldArray } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
+import { gql } from "@apollo/client";
 import { Button, ButtonVariant, IconPlus, IconTrash } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
@@ -9,15 +10,12 @@ import { StatusLabel } from "ui/src/components/StatusLabel";
 import { formatDate, parseUIDate, parseApiDate } from "ui/src/modules/date-utils";
 import { AutoGrid, Flex, H6 } from "ui/src/styled";
 import { AccessType } from "@gql/gql-types";
-import type { ReservationUnitEditQuery } from "@gql/gql-types";
+import type { AccessTypeSectionFieldsFragment } from "@gql/gql-types";
 import { NotificationInline } from "@/components/NotificationInline";
 import { getTranslatedError } from "@/modules/helpers";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 import { KVWrapper, Label, Value } from "@/styled";
 import { EditAccordion } from "./styled";
-
-type QueryData = ReservationUnitEditQuery["reservationUnit"];
-type Node = NonNullable<QueryData>;
 
 const CurrentAccessTypeContainer = styled(Flex).attrs({
   $gap: "s",
@@ -33,7 +31,7 @@ const WidthLimitedContainer = styled(Flex)`
   max-width: calc(var(--tilavaraus-page-max-width) * 0.6);
 `;
 
-function CurrentAccessType({ currentAccessType }: Readonly<{ currentAccessType?: Node["accessTypes"][0] }>) {
+function CurrentAccessType({ currentAccessType }: Readonly<{ currentAccessType?: AccessTypeSectionFieldsFragment }>) {
   const { t } = useTranslation();
 
   const accessType = currentAccessType?.accessType;
@@ -133,7 +131,7 @@ export function AccessTypeSection({
   accessTypes,
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
-  accessTypes: Node["accessTypes"];
+  accessTypes: ReadonlyArray<AccessTypeSectionFieldsFragment>;
 }>) {
   const { t } = useTranslation();
   const {
@@ -176,3 +174,12 @@ export function AccessTypeSection({
     </EditAccordion>
   );
 }
+
+export const ACCESS_TYPE_SECTION_FRAGMENT = gql`
+  fragment AccessTypeSectionFields on ReservationUnitAccessTypeNode {
+    id
+    pk
+    accessType
+    beginDate
+  }
+`;

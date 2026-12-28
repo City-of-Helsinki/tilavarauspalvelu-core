@@ -9,7 +9,7 @@ import {
 } from "@gql/gql-types";
 import type {
   ApplicationPage1Query,
-  ApplicationPage2Query,
+  ApplicationPage2FieldsFragment,
   ApplicationPage3Query,
   ApplicationPage4Query,
   ApplicationRoundNode,
@@ -65,7 +65,7 @@ export function createApplicationMutationMocks(): CreateGraphQLMocksReturn {
 }
 
 type ApplicationPage1 = NonNullable<ApplicationPage1Query["application"]>;
-type ApplicationPage2 = NonNullable<ApplicationPage2Query["application"]>;
+type ApplicationPage2 = ApplicationPage2FieldsFragment;
 type ApplicationPage3 = NonNullable<ApplicationPage3Query["application"]>;
 type ApplicationPage4 = NonNullable<ApplicationPage4Query["application"]>;
 type SectionOf<T extends { readonly applicationSections: ReadonlyArray<unknown> | null }> = NonNullable<

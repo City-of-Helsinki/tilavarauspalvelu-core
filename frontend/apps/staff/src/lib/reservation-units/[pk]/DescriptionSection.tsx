@@ -1,12 +1,17 @@
 import React from "react";
 import { Controller } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
+import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import dynamic from "next/dynamic";
 import { ControlledSelect } from "ui/src/components/form";
 import { filterNonNullable } from "ui/src/modules/helpers";
 import { AutoGrid } from "ui/src/styled";
-import type { ReservationUnitEditorParametersQuery } from "@gql/gql-types";
+import type {
+  DescriptionSectionEquipmentFieldsFragment,
+  DescriptionSectionIntendedUseFieldsFragment,
+  DescriptionSectionReservationUnitTypeFieldsFragment,
+} from "@gql/gql-types";
 import { getTranslatedError } from "@/modules/helpers";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 import { ImageEditor } from "./ImageEditor";
@@ -19,29 +24,29 @@ const RichTextInput = dynamic(async () => (await import("@/components/RichTextIn
 
 export function DescriptionSection({
   form,
-  equipments,
-  intendedUses,
-  reservationUnitTypes,
+  equipmentList,
+  intendedUseList,
+  reservationUnitTypeList,
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
-  equipments: ReservationUnitEditorParametersQuery["equipmentsAll"] | undefined;
-  intendedUses: ReservationUnitEditorParametersQuery["intendedUses"] | undefined;
-  reservationUnitTypes: ReservationUnitEditorParametersQuery["reservationUnitTypes"] | undefined;
+  equipmentList: ReadonlyArray<DescriptionSectionEquipmentFieldsFragment> | null | undefined;
+  intendedUseList: ReadonlyArray<DescriptionSectionIntendedUseFieldsFragment> | undefined;
+  reservationUnitTypeList: ReadonlyArray<DescriptionSectionReservationUnitTypeFieldsFragment> | undefined;
 }>) {
   const { t } = useTranslation();
   const { control, formState } = form;
   const { errors } = formState;
 
-  const equipmentOptions = filterNonNullable(equipments).map((n) => ({
+  const equipmentOptions = filterNonNullable(equipmentList).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
 
-  const intendedUsesOptions = filterNonNullable(intendedUses?.edges.map((n) => n?.node)).map((n) => ({
+  const intendedUsesOptions = filterNonNullable(intendedUseList).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
-  const reservationUnitTypeOptions = filterNonNullable(reservationUnitTypes?.edges.map((n) => n?.node)).map((n) => ({
+  const reservationUnitTypeOptions = filterNonNullable(reservationUnitTypeList).map((n) => ({
     value: n.pk ?? -1,
     label: n.nameFi ?? "no-name",
   }));
@@ -119,3 +124,27 @@ export function DescriptionSection({
     </EditAccordion>
   );
 }
+
+export const DESCRIPTION_SECTION_EQUIPMENT_FRAGMENT = gql`
+  fragment DescriptionSectionEquipmentFields on EquipmentAllNode {
+    id
+    pk
+    nameFi
+  }
+`;
+
+export const DESCRIPTION_SECTION_INTENDED_USE_FRAGMENT = gql`
+  fragment DescriptionSectionIntendedUseFields on IntendedUseNode {
+    id
+    pk
+    nameFi
+  }
+`;
+
+export const DESCRIPTION_SECTION_RESERVATION_UNIT_TYPE_FRAGMENT = gql`
+  fragment DescriptionSectionReservationUnitTypeFields on ReservationUnitTypeNode {
+    id
+    pk
+    nameFi
+  }
+`;

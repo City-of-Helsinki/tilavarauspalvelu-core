@@ -34,7 +34,7 @@ import {
   useAccessCodeQuery,
 } from "@gql/gql-types";
 import type {
-  AccessCodeQuery,
+  PindoraReservationFragment,
   ApplicationReservationSeriesQuery,
   ApplicationReservationSeriesQueryVariables,
   ReservationPageQuery,
@@ -376,9 +376,10 @@ export default function Reservation({
   );
 }
 
-type AccessCodeInfoProps = Readonly<
-  Pick<NonNullable<AccessCodeQuery["reservation"]>, "pindoraInfo"> & { feedbackUrl: string }
->;
+type AccessCodeInfoProps = Readonly<{
+  pindoraInfo: PindoraReservationFragment | null;
+  feedbackUrl: string;
+}>;
 function AccessCodeInfo({ pindoraInfo, feedbackUrl }: AccessCodeInfoProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   return (
@@ -519,9 +520,8 @@ export const RESERVATION_PAGE_QUERY = gql`
         unit {
           ...AddressFields
         }
-        ...PriceSummaryFields
-        ...TermsOfUse
       }
+      ...TermsInfoSection
     }
   }
 `;

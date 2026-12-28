@@ -2,10 +2,10 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { Priority, Weekday } from "@gql/gql-types";
-import type { ApplicationAdminQuery } from "@gql/gql-types";
+import type { TimeSelectorFieldsFragment } from "@gql/gql-types";
 import { TimeSelector } from "./TimeSelector";
 
-type Section = NonNullable<NonNullable<ApplicationAdminQuery["application"]>["applicationSections"]>[0];
+type Section = TimeSelectorFieldsFragment;
 
 function slot(weekday: Weekday, begin: string, end: string) {
   return { id: `slot-${weekday}-${begin}`, pk: 1, weekday, isClosed: false, reservableTimes: [{ begin, end }] };

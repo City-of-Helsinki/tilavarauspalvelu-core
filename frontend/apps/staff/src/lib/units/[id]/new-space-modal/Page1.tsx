@@ -1,17 +1,18 @@
 import React from "react";
 import { Controller } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
+import { gql } from "@apollo/client";
 import { Button, ButtonVariant, Dialog, IconArrowRight } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { H4 } from "ui/src/styled";
-import type { UnitPageQuery } from "@gql/gql-types";
+import type { NewSpacePage1FieldsFragment } from "@gql/gql-types";
 import type { SpaceUpdateForm } from "@/schemas";
 import { DialogActionsButtons } from "@/styled";
 import { ParentSelector } from "../ParentSelector";
 import { StyledTag } from "./modules/newSpaceModal";
 
 type Page1Props = Readonly<{
-  unit: Pick<NonNullable<UnitPageQuery["unit"]>, "pk">;
+  unit: NewSpacePage1FieldsFragment;
   closeModal: () => void;
   hasFixedParent: boolean;
   form: UseFormReturn<SpaceUpdateForm>;
@@ -69,3 +70,10 @@ export function Page1({
     </>
   );
 }
+
+export const NEW_SPACE_PAGE_1_FRAGMENT = gql`
+  fragment NewSpacePage1Fields on UnitNode {
+    id
+    pk
+  }
+`;

@@ -292,17 +292,15 @@ export const RESERVATION_IN_PROGRESS_QUERY = gql`
     reservation(id: $id) {
       id
       pk
-      ...ReservationFormFields
       ...ReservationInfoCard
+      ...ReservationStep0
+      ...ReservationStep1
       bufferTimeBefore
       bufferTimeAfter
       calendarUrl
       reservationUnit {
         id
         pk
-        reservationForm
-        minPersons
-        maxPersons
         ...CancellationRuleFields
         ...TermsOfUse
         requireReservationHandling

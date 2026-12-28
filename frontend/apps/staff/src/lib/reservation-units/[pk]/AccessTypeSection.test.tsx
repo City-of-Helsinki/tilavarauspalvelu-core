@@ -4,12 +4,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { AccessType } from "@gql/gql-types";
-import type { ReservationUnitEditQuery } from "@gql/gql-types";
+import type { AccessTypeSectionFieldsFragment } from "@gql/gql-types";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 import { AccessTypeSection } from "./AccessTypeSection";
 import { convertReservationUnit } from "./form";
 
-type AccessTypes = NonNullable<ReservationUnitEditQuery["reservationUnit"]>["accessTypes"];
+type AccessTypes = ReadonlyArray<AccessTypeSectionFieldsFragment>;
 
 function Harness({ accessTypes }: Readonly<{ accessTypes: AccessTypes }>) {
   const form = useForm<ReservationUnitEditFormValues>({

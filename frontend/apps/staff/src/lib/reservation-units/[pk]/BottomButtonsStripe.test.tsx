@@ -7,13 +7,13 @@ import userEvent from "@testing-library/user-event";
 import { GraphQLError } from "graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchiveReservationUnitDocument } from "@gql/gql-types";
-import type { ReservationUnitEditQuery, UnitSubpageHeadFragment } from "@gql/gql-types";
+import type { BottomButtonsStripeFieldsFragment, UnitSubpageHeadFragment } from "@gql/gql-types";
 import { getUnitUrl } from "@/modules/urls";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 import { BottomButtonsStripe } from "./BottomButtonsStripe";
 import { convertReservationUnit } from "./form";
 
-type Node = NonNullable<ReservationUnitEditQuery["reservationUnit"]>;
+type Node = BottomButtonsStripeFieldsFragment;
 
 const mockPush = vi.fn();
 const mockBack = vi.fn();
@@ -30,12 +30,12 @@ vi.mock("ui/src/components/toast", () => ({
 
 function createReservationUnit(overrides: Partial<Node> = {}): Node {
   return {
+    id: "reservation-unit-5",
     pk: 5,
     extUuid: "uuid-1",
     nameFi: "Test unit",
-    reservationUnitPricingGroups: [],
     ...overrides,
-  } as Node;
+  };
 }
 
 type ModalContent = ReactElement | null;
@@ -61,7 +61,9 @@ function Harness({
 }>) {
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: {
-      ...convertReservationUnit(reservationUnit),
+      ...convertReservationUnit(undefined),
+      pk: reservationUnit?.pk ?? 0,
+      nameFi: reservationUnit?.nameFi ?? "",
       ...(initialIsDraft != null ? { isDraft: initialIsDraft } : {}),
     },
   });

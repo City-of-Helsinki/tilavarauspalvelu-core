@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { gql } from "@apollo/client";
 import {
   Button,
   ButtonSize,
@@ -15,7 +16,7 @@ import { useRouter } from "next/router";
 import { filterNonNullable, getLocalizationLang, getTranslation } from "ui/src/modules/helpers";
 import { ButtonContainer } from "ui/src/styled";
 import { ApplicationFormType } from "@gql/gql-types";
-import type { ApplicationPage2Query, TimeSelectorFragment } from "@gql/gql-types";
+import type { ApplicationPage2FieldsFragment, TimeSelectorFragment } from "@gql/gql-types";
 import { Accordion } from "@/components/Accordion";
 import { TimeSelectorForm } from "@/components/application/funnel/TimeSelector";
 import type { ApplicationPage2FormValues } from "@/modules/schemas/application";
@@ -24,12 +25,10 @@ import { ApplicationSectionSummary } from "./ApplicationSectionSummary";
 import { convertApplicationSectionPage1, getSectionsOpeningHours } from "./form";
 import { TimesErrorSummary } from "./TimesErrorSummary";
 
-type Node = NonNullable<ApplicationPage2Query["application"]>;
-
 const getSectionId = (index: number) => `timeSelector-${index}`;
 
 type Page2Props = Readonly<{
-  application: Pick<Node, "applicationSections" | "applicationRound" | "pk">;
+  application: ApplicationPage2FieldsFragment;
   onNext: (appToSave: ApplicationPage2FormValues) => void;
 }>;
 
@@ -123,7 +122,7 @@ function ApplicationSectionTimePicker({
   onToggle,
 }: Readonly<{
   index: number;
-  section: NonNullable<Node["applicationSections"]>[0] | undefined;
+  section: NonNullable<ApplicationPage2FieldsFragment["applicationSections"]>[0] | undefined;
   allSectionsOpeningHours: ReadonlyArray<ReadonlyArray<Readonly<TimeSelectorFragment>>>;
   isSportsForm: boolean;
   isOpen: boolean;
@@ -189,3 +188,31 @@ function ApplicationSectionTimePicker({
     </Accordion>
   );
 }
+
+export const APPLICATION_PAGE2_FIELDS_FRAGMENT = gql`
+  fragment ApplicationPage2Fields on ApplicationNode {
+    ...ApplicationForm
+    applicationSections {
+      id
+      reservationUnitOptions {
+        id
+        reservationUnit {
+          id
+          pk
+          nameFi
+          nameEn
+          nameSv
+          unit {
+            id
+            nameFi
+            nameEn
+            nameSv
+          }
+          applicationRoundTimeSlots {
+            ...TimeSelector
+          }
+        }
+      }
+    }
+  }
+`;

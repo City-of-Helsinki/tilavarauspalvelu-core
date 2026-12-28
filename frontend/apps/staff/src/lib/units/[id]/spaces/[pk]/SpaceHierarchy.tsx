@@ -1,11 +1,11 @@
 import React from "react";
+import { gql } from "@apollo/client";
 import styled from "styled-components";
 import { fontMedium } from "ui/src/styled";
-import type { SpaceQuery } from "@gql/gql-types";
+import type { SpaceHierarchyFieldsFragment } from "@gql/gql-types";
 
-type Node = SpaceQuery["space"];
 type SpaceHierarchyProps = Readonly<{
-  space: Node | undefined;
+  space: SpaceHierarchyFieldsFragment | null | undefined;
 }>;
 
 const Tree = styled.div`
@@ -14,7 +14,7 @@ const Tree = styled.div`
   margin-bottom: var(--spacing-xs);
 `;
 
-type SpaceNode = Pick<NonNullable<Node>, "pk" | "nameFi" | "parent">;
+type SpaceNode = Pick<SpaceHierarchyFieldsFragment, "pk" | "nameFi" | "parent">;
 
 function getParents(root: SpaceNode | null | undefined, spaces?: SpaceNode[], hierarchy: SpaceNode[] = []) {
   if (root) {
@@ -36,3 +36,23 @@ export function SpaceHierarchy({ space }: SpaceHierarchyProps): React.ReactEleme
 
   return <Tree>{tree.map((parent, i) => `${i !== 0 ? " › " : ""} ${parent.nameFi}`)}</Tree>;
 }
+
+export const SPACE_HIERARCHY_FRAGMENT = gql`
+  fragment SpaceHierarchyFields on SpaceNode {
+    id
+    pk
+    nameFi
+    parent {
+      id
+      pk
+    }
+    unit {
+      id
+      spaces {
+        id
+        pk
+        nameFi
+      }
+    }
+  }
+`;

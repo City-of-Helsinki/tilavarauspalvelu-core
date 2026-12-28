@@ -737,6 +737,7 @@ export async function getServerSideProps({ locale, query }: GetServerSidePropsCo
 export const APPLICATION_PAGE_SECTION_FRAGMENT = gql`
   fragment ApplicationPageSection on ApplicationSectionNode {
     ...ApplicationSectionCommon
+    ...TimeSelectorFields
     suitableTimeRanges {
       ...SuitableTime
     }

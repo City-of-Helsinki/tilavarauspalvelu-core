@@ -1,23 +1,18 @@
 import React, { useMemo } from "react";
+import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { getLocalizationLang, getTranslation } from "@ui/modules/helpers";
 import { Sanitize } from "ui/src/components/Sanitize";
-import type { ReservationPageQuery } from "@gql/gql-types";
+import type { TermsInfoSectionFragment, TermsOfUseFieldsFragment } from "@gql/gql-types";
 import { AccordionWithState as Accordion } from "@/components/Accordion";
 import { getReservationPriceDisplayFromLines } from "@/modules/price";
-import type { getServerSideProps } from "@/pages/reservations/[id]";
 
-type Props = Awaited<ReturnType<typeof getServerSideProps>>["props"];
-type PropsNarrowed = Exclude<Props, { notFound: boolean }>;
-type NodeT = NonNullable<ReservationPageQuery["reservation"]>;
+type TermsInfoSectionProps = Readonly<{
+  reservation: TermsInfoSectionFragment;
+  termsOfUse: Readonly<{ genericTerms: TermsOfUseFieldsFragment | null }>;
+}>;
 
-export function TermsInfoSection({
-  reservation,
-  termsOfUse,
-}: Readonly<{
-  reservation: Pick<NodeT, "reservationUnit" | "applyingForFreeOfCharge" | "id" | "totalPrice" | "priceLines">;
-  termsOfUse: PropsNarrowed["termsOfUse"];
-}>) {
+export function TermsInfoSection({ reservation, termsOfUse }: TermsInfoSectionProps) {
   const { t, i18n } = useTranslation();
   const reservationUnit = reservation.reservationUnit;
   const lang = getLocalizationLang(i18n.language);
@@ -66,3 +61,16 @@ export function TermsInfoSection({
     </div>
   );
 }
+
+export const TERMS_INFO_SECTION_FRAGMENT = gql`
+  fragment TermsInfoSection on ReservationNode {
+    id
+    applyingForFreeOfCharge
+    ...ReservationPriceLinesFields
+    reservationUnit {
+      id
+      ...PriceSummaryFields
+      ...TermsOfUse
+    }
+  }
+`;

@@ -20,15 +20,14 @@ import { Flex, LinkLikeButton } from "@ui/styled";
 import type { OptionsRecord } from "@ui/types";
 import { ReservationStateChoice } from "ui/gql/gql-types";
 import { ReserveeType, useUpdateReservationMutation } from "@gql/gql-types";
-import type { ReservationQuery, ReservationUpdateMutationInput } from "@gql/gql-types";
+import type { ReservationStep0Fragment, ReservationUpdateMutationInput } from "@gql/gql-types";
 import { InfoDialog } from "@/components/InfoDialog";
 import { getReservationInProgressPath, getReservationUnitPath } from "@/modules/urls";
 import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 
-type ReservationT = NonNullable<ReservationQuery["reservation"]>;
 type ReservationStep0Props = Readonly<{
   cancelReservation: () => void;
-  reservation: ReservationT;
+  reservation: ReservationStep0Fragment;
   /// From the price calculation of the backend
   canApplyForDiscount: boolean;
   options: OptionsRecord;
@@ -255,7 +254,7 @@ const MandatoryFieldsInfoText = styled.p`
 `;
 
 type ReservationFormProps<T extends FieldValues> = Readonly<{
-  reservation: NonNullable<ReservationQuery["reservation"]>;
+  reservation: ReservationStep0Fragment;
   enableSubvention: boolean;
   options: OptionsRecord;
   form: UseFormReturn<T>;
@@ -302,6 +301,24 @@ export const UPDATE_RESERVATION = gql`
     updateReservation(input: $input) {
       pk
       state
+    }
+  }
+`;
+
+export const RESERVATION_STEP0_FRAGMENT = gql`
+  fragment ReservationStep0 on ReservationNode {
+    id
+    pk
+    ...ReservationFormFields
+    reservationUnit {
+      id
+      pk
+      reservationForm
+      minPersons
+      maxPersons
+      pricingTerms {
+        ...TermsOfUseTextFields
+      }
     }
   }
 `;

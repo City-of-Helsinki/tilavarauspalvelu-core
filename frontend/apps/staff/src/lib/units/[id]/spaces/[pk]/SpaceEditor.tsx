@@ -174,6 +174,8 @@ export const UPDATE_SPACE = gql`
 export const SPACE_QUERY = gql`
   query Space($id: ID!) {
     space(id: $id) {
+      ...SpaceHeadFields
+      ...SpaceHierarchyFields
       id
       pk
       nameFi

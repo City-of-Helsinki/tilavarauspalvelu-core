@@ -355,9 +355,11 @@ function ReservationUnitEditor({
         <BasicSection form={form} spaces={unit?.spaces ?? []} />
         <DescriptionSection
           form={form}
-          equipments={parametersData?.equipmentsAll}
-          intendedUses={parametersData?.intendedUses}
-          reservationUnitTypes={parametersData?.reservationUnitTypes}
+          equipmentList={parametersData?.equipmentsAll}
+          intendedUseList={filterNonNullable(parametersData?.intendedUses?.edges.map((edge) => edge?.node))}
+          reservationUnitTypeList={filterNonNullable(
+            parametersData?.reservationUnitTypes?.edges.map((edge) => edge?.node)
+          )}
         />
         <ReservationUnitSettingsSection form={form} cancellationRuleOptions={cancellationRuleOptions} />
         <PricingSection
@@ -506,7 +508,8 @@ export const RESERVATION_UNIT_EDIT_QUERY = gql`
         pk
         ...Image
       }
-      haukiUrl
+      ...OpeningHoursSectionFields
+      ...BottomButtonsStripeFields
       cancellationRule {
         id
         pk
@@ -602,10 +605,7 @@ export const RESERVATION_UNIT_EDIT_QUERY = gql`
         ...ApplicationRoundTimeSlots
       }
       accessTypes(isActiveOrFuture: true) {
-        id
-        pk
-        accessType
-        beginDate
+        ...AccessTypeSectionFields
       }
     }
   }
@@ -656,9 +656,7 @@ export const UPDATE_IMAGE_TYPE = gql`
 export const RESERVATION_UNIT_EDITOR_PARAMETERS = gql`
   query ReservationUnitEditorParameters($equipmentsOrderBy: EquipmentOrderingChoices) {
     equipmentsAll(orderBy: [$equipmentsOrderBy]) {
-      id
-      nameFi
-      pk
+      ...DescriptionSectionEquipmentFields
     }
     taxLevels {
       edges {
@@ -686,18 +684,14 @@ export const RESERVATION_UNIT_EDITOR_PARAMETERS = gql`
     intendedUses {
       edges {
         node {
-          id
-          pk
-          nameFi
+          ...DescriptionSectionIntendedUseFields
         }
       }
     }
     reservationUnitTypes {
       edges {
         node {
-          id
-          nameFi
-          pk
+          ...DescriptionSectionReservationUnitTypeFields
         }
       }
     }
