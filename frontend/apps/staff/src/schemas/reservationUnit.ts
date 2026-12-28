@@ -66,14 +66,18 @@ export function isShownPaidPricing(
   return pricing.isPaid === true && (!pricing.isFuture || hasFuturePricing);
 }
 
-function validatePricing(data: PricingFormValues | undefined, ctx: z.RefinementCtx, path: string) {
+function validatePricing(
+  data: PricingFormValues | undefined,
+  ctx: z.RefinementCtx,
+  path: ReadonlyArray<string | number>
+) {
   if (data == null || data.isReadOnly) {
     return;
   }
   if (data.begins === "") {
     ctx.addIssue({
       message: "Required",
-      path: [`${path}.begins`],
+      path: [...path, "begins"],
       code: "custom",
     });
   }
@@ -81,7 +85,7 @@ function validatePricing(data: PricingFormValues | undefined, ctx: z.RefinementC
   if (date == null || Number.isNaN(date.getTime())) {
     ctx.addIssue({
       message: "Invalid date",
-      path: [`${path}.begins`],
+      path: [...path, "begins"],
       code: "custom",
     });
   }
@@ -89,7 +93,7 @@ function validatePricing(data: PricingFormValues | undefined, ctx: z.RefinementC
   if (data.isFuture && date && date <= endOfDay(new Date())) {
     ctx.addIssue({
       message: "Begin needs to be in the future",
-      path: [`${path}.begins`],
+      path: [...path, "begins"],
       code: "custom",
     });
   }
@@ -97,7 +101,7 @@ function validatePricing(data: PricingFormValues | undefined, ctx: z.RefinementC
   if (!data.isFuture && date && date > endOfDay(new Date())) {
     ctx.addIssue({
       message: "Begin can't be in the future",
-      path: [`${path}.begins`],
+      path: [...path, "begins"],
       code: "custom",
     });
   }
@@ -106,14 +110,14 @@ function validatePricing(data: PricingFormValues | undefined, ctx: z.RefinementC
     if (data.taxLevel <= 0) {
       ctx.addIssue({
         message: "taxLevel must be selected",
-        path: [`${path}.taxLevel`],
+        path: [...path, "taxLevel"],
         code: "custom",
       });
     }
     if (data.priceUnit == null) {
       ctx.addIssue({
         message: "Required",
-        path: [`${path}.priceUnit`],
+        path: [...path, "priceUnit"],
         code: "custom",
       });
     }
@@ -127,7 +131,7 @@ function validatePricing(data: PricingFormValues | undefined, ctx: z.RefinementC
         if (stripHtml(data[fieldName]).length === 0) {
           ctx.addIssue({
             message: "Required",
-            path: [`${path}.${fieldName}`],
+            path: [...path, fieldName],
             code: "custom",
           });
         }
@@ -181,7 +185,7 @@ function validateAccessTypes(accessTypes: AccessTypesFormType[], ctx: z.Refineme
       ctx.addIssue({
         code: "custom",
         message: "access type invalid beginDate",
-        path: [`accessTypes.${index}.beginDate`],
+        path: ["accessTypes", index, "beginDate"],
       });
     }
 
@@ -189,7 +193,7 @@ function validateAccessTypes(accessTypes: AccessTypesFormType[], ctx: z.Refineme
       ctx.addIssue({
         code: "custom",
         message: "access type duplicate beginDate",
-        path: [`accessTypes.${index}.beginDate`],
+        path: ["accessTypes", index, "beginDate"],
       });
     }
     seenDates.push(at.beginDate);
@@ -217,9 +221,9 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
       if (reservableTime.begin === "" && reservableTime.end === "") {
         continue;
       }
-      const path = `seasons[${index}].reservableTimes[${i}]`;
-      checkTimeStringFormat(reservableTime?.begin, ctx, `${path}.begin`, "time");
-      checkTimeStringFormat(reservableTime?.end, ctx, `${path}.end`, "time");
+      const path = ["seasons", index, "reservableTimes", i] as const;
+      checkTimeStringFormat(reservableTime?.begin, ctx, [...path, "begin"], "time");
+      checkTimeStringFormat(reservableTime?.end, ctx, [...path, "end"], "time");
 
       const beginTimeMinutes = timeToMinutes(reservableTime.begin);
       const endTimeMinutes = timeToMinutes(reservableTime.end);
@@ -228,14 +232,14 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
         ctx.addIssue({
           code: "custom",
           message: "time must be at 30 minute intervals",
-          path: [`${path}.begin`],
+          path: [...path, "begin"],
         });
       }
       if (endTimeMinutes % 30 !== 0) {
         ctx.addIssue({
           code: "custom",
           message: "time must be at 30 minute intervals",
-          path: [`${path}.end`],
+          path: [...path, "end"],
         });
       }
 
@@ -246,7 +250,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
         ctx.addIssue({
           code: "custom",
           message: "Begin must be before end",
-          path: [`${path}.end`],
+          path: [...path, "end"],
         });
       }
 
@@ -258,7 +262,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
               code: "custom",
               message: "Previous end can't be the same as next begin",
               // NOTE design has it the other way around
-              path: [`${path}.begin`],
+              path: [...path, "begin"],
             });
           }
           if (lastEnd === 0 || lastEnd > beginTimeMinutes) {
@@ -266,7 +270,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
               code: "custom",
               message: "Previous end must be before next begin",
               // NOTE design has it the other way around
-              path: [`${path}.begin`],
+              path: [...path, "begin"],
             });
           }
         }
@@ -274,7 +278,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
           ctx.addIssue({
             code: "custom",
             message: "Not allowed to add a second time without first",
-            path: [`${path}.begin`],
+            path: [...path, "begin"],
           });
         }
       }
@@ -574,20 +578,20 @@ export const ReservationUnitEditSchema = z
       if (Number.isNaN(pricing.price)) {
         ctx.addIssue({
           message: "must be a number",
-          path: [`pricings.${i}.price`],
+          path: ["pricings", i, "price"],
           code: "custom",
         });
       } else if (pricing.price <= 0) {
         ctx.addIssue({
           message: "Number must be greater than 0",
-          path: [`pricings.${i}.price`],
+          path: ["pricings", i, "price"],
           code: "custom",
         });
       } else if (!hasAtMostDecimals(pricing.price, 2)) {
         // the backend saves the price with 2 decimals
         ctx.addIssue({
           message: "At most 2 decimals",
-          path: [`pricings.${i}.price`],
+          path: ["pricings", i, "price"],
           code: "custom",
         });
       }
@@ -604,11 +608,11 @@ export const ReservationUnitEditSchema = z
       if (pricing == null || v.isSharedPricingGroup || (pricing.isFuture && !v.hasFuturePricing)) {
         continue;
       }
-      validatePricing(pricing, ctx, `pricings.${i}`);
+      validatePricing(pricing, ctx, ["pricings", i]);
       if (pricing.isPaid == null) {
         ctx.addIssue({
           message: "Required",
-          path: [`pricings.${i}.isPaid`],
+          path: ["pricings", i, "isPaid"],
           code: "custom",
         });
       }
@@ -616,7 +620,7 @@ export const ReservationUnitEditSchema = z
       if (!pricing.isReadOnly && pricing.isPaid && isOnlinePayment && pricing.salesItem == null) {
         ctx.addIssue({
           message: "Required",
-          path: [`pricings.${i}.salesItem`],
+          path: ["pricings", i, "salesItem"],
           code: "custom",
         });
       }

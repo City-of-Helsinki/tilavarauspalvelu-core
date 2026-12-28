@@ -52,24 +52,29 @@ export function checkValidFutureDate(date: Date | null, ctx: z.RefinementCtx, pa
   checkDateWithinThreeYears(date, ctx, path);
 }
 
-export function checkTimeStringFormat(data: string | undefined, ctx: z.RefinementCtx, path: string, errorKey?: string) {
+export function checkTimeStringFormat(
+  data: string | undefined,
+  ctx: z.RefinementCtx,
+  path: ReadonlyArray<string | number>,
+  errorKey?: string
+) {
   if (!data) {
     ctx.addIssue({
       code: "custom",
-      path: [path],
+      path: [...path],
       message: `Required`,
     });
   } else if (!TIME_PATTERN.test(data)) {
     ctx.addIssue({
       code: "custom",
-      path: [path],
-      message: `${errorKey ?? path} is not in time format.`,
+      path: [...path],
+      message: `${errorKey ?? path.join(".")} is not in time format.`,
     });
   } else if (Number(data.replace(":", ".")) >= 24) {
     ctx.addIssue({
       code: "custom",
-      path: [path],
-      message: `${errorKey ?? path} can't be more than 24 hours.`,
+      path: [...path],
+      message: `${errorKey ?? path.join(".")} can't be more than 24 hours.`,
     });
   }
 }

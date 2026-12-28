@@ -186,19 +186,19 @@ export type ApplicationPage1FormValues = z.infer<typeof ApplicationPage1Schema>;
 
 function checkDateRange(props: {
   date: Date;
-  pathRoot: string;
+  pathRoot: ReadonlyArray<string | number>;
   part: "begin" | "end";
   range: { begin: Date; end: Date };
   ctx: z.RefinementCtx;
 }) {
   const { date, pathRoot, part, range, ctx } = props;
 
-  const path = `${pathRoot}.${part}`;
+  const path = [...pathRoot, part];
   if (startOfDay(date).getTime() < startOfDay(range.begin).getTime()) {
     const message = `${part} date must be after application round begin date`;
     ctx.addIssue({
       code: "custom",
-      path: [path],
+      path,
       message,
     });
   }
@@ -206,7 +206,7 @@ function checkDateRange(props: {
     const message = `${part} date must be before application round end date`;
     ctx.addIssue({
       code: "custom",
-      path: [path],
+      path,
       message,
     });
   }
@@ -221,7 +221,7 @@ function checkApplicationRoundDates(
     end: Date;
   },
   val: ApplicationSectionPage1FormValues,
-  pathRoot: string,
+  pathRoot: ReadonlyArray<string | number>,
   ctx: z.RefinementCtx
 ) {
   const { begin, end } = val;
@@ -304,13 +304,13 @@ export function ApplicationPage1SchemaRefined(
       if (section == null) {
         continue;
       }
-      const pathRoot = `applicationSections.${i}`;
+      const pathRoot = ["applicationSections", i] as const;
       checkApplicationRoundDates(round, section, pathRoot, ctx);
       const priceOptionError = getPriceOptionError(section.priceOption, offeredPriceOptionPkList);
       if (priceOptionError != null) {
         ctx.addIssue({
           code: "custom",
-          path: [`${pathRoot}.priceOption`],
+          path: [...pathRoot, "priceOption"],
           message: priceOptionError,
         });
       }
