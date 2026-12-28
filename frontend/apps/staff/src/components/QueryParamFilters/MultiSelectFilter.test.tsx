@@ -42,7 +42,8 @@ describe("MultiSelectFilter", () => {
       />
     );
 
-    expect(screen.getByRole("button")).toBeInTheDocument();
+    // HDS adds the selected options to the name of the field.
+    expect(screen.getByRole("combobox", { name: /2 valittua vaihtoehtoa: "Active" ja "Pending"/ })).toBeInTheDocument();
   });
 
   it("calls setParams when selection changes", async () => {
