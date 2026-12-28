@@ -35,7 +35,6 @@ __all__ = [
     "get_query_params",
     "get_text_search_language",
     "only_django_validation_errors",
-    "only_drf_validation_errors",
     "to_ascii",
     "to_django_validation_error",
     "to_drf_validation_error",
@@ -307,19 +306,6 @@ def only_django_validation_errors() -> Generator[None]:
         raise to_django_validation_error(error) from error
     except Exception as error:
         raise DjangoValidationError(message=str(error)) from error
-
-
-@contextmanager
-def only_drf_validation_errors() -> Generator[None]:
-    """Converts all raised errors in the context to django-rest-framework ValidationErrors."""
-    try:
-        yield
-    except ValidationError:
-        raise
-    except DjangoValidationError as error:
-        raise to_drf_validation_error(error) from error
-    except Exception as error:
-        raise ValidationError(detail=str(error)) from error
 
 
 def check_path(path: Path, *, should_be_file: bool = False, should_be_dir: bool = False) -> Path:
