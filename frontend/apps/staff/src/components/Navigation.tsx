@@ -119,9 +119,9 @@ function getFilteredMenu({
   hasOwnUnits: boolean;
   hasPermission: (perm: UserPermissionChoice, options?: Readonly<{ onlyGeneral?: boolean }>) => boolean;
 }>): IMenuChild[] {
-  const menuItems: IMenuChild[] = [];
+  const menuItemList: IMenuChild[] = [];
   if (hasOwnUnits) {
-    menuItems.push({
+    menuItemList.push({
       title: "navigation:myUnits",
       icon: <IconStar aria-hidden />,
       routes: [MY_UNITS_URL_PREFIX],
@@ -131,7 +131,7 @@ function getFilteredMenu({
     hasPermission(UserPermissionChoice.CanViewReservations) ||
     hasPermission(UserPermissionChoice.CanCreateStaffReservations)
   ) {
-    menuItems.push(
+    menuItemList.push(
       {
         title: "navigation:requestedReservations",
         routes: [REQUESTED_RESERVATIONS_URL_PREFIX],
@@ -146,13 +146,13 @@ function getFilteredMenu({
   }
   // This shows even when the units of the user are not in any application round.
   if (hasPermission(UserPermissionChoice.CanViewApplications)) {
-    menuItems.push({
+    menuItemList.push({
       title: "navigation:applicationRounds",
       routes: [APPLICATION_ROUNDS_URL_PREFIX],
     });
   }
   if (hasPermission(UserPermissionChoice.CanManageReservationUnits)) {
-    menuItems.push(
+    menuItemList.push(
       {
         title: "navigation:reservationUnits",
         routes: [RESERVATION_UNIT_URL_PREFIX],
@@ -164,17 +164,17 @@ function getFilteredMenu({
     );
   }
   if (hasPermission(UserPermissionChoice.CanManageNotifications, { onlyGeneral: true })) {
-    menuItems.push({
+    menuItemList.push({
       title: "navigation:notifications",
       routes: [BANNER_NOTIFICATIONS_URL_PREFIX],
     });
   }
-  return menuItems;
+  return menuItemList;
 }
 
 function checkActive(
   pathname: string | undefined,
-  routes: string[],
+  routeList: string[],
   { exact = false, exclude }: Readonly<{ exact?: boolean | undefined; exclude?: string[] }> = {}
 ) {
   if (!pathname) {
@@ -183,12 +183,12 @@ function checkActive(
   if (exclude?.includes(pathname)) {
     return false;
   }
-  return routes.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
+  return routeList.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
 }
 
 function NavigationLink({
   title,
-  routes,
+  routes: routeList,
   exact,
   exclude,
   count,
@@ -203,14 +203,14 @@ function NavigationLink({
   const { pathname } = useLocation();
   const router = useRouter();
 
-  if (routes.length === 0) {
+  if (routeList.length === 0) {
     return null;
   }
   const shouldDisplayCount = title === "navigation:requestedReservations" && count && count > 0;
 
   const handleClick: (evt: React.MouseEvent<HTMLAnchorElement>) => Promise<void> = async (evt) => {
     evt.preventDefault();
-    const route = routes[0];
+    const route = routeList[0];
     if (route != null) {
       // HDS Header does not close the mobile menu on navigation without a page reload.
       // TODO: Remove this when HDS fixes it.
@@ -219,7 +219,7 @@ function NavigationLink({
     }
   };
 
-  const routesWithPrefix = routes.map((route) => `${PUBLIC_URL}${route}`);
+  const routesWithPrefix = routeList.map((route) => `${PUBLIC_URL}${route}`);
   const excludesWithPrefix = exclude?.map((route) => `${PUBLIC_URL}${route}`);
   const isActive = checkActive(pathname, routesWithPrefix, { exact, exclude: excludesWithPrefix });
 

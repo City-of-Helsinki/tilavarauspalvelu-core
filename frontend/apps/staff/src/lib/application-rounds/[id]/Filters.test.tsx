@@ -56,8 +56,8 @@ describe("application-rounds/[id] Filters", () => {
     render(<Filters options={OPTIONS} statusOption="section" />);
 
     expect(screen.getByLabelText("filters:label.search")).toBeInTheDocument();
-    const comboboxes = screen.getAllByRole("combobox");
-    expect(comboboxes.length).toBeGreaterThan(0);
+    const comboboxList = screen.getAllByRole("combobox");
+    expect(comboboxList.length).toBeGreaterThan(0);
   });
 
   it("only renders the applicant, weekday, reservationUnit and accessCodeState filters when their enable flags are set", () => {
@@ -96,7 +96,7 @@ describe("application-rounds/[id] Filters", () => {
     render(<Filters options={OPTIONS} enableWeekday />);
 
     expect(screen.getByLabelText("filters:label.search")).toBeInTheDocument();
-    const weekdayComboboxes = screen.getAllByRole("combobox");
-    expect(weekdayComboboxes.length).toBeGreaterThan(0);
+    const weekdayComboboxList = screen.getAllByRole("combobox");
+    expect(weekdayComboboxList.length).toBeGreaterThan(0);
   });
 });

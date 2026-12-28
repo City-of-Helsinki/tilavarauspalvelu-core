@@ -89,32 +89,32 @@ export function Filters({
     reset(mapParamsToForm(searchParams));
   }, [reset, searchParams]);
 
-  const statusOptions = VALID_ALLOCATION_APPLICATION_STATUSES.map((status) => ({
+  const statusOptionList = VALID_ALLOCATION_APPLICATION_STATUSES.map((status) => ({
     label: t(`application:statuses.${status}`),
     value: status,
   }));
 
-  const applicantOptions = Object.values(ReserveeType).map((applicant) => ({
+  const applicantOptionList = Object.values(ReserveeType).map((applicant) => ({
     label: t(`translation:reserveeType.${applicant}`),
     value: applicant,
   }));
 
-  const accessCodeOptions = Object.values(AccessCodeState).map((s) => ({
+  const accessCodeOptionList = Object.values(AccessCodeState).map((s) => ({
     label: t(`accessType:accessCodeState.${s}`),
     value: s,
   }));
 
-  const weekdayOptions = Array.from({ length: 7 }).map((_, i) => ({
+  const weekdayOptionList = Array.from({ length: 7 }).map((_, i) => ({
     label: t(`translation:dayLong.${i}`),
     value: i,
   }));
 
-  const sectionStatusOptions = Object.values(ApplicationSectionStatusChoice).map((status) => ({
+  const sectionStatusOptionList = Object.values(ApplicationSectionStatusChoice).map((status) => ({
     label: t(`translation:ApplicationSectionStatusChoice.${status}`),
     value: status,
   }));
 
-  const hideSearchTags: string[] = [
+  const hideSearchTagList: string[] = [
     "tab",
     "orderBy",
     ...(statusOption !== "application" ? ["status"] : ["sectionStatus"]),
@@ -128,9 +128,9 @@ export function Filters({
         <ControlledMultiSelectFilter control={control} name="unitGroup" options={options.unitGroups} />
         <ControlledMultiSelectFilter control={control} name="unit" options={options.units} enableSearch />
         {statusOption === "section" ? (
-          <ControlledMultiSelectFilter control={control} name="sectionStatus" options={sectionStatusOptions} />
+          <ControlledMultiSelectFilter control={control} name="sectionStatus" options={sectionStatusOptionList} />
         ) : statusOption === "application" ? (
-          <ControlledMultiSelectFilter control={control} name="status" options={statusOptions} />
+          <ControlledMultiSelectFilter control={control} name="status" options={statusOptionList} />
         ) : null}
 
         {enableReservationUnit && (
@@ -142,16 +142,16 @@ export function Filters({
           />
         )}
         {enableApplicant && (
-          <ControlledMultiSelectFilter control={control} name="applicant" options={applicantOptions} />
+          <ControlledMultiSelectFilter control={control} name="applicant" options={applicantOptionList} />
         )}
-        {enableWeekday && <ControlledMultiSelectFilter control={control} name="weekday" options={weekdayOptions} />}
+        {enableWeekday && <ControlledMultiSelectFilter control={control} name="weekday" options={weekdayOptionList} />}
         {enableAccessCodeState && (
-          <ControlledMultiSelectFilter control={control} name="accessCodeState" options={accessCodeOptions} />
+          <ControlledMultiSelectFilter control={control} name="accessCodeState" options={accessCodeOptionList} />
         )}
         <ControlledSearchFilter control={control} name="search" />
       </AutoGrid>
       <SearchButtonContainer>
-        <SearchTags hide={hideSearchTags} translateTag={translateTag(t, options)} />
+        <SearchTags hide={hideSearchTagList} translateTag={translateTag(t, options)} />
         <SearchButton />
       </SearchButtonContainer>
       <HR />

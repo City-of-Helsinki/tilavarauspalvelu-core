@@ -37,7 +37,7 @@ export function ControlledNumberInput<T extends FieldValues>({
   max,
   isInteger,
   required,
-  deps,
+  deps: depList,
   label,
   helperText,
   errorText,
@@ -49,7 +49,7 @@ export function ControlledNumberInput<T extends FieldValues>({
 }: ControlledNumberInputProps<T>) {
   const {
     field: { value, onChange },
-  } = useController({ control, name, rules: { required, deps } });
+  } = useController({ control, name, rules: { required, deps: depList } });
 
   const handleValue = (val: number | null) => {
     onChange(val);
@@ -133,11 +133,11 @@ function IntegerInput({
   };
 
   const handleKeyDown = (evt: React.KeyboardEvent<HTMLInputElement>) => {
-    const blockedKeys = [".", ",", "e", "E", "+"];
+    const blockedKeyList = [".", ",", "e", "E", "+"];
     if (!isNegativeAllowed) {
-      blockedKeys.push("-");
+      blockedKeyList.push("-");
     }
-    if (blockedKeys.includes(evt.key)) {
+    if (blockedKeyList.includes(evt.key)) {
       evt.preventDefault();
     }
   };

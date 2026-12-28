@@ -158,10 +158,10 @@ describe("WeeklyPatternCalendar", () => {
 
   test("every cell of a long run has its own accessible name", () => {
     render(<Harness initial={[{ weekday: Weekday.Monday, beginMinutes: 480, endMinutes: 600, data: primary }]} />);
-    const names = screen
+    const nameList = screen
       .getAllByRole("gridcell", { name: /^common:weekdayLongEnum.MONDAY, .*primary$/ })
       .map((element) => element.getAttribute("aria-label"));
-    expect(names).toEqual([
+    expect(nameList).toEqual([
       "common:weekdayLongEnum.MONDAY, 08:00–10:00, primary",
       "common:weekdayLongEnum.MONDAY, 08:30–09:00, primary",
       "common:weekdayLongEnum.MONDAY, 09:00–09:30, primary",
@@ -441,9 +441,9 @@ describe("WeeklyPatternCalendar", () => {
     });
 
     // jsdom's TouchEvent rejects plain objects as touches, so the list is attached afterwards.
-    const touch = (type: string, target: Element, touches: Array<{ clientX: number; clientY: number }>) => {
+    const touch = (type: string, target: Element, touchList: Array<{ clientX: number; clientY: number }>) => {
       const event = new Event(type, { bubbles: true, cancelable: true });
-      Object.defineProperty(event, "touches", { value: touches });
+      Object.defineProperty(event, "touches", { value: touchList });
       act(() => {
         target.dispatchEvent(event);
       });
@@ -799,16 +799,16 @@ describe("WeeklyPatternCalendar in select mode", () => {
   test("every cell of the Selection keeps all four shadows of the frame", () => {
     render(<SelectHarness initialSelection={monday(480, 570)} />);
 
-    const cells = [
+    const cellList = [
       cell(/^common:weekdayLongEnum.MONDAY, 08:00–08:30/),
       cell(/^common:weekdayLongEnum.MONDAY, 08:30–09:00/),
       cell(/^common:weekdayLongEnum.MONDAY, 09:00–09:30/),
     ];
 
-    for (const td of cells) {
-      const shadows = [...getComputedStyle(td).boxShadow.matchAll(/inset (\S+) (\S+)/g)];
-      expect(shadows).toHaveLength(4);
-      for (const [, offsetX, offsetY] of shadows) {
+    for (const td of cellList) {
+      const shadowList = [...getComputedStyle(td).boxShadow.matchAll(/inset (\S+) (\S+)/g)];
+      expect(shadowList).toHaveLength(4);
+      for (const [, offsetX, offsetY] of shadowList) {
         expect(offsetX).toMatch(/^-?(0|\d+px)$/);
         expect(offsetY).toMatch(/^-?(0|\d+px)$/);
       }

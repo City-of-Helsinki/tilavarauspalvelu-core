@@ -26,24 +26,24 @@ export type TimeRangeInput = { weekday: Weekday; beginMinutes: number; endMinute
 
 // The saved ranges as the calendar shows them (see `listSuitableTimes`, which the form validation uses too).
 export function listTimeRanges(
-  ranges: ReadonlyArray<SuitableTimeRangeFormValues>
+  rangeList: ReadonlyArray<SuitableTimeRangeFormValues>
 ): WeeklyPatternValue<SuitableTimeData> {
-  return listSuitableTimes(ranges);
+  return listSuitableTimes(rangeList);
 }
 
 export { findTooShortListed };
 
 /** The days that have any time open, in week order. */
-export function listOpenWeekdays(openingHours: ReservableTimeSlots): Weekday[] {
-  const open = groupAvailability(toAvailability(openingHours));
-  return WEEKDAYS_SORTED.filter((weekday) => listStartOptions(openingHours, weekday, open).length > 0);
+export function listOpenWeekdays(openingHourList: ReservableTimeSlots): Weekday[] {
+  const open = groupAvailability(toAvailability(openingHourList));
+  return WEEKDAYS_SORTED.filter((weekday) => listStartOptions(openingHourList, weekday, open).length > 0);
 }
 
 /** The start times (in minutes) that can be picked on a day: every step whose first step is open. */
 export function listStartOptions(
-  openingHours: ReservableTimeSlots,
+  openingHourList: ReservableTimeSlots,
   weekday: Weekday,
-  open = groupAvailability(toAvailability(openingHours))
+  open = groupAvailability(toAvailability(openingHourList))
 ): number[] {
   const step = SUITABLE_TIME_STEP_MINUTES;
   const options: number[] = [];
@@ -56,9 +56,9 @@ export function listStartOptions(
 }
 
 /** The end times (in minutes) that can be picked for a start: every step up to where its opening hours end. */
-export function listEndOptions(openingHours: ReservableTimeSlots, weekday: Weekday, beginMinutes: number): number[] {
+export function listEndOptions(openingHourList: ReservableTimeSlots, weekday: Weekday, beginMinutes: number): number[] {
   const step = SUITABLE_TIME_STEP_MINUTES;
-  const open = groupAvailability(toAvailability(openingHours))[weekday];
+  const open = groupAvailability(toAvailability(openingHourList))[weekday];
   const options: number[] = [];
   for (let minutes = beginMinutes + step; isRangeOpen(open, beginMinutes, minutes); minutes += step) {
     options.push(minutes);
@@ -71,17 +71,17 @@ export function listEndOptions(openingHours: ReservableTimeSlots, weekday: Weekd
  * Returns `null` when the range is not fully inside the times that can be booked.
  */
 export function addTimeRange(
-  ranges: ReadonlyArray<SuitableTimeRangeFormValues>,
+  rangeList: ReadonlyArray<SuitableTimeRangeFormValues>,
   { weekday, beginMinutes, endMinutes, priority }: TimeRangeInput,
-  openingHours: ReservableTimeSlots
+  openingHourList: ReservableTimeSlots
 ): SuitableTimeRangeFormValues[] | null {
   const step = SUITABLE_TIME_STEP_MINUTES;
-  const open = groupAvailability(toAvailability(openingHours))[weekday];
+  const open = groupAvailability(toAvailability(openingHourList))[weekday];
   if (!isRangeOpen(open, beginMinutes, endMinutes)) {
     return null;
   }
   const grid = paintRange(
-    patternToGrid(toPattern(ranges), step),
+    patternToGrid(toPattern(rangeList), step),
     weekday,
     beginMinutes / step,
     endMinutes / step - 1,
@@ -93,18 +93,18 @@ export function addTimeRange(
 }
 
 export function removeTimeRange(
-  ranges: ReadonlyArray<SuitableTimeRangeFormValues>,
+  rangeList: ReadonlyArray<SuitableTimeRangeFormValues>,
   position: number
 ): SuitableTimeRangeFormValues[] {
-  return fromPattern(listTimeRanges(ranges).filter((_, i) => i !== position));
+  return fromPattern(listTimeRanges(rangeList).filter((_, i) => i !== position));
 }
 
 /**
  * A key of the times as the calendar shows them, however they are split into ranges.
  * listTimeRanges lists them in calendar order (by weekday, then time), so equal times give equal keys without sorting.
  */
-function timesKey(ranges: ReadonlyArray<SuitableTimeRangeFormValues>): string {
-  return listTimeRanges(ranges)
+function timesKey(rangeList: ReadonlyArray<SuitableTimeRangeFormValues>): string {
+  return listTimeRanges(rangeList)
     .map(({ weekday, beginMinutes, endMinutes, data }) => `${weekday} ${beginMinutes}-${endMinutes} ${data.priority}`)
     .join(",");
 }
@@ -120,9 +120,9 @@ export function hasSameTimes(
 /** Which of the listed times (from `listTimeRanges`) reach outside the opening hours, position for position. */
 export function findOutsideListed(
   listed: WeeklyPatternValue<SuitableTimeData>,
-  openingHours: ReservableTimeSlots
+  openingHourList: ReservableTimeSlots
 ): boolean[] {
-  return fromPattern(listed).map((range) => !isInsideOpeningHours([range], openingHours));
+  return fromPattern(listed).map((range) => !isInsideOpeningHours([range], openingHourList));
 }
 
 /**
@@ -130,14 +130,14 @@ export function findOutsideListed(
  * as the calendar and the time list. A range is judged as part of the listed time it belongs to (see `listTimeRanges`).
  */
 export function findInvalidRanges(
-  ranges: ReadonlyArray<SuitableTimeRangeFormValues>,
+  rangeList: ReadonlyArray<SuitableTimeRangeFormValues>,
   minDurationSeconds: number,
-  openingHours: ReservableTimeSlots
+  openingHourList: ReservableTimeSlots
 ): boolean[] {
-  const listed = listTimeRanges(ranges);
+  const listed = listTimeRanges(rangeList);
   const tooShort = findTooShortListed(listed, minDurationSeconds);
-  const outside = findOutsideListed(listed, openingHours);
-  return toPattern(ranges).map(({ weekday, beginMinutes, endMinutes, data }) => {
+  const outside = findOutsideListed(listed, openingHourList);
+  return toPattern(rangeList).map(({ weekday, beginMinutes, endMinutes, data }) => {
     const position = listed.findIndex(
       (run) =>
         run.weekday === weekday &&

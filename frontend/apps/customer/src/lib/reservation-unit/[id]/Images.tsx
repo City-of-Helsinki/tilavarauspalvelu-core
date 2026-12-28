@@ -53,7 +53,7 @@ const LargeImage = styled.img`
   max-width: 100%;
 `;
 
-export function Images({ images, contextName }: ImagesProps): React.ReactElement {
+export function Images({ images: imageList, contextName }: ImagesProps): React.ReactElement {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [showModal, setShowModal] = useState(false);
@@ -64,7 +64,7 @@ export function Images({ images, contextName }: ImagesProps): React.ReactElement
     setShowModal(true);
   };
 
-  if (images.length === 0) {
+  if (imageList.length === 0) {
     return <div />;
   }
 
@@ -72,7 +72,7 @@ export function Images({ images, contextName }: ImagesProps): React.ReactElement
   return (
     <>
       <Carousel controlAriaLabel={label} ref={ref}>
-        {images.map((image, index) => (
+        {imageList.map((image, index) => (
           <CarouselImage
             tabIndex={0}
             key={image.imageUrl}
@@ -104,7 +104,7 @@ export function Images({ images, contextName }: ImagesProps): React.ReactElement
             <LargeImage alt={t("common:imgAltForSpace")} src={getImageSource(currentImage, "large")} />
           ) : null}
           <ModalImages>
-            {images?.map((image) => (
+            {imageList?.map((image) => (
               <ThumbnailButton
                 key={image.imageUrl}
                 type="button"

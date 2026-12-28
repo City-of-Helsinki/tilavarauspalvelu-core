@@ -216,12 +216,12 @@ type RowCellsProps = Readonly<{
   reservableTimeSpans: TimeSpanType[];
 }>;
 
-function getIsCellClosed(offset: number, reservableTimeSpans: TimeSpanType[], selectedDate: Date): boolean {
+function getIsCellClosed(offset: number, reservableTimeSpanList: TimeSpanType[], selectedDate: Date): boolean {
   // Take the date from the first reservable time span. While a new day loads, `reservableTimeSpans` still holds the
   // previous day, and `selectedDate` alone would make the cells flicker.
-  const reservableStartTimeDate = reservableTimeSpans[0]?.start ?? selectedDate;
+  const reservableStartTimeDate = reservableTimeSpanList[0]?.start ?? selectedDate;
 
-  const isOpen = reservableTimeSpans.some((span) => {
+  const isOpen = reservableTimeSpanList.some((span) => {
     // Cell start is at e.g. 8:00 for offset 16, 8:30 for offset 17
     // Cell end is at e.g. 8:30 for offset 16, 9:00 for offset 17
     const cellHours = Math.floor(offset / 2);
@@ -242,7 +242,7 @@ function Cell({
   date,
   hasPermission,
   reservationUnitPk,
-  reservableTimeSpans,
+  reservableTimeSpans: reservableTimeSpanList,
 }: Readonly<{ offset: number } & Omit<RowCellsProps, "cols">>): React.ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
@@ -253,7 +253,7 @@ function Cell({
   const now = new Date();
   const isPast = setHours(date, Math.round(offset / 2)) < now;
 
-  const isClosed = getIsCellClosed(offset, reservableTimeSpans, date);
+  const isClosed = getIsCellClosed(offset, reservableTimeSpanList, date);
 
   const handleOpenModal: () => Promise<void> = async () => {
     if (!hasPermission) {
@@ -434,10 +434,13 @@ function Event({
   );
 }
 
-function Events({ events, styleGetter }: Readonly<{ events: CalendarEventType[]; styleGetter: EventStyleGetter }>) {
+function Events({
+  events: eventList,
+  styleGetter,
+}: Readonly<{ events: CalendarEventType[]; styleGetter: EventStyleGetter }>) {
   return (
     <EventContainer data-testid="UnitCalendar__RowCalendar--events">
-      {events.map((e) => (
+      {eventList.map((e) => (
         <Event key={e.event?.pk} event={e} styleGetter={styleGetter} />
       ))}
     </EventContainer>
@@ -448,8 +451,8 @@ function sortByName(a?: string, b?: string): number {
   return a && b ? a.toLowerCase().localeCompare(b.toLowerCase()) : !a ? 1 : -1;
 }
 
-function sortByDraftStatusAndTitle(resources: Resource[]) {
-  return resources.sort((a, b) => {
+function sortByDraftStatusAndTitle(resourceList: Resource[]) {
+  return resourceList.sort((a, b) => {
     const draftComparison: number = Number(a.isDraft) - Number(b.isDraft);
     const titleComparison = sortByName(a.title, b.title);
 
@@ -487,12 +490,12 @@ type UnitCalendarProps = Readonly<{
 
 export function UnitCalendar({
   date,
-  resources,
+  resources: resourceList,
   canCreateReservations = false,
   isLoading,
 }: UnitCalendarProps): React.ReactElement {
   const calendarRef = useRef<HTMLDivElement>(null);
-  const orderedResources = sortByDraftStatusAndTitle([...resources]);
+  const orderedResourceList = sortByDraftStatusAndTitle([...resourceList]);
   const startDate = startOfDay(date);
 
   const scrollCalendar = useCallback(() => {
@@ -511,7 +514,7 @@ export function UnitCalendar({
   const margins = windowHeight < MOBILE_CUTOFF ? MOBILE_MARGIN : DESKTOP_MARGIN;
   const containerHeight = windowHeight - margins;
 
-  const height = resources.length > MAX_RESOURCES_WITHOUT_SCROLL ? containerHeight : "auto";
+  const height = resourceList.length > MAX_RESOURCES_WITHOUT_SCROLL ? containerHeight : "auto";
 
   return (
     <Container $height={height} $isLoading={isLoading}>
@@ -526,7 +529,7 @@ export function UnitCalendar({
           </CellContent>
         </HeadingRow>
 
-        {orderedResources.map((row) => (
+        {orderedResourceList.map((row) => (
           <Row key={row.pk}>
             <ResourceNameContainer title={row.title} $isDraft={row.isDraft}>
               <TitleCell>{row.title}</TitleCell>

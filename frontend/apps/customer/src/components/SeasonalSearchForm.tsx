@@ -64,7 +64,7 @@ export function SeasonalSearchForm({
     handleSearch(data);
   };
 
-  const accessTypeOptions = Object.values(AccessType).map((value) => ({
+  const accessTypeOptionList = Object.values(AccessType).map((value) => ({
     value,
     label: t(`reservationUnit:accessTypes.${value}`),
   }));
@@ -78,13 +78,13 @@ export function SeasonalSearchForm({
       case "intendedUses":
         return options.intendedUses.find((n) => String(n.value) === value)?.label;
       case "accessTypes":
-        return accessTypeOptions.find((n) => String(n.value) === value)?.label;
+        return accessTypeOptionList.find((n) => String(n.value) === value)?.label;
       default:
         return "";
     }
   };
 
-  const multiSelectFilters = ["units", "reservationUnitTypes", "intendedUses", "accessTypes"] as const;
+  const multiSelectFilterList = ["units", "reservationUnitTypes", "intendedUses", "accessTypes"] as const;
   const hideList = ["id", "order", "sort", "ref", "selectedReservationUnits", "modalShown"] as const;
 
   return (
@@ -156,7 +156,7 @@ export function SeasonalSearchForm({
           clearable
           name="accessTypes"
           control={control}
-          options={accessTypeOptions}
+          options={accessTypeOptionList}
           label={t("searchForm:labels.accessTypes")}
         />
       </AutoGrid>
@@ -164,7 +164,7 @@ export function SeasonalSearchForm({
         <FilterTagList
           translateTag={translateTag}
           filters={filterOrder}
-          multiSelectFilters={multiSelectFilters}
+          multiSelectFilters={multiSelectFilterList}
           hideList={hideList}
         />
         <SearchButton isLoading={isLoading} labelKey="searchForm:searchButton" />

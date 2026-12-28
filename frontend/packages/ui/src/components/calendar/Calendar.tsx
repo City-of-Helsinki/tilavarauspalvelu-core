@@ -545,7 +545,7 @@ const localizer = (locale: LocalizationLanguages) =>
   });
 
 export function Calendar<T extends Record<string, unknown>>({
-  events,
+  events: eventList,
   begin,
   eventStyleGetter,
   slotPropGetter,
@@ -588,7 +588,7 @@ export function Calendar<T extends Record<string, unknown>>({
           formatTimeRange(dateToMinutes(start) ?? 0, dateToMinutes(end) ?? 0),
       }}
       eventPropGetter={eventStyleGetter}
-      events={events}
+      events={eventList}
       date={begin}
       onNavigate={onNavigate}
       view={viewType}

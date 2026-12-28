@@ -66,11 +66,11 @@ const Slug = styled.span<{ $current?: boolean }>`
 `;
 
 function BreadcrumbImpl({
-  routes,
+  routes: routeList,
   isMobile,
 }: Readonly<Pick<BreadcrumbProps, "routes"> & { isMobile: boolean }>): React.ReactElement | null {
-  const routesWithSlug = routes?.filter((n) => n.slug != null && n.slug !== "");
-  const lastRoute = routes[routes.length - 1];
+  const routesWithSlug = routeList?.filter((n) => n.slug != null && n.slug !== "");
+  const lastRoute = routeList[routeList.length - 1];
   const lastRouteWithSlug = routesWithSlug[routesWithSlug.length - 1];
   const isMobileEnabled =
     isMobile && routesWithSlug.length > 0 && lastRoute != null && lastRoute.slug !== lastRouteWithSlug?.slug;
@@ -92,15 +92,19 @@ function BreadcrumbImpl({
 
   return (
     <>
-      {routes.map((item, index) => (
+      {routeList.map((item, index) => (
         <Item key={`${item.title}${item.slug}`}>
           {index > 0 && <IconAngleRight size={IconSize.Small} aria-hidden="true" />}
           {item.slug ? (
-            <Anchor href={item.slug} $current={index === routes.length - 1} aria-current={index === routes.length - 1}>
+            <Anchor
+              href={item.slug}
+              $current={index === routeList.length - 1}
+              aria-current={index === routeList.length - 1}
+            >
               {item.title}
             </Anchor>
           ) : (
-            <Slug $current={index === routes.length - 1} aria-current={index === routes.length - 1}>
+            <Slug $current={index === routeList.length - 1} aria-current={index === routeList.length - 1}>
               {item.title}
             </Slug>
           )}
@@ -110,11 +114,11 @@ function BreadcrumbImpl({
   );
 }
 
-export function Breadcrumb({ routes }: BreadcrumbProps): React.ReactElement {
+export function Breadcrumb({ routes: routeList }: BreadcrumbProps): React.ReactElement {
   const { t } = useTranslation();
   const isMobile = useMedia(`(max-width: ${breakpoints.m})`, false);
 
-  const routesWithFrontPage = [{ title: t("breadcrumb:frontpage"), slug: "/" }, ...routes];
+  const routesWithFrontPage = [{ title: t("breadcrumb:frontpage"), slug: "/" }, ...routeList];
   return (
     <Nav data-testid="breadcrumb__wrapper" $isMobile={isMobile} aria-label={t("breadcrumb:breadcrumb")}>
       <BreadcrumbImpl routes={routesWithFrontPage} isMobile={isMobile} />

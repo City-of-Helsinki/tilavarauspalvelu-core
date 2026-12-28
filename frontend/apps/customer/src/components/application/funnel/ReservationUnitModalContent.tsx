@@ -72,7 +72,7 @@ function ReservationUnitCard({ reservationUnit, handleAdd, handleRemove, isSelec
 
   const img = getMainImage(reservationUnit);
   const imgSrc = getImageSource(img, "small");
-  const infos = [
+  const infoList = [
     {
       key: "reservationUnitType",
       icon: <IconInfoCircle />,
@@ -84,7 +84,7 @@ function ReservationUnitCard({ reservationUnit, handleAdd, handleRemove, isSelec
       value: reservationUnit.maxPersons?.toString() ?? "",
     },
   ];
-  const buttons = [
+  const buttonList = [
     <ButtonLikeLink
       key="link"
       href={getReservationUnitPath(reservationUnit.pk)}
@@ -110,8 +110,8 @@ function ReservationUnitCard({ reservationUnit, handleAdd, handleRemove, isSelec
         heading={name ?? ""}
         imageSrc={imgSrc}
         text={unitName}
-        infos={infos}
-        buttons={buttons}
+        infos={infoList}
+        buttons={buttonList}
         testId="ModalContent__reservationUnitCard"
       />
     </ImageSizeWrapper>
@@ -133,7 +133,7 @@ export function ReservationUnitModalContent({
   applicationRound,
   handleAdd,
   handleRemove,
-  currentReservationUnits,
+  currentReservationUnits: currentReservationUnitList,
   options,
 }: ReservationUnitModalContentProps): React.ReactElement {
   const { t, i18n } = useTranslation();
@@ -154,7 +154,7 @@ export function ReservationUnitModalContent({
     await handleSearch(criteria, { force: true });
   };
 
-  const reservationUnits = filterNonNullable(data?.reservationUnits?.edges.map((n) => n?.node));
+  const reservationUnitList = filterNonNullable(data?.reservationUnits?.edges.map((n) => n?.node));
 
   return (
     <Flex>
@@ -164,14 +164,14 @@ export function ReservationUnitModalContent({
         <CenterSpinner />
       ) : error ? (
         <div>{t("errors:search")}</div>
-      ) : reservationUnits.length === 0 ? (
+      ) : reservationUnitList.length === 0 ? (
         <div>{t("common:noResults")}</div>
       ) : (
-        reservationUnits.map((ru) => (
+        reservationUnitList.map((ru) => (
           <ReservationUnitCard
             handleAdd={(pk) => handleAdd({ pk })}
             handleRemove={(pk) => handleRemove({ pk })}
-            isSelected={currentReservationUnits.some((i) => i.pk === ru.pk)}
+            isSelected={currentReservationUnitList.some((i) => i.pk === ru.pk)}
             reservationUnit={ru}
             key={ru.pk}
           />

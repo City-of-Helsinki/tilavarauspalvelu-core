@@ -235,11 +235,11 @@ function SchedulesList({
   const { t } = useTranslation();
 
   // The allocated time slot does not tell its reservation unit, so read the slots through the reservation unit options.
-  const resUnitOpts = section.reservationUnitOptions?.filter(
+  const resUnitOptList = section.reservationUnitOptions?.filter(
     (ruo) => ruo.allocatedTimeSlots != null && ruo.allocatedTimeSlots.length > 0
   );
-  const allocatedSchedules = filterNonNullable(
-    resUnitOpts?.flatMap((ruo) => {
+  const allocatedScheduleList = filterNonNullable(
+    resUnitOptList?.flatMap((ruo) => {
       if (ruo.allocatedTimeSlots == null) {
         return null;
       }
@@ -287,12 +287,12 @@ function SchedulesList({
     return updateOption(thisOption?.pk, { isLocked: false });
   };
 
-  const nToAllocate = eventsPerWeek - allocatedSchedules.length;
+  const nToAllocate = eventsPerWeek - allocatedScheduleList.length;
   const isLocked = thisOption?.isLocked ?? false;
   const isRejected = thisOption?.isRejected ?? false;
   return (
     <SelectionListContainer>
-      {allocatedSchedules.map((ats) => (
+      {allocatedScheduleList.map((ats) => (
         <AllocatedScheduleSection
           key={ats.pk}
           allocatedTimeSlot={ats}
@@ -310,7 +310,7 @@ function SchedulesList({
                 disabled: isRejected || loading,
                 name: isLocked
                   ? t("allocation:unlockOptions")
-                  : allocatedSchedules.length > 0
+                  : allocatedScheduleList.length > 0
                     ? t("allocation:lockPartialOptions")
                     : t("allocation:lockOptions"),
                 onClick: () => (isLocked ? handleUnlock() : handleLock()),

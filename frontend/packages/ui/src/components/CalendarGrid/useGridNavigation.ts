@@ -21,7 +21,7 @@ const addressKey = (column: string, index: number) => `${column}:${index}`;
  * Whatever a cell does besides moving focus is up to the calendar that uses this.
  */
 export function useGridNavigation<TColumn extends string>({
-  columns,
+  columns: columnList,
   firstIndex,
   endIndex,
   rowsPerHour,
@@ -31,9 +31,9 @@ export function useGridNavigation<TColumn extends string>({
   const cellElements = useRef(new Map<string, HTMLTableCellElement>());
 
   const isShown = (address: GridAddress<TColumn> | null): address is GridAddress<TColumn> =>
-    address != null && columns.includes(address.column) && address.index >= firstIndex && address.index < endIndex;
+    address != null && columnList.includes(address.column) && address.index >= firstIndex && address.index < endIndex;
 
-  const firstColumn = columns[0];
+  const firstColumn = columnList[0];
   const fallback = () =>
     defaultActive?.() ??
     (firstColumn != null && endIndex > firstIndex ? { column: firstColumn, index: firstIndex } : null);
@@ -61,7 +61,7 @@ export function useGridNavigation<TColumn extends string>({
   /** Where a navigation key leads from a cell, or null when the key doesn't navigate. */
   const targetFor = (key: string, column: TColumn, index: number): GridAddress<TColumn> | null => {
     const sideways = (offset: number) =>
-      columns[Math.min(Math.max(columns.indexOf(column) + offset, 0), columns.length - 1)] ?? column;
+      columnList[Math.min(Math.max(columnList.indexOf(column) + offset, 0), columnList.length - 1)] ?? column;
     switch (key) {
       case "ArrowDown":
         return { column, index: clampRow(index + 1) };

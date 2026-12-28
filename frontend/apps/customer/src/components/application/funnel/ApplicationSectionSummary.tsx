@@ -52,7 +52,7 @@ export function ApplicationSectionSummary({
     { abbreviated: false }
   );
 
-  const icons = [
+  const iconList = [
     {
       icon: <IconGroup style={{ flexShrink: 0 }} />,
       text: t("applicationSectionSummary:numPersons", {
@@ -94,7 +94,7 @@ export function ApplicationSectionSummary({
             components={{ bold: <strong /> }}
           />
         </Message>
-        {icons.map(({ icon, text }) => (
+        {iconList.map(({ icon, text }) => (
           <IconWithText key={text} icon={icon} text={text} />
         ))}
       </Box>

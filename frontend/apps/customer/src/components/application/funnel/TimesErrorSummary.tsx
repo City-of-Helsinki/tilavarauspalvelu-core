@@ -74,7 +74,7 @@ type TimesErrorSummaryProps = Readonly<{
  * sent when every section is valid, so the errors are summed up in one place rather than inside each section.
  */
 export function TimesErrorSummary({
-  allSectionsOpeningHours,
+  allSectionsOpeningHours: allSectionsOpeningHourList,
   onShowSection,
   getSectionId,
 }: TimesErrorSummaryProps): React.ReactElement | null {
@@ -108,7 +108,7 @@ export function TimesErrorSummary({
           <SectionErrors
             key={sectionList[index]?.pk ?? index}
             index={index}
-            openingHours={allSectionsOpeningHours[index] ?? []}
+            openingHours={allSectionsOpeningHourList[index] ?? []}
             href={`#${getSectionId(index)}`}
             onShow={() => onShowSection(index)}
           />
@@ -123,20 +123,20 @@ function flagListedTimes(
   errorMessage: string | undefined,
   listed: WeeklyPatternValue<SuitableTimeData>,
   minDuration: number,
-  openingHours: ReadonlyArray<Readonly<TimeSelectorFragment>>
+  openingHourList: ReadonlyArray<Readonly<TimeSelectorFragment>>
 ): boolean[] {
   if (errorMessage === TOO_SHORT_ERROR) {
     return findTooShortListed(listed, minDuration);
   }
   if (errorMessage === OUTSIDE_OPENING_HOURS_ERROR) {
-    return findOutsideListed(listed, openingHours);
+    return findOutsideListed(listed, openingHourList);
   }
   return [];
 }
 
 function SectionErrors({
   index,
-  openingHours,
+  openingHours: openingHourList,
   href,
   onShow,
 }: Readonly<{
@@ -182,7 +182,7 @@ function SectionErrors({
 
   // The times an error is about, named as in the time list, by the same rules that flag them there.
   const listed = listTimeRanges(timeRangeList);
-  const isFlaggedList = flagListedTimes(errorMessage, listed, minDuration, openingHours);
+  const isFlaggedList = flagListedTimes(errorMessage, listed, minDuration, openingHourList);
   const invalidTimeList = listed
     .filter((_, position) => isFlaggedList[position])
     .map(({ weekday, beginMinutes, endMinutes, data }) => {

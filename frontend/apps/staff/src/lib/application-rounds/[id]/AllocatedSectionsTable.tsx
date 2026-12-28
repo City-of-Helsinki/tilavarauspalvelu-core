@@ -148,16 +148,16 @@ export const SORT_KEYS = COLS.filter((c) => c.isSortable).map((c) => c.key);
 export function AllocatedSectionsTable({
   sort,
   sortChanged: onSortChanged,
-  schedules,
+  schedules: scheduleList,
   isLoading,
 }: AllocatedSectionsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const views = schedules.map((aes) => timeSlotMapper(t, aes));
+  const viewList = scheduleList.map((aes) => timeSlotMapper(t, aes));
 
-  const cols = memoize(() => getColConfig(t))();
+  const colList = memoize(() => getColConfig(t))();
 
-  if (views.length === 0) {
+  if (viewList.length === 0) {
     const name = t("applicationSection:allocated.emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -169,8 +169,8 @@ export function AllocatedSectionsTable({
       setSort={onSortChanged}
       indexKey="key"
       isLoading={isLoading}
-      rows={views}
-      cols={cols}
+      rows={viewList}
+      cols={colList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

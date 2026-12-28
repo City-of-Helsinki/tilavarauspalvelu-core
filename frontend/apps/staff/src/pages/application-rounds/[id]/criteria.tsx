@@ -51,7 +51,7 @@ function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number 
     },
   });
   const { applicationRound } = data ?? {};
-  const reservationUnits = filterNonNullable(applicationRound?.reservationUnits);
+  const reservationUnitList = filterNonNullable(applicationRound?.reservationUnits);
 
   if (loading) {
     return <CenterSpinner />;
@@ -97,7 +97,7 @@ function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number 
       </Accordion>
       <Accordion heading={t("applicationRound:usedReservationUnits")} initiallyOpen>
         <ReservationUnits>
-          {reservationUnits?.map((reservationUnit) => (
+          {reservationUnitList?.map((reservationUnit) => (
             <ReservationUnit key={reservationUnit.pk}>
               <div>
                 <Strong>{reservationUnit.unit?.nameFi ?? "-"}</Strong>

@@ -77,9 +77,9 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
     return <div>{t("common:error.notAuthenticated")}</div>;
   }
 
-  const reservations = filterNonNullable(data?.reservations?.edges?.map((edge) => edge?.node));
+  const reservationList = filterNonNullable(data?.reservations?.edges?.map((edge) => edge?.node));
 
-  const routes = [
+  const routeList = [
     {
       title: t("breadcrumb:reservations"),
     },
@@ -87,7 +87,7 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <H1 $marginTop="none">{t(`navigation:Item.reservations`)}</H1>
       {/* HDS tabs doesn't support data-testid */}
       <TabWrapper data-testid="Reservations--page__tab_container">
@@ -100,10 +100,10 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
           <StyledTabPanel>
             {isLoading ? (
               <CenterSpinner />
-            ) : reservations.length === 0 ? (
+            ) : reservationList.length === 0 ? (
               <EmptyMessage>{t("reservation:noUpcomingReservations")}</EmptyMessage>
             ) : (
-              reservations?.map((reservation) => (
+              reservationList?.map((reservation) => (
                 <ReservationCard key={reservation.pk} reservation={reservation} type="upcoming" />
               ))
             )}
@@ -111,10 +111,10 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
           <StyledTabPanel>
             {isLoading ? (
               <CenterSpinner />
-            ) : reservations.length === 0 ? (
+            ) : reservationList.length === 0 ? (
               <EmptyMessage>{t("reservation:noPastReservations")}</EmptyMessage>
             ) : (
-              reservations?.map((reservation) => (
+              reservationList?.map((reservation) => (
                 <ReservationCard key={reservation.pk} reservation={reservation} type="past" />
               ))
             )}
@@ -122,10 +122,10 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
           <StyledTabPanel>
             {isLoading ? (
               <CenterSpinner />
-            ) : reservations.length === 0 ? (
+            ) : reservationList.length === 0 ? (
               <EmptyMessage>{t("reservation:noCancelledReservations")}</EmptyMessage>
             ) : (
-              reservations?.map((reservation) => (
+              reservationList?.map((reservation) => (
                 <ReservationCard key={reservation.pk} reservation={reservation} type="cancelled" />
               ))
             )}

@@ -9,14 +9,14 @@ import type { FrontPageQuery, FrontPageQueryVariables } from "@gql/gql-types";
 import { Head, IntendedUses, SearchGuides, Units } from "@/lib/index";
 import { createApolloClient } from "@/modules/apolloClient";
 
-function Home({ intendedUses, units }: HomeProps): React.ReactElement {
+function Home({ intendedUses: intendedUseList, units: unitList }: HomeProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (
     <>
       <Head heading={t("home:head.heading")} text={t("home:head.text")} />
-      <IntendedUses intendedUses={intendedUses} />
-      <Units units={units} />
+      <IntendedUses intendedUses={intendedUseList} />
+      <Units units={unitList} />
       <SearchGuides />
     </>
   );
@@ -35,13 +35,13 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       orderUnitsBy: [UnitOrderingChoices.RankAsc],
     },
   });
-  const intendedUses = filterNonNullable(data?.intendedUses?.edges.map((edge) => edge?.node));
-  const units = filterNonNullable(data?.units?.edges.map((edge) => edge?.node));
+  const intendedUseList = filterNonNullable(data?.intendedUses?.edges.map((edge) => edge?.node));
+  const unitList = filterNonNullable(data?.units?.edges.map((edge) => edge?.node));
 
   return {
     props: {
-      intendedUses,
-      units,
+      intendedUses: intendedUseList,
+      units: unitList,
       ...(await serverSideTranslations(locale ?? "fi")),
     },
   };

@@ -125,19 +125,19 @@ describe("calendarStyling", () => {
     });
 
     it("contains all expected event keys", () => {
-      const keys = CALENDAR_LEGENDS.map((legend) => legend.key);
-      expect(keys).toContain("CONFIRMED");
-      expect(keys).toContain("WAITING_PAYMENT");
-      expect(keys).toContain("UNCONFIRMED");
-      expect(keys).toContain("STAFF_RESERVATION");
-      expect(keys).toContain("INTERSECTING_RESERVATION_UNIT");
-      expect(keys).toContain("PAUSE");
-      expect(keys).toContain("CLOSED");
-      expect(keys).toContain("NOT_RESERVABLE");
-      expect(keys).toContain("RESERVABLE");
-      expect(keys).toContain("REST");
-      expect(keys).toContain("RESERVATION_UNIT_RELEASED");
-      expect(keys).toContain("RESERVATION_UNIT_DRAFT");
+      const keyList = CALENDAR_LEGENDS.map((legend) => legend.key);
+      expect(keyList).toContain("CONFIRMED");
+      expect(keyList).toContain("WAITING_PAYMENT");
+      expect(keyList).toContain("UNCONFIRMED");
+      expect(keyList).toContain("STAFF_RESERVATION");
+      expect(keyList).toContain("INTERSECTING_RESERVATION_UNIT");
+      expect(keyList).toContain("PAUSE");
+      expect(keyList).toContain("CLOSED");
+      expect(keyList).toContain("NOT_RESERVABLE");
+      expect(keyList).toContain("RESERVABLE");
+      expect(keyList).toContain("REST");
+      expect(keyList).toContain("RESERVATION_UNIT_RELEASED");
+      expect(keyList).toContain("RESERVATION_UNIT_DRAFT");
     });
 
     it("each legend entry has required properties", () => {

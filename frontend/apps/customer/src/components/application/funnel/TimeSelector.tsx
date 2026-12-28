@@ -45,8 +45,8 @@ export type TimeSelectorFormProps = Readonly<{
   allSectionsOpeningHours: ReadonlyArray<ReadonlyArray<Readonly<TimeSelectorFragment>>>;
 }>;
 
-function sectionNames(sections: ReadonlyArray<{ section: { name: string } }>): string {
-  return sections.map(({ section }) => section.name).join(", ");
+function sectionNames(sectionList: ReadonlyArray<{ section: { name: string } }>): string {
+  return sectionList.map(({ section }) => section.name).join(", ");
 }
 
 const TimeSelectorRoot = styled.div`
@@ -68,17 +68,17 @@ const CalendarPanel = styled.div`
 
 export function TimeSelectorForm({
   index,
-  reservationUnitOptions,
-  reservationUnitOpeningHours,
-  sectionOpeningHours,
-  allSectionsOpeningHours,
+  reservationUnitOptions: reservationUnitOptionList,
+  reservationUnitOpeningHours: reservationUnitOpeningHourList,
+  sectionOpeningHours: sectionOpeningHourList,
+  allSectionsOpeningHours: allSectionsOpeningHourList,
 }: TimeSelectorFormProps): React.ReactElement | null {
   const { t } = useTranslation();
   const { control, getValues, setValue } = useFormContext<ApplicationPage2FormValues>();
-  const applicationSections = useWatch({ name: "applicationSections", control });
+  const applicationSectionList = useWatch({ name: "applicationSections", control });
   const priority = useWatch({ name: `applicationSections.${index}.priority`, control }) as Priority;
-  const availability = useMemo(() => toAvailability(reservationUnitOpeningHours), [reservationUnitOpeningHours]);
-  const paintable = useMemo(() => toAvailability(sectionOpeningHours), [sectionOpeningHours]);
+  const availability = useMemo(() => toAvailability(reservationUnitOpeningHourList), [reservationUnitOpeningHourList]);
+  const paintable = useMemo(() => toAvailability(sectionOpeningHourList), [sectionOpeningHourList]);
 
   // Normalising through the pattern drops the source section's primary keys, which must not leak to other sections.
   const getCopiedTimes = () => fromPattern(toPattern(getValues(`applicationSections.${index}.suitableTimeRanges`)));
@@ -88,9 +88,9 @@ export function TimeSelectorForm({
   // The other sections whose own times the copy would replace, asked about before copying.
   const [overwritten, setOverwritten] = useState<string | null>(null);
   const confirmCopyCells = () => {
-    const times = getCopiedTimes();
+    const timeList = getCopiedTimes();
     const replaced = otherSections().filter(
-      ({ section }) => section.suitableTimeRanges.length > 0 && !hasSameTimes(section.suitableTimeRanges, times)
+      ({ section }) => section.suitableTimeRanges.length > 0 && !hasSameTimes(section.suitableTimeRanges, timeList)
     );
     if (replaced.length > 0) {
       setOverwritten(sectionNames(replaced));
@@ -101,9 +101,9 @@ export function TimeSelectorForm({
 
   const copyCells = () => {
     setOverwritten(null);
-    const times = getCopiedTimes();
+    const timeList = getCopiedTimes();
     for (const i of getValues("applicationSections").keys()) {
-      setValue(`applicationSections.${i}.suitableTimeRanges`, times, {
+      setValue(`applicationSections.${i}.suitableTimeRanges`, timeList, {
         shouldDirty: true,
         shouldValidate: true,
         shouldTouch: true,
@@ -111,7 +111,9 @@ export function TimeSelectorForm({
     }
     // The copies are kept even where another section's spaces aren't open, and marked there, so the user can see and
     // fix them in that section rather than lose them silently.
-    const outside = otherSections().filter(({ i }) => !isInsideOpeningHours(times, allSectionsOpeningHours[i] ?? []));
+    const outside = otherSections().filter(
+      ({ i }) => !isInsideOpeningHours(timeList, allSectionsOpeningHourList[i] ?? [])
+    );
     if (outside.length > 0) {
       warningToast({
         text: t("application:Page2.notification.copyCellsOutsideOpeningHours", { names: sectionNames(outside) }),
@@ -138,7 +140,7 @@ export function TimeSelectorForm({
     rootRef.current?.querySelector<HTMLElement>(`#${formId} button`)?.focus();
   };
 
-  const isCopyTimesEnabled = filterNonNullable(applicationSections).length > 1 && getCopiedTimes().length > 0;
+  const isCopyTimesEnabled = filterNonNullable(applicationSectionList).length > 1 && getCopiedTimes().length > 0;
   const onChange = (pattern: WeeklyPatternValue<SuitableTimeData>) => {
     setValue(`applicationSections.${index}.suitableTimeRanges`, fromPattern(pattern), {
       shouldDirty: true,
@@ -153,7 +155,7 @@ export function TimeSelectorForm({
   // The calendar marks the run, adds the reason to its cells' accessible names, and shows it in a tooltip.
   const getRunError = (
     cell: WeeklyPatternCellInfo<SuitableTimeData>,
-    dayRuns: WeeklyPatternValue<SuitableTimeData>
+    dayRunList: WeeklyPatternValue<SuitableTimeData>
   ) => {
     // A time outside the section's opening hours, e.g. copied from another section, can't be applied for at all.
     if (cell.availability === "unavailable") {
@@ -162,13 +164,13 @@ export function TimeSelectorForm({
     if (minDuration <= 0) {
       return null;
     }
-    const runs = dayRuns.map(({ beginMinutes, endMinutes, data }) => ({
+    const runList = dayRunList.map(({ beginMinutes, endMinutes, data }) => ({
       priority: data.priority,
       beginMinutes,
       endMinutes,
     }));
-    const position = dayRuns.findIndex((run) => run.beginMinutes === cell.runBeginMinutes);
-    const reason = findTooShortReasons(runs, minDuration)[position];
+    const position = dayRunList.findIndex((run) => run.beginMinutes === cell.runBeginMinutes);
+    const reason = findTooShortReasons(runList, minDuration)[position];
     if (!reason) {
       return null;
     }
@@ -178,11 +180,11 @@ export function TimeSelectorForm({
     if (reason === "nextToShortPrimary") {
       // A buffer next to a too short primary time is fixed by lengthening that primary time, so say so and name the
       // primary time's duration, found as findTooShortReasons finds it: the touching run before, else the one after.
-      const run = runs[position];
-      const isShortPrimary = (other: (typeof runs)[number] | undefined): other is (typeof runs)[number] =>
+      const run = runList[position];
+      const isShortPrimary = (other: (typeof runList)[number] | undefined): other is (typeof runList)[number] =>
         other?.priority === Priority.Primary && (other.endMinutes - other.beginMinutes) * 60 < minDuration;
-      const before = runs[position - 1];
-      const after = runs[position + 1];
+      const before = runList[position - 1];
+      const after = runList[position + 1];
       const primary =
         isShortPrimary(before) && before.endMinutes === run?.beginMinutes
           ? before
@@ -212,7 +214,7 @@ export function TimeSelectorForm({
               name={`applicationSections.${index}.reservationUnitPk`}
               label={t("application:Page2.reservationUnitSelectLabel")}
               control={control}
-              options={reservationUnitOptions}
+              options={reservationUnitOptionList}
             />
             <Controller
               control={control}
@@ -230,7 +232,7 @@ export function TimeSelectorForm({
                   visibleHours={SUITABLE_TIME_VISIBLE_HOURS}
                   brush={{ priority }}
                   getStateLabel={(cell) => getStateLabel(cell)}
-                  getRunError={(cell, dayRuns) => getRunError(cell, dayRuns)}
+                  getRunError={(cell, dayRunList) => getRunError(cell, dayRunList)}
                   getCellAppearance={({ priority: cellPriority }) =>
                     cellPriority === Priority.Primary ? "primary" : "secondary"
                   }
@@ -254,7 +256,7 @@ export function TimeSelectorForm({
           </CalendarPanel>
         </Tabs.TabPanel>
         <Tabs.TabPanel>
-          <SuitableTimeRangeForm id={formId} index={index} openingHours={sectionOpeningHours} />
+          <SuitableTimeRangeForm id={formId} index={index} openingHours={sectionOpeningHourList} />
         </Tabs.TabPanel>
       </Tabs>
 
@@ -356,14 +358,14 @@ function PrioritySelector({
 }: Readonly<{ index: number; control: Control<ApplicationPage2FormValues> }>) {
   const { t } = useTranslation();
   const { field } = useController({ name: `applicationSections.${index}.priority`, control });
-  const priorityOptions = [Priority.Primary, Priority.Secondary].map((n) => ({
+  const priorityOptionList = [Priority.Primary, Priority.Secondary].map((n) => ({
     label: t(`application:Page2.priorityLabels.${priorityKey(n)}`),
     value: n,
   }));
   return (
     <RadioGroup>
       <legend>{t("application:Page2.prioritySelectLabel")}</legend>
-      {priorityOptions.map((opt) => (
+      {priorityOptionList.map((opt) => (
         <PriorityRadioButton
           id={`applicationSections.${index}.priority.${opt.value}`}
           name={`applicationSections.${index}.priority`}

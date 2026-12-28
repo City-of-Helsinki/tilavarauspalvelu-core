@@ -53,7 +53,7 @@ function transformSortString(orderBy: string | null): ReservationUnitOrderingCho
 }
 
 export function ReservationUnitsDataReader({
-  selectedRows,
+  selectedRows: selectedRowList,
   setSelectedRows,
 }: ReservationUnitsDataReaderProps): React.ReactElement {
   const [sort, setSort] = useState<string>("");
@@ -104,26 +104,26 @@ export function ReservationUnitsDataReader({
   const { fetchMore, loading, data, previousData } = query;
 
   const { reservationUnits } = data ?? previousData ?? {};
-  const resUnits = filterNonNullable(reservationUnits?.edges.map((edge) => edge?.node));
+  const resUnitList = filterNonNullable(reservationUnits?.edges.map((edge) => edge?.node));
 
-  if (loading && resUnits.length === 0) {
+  if (loading && resUnitList.length === 0) {
     return <CenterSpinner />;
   }
 
   return (
     <>
       <ReservationUnitsTable
-        reservationUnits={resUnits}
+        reservationUnits={resUnitList}
         sort={sort}
         sortChanged={onSortChanged}
         isLoading={loading}
-        selectedRows={selectedRows}
+        selectedRows={selectedRowList}
         setSelectedRows={setSelectedRows}
       />
       <More
         totalCount={data?.reservationUnits?.totalCount ?? 0}
         pageInfo={data?.reservationUnits?.pageInfo}
-        count={resUnits.length}
+        count={resUnitList.length}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />
     </>

@@ -32,9 +32,9 @@ export function ReservationUnitMoreDetails({
 
   const termsOfUse = useGenericTerms();
 
-  const activeApplicationRounds = reservationUnit.applicationRounds;
-  const showApplicationRoundTimeSlots = activeApplicationRounds.length > 0;
-  const applicationRoundTimeSlots = useMemo(() => {
+  const activeApplicationRoundList = reservationUnit.applicationRounds;
+  const showApplicationRoundTimeSlots = activeApplicationRoundList.length > 0;
+  const applicationRoundTimeSlotList = useMemo(() => {
     return [...(reservationUnit.applicationRoundTimeSlots ?? [])].sort(
       (a, b) => convertWeekday(a.weekday) - convertWeekday(b.weekday)
     );
@@ -61,7 +61,7 @@ export function ReservationUnitMoreDetails({
       {showApplicationRoundTimeSlots && (
         <Accordion headingLevel={2} heading={t("reservationUnit:recurringHeading")} closeButton={false}>
           <p>{t("reservationUnit:recurringBody")}</p>
-          {applicationRoundTimeSlots.map((day) => (
+          {applicationRoundTimeSlotList.map((day) => (
             <ApplicationRoundScheduleDay key={day.weekday} day={day} />
           ))}
         </Accordion>
@@ -149,18 +149,18 @@ function formatTimeSlot(slot: TimeSlotType): string {
 function ApplicationRoundScheduleDay({ day }: Readonly<{ day: ApplicationRoundTimeSlotFieldsFragment }>) {
   const { t } = useTranslation();
   const { weekday, isClosed } = day;
-  const reservableTimes = filterNonNullable(day.reservableTimes);
+  const reservableTimeList = filterNonNullable(day.reservableTimes);
   return (
     <StyledApplicationRoundScheduleDay>
       <span data-testid="application-round-time-slot__weekday">{t(`common:weekdayLongEnum.${weekday}`)}</span>{" "}
       {isClosed ? (
         <span data-testid="application-round-time-slot__value">-</span>
       ) : (
-        reservableTimes.length > 0 && (
+        reservableTimeList.length > 0 && (
           <span data-testid="application-round-time-slot__value">
             {formatListToCSV(
               t,
-              reservableTimes.map((slot) => formatTimeSlot(slot))
+              reservableTimeList.map((slot) => formatTimeSlot(slot))
             )}
           </span>
         )

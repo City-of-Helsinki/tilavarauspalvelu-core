@@ -48,15 +48,15 @@ function useReservationsInInterval({
     errorToast({ text: t("errors:errorFetchingData") });
   }, [error, t]);
 
-  const reservations = combineAffectingReservations(data, reservationUnitPk)
+  const reservationList = combineAffectingReservations(data, reservationUnitPk)
     .map((x) => reservationToInterval(x, reservationType))
     .filter((x): x is CollisionInterval => x != null);
 
-  return { reservations, loading, refetch };
+  return { reservations: reservationList, loading, refetch };
 }
 
 export function useFilteredReservationList({
-  items,
+  items: itemList,
   reservationUnitPk,
   begin,
   end,
@@ -74,7 +74,7 @@ export function useFilteredReservationList({
   reservationType: ReservationTypeChoice;
   existingReservationSeriesPk?: Maybe<number>;
 }>) {
-  const { reservations, refetch } = useReservationsInInterval({
+  const { reservations: reservationList, refetch } = useReservationsInInterval({
     reservationUnitPk,
     begin,
     end,
@@ -82,10 +82,10 @@ export function useFilteredReservationList({
   });
 
   const data = useMemo(() => {
-    if (reservations.length === 0) {
-      return items;
+    if (reservationList.length === 0) {
+      return itemList;
     }
-    if (items.length === 0) {
+    if (itemList.length === 0) {
       return [];
     }
 
@@ -100,8 +100,8 @@ export function useFilteredReservationList({
       return false;
     };
 
-    return items.map((x) =>
-      reservations.some((y) => {
+    return itemList.map((x) =>
+      reservationList.some((y) => {
         if (existingReservationSeriesPk != null && y.reservationSeriesPk === existingReservationSeriesPk) {
           return false;
         }
@@ -110,7 +110,7 @@ export function useFilteredReservationList({
         ? { ...x, isOverlapping: true }
         : x
     );
-  }, [items, reservations, startTime, endTime, existingReservationSeriesPk]);
+  }, [itemList, reservationList, startTime, endTime, existingReservationSeriesPk]);
 
   return { reservations: data, refetch };
 }

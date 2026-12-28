@@ -97,7 +97,7 @@ function createReservationUnitFragment(
   } as CreateStaffReservationFragment;
 }
 
-const reservationUnitOptions = [{ label: "Reservation unit", value: 1 }];
+const reservationUnitOptionList = [{ label: "Reservation unit", value: 1 }];
 
 // One week ahead at a full hour, so the past date check and the interval check pass on any day.
 const START = new Date();
@@ -133,7 +133,7 @@ function renderModal(mocks: ReadonlyArray<MockedResponse>, onClose = vi.fn()) {
         }}
       >
         <CreateReservationModal
-          reservationUnitOptions={reservationUnitOptions}
+          reservationUnitOptions={reservationUnitOptionList}
           start={START}
           onClose={onClose}
           focusAfterCloseRef={focusAfterCloseRef}

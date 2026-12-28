@@ -152,7 +152,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
 }: UseWeeklyPatternCalendarProps<TData>) {
   assertValidStep(step);
 
-  const days = WEEKDAYS_SORTED;
+  const dayList = WEEKDAYS_SORTED;
   const openByDay = groupAvailability(availability);
   // Gestures reach the open cells, and the closed cells that `paintable` adds.
   const paintableByDay = paintable ? groupAvailability([...availability, ...paintable]) : openByDay;
@@ -213,15 +213,15 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   // The tab stop starts on the first paintable cell, so the grid isn't entered through one that can't be painted.
   const defaultActive = (): GridAddress<Weekday> | null => {
     for (let index = firstIndex; index < endIndex; index++) {
-      for (const weekday of days) {
+      for (const weekday of dayList) {
         if (isPaintable(weekday, index)) {
           return { column: weekday, index };
         }
       }
     }
-    return hours ? { column: days[0] ?? Weekday.Monday, index: firstIndex } : null;
+    return hours ? { column: dayList[0] ?? Weekday.Monday, index: firstIndex } : null;
   };
-  const navigation = useGridNavigation<Weekday>({ columns: days, firstIndex, endIndex, rowsPerHour, defaultActive });
+  const navigation = useGridNavigation<Weekday>({ columns: dayList, firstIndex, endIndex, rowsPerHour, defaultActive });
 
   // The window pointer listeners are set up once, so they read the
   // latest props through this ref. Written in an effect because React Compiler forbids ref writes in render.
@@ -281,13 +281,18 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
       // Those cells split the gesture into separate runs, and each run is validated and announced alone.
       const anchor = activeSweep?.anchor ?? from;
       const before = activeSweep?.origin ?? current.baseGrid;
-      const runs = changedRuns(before[weekday], next[weekday], Math.min(anchor, from, to), Math.max(anchor, from, to));
-      const spans = runs.map((run) => ({
+      const runList = changedRuns(
+        before[weekday],
+        next[weekday],
+        Math.min(anchor, from, to),
+        Math.max(anchor, from, to)
+      );
+      const spanList = runList.map((run) => ({
         beginMinutes: run.first * current.step,
         endMinutes: (run.last + 1) * current.step,
       }));
       if (mode.kind === "paint" && current.isValidPaint) {
-        for (const span of spans) {
+        for (const span of spanList) {
           const reason = current.isValidPaint({ weekday, ...span, data: mode.data });
           if (reason) {
             announce(reason);
@@ -297,7 +302,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
       }
       current.onChange(gridToPattern(next, current.step, current.isDataEqual));
       const verb = mode.kind === "paint" ? current.announcements.painted : current.announcements.erased;
-      const described = spans.map((span) => current.describeSpan(weekday, span.beginMinutes, span.endMinutes));
+      const described = spanList.map((span) => current.describeSpan(weekday, span.beginMinutes, span.endMinutes));
       announce(`${verb}: ${described.join(", ")}`);
     },
     [announce]
@@ -565,12 +570,12 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
     gestures.press(weekday, index);
   };
 
-  const rows: GridRow[] = [];
+  const rowList: GridRow[] = [];
   for (let index = firstIndex; index < endIndex; index++) {
     const beginMinutes = index * step;
     const startsHeader = step >= 60 || index === firstIndex || beginMinutes % 60 === 0;
     const nextHourIndex = ((Math.floor(beginMinutes / 60) + 1) * 60) / step;
-    rows.push({
+    rowList.push({
       index,
       beginMinutes,
       endMinutes: beginMinutes + step,
@@ -587,10 +592,10 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   const selectionRun = select ? selectionCells(shownSelection, step) : null;
 
   const cellInfo = (weekday: Weekday, index: number): WeeklyPatternCellInfo<TData> => {
-    const dayCells = grid[weekday];
-    const data = dayCells?.[index];
-    const previous = dayCells?.[index - 1];
-    const next = dayCells?.[index + 1];
+    const dayCellList = grid[weekday];
+    const data = dayCellList?.[index];
+    const previous = dayCellList?.[index - 1];
+    const next = dayCellList?.[index + 1];
     const isRunStart = data !== undefined && (previous === undefined || !isDataEqual(previous, data));
     const isRunEnd = data !== undefined && (next === undefined || !isDataEqual(next, data));
 
@@ -598,7 +603,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
     const run =
       data === undefined
         ? { first: index, last: index }
-        : cellExtent(dayCells ?? [], index, (cell) => cell !== undefined && isDataEqual(cell, data));
+        : cellExtent(dayCellList ?? [], index, (cell) => cell !== undefined && isDataEqual(cell, data));
 
     const painted = data !== undefined;
     const chosen = selectionRun?.weekday === weekday ? selectionRun : null;
@@ -628,12 +633,12 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   // Built once per day per render, because every cell of a run may ask for its day.
   const dayRunsCache = new Map<Weekday, WeeklyPatternValue<TData>>();
   const dayRuns = (weekday: Weekday): WeeklyPatternValue<TData> => {
-    let runs = dayRunsCache.get(weekday);
-    if (!runs) {
-      runs = dayToSpans(grid[weekday] ?? [], weekday, step, isDataEqual);
-      dayRunsCache.set(weekday, runs);
+    let runList = dayRunsCache.get(weekday);
+    if (!runList) {
+      runList = dayToSpans(grid[weekday] ?? [], weekday, step, isDataEqual);
+      dayRunsCache.set(weekday, runList);
     }
-    return runs;
+    return runList;
   };
 
   const cellBehaviour = (weekday: Weekday, index: number) => ({
@@ -689,17 +694,17 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   // True when the block of the cell overlaps or touches the paint in progress. Validation waits for the paint to end
   // there, so a run is not invalid on its way to a valid length.
   const isPaintPending = (weekday: Weekday, index: number): boolean => {
-    const cells = grid[weekday];
-    if (!pendingRange || pendingRange.weekday !== weekday || !cells || cells[index] === undefined) {
+    const cellList = grid[weekday];
+    if (!pendingRange || pendingRange.weekday !== weekday || !cellList || cellList[index] === undefined) {
       return false;
     }
-    const block = cellExtent(cells, index, (cell) => cell !== undefined);
+    const block = cellExtent(cellList, index, (cell) => cell !== undefined);
     return block.first <= pendingRange.last + 1 && block.last >= pendingRange.first - 1;
   };
 
   return {
-    days,
-    rows,
+    days: dayList,
+    rows: rowList,
     cellInfo,
     dayRuns,
     isPaintPending,

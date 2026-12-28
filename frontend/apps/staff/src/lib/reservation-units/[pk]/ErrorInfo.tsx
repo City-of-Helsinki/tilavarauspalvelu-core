@@ -21,8 +21,8 @@ export function ErrorInfo({
   }
 
   // The error types of access types are too complex, so check them at runtime.
-  const nonNullAccessTypes = accessTypes != null && Array.isArray(accessTypes) ? accessTypes : [];
-  const accessTypeErrors = nonNullAccessTypes.flatMap((pricing) =>
+  const nonNullAccessTypeList = accessTypes != null && Array.isArray(accessTypes) ? accessTypes : [];
+  const accessTypeErrorList = nonNullAccessTypeList.flatMap((pricing) =>
     Object.entries(pricing ?? {})
       .map(([key, value]) => {
         if (value != null && typeof value === "object" && "message" in value) {
@@ -41,18 +41,18 @@ export function ErrorInfo({
   if (accessTypes?.message) {
     const label = t(`reservationUnitEditor:label.accessTypes`);
     const errMsg = getTranslatedError(t, accessTypes.message);
-    accessTypeErrors.push(`${label} : ${errMsg}`);
+    accessTypeErrorList.push(`${label} : ${errMsg}`);
   }
   // If accessType is added, then removed, the error is under `accessTypes.root`
   if (accessTypes?.root?.message) {
     const label = t(`reservationUnitEditor:label.accessTypes`);
     const errMsg = getTranslatedError(t, accessTypes.root.message);
-    accessTypeErrors.push(`${label} : ${errMsg}`);
+    accessTypeErrorList.push(`${label} : ${errMsg}`);
   }
 
   // The error types of pricings are too complex, so check them at runtime.
-  const nonNullPricings = pricings != null && Array.isArray(pricings) ? pricings : [];
-  const pricingErrors = nonNullPricings.flatMap((pricing) =>
+  const nonNullPricingList = pricings != null && Array.isArray(pricings) ? pricings : [];
+  const pricingErrorList = nonNullPricingList.flatMap((pricing) =>
     Object.entries(pricing ?? {})
       .map(([key, value]) => {
         if (value != null && typeof value === "object" && "message" in value) {
@@ -73,11 +73,11 @@ export function ErrorInfo({
       key,
       label: `${t(`reservationUnitEditor:label.${key}`)}: ${getTranslatedError(t, value?.message)}`,
     })),
-    ...pricingErrors.map((error) => ({
+    ...pricingErrorList.map((error) => ({
       key: error,
       label: error,
     })),
-    ...accessTypeErrors.map((error) => ({
+    ...accessTypeErrorList.map((error) => ({
       key: error,
       label: error,
     })),

@@ -24,35 +24,37 @@ export function getFilterOptions(
   queryResult: NonNullable<ReturnType<typeof useFilterOptionsQuery>["data"]> | null
 ): TagOptionsList {
   const data = queryResult;
-  const reservationUnitTypes = filterNonNullable(data?.reservationUnitTypes?.edges.map((e) => e?.node)).map((type) => ({
-    label: type.nameFi ?? "",
-    value: type.pk ?? 0,
-  }));
-  const reservationPurposes = filterNonNullable(data?.reservationPurposes?.edges.map((e) => e?.node)).map(
+  const reservationUnitTypeList = filterNonNullable(data?.reservationUnitTypes?.edges.map((e) => e?.node)).map(
+    (type) => ({
+      label: type.nameFi ?? "",
+      value: type.pk ?? 0,
+    })
+  );
+  const reservationPurposeList = filterNonNullable(data?.reservationPurposes?.edges.map((e) => e?.node)).map(
     (purpose) => ({
       label: purpose.nameFi ?? "",
       value: purpose.pk ?? 0,
     })
   );
-  const ageGroupNodes = filterNonNullable(data?.ageGroups?.edges.map((e) => e?.node));
-  const ageGroups = sortAgeGroups(ageGroupNodes).map((group) => ({
+  const ageGroupNodeList = filterNonNullable(data?.ageGroups?.edges.map((e) => e?.node));
+  const ageGroupList = sortAgeGroups(ageGroupNodeList).map((group) => ({
     label: `${group.minimum} - ${group.maximum ?? ""}`,
     value: group.pk ?? 0,
   }));
-  const units = filterNonNullable(data?.unitsAll).map((unit) => ({
+  const unitList = filterNonNullable(data?.unitsAll).map((unit) => ({
     label: unit.nameFi ?? "",
     value: unit.pk ?? 0,
   }));
-  const reservationUnits = filterNonNullable(data?.reservationUnitsAll).map((n) => ({
+  const reservationUnitList = filterNonNullable(data?.reservationUnitsAll).map((n) => ({
     label: n.nameFi ?? "",
     value: n.pk ?? 0,
   }));
-  const unitGroups = filterNonNullable(data?.unitGroups?.edges.map((e) => e?.node)).map((group) => ({
+  const unitGroupList = filterNonNullable(data?.unitGroups?.edges.map((e) => e?.node)).map((group) => ({
     label: group.nameFi ?? "",
     value: group.pk ?? 0,
   }));
 
-  const states = Object.values(ReservationStateChoice)
+  const stateList = Object.values(ReservationStateChoice)
     .filter((s) => s !== ReservationStateChoice.Created)
     .map((s) => ({
       value: s,
@@ -64,7 +66,7 @@ export function getFilterOptions(
     label: t(`reservation:orderStatus.${s}`),
   }));
 
-  const reservationTypeChoices = Object.values(ReservationTypeChoice).map((s) => ({
+  const reservationTypeChoiceList = Object.values(ReservationTypeChoice).map((s) => ({
     value: s,
     label: t(`filters:reservationTypeChoice.${s}`),
   }));
@@ -74,27 +76,27 @@ export function getFilterOptions(
     { value: "onlyNot", label: t("filters:label.onlyNotRecurring") },
   ] as const;
 
-  const reservationUnitStates = Object.values(ReservationUnitPublishingState)
+  const reservationUnitStateList = Object.values(ReservationUnitPublishingState)
     .filter((x) => x !== ReservationUnitPublishingState.Archived)
     .map((s) => ({
       value: s,
       label: t(`reservationUnit:state.${s}`),
     }));
 
-  const municipalities = Object.values(MunicipalityChoice).map((value) => ({
+  const municipalityList = Object.values(MunicipalityChoice).map((value) => ({
     label: t(`common:municipalities.${value}`),
     value: value,
   }));
-  const reserveeTypes = Object.values(ReserveeType).map((value) => ({
+  const reserveeTypeList = Object.values(ReserveeType).map((value) => ({
     label: t(`translation:reserveeType.${value}`),
     value: value,
   }));
-  const priorities = Object.values(Priority).map((n) => ({
+  const priorityList = Object.values(Priority).map((n) => ({
     value: n,
     label: t(`applicationSection:priority.${n}`),
   }));
 
-  const orderOptions = [
+  const orderOptionList = [
     ...[...Array.from({ length: 10 }).keys()].map((n) => ({
       value: n,
       label: `${n + 1}. ${t("filters:reservationUnitApplication")}`,
@@ -106,23 +108,23 @@ export function getFilterOptions(
   ];
 
   return {
-    reservationUnitTypes,
-    units,
-    reservationUnits,
-    stateChoices: states,
+    reservationUnitTypes: reservationUnitTypeList,
+    units: unitList,
+    reservationUnits: reservationUnitList,
+    stateChoices: stateList,
     orderStatus,
-    reservationTypeChoices,
+    reservationTypeChoices: reservationTypeChoiceList,
     recurringChoices: recurring,
-    reservationUnitStates,
-    unitGroups,
-    municipalities,
-    reserveeTypes,
-    orderChoices: orderOptions,
-    priorityChoices: priorities,
+    reservationUnitStates: reservationUnitStateList,
+    unitGroups: unitGroupList,
+    municipalities: municipalityList,
+    reserveeTypes: reserveeTypeList,
+    orderChoices: orderOptionList,
+    priorityChoices: priorityList,
     // The staff UI does not filter by intended use.
     intendedUses: [],
-    reservationPurposes,
-    ageGroups: ageGroups,
+    reservationPurposes: reservationPurposeList,
+    ageGroups: ageGroupList,
     // The staff UI has no equipment filter, but the shared type needs the field.
     equipments: [],
   };

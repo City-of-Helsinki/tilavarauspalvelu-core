@@ -18,7 +18,7 @@ type IconButtonProps = Readonly<
   }
 >;
 
-const linkStyles = css`
+const linkStyleList = css`
   --color-link: var(--color-black);
   color: var(--color-link);
   text-decoration: none;
@@ -30,7 +30,7 @@ const linkStyles = css`
 // Allow disabling the visited color so internal links look like buttons without borders
 const StyledLink = styled(Link)<{ $disableVisitedStyles?: boolean }>`
   ${({ $disableVisitedStyles }) => $disableVisitedStyles && "--link-visited-color: var(--color-link)"};
-  ${linkStyles}
+  ${linkStyleList}
   ${focusStyles}
   ${anchorStyles}
   ${visitedStyles}
@@ -45,7 +45,7 @@ const StyledLinkButton = styled.button`
   /* stylelint-disable-next-line property-no-vendor-prefix -- iOS problems */
   -webkit-appearance: none;
   padding: 0;
-  ${linkStyles}
+  ${linkStyleList}
   ${focusStyles}
   ${fontMedium}
 

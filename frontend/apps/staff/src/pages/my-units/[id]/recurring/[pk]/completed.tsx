@@ -16,13 +16,13 @@ import { getMyUnitUrl, getReservationUrl } from "@/modules/urls";
 function ReservationSeriesDoneInner({ recurringPk }: Readonly<{ recurringPk: number }>) {
   const { t } = useTranslation();
 
-  const { reservations, loading } = useReservationSeries(recurringPk);
-  const reservationUrl = getReservationUrl(reservations[0]?.pk);
-  const unitPk = reservations[0]?.reservationUnit.unit.pk;
+  const { reservations: reservationList, loading } = useReservationSeries(recurringPk);
+  const reservationUrl = getReservationUrl(reservationList[0]?.pk);
+  const unitPk = reservationList[0]?.reservationUnit.unit.pk;
   const backUrl = getMyUnitUrl(unitPk);
 
   const title =
-    loading || reservations.length > 0
+    loading || reservationList.length > 0
       ? t(`myUnits:ReservationSeries.Confirmation.title`)
       : t("myUnits:ReservationSeries.Confirmation.allFailedTitle");
   return (

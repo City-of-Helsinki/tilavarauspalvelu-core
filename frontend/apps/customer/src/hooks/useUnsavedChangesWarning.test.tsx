@@ -6,17 +6,17 @@ import { useUnsavedChangesWarning } from "./useUnsavedChangesWarning";
 type Handler = (...args: unknown[]) => void;
 
 const { router, emit, getPopStateHandler } = vi.hoisted(() => {
-  const handlers = new Map<string, Set<Handler>>();
+  const handlerMap = new Map<string, Set<Handler>>();
   let popStateHandler: (() => boolean) | null = null;
   const router = {
     events: {
       on: vi.fn((type: string, fn: Handler) => {
-        const set = handlers.get(type) ?? new Set<Handler>();
+        const set = handlerMap.get(type) ?? new Set<Handler>();
         set.add(fn);
-        handlers.set(type, set);
+        handlerMap.set(type, set);
       }),
       off: vi.fn((type: string, fn: Handler) => {
-        handlers.get(type)?.delete(fn);
+        handlerMap.get(type)?.delete(fn);
       }),
     },
     beforePopState: vi.fn((fn: () => boolean) => {
@@ -24,7 +24,7 @@ const { router, emit, getPopStateHandler } = vi.hoisted(() => {
     }),
   };
   const emit = (type: string, ...args: unknown[]) => {
-    for (const fn of handlers.get(type) ?? []) {
+    for (const fn of handlerMap.get(type) ?? []) {
       fn(...args);
     }
   };

@@ -41,8 +41,8 @@ function Page1({
   options: optionsOrig,
   priceOptionList,
   offeredPriceOptionPkList,
-  sports,
-  participantGenders,
+  sports: sportList,
+  participantGenders: participantGenderList,
 }: Readonly<
   Pick<
     PropsNarrowed,
@@ -70,8 +70,8 @@ function Page1({
   };
 
   const { applicationRound } = application;
-  const resUnitPks = applicationRound.reservationUnits?.map((resUnit) => resUnit.unit?.pk);
-  const unitsInApplicationRound = filterNonNullable(uniq(resUnitPks));
+  const resUnitPkList = applicationRound.reservationUnits?.map((resUnit) => resUnit.unit?.pk);
+  const unitsInApplicationRound = filterNonNullable(uniq(resUnitPkList));
 
   const options = {
     ...optionsOrig,
@@ -83,19 +83,19 @@ function Page1({
 
   const isSportsForm = applicationRound.applicationForm === ApplicationFormType.SportsForm;
   const lang = getLocalizationLang(i18n.language);
-  const participantGenderOptions = participantGenders.map((gender) => ({
+  const participantGenderOptionList = participantGenderList.map((gender) => ({
     value: gender.pk ?? 0,
     label: getTranslation(gender, "name", lang),
   }));
   const sportsFormOptions = {
     sports: [
-      ...sports.map((sport) => ({ value: sport.pk ?? 0, label: getTranslation(sport, "name", lang) })),
+      ...sportList.map((sport) => ({ value: sport.pk ?? 0, label: getTranslation(sport, "name", lang) })),
       { value: SPORT_OTHER_OPTION_VALUE, label: t("application:Page1.sportOtherOption") },
     ],
-    participantGenders: participantGenderOptions,
+    participantGenders: participantGenderOptionList,
     // The query orders the genders by rank, so the first one has the lowest rank.
     // The backend accepts a gender only on the sports form.
-    defaultParticipantGender: isSportsForm ? (participantGenderOptions[0]?.value ?? null) : null,
+    defaultParticipantGender: isSportsForm ? (participantGenderOptionList[0]?.value ?? null) : null,
   };
 
   const begin = parseApiDate(applicationRound.reservationPeriodBeginDate) ?? new Date();
@@ -117,13 +117,13 @@ function Page1({
 
   // Show at once why a section's saved price option is empty: the round no longer offers it.
   useEffect(() => {
-    const unofferedFields = (getValues("applicationSections") ?? []).flatMap((section, index) =>
+    const unofferedFieldList = (getValues("applicationSections") ?? []).flatMap((section, index) =>
       section?.priceOption != null && !offeredPriceOptionPkList.includes(section.priceOption)
         ? [`applicationSections.${index}.priceOption` as const]
         : []
     );
-    if (unofferedFields.length > 0) {
-      void trigger(unofferedFields);
+    if (unofferedFieldList.length > 0) {
+      void trigger(unofferedFieldList);
     }
   }, [getValues, trigger, offeredPriceOptionPkList]);
 
@@ -185,7 +185,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       id: createNodeId("ApplicationNode", pk),
     },
   });
-  const { application, sports, participantGenders } = data;
+  const { application, sports: sportList, participantGenders: participantGenderList } = data;
   if (application == null) {
     return NOT_FOUND_SSR_VALUE;
   }
@@ -203,8 +203,8 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       options: searchOptionsList,
       priceOptionList: roundPriceOptionList.map((priceOption) => translateOption(priceOption, lang)),
       offeredPriceOptionPkList: toPriceOptionPkList(roundPriceOptionList),
-      sports: sports ?? [],
-      participantGenders: participantGenders ?? [],
+      sports: sportList ?? [],
+      participantGenders: participantGenderList ?? [],
       ...(await serverSideTranslations(locale ?? "fi")),
     },
   };

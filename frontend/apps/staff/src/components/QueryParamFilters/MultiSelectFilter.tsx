@@ -69,8 +69,8 @@ function BaseMultiSelectFilter({
       disabled={options.length === 0}
       value={options.filter((v) => filter.includes(v.value.toString())).map((option) => convertOptionToHDS(option))}
       onChange={(selected) => {
-        const vals = selected.map((x) => x.value);
-        setFilter(vals);
+        const valList = selected.map((x) => x.value);
+        setFilter(valList);
       }}
     />
   );
@@ -108,7 +108,7 @@ export function ControlledMultiSelectFilter<T extends FieldValues>({
   };
 
   // HDS select uses only strings, but the values are often numbers.
-  const convertedValues: string[] = Array.isArray(value) ? value.map((v: unknown) => v?.toString()) : [];
+  const convertedValueList: string[] = Array.isArray(value) ? value.map((v: unknown) => v?.toString()) : [];
 
   return (
     <BaseMultiSelectFilter
@@ -116,7 +116,7 @@ export function ControlledMultiSelectFilter<T extends FieldValues>({
       options={options}
       style={style}
       className={className}
-      filter={convertedValues}
+      filter={convertedValueList}
       setFilter={setFilter}
       enableSearch={enableSearch}
     />

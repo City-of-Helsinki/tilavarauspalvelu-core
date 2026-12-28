@@ -50,9 +50,9 @@ describe("mergeRanges / isRangeOpen", () => {
     ).toEqual([{ beginMinutes: 600, endMinutes: 720 }]);
   });
   test("a span is open only when fully inside one range", () => {
-    const ranges = [{ beginMinutes: 600, endMinutes: 720 }];
-    expect(isRangeOpen(ranges, 600, 615)).toBe(true);
-    expect(isRangeOpen(ranges, 705, 735)).toBe(false);
+    const rangeList = [{ beginMinutes: 600, endMinutes: 720 }];
+    expect(isRangeOpen(rangeList, 600, 615)).toBe(true);
+    expect(isRangeOpen(rangeList, 705, 735)).toBe(false);
   });
 });
 
@@ -197,16 +197,16 @@ describe("resolveVisibleHours", () => {
 });
 
 describe("cellExtent", () => {
-  const cells = [undefined, primary, primary, secondary, undefined, primary];
+  const cellList = [undefined, primary, primary, secondary, undefined, primary];
 
   test("a run stops where the data changes", () => {
     const sameAsPrimary = (cell: Data | undefined) => cell !== undefined && shallowEqual(cell, primary);
-    expect(cellExtent(cells, 2, sameAsPrimary)).toEqual({ first: 1, last: 2 });
+    expect(cellExtent(cellList, 2, sameAsPrimary)).toEqual({ first: 1, last: 2 });
   });
 
   test("a block runs over touching cells of any data, and stops at a gap", () => {
     const painted = (cell: Data | undefined) => cell !== undefined;
-    expect(cellExtent(cells, 1, painted)).toEqual({ first: 1, last: 3 });
-    expect(cellExtent(cells, 5, painted)).toEqual({ first: 5, last: 5 });
+    expect(cellExtent(cellList, 1, painted)).toEqual({ first: 1, last: 3 });
+    expect(cellExtent(cellList, 5, painted)).toEqual({ first: 5, last: 5 });
   });
 });

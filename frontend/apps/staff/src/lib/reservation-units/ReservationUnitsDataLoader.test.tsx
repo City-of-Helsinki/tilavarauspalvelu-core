@@ -58,7 +58,7 @@ function createReservationUnit(
 }
 
 function listMock(
-  reservationUnits: ReservationUnitTableElementFragment[],
+  reservationUnitList: ReservationUnitTableElementFragment[],
   totalCount: number,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
@@ -69,7 +69,7 @@ function listMock(
       data: {
         reservationUnits: {
           __typename: "ReservationUnitNodeConnection",
-          edges: reservationUnits.map((node) => ({
+          edges: reservationUnitList.map((node) => ({
             __typename: "ReservationUnitNodeEdge",
             node,
           })),
@@ -94,8 +94,8 @@ function errorMock(): MockedResponse {
 }
 
 function Wrapper() {
-  const [selectedRows, setSelectedRows] = useState<Array<number | string>>([]);
-  return <ReservationUnitsDataReader selectedRows={selectedRows} setSelectedRows={setSelectedRows} />;
+  const [selectedRowList, setSelectedRowList] = useState<Array<number | string>>([]);
+  return <ReservationUnitsDataReader selectedRows={selectedRowList} setSelectedRows={setSelectedRowList} />;
 }
 
 function renderLoader(mocks: MockedResponse[]) {

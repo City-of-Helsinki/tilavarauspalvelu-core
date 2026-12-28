@@ -132,10 +132,10 @@ function RejectOptionButton({
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
 }>) {
   const [mutation, { loading }] = useRejectRestMutation();
-  const units = [option.reservationUnit?.unit?.pk ?? 0];
+  const unitList = [option.reservationUnit?.unit?.pk ?? 0];
 
   const { hasPermission } = useCheckPermission({
-    units,
+    units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
     requireAll: true,
   });
@@ -203,9 +203,9 @@ function RejectAllOptionsButton({
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
 }>) {
   const { t } = useTranslation();
-  const units = filterNonNullable(section.reservationUnitOptions.map((x) => x.reservationUnit?.unit?.pk));
+  const unitList = filterNonNullable(section.reservationUnitOptions.map((x) => x.reservationUnit?.unit?.pk));
   const { hasPermission } = useCheckPermission({
-    units,
+    units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
     requireAll: true,
   });
@@ -323,11 +323,11 @@ const TableWrapper = styled.div`
 /// rejected -> it was denied on application level
 /// locked -> it was maybe allocated but can not be allocated here anymore
 function isOptionFullyRejected(option: ReservationUnitOptionFieldsFragment): boolean {
-  const { isRejected, isLocked, allocatedTimeSlots } = option;
+  const { isRejected, isLocked, allocatedTimeSlots: allocatedTimeSlotList } = option;
   if (isRejected) {
     return true;
   }
-  return isLocked && allocatedTimeSlots.length === 0;
+  return isLocked && allocatedTimeSlotList.length === 0;
 }
 
 function ReservationUnitOptionsSection({
@@ -341,7 +341,7 @@ function ReservationUnitOptionsSection({
 }>) {
   const { t } = useTranslation();
 
-  const cols: ColumnType[] = [
+  const colList: ColumnType[] = [
     {
       key: "index",
       transform: (d: DataType) => d.index.toString(),
@@ -371,7 +371,7 @@ function ReservationUnitOptionsSection({
     },
   ];
 
-  const rows: DataType[] = section.reservationUnitOptions.map((ru, index) => ({
+  const rowList: DataType[] = section.reservationUnitOptions.map((ru, index) => ({
     ...ru,
     index: index + 1,
   }));
@@ -380,9 +380,9 @@ function ReservationUnitOptionsSection({
     <TableWrapper>
       <ReservationUnitOptionsTable>
         <tbody>
-          {rows.map((row) => (
+          {rowList.map((row) => (
             <ReservationUnitOptionRow key={row.pk}>
-              {cols.map((col) => (
+              {colList.map((col) => (
                 <ReservationUnitOptionElem key={`${col.key}-${row.pk}`} $hideOnMobile={col.key === "status"}>
                   {col.transform(row)}
                 </ReservationUnitOptionElem>
@@ -481,13 +481,13 @@ function RejectApplicationButton({
   refetch: () => Promise<ApolloQueryResult<ApplicationAdminQuery>>;
 }>): React.ReactElement | null {
   const { t } = useTranslation();
-  const units = filterNonNullable(
+  const unitList = filterNonNullable(
     application.applicationSections?.flatMap((section) =>
       section.reservationUnitOptions?.map((x) => x.reservationUnit?.unit?.pk)
     )
   );
   const { hasPermission } = useCheckPermission({
-    units,
+    units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
     requireAll: true,
   });
@@ -608,7 +608,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
     : "-";
   const customerName = getApplicantName(application);
 
-  const applicationSections = application.applicationSections ?? [];
+  const applicationSectionList = application.applicationSections ?? [];
 
   return (
     <>
@@ -644,7 +644,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
         <Accordion heading={t("reservation:workingMemo")} initiallyOpen={application.workingMemo.length > 0}>
           <ApplicationWorkingMemo applicationPk={pk} refetch={refetch} initialValue={application.workingMemo} />
         </Accordion>
-        {applicationSections.map((section) => (
+        {applicationSectionList.map((section) => (
           <ApplicationSectionDetails section={section} application={application} key={section.pk} refetch={refetch} />
         ))}
 

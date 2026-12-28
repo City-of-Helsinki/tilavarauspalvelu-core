@@ -16,10 +16,10 @@ import { ReservationSeriesForm } from "@lib/my-units/[id]/recurring/ReservationS
 
 type ServerSideProps = Awaited<ReturnType<typeof getServerSideProps>>["props"];
 type PageProps = Readonly<Exclude<ServerSideProps, { notFound: boolean }>>;
-export default function Page({ unitPk, reservationUnits }: PageProps): React.ReactElement {
+export default function Page({ unitPk, reservationUnits: reservationUnitList }: PageProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const reservationUnitOptions = reservationUnits.map((unit) => ({
+  const reservationUnitOptionList = reservationUnitList.map((unit) => ({
     label: unit?.nameFi ?? "",
     value: unit?.pk ?? 0,
   }));
@@ -29,8 +29,8 @@ export default function Page({ unitPk, reservationUnits }: PageProps): React.Rea
       <TimeZoneNotification />
       <LinkPrev />
       <H1 $noMargin>{t("myUnits:ReservationSeries.pageTitle")}</H1>
-      {reservationUnitOptions.length > 0 ? (
-        <ReservationSeriesForm reservationUnitOptions={reservationUnitOptions} unitPk={unitPk} />
+      {reservationUnitOptionList.length > 0 ? (
+        <ReservationSeriesForm reservationUnitOptions={reservationUnitOptionList} unitPk={unitPk} />
       ) : (
         <p>{t("myUnits:ReservationSeries.error.notPossibleForThisUnit")}</p>
       )}
@@ -48,11 +48,11 @@ export async function getServerSideProps({ query, locale, req }: GetServerSidePr
     query: SeriesReservationUnitDocument,
     variables: { id: createNodeId("UnitNode", unitPk) },
   });
-  const reservationUnits = unitData.data.unit?.reservationUnits ?? [];
+  const reservationUnitList = unitData.data.unit?.reservationUnits ?? [];
   return {
     props: {
       unitPk,
-      reservationUnits,
+      reservationUnits: reservationUnitList,
       ...(await serverSideTranslations(locale ?? "fi")),
     },
   };

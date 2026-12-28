@@ -28,14 +28,14 @@ export function ApprovalButtonsRecurring({
   const { t } = useTranslation();
 
   // check if there are any reservations that can be deleted
-  const { loading, reservations, refetch } = useReservationSeries(reservationSeries.pk ?? undefined);
+  const { loading, reservations: reservationList, refetch } = useReservationSeries(reservationSeries.pk ?? undefined);
 
   const handleReject: () => Promise<void> = async () => {
     await refetch();
     handleAccept();
   };
 
-  const reservationsPossibleToDeny = reservations.filter((x) => isPossibleToDeny(x.state, new Date(x.beginsAt)));
+  const reservationsPossibleToDeny = reservationList.filter((x) => isPossibleToDeny(x.state, new Date(x.beginsAt)));
 
   const reservation = reservationsPossibleToDeny.find(() => true);
   const handleDenyClick = () => {

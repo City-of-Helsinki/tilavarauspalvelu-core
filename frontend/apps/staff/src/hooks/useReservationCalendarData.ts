@@ -45,14 +45,14 @@ export function useReservationCalendarData({
 
   const blockedName = t("reservationUnit:reservationState.RESERVATION_CLOSED");
 
-  const reservations = combineAffectingReservations(data, reservationUnitPk);
+  const reservationList = combineAffectingReservations(data, reservationUnitPk);
 
-  const events =
-    reservations
+  const eventList =
+    reservationList
       .filter((r) => shouldBeShownInTheCalendar(r, reservationPk))
       .map((r) => convertReservationToCalendarEvent(r, blockedName)) ?? [];
 
-  return { ...rest, events };
+  return { ...rest, events: eventList };
 }
 
 function shouldBeShownInTheCalendar(r: CalendarReservationFragment, ownPk: Maybe<number> | undefined) {

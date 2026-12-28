@@ -205,8 +205,8 @@ const MarginHeader = styled(H3)`
 `;
 
 // The positions of the columns, counted from 1 as in nth-child.
-function getColumnPositionList(cols: ReadonlyArray<{ key: string }>, keyList: ReadonlyArray<string>): number[] {
-  return cols.flatMap((col, index) => (keyList.includes(col.key) ? [index + 1] : []));
+function getColumnPositionList(colList: ReadonlyArray<{ key: string }>, keyList: ReadonlyArray<string>): number[] {
+  return colList.flatMap((col, index) => (keyList.includes(col.key) ? [index + 1] : []));
 }
 
 function getAesReservationUnits(aes: ApplicationSectionT) {
@@ -218,8 +218,8 @@ function getAesReservationUnits(aes: ApplicationSectionT) {
 }
 
 function formatAesName(aes: ApplicationSectionT, lang: LocalizationLanguages): string {
-  const reservationUnits = getAesReservationUnits(aes);
-  const firstResUnit = reservationUnits[0];
+  const reservationUnitList = getAesReservationUnits(aes);
+  const firstResUnit = reservationUnitList[0];
   if (firstResUnit == null) {
     return "-";
   }
@@ -234,10 +234,10 @@ function getAesReservationUnitCount(aes: ApplicationSectionReservationFragment):
 }
 
 function formatNumberOfReservations(t: TFunction, aes: ApplicationSectionReservationFragment): string {
-  const reservations = aes.reservationUnitOptions.flatMap((ruo) =>
+  const reservationList = aes.reservationUnitOptions.flatMap((ruo) =>
     ruo.allocatedTimeSlots.flatMap((ats) => ats.reservationSeries?.reservations ?? [])
   );
-  const count = reservations.length;
+  const count = reservationList.length;
   return `${count} ${t("application:view.reservationsTab.reservationCountPostfix")}`;
 }
 
@@ -257,7 +257,7 @@ function formatReservationTimes(t: TFunction, aes: ApplicationSectionReservation
     day: number;
     label: string;
   };
-  const times: TimeLabel[] = [];
+  const timeList: TimeLabel[] = [];
   for (const ats of atsList) {
     const { reservationSeries: series } = ats;
     if (series == null) {
@@ -266,11 +266,11 @@ function formatReservationTimes(t: TFunction, aes: ApplicationSectionReservation
     const day = getSeriesWeekday(ats);
     const time = formatApiTimeInterval(series);
     const dayString = t(`common:weekDay.${setSundayFirst(day)}`);
-    times.push({ day, label: `${dayString} ${time}` });
+    timeList.push({ day, label: `${dayString} ${time}` });
   }
 
-  times.sort((a, b) => a.day - b.day);
-  return times.map((x) => x.label).join(" / ") || "-";
+  timeList.sort((a, b) => a.day - b.day);
+  return timeList.map((x) => x.label).join(" / ") || "-";
 }
 
 function accessCodeSafe(pindoraInfo: PindoraSectionFragment | null, t: TFunction) {
@@ -291,21 +291,21 @@ export function ApprovedReservations({ application, applicationRound }: Approved
   });
   const { application: app } = data || {};
 
-  const sections = filterNonNullable(
+  const sectionList = filterNonNullable(
     app?.applicationSections?.filter((aes) => {
-      const slots = aes.reservationUnitOptions.flatMap((x) => x.allocatedTimeSlots);
-      return slots.length > 0;
+      const slotList = aes.reservationUnitOptions.flatMap((x) => x.allocatedTimeSlots);
+      return slotList.length > 0;
     })
   );
 
   const lang = getLocalizationLang(i18n.language);
   const selectedSection = toNumber(searchParams.get("section"));
-  const hasOnlyOneSection = sections.length === 1;
+  const hasOnlyOneSection = sectionList.length === 1;
 
   return (
     <Flex>
       {loading && <CenterSpinner />}
-      {sections.map((aes) => (
+      {sectionList.map((aes) => (
         <AccordionWithIcons
           heading={aes.name}
           initiallyOpen={hasOnlyOneSection || selectedSection === aes.pk}
@@ -398,7 +398,7 @@ const TooltipIconWrapper = styled.span`
 `;
 
 function ReservationSeriesTable({
-  reservationUnits,
+  reservationUnits: reservationUnitList,
   applicationRound,
 }: Readonly<{
   reservationUnits: ReservationSeriesTableElem[];
@@ -412,7 +412,7 @@ function ReservationSeriesTable({
 
   const isMobile = useMedia(`(max-width: ${BREAKPOINT})`, false);
 
-  const cols = [
+  const colList = [
     {
       key: "reservationUnit",
       headerName: t("application:view.reservationsTab.reservationUnit"),
@@ -476,8 +476,8 @@ function ReservationSeriesTable({
 
   return (
     <>
-      <TableWrapper $mobileHiddenColumnList={getColumnPositionList(cols, ["dateOfWeek"])}>
-        <Table variant="light" indexKey="pk" rows={reservationUnits} cols={cols} />
+      <TableWrapper $mobileHiddenColumnList={getColumnPositionList(colList, ["dateOfWeek"])}>
+        <Table variant="light" indexKey="pk" rows={reservationUnitList} cols={colList} />
       </TableWrapper>
       <Dialog
         id="reservation-unit-modal-help"
@@ -499,7 +499,7 @@ function ReservationSeriesTable({
           {modal?.accessTypes.some((aT: { accessType: AccessType }) => aT.accessType !== AccessType.Unrestricted) && (
             <ReservationUnitAccessTypeList
               accessTypes={modal.accessTypes}
-              reservationUnits={reservationUnits}
+              reservationUnits={reservationUnitList}
               pk={modal?.pk}
               roundReservationBegin={parseApiDate(applicationRound.reservationPeriodBeginDate) ?? new Date()}
               roundReservationEnd={parseApiDate(applicationRound.reservationPeriodEndDate) ?? new Date()}
@@ -539,8 +539,8 @@ const AccessTypeList = styled.ul`
 `;
 
 function ReservationUnitAccessTypeList({
-  accessTypes,
-  reservationUnits,
+  accessTypes: accessTypeList,
+  reservationUnits: reservationUnitList,
   pk,
   roundReservationBegin,
   roundReservationEnd,
@@ -553,10 +553,10 @@ function ReservationUnitAccessTypeList({
 }>) {
   const { t, i18n } = useTranslation();
   const locale = getLocalizationLang(i18n.language);
-  if (!accessTypes || accessTypes.length === 0 || !pk) {
+  if (!accessTypeList || accessTypeList.length === 0 || !pk) {
     return null;
   }
-  const reservationUnit = reservationUnits.find((rU) => rU.reservationUnit.pk === pk);
+  const reservationUnit = reservationUnitList.find((rU) => rU.reservationUnit.pk === pk);
 
   return (
     <ModalAccessInfo>
@@ -565,7 +565,7 @@ function ReservationUnitAccessTypeList({
           <span>{`${t("reservationUnit:accessType")}:`}</span>
           <span>{`${t("common:validity")}:`}</span>
         </li>
-        {getReservationUnitAccessPeriods(accessTypes)
+        {getReservationUnitAccessPeriods(accessTypeList)
           .filter(
             (accessTypePeriod) =>
               (!accessTypePeriod.endDate || isBefore(roundReservationBegin, accessTypePeriod.endDate)) &&
@@ -595,17 +595,17 @@ function ReservationUnitAccessTypeList({
 }
 
 function getReservationSeriesAccessText(reservationUnit: ReservationSeriesTableElem, t: TFunction) {
-  const { accessType, usedAccessTypes, pindoraInfo } = reservationUnit;
-  if (usedAccessTypes == null || usedAccessTypes.length === 0) {
+  const { accessType, usedAccessTypes: usedAccessTypeList, pindoraInfo } = reservationUnit;
+  if (usedAccessTypeList == null || usedAccessTypeList.length === 0) {
     return "-";
   }
 
   switch (accessType) {
     case AccessTypeWithMultivalued.Multivalued:
-      if (usedAccessTypes.includes(AccessType.AccessCode)) {
+      if (usedAccessTypeList.includes(AccessType.AccessCode)) {
         return `${t("reservationUnit:accessTypes." + AccessType.AccessCode)}: ${accessCodeSafe(pindoraInfo, t)}`;
       }
-      return usedAccessTypes
+      return usedAccessTypeList
         .filter((aT) => aT != null && aT !== AccessType.Unrestricted)
         .map((aT) => t(`reservationUnit:accessTypes.${aT}`))
         .join(" / ");
@@ -729,7 +729,7 @@ const StyledTooltip = styled(Tooltip)`
 `;
 
 function ReservationsTable({
-  reservations,
+  reservations: reservationList,
   application,
 }: Readonly<{
   reservations: ReservationsTableElem[];
@@ -745,14 +745,14 @@ function ReservationsTable({
     await router.push(getApplicationReservationPath(application.pk, pk));
   };
 
-  const cols = [
+  const colList = [
     {
       key: "date",
       headerName: t("common:dateLabel"),
       isSortable: false,
       transform: ({ pk, date, dayOfWeek, isCancellableReason }: ReservationsTableElem) => {
         const isDisabled = isCancellableReason !== "";
-        const items = [
+        const itemList = [
           {
             name: t("common:cancel"),
             onClick: () => handleCancel(pk),
@@ -770,7 +770,7 @@ function ReservationsTable({
                 <span>{dayOfWeek}</span>
               </OnlyForMobile>
             </span>
-            {!isDisabled && <PopupMenu items={items} className="popover-menu-toggle hide-on-desktop" />}
+            {!isDisabled && <PopupMenu items={itemList} className="popover-menu-toggle hide-on-desktop" />}
           </Flex>
         );
       },
@@ -817,7 +817,7 @@ function ReservationsTable({
     },
     {
       key: "accessTypes",
-      headerName: reservations.some((r) => r.accessType != null) ? t("reservationUnit:accessType") : "",
+      headerName: reservationList.some((r) => r.accessType != null) ? t("reservationUnit:accessType") : "",
       isSortable: false,
       transform: (elem: ReservationsTableElem) => {
         if (elem.accessType == null) {
@@ -861,8 +861,8 @@ function ReservationsTable({
 
   // The first cell shows the day and has the mobile menu, which replaces the cancel button.
   return (
-    <TableWrapper $mobileHiddenColumnList={getColumnPositionList(cols, ["dayOfWeek", "cancelButton"])}>
-      <Table variant="light" indexKey="date" rows={reservations} cols={cols} />
+    <TableWrapper $mobileHiddenColumnList={getColumnPositionList(colList, ["dayOfWeek", "cancelButton"])}>
+      <Table variant="light" indexKey="date" rows={reservationList} cols={colList} />
     </TableWrapper>
   );
 }
@@ -956,14 +956,14 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
     }) satisfies ReservationsTableElem[];
   }
 
-  const combinedReservations: ReservationsTableElem[] = [];
+  const combinedReservationList: ReservationsTableElem[] = [];
   for (const r of reservationSeries) {
     const rejected = getRejected(r);
     const expanded: ReservationsTableElem[] = getReservations(r);
-    combinedReservations.push(...expanded, ...rejected);
+    combinedReservationList.push(...expanded, ...rejected);
   }
   // Sort, because the list joins two lists
-  return combinedReservations.sort((a, b) => a.date.getTime() - b.date.getTime());
+  return combinedReservationList.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
 function sectionToReservationUnits(t: TFunction, section: ApplicationSectionT): ReservationSeriesTableElem[] {
@@ -1007,11 +1007,11 @@ export function AllReservations({
   application: Pick<ApplicationT, "pk">;
 }>) {
   const { t } = useTranslation();
-  const reservations = sectionToreservations(t, applicationSection);
+  const reservationList = sectionToreservations(t, applicationSection);
   return (
     <>
       <H3 $noMargin>{t("application:view.reservationsTab.reservationsTitle")}</H3>
-      <ReservationsTable reservations={reservations} application={application} />
+      <ReservationsTable reservations={reservationList} application={application} />
     </>
   );
 }
@@ -1027,8 +1027,8 @@ export function ApplicationSection({
 }>) {
   const { t } = useTranslation();
 
-  const reservationUnits: ReservationSeriesTableElem[] = sectionToReservationUnits(t, applicationSection);
-  const reservations = sectionToreservations(t, applicationSection)
+  const reservationUnitList: ReservationSeriesTableElem[] = sectionToReservationUnits(t, applicationSection);
+  const reservationList = sectionToreservations(t, applicationSection)
     // Slice also when the backend returns only 20 of each, so that the total stays at 20
     .slice(0, N_RESERVATIONS_TO_SHOW);
   const hasCancellableReservations = sectionToreservations(t, applicationSection).some(
@@ -1038,9 +1038,9 @@ export function ApplicationSection({
     <Flex>
       <div>
         <MarginHeader>{t("application:view.reservationsTab.reservationUnitsTitle")}</MarginHeader>
-        <ReservationSeriesTable reservationUnits={reservationUnits} applicationRound={applicationRound} />
+        <ReservationSeriesTable reservationUnits={reservationUnitList} applicationRound={applicationRound} />
         <MarginHeader>{t("application:view.reservationsTab.reservationsTitle")}</MarginHeader>
-        <ReservationsTable reservations={reservations} application={application} />
+        <ReservationsTable reservations={reservationList} application={application} />
       </div>
       <ButtonContainer $justifyContent="center">
         <ButtonLikeLink

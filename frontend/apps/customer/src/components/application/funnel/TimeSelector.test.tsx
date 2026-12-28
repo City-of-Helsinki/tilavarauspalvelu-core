@@ -57,16 +57,16 @@ function customRender(props: WrapTimeSelectorProps = {}): ReturnType<typeof rend
 // A wrapper component, because the form hooks need one
 function WrapTimeSelector({
   onSubmit = vi.fn(),
-  reservationUnitOpeningHours = OPEN_ALL_WEEK,
-  sectionOpeningHours = reservationUnitOpeningHours,
-  allSectionsOpeningHours,
+  reservationUnitOpeningHours: reservationUnitOpeningHourList = OPEN_ALL_WEEK,
+  sectionOpeningHours: sectionOpeningHourList = reservationUnitOpeningHourList,
+  allSectionsOpeningHours: allSectionsOpeningHourList,
   validate = false,
   appliedReservationsPerWeek,
   onShowSection = vi.fn(),
   application = applicationFilledUpTo({ page: "page1" }),
 }: WrapTimeSelectorProps) {
-  const sectionsOpeningHours =
-    allSectionsOpeningHours ?? application.applicationSections.map(() => sectionOpeningHours);
+  const sectionsOpeningHourList =
+    allSectionsOpeningHourList ?? application.applicationSections.map(() => sectionOpeningHourList);
   const defaultValues = convertApplicationPage2(application);
   if (appliedReservationsPerWeek != null) {
     for (const section of defaultValues.applicationSections) {
@@ -76,7 +76,7 @@ function WrapTimeSelector({
   const form = useForm<ApplicationPage2FormValues>({
     mode: "onChange",
     defaultValues,
-    resolver: validate ? zodResolver(ApplicationPage2SchemaRefined(sectionsOpeningHours)) : undefined,
+    resolver: validate ? zodResolver(ApplicationPage2SchemaRefined(sectionsOpeningHourList)) : undefined,
   });
 
   const onSubmitHandler = async (data: ApplicationPage2FormValues) => {
@@ -84,7 +84,7 @@ function WrapTimeSelector({
   };
   const { handleSubmit } = form;
 
-  const reservationUnitOptions =
+  const reservationUnitOptionList =
     application.applicationSections?.flatMap((section) =>
       section.reservationUnitOptions.map((x) => ({
         label: x.reservationUnit.nameFi ?? "",
@@ -96,17 +96,17 @@ function WrapTimeSelector({
       <FormProvider {...form}>
         <TimeSelectorForm
           index={0}
-          reservationUnitOptions={reservationUnitOptions}
-          reservationUnitOpeningHours={reservationUnitOpeningHours}
-          sectionOpeningHours={sectionOpeningHours}
-          allSectionsOpeningHours={sectionsOpeningHours}
+          reservationUnitOptions={reservationUnitOptionList}
+          reservationUnitOpeningHours={reservationUnitOpeningHourList}
+          sectionOpeningHours={sectionOpeningHourList}
+          allSectionsOpeningHours={sectionsOpeningHourList}
         />
         <button type="submit">{"submit"}</button>
         <ToastContainer />
         {validate && (
           <>
             <TimesErrorSummary
-              allSectionsOpeningHours={sectionsOpeningHours}
+              allSectionsOpeningHours={sectionsOpeningHourList}
               onShowSection={onShowSection}
               getSectionId={(i) => `timeSelector-${i}`}
             />
@@ -121,9 +121,9 @@ function WrapTimeSelector({
 }
 
 function createMockSubmitValues(
-  vals: Array<{ pk?: number; day: Weekday; start: number; end: number; priority?: Priority }>
+  valList: Array<{ pk?: number; day: Weekday; start: number; end: number; priority?: Priority }>
 ): ApplicationPage2FormValues {
-  const suitableTimeRanges = vals.map((val) => ({
+  const suitableTimeRangeList = valList.map((val) => ({
     beginTime: hhmm(val.start),
     endTime: hhmm(val.end % (24 * 60)),
     pk: val.pk,
@@ -139,7 +139,7 @@ function createMockSubmitValues(
         pk: 1,
         priority: Priority.Primary,
         reservationUnitPk: 1,
-        suitableTimeRanges,
+        suitableTimeRanges: suitableTimeRangeList,
         multipleReservationsPerDayWish: "",
       },
     ],
@@ -276,8 +276,8 @@ describe("TimeSelector render single section", () => {
         },
       ],
     },
-  ])("should render open and unavailable cells based on opening hours $label", ({ days }) => {
-    const openTimes: TimeSelectorFragment[] = days.map((day, index) => ({
+  ])("should render open and unavailable cells based on opening hours $label", ({ days: dayList }) => {
+    const openTimeList: TimeSelectorFragment[] = dayList.map((day, index) => ({
       id: createNodeId("TimeSelector", index),
       weekday: day.day,
       isClosed: false,
@@ -286,14 +286,14 @@ describe("TimeSelector render single section", () => {
         end: formatApiTimeUnsafe(time.end),
       })),
     }));
-    const view = customRender({ reservationUnitOpeningHours: openTimes });
+    const view = customRender({ reservationUnitOpeningHours: openTimeList });
     const calendar = getGrid(view);
 
     // the funnel always shows 07:00 to 24:00, whatever the opening hours are
     const axisStart = 7 * 60;
     const axisEnd = 24 * 60;
     const totalCells = (7 * (axisEnd - axisStart)) / STEP;
-    const openCells = days.reduce(
+    const openCells = dayList.reduce(
       (acc, d) => acc + d.times.reduce((count, t) => count + ((t.end - t.start) * 60) / STEP, 0),
       0
     );
@@ -304,7 +304,7 @@ describe("TimeSelector render single section", () => {
 
     for (const day of WEEKDAYS_SORTED) {
       for (let minutes = axisStart; minutes < axisEnd; minutes += STEP) {
-        const isOpen = days.some(
+        const isOpen = dayList.some(
           (d) => d.day === day && d.times.some((t) => minutes >= t.start * 60 && minutes < t.end * 60)
         );
         expect(
@@ -315,7 +315,7 @@ describe("TimeSelector render single section", () => {
   });
 
   test("does not round opening hours to whole hours", () => {
-    const openTimes: TimeSelectorFragment[] = [
+    const openTimeList: TimeSelectorFragment[] = [
       {
         id: createNodeId("TimeSelector", 0),
         weekday: Weekday.Monday,
@@ -329,7 +329,7 @@ describe("TimeSelector render single section", () => {
         reservableTimes: [{ begin: "08:00:00", end: "10:00:00" }],
       },
     ];
-    const view = customRender({ reservationUnitOpeningHours: openTimes });
+    const view = customRender({ reservationUnitOpeningHours: openTimeList });
     const calendar = getGrid(view);
 
     expect(within(calendar).getByLabelText(cellName("unavailable", Weekday.Monday, 8 * 60 + 15))).toBeInTheDocument();
@@ -654,7 +654,7 @@ describe("TimeSelector time slot selecting", () => {
   test("cells outside the opening hours cannot be selected", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const openTimes: TimeSelectorFragment[] = [
+    const openTimeList: TimeSelectorFragment[] = [
       {
         id: createNodeId("TimeSelector", 0),
         weekday: Weekday.Monday,
@@ -668,7 +668,7 @@ describe("TimeSelector time slot selecting", () => {
         reservableTimes: [{ begin: "08:00:00", end: "12:00:00" }],
       },
     ];
-    const view = customRender({ onSubmit, reservationUnitOpeningHours: openTimes });
+    const view = customRender({ onSubmit, reservationUnitOpeningHours: openTimeList });
 
     await user.click(within(getGrid(view)).getByLabelText(cellName("unavailable", Weekday.Monday, 9 * 60)));
     await user.click(view.getByRole("button", { name: "submit" }));
@@ -1118,7 +1118,7 @@ describe("TimeSelector form alternative", () => {
   });
 
   // Tuesday opens 10:00-12:00 and Thursday 14:00-15:00, every other day is closed.
-  const twoDays: TimeSelectorFragment[] = [
+  const twoDayList: TimeSelectorFragment[] = [
     {
       id: createNodeId("TimeSelector", 0),
       weekday: Weekday.Tuesday,
@@ -1136,7 +1136,7 @@ describe("TimeSelector form alternative", () => {
     Array.from({ length: (to - from) / STEP + 1 }, (_, i) => hhmm(from + i * STEP));
 
   test("lists every day, but only the open days can be picked", async () => {
-    const view = customRender({ reservationUnitOpeningHours: twoDays, sectionOpeningHours: twoDays });
+    const view = customRender({ reservationUnitOpeningHours: twoDayList, sectionOpeningHours: twoDayList });
 
     const options = await getSelectOptions(within(await openFormTab(view)), FORM_DAY);
     expect(options).toEqual(
@@ -1148,7 +1148,7 @@ describe("TimeSelector form alternative", () => {
   });
 
   test("offers only the open start times of the day, and the end times the start reaches", async () => {
-    const view = customRender({ reservationUnitOpeningHours: twoDays, sectionOpeningHours: twoDays });
+    const view = customRender({ reservationUnitOpeningHours: twoDayList, sectionOpeningHours: twoDayList });
     const form = await openFormTab(view);
 
     expect(await getOptionLabels(form, FORM_FROM)).toEqual(quarters(10 * 60, 11 * 60 + 45));
@@ -1157,7 +1157,7 @@ describe("TimeSelector form alternative", () => {
   });
 
   test("starts on the first open time, an hour long", async () => {
-    const view = customRender({ reservationUnitOpeningHours: twoDays, sectionOpeningHours: twoDays });
+    const view = customRender({ reservationUnitOpeningHours: twoDayList, sectionOpeningHours: twoDayList });
     const form = await openFormTab(view);
 
     expect(getPickedLabel(form, FORM_DAY)).toContain(weekdayLabel(Weekday.Tuesday));
@@ -1166,7 +1166,7 @@ describe("TimeSelector form alternative", () => {
   });
 
   test("moves the times onto the opening hours of a newly picked day", async () => {
-    const view = customRender({ reservationUnitOpeningHours: twoDays, sectionOpeningHours: twoDays });
+    const view = customRender({ reservationUnitOpeningHours: twoDayList, sectionOpeningHours: twoDayList });
     const form = await openFormTab(view);
 
     await pickTime(form, { day: Weekday.Thursday });
@@ -1177,7 +1177,7 @@ describe("TimeSelector form alternative", () => {
   });
 
   test("keeps an end time that the new start time still reaches", async () => {
-    const view = customRender({ reservationUnitOpeningHours: twoDays, sectionOpeningHours: twoDays });
+    const view = customRender({ reservationUnitOpeningHours: twoDayList, sectionOpeningHours: twoDayList });
     const form = await openFormTab(view);
 
     await pickTime(form, { to: 12 * 60 });
@@ -1196,10 +1196,10 @@ describe("TimeSelector with several reservation units", () => {
     reservableTimes: [{ begin, end }],
   });
   const shownUnit = [tuesday(0, "10:00:00", "12:00:00")];
-  const sectionUnits = [...shownUnit, tuesday(1, "12:00:00", "14:00:00")];
+  const sectionUnitList = [...shownUnit, tuesday(1, "12:00:00", "14:00:00")];
 
   test("a time only another unit opens is closed, and a time no unit opens is unavailable", () => {
-    const view = customRender({ reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnits });
+    const view = customRender({ reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnitList });
     const calendar = getGrid(view);
 
     expect(within(calendar).getByLabelText(cellName("open", Weekday.Tuesday, 11 * 60))).not.toHaveAttribute(
@@ -1217,7 +1217,11 @@ describe("TimeSelector with several reservation units", () => {
   test("a time only another unit opens can be painted", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const view = customRender({ onSubmit, reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnits });
+    const view = customRender({
+      onSubmit,
+      reservationUnitOpeningHours: shownUnit,
+      sectionOpeningHours: sectionUnitList,
+    });
 
     await user.click(within(getGrid(view)).getByLabelText(cellName("closed", Weekday.Tuesday, 12 * 60)));
     await user.click(view.getByRole("button", { name: "submit" }));
@@ -1230,7 +1234,11 @@ describe("TimeSelector with several reservation units", () => {
   test("a time no unit opens cannot be painted", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    const view = customRender({ onSubmit, reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnits });
+    const view = customRender({
+      onSubmit,
+      reservationUnitOpeningHours: shownUnit,
+      sectionOpeningHours: sectionUnitList,
+    });
 
     await user.click(within(getGrid(view)).getByLabelText(cellName("unavailable", Weekday.Tuesday, 14 * 60)));
     await user.click(view.getByRole("button", { name: "submit" }));
@@ -1240,7 +1248,7 @@ describe("TimeSelector with several reservation units", () => {
 
   test("the form offers and adds times only another unit opens, but not ones no unit opens", async () => {
     const user = userEvent.setup();
-    const view = customRender({ reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnits });
+    const view = customRender({ reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnitList });
     const form = await openFormTab(view);
 
     await pickTime(form, { from: 13 * 60 });
@@ -1260,9 +1268,9 @@ describe("TimeSelector with several reservation units", () => {
     const view = customRender({ application: applicationFilledUpTo({ page: "page2" }) });
     await user.click(within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 14 * 60)));
 
-    const items = within(await openFormTab(view)).getAllByRole("listitem");
+    const itemList = within(await openFormTab(view)).getAllByRole("listitem");
     // An item shows both the short and the long weekday name, so look for the long one anywhere in it.
-    const item = (day: Weekday) => items.find((li) => li.textContent?.includes(weekdayLabel(day))) ?? null;
+    const item = (day: Weekday) => itemList.find((li) => li.textContent?.includes(weekdayLabel(day))) ?? null;
     expect(item(Weekday.Tuesday)).toHaveTextContent("14:00–14:15");
     expect(item(Weekday.Tuesday)).toHaveAttribute("data-invalid");
     expect(item(Weekday.Tuesday)).toHaveTextContent("application:TimeSelector.form.tooShort");
@@ -1272,7 +1280,7 @@ describe("TimeSelector with several reservation units", () => {
   });
 
   test("the legend explains closed and unavailable times apart", () => {
-    const view = customRender({ reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnits });
+    const view = customRender({ reservationUnitOpeningHours: shownUnit, sectionOpeningHours: sectionUnitList });
     const legend = view.getByTestId("weekly-pattern__legend");
 
     expect(within(legend).getByText("application:TimeSelector.legend.closed")).toBeInTheDocument();

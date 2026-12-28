@@ -481,7 +481,7 @@ export function createSupportedFieldsMock(type: ReserveeType | "reservation" = "
   if (type === "reservation") {
     return ["reserveeType", "numPersons", "purpose", "ageGroup"] as const;
   }
-  const baseReserveeFields = [
+  const baseReserveeFieldList = [
     "reserveeType",
     "reserveeFirstName",
     "reserveeLastName",
@@ -490,11 +490,11 @@ export function createSupportedFieldsMock(type: ReserveeType | "reservation" = "
   ] as const;
   switch (type) {
     case ReserveeType.Nonprofit:
-      return [...baseReserveeFields, "reserveeOrganisationName"] as const;
+      return [...baseReserveeFieldList, "reserveeOrganisationName"] as const;
     case ReserveeType.Company:
-      return [...baseReserveeFields, "reserveeOrganisationName", "reserveeIdentifier"] as const;
+      return [...baseReserveeFieldList, "reserveeOrganisationName", "reserveeIdentifier"] as const;
     case ReserveeType.Individual:
-      return baseReserveeFields;
+      return baseReserveeFieldList;
   }
 }
 

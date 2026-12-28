@@ -37,12 +37,12 @@ export function Page2({ application, onNext }: Page2Props): React.ReactElement {
   const router = useRouter();
   const { watch, handleSubmit, formState } = useFormContext<ApplicationPage2FormValues>();
 
-  const applicationSections = filterNonNullable(watch("applicationSections"));
+  const applicationSectionList = filterNonNullable(watch("applicationSections"));
 
   const onBack = () => router.push(getApplicationPath(application.pk, "page1"));
 
   // A time can be applied for in a section when any of its reservation units is open then.
-  const allSectionsOpeningHours = getSectionsOpeningHours(application.applicationSections ?? []);
+  const allSectionsOpeningHourList = getSectionsOpeningHours(application.applicationSections ?? []);
 
   const isSportsForm = application.applicationRound.applicationForm === ApplicationFormType.SportsForm;
 
@@ -72,13 +72,13 @@ export function Page2({ application, onNext }: Page2Props): React.ReactElement {
       <Notification label={t("application:Page2.info")} size={NotificationSize.Small} type="info">
         {t("application:Page2.info")}
       </Notification>
-      {applicationSections.map((section, index) =>
+      {applicationSectionList.map((section, index) =>
         application?.applicationSections?.[index] != null ? (
           <ApplicationSectionTimePicker
             key={section.pk}
             index={index}
             section={application?.applicationSections[index]}
-            allSectionsOpeningHours={allSectionsOpeningHours}
+            allSectionsOpeningHours={allSectionsOpeningHourList}
             isSportsForm={isSportsForm}
             isOpen={openSectionIndexSet.has(index)}
             onToggle={() => toggleSection(index)}
@@ -86,7 +86,7 @@ export function Page2({ application, onNext }: Page2Props): React.ReactElement {
         ) : null
       )}
       <TimesErrorSummary
-        allSectionsOpeningHours={allSectionsOpeningHours}
+        allSectionsOpeningHours={allSectionsOpeningHourList}
         onShowSection={showSection}
         getSectionId={getSectionId}
       />
@@ -116,7 +116,7 @@ export function Page2({ application, onNext }: Page2Props): React.ReactElement {
 function ApplicationSectionTimePicker({
   index: sectionIndex,
   section,
-  allSectionsOpeningHours,
+  allSectionsOpeningHours: allSectionsOpeningHourList,
   isSportsForm,
   isOpen,
   onToggle,
@@ -133,17 +133,17 @@ function ApplicationSectionTimePicker({
   const { t, i18n } = useTranslation();
   const language = getLocalizationLang(i18n.language);
 
-  const allOpeningHours = section?.reservationUnitOptions.map((ruo) => ({
+  const allOpeningHourList = section?.reservationUnitOptions.map((ruo) => ({
     pk: ruo.reservationUnit.pk ?? 0,
     openingHours: ruo.reservationUnit.applicationRoundTimeSlots,
   }));
 
   const selectedReservationUnitPk = watch(`applicationSections.${sectionIndex}.reservationUnitPk`);
-  const reservationUnitOpeningHours =
-    allOpeningHours?.find((n) => n.pk === selectedReservationUnitPk)?.openingHours ?? [];
-  const sectionOpeningHours = allSectionsOpeningHours[sectionIndex] ?? [];
+  const reservationUnitOpeningHourList =
+    allOpeningHourList?.find((n) => n.pk === selectedReservationUnitPk)?.openingHours ?? [];
+  const sectionOpeningHourList = allSectionsOpeningHourList[sectionIndex] ?? [];
 
-  const reservationUnitOptions = filterNonNullable(section?.reservationUnitOptions)
+  const reservationUnitOptionList = filterNonNullable(section?.reservationUnitOptions)
     .map((n) => n.reservationUnit)
     .map((n) => ({
       value: n?.pk ?? 0,
@@ -172,10 +172,10 @@ function ApplicationSectionTimePicker({
       )}
       <TimeSelectorForm
         index={sectionIndex}
-        reservationUnitOptions={reservationUnitOptions}
-        reservationUnitOpeningHours={reservationUnitOpeningHours}
-        sectionOpeningHours={sectionOpeningHours}
-        allSectionsOpeningHours={allSectionsOpeningHours}
+        reservationUnitOptions={reservationUnitOptionList}
+        reservationUnitOpeningHours={reservationUnitOpeningHourList}
+        sectionOpeningHours={sectionOpeningHourList}
+        allSectionsOpeningHours={allSectionsOpeningHourList}
       />
       {isSportsForm && (
         <TextArea

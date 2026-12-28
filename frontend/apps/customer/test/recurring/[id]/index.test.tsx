@@ -90,8 +90,8 @@ describe("Page: SeasonalSearch", () => {
 
     await isReady(view);
 
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    expect(cardsSelects).toHaveLength(10);
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    expect(cardsSelectList).toHaveLength(10);
     for (let i = 0; i < 10; i++) {
       expect(view.getByRole("heading", { name: `ReservationUnit ${i + 1} FI` })).toBeInTheDocument();
     }
@@ -104,8 +104,8 @@ describe("Page: SeasonalSearch", () => {
     const user = userEvent.setup();
 
     expect(mockedRouterReplace).not.toHaveBeenCalled();
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    const select = cardsSelects[0];
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    const select = cardsSelectList[0];
     if (!select) {
       throw new Error("No select found");
     }
@@ -127,8 +127,8 @@ describe("Page: SeasonalSearch", () => {
     const user = userEvent.setup();
 
     expect(mockedRouterReplace).not.toHaveBeenCalled();
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    const select = cardsSelects[2];
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    const select = cardsSelectList[2];
     if (!select) {
       throw new Error("No select found");
     }
@@ -148,8 +148,8 @@ describe("Page: SeasonalSearch", () => {
     const user = userEvent.setup();
 
     expect(mockedRouterReplace).not.toHaveBeenCalled();
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    const select = cardsSelects[3];
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    const select = cardsSelectList[3];
     if (!select) {
       throw new Error("No select found");
     }
@@ -168,8 +168,8 @@ describe("Page: SeasonalSearch", () => {
     const view = customRender();
     await isReady(view);
 
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    expect(cardsSelects).toHaveLength(10);
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    expect(cardsSelectList).toHaveLength(10);
     expect(view.getByText(/shoppingCart:count/)).toBeInTheDocument();
     expect(view.getByRole("button", { name: "shoppingCart:nextShort" })).toBeInTheDocument();
   }, 10_000);
@@ -178,8 +178,8 @@ describe("Page: SeasonalSearch", () => {
     const view = customRender();
     await isReady(view);
 
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    expect(cardsSelects).toHaveLength(10);
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    expect(cardsSelectList).toHaveLength(10);
     expect(view.queryByText(/shoppingCart:count/)).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "shoppingCart:nextShort" })).not.toBeInTheDocument();
   }, 10_000);
@@ -191,8 +191,8 @@ describe("Page: SeasonalSearch", () => {
     const view = customRender({ noUser: true });
     await isReady(view);
 
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    expect(cardsSelects).toHaveLength(10);
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    expect(cardsSelectList).toHaveLength(10);
     expect(view.getByText(/shoppingCart:count/)).toBeInTheDocument();
     expect(view.getByRole("button", { name: "shoppingCart:loginAndApply" })).toBeInTheDocument();
   }, 10_000);
@@ -203,8 +203,8 @@ describe("Page: SeasonalSearch", () => {
     mockedSearchParams.mockReturnValue(params);
     const view = customRender();
     await isReady(view);
-    const cardsSelects = view.getAllByTestId("recurring-card__button--toggle");
-    expect(cardsSelects).toHaveLength(1);
+    const cardsSelectList = view.getAllByTestId("recurring-card__button--toggle");
+    expect(cardsSelectList).toHaveLength(1);
   });
 
   test("should redirect on start application click", async () => {

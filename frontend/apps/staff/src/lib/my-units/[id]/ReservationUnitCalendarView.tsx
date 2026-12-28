@@ -8,14 +8,14 @@ import { ReservationUnitCalendar } from "./ReservationUnitCalendar";
 import { WeekNavigation } from "./WeekNavigation";
 
 export function ReservationUnitCalendarView({
-  reservationUnitOptions,
+  reservationUnitOptions: reservationUnitOptionList,
   unitPk,
 }: Readonly<{
   reservationUnitOptions: Array<{ label: string; value: number }>;
   unitPk: number;
 }>): React.ReactElement {
   const params = useSearchParams();
-  const reservationUnitPk = toNumber(params.get("reservationUnit")) ?? reservationUnitOptions[0]?.value;
+  const reservationUnitPk = toNumber(params.get("reservationUnit")) ?? reservationUnitOptionList[0]?.value;
   const [begin, setBegin] = useState(() => startOfDay(new Date()));
 
   return (
@@ -25,7 +25,7 @@ export function ReservationUnitCalendarView({
           name="reservationUnit"
           style={{ zIndex: "var(--tilavaraus-admin-stack-select-over-calendar)" }}
           clearable={false}
-          options={reservationUnitOptions}
+          options={reservationUnitOptionList}
           enableSearch
         />
       </AutoGrid>

@@ -172,12 +172,12 @@ function AllocationTimeForm({
     setFormSelection(next);
   };
 
-  const weekdayOptions = WEEKDAYS_SORTED.map((weekday) => ({
+  const weekdayOptionList = WEEKDAYS_SORTED.map((weekday) => ({
     label: t(`translation:dayLong.${convertWeekday(weekday)}`),
     value: weekday,
   }));
-  const beginOptions = getBeginTimeOptions(extent);
-  const endOptions = getEndTimeOptions(extent);
+  const beginOptionList = getBeginTimeOptions(extent);
+  const endOptionList = getEndTimeOptions(extent);
 
   const onWeekdayChange = (selected: Option[]): void => {
     const weekday = toWeekday(selected);
@@ -238,7 +238,7 @@ function AllocationTimeForm({
             label: t("allocation:form.weekday"),
           }}
           clearable={false}
-          options={weekdayOptions.map((option) => convertOptionToHDS(option))}
+          options={weekdayOptionList.map((option) => convertOptionToHDS(option))}
           value={selection?.weekday}
           onChange={onWeekdayChange}
         />
@@ -250,7 +250,7 @@ function AllocationTimeForm({
           }}
           clearable={false}
           disabled={selection == null}
-          options={beginOptions.map((option) => convertOptionToHDS(option))}
+          options={beginOptionList.map((option) => convertOptionToHDS(option))}
           value={selection != null ? String(selection.beginMinutes) : "-"}
           onChange={onBeginTimeChange}
         />
@@ -262,7 +262,7 @@ function AllocationTimeForm({
           }}
           clearable={false}
           disabled={selection == null}
-          options={endOptions.map((option) => ({
+          options={endOptionList.map((option) => ({
             ...convertOptionToHDS(option),
             disabled: selection != null && option.value <= selection.beginMinutes,
           }))}
@@ -276,7 +276,7 @@ function AllocationTimeForm({
 }
 
 export function AllocationColumn({
-  applicationSections,
+  applicationSections: applicationSectionList,
   reservationUnit,
   refetchApplicationEvents,
   applicationRoundStatus,
@@ -290,7 +290,9 @@ export function AllocationColumn({
 
   // Compute the cards once, so the status line and the cards under it use the same counts.
   const cards =
-    selection == null ? null : toSelectionCards({ selection, applicationSections, reservationUnit, priorityFilter });
+    selection == null
+      ? null
+      : toSelectionCards({ selection, applicationSections: applicationSectionList, reservationUnit, priorityFilter });
 
   return (
     <Wrapper>
@@ -315,7 +317,7 @@ export function AllocationColumn({
         <SelectionCards
           cards={cards}
           selection={selection}
-          applicationSections={applicationSections}
+          applicationSections={applicationSectionList}
           reservationUnit={reservationUnit}
           refetchApplicationEvents={refetchApplicationEvents}
           applicationRoundStatus={applicationRoundStatus}
@@ -348,17 +350,17 @@ type SelectionCardsData = {
  */
 function toSelectionCards({
   selection,
-  applicationSections,
+  applicationSections: applicationSectionList,
   reservationUnit,
   priorityFilter,
 }: Pick<AllocationColumnProps, "applicationSections" | "reservationUnit" | "priorityFilter"> & {
   selection: WeekdayInterval;
 }): SelectionCardsData {
-  const sections = applicationSections ?? [];
+  const sectionList = applicationSectionList ?? [];
 
   // A section can have more than one Allocation on the same day, so every Allocation the Selection overlaps gets
   // its own card.
-  const allocated = sections.flatMap((section) =>
+  const allocated = sectionList.flatMap((section) =>
     findOverlapping(
       selection,
       section.reservationUnitOptions.flatMap((ruo) => ruo.allocatedTimeSlots)
@@ -366,7 +368,7 @@ function toSelectionCards({
   );
 
   // A Handled or Rejected section wants no time, so only its Allocations get a card.
-  const requested = sections
+  const requested = sectionList
     .filter((section) => wantsInterval(selection, section, priorityFilter))
     .map((section) => ({
       key: section.pk,
@@ -382,7 +384,7 @@ function toSelectionCards({
 function SelectionCards({
   cards,
   selection,
-  applicationSections,
+  applicationSections: applicationSectionList,
   reservationUnit,
   refetchApplicationEvents,
   applicationRoundStatus,
@@ -395,7 +397,7 @@ function SelectionCards({
 >): React.ReactElement {
   const { t } = useTranslation();
 
-  const sections = applicationSections ?? [];
+  const sectionList = applicationSectionList ?? [];
   const { allocated: allocatedData, requested: requestedData } = cards;
 
   // An Affecting Allocation that overlaps the Selection blocks it, even when it starts inside the Selection.
@@ -404,7 +406,7 @@ function SelectionCards({
   const canAllocate = allocatedData.length === 0 && blocking == null && isRoundAllocable;
 
   // Every option of these sections is on the shown reservation unit, so they all carry the same start interval.
-  const startInterval = sections
+  const startInterval = sectionList
     .flatMap((section) => section.reservationUnitOptions)
     .find((ruo) => ruo.reservationUnit?.pk === reservationUnit?.pk)?.reservationUnit.reservationStartInterval;
 

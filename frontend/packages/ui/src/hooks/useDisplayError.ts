@@ -21,10 +21,10 @@ export function useDisplayError() {
   const { t } = useTranslation();
 
   return function displayError(error: unknown) {
-    const errs = getApiErrors(error);
-    if (errs.length > 0) {
-      const msgs = errs.map((e) => formatErrorMessage(t, e));
-      for (const text of msgs) {
+    const errList = getApiErrors(error);
+    if (errList.length > 0) {
+      const msgList = errList.map((e) => formatErrorMessage(t, e));
+      for (const text of msgList) {
         errorToast({
           text,
         });

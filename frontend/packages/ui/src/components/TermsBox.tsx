@@ -87,7 +87,7 @@ export function TermsBox({
   id,
   heading,
   body,
-  links = [],
+  links: linkList = [],
   acceptLabel,
   accepted,
   setAccepted,
@@ -104,9 +104,9 @@ export function TermsBox({
           </H6>
         )}
         {typeof body === "string" ? <p>{body}</p> : body}
-        {links.length > 0 && (
+        {linkList.length > 0 && (
           <LinkList>
-            {links.map((link) => (
+            {linkList.map((link) => (
               <li key={link.href}>
                 <Anchor href={link.href} target="_blank" rel="noopener noreferrer">
                   {link.text}

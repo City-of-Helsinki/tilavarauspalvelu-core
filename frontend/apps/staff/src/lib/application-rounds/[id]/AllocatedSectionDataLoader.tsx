@@ -22,7 +22,10 @@ type TimeSlotDataLoaderProps = Readonly<{
   unitOptions: Array<{ label: string; value: number }>;
 }>;
 
-export function TimeSlotDataLoader({ unitOptions, applicationRoundPk }: TimeSlotDataLoaderProps): React.ReactElement {
+export function TimeSlotDataLoader({
+  unitOptions: unitOptionList,
+  applicationRoundPk,
+}: TimeSlotDataLoaderProps): React.ReactElement {
   const { t } = useTranslation();
 
   const [orderBy, handleSortChanged] = useSort(SORT_KEYS);
@@ -35,7 +38,7 @@ export function TimeSlotDataLoader({ unitOptions, applicationRoundPk }: TimeSlot
     applicantTypeFilter,
     accessCodeStateFilter,
     weekDayFilter,
-  } = useGetFilterSearchParams({ unitOptions: unitOptions });
+  } = useGetFilterSearchParams({ unitOptions: unitOptionList });
 
   const query = useAllocatedTimeSlotsQuery({
     skip: !applicationRoundPk,
@@ -53,8 +56,8 @@ export function TimeSlotDataLoader({ unitOptions, applicationRoundPk }: TimeSlot
       dayOfTheWeek: weekDayFilter,
     },
     onError: (err: ApolloError) => {
-      const permErrors = getPermissionErrors(err);
-      if (permErrors.length > 0) {
+      const permErrorList = getPermissionErrors(err);
+      if (permErrorList.length > 0) {
         errorToast({ text: t("errors:noPermission") });
       } else {
         errorToast({ text: t("errors:errorFetchingData") });

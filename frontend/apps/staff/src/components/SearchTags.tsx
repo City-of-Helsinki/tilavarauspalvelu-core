@@ -18,7 +18,7 @@ type SearchTagsProps = Readonly<{
 export function SearchTags({
   translateTag,
   hide = [],
-  defaultTags = [],
+  defaultTags: defaultTagList = [],
   clearButtonLabel,
   clearButtonAriaLabel,
 }: SearchTagsProps): React.ReactElement {
@@ -30,7 +30,7 @@ export function SearchTags({
     const vals = new URLSearchParams(params);
     vals.delete(tag.key, tag.value);
     // Use an empty proxy so default values don't override user choices
-    if (!vals.has(tag.key) && defaultTags.some((d) => d.key === tag.key)) {
+    if (!vals.has(tag.key) && defaultTagList.some((d) => d.key === tag.key)) {
       vals.set(tag.key, "");
     }
     await setParams(vals);
@@ -43,7 +43,7 @@ export function SearchTags({
         newParams.append(key, value);
       }
     }
-    for (const d of defaultTags) {
+    for (const d of defaultTagList) {
       if (Array.isArray(d.value)) {
         for (const v of d.value) {
           newParams.append(d.key, v);
@@ -55,22 +55,22 @@ export function SearchTags({
     await setParams(newParams);
   };
 
-  const tags: Array<{ key: string; value: string; tr: string }> = [];
+  const tagList: Array<{ key: string; value: string; tr: string }> = [];
   for (const [key, value] of params) {
     if (hide.includes(key) || value === "") {
       continue;
     }
     const tr = translateTag(key, value);
     if (tr !== "") {
-      tags.push({ key, value, tr });
+      tagList.push({ key, value, tr });
     }
   }
 
-  const shouldShowResetButton = tags.length > 0 || defaultTags.length > 0;
+  const shouldShowResetButton = tagList.length > 0 || defaultTagList.length > 0;
 
   return (
     <SearchTagContainer>
-      {tags.map((tag) => (
+      {tagList.map((tag) => (
         <SearchTag
           onDelete={() => handleDelete(tag)}
           key={`${tag.key}-${tag.value}`}

@@ -27,7 +27,7 @@ export function ApplicantTypeSelector(): React.ReactElement {
   const error = errors.applicantType;
   const errorText = error?.message ? t(`application:validation.${error.message}`) : undefined;
 
-  const reserveeTypeChoices = [ReserveeType.Nonprofit, ReserveeType.Company, ReserveeType.Individual];
+  const reserveeTypeChoiceList = [ReserveeType.Nonprofit, ReserveeType.Company, ReserveeType.Individual];
   return (
     <Flex $gap="xs">
       <Label>
@@ -35,7 +35,7 @@ export function ApplicantTypeSelector(): React.ReactElement {
         {" *"}
       </Label>
       <div>
-        {reserveeTypeChoices.map((reserveeType) => (
+        {reserveeTypeChoiceList.map((reserveeType) => (
           <RadioButton
             name={reserveeType}
             key={reserveeType}

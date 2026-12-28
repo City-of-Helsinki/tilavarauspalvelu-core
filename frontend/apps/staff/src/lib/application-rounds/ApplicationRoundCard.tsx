@@ -65,17 +65,17 @@ export function ApplicationRoundCard({ applicationRound }: ApplicationRoundCardP
 
   const name = applicationRound.nameFi;
 
-  const buttons = [
+  const buttonList = [
     <ButtonLikeLink href={getApplicationRoundUrl(applicationRound.pk)} width="full" key="view">
       <span>{t("common:view")}</span>
       <IconArrowRight size={IconSize.Medium} />
     </ButtonLikeLink>,
   ];
 
-  const tags = [<ApplicationRoundStatusLabel status={applicationRound.status} key="status" />];
+  const tagList = [<ApplicationRoundStatusLabel status={applicationRound.status} key="status" />];
 
   return (
-    <Card heading={name ?? "-"} buttons={buttons} tags={tags}>
+    <Card heading={name ?? "-"} buttons={buttonList} tags={tagList}>
       <Times>
         <TimeframeStatus
           applicationPeriodBeginsAt={applicationRound.applicationPeriodBeginsAt}

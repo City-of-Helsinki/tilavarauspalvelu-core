@@ -39,7 +39,7 @@ function createRelatedUnit(overrides: Partial<RelatedUnitCardFieldsFragment> = {
 }
 
 function renderWithMocks({
-  relatedUnits = [createRelatedUnit()],
+  relatedUnits: relatedUnitList = [createRelatedUnit()],
   thisReservationUnitPk = 1,
   unitPk = 10,
 }: {
@@ -56,7 +56,7 @@ function renderWithMocks({
       result: {
         data: {
           reservationUnits: {
-            edges: relatedUnits.map((node) => ({ node })),
+            edges: relatedUnitList.map((node) => ({ node })),
           },
         },
       },
@@ -82,8 +82,8 @@ describe("RelatedUnits", () => {
       thisReservationUnitPk: 1,
     });
 
-    const headings = await screen.findAllByRole("heading", { name: "Related Unit" });
-    expect(headings).toHaveLength(2);
+    const headingList = await screen.findAllByRole("heading", { name: "Related Unit" });
+    expect(headingList).toHaveLength(2);
   });
 
   test("renders the heading and related unit name", async () => {

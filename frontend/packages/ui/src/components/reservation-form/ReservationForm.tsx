@@ -87,9 +87,9 @@ export function ReservationFormGeneralSection({
     formState: { errors },
   } = form;
 
-  const fields = getFilteredGeneralFields(reservationUnit.reservationForm);
+  const fieldList = getFilteredGeneralFields(reservationUnit.reservationForm);
 
-  if (fields.length === 0 && !data?.enableSubvention) {
+  if (fieldList.length === 0 && !data?.enableSubvention) {
     return null;
   }
 
@@ -104,11 +104,11 @@ export function ReservationFormGeneralSection({
     });
   };
 
-  const hasPurpose = fields.some((x) => x === "purpose");
-  const hasAgeGroup = fields.some((x) => x === "ageGroup");
-  const hasName = fields.some((x) => x === "name");
-  const hasDescription = fields.some((x) => x === "description");
-  const hasNumPersons = fields.some((x) => x === "numPersons");
+  const hasPurpose = fieldList.some((x) => x === "purpose");
+  const hasAgeGroup = fieldList.some((x) => x === "ageGroup");
+  const hasName = fieldList.some((x) => x === "name");
+  const hasDescription = fieldList.some((x) => x === "description");
+  const hasNumPersons = fieldList.some((x) => x === "numPersons");
 
   const numPersonRequired = isNumPersonsRequired(reservationUnit.reservationForm);
 
@@ -220,19 +220,19 @@ export function ReservationFormReserveeSection({
     return translateReserveeFormError(t, createLabel(field), errors[field]);
   };
 
-  const municipalityOptions = Object.values(MunicipalityChoice).map((value) => ({
+  const municipalityOptionList = Object.values(MunicipalityChoice).map((value) => ({
     label: t(`common:municipalities.${value.toUpperCase()}`),
     value: value,
   }));
 
-  const fields = getReservationFormFields({
+  const fieldList = getReservationFormFields({
     formType: reservationUnit.reservationForm,
     reserveeType,
   });
   const organisationOnlySet = new Set(["reserveeIdentifier", "reserveeOrganisationName"]);
-  const organisationFields = fields.filter((x) => organisationOnlySet.has(x));
-  const otherFields = fields.filter((x) => !organisationOnlySet.has(x));
-  const showMunicipality = otherFields.some((x) => x === "municipality");
+  const organisationFieldList = fieldList.filter((x) => organisationOnlySet.has(x));
+  const otherFieldList = fieldList.filter((x) => !organisationOnlySet.has(x));
+  const showMunicipality = otherFieldList.some((x) => x === "municipality");
   const isOrganisation = reserveeType === ReserveeType.Nonprofit || reserveeType === ReserveeType.Company;
 
   return (
@@ -256,11 +256,11 @@ export function ReservationFormReserveeSection({
               error={getFieldError("municipality")}
               control={control}
               required
-              options={municipalityOptions}
+              options={municipalityOptionList}
               strongLabel
             />
           )}
-          {organisationFields.map((field) => (
+          {organisationFieldList.map((field) => (
             <Fragment key={`key-${field}-container`}>
               <ReservationFormField field={field} reserveeType={reserveeType} form={form} />
             </Fragment>
@@ -279,7 +279,7 @@ export function ReservationFormReserveeSection({
           <GroupHeading>{t("reservationApplication:label.headings.contactInfo")}</GroupHeading>
         </>
       ) : null}
-      {otherFields.map((field) => (
+      {otherFieldList.map((field) => (
         <Fragment key={`key-${field}-container`}>
           <ReservationFormField field={field} reserveeType={reserveeType} form={form} />
         </Fragment>
@@ -292,7 +292,7 @@ export function ReservationFormReserveeSection({
           error={getFieldError("municipality")}
           control={control}
           required
-          options={municipalityOptions}
+          options={municipalityOptionList}
           strongLabel
         />
       )}

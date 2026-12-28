@@ -32,23 +32,23 @@ const VALID_STATUSES = [
 ];
 
 function ApplicationGroups({
-  applications,
+  applications: applicationList,
   onCancelled,
 }: Readonly<{
   applications: Array<NonNullable<NonNullable<NonNullable<ApplicationsQuery["applications"]>["edges"][0]>["node"]>>;
   onCancelled: () => Promise<void>;
 }>) {
   const { t } = useTranslation();
-  if (applications.length === 0) {
+  if (applicationList.length === 0) {
     return <span>{t("applications:noApplications")}</span>;
   }
 
-  const sent = applications.filter((a) => a.status === ApplicationStatusChoice.ResultsSent);
-  const received = applications.filter((a) => a.status === ApplicationStatusChoice.Received);
-  const processing = applications.filter(
+  const sent = applicationList.filter((a) => a.status === ApplicationStatusChoice.ResultsSent);
+  const received = applicationList.filter((a) => a.status === ApplicationStatusChoice.Received);
+  const processing = applicationList.filter(
     (a) => a.status === ApplicationStatusChoice.InAllocation || a.status === ApplicationStatusChoice.Handled
   );
-  const draft = applications.filter(
+  const draft = applicationList.filter(
     (a) =>
       a.status === ApplicationStatusChoice.Draft ||
       a.status === ApplicationStatusChoice.Cancelled ||
@@ -84,14 +84,14 @@ function ApplicationsPage({ data: initialData }: ApplicationsPageProps): React.R
   });
 
   const data = appData ?? initialData;
-  const applications = filterNonNullable(data.applications?.edges?.map((n) => n?.node));
+  const applicationList = filterNonNullable(data.applications?.edges?.map((n) => n?.node));
 
   const onCancelled = async () => {
     await fetch();
     successToast({ text: t("applicationCard:cancelled") });
   };
 
-  const routes = [
+  const routeList = [
     {
       title: t("breadcrumb:applications"),
     },
@@ -99,12 +99,12 @@ function ApplicationsPage({ data: initialData }: ApplicationsPageProps): React.R
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <div>
         <H1 $marginTop="none">{t("applications:heading")}</H1>
         <p>{t("applications:subHeading")}</p>
       </div>
-      <ApplicationGroups applications={applications} onCancelled={onCancelled} />
+      <ApplicationGroups applications={applicationList} onCancelled={onCancelled} />
     </>
   );
 }

@@ -60,17 +60,17 @@ function convertApplicationSectionPage2(section: ReadonlyDeep<SectionTypePage2>)
 
 /** Each section's opening hours, by section index: those of all of its reservation units. */
 export function getSectionsOpeningHours<TSlot extends ReservableTimeSlots[number]>(
-  sections: ReadonlyArray<{
+  sectionList: ReadonlyArray<{
     reservationUnitOptions: ReadonlyArray<{ reservationUnit: { applicationRoundTimeSlots: ReadonlyArray<TSlot> } }>;
   }>
 ): TSlot[][] {
-  return sections.map((section) =>
+  return sectionList.map((section) =>
     section.reservationUnitOptions.flatMap((ruo) => ruo.reservationUnit.applicationRoundTimeSlots)
   );
 }
 
 export function convertApplicationSectionPage1(section: SectionType): ApplicationSectionPage1FormValues {
-  const reservationUnits = filterNonNullable(
+  const reservationUnitList = filterNonNullable(
     section.reservationUnitOptions?.map(({ reservationUnit, preferredOrder }) => ({
       pk: reservationUnit.pk,
       preferredOrder,
@@ -94,7 +94,7 @@ export function convertApplicationSectionPage1(section: SectionType): Applicatio
     sportOther: section.sportOther,
     participantGender: section.participantGender?.pk ?? null,
     leagueLevel: section.leagueLevel,
-    reservationUnits,
+    reservationUnits: reservationUnitList,
     begin: convertDate(section.reservationsBeginDate) ?? "",
     end: convertDate(section.reservationsEndDate) ?? "",
     priceOption: section.priceOption?.pk ?? undefined,
@@ -206,20 +206,20 @@ function transformApplicationSection(
 
 export function transformApplicationPage2(values: ApplicationPage2FormValues): ApplicationUpdateMutationInput {
   const { pk } = values;
-  const appEvents = values.applicationSections;
+  const appEventList = values.applicationSections;
   return {
     pk,
-    applicationSections: appEvents.map((ae) => transformApplicationSectionPage2(ae)),
+    applicationSections: appEventList.map((ae) => transformApplicationSectionPage2(ae)),
   };
 }
 
 export function transformApplicationPage1(values: ApplicationPage1FormValues): ApplicationUpdateMutationInput {
   const { pk, applicantType } = values;
-  const appEvents = filterNonNullable(values.applicationSections);
+  const appEventList = filterNonNullable(values.applicationSections);
   return {
     pk,
     ...(applicantType != null ? { applicantType } : {}),
-    applicationSections: appEvents.map((ae) => transformApplicationSection(ae)),
+    applicationSections: appEventList.map((ae) => transformApplicationSection(ae)),
   };
 }
 
@@ -235,20 +235,20 @@ export function convertApplicationPage2(
 /// reservationUnits and defaultParticipantGender are the defaults for a new application section.
 export function convertApplicationPage1(
   app: ReadonlyDeep<ApplicationFormFragment>,
-  reservationUnits: number[],
+  reservationUnitList: number[],
   defaultParticipantGender: number | null
 ): ApplicationPage1FormValues {
-  const formAes = filterNonNullable(app?.applicationSections).map((ae) => convertApplicationSectionPage1(ae));
-  const defaultAes = createDefaultPage1Section(reservationUnits, defaultParticipantGender);
+  const formAeList = filterNonNullable(app?.applicationSections).map((ae) => convertApplicationSectionPage1(ae));
+  const defaultAes = createDefaultPage1Section(reservationUnitList, defaultParticipantGender);
   return {
     pk: app?.pk ?? 0,
     applicantType: app?.applicantType ?? undefined,
-    applicationSections: formAes.length > 0 ? formAes : [defaultAes],
+    applicationSections: formAeList.length > 0 ? formAeList : [defaultAes],
   };
 }
 
 export function createDefaultPage1Section(
-  reservationUnits: number[],
+  reservationUnitList: number[],
   participantGender: number | null
 ): NonNullable<ApplicationPage1FormValues["applicationSections"]>[0] {
   return {
@@ -266,7 +266,7 @@ export function createDefaultPage1Section(
     sportOther: "",
     participantGender,
     leagueLevel: "",
-    reservationUnits,
+    reservationUnits: reservationUnitList,
     isAccordionOpen: true,
   };
 }

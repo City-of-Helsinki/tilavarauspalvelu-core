@@ -59,8 +59,8 @@ export function toInteger(filter: Maybe<string> | undefined): number | null {
   return Math.floor(val);
 }
 
-export function pick<T, K extends keyof T>(reservation: T, keys: ReadonlyArray<K>): Pick<T, K> {
-  return keys.reduce<Pick<T, K>>(
+export function pick<T, K extends keyof T>(reservation: T, keyList: ReadonlyArray<K>): Pick<T, K> {
+  return keyList.reduce<Pick<T, K>>(
     (acc, key) => {
       if (reservation[key] != null) {
         acc[key] = reservation[key];
@@ -102,10 +102,10 @@ export async function hash(val: string): Promise<string> {
     throw new Error("hash is only available in the browser");
   }
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
-  const hexes = [],
+  const hexList = [],
     view = new DataView(h);
-  for (let i = 0; i < view.byteLength; i += 4) hexes.push(`00000000${view.getUint32(i).toString(16)}`.slice(-8));
-  return hexes.join("");
+  for (let i = 0; i < view.byteLength; i += 4) hexList.push(`00000000${view.getUint32(i).toString(16)}`.slice(-8));
+  return hexList.join("");
 }
 
 export function truncate(val: string, maxLen: number): string {
@@ -158,14 +158,14 @@ function pickMaybeDay(
   return compF(a, b) ? a : b;
 }
 
-export function dayMin(days: Readonly<Array<Readonly<Date | undefined>>>): Date | undefined {
-  return filterNonNullable(days).reduce<Date | undefined>((acc, day) => {
+export function dayMin(dayList: Readonly<Array<Readonly<Date | undefined>>>): Date | undefined {
+  return filterNonNullable(dayList).reduce<Date | undefined>((acc, day) => {
     return pickMaybeDay(acc, day, isBefore);
   }, undefined);
 }
 
-export function dayMax(days: Array<Date | undefined>): Date | undefined {
-  return filterNonNullable(days).reduce<Date | undefined>((acc, day) => {
+export function dayMax(dayList: Array<Date | undefined>): Date | undefined {
+  return filterNonNullable(dayList).reduce<Date | undefined>((acc, day) => {
     return pickMaybeDay(acc, day, isAfter);
   }, undefined);
 }
@@ -208,8 +208,8 @@ export function convertTime(t: Maybe<string> | undefined): string {
   return `${h ?? "00"}:${m ?? "00"}`;
 }
 
-export function calculateMedian(numbers: number[]): number {
-  const sorted = [...numbers].sort((a, b) => a - b);
+export function calculateMedian(numberList: number[]): number {
+  const sorted = [...numberList].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
 
   if (sorted.length === 0) {
@@ -255,8 +255,8 @@ export function formatTimeStruct({ hour, minute }: { hour: number; minute: numbe
 }
 
 export function mapParamToInteger(param: string[], min?: number): number[] {
-  const numbers = param.map(Number).filter((x) => Number.isInteger(x));
-  return min != null ? numbers.filter((n) => n >= min) : numbers;
+  const numberList = param.map(Number).filter((x) => Number.isInteger(x));
+  return min != null ? numberList.filter((n) => n >= min) : numberList;
 }
 
 export function filterEmpty<S, T extends S[] | string>(val: T | null | undefined): T | null {
@@ -391,8 +391,8 @@ export function formatWhitespace(value: string | null | undefined): string {
 }
 
 type AgeGroup = AgeGroupNode;
-export function sortAgeGroups(ageGroups: ReadonlyArray<AgeGroup>): AgeGroup[] {
-  return sort(ageGroups, (a, b) => {
+export function sortAgeGroups(ageGroupList: ReadonlyArray<AgeGroup>): AgeGroup[] {
+  return sort(ageGroupList, (a, b) => {
     // The 1-99 group goes last.
     if (a.minimum === 1 && a.maximum === 99) {
       return 1;

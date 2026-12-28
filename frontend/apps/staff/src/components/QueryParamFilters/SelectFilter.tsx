@@ -59,7 +59,7 @@ function BaseSelectFilter({
   const placeholder = t("common:select");
   const id = useId();
 
-  const sortedOptions = useMemo(() => {
+  const sortedOptionList = useMemo(() => {
     const opts = [...options];
     if (sort) {
       opts.sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase()));
@@ -83,7 +83,7 @@ function BaseSelectFilter({
         label,
         placeholder,
       }}
-      options={sortedOptions.map((option) => convertOptionToHDS(option))}
+      options={sortedOptionList.map((option) => convertOptionToHDS(option))}
       onChange={(sel) => handleChange(sel)}
       value={options.find((x) => x.value.toString() === value?.toString())?.value?.toString()}
       clearable={clearable ?? false}

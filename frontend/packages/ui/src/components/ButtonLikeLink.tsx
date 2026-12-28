@@ -22,7 +22,7 @@ type ButtonLikeLinkProps = Readonly<{
   dataTestId?: string;
 }>;
 
-const buttonStyles = css`
+const buttonStyleList = css`
   ${ButtonCss}
   ${fontMedium}
   gap: var(--spacing-s);
@@ -30,11 +30,11 @@ const buttonStyles = css`
 `;
 
 export const NextLink = styled(Link)<ButtonStyleProps>`
-  ${buttonStyles}
+  ${buttonStyleList}
 `;
 
 export const AnchorLink = styled.a<ButtonStyleProps>`
-  ${buttonStyles}
+  ${buttonStyleList}
 `;
 
 export const ButtonLikeLink = ({

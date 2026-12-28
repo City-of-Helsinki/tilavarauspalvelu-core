@@ -22,11 +22,11 @@ export function useReservationSeries(recurringPk: Maybe<number> | undefined) {
   }, [error, t]);
 
   const { reservationSeries } = data ?? {};
-  const reservations = filterNonNullable(reservationSeries?.reservations);
+  const reservationList = filterNonNullable(reservationSeries?.reservations);
 
   return {
     loading,
-    reservations,
+    reservations: reservationList,
     reservationSeries,
     refetch,
   };

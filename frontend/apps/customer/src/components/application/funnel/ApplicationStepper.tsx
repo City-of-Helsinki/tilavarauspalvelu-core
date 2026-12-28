@@ -56,7 +56,7 @@ export function ApplicationStepper({
   const router = useRouter();
 
   const { pathname, push } = router;
-  const steps = PAGES_WITH_STEPPER.map((x, i) => ({
+  const stepList = PAGES_WITH_STEPPER.map((x, i) => ({
     label: t(`application:navigation.${x}`),
     state: calculateAvailableStep(application, offeredPriceOptionPkList, i),
   }));
@@ -78,7 +78,7 @@ export function ApplicationStepper({
   return (
     <StyledStepper
       language={i18n.language}
-      steps={steps}
+      steps={stepList}
       selectedStep={selectedStep}
       onStepClick={(_, step) => handleStepClick(step)}
     />

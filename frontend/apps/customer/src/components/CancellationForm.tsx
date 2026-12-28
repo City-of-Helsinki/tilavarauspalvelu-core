@@ -46,7 +46,7 @@ export function CancellationForm(
   const { onNext, isLoading, isDisabled, cancellationTerms, backLink } = props;
   const { t } = useTranslation();
 
-  const reasons = Object.values(ReservationCancelReasonChoice)
+  const reasonList = Object.values(ReservationCancelReasonChoice)
     .map((r) => ({
       label: t(`reservation:cancel.reasons.${r}`),
       value: r,
@@ -77,7 +77,7 @@ export function CancellationForm(
             name="reason"
             control={control}
             label={t("reservation:cancel.reason")}
-            options={reasons}
+            options={reasonList}
             required
             disabled={isDisabled}
             error={

@@ -23,11 +23,11 @@ export function useReservationEditData(pk: number): {
   const { reservations: reservationSeries } = useReservationSeries(recurringPk);
 
   // Filter here, not with query params. Query params break the cache of the reservation queries elsewhere.
-  const possibleReservations = reservationSeries
+  const possibleReservationList = reservationSeries
     .filter((x) => new Date(x.beginsAt) > new Date())
     .filter((x) => x.state === ReservationStateChoice.Confirmed);
 
-  const nextPk = possibleReservations?.at(0)?.pk ?? 0;
+  const nextPk = possibleReservationList?.at(0)?.pk ?? 0;
   const nextRecurrenceId = createNodeId("ReservationNode", nextPk);
   const { data: nextRecurrence, loading: nextReservationLoading } = useReservationEditPageQuery({
     skip: nextPk === 0,

@@ -4,17 +4,17 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { useGridNavigation } from "./useGridNavigation";
 
-const columns = ["mon", "tue", "wed"] as const;
+const columnList = ["mon", "tue", "wed"] as const;
 
 function Grid({ firstIndex = 2, endIndex = 6 }: Readonly<{ firstIndex?: number; endIndex?: number }>) {
-  const grid = useGridNavigation({ columns, firstIndex, endIndex, rowsPerHour: 2 });
-  const rows = Array.from({ length: endIndex - firstIndex }, (_, offset) => firstIndex + offset);
+  const grid = useGridNavigation({ columns: columnList, firstIndex, endIndex, rowsPerHour: 2 });
+  const rowList = Array.from({ length: endIndex - firstIndex }, (_, offset) => firstIndex + offset);
   return (
     <table>
       <tbody>
-        {rows.map((index) => (
+        {rowList.map((index) => (
           <tr key={index}>
-            {columns.map((column) => (
+            {columnList.map((column) => (
               <td
                 key={column}
                 {...grid.cellProps(column, index)}

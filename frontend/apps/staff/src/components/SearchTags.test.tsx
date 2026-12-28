@@ -73,8 +73,8 @@ describe("SearchTags", () => {
 
     render(<SearchTags translateTag={translateTag} />);
 
-    const deleteButtons = screen.getAllByRole("button");
-    const [firstDeleteButton] = deleteButtons;
+    const deleteButtonList = screen.getAllByRole("button");
+    const [firstDeleteButton] = deleteButtonList;
     if (firstDeleteButton == null) {
       throw new Error("Expected at least one delete button to be rendered");
     }

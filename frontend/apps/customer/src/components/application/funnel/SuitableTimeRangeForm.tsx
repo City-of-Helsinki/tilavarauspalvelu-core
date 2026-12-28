@@ -191,18 +191,18 @@ const DEFAULT_LENGTH_MINUTES = 60;
  * open becomes its first open start, and an end the start can't reach becomes an hour after the start (or as far as
  * the opening hours reach). Picks that are still open are kept.
  */
-function toOpenPick(openingHours: ReservableTimeSlots, { weekday, from, to }: TimePickerValues): TimePickerValues {
-  const openWeekdayList = listOpenWeekdays(openingHours);
+function toOpenPick(openingHourList: ReservableTimeSlots, { weekday, from, to }: TimePickerValues): TimePickerValues {
+  const openWeekdayList = listOpenWeekdays(openingHourList);
   const day = weekday != null && openWeekdayList.includes(weekday) ? weekday : (openWeekdayList[0] ?? null);
   if (day == null) {
     return { weekday: null, from: null, to: null };
   }
-  const startList = listStartOptions(openingHours, day);
+  const startList = listStartOptions(openingHourList, day);
   const start = from != null && startList.includes(from) ? from : (startList[0] ?? null);
   if (start == null) {
     return { weekday: day, from: null, to: null };
   }
-  const endList = listEndOptions(openingHours, day, start);
+  const endList = listEndOptions(openingHourList, day, start);
   const preferredEnd = start + DEFAULT_LENGTH_MINUTES;
   const fallbackEnd = endList.includes(preferredEnd) ? preferredEnd : (endList.at(-1) ?? null);
   const end = to != null && endList.includes(to) ? to : fallbackEnd;
@@ -216,13 +216,17 @@ type SuitableTimeRangeFormProps = Readonly<{
 }>;
 
 /** The same task as the calendar, done with form fields. It is an equal alternative to the calendar. */
-export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeRangeFormProps): React.ReactElement {
+export function SuitableTimeRangeForm({
+  id,
+  index,
+  openingHours: openingHourList,
+}: SuitableTimeRangeFormProps): React.ReactElement {
   const { t } = useTranslation();
   const { control, getValues, setValue } = useFormContext<ApplicationPage2FormValues>();
 
   // The pickers only build the next time to add, so they keep their own form, apart from the application's.
   const picker = useForm<TimePickerValues>({
-    defaultValues: toOpenPick(openingHours, { weekday: null, from: null, to: null }),
+    defaultValues: toOpenPick(openingHourList, { weekday: null, from: null, to: null }),
   });
   const { control: pickerControl } = picker;
   const weekday = useWatch({ control: pickerControl, name: "weekday" });
@@ -230,29 +234,29 @@ export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeR
   const to = useWatch({ control: pickerControl, name: "to" });
   // After a pick, or when the opening hours change, move the picks that are no longer open onto the open times.
   const syncPicker = () => {
-    const next = toOpenPick(openingHours, picker.getValues());
+    const next = toOpenPick(openingHourList, picker.getValues());
     picker.setValue("weekday", next.weekday);
     picker.setValue("from", next.from);
     picker.setValue("to", next.to);
   };
   // The parent builds the opening hours anew on each render, so compare them by content, not by reference.
-  const openingHoursKey = JSON.stringify(toAvailability(openingHours));
+  const openingHoursKey = JSON.stringify(toAvailability(openingHourList));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the opening hours change, not on each pick
   useEffect(syncPicker, [openingHoursKey]);
 
   // Every day is listed, so that none seems to be missing, but the days without open times can't be picked.
-  const openWeekdayList = listOpenWeekdays(openingHours);
+  const openWeekdayList = listOpenWeekdays(openingHourList);
   const dayOptionList = WEEKDAYS_SORTED.map((day) => ({
     value: day,
     label: t(`common:weekdayLongEnum.${day}`),
     disabled: !openWeekdayList.includes(day),
   }));
   const fromOptionList =
-    weekday == null ? [] : listStartOptions(openingHours, weekday).map((minutes) => toClockOption(minutes));
+    weekday == null ? [] : listStartOptions(openingHourList, weekday).map((minutes) => toClockOption(minutes));
   const toOptionList =
     weekday == null || from == null
       ? []
-      : listEndOptions(openingHours, weekday, from).map((minutes) => toClockOption(minutes));
+      : listEndOptions(openingHourList, weekday, from).map((minutes) => toClockOption(minutes));
 
   const [status, setStatus] = useState("");
 
@@ -264,7 +268,7 @@ export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeR
   // Unique weekdays in the listed user selections, used to place the times in columns in the list.
   const selectedWeekdayList = [...new Set(listed.map(({ weekday }) => convertWeekday(weekday)))];
 
-  const isOutsideList = findOutsideListed(listed, openingHours);
+  const isOutsideList = findOutsideListed(listed, openingHourList);
   const isTooShortList = findTooShortListed(listed, minDuration);
 
   const getTimeRangeContent = (day: Weekday, begin: number, end: number, variant?: "short" | "long") => {
@@ -289,7 +293,7 @@ export function SuitableTimeRangeForm({ id, index, openingHours }: SuitableTimeR
     const next = addTimeRange(
       getValues(fieldName),
       { weekday, beginMinutes: from, endMinutes: to, priority },
-      openingHours
+      openingHourList
     );
     if (!next) {
       return;

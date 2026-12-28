@@ -16,12 +16,12 @@ export function useDenyReasonOptions() {
     },
   });
   const { reservationDenyReasons } = data ?? {};
-  const denyReasonOptions = filterNonNullable(reservationDenyReasons?.edges.map((x) => x?.node)).map((dr) => ({
+  const denyReasonOptionList = filterNonNullable(reservationDenyReasons?.edges.map((x) => x?.node)).map((dr) => ({
     value: dr?.pk ?? 0,
     label: dr?.reasonFi ?? "",
   }));
 
-  return { options: denyReasonOptions, loading };
+  return { options: denyReasonOptionList, loading };
 }
 
 export const RESERVATION_DENY_REASONS_QUERY = gql`

@@ -52,7 +52,7 @@ export function getEquipmentCategories(
   if (!equipment || equipment.length === 0) {
     return [];
   }
-  const categories: Array<(typeof equipmentCategoryOrder)[number]> = filterNonNullable(
+  const categoryList: Array<(typeof equipmentCategoryOrder)[number]> = filterNonNullable(
     equipment.map((n) => {
       const categoryName = n.category?.nameFi as (typeof equipmentCategoryOrder)[number];
       const index = equipmentCategoryOrder.indexOf(categoryName);
@@ -63,13 +63,13 @@ export function getEquipmentCategories(
     })
   );
 
-  categories.sort((a, b) => {
+  categoryList.sort((a, b) => {
     const left = equipmentCategoryOrder.indexOf(a);
     const right = equipmentCategoryOrder.indexOf(b);
     return left - right;
   });
 
-  return uniq(categories);
+  return uniq(categoryList);
 }
 
 function equipmentFilterFunc(n: EquipmentFieldsFragment, category: string): boolean {
@@ -84,17 +84,17 @@ function equipmentFilterFunc(n: EquipmentFieldsFragment, category: string): bool
 
 // Sorts by the Finnish name in each category, in all languages.
 export function getEquipmentList(
-  equipments: Readonly<EquipmentFieldsFragment[]>,
+  equipmentList: Readonly<EquipmentFieldsFragment[]>,
   lang: LocalizationLanguages
 ): string[] {
-  if (equipments.length === 0) {
+  if (equipmentList.length === 0) {
     return [];
   }
 
-  const categories = getEquipmentCategories(equipments);
+  const categoryList = getEquipmentCategories(equipmentList);
 
-  const sortedEquipment = categories.flatMap((category) =>
-    equipments
+  const sortedEquipment = categoryList.flatMap((category) =>
+    equipmentList
       .filter((n) => equipmentFilterFunc(n, category))
       .sort((a, b) => (a.nameFi && b.nameFi ? a.nameFi.localeCompare(b.nameFi) : 0))
   );
@@ -130,7 +130,7 @@ export function getDayIntervals(
   const startMins = start.h * 60 + start.m;
   const endMins = end.h * 60 + end.m;
 
-  const intervals: Array<{ h: number; m: number }> = [];
+  const intervalList: Array<{ h: number; m: number }> = [];
   for (let i = startMins; i < endMins; i += iMins) {
     // An interval cannot go past the end. The + 1 lets an end of 23:59 work as 00:00.
     if (i + iMins > endMins + 1) {
@@ -138,9 +138,9 @@ export function getDayIntervals(
     }
     const m = i % 60;
     const h = (i - m) / 60;
-    intervals.push({ h, m });
+    intervalList.push({ h, m });
   }
-  return intervals;
+  return intervalList;
 }
 
 export type PossibleTimesCommonProps = Readonly<{
@@ -159,12 +159,12 @@ export function getPossibleTimesForDay({
   reservableTimes,
   date,
   reservationUnit,
-  activeApplicationRounds,
+  activeApplicationRounds: activeApplicationRoundList,
   duration,
-  blockingReservations,
+  blockingReservations: blockingReservationList,
 }: GetPossibleTimesForDayProps): Array<{ label: string; value: string }> {
   const interval = reservationUnit.reservationStartInterval;
-  const allTimes: Array<{ h: number; m: number }> = [];
+  const allTimeList: Array<{ h: number; m: number }> = [];
   const slotsForDay = reservableTimes.get(dateToKey(date)) ?? [];
   for (const slot of slotsForDay) {
     const startDate = slot.start;
@@ -180,13 +180,13 @@ export function getPossibleTimesForDay({
       h: getHours(end),
       m: getMinutes(end),
     };
-    const intervals = getDayIntervals(s, e, interval);
-    allTimes.push(...intervals);
+    const intervalList = getDayIntervals(s, e, interval);
+    allTimeList.push(...intervalList);
   }
 
   const realDuration = duration >= getIntervalMinutes(interval) ? duration : getIntervalMinutes(interval);
   return filterNonNullable(
-    allTimes
+    allTimeList
       .filter((span) => {
         const { h: slotH, m: slotM } = span;
         const slotDate = new Date(date);
@@ -195,14 +195,14 @@ export function getPossibleTimesForDay({
           return false;
         }
         const isReservable = isRangeReservable({
-          blockingReservations,
+          blockingReservations: blockingReservationList,
           range: {
             start: slotDate,
             end: addMinutes(slotDate, realDuration),
           },
           reservationUnit,
           reservableTimes,
-          activeApplicationRounds,
+          activeApplicationRounds: activeApplicationRoundList,
         });
         return isReservable;
       })
@@ -228,8 +228,8 @@ export function getLastPossibleReservationDate(reservationUnit: LastPossibleRese
   if (!reservationUnit) {
     return null;
   }
-  const { reservationsMaxDaysBefore, reservableTimeSpans, reservationEndsAt } = reservationUnit;
-  if (!reservableTimeSpans?.length) {
+  const { reservationsMaxDaysBefore, reservableTimeSpans: reservableTimeSpanList, reservationEndsAt } = reservationUnit;
+  if (!reservableTimeSpanList?.length) {
     return null;
   }
 
@@ -238,7 +238,7 @@ export function getLastPossibleReservationDate(reservationUnit: LastPossibleRese
       ? addDays(new Date(), reservationsMaxDaysBefore)
       : undefined;
   const reservationUnitNotReservable = reservationEndsAt ? new Date(reservationEndsAt) : undefined;
-  const endDateTime = reservableTimeSpans.at(-1)?.endDatetime ?? undefined;
+  const endDateTime = reservableTimeSpanList.at(-1)?.endDatetime ?? undefined;
   const lastOpeningDate = endDateTime ? new Date(endDateTime) : new Date();
   return dayMin([reservationUnitNotReservable, lastPossibleReservationDate, lastOpeningDate]) ?? null;
 }
@@ -265,9 +265,9 @@ function getAvailableTimesForDay({
   start,
   duration,
   reservationUnit,
-  reservableTimes,
-  activeApplicationRounds,
-  blockingReservations,
+  reservableTimes: reservableTimeMap,
+  activeApplicationRounds: activeApplicationRoundList,
+  blockingReservations: blockingReservationList,
 }: AvailableTimesProps): string[] {
   if (!reservationUnit) {
     return [];
@@ -276,12 +276,12 @@ function getAvailableTimesForDay({
 
   const timeMinutes = Math.min(59, timeMinutesRaw);
   return getPossibleTimesForDay({
-    reservableTimes,
+    reservableTimes: reservableTimeMap,
     date: start,
     reservationUnit,
-    activeApplicationRounds,
+    activeApplicationRounds: activeApplicationRoundList,
     duration,
-    blockingReservations,
+    blockingReservations: blockingReservationList,
   })
     .map((n) => {
       const [slotHours, slotMinutes] = n.label.split(":").map(Number);
@@ -296,9 +296,9 @@ function getAvailableTimesForDay({
           end: endDate,
         },
         reservationUnit,
-        reservableTimes,
-        activeApplicationRounds,
-        blockingReservations,
+        reservableTimes: reservableTimeMap,
+        activeApplicationRounds: activeApplicationRoundList,
+        blockingReservations: blockingReservationList,
       });
 
       return isReservable && !isBefore(startDate, startTime) ? n.label : null;
@@ -307,7 +307,7 @@ function getAvailableTimesForDay({
 }
 
 export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
-  const { start, reservationUnit, reservableTimes } = props;
+  const { start, reservationUnit, reservableTimes: reservableTimeMap } = props;
   if (reservationUnit == null) {
     return null;
   }
@@ -345,9 +345,9 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
   let minDay = new Date(dayMax([minReservationDate, start, openAfterRound]) ?? minReservationDate);
 
   // Find the first possible day
-  let openTimes = reservableTimes.get(dateToKey(minDay)) ?? [];
-  const it = reservableTimes.entries();
-  while (openTimes.length === 0) {
+  let openTimeList = reservableTimeMap.get(dateToKey(minDay)) ?? [];
+  const it = reservableTimeMap.entries();
+  while (openTimeList.length === 0) {
     const result = it.next();
     if (result.done) {
       return null;
@@ -366,14 +366,14 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
         continue;
       }
       minDay = startValue;
-      openTimes = reservableTimes.get(dateToKey(minDay)) ?? [];
+      openTimeList = reservableTimeMap.get(dateToKey(minDay)) ?? [];
     }
   }
-  if (openTimes.length === 0) {
+  if (openTimeList.length === 0) {
     return null;
   }
 
-  const interval = openTimes[0];
+  const interval = openTimeList[0];
   const intervalStart = interval?.start;
   const startDay = dayMax([intervalStart, minDay]) ?? minDay;
 
@@ -455,7 +455,7 @@ function getNotReservableReason(reservationUnit: NotReservableFieldsFragmentNarr
     maxReservationDuration,
     reservationKind,
     reservationState,
-    reservableTimeSpans,
+    reservableTimeSpans: reservableTimeSpanList,
     reservationBeginsAt,
   } = reservationUnit;
 
@@ -466,7 +466,7 @@ function getNotReservableReason(reservationUnit: NotReservableFieldsFragmentNarr
     return "reservationUnit is not reservable";
   }
   const resBegins = reservationBeginsAt ? new Date(reservationBeginsAt) : null;
-  const hasReservableTimes = (reservableTimeSpans?.length ?? 0) > 0;
+  const hasReservableTimes = (reservableTimeSpanList?.length ?? 0) > 0;
   if (!hasReservableTimes) {
     return "reservationUnit has no reservable times";
   }
@@ -492,14 +492,14 @@ type AccessTypeDurationsExtended = {
 };
 
 export function getReservationUnitAccessPeriods(
-  accessTypes: Readonly<AccessTypeDurations[]>
+  accessTypeList: Readonly<AccessTypeDurations[]>
 ): Readonly<AccessTypeDurationsExtended[]> {
   type nextEndDateIterator = {
     nextEndDate: Date | null;
     array: AccessTypeDurationsExtended[];
   };
-  const accessTypeDurationDates = filterNonNullable(
-    accessTypes.map((aT) => {
+  const accessTypeDurationDateList = filterNonNullable(
+    accessTypeList.map((aT) => {
       const begin = parseApiDate(aT.beginDate);
       if (begin == null) {
         return null;
@@ -513,7 +513,7 @@ export function getReservationUnitAccessPeriods(
     })
   );
 
-  return accessTypeDurationDates.reduceRight<nextEndDateIterator>(
+  return accessTypeDurationDateList.reduceRight<nextEndDateIterator>(
     (acc, aT) => {
       const endDate = acc.nextEndDate ? sub(acc.nextEndDate, { days: 1 }) : null;
       const beginDate = aT.begin;

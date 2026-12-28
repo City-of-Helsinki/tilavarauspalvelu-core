@@ -53,8 +53,8 @@ const toHDSValue = (
     return [];
   }
   if (Array.isArray(val)) {
-    const keyVals = filterNonNullable(val.map((v) => opts.find((o) => o.value === v)));
-    return keyVals.map((option) => convertOptionToHDS(option));
+    const keyValList = filterNonNullable(val.map((v) => opts.find((o) => o.value === v)));
+    return keyValList.map((option) => convertOptionToHDS(option));
   }
   return opts.filter((o) => o.value === val).map((option) => convertOptionToHDS(option));
 };

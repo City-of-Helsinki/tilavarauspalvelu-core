@@ -94,7 +94,7 @@ export function ResourcesTable({ unit, refetch }: ResourcesTableProps): React.Re
     setResourceWaitingForDelete(resource);
   }
 
-  const cols: ResourcesTableColumn[] = getColConfig({
+  const colList: ResourcesTableColumn[] = getColConfig({
     t,
     unit,
     handleEditResource,
@@ -116,11 +116,11 @@ export function ResourcesTable({ unit, refetch }: ResourcesTableProps): React.Re
     }
   };
 
-  const rows = unit.spaces.flatMap((s) => s.resources);
+  const rowList = unit.spaces.flatMap((s) => s.resources);
 
   return (
     <>
-      <CustomTable indexKey="pk" rows={rows} cols={cols} />
+      <CustomTable indexKey="pk" rows={rowList} cols={colList} />
       {resourceWaitingForDelete && (
         <ConfirmationDialog
           isOpen

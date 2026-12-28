@@ -78,7 +78,7 @@ function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
     return <Error404 />;
   }
 
-  const reservationUnits = filterNonNullable(unit.reservationUnits);
+  const reservationUnitList = filterNonNullable(unit.reservationUnits);
 
   const UNIT_REGISTRY_LINK = `https://asiointi.hel.fi/tprperhe/TPR/UI/ServicePoint/ServicePointEdit/`;
   const address = formatAddress(unit, "");
@@ -101,10 +101,10 @@ function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
       <ExternalLink href={`${UNIT_REGISTRY_LINK}${unit.tprekId}`}>{t("unit:maintainOpeningHours")}</ExternalLink>
       <H2 $noMargin>{t("unit:reservationUnitTitle")}</H2>
       <Flex $direction="row" $justifyContent="space-between">
-        {reservationUnits.length > 0 ? (
+        {reservationUnitList.length > 0 ? (
           <ResourceUnitCount>
             {t("unit:reservationUnits", {
-              count: reservationUnits.length,
+              count: reservationUnitList.length,
             })}
           </ResourceUnitCount>
         ) : (
@@ -121,8 +121,8 @@ function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
           {t("unit:reservationUnitCreate")}
         </StyledBoldButton>
       </Flex>
-      {reservationUnits.length > 0 ? (
-        <ReservationUnitList reservationUnits={reservationUnits} unitPk={unitPk ?? 0} />
+      {reservationUnitList.length > 0 ? (
+        <ReservationUnitList reservationUnits={reservationUnitList} unitPk={unitPk ?? 0} />
       ) : (
         <EmptyContainer>
           <H3 as="p">{t("unit:noReservationUnitsTitle")}</H3>

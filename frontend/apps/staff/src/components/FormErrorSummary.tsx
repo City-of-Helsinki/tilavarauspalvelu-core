@@ -30,9 +30,9 @@ export function FormErrorSummary<T extends FieldValues>({
   const { t } = useTranslation();
   const summaryRef = useRef<HTMLDivElement>(null);
 
-  const keys: string[] = [];
+  const keyList: string[] = [];
   for (const err in errors) {
-    keys.push(err);
+    keyList.push(err);
   }
 
   useEffect(() => {
@@ -59,7 +59,7 @@ export function FormErrorSummary<T extends FieldValues>({
             const message: unknown = err?.message;
             const fieldName = typeof message === "string" ? t(`forms:${prefix}${message}`) : "";
             return (
-              <li key={keys[index]}>
+              <li key={keyList[index]}>
                 <span>{label}</span>
                 {": "}
                 {fieldName}

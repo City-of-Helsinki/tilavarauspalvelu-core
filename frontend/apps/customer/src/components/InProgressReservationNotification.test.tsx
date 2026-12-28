@@ -107,9 +107,9 @@ function getRouteChangeHandler(): (url: string, options: { shallow: boolean }) =
   return call[1];
 }
 
-function mockReservations(reservations: ReadonlyArray<ReservationNotificationFragment>): void {
+function mockReservations(reservationList: ReadonlyArray<ReservationNotificationFragment>): void {
   mockUseListInProgressReservationsQuery.mockReturnValue({
-    data: { reservations: { edges: reservations.map((node) => ({ node })) } },
+    data: { reservations: { edges: reservationList.map((node) => ({ node })) } },
     refetch: mockRefetch,
   });
 }
@@ -156,8 +156,8 @@ describe("InProgressReservationNotification", () => {
     ]);
     render(<InProgressReservationNotification />);
 
-    const titles = screen.getAllByTestId("unpaid-reservation-notification__title");
-    expect(titles).toHaveLength(2);
+    const titleList = screen.getAllByTestId("unpaid-reservation-notification__title");
+    expect(titleList).toHaveLength(2);
     expect(screen.getByText(/notification:waitingForPayment\.continueButton/)).toBeInTheDocument();
     expect(screen.getByText(/notification:createdReservation\.continueButton/)).toBeInTheDocument();
   });

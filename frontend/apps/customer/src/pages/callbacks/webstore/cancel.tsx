@@ -17,7 +17,7 @@ import { getReservationPath, reservationsPrefix } from "@/modules/urls";
 // The webstore sends the user here when the user cancels the order.
 function Cancel({ state }: CancelProps): React.ReactElement {
   const { t } = useTranslation();
-  const routes = [
+  const routeList = [
     {
       slug: reservationsPrefix,
       title: t("breadcrumb:reservations"),
@@ -29,7 +29,7 @@ function Cancel({ state }: CancelProps): React.ReactElement {
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <H1 $noMargin>
         {state === "cancelled"
           ? t("reservation:reservationCancelledTitle")

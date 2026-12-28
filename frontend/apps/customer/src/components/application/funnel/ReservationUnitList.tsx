@@ -38,12 +38,12 @@ export type ReservationUnitListProps<T extends FieldValues> = Readonly<
   }
 >;
 
-const move = (units: number[], from: number, to: number): number[] => {
-  const i = units[from];
+const move = (unitList: number[], from: number, to: number): number[] => {
+  const i = unitList[from];
   if (i == null) {
-    return units;
+    return unitList;
   }
-  const copy = [...units];
+  const copy = [...unitList];
   copy.splice(from, 1);
   copy.splice(to, 0, i);
   return copy;

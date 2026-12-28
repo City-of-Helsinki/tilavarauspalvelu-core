@@ -106,7 +106,7 @@ export function AccordionWithIcons({
   heading,
   headingLevel = 2,
   initiallyOpen = false,
-  icons = [],
+  icons: iconList = [],
   children,
   shouldScrollIntoView,
   ...rest
@@ -136,7 +136,7 @@ export function AccordionWithIcons({
       <ClosedAccordionWrapper>
         <Heading as={`h${headingLevel}`}>{heading}</Heading>
         <IconListWrapper>
-          {icons.map(({ text, icon, textPostfix }) => (
+          {iconList.map(({ text, icon, textPostfix }) => (
             <IconLabel key={text} as="li">
               {icon}
               <span>{text}</span>

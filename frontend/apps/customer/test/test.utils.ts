@@ -65,14 +65,14 @@ export async function getSelectOptionLabels(
   });
   await user.click(btn);
   const openedAt = Date.now();
-  const labels = within(view.getByRole("listbox"))
+  const labelList = within(view.getByRole("listbox"))
     .getAllByRole("option")
     .map((option) => option.textContent ?? "");
   await waitForSelectToggleDebounce(openedAt);
   await user.click(btn);
   // Wait out the debounce again, so the select can be opened straight after this.
   await waitForSelectToggleDebounce(Date.now());
-  return labels;
+  return labelList;
 }
 
 /** The options a select offers, by their labels, and whether each is disabled. */

@@ -140,8 +140,8 @@ function allocationsOf(section: AllocationSection): AllocationSlot[] {
   return section.reservationUnitOptions.flatMap((option) => option.allocatedTimeSlots);
 }
 
-function onWeekday<T extends AllocationTimes>(times: ReadonlyArray<T>, weekday: Weekday): T[] {
-  return times.filter((time) => time.dayOfTheWeek === weekday);
+function onWeekday<T extends AllocationTimes>(timeList: ReadonlyArray<T>, weekday: Weekday): T[] {
+  return timeList.filter((time) => time.dayOfTheWeek === weekday);
 }
 
 function cellAt(index: number): Range {
@@ -167,19 +167,19 @@ function resolveCell(
   if (affecting.some((range) => overlaps(range, cell))) {
     return { state: "affecting" };
   }
-  const count = demand.filter((ranges) => ranges.some((range) => overlaps(range, cell))).length;
+  const count = demand.filter((rangeList) => rangeList.some((range) => overlaps(range, cell))).length;
   return count > 0 ? { state: "demand", count } : undefined;
 }
 
 function dayCells(
   weekday: Weekday,
-  { sections, affecting, priorityFilter }: AllocationPatternArgs
+  { sections: sectionList, affecting, priorityFilter }: AllocationPatternArgs
 ): Array<AllocationCellData | undefined> {
-  const demand = sections
+  const demand = sectionList
     .map((section) => rangesOn(section, weekday, priorityFilter))
-    .filter((ranges) => ranges.length > 0);
-  const allocations = sections.flatMap((section) => allocationsOf(section));
-  const allocated = onWeekday(allocations, weekday).map((slot) => toRange(slot));
+    .filter((rangeList) => rangeList.length > 0);
+  const allocationList = sectionList.flatMap((section) => allocationsOf(section));
+  const allocated = onWeekday(allocationList, weekday).map((slot) => toRange(slot));
   const taken = onWeekday(affecting, weekday).map((slot) => toRange(slot));
 
   return Array.from({ length: CELLS_PER_DAY }, (_, index) => resolveCell(cellAt(index), demand, allocated, taken));
@@ -187,13 +187,13 @@ function dayCells(
 
 /** 07:00 to 24:00 is the minimum. Every span extends it, and so does the Selection, so a poll cannot hide it. */
 function toExtent(pattern: WeeklyPatternValue<AllocationCellData>, selection: WeekdayInterval | null): VisibleHours {
-  const spans: Range[] = [ALLOCATION_MINIMUM_HOURS, ...pattern];
+  const spanList: Range[] = [ALLOCATION_MINIMUM_HOURS, ...pattern];
   if (selection != null) {
-    spans.push(selection);
+    spanList.push(selection);
   }
   return {
-    beginMinutes: Math.min(...spans.map((span) => span.beginMinutes)),
-    endMinutes: Math.max(...spans.map((span) => span.endMinutes)),
+    beginMinutes: Math.min(...spanList.map((span) => span.beginMinutes)),
+    endMinutes: Math.max(...spanList.map((span) => span.endMinutes)),
   };
 }
 
@@ -220,19 +220,19 @@ function toHighlight(times: AllocationTimes, kind: AllocationHighlightKind): All
  * Allocation shows itself alone.
  */
 export function toHighlightRanges({
-  sections,
+  sections: sectionList,
   sectionPk,
   allocationPk,
   priorityFilter,
 }: AllocationHighlightArgs): AllocationHighlight[] {
   if (allocationPk != null) {
-    const slot = sections
+    const slot = sectionList
       .flatMap((section) => allocationsOf(section))
       .find((candidate) => candidate.pk === allocationPk);
     return slot == null ? [] : [toHighlight(slot, "allocation")];
   }
 
-  const section = sectionPk == null ? null : sections.find((candidate) => candidate.pk === sectionPk);
+  const section = sectionPk == null ? null : sectionList.find((candidate) => candidate.pk === sectionPk);
   if (section == null) {
     return [];
   }
@@ -265,8 +265,8 @@ export function wantsInterval(
 }
 
 /** Every slot that takes part of the Selection's time, by the same overlap rule the cells use. */
-export function findOverlapping<T extends AllocationSlot>(selection: WeekdayInterval, slots: ReadonlyArray<T>): T[] {
-  return onWeekday(slots, selection.weekday).filter((slot) => overlaps(toRange(slot), selection));
+export function findOverlapping<T extends AllocationSlot>(selection: WeekdayInterval, slotList: ReadonlyArray<T>): T[] {
+  return onWeekday(slotList, selection.weekday).filter((slot) => overlaps(toRange(slot), selection));
 }
 
 /**

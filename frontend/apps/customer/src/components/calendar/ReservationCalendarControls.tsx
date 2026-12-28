@@ -119,9 +119,9 @@ function TogglerLabelContent({
 export function ReservationCalendarControls({
   reservationUnit,
   reservationForm,
-  durationOptions,
+  durationOptions: durationOptionList,
   focusSlot,
-  startingTimeOptions,
+  startingTimeOptions: startingTimeOptionList,
   submitReservation,
   submitButton,
 }: ReservationCalendarControlsProps): React.ReactElement {
@@ -162,7 +162,7 @@ export function ReservationCalendarControls({
         focusSlot={focusSlot}
         price={price}
         isPriceLoading={isPriceLoading}
-        durationOptions={durationOptions}
+        durationOptions={durationOptionList}
       />
       {focusSlot.isReservable && !areControlsVisible && <Flex $alignItems="flex-end">{submitButton}</Flex>}
       <Transition
@@ -187,7 +187,7 @@ export function ReservationCalendarControls({
                 name="duration"
                 control={control}
                 label={t("reservationCalendar:duration")}
-                options={durationOptions}
+                options={durationOptionList}
               />
             </div>
             <ControlledSelect
@@ -195,7 +195,7 @@ export function ReservationCalendarControls({
               name="time"
               label={t("reservationCalendar:startTime")}
               control={control}
-              options={startingTimeOptions}
+              options={startingTimeOptionList}
               placeholder={t("common:select")}
             />
             <PriceWrapper>
@@ -237,7 +237,7 @@ function ControlledToggler({
   focusSlot,
   price,
   isPriceLoading,
-  durationOptions,
+  durationOptions: durationOptionList,
 }: Readonly<{
   form: UseFormReturn<PendingReservationFormType>;
   focusSlot: FocusTimeSlot;
@@ -257,7 +257,7 @@ function ControlledToggler({
     const dateStr = capitalize(
       formatDateTimeRange(focusSlot.start, focusSlot.end, { locale: getLocalizationLang(i18n.language) })
     );
-    const selected = durationOptions.find((opt) => opt.value === duration);
+    const selected = durationOptionList.find((opt) => opt.value === duration);
     const durationStr = selected?.label ?? "";
 
     return `${dateStr}, ${durationStr}`;

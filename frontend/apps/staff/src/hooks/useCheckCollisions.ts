@@ -43,9 +43,9 @@ export function useCheckCollisions({
     },
   });
 
-  const reservations = combineAffectingReservations(data, reservationUnitPk);
+  const reservationList = combineAffectingReservations(data, reservationUnitPk);
 
-  const collisions = reservations
+  const collisionList = reservationList
     .filter((x) => x?.pk !== reservationPk)
     .map((x) => reservationToInterval({ ...x, reservationSeries: null }, reservationType))
     .filter((x) => {
@@ -59,7 +59,7 @@ export function useCheckCollisions({
       return doesIntervalCollide({ start, end, buffers: buff }, x);
     });
 
-  return { isLoading: loading, hasCollisions: collisions.length > 0 };
+  return { isLoading: loading, hasCollisions: collisionList.length > 0 };
 }
 
 // The collision check, the calendar and the reservation list use this query.

@@ -80,7 +80,7 @@ const getColConfig = (t: TFunction) => [
 ];
 
 function NotificationsTable({
-  notifications,
+  notifications: notificationList,
   onSortChanged,
   sort,
   isLoading,
@@ -91,9 +91,9 @@ function NotificationsTable({
   isLoading: boolean;
 }>) {
   const { t } = useTranslation();
-  const cols = getColConfig(t);
+  const colList = getColConfig(t);
 
-  if (notifications.length === 0) {
+  if (notificationList.length === 0) {
     return <p>{t("notification:noNotifications")}</p>;
   }
 
@@ -101,8 +101,8 @@ function NotificationsTable({
     <CustomTable
       setSort={(sortBy) => onSortChanged(sortBy)}
       indexKey="pk"
-      rows={notifications}
-      cols={cols}
+      rows={notificationList}
+      cols={colList}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}
       isLoading={isLoading}
@@ -129,7 +129,7 @@ function Notifications({ notifications: notificationsOriginal }: NotificationsPa
   });
 
   const { bannerNotifications } = data ?? previousData ?? notificationsOriginal;
-  const notifications = filterNonNullable(bannerNotifications?.edges?.map((edge) => edge?.node));
+  const notificationList = filterNonNullable(bannerNotifications?.edges?.map((edge) => edge?.node));
 
   const { t } = useTranslation();
 
@@ -152,12 +152,12 @@ function Notifications({ notifications: notificationsOriginal }: NotificationsPa
           {t("notification:newNotification")}
         </ButtonLikeLink>
       </TitleSection>
-      {loading && notifications.length === 0 ? (
+      {loading && notificationList.length === 0 ? (
         <CenterSpinner />
       ) : (
         <>
           <NotificationsTable
-            notifications={notifications}
+            notifications={notificationList}
             onSortChanged={handleSortChange}
             sort={sort}
             isLoading={loading}
@@ -165,7 +165,7 @@ function Notifications({ notifications: notificationsOriginal }: NotificationsPa
           <More
             totalCount={data?.bannerNotifications?.totalCount ?? 0}
             pageInfo={data?.bannerNotifications?.pageInfo}
-            count={notifications.length}
+            count={notificationList.length}
             fetchMore={(after) => fetchMore({ variables: { after } })}
           />
         </>

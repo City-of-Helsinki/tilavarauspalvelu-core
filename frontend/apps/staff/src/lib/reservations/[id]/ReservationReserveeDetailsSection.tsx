@@ -117,11 +117,11 @@ export function ReservationReserveeDetailsSection({
   const profileContactInfo = contactInfoData?.profileData;
 
   const gqlError = dateOfBirthError || ssnError || contactInfoError;
-  const apiErrors = getApiErrors(gqlError);
+  const apiErrorList = getApiErrors(gqlError);
   let errorMessage = "";
-  if (apiErrors.length > 0) {
-    const formatedErrors = apiErrors.map((e) => formatErrorMessage(t, e));
-    errorMessage = formatedErrors.join(", ");
+  if (apiErrorList.length > 0) {
+    const formatedErrorList = apiErrorList.map((e) => formatErrorMessage(t, e));
+    errorMessage = formatedErrorList.join(", ");
   }
 
   return (

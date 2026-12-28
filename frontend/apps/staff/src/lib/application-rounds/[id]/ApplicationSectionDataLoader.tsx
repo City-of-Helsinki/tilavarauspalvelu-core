@@ -53,7 +53,7 @@ export function ApplicationSectionDataLoader({
     return <CenterSpinner />;
   }
 
-  const applicationSections = filterNonNullable(dataToUse?.applicationSections?.edges.map((edge) => edge?.node));
+  const applicationSectionList = filterNonNullable(dataToUse?.applicationSections?.edges.map((edge) => edge?.node));
   const totalCount = dataToUse?.applicationSections?.totalCount ?? 0;
 
   return (
@@ -64,14 +64,14 @@ export function ApplicationSectionDataLoader({
         </b>
       </span>
       <ApplicationSectionsTable
-        applicationSections={applicationSections}
+        applicationSections={applicationSectionList}
         sort={orderBy}
         sortChanged={handleSortChanged}
         isLoading={loading}
       />
       <More
         totalCount={totalCount}
-        count={applicationSections.length}
+        count={applicationSectionList.length}
         pageInfo={dataToUse?.applicationSections?.pageInfo}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />

@@ -64,7 +64,7 @@ describe("getPossibleTimesForDay", () => {
     date,
     interval = ReservationStartInterval.Interval_30Minutes,
     duration = 30,
-    reservableTimes = mockReservableTimes(),
+    reservableTimes: reservableTimeMap = mockReservableTimes(),
   }: {
     date: Date;
     interval?: ReservationStartInterval;
@@ -77,7 +77,7 @@ describe("getPossibleTimesForDay", () => {
       date,
       reservationUnit: createMockIsReservableFieldsFragment({ interval }),
       activeApplicationRounds: [] as const,
-      reservableTimes,
+      reservableTimes: reservableTimeMap,
       duration,
       blockingReservations: [] as const,
     };
@@ -135,48 +135,48 @@ describe("getPossibleTimesForDay", () => {
 
   test("no reservable times for the date", () => {
     const date = startOfToday();
-    const reservableTimes = mockReservableTimes();
-    reservableTimes.delete(dateToKey(date));
-    const input = createInput({ date, reservableTimes });
+    const reservableTimeMap = mockReservableTimes();
+    reservableTimeMap.delete(dateToKey(date));
+    const input = createInput({ date, reservableTimes: reservableTimeMap });
     expect(getPossibleTimesForDay(input)).toStrictEqual([]);
   });
 
   test("multiple reservable times for the date", () => {
     const date = startOfToday();
-    const reservableTimes = mockReservableTimes();
-    reservableTimes.set(dateToKey(date), [
+    const reservableTimeMap = mockReservableTimes();
+    reservableTimeMap.set(dateToKey(date), [
       { start: addHours(date, 12), end: addHours(date, 14) },
       { start: addHours(date, 16), end: addHours(date, 17) },
     ]);
-    const input = createInput({ date, reservableTimes });
+    const input = createInput({ date, reservableTimes: reservableTimeMap });
     const output = ["12:00", "12:30", "13:00", "13:30", "16:00", "16:30"].map((label) => ({ label, value: label }));
     expect(getPossibleTimesForDay(input)).toStrictEqual(output);
   });
 
   test("duration is longer than the available times", () => {
     const date = startOfToday();
-    const reservableTimes = mockReservableTimes();
-    reservableTimes.set(dateToKey(date), [
+    const reservableTimeMap = mockReservableTimes();
+    reservableTimeMap.set(dateToKey(date), [
       { start: addHours(date, 10), end: addHours(date, 11) },
       { start: addHours(date, 12), end: addHours(date, 14) },
       { start: addHours(date, 16), end: addHours(date, 18) },
       { start: addHours(date, 19), end: addHours(date, 20) },
     ]);
-    const input = createInput({ date, duration: 150, reservableTimes });
+    const input = createInput({ date, duration: 150, reservableTimes: reservableTimeMap });
     expect(getPossibleTimesForDay(input)).toStrictEqual([]);
   });
 
   // getPossibleTimesForDay calls isRangeReservable many times, and each call copies arrays.
   test("performance", () => {
     const date = startOfToday();
-    const reservableTimes = mockReservableTimes();
-    reservableTimes.set(dateToKey(date), [
+    const reservableTimeMap = mockReservableTimes();
+    reservableTimeMap.set(dateToKey(date), [
       { start: addHours(date, 10), end: addHours(date, 11) },
       { start: addHours(date, 12), end: addHours(date, 14) },
       { start: addHours(date, 16), end: addHours(date, 18) },
       { start: addHours(date, 19), end: addHours(date, 20) },
     ]);
-    const input = createInput({ date, reservableTimes });
+    const input = createInput({ date, reservableTimes: reservableTimeMap });
     const start = performance.now();
     getPossibleTimesForDay(input);
     const end = performance.now();
@@ -303,7 +303,7 @@ describe("isReservationUnitReservable", () => {
     maxReservationDuration = 3600,
     reservationState = ReservationUnitReservationState.Reservable,
     reservationBeginsAt,
-    reservableTimeSpans = [],
+    reservableTimeSpans: reservableTimeSpanList = [],
   }: {
     minReservationDuration?: number;
     maxReservationDuration?: number;
@@ -318,21 +318,21 @@ describe("isReservationUnitReservable", () => {
       maxReservationDuration,
       reservationBeginsAt: reservationBeginsAt?.toISOString() ?? null,
       reservationState,
-      reservableTimeSpans,
+      reservableTimeSpans: reservableTimeSpanList,
     };
   }
 
   const date = new Date().toISOString().split("T")[0];
-  const defaultTimeSpans = [
+  const defaultTimeSpanList = [
     {
       startDatetime: `${date}T04:00:00+00:00`,
       endDatetime: `${date}T20:00:00+00:00`,
     },
   ];
 
-  test.for([{ spans: undefined }, { spans: [] }])("not reservable with no time spans", ({ spans }) => {
+  test.for([{ spans: undefined }, { spans: [] }])("not reservable with no time spans", ({ spans: spanList }) => {
     const input = constructReservationUnitNode({
-      reservableTimeSpans: spans,
+      reservableTimeSpans: spanList,
       reservationState: ReservationUnitReservationState.Reservable,
     });
     const { isReservable } = isReservationUnitReservable(input);
@@ -362,7 +362,7 @@ describe("isReservationUnitReservable", () => {
     },
   ])("determines reservability correctly for state $reservationState", ({ reservationState, expected }) => {
     const input = constructReservationUnitNode({
-      reservableTimeSpans: defaultTimeSpans,
+      reservableTimeSpans: defaultTimeSpanList,
       reservationState,
       reservationBeginsAt: addDays(new Date(), -1),
     });
@@ -372,7 +372,7 @@ describe("isReservationUnitReservable", () => {
 
   test.for([
     {
-      reservableTimeSpans: defaultTimeSpans,
+      reservableTimeSpans: defaultTimeSpanList,
       reservationBeginsAt: addDays(new Date(), 5),
       reservationsMaxDaysBefore: 5,
       expected: false,
@@ -393,7 +393,7 @@ describe("isReservationUnitReservable", () => {
     expect(
       isReservationUnitReservable(
         constructReservationUnitNode({
-          reservableTimeSpans: defaultTimeSpans,
+          reservableTimeSpans: defaultTimeSpanList,
           minReservationDuration: 0,
           maxReservationDuration: 0,
           reservationBeginsAt: addDays(new Date(), -1),
@@ -409,7 +409,7 @@ describe("isReservationUnitReservable", () => {
     expect(
       isReservationUnitReservable({
         ...constructReservationUnitNode({
-          reservableTimeSpans: defaultTimeSpans,
+          reservableTimeSpans: defaultTimeSpanList,
           reservationBeginsAt: addDays(new Date(), -1),
         }),
         reservationKind: ReservationKind.Season,
@@ -541,7 +541,7 @@ describe("getLastPossibleReservationDate", () => {
 
   function createInput({
     reservationsMaxDaysBefore = null,
-    reservableTimeSpans = [],
+    reservableTimeSpans: reservableTimeSpanList = [],
     reservationEndsAt,
   }: {
     reservationsMaxDaysBefore?: number | null;
@@ -553,7 +553,7 @@ describe("getLastPossibleReservationDate", () => {
   }): LastPossibleReservationDateProps {
     return {
       reservationsMaxDaysBefore,
-      reservableTimeSpans: reservableTimeSpans?.map(({ begin, end }) => ({
+      reservableTimeSpans: reservableTimeSpanList?.map(({ begin, end }) => ({
         startDatetime: begin.toISOString(),
         endDatetime: end.toISOString(),
       })),
@@ -646,17 +646,17 @@ describe("getNextAvailableTime", () => {
     vi.useRealTimers();
   });
 
-  let reservableTimes: ReservableMap;
+  let reservableTimeMap: ReservableMap;
   beforeEach(() => {
     const today = new Date();
-    reservableTimes = new Map();
-    reservableTimes.set(formatApiDateUnsafe(today), [
+    reservableTimeMap = new Map();
+    reservableTimeMap.set(formatApiDateUnsafe(today), [
       { start: constructDate(today, 11, 0), end: constructDate(today, 12, 0) },
       { start: constructDate(today, 13, 0), end: constructDate(today, 15, 0) },
       { start: constructDate(today, 16, 0), end: constructDate(today, 17, 0) },
       { start: constructDate(today, 18, 0), end: constructDate(today, 20, 0) },
     ]);
-    reservableTimes.set(formatApiDateUnsafe(addDays(today, 1)), [
+    reservableTimeMap.set(formatApiDateUnsafe(addDays(today, 1)), [
       {
         start: constructDate(addDays(today, 1), 10, 0),
         end: constructDate(addDays(today, 1), 15, 0),
@@ -666,7 +666,7 @@ describe("getNextAvailableTime", () => {
 
   function mockOpenTimes(start: Date, days: number, data?: Array<{ start: Date; end: Date }>) {
     for (let i = 0; i < days; i++) {
-      reservableTimes.set(
+      reservableTimeMap.set(
         dateToKey(addDays(start, i)),
         data ?? [
           {
@@ -683,7 +683,7 @@ describe("getNextAvailableTime", () => {
     duration,
     reservationsMinDaysBefore = null,
     reservationsMaxDaysBefore = null,
-    activeApplicationRounds = [],
+    activeApplicationRounds: activeApplicationRoundList = [],
   }: {
     start: Date;
     duration: number;
@@ -707,9 +707,9 @@ describe("getNextAvailableTime", () => {
         reservationEndsAt: null,
         reservableTimeSpans: [],
       },
-      activeApplicationRounds,
+      activeApplicationRounds: activeApplicationRoundList,
       blockingReservations: [],
-      reservableTimes,
+      reservableTimes: reservableTimeMap,
     } as const;
   }
 
@@ -761,11 +761,11 @@ describe("getNextAvailableTime", () => {
 
   test("finds no available times if the duration is too long", () => {
     const today = new Date();
-    const shortTimes = reservableTimes.get(formatApiDateUnsafe(today));
-    if (!shortTimes) {
+    const shortTimeList = reservableTimeMap.get(formatApiDateUnsafe(today));
+    if (!shortTimeList) {
       throw new Error("Mock data broken");
     }
-    mockOpenTimes(today, 5, shortTimes);
+    mockOpenTimes(today, 5, shortTimeList);
     const input = createInput({
       start: today,
       duration: 160,
@@ -778,7 +778,7 @@ describe("getNextAvailableTime", () => {
     const today = new Date();
     mockOpenTimes(today, 7, []);
     const date = addDays(today, 7);
-    reservableTimes.set(formatApiDateUnsafe(date), [
+    reservableTimeMap.set(formatApiDateUnsafe(date), [
       {
         start: constructDate(date, 10, 0),
         end: constructDate(date, 15, 0),
@@ -796,7 +796,7 @@ describe("getNextAvailableTime", () => {
     const today = new Date();
     mockOpenTimes(today, 7, []);
     const date = addMonths(today, 2);
-    reservableTimes.set(formatApiDateUnsafe(date), [
+    reservableTimeMap.set(formatApiDateUnsafe(date), [
       {
         start: constructDate(date, 10, 0),
         end: constructDate(date, 15, 0),
@@ -815,13 +815,13 @@ describe("getNextAvailableTime", () => {
     const date1 = addMonths(today, 1);
     const date2 = addMonths(today, 6);
     mockOpenTimes(today, 7, []);
-    reservableTimes.set(formatApiDateUnsafe(today), [
+    reservableTimeMap.set(formatApiDateUnsafe(today), [
       {
         start: constructDate(date1, 10, 0),
         end: constructDate(date1, 15, 0),
       },
     ]);
-    reservableTimes.set(formatApiDateUnsafe(date2), [
+    reservableTimeMap.set(formatApiDateUnsafe(date2), [
       {
         start: constructDate(date2, 10, 0),
         end: constructDate(date2, 15, 0),
@@ -933,7 +933,7 @@ describe("getNextAvailableTime", () => {
     test("NO times if times are only available after reservationsMaxDaysBefore", () => {
       const today = new Date();
       const cpy = new Date(today);
-      reservableTimes.set(formatApiDateUnsafe(today), []);
+      reservableTimeMap.set(formatApiDateUnsafe(today), []);
       const input = createInput({
         start: today,
         duration: 30,
@@ -951,7 +951,7 @@ describe("getNextAvailableTime", () => {
       const today = new Date();
       mockOpenTimes(today, 30);
       const end = addDays(today, 7);
-      const activeApplicationRounds: RoundPeriod[] = [
+      const activeApplicationRoundList: RoundPeriod[] = [
         {
           reservationPeriodBeginDate: formatApiDateUnsafe(addDays(today, -7)),
           reservationPeriodEndDate: formatApiDateUnsafe(end),
@@ -960,7 +960,7 @@ describe("getNextAvailableTime", () => {
       const input = createInput({
         start: today,
         duration: 60,
-        activeApplicationRounds,
+        activeApplicationRounds: activeApplicationRoundList,
       });
       const val = getNextAvailableTime(input);
       const d = startOfDay(addDays(end, 1));
@@ -971,7 +971,7 @@ describe("getNextAvailableTime", () => {
       const today = new Date();
       mockOpenTimes(today, 30);
       const end = addDays(today, 7);
-      const activeApplicationRounds: RoundPeriod[] = [
+      const activeApplicationRoundList: RoundPeriod[] = [
         {
           reservationPeriodBeginDate: formatApiDateUnsafe(addDays(today, -7)),
           reservationPeriodEndDate: formatApiDateUnsafe(end),
@@ -984,7 +984,7 @@ describe("getNextAvailableTime", () => {
       const input = createInput({
         start: today,
         duration: 60,
-        activeApplicationRounds,
+        activeApplicationRounds: activeApplicationRoundList,
       });
       const val = getNextAvailableTime(input);
       const d = startOfDay(addDays(end, 3));
@@ -995,7 +995,7 @@ describe("getNextAvailableTime", () => {
       const today = new Date();
       mockOpenTimes(today, 60);
       const middle = addDays(today, 7);
-      const activeApplicationRounds: RoundPeriod[] = [
+      const activeApplicationRoundList: RoundPeriod[] = [
         {
           reservationPeriodBeginDate: formatApiDateUnsafe(addDays(today, -7)),
           reservationPeriodEndDate: formatApiDateUnsafe(middle),
@@ -1008,7 +1008,7 @@ describe("getNextAvailableTime", () => {
       const input = createInput({
         start: today,
         duration: 60,
-        activeApplicationRounds,
+        activeApplicationRounds: activeApplicationRoundList,
       });
       const val = getNextAvailableTime(input);
       const d = startOfDay(addDays(middle, 1));
@@ -1019,7 +1019,7 @@ describe("getNextAvailableTime", () => {
       const today = new Date();
       mockOpenTimes(today, 30);
       const end = addDays(today, 31);
-      const activeApplicationRounds: RoundPeriod[] = [
+      const activeApplicationRoundList: RoundPeriod[] = [
         {
           reservationPeriodBeginDate: formatApiDateUnsafe(addDays(today, -7)),
           reservationPeriodEndDate: formatApiDateUnsafe(end),
@@ -1028,7 +1028,7 @@ describe("getNextAvailableTime", () => {
       const input = createInput({
         start: addDays(end, 1),
         duration: 60,
-        activeApplicationRounds,
+        activeApplicationRounds: activeApplicationRoundList,
       });
       const val = getNextAvailableTime(input);
       expect(val).toBeNull();
@@ -1036,7 +1036,7 @@ describe("getNextAvailableTime", () => {
 
     test("performance: finds the next available time after a long application round", () => {
       mockOpenTimes(new Date(), 2 * 365);
-      const activeApplicationRounds: RoundPeriod[] = [
+      const activeApplicationRoundList: RoundPeriod[] = [
         {
           reservationPeriodBeginDate: formatApiDateUnsafe(new Date()),
           reservationPeriodEndDate: formatApiDateUnsafe(addDays(new Date(), 365)),
@@ -1046,7 +1046,7 @@ describe("getNextAvailableTime", () => {
       const input = createInput({
         start: today,
         duration: 60,
-        activeApplicationRounds,
+        activeApplicationRounds: activeApplicationRoundList,
       });
       const perfStart = performance.now();
       const val = getNextAvailableTime(input);
@@ -1138,7 +1138,7 @@ describe("isInTimeSpan", () => {
 
 describe("getReservationUnitAccessPeriods", () => {
   test("builds end dates from the next period begin dates", () => {
-    const periods = getReservationUnitAccessPeriods([
+    const periodList = getReservationUnitAccessPeriods([
       {
         pk: 1,
         accessType: "open" as unknown as AccessType,
@@ -1157,7 +1157,7 @@ describe("getReservationUnitAccessPeriods", () => {
     ]);
 
     expect(
-      periods.map(({ accessType, pk, beginDate, endDate }) => ({
+      periodList.map(({ accessType, pk, beginDate, endDate }) => ({
         accessType,
         pk,
         beginDate: formatApiDateUnsafe(beginDate),

@@ -65,7 +65,7 @@ function createReservationUnitFragment({ pk, nameFi }: { pk: number; nameFi: str
 }
 
 // The first Monday after the first day of each month has a reservation from 9:00 to 12:00.
-export const mondayMorningReservations = [...Array.from({ length: 12 }).keys()].map((x) => {
+export const mondayMorningReservationList = [...Array.from({ length: 12 }).keys()].map((x) => {
   const firstMonday = nextMonday(new Date(YEAR, x, 1));
   const begin = set(firstMonday, { hours: 9, minutes: 0, milliseconds: 0 });
   const end = set(firstMonday, { hours: 12, minutes: 0, milliseconds: 0 });
@@ -77,7 +77,7 @@ export const mondayMorningReservations = [...Array.from({ length: 12 }).keys()].
 
 // Every day has five one hour reservations from 15:00 to 20:00.
 const firstDay = new Date(YEAR, 1, 1);
-const everydayReservations = [...Array.from({ length: 365 }).keys()].reduce(
+const everydayReservationList = [...Array.from({ length: 365 }).keys()].reduce(
   (agv: Array<{ begin: Date; end: Date }>, i) => {
     const begin = set(firstDay, {
       date: i,
@@ -102,8 +102,8 @@ const everydayReservations = [...Array.from({ length: 365 }).keys()].reduce(
 );
 
 const reservationsByUnitResponse: CalendarReservationFragment[] = [
-  ...mondayMorningReservations,
-  ...everydayReservations,
+  ...mondayMorningReservationList,
+  ...everydayReservationList,
 ]
   // Sort by time, so that the Monday reservations are not all at the start.
   .sort((x, y) => x.begin.getTime() - y.begin.getTime())
@@ -163,7 +163,7 @@ const TermsOfUseMock: TermsOfUseQuery = {
   },
 };
 
-const otherMocks = [
+const otherMockList = [
   {
     request: {
       query: FilterOptionsDocument,
@@ -252,7 +252,7 @@ export function createGraphQLMocks({ begin, end }: { begin: Date; end: Date }) {
     // The Apollo mock provider uses each mock once, so add one result for each fetch.
     createInIntervalQueryMock({ begin, end: addDays(end, 1) }),
     createInIntervalQueryMock({ begin, end: addDays(end, 1) }),
-    ...otherMocks,
+    ...otherMockList,
   ];
 }
 

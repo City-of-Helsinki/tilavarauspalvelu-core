@@ -10,7 +10,7 @@ import { AuthorizationChecker } from "@/components/AuthorizationChecker";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 import { Filters, ReservationsDataLoader } from "@lib/reservations";
 
-const defaultStates = [
+const defaultStateList = [
   ReservationStateChoice.Denied,
   ReservationStateChoice.Confirmed,
   ReservationStateChoice.RequiresHandling,
@@ -26,7 +26,7 @@ export default function RequestedListingPage(_props: RequestedListingPageProps) 
     if (params.size === 0) {
       const p = new URLSearchParams(params);
       p.set("dateGte", formatDate(today));
-      for (const state of defaultStates) {
+      for (const state of defaultStateList) {
         p.append("state", state);
       }
       void setParams(p);
@@ -34,14 +34,14 @@ export default function RequestedListingPage(_props: RequestedListingPageProps) 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on page load
   }, []);
 
-  const defaultFilters = [
+  const defaultFilterList = [
     {
       key: "dateGte",
       value: formatDate(today),
     },
     {
       key: "state",
-      value: defaultStates,
+      value: defaultStateList,
     },
   ];
 
@@ -52,7 +52,7 @@ export default function RequestedListingPage(_props: RequestedListingPageProps) 
         <p>{t("reservation:listDescription")}</p>
       </div>
       <Filters
-        defaultFilters={defaultFilters}
+        defaultFilters={defaultFilterList}
         clearButtonLabel={t("common:returnDefaults")}
         clearButtonAriaLabel={t("common:defaultTags")}
       />

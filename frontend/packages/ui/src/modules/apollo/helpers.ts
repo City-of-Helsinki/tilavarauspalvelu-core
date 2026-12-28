@@ -62,7 +62,7 @@ function mapValidationError(gqlError: GraphQLFormattedError): ValidationError[] 
   const code = getExtensionCode(gqlError);
   if (extensions != null && "errors" in extensions && Array.isArray(extensions.errors)) {
     const { errors } = extensions;
-    const errs = errors.map((err: unknown) => {
+    const errList = errors.map((err: unknown) => {
       if (typeof err !== "object" || err == null) {
         return null;
       }
@@ -78,7 +78,7 @@ function mapValidationError(gqlError: GraphQLFormattedError): ValidationError[] 
       }
       return null;
     });
-    return errs.filter((e): e is ValidationError => e != null);
+    return errList.filter((e): e is ValidationError => e != null);
   } else if (code != null) {
     return [
       {
@@ -107,13 +107,13 @@ export function getPermissionErrors(error: unknown): ValidationError[] {
   }
 
   if (error instanceof ApolloError) {
-    const { graphQLErrors } = error;
-    if (graphQLErrors.length > 0) {
-      const hasExtension = (e: (typeof graphQLErrors)[0]) => {
+    const { graphQLErrors: graphQLErrorList } = error;
+    if (graphQLErrorList.length > 0) {
+      const hasExtension = (e: (typeof graphQLErrorList)[0]) => {
         const code = getExtensionCode(e);
         return PERMISSION_ERROR_CODES.some((x) => x === code);
       };
-      return graphQLErrors.filter((err) => hasExtension(err)).flatMap((err) => mapValidationError(err));
+      return graphQLErrorList.filter((err) => hasExtension(err)).flatMap((err) => mapValidationError(err));
     }
   }
   return [];
@@ -127,13 +127,13 @@ export function getValidationErrors(error: unknown): ValidationError[] {
   const MUTATION_ERROR_CODE = "MUTATION_VALIDATION_ERROR";
 
   if (error instanceof ApolloError) {
-    const { graphQLErrors } = error;
-    if (graphQLErrors.length > 0) {
-      const isMutationError = (e: (typeof graphQLErrors)[0]) => {
+    const { graphQLErrors: graphQLErrorList } = error;
+    if (graphQLErrorList.length > 0) {
+      const isMutationError = (e: (typeof graphQLErrorList)[0]) => {
         const code = getExtensionCode(e);
         return code === MUTATION_ERROR_CODE;
       };
-      return graphQLErrors.filter((err) => isMutationError(err)).flatMap((err) => mapValidationError(err));
+      return graphQLErrorList.filter((err) => isMutationError(err)).flatMap((err) => mapValidationError(err));
     }
   }
   return [];
@@ -174,13 +174,13 @@ export function getSeriesOverlapErrors(error: unknown): OverlappingError[] {
   const CODE = "RESERVATION_SERIES_OVERLAPS";
 
   if (error instanceof ApolloError) {
-    const { graphQLErrors } = error;
-    if (graphQLErrors.length > 0) {
-      const isSpecificError = (e: (typeof graphQLErrors)[0]) => {
+    const { graphQLErrors: graphQLErrorList } = error;
+    if (graphQLErrorList.length > 0) {
+      const isSpecificError = (e: (typeof graphQLErrorList)[0]) => {
         const code = getExtensionCode(e);
         return code === CODE;
       };
-      return graphQLErrors.filter((err) => isSpecificError(err)).flatMap((err) => mapOverlapError(err));
+      return graphQLErrorList.filter((err) => isSpecificError(err)).flatMap((err) => mapOverlapError(err));
     }
   }
   return [];
@@ -190,9 +190,9 @@ function isPermissionError(code: string | null): boolean {
   return code != null && new Set(PERMISSION_ERROR_CODES).has(code);
 }
 
-function mapGraphQLErrors(graphQLErrors: ReadonlyArray<Readonly<GraphQLFormattedError>>): ApiError[] {
-  if (graphQLErrors.length > 0) {
-    return graphQLErrors.flatMap((err) => {
+function mapGraphQLErrors(graphQLErrorList: ReadonlyArray<Readonly<GraphQLFormattedError>>): ApiError[] {
+  if (graphQLErrorList.length > 0) {
+    return graphQLErrorList.flatMap((err) => {
       const code = getExtensionCode(err);
       if (code === "RESERVATION_SERIES_OVERLAPS") {
         return mapOverlapError(err);
@@ -217,8 +217,8 @@ export function getApiErrors(error: unknown): ApiError[] {
   }
 
   if (error instanceof ApolloError) {
-    const { graphQLErrors } = error;
-    return mapGraphQLErrors(graphQLErrors);
+    const { graphQLErrors: graphQLErrorList } = error;
+    return mapGraphQLErrors(graphQLErrorList);
   }
   return [];
 }
@@ -226,8 +226,8 @@ export function getApiErrors(error: unknown): ApiError[] {
 export function isNotFoundError(e: unknown): boolean {
   const errors = getApiErrors(e);
   if (errors.length > 0) {
-    const notFoundErrors = errors.filter((e) => e.code === "NOT_FOUND");
-    return notFoundErrors.length > 0;
+    const notFoundErrorList = errors.filter((e) => e.code === "NOT_FOUND");
+    return notFoundErrorList.length > 0;
   }
   return false;
 }
@@ -287,12 +287,12 @@ function isExpectedError(error: QueryErrorT, expectedErrorCodeList: ReadonlyArra
 }
 
 /// Sends GraphQL and network errors to Sentry, except the expected errors.
-export const errorLink = onError(({ graphQLErrors, networkError, operation }) => {
+export const errorLink = onError(({ graphQLErrors: graphQLErrorList, networkError, operation }) => {
   // A GraphQL error can come with a 400 network error. Toast a network error only if there are no GraphQL errors.
-  if (graphQLErrors == null && networkError != null && isBrowser) {
+  if (graphQLErrorList == null && networkError != null && isBrowser) {
     toastNetworkError(networkError);
   }
-  const errors = transformApolloError(new ApolloError({ graphQLErrors, networkError }));
+  const errors = transformApolloError(new ApolloError({ graphQLErrors: graphQLErrorList, networkError }));
   const { expectedErrorCodeList }: ExpectedErrorContext = operation.getContext();
   if (isExpectedError(errors, expectedErrorCodeList ?? [])) {
     log.info(`expected graphql error in ${operation.operationName}: ${errors.message}`);
@@ -450,13 +450,13 @@ export function logGraphQLError(error: QueryErrorT, operation?: Operation): void
           log.error(`graphql errors: ${JSON.stringify(error)}`);
         }
         // Each set of error codes gets its own Sentry issue.
-        const apiErrorCodes = error.details.flatMap((e) => extractErrorCode(e));
-        const codes = [...new Set(apiErrorCodes)];
+        const apiErrorCodeList = error.details.flatMap((e) => extractErrorCode(e));
+        const codeList = [...new Set(apiErrorCodeList)];
         context.extra = {
           details: JSON.stringify(error),
         };
-        context.fingerprint = ["graphql_error", ...(operation != null ? [operation?.operationName] : []), ...codes];
-        errorName = `GraphQL error: ${operation?.operationName ?? ""} ${codes.join(",")}`;
+        context.fingerprint = ["graphql_error", ...(operation != null ? [operation?.operationName] : []), ...codeList];
+        errorName = `GraphQL error: ${operation?.operationName ?? ""} ${codeList.join(",")}`;
       }
       break;
     case "NETWORK_ERROR":
@@ -633,7 +633,7 @@ export function logGraphQLQuery(
 
 // Returns only one error, even if the ApolloError has both network and GraphQL errors.
 function transformApolloError(error: ApolloError): QueryErrorT {
-  const { graphQLErrors } = error;
+  const { graphQLErrors: graphQLErrorList } = error;
   const ERROR_400_STRING = "Response not successful: Received status code 400";
   const isUserError = error.message.includes(ERROR_400_STRING);
   if (isUserError) {
@@ -641,19 +641,19 @@ function transformApolloError(error: ApolloError): QueryErrorT {
       type: "GRAPHQL_ERROR",
       message: error.message,
       details: [{ code: "INVALID_GRAPHQL_QUERY" }],
-      errors: [...graphQLErrors],
+      errors: [...graphQLErrorList],
     };
   }
-  const gqlErrors = getApiErrors(error);
-  if (gqlErrors.length > 0) {
-    const codes = [...new Set(gqlErrors.map((e) => e.code))];
-    const hasCode = codes.some((x) => x !== "UNKNOWN");
-    const message = hasCode ? `Graphql VALIDATION errors: ${codes.join(",")}` : error.message;
+  const gqlErrorList = getApiErrors(error);
+  if (gqlErrorList.length > 0) {
+    const codeList = [...new Set(gqlErrorList.map((e) => e.code))];
+    const hasCode = codeList.some((x) => x !== "UNKNOWN");
+    const message = hasCode ? `Graphql VALIDATION errors: ${codeList.join(",")}` : error.message;
     return {
       type: "GRAPHQL_ERROR",
       message,
-      details: hasCode ? gqlErrors : [],
-      errors: [...graphQLErrors],
+      details: hasCode ? gqlErrorList : [],
+      errors: [...graphQLErrorList],
     };
   }
 
@@ -737,7 +737,7 @@ function transformApolloError(error: ApolloError): QueryErrorT {
     type: "GRAPHQL_ERROR",
     message: "GraphQL error",
     details: [],
-    errors: [...graphQLErrors],
+    errors: [...graphQLErrorList],
   };
 }
 

@@ -40,20 +40,24 @@ type SearchFormValues = {
   purpose: number[];
 };
 
-export function Filters({ hideSearchTags, units, isLoading }: FiltersProps): React.ReactElement {
+export function Filters({
+  hideSearchTags: hideSearchTagList,
+  units: unitList,
+  isLoading,
+}: FiltersProps): React.ReactElement {
   const { t } = useTranslation();
   const setSearchParams = useSetSearchParams();
   const searchParams = useSearchParams();
 
-  const defaultValues: SearchFormValues = mapParamsToForm(searchParams, units);
+  const defaultValues: SearchFormValues = mapParamsToForm(searchParams, unitList);
   const form = useForm<SearchFormValues>({
     defaultValues,
   });
   const { handleSubmit, control, reset } = form;
   useEffect(() => {
-    const newValues = mapParamsToForm(searchParams, units);
+    const newValues = mapParamsToForm(searchParams, unitList);
     reset(newValues);
-  }, [reset, searchParams, units]);
+  }, [reset, searchParams, unitList]);
 
   /**
    * Replace only the filter params, so the view keeps the shown reservation unit and the Highlight.
@@ -78,7 +82,7 @@ export function Filters({ hideSearchTags, units, isLoading }: FiltersProps): Rea
   const originalOptions = useFilterOptions();
   const options = {
     ...originalOptions,
-    units: units.map((unit) => ({ label: unit.nameFi ?? "", value: unit.pk ?? 0 })),
+    units: unitList.map((unit) => ({ label: unit.nameFi ?? "", value: unit.pk ?? 0 })),
   };
 
   const initiallyOpen =
@@ -105,14 +109,14 @@ export function Filters({ hideSearchTags, units, isLoading }: FiltersProps): Rea
         <ControlledMultiSelectFilter control={control} name="purpose" options={options.reservationPurposes} />
       </ShowAllContainer>
       <SearchButtonContainer>
-        <SearchTags hide={hideSearchTags} translateTag={translateTag(t, options)} />
+        <SearchTags hide={hideSearchTagList} translateTag={translateTag(t, options)} />
         <SearchButton isLoading={isLoading} />
       </SearchButtonContainer>
     </form>
   );
 }
 
-function mapParamsToForm(params: ReadonlyURLSearchParams, units: UnitFilterQueryType[]): SearchFormValues {
+function mapParamsToForm(params: ReadonlyURLSearchParams, unitList: UnitFilterQueryType[]): SearchFormValues {
   const {
     unitFilter,
     orderFilter,
@@ -126,7 +130,7 @@ function mapParamsToForm(params: ReadonlyURLSearchParams, units: UnitFilterQuery
 
   const firstUnit = unitFilter?.[0];
   return {
-    unit: firstUnit ?? (units.length > 0 ? (units[0]?.pk ?? 0) : 0),
+    unit: firstUnit ?? (unitList.length > 0 ? (unitList[0]?.pk ?? 0) : 0),
     priority: priorityFilter ?? [],
     order: orderFilter ?? [],
     search: textFilter ?? "",

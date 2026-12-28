@@ -31,15 +31,20 @@ function slot(beginTime: string, endTime: string, pk?: number, dayOfTheWeek: Wee
 function section({
   pk = 1,
   status = ApplicationSectionStatusChoice.InAllocation,
-  ranges = [],
-  allocations = [],
+  ranges: rangeList = [],
+  allocations: allocationList = [],
 }: {
   pk?: number;
   status?: ApplicationSectionStatusChoice;
   ranges?: AllocationRange[];
   allocations?: AllocationSlot[];
 } = {}): AllocationSection {
-  return { pk, status, suitableTimeRanges: ranges, reservationUnitOptions: [{ allocatedTimeSlots: allocations }] };
+  return {
+    pk,
+    status,
+    suitableTimeRanges: rangeList,
+    reservationUnitOptions: [{ allocatedTimeSlots: allocationList }],
+  };
 }
 
 // The statuses where allocation is over for a section, so it no longer wants a time.
@@ -136,36 +141,38 @@ describe("toAllocationPattern", () => {
   });
 
   it("counts only the priorities the filter asks for", () => {
-    const sections = [
+    const sectionList = [
       section({ pk: 1, ranges: [range("10:00", "11:00", Priority.Primary)] }),
       section({ pk: 2, ranges: [range("10:00", "11:00", Priority.Secondary)] }),
     ];
 
-    expect(toAllocationPattern({ sections, affecting: [] }).pattern).toEqual([span("10:00", "11:00", demand(2))]);
-    expect(toAllocationPattern({ sections, affecting: [], priorityFilter: [Priority.Primary] }).pattern).toEqual([
-      span("10:00", "11:00", demand(1)),
+    expect(toAllocationPattern({ sections: sectionList, affecting: [] }).pattern).toEqual([
+      span("10:00", "11:00", demand(2)),
     ]);
-    expect(toAllocationPattern({ sections, affecting: [], priorityFilter: [Priority.Secondary] }).pattern).toEqual([
-      span("10:00", "11:00", demand(1)),
-    ]);
+    expect(
+      toAllocationPattern({ sections: sectionList, affecting: [], priorityFilter: [Priority.Primary] }).pattern
+    ).toEqual([span("10:00", "11:00", demand(1))]);
+    expect(
+      toAllocationPattern({ sections: sectionList, affecting: [], priorityFilter: [Priority.Secondary] }).pattern
+    ).toEqual([span("10:00", "11:00", demand(1))]);
   });
 
   it("counts every priority when the filter is empty", () => {
-    const sections = [section({ ranges: [range("10:00", "11:00", Priority.Secondary)] })];
+    const sectionList = [section({ ranges: [range("10:00", "11:00", Priority.Secondary)] })];
 
-    expect(toAllocationPattern({ sections, affecting: [], priorityFilter: [] }).pattern).toEqual([
+    expect(toAllocationPattern({ sections: sectionList, affecting: [], priorityFilter: [] }).pattern).toEqual([
       span("10:00", "11:00", demand(1)),
     ]);
   });
 
   it("drops a range the priority filter hides", () => {
-    const sections = [
+    const sectionList = [
       section({ ranges: [range("10:00", "11:00", Priority.Primary), range("12:00", "13:00", Priority.Secondary)] }),
     ];
 
-    expect(toAllocationPattern({ sections, affecting: [], priorityFilter: [Priority.Primary] }).pattern).toEqual([
-      span("10:00", "11:00", demand(1)),
-    ]);
+    expect(
+      toAllocationPattern({ sections: sectionList, affecting: [], priorityFilter: [Priority.Primary] }).pattern
+    ).toEqual([span("10:00", "11:00", demand(1))]);
   });
 
   it("lets an Allocation win over an Affecting Allocation", () => {
@@ -274,15 +281,15 @@ describe("toAllocationPattern", () => {
   });
 
   it("gives a cell the number of sections that want it", () => {
-    const sections = [
+    const sectionList = [
       section({ pk: 1, ranges: [range("10:00", "10:15")] }),
       section({ pk: 2, ranges: [range("09:00", "11:00")] }),
       section({ pk: 3, ranges: [range("11:00", "12:00")] }),
     ];
     const cell = selection("10:00", "10:15");
 
-    const { pattern } = toAllocationPattern({ sections, affecting: [] });
-    const wanting = sections.filter((s) => wantsInterval(cell, s));
+    const { pattern } = toAllocationPattern({ sections: sectionList, affecting: [] });
+    const wanting = sectionList.filter((s) => wantsInterval(cell, s));
 
     expect(pattern).toContainEqual(span("10:00", "10:15", demand(wanting.length)));
     expect(wanting).toHaveLength(2);

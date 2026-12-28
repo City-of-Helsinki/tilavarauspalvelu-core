@@ -14,25 +14,25 @@ export async function queryOptions(
     fetchPolicy: "no-cache",
   });
 
-  const reservationPurposes = filterNonNullable(data.reservationPurposes?.edges?.map((e) => e?.node));
-  const ageGroups = filterNonNullable(data.ageGroups?.edges?.map((e) => e?.node));
-  if (!ageGroups || ageGroups.length === 0) {
+  const reservationPurposeList = filterNonNullable(data.reservationPurposes?.edges?.map((e) => e?.node));
+  const ageGroupList = filterNonNullable(data.ageGroups?.edges?.map((e) => e?.node));
+  if (!ageGroupList || ageGroupList.length === 0) {
     logError("No ageGroups received!", "warning");
   }
 
   const lang = getLocalizationLang(locale);
 
-  const purposeOptions = reservationPurposes.map((purpose) => ({
+  const purposeOptionList = reservationPurposeList.map((purpose) => ({
     label: getTranslation(purpose, "name", lang),
     value: purpose.pk ?? 0,
   }));
-  const ageGroupOptions = sortAgeGroups(ageGroups).map((ageGroup) => ({
+  const ageGroupOptionList = sortAgeGroups(ageGroupList).map((ageGroup) => ({
     label: `${ageGroup.minimum} - ${ageGroup.maximum ?? ""}`,
     value: ageGroup.pk ?? 0,
   }));
 
   return {
-    purpose: purposeOptions,
-    ageGroup: ageGroupOptions,
+    purpose: purposeOptionList,
+    ageGroup: ageGroupOptionList,
   } as const;
 }

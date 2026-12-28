@@ -164,7 +164,7 @@ function SeasonRow({
   const { control, trigger, watch, formState } = form;
   const { errors } = formState;
   const {
-    fields: reservableTimes,
+    fields: reservableTimeList,
     append,
     remove,
   } = useFieldArray({
@@ -182,7 +182,7 @@ function SeasonRow({
 
   const handleRemoveTime = () => {
     // Remove always deletes the last item
-    remove(reservableTimes.length - 1);
+    remove(reservableTimeList.length - 1);
   };
 
   const isClosed = watch(`seasons.${index}.closed`);
@@ -190,7 +190,7 @@ function SeasonRow({
   return (
     <SeasonRowWrapper>
       <DayLabel>{t(`translation:dayLong.${day.weekday}`)}</DayLabel>
-      {reservableTimes.map((time, i) => {
+      {reservableTimeList.map((time, i) => {
         if (time.begin == null || time.end == null) {
           return null;
         }
@@ -255,7 +255,7 @@ function SeasonRow({
             />
           )}
         />
-        {reservableTimes.length < 2 ? (
+        {reservableTimeList.length < 2 ? (
           <IconButton
             onClick={handleAddTime}
             disabled={isClosed}
@@ -292,9 +292,9 @@ export function SeasonalSection({
     control,
     formState: { errors },
   } = form;
-  const { fields: days, replace } = useFieldArray({ control, name: "seasons" });
+  const { fields: dayList, replace } = useFieldArray({ control, name: "seasons" });
 
-  if (days.length !== 7) {
+  if (dayList.length !== 7) {
     logError("Seasons should always have 7 days");
   }
 
@@ -315,7 +315,7 @@ export function SeasonalSection({
       <SeasonalInnerWrapper>
         <p>{t("reservationUnitEditor:seasonalTimesDescription")}</p>
 
-        {days.map((day, index) => (
+        {dayList.map((day, index) => (
           <SeasonRow key={day.id} form={form} index={index} />
         ))}
 

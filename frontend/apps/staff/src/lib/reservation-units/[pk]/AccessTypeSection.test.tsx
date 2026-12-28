@@ -11,11 +11,11 @@ import { convertReservationUnit } from "./form";
 
 type AccessTypes = ReadonlyArray<AccessTypeSectionFieldsFragment>;
 
-function Harness({ accessTypes }: Readonly<{ accessTypes: AccessTypes }>) {
+function Harness({ accessTypes: accessTypeList }: Readonly<{ accessTypes: AccessTypes }>) {
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: convertReservationUnit(undefined),
   });
-  return <AccessTypeSection form={form} accessTypes={accessTypes} />;
+  return <AccessTypeSection form={form} accessTypes={accessTypeList} />;
 }
 
 async function openAccordion() {

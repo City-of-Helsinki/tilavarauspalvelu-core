@@ -47,7 +47,7 @@ const StyledAccordion = styled(AccordionWithoutTopPadding).attrs({
 `;
 
 function RoundsAccordion({
-  rounds,
+  rounds: roundList,
   name,
   hideIfEmpty = false,
   initiallyOpen,
@@ -59,16 +59,16 @@ function RoundsAccordion({
   initiallyOpen?: boolean;
   emptyContent?: React.ReactElement;
 }>): React.ReactElement | null {
-  if (rounds.length === 0 && hideIfEmpty) {
+  if (roundList.length === 0 && hideIfEmpty) {
     return null;
   }
 
   return (
     <AccordionWithoutTopPadding heading={name} initiallyOpen={initiallyOpen}>
       <Flex $gap="l">
-        {rounds.length === 0
+        {roundList.length === 0
           ? emptyContent
-          : rounds.map((round) => <ApplicationRoundCard key={round?.pk ?? 0} applicationRound={round} />)}
+          : roundList.map((round) => <ApplicationRoundCard key={round?.pk ?? 0} applicationRound={round} />)}
       </Flex>
     </AccordionWithoutTopPadding>
   );
@@ -79,31 +79,33 @@ function AllApplicationRounds(): React.ReactElement | null {
 
   const { data, loading, error } = useApplicationRoundListQuery();
 
-  const allApplicationRounds = filterNonNullable(data?.applicationRounds?.edges?.map((ar) => ar?.node));
+  const allApplicationRoundList = filterNonNullable(data?.applicationRounds?.edges?.map((ar) => ar?.node));
 
-  if (loading && allApplicationRounds == null) {
+  if (loading && allApplicationRoundList == null) {
     return <CenterSpinner />;
   }
 
-  if (allApplicationRounds == null || error != null) {
+  if (allApplicationRoundList == null || error != null) {
     return <Error404 />;
   }
 
-  const currentApplicationRounds = allApplicationRounds.filter(
+  const currentApplicationRoundList = allApplicationRoundList.filter(
     (ar) => ar.status === ApplicationRoundStatusChoice.InAllocation
   );
-  const openApplicationRounds = allApplicationRounds.filter((ar) => ar.status === ApplicationRoundStatusChoice.Open);
-  const sentApplicationRounds = allApplicationRounds.filter(
+  const openApplicationRoundList = allApplicationRoundList.filter(
+    (ar) => ar.status === ApplicationRoundStatusChoice.Open
+  );
+  const sentApplicationRoundList = allApplicationRoundList.filter(
     (ar) => ar.status === ApplicationRoundStatusChoice.ResultsSent
   );
-  const upcomingApplicationRounds = allApplicationRounds.filter(
+  const upcomingApplicationRoundList = allApplicationRoundList.filter(
     (ar) => ar.status === ApplicationRoundStatusChoice.Upcoming
   );
-  const handledApplicationRounds = allApplicationRounds.filter(
+  const handledApplicationRoundList = allApplicationRoundList.filter(
     (ar) => ar.status === ApplicationRoundStatusChoice.Handled
   );
 
-  const cols = [
+  const colList = [
     {
       isSortable: true,
       headerName: t("applicationRound:headings.name"),
@@ -135,7 +137,7 @@ function AllApplicationRounds(): React.ReactElement | null {
     },
   ];
 
-  const rows = orderBy(sentApplicationRounds, ["statusTimestamp"], ["desc"]).map((a) => ({
+  const rowList = orderBy(sentApplicationRoundList, ["statusTimestamp"], ["desc"]).map((a) => ({
     ...a,
     statusTimestampSort: new Date(a.statusTimestamp || "").getTime(),
   }));
@@ -150,23 +152,23 @@ function AllApplicationRounds(): React.ReactElement | null {
         initiallyOpen
         hideIfEmpty
         name={t("applicationRound:groupLabel.handling")}
-        rounds={orderBy(currentApplicationRounds, ["status", "applicationPeriodEndsAt"], ["asc", "asc"])}
+        rounds={orderBy(currentApplicationRoundList, ["status", "applicationPeriodEndsAt"], ["asc", "asc"])}
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.notSent")}
-        rounds={handledApplicationRounds}
+        rounds={handledApplicationRoundList}
         hideIfEmpty
         initiallyOpen
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.open")}
-        rounds={orderBy(openApplicationRounds, ["applicationPeriodEndsAt", "asc"], [])}
+        rounds={orderBy(openApplicationRoundList, ["applicationPeriodEndsAt", "asc"], [])}
         hideIfEmpty
         initiallyOpen
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.opening")}
-        rounds={orderBy(upcomingApplicationRounds, ["applicationPeriodBeginsAt"], ["asc"])}
+        rounds={orderBy(upcomingApplicationRoundList, ["applicationPeriodBeginsAt"], ["asc"])}
         emptyContent={
           <div>
             <div>{t("applicationRound:noUpcoming")}</div>
@@ -178,9 +180,9 @@ function AllApplicationRounds(): React.ReactElement | null {
           enableFrontendSorting
           initialSortingColumnKey="applicantSort"
           initialSortingOrder="asc"
-          cols={cols}
+          cols={colList}
           indexKey="pk"
-          rows={rows}
+          rows={rowList}
           variant="light"
         />
       </StyledAccordion>

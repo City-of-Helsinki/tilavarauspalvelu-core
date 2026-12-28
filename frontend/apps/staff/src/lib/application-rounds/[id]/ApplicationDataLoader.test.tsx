@@ -31,7 +31,7 @@ function listMock(
   totalCount: number = 0,
   { hasNextPage = false }: Readonly<{ hasNextPage?: boolean }> = {}
 ): MockedResponse {
-  const applications: ApplicationsTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
+  const applicationList: ApplicationsTableElementFragment[] = Array.from({ length: totalCount }, (_, i) => ({
     __typename: "ApplicationNode",
     pk: 100 + i,
   })) as unknown as ApplicationsTableElementFragment[];
@@ -43,7 +43,7 @@ function listMock(
       data: {
         applications: {
           __typename: "ApplicationNodeConnection",
-          edges: applications.map((node) => ({
+          edges: applicationList.map((node) => ({
             __typename: "ApplicationNodeEdge",
             node,
           })),

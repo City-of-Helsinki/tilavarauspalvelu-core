@@ -31,8 +31,8 @@ const HiddenText = styled.span`
 `;
 
 function Weekdays({
-  schedules,
-  invalidSchedules,
+  schedules: scheduleList,
+  invalidSchedules: invalidScheduleSet,
 }: Readonly<{
   schedules: ReadonlyArray<SchedulesT>;
   invalidSchedules: ReadonlySet<SchedulesT>;
@@ -42,20 +42,20 @@ function Weekdays({
     <>
       {WEEKDAYS.map((day) => ({
         day,
-        times: schedules.filter((s) => convertWeekday(s.dayOfTheWeek) === day),
-      })).map(({ day, times }) => (
+        times: scheduleList.filter((s) => convertWeekday(s.dayOfTheWeek) === day),
+      })).map(({ day, times: timeList }) => (
         <WeekWrapper key={day}>
           <Label>
             {t(`common:weekDay.${setSundayFirst(day)}`)}
-            {times.length > 0 && ":"}
+            {timeList.length > 0 && ":"}
           </Label>
           <div>
-            {times.map((time, i) => {
+            {timeList.map((time, i) => {
               const text = formatApiTimeInterval(time);
               return (
                 <React.Fragment key={text}>
                   {i > 0 && ", "}
-                  {invalidSchedules.has(time) ? (
+                  {invalidScheduleSet.has(time) ? (
                     <InvalidTime data-invalid>
                       {text}
                       {/* The colour alone doesn't tell it to everyone. */}
@@ -87,18 +87,18 @@ const Heading = styled.p.attrs({ as: "h4" })`
 type SchedulesT = Omit<SuitableTimeFragment, "pk" | "id">;
 
 export function ApplicationTimePreview({
-  schedules,
-  invalidSchedules = [],
+  schedules: scheduleList,
+  invalidSchedules: invalidScheduleList = [],
 }: Readonly<{
   schedules: ReadonlyArray<SchedulesT>;
   /** Items of `schedules` to show as invalid, in the error colour. */
   invalidSchedules?: ReadonlyArray<SchedulesT>;
 }>): React.ReactElement {
   const { t } = useTranslation();
-  const invalid = new Set(invalidSchedules);
+  const invalid = new Set(invalidScheduleList);
 
-  const primary = schedules.filter((n) => n.priority === Priority.Primary);
-  const secondary = schedules.filter((n) => n.priority === Priority.Secondary);
+  const primary = scheduleList.filter((n) => n.priority === Priority.Primary);
+  const secondary = scheduleList.filter((n) => n.priority === Priority.Secondary);
 
   return (
     // Extra div so the inner container is not full height but scales by content

@@ -13,9 +13,9 @@ export type TimeSpanType = Readonly<{
   end: Readonly<Date>;
 }>;
 
-export function getEventBuffers(events: ReservationEventType[]): CalendarEventBuffer[] {
-  const buffers: CalendarEventBuffer[] = [];
-  for (const event of events) {
+export function getEventBuffers(eventList: ReservationEventType[]): CalendarEventBuffer[] {
+  const bufferList: CalendarEventBuffer[] = [];
+  for (const event of eventList) {
     if (!event.beginsAt || !event.endsAt) {
       continue;
     }
@@ -24,14 +24,14 @@ export function getEventBuffers(events: ReservationEventType[]): CalendarEventBu
     const end = new Date(event.endsAt);
 
     if (bufferTimeBefore) {
-      buffers.push({
+      bufferList.push({
         start: addSeconds(begin, -1 * bufferTimeBefore),
         end: begin,
         event: { ...event, state: "BUFFER" },
       });
     }
     if (bufferTimeAfter) {
-      buffers.push({
+      bufferList.push({
         start: end,
         end: addSeconds(end, bufferTimeAfter),
         event: { ...event, state: "BUFFER" },
@@ -39,32 +39,32 @@ export function getEventBuffers(events: ReservationEventType[]): CalendarEventBu
     }
   }
 
-  return buffers;
+  return bufferList;
 }
 
-export function getBuffersFromEvents(events: ReservationEventType[]): TimeSpanType[] {
-  const buffers: TimeSpanType[] = [];
+export function getBuffersFromEvents(eventList: ReservationEventType[]): TimeSpanType[] {
+  const bufferList: TimeSpanType[] = [];
 
-  for (const event of events) {
+  for (const event of eventList) {
     const { bufferTimeBefore, bufferTimeAfter } = event;
 
     if (bufferTimeBefore) {
       const begin = new Date(event.beginsAt);
-      buffers.push({
+      bufferList.push({
         start: addSeconds(begin, -1 * bufferTimeBefore),
         end: begin,
       });
     }
     if (bufferTimeAfter) {
       const end = new Date(event.endsAt);
-      buffers.push({
+      bufferList.push({
         start: end,
         end: addSeconds(end, bufferTimeAfter),
       });
     }
   }
 
-  return buffers;
+  return bufferList;
 }
 
 export function isCellOverlappingSpan(

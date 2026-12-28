@@ -58,7 +58,7 @@ const Calendar = forwardRef(function Calendar(
 
   // The calendar shows 6:00 to 24:00. An event outside that range breaks the rendering.
 
-  const events = eventsAll.filter((evt) => isInsideCalendarRange(evt));
+  const eventList = eventsAll.filter((evt) => isInsideCalendarRange(evt));
 
   const handleEditAccept = () => {
     refetch();
@@ -74,14 +74,14 @@ const Calendar = forwardRef(function Calendar(
   const isAllowedToModify =
     !reservation.reservationSeries && isPossibleToEdit(reservation.state, new Date(reservation.endsAt));
 
-  const eventBuffers = getEventBuffers(
-    filterNonNullable(events.map((e) => e.event).filter((e) => e?.type !== ReservationTypeChoice.Blocked))
+  const eventBufferList = getEventBuffers(
+    filterNonNullable(eventList.map((e) => e.event).filter((e) => e?.type !== ReservationTypeChoice.Blocked))
   );
 
   return (
     <Container ref={ref}>
       <CommonCalendar<EventType>
-        events={[...events, ...eventBuffers]}
+        events={[...eventList, ...eventBufferList]}
         toolbarComponent={(props) => (
           <Toolbar {...props}>
             {isAllowedToModify && (
@@ -129,9 +129,9 @@ export function TimeBlockSection({
 
   // The calendar shows the selected reservation, else this reservation if it is in the future,
   // else the next reservation of the series, else today.
-  const { reservations } = useReservationSeries(reservation.reservationSeries?.pk ?? undefined);
+  const { reservations: reservationList } = useReservationSeries(reservation.reservationSeries?.pk ?? undefined);
 
-  const nextReservation = reservations.find(
+  const nextReservation = reservationList.find(
     (x) => x.state === ReservationStateChoice.Confirmed && new Date(x.beginsAt) > new Date()
   );
 
@@ -150,7 +150,7 @@ export function TimeBlockSection({
     if (pk > 0) {
       params.set("selected", pk.toString());
       await setSearchParams(params);
-      const selectedReservation = reservations.find((x) => x.pk === pk);
+      const selectedReservation = reservationList.find((x) => x.pk === pk);
       if (selectedReservation) {
         setFocusDate(new Date(selectedReservation.beginsAt));
         calendarRef.current?.scrollIntoView({ behavior: "smooth" });

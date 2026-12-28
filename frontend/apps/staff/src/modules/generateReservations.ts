@@ -48,9 +48,9 @@ export function generateReservations(props: TimeSelectionFormValues) {
     return [];
   }
 
-  const { startingDate, startTime, endingDate, endTime, repeatPattern, repeatOnDays } = vals;
+  const { startingDate, startTime, endingDate, endTime, repeatPattern, repeatOnDays: repeatOnDayList } = vals;
 
-  if (repeatOnDays.length === 0) {
+  if (repeatOnDayList.length === 0) {
     return [];
   }
 
@@ -76,7 +76,7 @@ export function generateReservations(props: TimeSelectionFormValues) {
     const firstWeek = eachDayOfInterval(sDay, min(sDay + MILLISECONDS_IN_DAY * 7, eDay));
 
     return firstWeek
-      .filter((time) => repeatOnDays.includes(dayOfWeek(time)))
+      .filter((time) => repeatOnDayList.includes(dayOfWeek(time)))
       .flatMap((x) => eachDayOfInterval(x, eDay, repeatPattern === "weekly" ? 7 : 14))
       .map((day) => ({
         date: utcDayToLocalMidnight(day),

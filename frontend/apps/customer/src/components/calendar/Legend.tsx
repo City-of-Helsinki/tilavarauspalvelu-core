@@ -69,7 +69,7 @@ const LegendTitle = styled.div`
   ${truncatedText}
 `;
 
-const defaultItems: LegendItemT[] = [
+const defaultItemList: LegendItemT[] = [
   {
     title: "initial",
     color: "var(--tilavaraus-event-initial-color)",
@@ -106,12 +106,12 @@ const defaultItems: LegendItemT[] = [
   },
 ] as const;
 
-export function Legend({ items = defaultItems }: LegendProps): React.ReactElement {
+export function Legend({ items: itemList = defaultItemList }: LegendProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (
     <Wrapper aria-hidden>
-      {items.map(({ title, color, border, css: inlineCss }) => (
+      {itemList.map(({ title, color, border, css: inlineCss }) => (
         <LegendItem key={title} $color={color} $border={border} $inlineCss={inlineCss}>
           <LegendTitle>{t(`reservationCalendar:legend.${title}`)}</LegendTitle>
         </LegendItem>

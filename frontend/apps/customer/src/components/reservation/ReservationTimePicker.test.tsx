@@ -118,7 +118,7 @@ vi.mock("ui/src/components/calendar/Calendar", () => ({
 function Wrapper({
   isReservationQuotaReached = false,
   loginAndSubmitButton,
-  blockingReservations = [],
+  blockingReservations: blockingReservationList = [],
 }: Readonly<{
   isReservationQuotaReached?: boolean;
   loginAndSubmitButton?: React.ReactElement;
@@ -142,7 +142,7 @@ function Wrapper({
       <ReservationTimePicker
         reservationUnit={reservationUnit}
         reservableTimes={createMockReservableTimes()}
-        blockingReservations={blockingReservations}
+        blockingReservations={blockingReservationList}
         reservationForm={form}
         isReservationQuotaReached={isReservationQuotaReached}
         submitReservation={vi.fn()}

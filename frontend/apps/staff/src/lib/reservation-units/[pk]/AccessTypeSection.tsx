@@ -75,7 +75,7 @@ function AccessTypePart({
 
   // Remove ACCESS_CODE option when creating a new reservation unit
   const reservationUnitPk = getValues("pk");
-  const accessTypeOptions = Object.values(AccessType)
+  const accessTypeOptionList = Object.values(AccessType)
     .filter((option) => !(reservationUnitPk === 0 && option === AccessType.AccessCode))
     .map((option) => {
       return {
@@ -104,7 +104,7 @@ function AccessTypePart({
         name={`accessTypes.${index}.accessType`}
         required
         label={t(`accessType:accessTypeLabel`)}
-        options={accessTypeOptions}
+        options={accessTypeOptionList}
       />
       <ControlledDateInput
         control={control}
@@ -127,7 +127,7 @@ function AccessTypePart({
 
 export function AccessTypeSection({
   form,
-  accessTypes,
+  accessTypes: accessTypeList,
 }: Readonly<{
   form: UseFormReturn<ReservationUnitEditFormValues>;
   accessTypes: ReadonlyArray<AccessTypeSectionFieldsFragment>;
@@ -137,7 +137,11 @@ export function AccessTypeSection({
     control,
     formState: { errors },
   } = form;
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields: fieldList,
+    append,
+    remove,
+  } = useFieldArray({
     control,
     name: "accessTypes",
   });
@@ -152,15 +156,15 @@ export function AccessTypeSection({
   return (
     <EditAccordion heading={t("accessType:accessTypeLabel")} forceOpen={!!errors?.accessTypes}>
       <WidthLimitedContainer>
-        <CurrentAccessType currentAccessType={accessTypes[0]} />
+        <CurrentAccessType currentAccessType={accessTypeList[0]} />
 
-        {errors?.accessTypes && fields.length === 0 && (
+        {errors?.accessTypes && fieldList.length === 0 && (
           <NotificationInline type="error">
             {getTranslatedError(t, errors?.accessTypes?.message ?? errors?.accessTypes?.root?.message)}
           </NotificationInline>
         )}
 
-        {fields.map((accessType, index) => (
+        {fieldList.map((accessType, index) => (
           <AccessTypePart key={accessType.id} form={form} index={index} removeSelf={() => remove(index)} />
         ))}
 

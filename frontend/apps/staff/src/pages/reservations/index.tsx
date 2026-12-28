@@ -24,7 +24,7 @@ export default function ListReservationsPage(): React.ReactElement {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on page load
   }, []);
 
-  const defaultFilters = [
+  const defaultFilterList = [
     {
       key: "dateGte",
       value: formatDate(today),
@@ -38,7 +38,7 @@ export default function ListReservationsPage(): React.ReactElement {
         <p>{t("reservation:allListDescription")}</p>
       </div>
       <Filters
-        defaultFilters={defaultFilters}
+        defaultFilters={defaultFilterList}
         clearButtonLabel={t("common:returnDefaults")}
         clearButtonAriaLabel={t("common:defaultTags")}
       />

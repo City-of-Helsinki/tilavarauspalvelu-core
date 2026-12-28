@@ -85,7 +85,7 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
   const img = getMainImage(reservationUnit);
   const imgSrc = getImageSource(img, "small");
 
-  const tags = [
+  const tagList = [
     <StatusTag
       key={`status-tag-${reservationUnit.pk}`}
       isClosed={reservationUnit.isClosed}
@@ -93,23 +93,23 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
     />,
   ];
 
-  const infos = [];
+  const infoList = [];
   if (reservationUnitTypeName) {
-    infos.push({
+    infoList.push({
       key: "reservationUnitType",
       icon: <IconHome size={IconSize.Small} />,
       value: reservationUnitTypeName,
     });
   }
   if (unitPrice) {
-    infos.push({
+    infoList.push({
       key: "price",
       icon: <IconEuroSign aria-label={t("prices:reservationUnitPriceLabel")} aria-hidden="false" />,
       value: unitPrice,
     });
   }
   if (reservationUnit.maxPersons) {
-    infos.push({
+    infoList.push({
       key: "maxPersons",
       icon: (
         <IconGroup
@@ -126,14 +126,14 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
     });
   }
   if (reservationUnit.effectiveAccessType) {
-    infos.push({
+    infoList.push({
       key: "accessType",
       icon: <IconLock aria-hidden="false" aria-label={t("reservationUnit:accessType")} size={IconSize.Small} />,
       value: t(`reservationUnit:accessTypes.${reservationUnit.effectiveAccessType}`),
     });
   }
 
-  const buttons = [
+  const buttonList = [
     <ButtonLikeLink href={link} key={link} width="full">
       {t("common:show")}
       <IconArrowRight />
@@ -147,9 +147,9 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
       text={unitName ?? ""}
       link={link}
       imageSrc={imgSrc}
-      tags={tags}
-      infos={infos}
-      buttons={buttons}
+      tags={tagList}
+      infos={infoList}
+      buttons={buttonList}
     />
   );
 }

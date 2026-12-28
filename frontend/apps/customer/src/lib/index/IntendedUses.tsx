@@ -79,7 +79,7 @@ const getSearchLink = (intendedUse: IntendedUseCardFragment): string => {
   return `${getSingleSearchPath(params)}#content`;
 };
 
-export function IntendedUses({ intendedUses }: IntendedUsesProps): React.ReactElement {
+export function IntendedUses({ intendedUses: intendedUseList }: IntendedUsesProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const isMobile = useMedia(`(max-width: ${breakpoints.s})`, false);
   const itemLimit = useMemo(() => (isMobile ? 4 : 8), [isMobile]);
@@ -104,7 +104,7 @@ export function IntendedUses({ intendedUses }: IntendedUsesProps): React.ReactEl
         alignButton="right"
         data-testid="front-page__intended-uses"
       >
-        {intendedUses.map((item) => (
+        {intendedUseList.map((item) => (
           <IntendedUseLink key={item.pk} href={getSearchLink(item)}>
             <IntendedUseItem data-testid="front-page__intended-uses__intended-use">
               <Image src={getImg(item)} alt="" aria-hidden="true" />

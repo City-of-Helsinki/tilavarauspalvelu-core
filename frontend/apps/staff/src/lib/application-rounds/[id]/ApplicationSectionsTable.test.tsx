@@ -93,12 +93,12 @@ describe("ApplicationSectionsTable", () => {
 
   it("handles multiple sections", () => {
     const mockSortChanged = vi.fn();
-    const sections = [
+    const sectionList = [
       createApplicationSection({ pk: 10 }),
       createApplicationSection({ pk: 11 }),
       createApplicationSection({ pk: 12 }),
     ];
-    render(<ApplicationSectionsTable sort={null} sortChanged={mockSortChanged} applicationSections={sections} />);
+    render(<ApplicationSectionsTable sort={null} sortChanged={mockSortChanged} applicationSections={sectionList} />);
 
     expect(screen.getByText("1-10")).toBeInTheDocument();
     expect(screen.getByText("1-11")).toBeInTheDocument();

@@ -81,7 +81,7 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
 
   const requireHandling = reservationUnit.requireReservationHandling || reservation?.applyingForFreeOfCharge;
 
-  const steps = useMemo(() => {
+  const stepList = useMemo(() => {
     if (reservationUnit == null) {
       return [];
     }
@@ -133,7 +133,7 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
   }
 
   // More than 2 steps means a payment. The payment provider has its own stepper, so hide this one.
-  const shouldShowStepper = steps.length <= 2;
+  const shouldShowStepper = stepList.length <= 2;
 
   return (
     <>
@@ -156,7 +156,7 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
               selectedStep={step}
               style={{ width: "100%" }}
               onStepClick={handleStepClick}
-              steps={steps}
+              steps={stepList}
             />
           )}
         </ReservationTitleSection>
@@ -169,7 +169,7 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
           />
         )}
         {step === 1 && (
-          <ReservationStep1 reservation={reservation} options={props.options} requiresPayment={steps.length > 2} />
+          <ReservationStep1 reservation={reservation} options={props.options} requiresPayment={stepList.length > 2} />
         )}
       </ReservationPageWrapper>
     </>
@@ -181,7 +181,7 @@ function NewReservationWrapper(props: NewReservationWrapperProps): React.ReactEl
   const lang = getLocalizationLang(i18n.language);
   const { reservation } = props;
   const reservationUnitName = getTranslation(reservation.reservationUnit, "name", lang);
-  const routes = [
+  const routeList = [
     {
       slug: getSingleSearchPath(),
       title: t("breadcrumb:searchSingle"),
@@ -197,7 +197,7 @@ function NewReservationWrapper(props: NewReservationWrapperProps): React.ReactEl
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <NewReservation {...props} />
     </>
   );

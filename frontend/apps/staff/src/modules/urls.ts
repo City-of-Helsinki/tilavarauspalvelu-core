@@ -137,11 +137,11 @@ export function getAccessibilityTermsUrl(): string {
 export function getOpeningHoursUrl(reservationUnitPk: number | number[] | null, errorUrl?: string): string {
   let reservationUnitsParam = "";
   if (Array.isArray(reservationUnitPk)) {
-    const validPks = reservationUnitPk.filter((pk) => pk > 0);
-    if (validPks.length === 0) {
+    const validPkList = reservationUnitPk.filter((pk) => pk > 0);
+    if (validPkList.length === 0) {
       return "";
     }
-    reservationUnitsParam = validPks.join(",");
+    reservationUnitsParam = validPkList.join(",");
   } else if (reservationUnitPk == null || !(reservationUnitPk > 0)) {
     return "";
   } else {

@@ -41,8 +41,8 @@ function selectButtonNameLike(base: string): RegExp {
 }
 
 function Harness({
-  spaces,
-  overrideSpaces,
+  spaces: spaceList,
+  overrideSpaces: overrideSpaceList,
 }: Readonly<{
   spaces: Spaces;
   overrideSpaces?: ReservationUnitEditFormValues["spaces"];
@@ -51,10 +51,10 @@ function Harness({
   const form = useForm<ReservationUnitEditFormValues>({
     defaultValues: {
       ...base,
-      ...(overrideSpaces ? { spaces: overrideSpaces } : {}),
+      ...(overrideSpaceList ? { spaces: overrideSpaceList } : {}),
     },
   });
-  return <BasicSection form={form} spaces={spaces} />;
+  return <BasicSection form={form} spaces={spaceList} />;
 }
 
 describe("BasicSection", () => {

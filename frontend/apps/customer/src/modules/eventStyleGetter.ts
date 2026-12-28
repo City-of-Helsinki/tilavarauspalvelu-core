@@ -5,7 +5,7 @@ type ReservationStateWithInitial = string;
 
 export const eventStyleGetter = (
   { event }: CalendarEvent<ReservationNode>,
-  ownReservations: number[],
+  ownReservationList: number[],
   { draggable = true }: Readonly<{ draggable?: boolean }> = {}
 ): { style: React.CSSProperties; className?: string } => {
   const style = {
@@ -21,7 +21,7 @@ export const eventStyleGetter = (
   const isOwn =
     eventPk != null &&
     !Number.isNaN(eventPk) &&
-    ownReservations?.includes(eventPk) &&
+    ownReservationList?.includes(eventPk) &&
     (event?.state as ReservationStateWithInitial) !== "BUFFER";
 
   const state = isOwn ? "OWN" : (event?.state as ReservationStateWithInitial);

@@ -179,11 +179,11 @@ const NotificationForm = ({
 
   const translateError = (errorMsg?: string) => (errorMsg ? t(`forms:errors.${errorMsg}`) : "");
 
-  const levelOptions = Object.values(BannerNotificationLevel).map((x) => ({
+  const levelOptionList = Object.values(BannerNotificationLevel).map((x) => ({
     value: x,
     label: t(`notification:levelEnum.${x}`),
   }));
-  const targetGroupOptions = Object.values(BannerNotificationTarget).map((x) => ({
+  const targetGroupOptionList = Object.values(BannerNotificationTarget).map((x) => ({
     value: x,
     label: t(`notification:target.${x}`),
   }));
@@ -267,7 +267,7 @@ const NotificationForm = ({
         control={control}
         name="level"
         label={t("notification:form.level")}
-        options={levelOptions}
+        options={levelOptionList}
         placeholder={t("notification:form.selectPlaceholder")}
         error={translateError(errors.level?.message)}
         required
@@ -276,7 +276,7 @@ const NotificationForm = ({
         control={control}
         name="targetGroup"
         label={t("notification:headings.targetGroup")}
-        options={targetGroupOptions}
+        options={targetGroupOptionList}
         placeholder={t("notification:form.selectPlaceholder")}
         error={translateError(errors.targetGroup?.message)}
         required

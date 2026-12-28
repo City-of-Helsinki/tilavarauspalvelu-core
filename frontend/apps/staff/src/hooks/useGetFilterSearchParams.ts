@@ -20,7 +20,7 @@ import { VALID_ALLOCATION_APPLICATION_STATUSES } from "@/modules/const";
 
 export function getFilterSearchParams({
   searchParams,
-  unitOptions = [],
+  unitOptions: unitOptionList = [],
 }: {
   searchParams: ReadonlyURLSearchParams;
   unitOptions?: Array<{ label: string; value: number }>;
@@ -28,7 +28,7 @@ export function getFilterSearchParams({
   // Without a unit param, filter by all units the user has permission to.
   // Some endpoints need this when the user has no permission to some units.
   const unitParam = mapParamToInteger(searchParams.getAll("unit"), 1);
-  const unitFilter = unitParam.length > 0 ? unitParam : unitOptions.map((u) => u.value);
+  const unitFilter = unitParam.length > 0 ? unitParam : unitOptionList.map((u) => u.value);
 
   const applicantTypeParam =
     searchParams.getAll("applicantType").length > 0
@@ -120,18 +120,18 @@ function transformPriorityFilter(values: string[]): Priority[] {
 }
 
 export function useGetFilterSearchParams({
-  unitOptions = [],
+  unitOptions: unitOptionList = [],
 }: Readonly<{ unitOptions?: Array<{ label: string; value: number }> }> = {}) {
   // Process search params from the URL to get filter values used in the application review data loaders
   const searchParams = useSearchParams();
 
-  return getFilterSearchParams({ searchParams, unitOptions });
+  return getFilterSearchParams({ searchParams, unitOptions: unitOptionList });
 }
 
-function transformApplicationStatusList(filters: string[]): ApplicationStatusChoice[] {
-  const vals = filterNonNullable(filters.map((status) => transformApplicationStatus(status)));
-  if (vals.length === 0) {
+function transformApplicationStatusList(filterList: string[]): ApplicationStatusChoice[] {
+  const valList = filterNonNullable(filterList.map((status) => transformApplicationStatus(status)));
+  if (valList.length === 0) {
     return VALID_ALLOCATION_APPLICATION_STATUSES;
   }
-  return vals;
+  return valList;
 }

@@ -23,7 +23,7 @@ const Paragraph = styled.p`
 function Sent({ pk }: SentProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const routes = [
+  const routeList = [
     {
       slug: applicationsPrefix,
       title: t("breadcrumb:applications"),
@@ -39,7 +39,7 @@ function Sent({ pk }: SentProps): React.ReactElement {
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       <div>
         <H1 $marginTop="none">{t("application:sent.heading")}</H1>
         <Paragraph>{t("application:sent.subHeading")}</Paragraph>

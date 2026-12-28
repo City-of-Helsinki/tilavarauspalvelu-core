@@ -40,8 +40,8 @@ type SingleApplicationSectionT = NonNullable<NonNullable<ApplicationT["applicati
 
 function SingleApplicationSection({
   aes,
-  primaryTimes,
-  secondaryTimes,
+  primaryTimes: primaryTimeList,
+  secondaryTimes: secondaryTimeList,
 }: Readonly<{
   aes: SingleApplicationSectionT;
   primaryTimes: Array<Omit<SuitableTimeRangeFormValues, "pk">>;
@@ -49,7 +49,7 @@ function SingleApplicationSection({
 }>) {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
-  const reservationUnits = filterNonNullable(aes.reservationUnitOptions).map(({ reservationUnit }) => {
+  const reservationUnitList = filterNonNullable(aes.reservationUnitOptions).map(({ reservationUnit }) => {
     const name = getTranslation(reservationUnit, "name", lang).trim();
     const unitName = getTranslation(reservationUnit.unit, "name", lang).trim();
     return {
@@ -71,7 +71,7 @@ function SingleApplicationSection({
     minDuration: { seconds: aes.reservationMinDuration },
     maxDuration: { seconds: aes.reservationMaxDuration },
   });
-  const infos = [
+  const infoList = [
     {
       key: "numPersons",
       label: t("application:preview.applicationEvent.numPersons"),
@@ -142,7 +142,7 @@ function SingleApplicationSection({
           <InfoItem>
             <h3 className="info-label">{t("application:preview.applicationEvent.applicationInfo")}</h3>
             <ul>
-              {infos.map(({ key, label, value }) =>
+              {infoList.map(({ key, label, value }) =>
                 value != null ? <InfoListItem key={key} label={label} value={value} /> : null
               )}
             </ul>
@@ -152,7 +152,7 @@ function SingleApplicationSection({
           <InfoItem>
             <h3 className="info-label">{t("application:preview.applicationEvent.appliedSpaces")}</h3>
             <ol>
-              {reservationUnits.map(({ pk, name }) => (
+              {reservationUnitList.map(({ pk, name }) => (
                 <li key={pk}>
                   <RegularText>{name}</RegularText>
                 </li>
@@ -167,7 +167,7 @@ function SingleApplicationSection({
               <Tooltip placement="top">{t("application:preview.applicationEvent.scheduleTooltip")}</Tooltip>
             </h3>
             <div>
-              <Weekdays primary={primaryTimes} secondary={secondaryTimes} />
+              <Weekdays primary={primaryTimeList} secondary={secondaryTimeList} />
             </div>
           </InfoItem>
         </InfoItemContainer>
@@ -180,10 +180,10 @@ const filterPrimary = (n: { priority: Priority }) => n.priority === Priority.Pri
 const filterSecondary = (n: { priority: Priority }) => n.priority === Priority.Secondary;
 
 export function ApplicationSectionList({ application }: Readonly<{ application: ApplicationT }>): React.ReactElement {
-  const sections = filterNonNullable(application.applicationSections);
+  const sectionList = filterNonNullable(application.applicationSections);
   return (
     <>
-      {sections.map((aes) => (
+      {sectionList.map((aes) => (
         <SingleApplicationSection
           key={aes.pk}
           aes={aes}

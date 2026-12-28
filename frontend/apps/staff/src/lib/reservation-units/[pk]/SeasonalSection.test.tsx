@@ -13,12 +13,14 @@ vi.mock("@ui/modules/errors", () => ({
   logError: (...args: unknown[]) => mockLogError(...args),
 }));
 
-function Harness({ overrideSeasons }: Readonly<{ overrideSeasons?: ReservationUnitEditFormValues["seasons"] }>) {
+function Harness({
+  overrideSeasons: overrideSeasonList,
+}: Readonly<{ overrideSeasons?: ReservationUnitEditFormValues["seasons"] }>) {
   const base = convertReservationUnit(undefined);
   const form: UseFormReturn<ReservationUnitEditFormValues> = useForm<ReservationUnitEditFormValues>({
     defaultValues: {
       ...base,
-      ...(overrideSeasons ? { seasons: overrideSeasons } : {}),
+      ...(overrideSeasonList ? { seasons: overrideSeasonList } : {}),
     },
   });
   return <SeasonalSection form={form} />;

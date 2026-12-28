@@ -78,7 +78,7 @@ type FiltersProps = Readonly<{
 }>;
 
 export function Filters({
-  defaultFilters = [],
+  defaultFilters: defaultFilterList = [],
   clearButtonLabel,
   clearButtonAriaLabel,
 }: FiltersProps): React.ReactElement {
@@ -167,7 +167,7 @@ export function Filters({
       <SearchButtonContainer>
         <SearchTags
           translateTag={translateTag(t, options)}
-          defaultTags={defaultFilters}
+          defaultTags={defaultFilterList}
           clearButtonLabel={clearButtonLabel}
           clearButtonAriaLabel={clearButtonAriaLabel}
         />

@@ -54,12 +54,12 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
 
   const img = getMainImage(reservationUnit);
   const imgSrc = getImageSource(img, "medium");
-  const tags = [];
+  const tagList = [];
   if (normalizedOrderStatus != null)
-    tags.push(
+    tagList.push(
       <OrderStatusLabel status={normalizedOrderStatus} testId="reservation-card__order-status" key="order-status" />
     );
-  tags.push(
+  tagList.push(
     <ReservationStatusLabel
       data-testid="reservation-card__status"
       state={reservation.state ?? ReservationStateChoice.Created}
@@ -67,7 +67,7 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
     />
   );
 
-  const infos = [
+  const infoList = [
     {
       key: "price",
       icon: <IconEuroSign aria-label={t("common:price")} aria-hidden="false" />,
@@ -80,9 +80,9 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
     },
   ];
 
-  const buttons = [];
+  const buttonList = [];
   if (type === "upcoming" && isReservationCancellable(reservation)) {
-    buttons.push(
+    buttonList.push(
       <ButtonLikeLink
         href={getReservationPath(reservation.pk, "cancel")}
         data-testid="reservation-card__button--cancel-reservation"
@@ -94,7 +94,7 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
       </ButtonLikeLink>
     );
   }
-  buttons.push(
+  buttonList.push(
     <ButtonLikeLink href={link} data-testid="reservation-card__button--goto-reservation" key="show" width="full">
       {t("common:show")}
       <IconArrowRight />
@@ -102,7 +102,7 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
   );
 
   if (paymentUrl) {
-    buttons.push(
+    buttonList.push(
       <ButtonLikeLink
         variant={ButtonVariant.Primary}
         href={paymentUrl}
@@ -126,9 +126,9 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
       imageSrc={imgSrc}
       link={link}
       testId="reservation-card__container"
-      tags={tags}
-      infos={infos}
-      buttons={buttons}
+      tags={tagList}
+      infos={infoList}
+      buttons={buttonList}
     />
   );
 }

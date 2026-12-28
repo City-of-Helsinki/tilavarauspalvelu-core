@@ -48,10 +48,10 @@ type PopupMenuProps = Readonly<{
   className?: string;
 }>;
 
-export function PopupMenu({ items, style, className }: PopupMenuProps): React.ReactElement {
+export function PopupMenu({ items: itemList, style, className }: PopupMenuProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const disabled = items.every((i) => i.disabled); // returns `true` for an empty array
+  const disabled = itemList.every((i) => i.disabled); // returns `true` for an empty array
 
   return (
     <div style={style} className={className}>
@@ -69,8 +69,8 @@ export function PopupMenu({ items, style, className }: PopupMenuProps): React.Re
         )}
       >
         {(close) => (
-          <Menu $hasDisabledItem={items.some((i) => i.disabled)}>
-            {items.map((i) => (
+          <Menu $hasDisabledItem={itemList.some((i) => i.disabled)}>
+            {itemList.map((i) => (
               <ListButton
                 key={i.name}
                 type="button"

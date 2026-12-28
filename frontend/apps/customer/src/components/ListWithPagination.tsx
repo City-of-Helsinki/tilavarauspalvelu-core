@@ -11,7 +11,7 @@ const HitCountSummary = styled.div`
 `;
 
 function Content({
-  items,
+  items: itemList,
   loadingMore,
   fetchMore,
   showMore,
@@ -24,17 +24,17 @@ function Content({
   const { t } = useTranslation();
 
   const hitCountSummary = t("searchResultList:paginationSummary", {
-    count: items.length,
+    count: itemList.length,
   });
 
   return (
     <Flex data-testid="list-with-pagination__list--container" $alignItems="center">
-      {items}
+      {itemList}
       {loadingMore ? (
         <div>
           <CenterSpinner data-testid="loading-spinner__pagination" />
         </div>
-      ) : items.length > 0 ? (
+      ) : itemList.length > 0 ? (
         <Flex $justifyContent="center">
           <HitCountSummary data-testid="list-with-pagination__pagination--summary">{hitCountSummary}</HitCountSummary>
           {showMore && (
@@ -66,7 +66,7 @@ type ListWithPaginationProps = Readonly<{
 }>;
 
 export function ListWithPagination({
-  items,
+  items: itemList,
   fetchMore,
   isLoading,
   hasMoreData,
@@ -83,15 +83,15 @@ export function ListWithPagination({
   };
 
   const isInProcess = isLoading;
-  const showSorting = sortingComponent != null && items.length > 0;
+  const showSorting = sortingComponent != null && itemList.length > 0;
 
   return (
     <>
       <div data-testid="list-with-pagination__hit-count">
-        {items.length === 0 ? <NoResults>{t("searchResultList:noResults")}</NoResults> : <div />}
+        {itemList.length === 0 ? <NoResults>{t("searchResultList:noResults")}</NoResults> : <div />}
       </div>
       {showSorting && sortingComponent}
-      <Content items={items} fetchMore={handleFetchMore} loadingMore={isInProcess} showMore={hasMoreData} />
+      <Content items={itemList} fetchMore={handleFetchMore} loadingMore={isInProcess} showMore={hasMoreData} />
     </>
   );
 }

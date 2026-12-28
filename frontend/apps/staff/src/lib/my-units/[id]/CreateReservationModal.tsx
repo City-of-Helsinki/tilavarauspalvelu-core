@@ -77,7 +77,7 @@ type CreateReservationModalProps = Readonly<{
 }>;
 
 export function CreateReservationModal({
-  reservationUnitOptions,
+  reservationUnitOptions: reservationUnitOptionList,
   start,
   onClose,
   focusAfterCloseRef,
@@ -85,7 +85,7 @@ export function CreateReservationModal({
   const { t } = useTranslation();
   const { isOpen } = useModal();
   const params = useSearchParams();
-  const reservationUnitPk = toNumber(params.get("reservationUnit")) ?? reservationUnitOptions[0]?.value;
+  const reservationUnitPk = toNumber(params.get("reservationUnit")) ?? reservationUnitOptionList[0]?.value;
 
   const { data, loading } = useReservationUnitQuery({
     variables: { id: createNodeId("ReservationUnitNode", reservationUnitPk ?? 0) },
@@ -149,7 +149,7 @@ export function CreateReservationModal({
     >
       <Dialog.Header id="modal-header" title={t("myUnits:ReservationDialog.title")} />
       <Dialog.Content style={{ paddingTop: "var(--spacing-m)" }}>
-        <SelectFilter name="reservationUnit" sort options={reservationUnitOptions} />
+        <SelectFilter name="reservationUnit" sort options={reservationUnitOptionList} />
         {reservationUnit != null && (
           <ErrorBoundary fallback={<div>{t("errors:unexpectedError")}</div>}>
             <Flex>

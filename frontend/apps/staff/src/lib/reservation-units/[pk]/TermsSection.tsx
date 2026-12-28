@@ -32,7 +32,7 @@ export function TermsSection({
   const hasErrors =
     errors.notesWhenApplyingFi != null || errors.notesWhenApplyingEn != null || errors.notesWhenApplyingSv != null;
 
-  const termsOptions = [
+  const termsOptionList = [
     {
       key: "serviceSpecificTerms",
       options: options.service,
@@ -56,7 +56,7 @@ export function TermsSection({
             name={name}
             key={name}
             clearable
-            options={termsOptions.find((o) => o.key === name)?.options ?? []}
+            options={termsOptionList.find((o) => o.key === name)?.options ?? []}
             label={t(`reservationUnitEditor:label.${name}`)}
             placeholder={t(`reservationUnitEditor:termsPlaceholder`)}
             tooltip={t(`reservationUnitEditor:tooltip.${name}`)}

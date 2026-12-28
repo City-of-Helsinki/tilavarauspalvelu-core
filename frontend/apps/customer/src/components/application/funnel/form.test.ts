@@ -226,7 +226,7 @@ describe("page 1 conversions", () => {
 
   test("convertApplicationPage1 sorts reservation units and falls back to a default section", () => {
     const application = applicationFilledUpTo({ page: "page1", section: { reservationUnitOptionCount: 2 } });
-    const reorderedOptions = application.applicationSections?.[0]?.reservationUnitOptions.map((option, index) => ({
+    const reorderedOptionList = application.applicationSections?.[0]?.reservationUnitOptions.map((option, index) => ({
       ...option,
       preferredOrder: 2 - index,
     }));
@@ -234,7 +234,9 @@ describe("page 1 conversions", () => {
       {
         ...application,
         applicationSections: (application.applicationSections ?? []).map((section, index) =>
-          index === 0 && reorderedOptions != null ? { ...section, reservationUnitOptions: reorderedOptions } : section
+          index === 0 && reorderedOptionList != null
+            ? { ...section, reservationUnitOptions: reorderedOptionList }
+            : section
         ),
       },
       [99],
@@ -321,7 +323,7 @@ describe("page 2 conversions", () => {
   });
 
   describe("page 2 minimum duration", () => {
-    const valuesWith = (suitableTimeRanges: Array<{ beginTime: string; endTime: string; priority: Priority }>) => ({
+    const valuesWith = (suitableTimeRangeList: Array<{ beginTime: string; endTime: string; priority: Priority }>) => ({
       pk: 1,
       applicationSections: [
         {
@@ -332,7 +334,7 @@ describe("page 2 conversions", () => {
           priority: Priority.Primary,
           appliedReservationsPerWeek: 1,
           multipleReservationsPerDayWish: "",
-          suitableTimeRanges: suitableTimeRanges.map((range) => ({ ...range, dayOfTheWeek: Weekday.Monday })),
+          suitableTimeRanges: suitableTimeRangeList.map((range) => ({ ...range, dayOfTheWeek: Weekday.Monday })),
         },
       ],
     });
@@ -356,7 +358,7 @@ describe("page 2 conversions", () => {
 
   describe("page 2 reservations per week", () => {
     // Three reservations of at least 1 h a week.
-    const valuesWith = (suitableTimeRanges: Array<{ day: Weekday; beginTime: string; endTime: string }>) => ({
+    const valuesWith = (suitableTimeRangeList: Array<{ day: Weekday; beginTime: string; endTime: string }>) => ({
       pk: 1,
       applicationSections: [
         {
@@ -367,7 +369,7 @@ describe("page 2 conversions", () => {
           priority: Priority.Primary,
           appliedReservationsPerWeek: 3,
           multipleReservationsPerDayWish: "",
-          suitableTimeRanges: suitableTimeRanges.map(({ day, ...range }) => ({
+          suitableTimeRanges: suitableTimeRangeList.map(({ day, ...range }) => ({
             ...range,
             dayOfTheWeek: day,
             priority: Priority.Primary,
@@ -499,7 +501,7 @@ describe("page 2 conversions", () => {
     });
   });
 
-  const page2WithRanges = (appliedReservationsPerWeek: number, days: Weekday[]) => ({
+  const page2WithRanges = (appliedReservationsPerWeek: number, dayList: Weekday[]) => ({
     pk: 1,
     applicationSections: [
       {
@@ -510,7 +512,7 @@ describe("page 2 conversions", () => {
         priority: Priority.Primary,
         appliedReservationsPerWeek,
         multipleReservationsPerDayWish: "",
-        suitableTimeRanges: days.map((dayOfTheWeek, i) => ({
+        suitableTimeRanges: dayList.map((dayOfTheWeek, i) => ({
           beginTime: `${String(8 + i * 3).padStart(2, "0")}:00`,
           endTime: `${String(10 + i * 3).padStart(2, "0")}:00`,
           dayOfTheWeek,
@@ -527,7 +529,7 @@ describe("page 2 conversions", () => {
 
   const section2 = (
     appliedReservationsPerWeek: number,
-    ranges: Array<[Weekday, string, string, Priority]>,
+    rangeList: Array<[Weekday, string, string, Priority]>,
     minDuration = 3600
   ) => ({
     pk: 1,
@@ -540,7 +542,7 @@ describe("page 2 conversions", () => {
         priority: Priority.Primary,
         appliedReservationsPerWeek,
         multipleReservationsPerDayWish: "",
-        suitableTimeRanges: ranges.map(([dayOfTheWeek, beginTime, endTime, priority]) => ({
+        suitableTimeRanges: rangeList.map(([dayOfTheWeek, beginTime, endTime, priority]) => ({
           beginTime,
           endTime,
           dayOfTheWeek,

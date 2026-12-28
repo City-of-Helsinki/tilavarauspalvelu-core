@@ -60,15 +60,15 @@ function getColConfig(t: TFunction, { isMyUnits }: Readonly<{ isMyUnits?: boolea
 export function UnitsTable({
   sort,
   sortChanged: onSortChanged,
-  units,
+  units: unitList,
   isMyUnits,
   isLoading,
 }: UnitsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const cols = memoize(() => getColConfig(t, { isMyUnits }))();
+  const colList = memoize(() => getColConfig(t, { isMyUnits }))();
 
-  if (units.length === 0) {
+  if (unitList.length === 0) {
     const name = t("unit:emptyFilterPageName");
     return <div>{t("common:noFilteredResults", { name })}</div>;
   }
@@ -76,8 +76,8 @@ export function UnitsTable({
     <CustomTable
       setSort={onSortChanged}
       indexKey="pk"
-      rows={units}
-      cols={cols}
+      rows={unitList}
+      cols={colList}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}
       isLoading={isLoading}

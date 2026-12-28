@@ -62,8 +62,8 @@ export function useReservationUnitList(round: HookVars | undefined): Reservation
       .map(Number)
       .filter((x) => Number.isInteger(x));
     if (round) {
-      const roundRuPks = filterNonNullable(round.reservationUnits?.map((ru) => ru.pk));
-      return pks.filter((pk) => roundRuPks.includes(pk));
+      const roundRuPkList = filterNonNullable(round.reservationUnits?.map((ru) => ru.pk));
+      return pks.filter((pk) => roundRuPkList.includes(pk));
     }
     return pks;
   };

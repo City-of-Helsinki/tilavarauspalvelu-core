@@ -148,8 +148,8 @@ function convertNotify(str: string | null): ReservationNotifications | null {
     return null;
   }
 
-  const allowedNotifications = ["requires_handling", "confirmed", "paid"];
-  if (allowedNotifications.includes(str)) {
+  const allowedNotificationList = ["requires_handling", "confirmed", "paid"];
+  if (allowedNotificationList.includes(str)) {
     return str as ReservationNotifications;
   }
 
@@ -232,7 +232,7 @@ export default function Reservation({
   const hasCheckoutUrl = paymentUrl != null;
   const isWaitingForPayment = reservation.state === ReservationStateChoice.WaitingForPayment;
 
-  const routes = [
+  const routeList = [
     {
       slug: reservationsPrefix,
       title: t("breadcrumb:reservations"),
@@ -250,7 +250,7 @@ export default function Reservation({
 
   return (
     <>
-      <Breadcrumb routes={routes} />
+      <Breadcrumb routes={routeList} />
       {shouldShowStatusNotification(reservation, statusNotification) && (
         <Notification
           type={statusNotification === "requires_handling" ? "info" : "success"}
