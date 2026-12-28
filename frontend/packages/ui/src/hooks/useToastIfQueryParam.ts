@@ -20,19 +20,14 @@ export function useToastIfQueryParam({
   useEffect(() => {
     const removeTimeUpdatedParam: () => Promise<boolean> = () => {
       const { pathname, query } = router;
-      const params = new URLSearchParams(query as Record<string, string>);
-      if (Array.isArray(key)) {
-        for (const k of key) {
-          params.delete(k);
-        }
-      } else {
-        params.delete(key);
-      }
+      const removedKeyList = Array.isArray(key) ? key : [key];
+      // Keep the query as an object. A param can repeat, so its value can be an array.
+      const restQuery = Object.fromEntries(Object.entries(query).filter(([k]) => !removedKeyList.includes(k)));
 
       return router.replace(
         {
           pathname,
-          query: params.toString(),
+          query: restQuery,
         },
         undefined,
         {
