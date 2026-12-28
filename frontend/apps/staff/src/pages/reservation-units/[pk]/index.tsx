@@ -17,16 +17,12 @@ import { formatters as getFormatters } from "ui/src/modules/number-formatters";
 import { Flex } from "ui/src/styled";
 import {
   EquipmentOrderingChoices,
-  ReservationUnitImageType,
   ReservationKind,
   TermsOfUseTypeChoices,
-  useCreateImageMutation,
   useCreateReservationUnitMutation,
-  useDeleteImageMutation,
   useReservationUnitEditorParametersQuery,
   useReservationUnitEditQuery,
   useReservationUnitCreateUnitQuery,
-  useUpdateImageMutation,
   useUpdateReservationUnitMutation,
   UserPermissionChoice,
 } from "@gql/gql-types";
@@ -40,10 +36,11 @@ import { AuthorizationChecker } from "@/components/AuthorizationChecker";
 import { Error404 } from "@/components/Error404";
 import { useEnvContext } from "@/context/EnvContext";
 import { useModal } from "@/context/ModalContext";
+import { useImageMutations } from "@/lib/reservation-units/[pk]/useImageMutations";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { getReservationUnitUrl } from "@/modules/urls";
 import { ReservationUnitEditSchema } from "@/schemas";
-import type { ImageFormType, ReservationUnitEditFormValues } from "@/schemas";
+import type { ReservationUnitEditFormValues } from "@/schemas";
 import {
   convertReservationUnit,
   transformReservationUnit,
@@ -120,67 +117,6 @@ function makeSalesItemOptions(parameters: ReservationUnitEditorParametersQuery |
     }
     return [{ pk: n.pk, label: n.name, taxLevel: n.taxLevel.pk }];
   });
-}
-
-function useImageMutations() {
-  const [createImage] = useCreateImageMutation();
-  const [delImage] = useDeleteImageMutation();
-  const [updateImagetype] = useUpdateImageMutation();
-
-  const reconcileImageChanges = async (resUnitPk: number, images: ImageFormType[]): Promise<boolean> => {
-    // delete deleted images
-    try {
-      const deletePromises = images
-        .filter((image) => image.deleted)
-        .map((image) => delImage({ variables: { pk: image.pk?.toString() ?? "" } }));
-      await Promise.all(deletePromises);
-    } catch {
-      return false;
-    }
-
-    // create images
-    try {
-      const addPromises = images
-        .filter((image) => image.pk == null || image.pk < 0)
-        .map((image) =>
-          createImage({
-            variables: {
-              image: image.bytes,
-              reservationUnit: resUnitPk,
-              imageType: image.imageType ?? ReservationUnitImageType.Other,
-            },
-          })
-        );
-
-      await Promise.all(addPromises);
-    } catch {
-      return false;
-    }
-
-    // change imagetypes
-    try {
-      const changeTypePromises = images
-        .filter((image) => !image.deleted)
-        .filter((image) => image.pk && image.pk > 0)
-        .filter((image) => image.imageType !== image.originalImageType)
-        .map((image) => {
-          return updateImagetype({
-            variables: {
-              pk: image.pk ?? 0,
-              imageType: image.imageType ?? ReservationUnitImageType.Other,
-            },
-          });
-        });
-
-      await Promise.all(changeTypePromises);
-    } catch {
-      return false;
-    }
-
-    return true;
-  };
-
-  return [reconcileImageChanges];
 }
 
 // Button stripe floats on top of the form so add padding
@@ -316,28 +252,23 @@ function ReservationUnitEditor({
       }
       const { images } = formValues;
       // res unit is saved, we can save changes to images
-      const success = await reconcileImageChanges?.(upPk, images);
-      if (success) {
+      const isImagesSaved = await reconcileImageChanges(upPk, images);
+      if (isImagesSaved && !isHaukiExportFailed) {
         const tkey =
           formValues.pk === 0
             ? "reservationUnitEditor:reservationUnitCreatedNotification"
             : "reservationUnitEditor:reservationUnitUpdatedNotification";
-        if (!isHaukiExportFailed) {
-          successToast({ text: t(tkey, { name: getValues("nameFi") }) });
-        }
-        // redirect if new one was created
-        if (formValues.pk === 0 && upPk > 0) {
-          await router.push(getReservationUnitUrl(unitPk, upPk));
-        } else {
-          refetch();
-        }
+        successToast({ text: t(tkey, { name: getValues("nameFi") }) });
+      }
+      // The reservation unit is saved even when its images are not, so a new one still moves to its own page.
+      if (formValues.pk === 0 && upPk > 0) {
+        await router.push(getReservationUnitUrl(unitPk, upPk));
       } else {
-        const msg = t("reservationUnitEditor:imageSaveFailed");
-        throw new Error(msg);
+        refetch();
       }
     } else if (upPk == null) {
-      const msg = t("reservationUnitEditor:saveFailed", { error: "" });
-      throw new Error(msg);
+      // displayError shows the general error for this, because it is not an API error.
+      throw new Error("The saved reservation unit has no pk");
     }
     return upPk;
   };
@@ -625,30 +556,6 @@ export const CREATE_RESERVATION_UNIT = gql`
     createReservationUnit(input: $input) {
       pk
       haukiExportFailed
-    }
-  }
-`;
-
-export const CREATE_IMAGE = gql`
-  mutation CreateImage($image: Upload!, $reservationUnit: Int!, $imageType: ReservationUnitImageType!) {
-    createReservationUnitImage(input: { image: $image, reservationUnit: $reservationUnit, imageType: $imageType }) {
-      pk
-    }
-  }
-`;
-
-export const DELETE_IMAGE = gql`
-  mutation DeleteImage($pk: ID!) {
-    deleteReservationUnitImage(input: { pk: $pk }) {
-      deleted
-    }
-  }
-`;
-
-export const UPDATE_IMAGE_TYPE = gql`
-  mutation UpdateImage($pk: Int!, $imageType: ReservationUnitImageType!) {
-    updateReservationUnitImage(input: { pk: $pk, imageType: $imageType }) {
-      pk
     }
   }
 `;
