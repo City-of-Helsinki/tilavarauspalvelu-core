@@ -55,7 +55,7 @@ vi.mock("ui/src/components/calendar/Calendar", () => ({
     <div data-testid="mock-calendar">
       {props.toolbarComponent?.({})}
       <button type="button" data-testid="mock-navigate" onClick={() => props.onNavigate?.(addDays(new Date(), 90))}>
-        navigate
+        {"navigate"}
       </button>
     </div>
   ),

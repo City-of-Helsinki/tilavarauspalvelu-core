@@ -124,7 +124,7 @@ function WrappedRender({
   return (
     <form noValidate onSubmit={handleSubmit(onSubmitWrapper)}>
       <ReservationUnitList {...props} options={options} control={control} name="reservationUnits" />
-      <button type="submit">Submit</button>
+      <button type="submit">{"Submit"}</button>
     </form>
   );
 }

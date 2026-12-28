@@ -57,7 +57,7 @@ function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number 
     return <CenterSpinner />;
   }
   if (applicationRound == null) {
-    return <div>Error: failed to load application round</div>;
+    return <div>{t("errors:errorFetchingData")}</div>;
   }
 
   return (

@@ -40,7 +40,7 @@ describe("SeasonalSection", () => {
     await openAccordion();
 
     expect(screen.getAllByText(/translation:dayLong\./).length).toBe(7);
-    expect(screen.getAllByPlaceholderText("tt:mm")).toHaveLength(14);
+    expect(screen.getAllByPlaceholderText("common:timePlaceholder")).toHaveLength(14);
     expect(screen.getAllByRole("button", { name: "reservationUnitEditor:addSeasonalTime" })).toHaveLength(7);
   });
 
@@ -59,12 +59,12 @@ describe("SeasonalSection", () => {
     expect(firstClosedCheckbox).toBeDefined();
     if (!firstClosedCheckbox) throw new Error("expected a checkbox");
 
-    const inputsBefore = screen.getAllByPlaceholderText("tt:mm");
+    const inputsBefore = screen.getAllByPlaceholderText("common:timePlaceholder");
     expect(inputsBefore[0]).not.toBeDisabled();
 
     await user.click(firstClosedCheckbox);
 
-    const inputsAfter = screen.getAllByPlaceholderText("tt:mm");
+    const inputsAfter = screen.getAllByPlaceholderText("common:timePlaceholder");
     expect(inputsAfter[0]).toBeDisabled();
     expect(inputsAfter[1]).toBeDisabled();
   });
@@ -80,7 +80,7 @@ describe("SeasonalSection", () => {
 
     await user.click(addButtonForMonday);
 
-    expect(screen.getAllByPlaceholderText("tt:mm")).toHaveLength(16);
+    expect(screen.getAllByPlaceholderText("common:timePlaceholder")).toHaveLength(16);
     expect(screen.getAllByRole("button", { name: "reservationUnitEditor:addSeasonalTime" })).toHaveLength(6);
     const [removeButtonForMonday] = screen.getAllByRole("button", {
       name: "reservationUnitEditor:removeSeasonalTime",
@@ -90,7 +90,7 @@ describe("SeasonalSection", () => {
 
     await user.click(removeButtonForMonday);
 
-    expect(screen.getAllByPlaceholderText("tt:mm")).toHaveLength(14);
+    expect(screen.getAllByPlaceholderText("common:timePlaceholder")).toHaveLength(14);
     expect(screen.getAllByRole("button", { name: "reservationUnitEditor:addSeasonalTime" })).toHaveLength(7);
   }, 20_000);
 
@@ -108,6 +108,6 @@ describe("SeasonalSection", () => {
 
     const [firstClosedCheckboxAfterClear] = screen.getAllByRole("checkbox");
     expect(firstClosedCheckboxAfterClear).not.toBeChecked();
-    expect(screen.getAllByPlaceholderText("tt:mm")).toHaveLength(14);
+    expect(screen.getAllByPlaceholderText("common:timePlaceholder")).toHaveLength(14);
   }, 10_000);
 });

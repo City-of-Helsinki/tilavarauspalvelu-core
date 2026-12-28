@@ -22,7 +22,7 @@ describe("ViewApplication", () => {
   });
   test("should have children", () => {
     const view = customRender({
-      children: <div>Foobar</div>,
+      children: <div>{"Foobar"}</div>,
     });
     expect(view.queryByText("Foobar")).toBeInTheDocument();
   });

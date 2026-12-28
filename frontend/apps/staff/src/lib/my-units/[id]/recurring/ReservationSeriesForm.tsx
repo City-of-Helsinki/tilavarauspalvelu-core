@@ -51,6 +51,7 @@ type ReservationSeriesFormWrapperProps = Readonly<{
 /// Wrap the form with a separate reservationUnit selector
 /// the schema validator requires us to know the start interval from reservationUnit
 function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: ReservationSeriesFormWrapperProps) {
+  const { t } = useTranslation();
   const params = useSearchParams();
   const reservationUnitPk = toNumber(params.get("reservationUnit"));
   const isValid = reservationUnitPk != null && reservationUnitPk > 0;
@@ -60,7 +61,7 @@ function ReservationSeriesFormWrapper({ reservationUnitOptions, unitPk }: Reserv
   });
 
   if (reservationUnitOptions.length === 0) {
-    return <Notification type="alert">No reservation units found</Notification>;
+    return <Notification type="alert">{t("unit:noReservationUnits")}</Notification>;
   }
 
   const reservationUnit = queryData?.reservationUnit ?? null;

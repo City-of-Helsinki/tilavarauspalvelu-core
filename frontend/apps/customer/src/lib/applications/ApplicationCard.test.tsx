@@ -20,7 +20,10 @@ vi.mock("@/modules/urls", () => ({
 
 vi.mock("ui/src/components/statuses", () => ({
   ApplicationStatusLabel: ({ status }: { status: ApplicationStatusChoice }) => (
-    <span>ApplicationStatusLabel: {status}</span>
+    <span>
+      {"ApplicationStatusLabel: "}
+      {status}
+    </span>
   ),
 }));
 
@@ -30,7 +33,7 @@ vi.mock("ui/src/components/ConfirmationDialog", () => ({
       <div>
         {heading}
         <button type="button" onClick={onAccept}>
-          accept
+          {"accept"}
         </button>
       </div>
     ) : null,

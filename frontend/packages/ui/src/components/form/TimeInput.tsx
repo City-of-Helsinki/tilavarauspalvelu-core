@@ -1,6 +1,7 @@
 import React, { forwardRef } from "react";
 import type { Ref } from "react";
 import { IconAlertCircleFill } from "hds-react";
+import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { breakpoints } from "../../modules/const";
 
@@ -82,6 +83,7 @@ export const TimeInput = forwardRef(function TimeInput(
   { error, label, className, style, onChange, onKeyDown, ...props }: TimeInputProps,
   ref: Ref<HTMLInputElement>
 ) {
+  const { t } = useTranslation();
   // block if the input is not a number or :
   // allow overwriting selection
   // automatic adding of : if the user types 3 numbers
@@ -156,7 +158,7 @@ export const TimeInput = forwardRef(function TimeInput(
         // use numeric keyboard on mobile
         inputMode="numeric"
         pattern="[0-9]:*"
-        placeholder="tt:mm"
+        placeholder={t("common:timePlaceholder")}
         ref={ref}
         // setting size={X} breaks css styling... because of course it does
         onKeyDown={handleKeyDown}

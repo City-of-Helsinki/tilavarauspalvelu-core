@@ -24,7 +24,7 @@ export function Footer({ feedbackUrl }: Readonly<{ feedbackUrl: string }>) {
   const locale = i18n.language === "fi" ? "" : `/${i18n.language}`;
   const languageUrl = getFeedbackUrl(feedbackUrl, i18n);
   return (
-    <Wrapper korosType="basic" theme="light" title="Varaamo">
+    <Wrapper korosType="basic" theme="light" title={t("common:applicationName")}>
       <HDSFooter.Navigation>
         <HDSFooter.Link
           href={`${locale}/terms/service`}

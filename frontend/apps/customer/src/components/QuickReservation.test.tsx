@@ -70,7 +70,7 @@ function QuickReservationWrapper({
   return (
     <QuickReservation
       reservationUnit={createMockReservationUnit()}
-      subventionSuffix={<span>Subvention</span>}
+      subventionSuffix={<span>{"Subvention"}</span>}
       reservationForm={form}
       durationOptions={[{ label: "60 min", value: 60 }]}
       startingTimeOptions={
@@ -84,7 +84,7 @@ function QuickReservationWrapper({
       focusSlot={resolvedFocusSlot}
       nextAvailableTime={null}
       submitReservation={vi.fn()}
-      LoginAndSubmit={<button type="submit">Submit</button>}
+      LoginAndSubmit={<button type="submit">{"Submit"}</button>}
     />
   );
 }

@@ -18,7 +18,7 @@ function NumberInputForm({ isInteger, min, defaultValue = null }: NumberInputFor
       {/* The value that the form gets */}
       <output aria-label="Form value">{JSON.stringify(amount)}</output>
       <button type="button" onClick={() => reset({ amount: 20.5 })}>
-        Reset
+        {"Reset"}
       </button>
     </>
   );

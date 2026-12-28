@@ -108,7 +108,7 @@ function SelectionProbe({ grid }: Readonly<{ grid: WeekdayInterval }>): React.Re
   return (
     <>
       <button type="button" onClick={() => setSelection(grid)}>
-        drag the grid
+        {"drag the grid"}
       </button>
       <span data-testid="selection">
         {selection == null ? "none" : `${selection.weekday} ${selection.beginMinutes} ${selection.endMinutes}`}

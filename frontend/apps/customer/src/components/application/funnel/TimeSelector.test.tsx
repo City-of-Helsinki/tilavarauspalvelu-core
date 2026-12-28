@@ -102,7 +102,7 @@ function WrapTimeSelector({
           sectionOpeningHours={sectionOpeningHours}
           allSectionsOpeningHours={sectionsOpeningHours}
         />
-        <button type="submit">submit</button>
+        <button type="submit">{"submit"}</button>
         <ToastContainer />
         {validate && (
           <>
@@ -112,7 +112,7 @@ function WrapTimeSelector({
               getSectionId={(i) => `timeSelector-${i}`}
             />
             <button type="button" onClick={() => void form.trigger()}>
-              validate
+              {"validate"}
             </button>
           </>
         )}

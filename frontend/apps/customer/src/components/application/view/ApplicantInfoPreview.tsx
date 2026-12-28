@@ -82,7 +82,7 @@ export function ApplicantInfoPreview({ application, isSportsForm }: ApplicantInf
         </ApplicationInfoContainer>
       )}
       <ApplicationInfoContainer $hasDividerAbove={isOrganisation}>
-        {application.applicantType == null && <div style={{ gridColumn: "1 / -1" }}>ERROR: applicantType is null</div>}
+        {application.applicantType == null && <div style={{ gridColumn: "1 / -1" }}>{t("errors:general_error")}</div>}
         <LabelValue label={t("application:preview.contactPerson")} value={applicant.name} />
         <LabelValue label={t("application:preview.contactInfo")} value={applicant.contact} />
         {applicant.address && <LabelValue label={t("application:preview.address")} value={applicant.address} />}

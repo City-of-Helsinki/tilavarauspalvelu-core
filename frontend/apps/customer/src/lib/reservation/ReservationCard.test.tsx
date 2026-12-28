@@ -17,8 +17,13 @@ vi.mock("@/modules/urls", () => ({
 }));
 
 vi.mock("ui/src/components/statuses", () => ({
-  ReservationStatusLabel: ({ state }: { state: ReservationStateChoice }) => <span>ReservationStatus: {state}</span>,
-  OrderStatusLabel: () => <span>OrderStatus</span>,
+  ReservationStatusLabel: ({ state }: { state: ReservationStateChoice }) => (
+    <span>
+      {"ReservationStatus: "}
+      {state}
+    </span>
+  ),
+  OrderStatusLabel: () => <span>{"OrderStatus"}</span>,
 }));
 
 function createMockReservation(overrides: Partial<ReservationCardFragment> = {}): ReservationCardFragment {

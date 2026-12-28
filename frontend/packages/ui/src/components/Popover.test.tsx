@@ -14,18 +14,18 @@ function renderPopover({ onParentClick = vi.fn() }: { onParentClick?: () => void
           <Popover
             renderTrigger={(props) => (
               <button type="button" {...props}>
-                Open
+                {"Open"}
               </button>
             )}
           >
             {(close) => (
               <button type="button" onClick={close}>
-                Inside
+                {"Inside"}
               </button>
             )}
           </Popover>
         </div>
-        <button type="button">Outside</button>
+        <button type="button">{"Outside"}</button>
       </div>
     </StrictMode>
   );

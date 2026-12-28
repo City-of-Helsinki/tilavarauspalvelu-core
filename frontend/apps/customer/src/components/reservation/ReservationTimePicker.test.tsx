@@ -94,7 +94,7 @@ vi.mock("ui/src/components/calendar/Calendar", () => ({
           })
         }
       >
-        select
+        {"select"}
       </button>
       <button
         type="button"
@@ -103,13 +103,13 @@ vi.mock("ui/src/components/calendar/Calendar", () => ({
           props.onEventDrop?.({ start: new Date("2024-01-01T10:00:00"), end: new Date("2024-01-01T11:00:00") })
         }
       >
-        drop
+        {"drop"}
       </button>
       <button type="button" data-testid="rtp-navigate" onClick={() => props.onNavigate?.(new Date("2024-02-15"))}>
-        navigate
+        {"navigate"}
       </button>
       <button type="button" data-testid="rtp-view-month" onClick={() => props.onView?.("month")}>
-        view-month
+        {"view-month"}
       </button>
     </div>
   ),
@@ -264,7 +264,7 @@ describe("ReservationTimePicker", () => {
       expect.objectContaining({ submitButton: undefined })
     );
 
-    const loginButton = <button type="button">login</button>;
+    const loginButton = <button type="button">{"login"}</button>;
     rerender(<Wrapper loginAndSubmitButton={loginButton} />);
     expect(mockReservationCalendarControls).toHaveBeenLastCalledWith(
       expect.objectContaining({ submitButton: loginButton })
