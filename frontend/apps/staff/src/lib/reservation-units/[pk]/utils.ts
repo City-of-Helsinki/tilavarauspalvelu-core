@@ -5,7 +5,7 @@ export const getTranslatedTooltipTex = (t: TFunction, fieldName: string) => {
   if (fieldName === "reservationCancelledInstructionsFi") {
     return t("reservationUnitEditor:tooltip.reservationCancelledInstructionsFi");
   }
-  if (fieldName === "reservationConfirmedInstructionsFi") {
+  if (fieldName === "reservationPendingInstructionsFi") {
     return t("reservationUnitEditor:tooltip.reservationPendingInstructionsFi");
   }
   if (fieldName === "reservationConfirmedInstructionsFi") {
