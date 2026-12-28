@@ -1,4 +1,9 @@
-from tilavarauspalvelu.enums import AccessType, AccessTypeWithMultivalued, OrderStatus, OrderStatusWithFree
+import pytest
+
+from tilavarauspalvelu.enums import AccessType, AccessTypeWithMultivalued, OrderStatus, OrderStatusWithFree, PriceUnit
+from tilavarauspalvelu.exceptions import UnhandledChoiceError
+
+from tests.helpers import exact
 
 
 def test_order_status_and_order_status_with_free_match() -> None:
@@ -23,3 +28,9 @@ def test_access_type_and_access_type_with_multivalued_match() -> None:
     access_types_with_multivalued.remove(AccessTypeWithMultivalued.MULTIVALUED)
 
     assert access_types == access_types_with_multivalued
+
+
+def test_price_unit__in_minutes__fixed() -> None:
+    msg = "Price unit FIXED cannot be represented in minutes."
+    with pytest.raises(UnhandledChoiceError, match=exact(msg)):
+        _ = PriceUnit.FIXED.in_minutes

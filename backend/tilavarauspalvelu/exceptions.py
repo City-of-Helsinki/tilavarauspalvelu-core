@@ -45,6 +45,10 @@ class HaukiConfigurationError(ExternalServiceError):
     """Hauki API settings are not configured correctly"""
 
 
+class InvalidPriceError(Exception):
+    """Error when a value that is not a number is formatted as a price"""
+
+
 class MissingValueError(Exception):
     """Error when a value is missing, although earlier code ensures that it exists"""
 
@@ -79,3 +83,7 @@ class TimeSpanElementError(Exception):
 
 class TPRekImportError(Exception):
     """Error when importing TPRek data"""
+
+
+class UnhandledChoiceError(Exception):
+    """Error when the code does not handle a value of a choice or an enum"""

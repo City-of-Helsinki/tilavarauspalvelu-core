@@ -19,7 +19,7 @@ from tilavarauspalvelu.enums import (
     TimezoneProperty,
     TimezoneRuleProperty,
 )
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import MissingValueError, UnhandledChoiceError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.helpers import (
     create_mock_verkkokauppa_order,
@@ -263,7 +263,7 @@ class ReservationActions:
             return required_fields
 
         msg = f"Unknown reservation form type: {reservation_form}"
-        raise ValueError(msg)
+        raise UnhandledChoiceError(msg)
 
     def create_payment_order_paid_immediately(self, payment_type: PaymentType) -> PaymentOrder:
         if payment_type == PaymentType.ON_SITE:

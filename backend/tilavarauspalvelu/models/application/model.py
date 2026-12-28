@@ -16,6 +16,7 @@ from tilavarauspalvelu.enums import (
     ReservationStateChoice,
     ReserveeType,
 )
+from tilavarauspalvelu.exceptions import UnhandledChoiceError
 from utils.auditlog_util import AuditLogger
 from utils.db import Now, SubquerySum
 from utils.fields.model import TextChoicesField
@@ -212,8 +213,8 @@ class Application(SerializableModelMixin, models.Model):
                 return ApplicationStatusChoice.RESULTS_SENT
 
             case _:
-                msg = f"Unknown application round status: {self.status}"
-                raise ValueError(msg)
+                msg = f"Unknown application round status: {self.application_round.status}"
+                raise UnhandledChoiceError(msg)
 
     @lookup_property
     def all_sections_allocated() -> bool:
