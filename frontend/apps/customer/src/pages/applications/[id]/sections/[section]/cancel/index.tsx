@@ -25,9 +25,9 @@ import { ApplicationSectionCancelDocument, useCancelApplicationSectionMutation }
 import type { ApplicationSectionCancelQuery, ApplicationSectionCancelQueryVariables } from "@gql/gql-types";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { CancellationForm } from "@/components/CancellationForm";
-import type { CancelFormValues } from "@/components/CancellationForm";
 import { createApolloClient } from "@/modules/apolloClient";
 import { isReservationCancellable } from "@/modules/reservation";
+import type { CancelFormValues } from "@/modules/schemas/cancellation";
 import { getApplicationPath } from "@/modules/urls";
 import { ReservationPageWrapper } from "@/styled/reservation";
 
