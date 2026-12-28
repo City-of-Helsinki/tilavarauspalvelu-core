@@ -43,7 +43,7 @@ export function ReservationUnitCalendarSection({
           title: getTranslation(reservationUnit, "name", lang),
         })}
       </H4>
-      <ReservationQuotaReached {...refreshedQuotaReservationUnit} />
+      <ReservationQuotaReached reservationUnit={refreshedQuotaReservationUnit} />
       <ReservationTimePicker
         reservationUnit={reservationUnit}
         reservationForm={reservationForm}
@@ -81,13 +81,15 @@ export const RESERVATION_QUOTA_REACHED_QUERY = gql`
   }
 `;
 
-function ReservationQuotaReached(props: Readonly<ReservationQuotaReachedFragment>): React.ReactElement | null {
+function ReservationQuotaReached({
+  reservationUnit,
+}: Readonly<{ reservationUnit: ReservationQuotaReachedFragment }>): React.ReactElement | null {
   const { t } = useTranslation("reservationCalendar", {
     keyPrefix: "reservationQuota",
   });
 
-  const quotaReached = isReservationQuotaReached(props);
-  const { maxReservationsPerUser, numActiveUserReservations } = props;
+  const quotaReached = isReservationQuotaReached(reservationUnit);
+  const { maxReservationsPerUser, numActiveUserReservations } = reservationUnit;
   const shouldHide = maxReservationsPerUser == null || numActiveUserReservations === 0;
   if (shouldHide) {
     return null;

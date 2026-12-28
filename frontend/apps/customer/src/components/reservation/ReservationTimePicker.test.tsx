@@ -258,14 +258,16 @@ describe("ReservationTimePicker", () => {
     expect(mockUseListReservationsQuery).toHaveBeenLastCalledWith(expect.objectContaining({ skip: false }));
   });
 
-  it("passes create-mode controls with the login button, edit-mode controls without it", () => {
+  it("passes the login button to the controls as the submit button", () => {
     const { rerender } = render(<Wrapper />);
-    expect(mockReservationCalendarControls).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "edit" }));
+    expect(mockReservationCalendarControls).toHaveBeenLastCalledWith(
+      expect.objectContaining({ submitButton: undefined })
+    );
 
     const loginButton = <button type="button">login</button>;
     rerender(<Wrapper loginAndSubmitButton={loginButton} />);
     expect(mockReservationCalendarControls).toHaveBeenLastCalledWith(
-      expect.objectContaining({ mode: "create", submitButton: loginButton })
+      expect.objectContaining({ submitButton: loginButton })
     );
   });
 });

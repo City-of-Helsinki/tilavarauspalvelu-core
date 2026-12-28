@@ -5,7 +5,7 @@ import styled, { css } from "styled-components";
 import { anchorStyles, focusStyles, fontMedium, visitedStyles, Flex } from "../styled";
 
 type IconButtonProps = Readonly<
-  HTMLAttributes<HTMLButtonElement> & {
+  HTMLAttributes<HTMLElement> & {
     // the button label text
     label: string;
     // a HDS-icon element (use `null` if no icon is desired)
@@ -103,11 +103,15 @@ const LinkElement = ({
   </Container>
 );
 
-type LinkWrapperProps = Readonly<{
-  label: string;
-  icon: React.ReactNode;
-  href: string;
-}>;
+type LinkWrapperProps = Readonly<
+  HTMLAttributes<HTMLElement> & {
+    label: string;
+    icon: React.ReactNode;
+    href: string;
+    target?: string;
+    rel?: string;
+  }
+>;
 
 function LinkWrapper({ label, icon, href, ...rest }: LinkWrapperProps) {
   const isExternal = href.startsWith("http");
@@ -149,14 +153,16 @@ function IconButtonImpl({
     );
   }
 
-  const linkOptions = {
-    href,
-    target: openInNewTab ? "_blank" : undefined,
-    rel: openInNewTab ? "noopener noreferrer" : undefined,
-    ...rest,
-  };
-
-  return <LinkWrapper {...rest} {...linkOptions} href={href} label={label} icon={icon} />;
+  return (
+    <LinkWrapper
+      target={openInNewTab ? "_blank" : undefined}
+      rel={openInNewTab ? "noopener noreferrer" : undefined}
+      {...rest}
+      href={href}
+      label={label}
+      icon={icon}
+    />
+  );
 }
 
 /**

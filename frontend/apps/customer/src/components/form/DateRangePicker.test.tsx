@@ -5,15 +5,23 @@ import { vi, test, expect, describe } from "vitest";
 import { DateRangePicker } from "./DateRangePicker";
 import type { DateRangePickerProps } from "./DateRangePicker";
 
-const defaultProps: DateRangePickerProps = {
-  endDate: "",
-  onChangeEndDate: vi.fn(),
-  onChangeStartDate: vi.fn(),
-  startDate: "",
-};
-
-const renderComponent = (props?: Partial<DateRangePickerProps>) =>
-  render(<DateRangePicker {...defaultProps} {...props} />);
+function renderComponent({
+  startDate = "",
+  endDate = "",
+  onChangeStartDate = vi.fn(),
+  onChangeEndDate = vi.fn(),
+  errors,
+}: Partial<DateRangePickerProps> = {}) {
+  return render(
+    <DateRangePicker
+      startDate={startDate}
+      endDate={endDate}
+      onChangeStartDate={onChangeStartDate}
+      onChangeEndDate={onChangeEndDate}
+      errors={errors}
+    />
+  );
+}
 
 describe("DateRangePicker", () => {
   test("should pass the typed date to the parent", async () => {

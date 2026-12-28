@@ -122,32 +122,31 @@ export const Carousel = forwardRef(function Carousel(
           <IconAngleRight size={IconSize.Medium} aria-hidden="true" />
         </SmallArrowButton>
       )}
-      renderBottomCenterControls={({ currentSlide, goToSlide }) => (
-        <CustomBottomControls>
-          <ul>
-            {children.map((child, idx) => (
-              <li
-                key={`carousel-control-${formatReactNode(child)}`}
-                className={currentSlide === idx ? "active" : undefined}
-              >
-                <button type="button" aria-label={`${controlAriaLabel} #${idx + 1}`} onClick={() => goToSlide(idx)}>
-                  <svg width="12" height="12">
-                    <circle cx="5" cy="5" r="5" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </CustomBottomControls>
-      )}
+      renderBottomCenterControls={({ currentSlide, goToSlide }) =>
+        hideCenterControls ? null : (
+          <CustomBottomControls>
+            <ul>
+              {children.map((child, idx) => (
+                <li
+                  key={`carousel-control-${formatReactNode(child)}`}
+                  className={currentSlide === idx ? "active" : undefined}
+                >
+                  <button type="button" aria-label={`${controlAriaLabel} #${idx + 1}`} onClick={() => goToSlide(idx)}>
+                    <svg width="12" height="12">
+                      <circle cx="5" cy="5" r="5" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </CustomBottomControls>
+        )
+      }
       wrapAround={wrapAround}
       slidesToShow={slidesToShow}
       slidesToScroll={slidesToScroll}
       cellSpacing={cellSpacing}
       withoutControls={children?.length <= slidesToShow}
-      {...(hideCenterControls && {
-        renderBottomCenterControls: () => null,
-      })}
       dragging={children?.length > slidesToShow}
       {...rest}
     >

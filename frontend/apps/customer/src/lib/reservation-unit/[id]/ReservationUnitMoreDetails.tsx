@@ -63,7 +63,7 @@ export function ReservationUnitMoreDetails({
         <Accordion headingLevel={2} heading={t("reservationUnit:recurringHeading")} closeButton={false}>
           <p>{t("reservationUnit:recurringBody")}</p>
           {applicationRoundTimeSlots.map((day) => (
-            <ApplicationRoundScheduleDay key={day.weekday} {...day} />
+            <ApplicationRoundScheduleDay key={day.weekday} day={day} />
           ))}
         </Accordion>
       )}
@@ -147,10 +147,10 @@ function formatTimeSlot(slot: TimeSlotType): string {
 }
 
 // Returns an element for a weekday in the application round timetable, with up to two timespans
-function ApplicationRoundScheduleDay(props: Readonly<ApplicationRoundTimeSlotFieldsFragment>) {
+function ApplicationRoundScheduleDay({ day }: Readonly<{ day: ApplicationRoundTimeSlotFieldsFragment }>) {
   const { t } = useTranslation();
-  const { weekday, isClosed } = props;
-  const reservableTimes = filterNonNullable(props.reservableTimes);
+  const { weekday, isClosed } = day;
+  const reservableTimes = filterNonNullable(day.reservableTimes);
   return (
     <StyledApplicationRoundScheduleDay>
       <span data-testid="application-round-time-slot__weekday">{t(`common:weekdayLongEnum.${weekday}`)}</span>{" "}

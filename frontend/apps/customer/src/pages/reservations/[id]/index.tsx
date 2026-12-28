@@ -355,7 +355,7 @@ export default function Reservation({
               </ButtonLikeLink>
             )}
           </Actions>
-          <NotModifiableReason {...reservation} />
+          <NotModifiableReason reservation={reservation} />
         </div>
         <Flex>
           {shouldShowPaymentNotification(reservation) && (

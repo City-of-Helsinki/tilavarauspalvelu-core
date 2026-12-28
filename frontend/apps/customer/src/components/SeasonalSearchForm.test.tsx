@@ -52,16 +52,12 @@ function constructOptions({
   } as const;
 }
 
-function constructProps({
+function customRender({
   options = constructOptions(),
-}: {
-  options?: SeasonalSearchFormProps["options"];
-} = {}): SeasonalSearchFormProps {
-  return {
-    handleSearch: vi.fn(),
-    options,
-    isLoading: false,
-  } as const;
+  handleSearch = vi.fn(),
+  isLoading = false,
+}: Partial<SeasonalSearchFormProps> = {}) {
+  return render(<SeasonalSearchForm options={options} handleSearch={handleSearch} isLoading={isLoading} />);
 }
 
 beforeEach(() => {
@@ -74,7 +70,7 @@ afterEach(() => {
 
 describe("SeasonalSearchForm", () => {
   test("should render empty search form", () => {
-    const view = render(<SeasonalSearchForm {...constructProps()} />);
+    const view = customRender();
     const searchBtn = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
@@ -83,7 +79,7 @@ describe("SeasonalSearchForm", () => {
   });
 
   test("should be disabled while loading", () => {
-    const view = render(<SeasonalSearchForm {...constructProps()} isLoading />);
+    const view = customRender({ isLoading: true });
     const searchBtn = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
@@ -93,7 +89,7 @@ describe("SeasonalSearchForm", () => {
   test("should search (update query params) on submit", async () => {
     const handleSearch = vi.fn();
     const options = constructOptions();
-    const view = render(<SeasonalSearchForm {...constructProps({ options })} handleSearch={handleSearch} />);
+    const view = customRender({ options, handleSearch });
     const user = userEvent.setup();
     const selected = options.intendedUses[0] ?? { label: "", value: 0 };
     await selectOption(view, "searchForm:labels.intendedUses", selected.label);
@@ -111,7 +107,7 @@ describe("SeasonalSearchForm", () => {
     ({ key }) => {
       const options = { ...constructOptions() };
       options[key] = [];
-      const view = render(<SeasonalSearchForm {...constructProps({ options })} />);
+      const view = customRender({ options });
       // const view = render(<SeasonalSearchForm {...props} options={options} />);
       const btn = view.getByLabelText(`searchForm:labels.${key}`, {
         selector: "button",
@@ -128,7 +124,7 @@ describe("SeasonalSearchForm", () => {
     const params = new URLSearchParams();
     params.set("intendedUses", selected.value.toString());
     mockedSearchParams.mockReturnValue(params);
-    const view = render(<SeasonalSearchForm {...constructProps({ options })} />);
+    const view = customRender({ options });
     const label = "searchForm:labels.intendedUses";
     const btn = view.getByLabelText(label, {
       selector: "button",
@@ -139,7 +135,7 @@ describe("SeasonalSearchForm", () => {
   test("allow input text search but dont search automatically", async () => {
     const user = userEvent.setup();
     const handleSearch = vi.fn();
-    const view = render(<SeasonalSearchForm {...constructProps()} handleSearch={handleSearch} />);
+    const view = customRender({ handleSearch });
     const searchLabel = "searchForm:labels.textSearch";
     const searchValue = "foobar";
     expect(view.getByLabelText(searchLabel)).toBeInTheDocument();
@@ -156,7 +152,7 @@ describe("SeasonalSearchForm", () => {
   test("allow select reservation unit type but dont search automatically", async () => {
     const user = userEvent.setup();
     const handleSearch = vi.fn();
-    const view = render(<SeasonalSearchForm {...constructProps()} handleSearch={handleSearch} />);
+    const view = customRender({ handleSearch });
     const listboxLabel = "searchForm:labels.reservationUnitTypes";
     const optionLabel = "reservationUnitTypes 1";
     await selectOption(view, listboxLabel, optionLabel);
@@ -178,7 +174,7 @@ describe("SeasonalSearchForm", () => {
     mockedSearchParams.mockReturnValue(new URLSearchParams({ personsAllowed: value }));
     const user = userEvent.setup();
     const handleSearch = vi.fn();
-    const view = render(<SeasonalSearchForm {...constructProps()} handleSearch={handleSearch} />);
+    const view = customRender({ handleSearch });
     await user.click(view.getByRole("button", { name: "searchForm:searchButton" }));
     expect(handleSearch).not.toHaveBeenCalled();
     expect(await view.findByText(error)).toBeInTheDocument();
@@ -188,7 +184,7 @@ describe("SeasonalSearchForm", () => {
     mockedSearchParams.mockReturnValue(new URLSearchParams({ personsAllowed: "12" }));
     const user = userEvent.setup();
     const handleSearch = vi.fn();
-    const view = render(<SeasonalSearchForm {...constructProps()} handleSearch={handleSearch} />);
+    const view = customRender({ handleSearch });
     await user.click(view.getByRole("button", { name: "searchForm:searchButton" }));
     expect(handleSearch).toHaveBeenCalledWith(expect.objectContaining({ personsAllowed: 12 }));
   });
@@ -198,8 +194,7 @@ describe("SeasonalSearchForm", () => {
 describe("Tags should modify search params", () => {
   test("no tags should be visible by default", () => {
     const handleSearch = vi.fn();
-    const props = constructProps();
-    const view = render(<SeasonalSearchForm {...props} handleSearch={handleSearch} />);
+    const view = customRender({ handleSearch });
     const tags = view.getByTestId("search-form__filter--tags");
     expect(tags).toBeInTheDocument();
     expect(tags.children).toHaveLength(0);
@@ -212,7 +207,7 @@ describe("Tags should modify search params", () => {
     const selected = options.intendedUses[0] ?? { label: "", value: 0 };
     params.set("intendedUses", selected.value.toString());
     mockedSearchParams.mockReturnValue(params);
-    const view = render(<SeasonalSearchForm {...constructProps({ options })} handleSearch={handleSearch} />);
+    const view = customRender({ options, handleSearch });
     const tags = view.getByTestId("search-form__filter--tags");
     expect(tags).toBeInTheDocument();
     // check that we have one tag + the clear all button
@@ -236,7 +231,7 @@ describe("Tags should modify search params", () => {
       params.append(key, selected1.value.toString());
       params.append(key, selected2.value.toString());
       mockedSearchParams.mockReturnValue(params);
-      const view = render(<SeasonalSearchForm {...constructProps({ options })} handleSearch={handleSearch} />);
+      const view = customRender({ options, handleSearch });
       const tags = view.getByTestId("search-form__filter--tags");
       expect(tags).toBeInTheDocument();
       // check that we have one tag + the clear all button
@@ -258,7 +253,7 @@ describe("Tags should modify search params", () => {
     params.append("intendedUses", selected1.value.toString());
     params.append("reservationUnitTypes", selected2.value.toString());
     mockedSearchParams.mockReturnValue(params);
-    const view = render(<SeasonalSearchForm {...constructProps({ options })} handleSearch={handleSearch} />);
+    const view = customRender({ options, handleSearch });
     const tags = view.getByTestId("search-form__filter--tags");
     expect(tags).toBeInTheDocument();
     // check that we have one tag + the clear all button
@@ -281,7 +276,7 @@ describe("Tags should modify search params", () => {
     params.append("intendedUses", selected.value.toString());
     params.append("intendedUses", selected2.value.toString());
     mockedSearchParams.mockReturnValue(params);
-    const view = render(<SeasonalSearchForm {...constructProps({ options })} handleSearch={handleSearch} />);
+    const view = customRender({ options, handleSearch });
     const tags = view.getByTestId("search-form__filter--tags");
     expect(tags).toBeInTheDocument();
     // check that we have one tag + the clear all button
@@ -315,7 +310,7 @@ describe("Tags should modify search params", () => {
     params.append("intendedUses", selected.value.toString());
     params.append("intendedUses", selected2.value.toString());
     mockedSearchParams.mockReturnValue(params);
-    const view = render(<SeasonalSearchForm {...constructProps({ options })} handleSearch={handleSearch} />);
+    const view = customRender({ options, handleSearch });
     const tags = view.getByTestId("search-form__filter--tags");
     expect(tags).toBeInTheDocument();
     const resetBtn = within(tags).getByRole("button", {

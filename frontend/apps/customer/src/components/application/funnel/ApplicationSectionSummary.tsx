@@ -94,8 +94,8 @@ export function ApplicationSectionSummary({
             components={{ bold: <strong /> }}
           />
         </Message>
-        {icons.map((icon) => (
-          <IconWithText key={icon.text} {...icon} />
+        {icons.map(({ icon, text }) => (
+          <IconWithText key={text} icon={icon} text={text} />
         ))}
       </Box>
     </>
