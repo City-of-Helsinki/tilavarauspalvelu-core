@@ -57,7 +57,7 @@ const OrderBtn = styled.button`
   border: 0;
   background: transparent;
   position: relative;
-  top: 2px;
+  translate: 0 2px;
   cursor: pointer;
 
   ${focusStyles};
