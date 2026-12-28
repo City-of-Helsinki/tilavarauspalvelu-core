@@ -33,8 +33,8 @@ from tilavarauspalvelu.models import (
     TaxLevel,
 )
 from tilavarauspalvelu.services.pricing.own_pricing import OwnPricing, save_own_pricings
-from tilavarauspalvelu.services.pricing.sales_items import validate_sales_items_for_payment_type
 from tilavarauspalvelu.services.pricing.schedule import ScheduledPricingGroup, save_pricing_group_schedule
+from tilavarauspalvelu.services.pricing.validators import validate_sales_items_for_payment_type
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date, local_datetime
 from utils.external_service.errors import ExternalServiceError

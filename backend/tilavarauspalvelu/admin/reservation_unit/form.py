@@ -23,7 +23,7 @@ from tilavarauspalvelu.models import (
     ReservationUnitAccessType,
     ReservationUnitPricingGroup,
 )
-from tilavarauspalvelu.services.pricing.sales_items import validate_sales_items_for_payment_type
+from tilavarauspalvelu.services.pricing.validators import validate_sales_items_for_payment_type
 from utils.date_utils import local_date
 from utils.external_service.errors import ExternalServiceError
 from utils.utils import only_django_validation_errors

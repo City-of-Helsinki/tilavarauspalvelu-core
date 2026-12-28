@@ -1,22 +1,17 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
-from rest_framework.exceptions import ValidationError
-
-from tilavarauspalvelu.enums import PaymentType
-from tilavarauspalvelu.models import PriceComponent
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from tilavarauspalvelu.models import ReservationUnit
+    from tilavarauspalvelu.models import PriceComponent
 
 __all__ = [
     "SalesItemError",
     "check_sales_items_for_online_payments",
-    "validate_sales_items_for_payment_type",
 ]
 
 
@@ -68,31 +63,3 @@ def check_sales_items_for_online_payments(
         components=missing_components,
     )
     return [error]
-
-
-def validate_sales_items_for_payment_type(
-    *, reservation_unit: ReservationUnit, payment_type: PaymentType | None
-) -> None:
-    """
-    Check that the reservation unit can use the given payment type with its pricing groups.
-
-    :raises ValidationError: If the payment type is online, and a paid component of the reservation unit's
-                             active or future pricing groups has no sales item.
-    """
-    if payment_type not in PaymentType.requires_verkkokauppa or reservation_unit.pk is None:
-        return
-
-    today = local_date()
-    rows = list(reservation_unit.reservation_unit_pricing_groups.order_by("begins"))
-    past_or_active_rows = [row for row in rows if row.begins <= today]
-    current_rows = past_or_active_rows[-1:] + [row for row in rows if row.begins > today]
-    pricing_group_ids = {row.pricing_group_id for row in current_rows}
-
-    components = PriceComponent.objects.filter(pricing_group_id__in=pricing_group_ids)
-
-    errors = check_sales_items_for_online_payments(
-        components=components,
-        online_reservation_unit_names=[reservation_unit.name],
-    )
-    if errors:
-        raise ValidationError(errors[0].message, code=errors[0].code)

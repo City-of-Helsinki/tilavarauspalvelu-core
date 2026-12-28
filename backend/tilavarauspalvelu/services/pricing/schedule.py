@@ -13,12 +13,12 @@ from tilavarauspalvelu.models import (
     ReservationUnitPricingGroup,
     UnitGroup,
 )
-from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date
 
 from .application_round_options import check_reservation_unit_schedule_keeps_round_options
 from .coverage import check_pricing_group_coverage
 from .sales_items import check_sales_items_for_online_payments
+from .validators import validate_reservation_unit_can_use_pricing_group, validate_schedule_begin_dates
 
 if TYPE_CHECKING:
     import datetime
@@ -83,7 +83,7 @@ def save_pricing_group_schedule(
         past_rows = [row for row in saved_rows if row.begins <= today]
         future_rows = [row for row in saved_rows if row.begins > today]
 
-        _validate_begin_dates(scheduled_pricing_groups=scheduled_pricing_groups, today=today)
+        validate_schedule_begin_dates(scheduled_pricing_groups=scheduled_pricing_groups, today=today)
 
         own_pricing_group_pks = {row.pricing_group_id for row in saved_rows if row.pricing_group.unit_group_id is None}
         scheduled_unit_group_pks = {
@@ -97,7 +97,7 @@ def save_pricing_group_schedule(
             ).values_list("pk", flat=True)
         )
         for scheduled_pricing_group in scheduled_pricing_groups:
-            _validate_reservation_unit_can_use(
+            validate_reservation_unit_can_use_pricing_group(
                 pricing_group=scheduled_pricing_group.pricing_group,
                 own_pricing_group_pks=own_pricing_group_pks,
                 usable_unit_group_pks=usable_unit_group_pks,
@@ -139,40 +139,6 @@ def save_pricing_group_schedule(
 
 
 # Internals
-
-
-def _validate_begin_dates(*, scheduled_pricing_groups: list[ScheduledPricingGroup], today: datetime.date) -> None:
-    begin_dates: set[datetime.date] = set()
-    for scheduled_pricing_group in scheduled_pricing_groups:
-        begins = scheduled_pricing_group.begins
-        if begins <= today:
-            msg = f"Pricing group must begin after today, not on {begins.isoformat()}."
-            raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_PRICING_GROUP_BEGINS_NOT_IN_FUTURE)
-
-        if begins in begin_dates:
-            msg = f"Two pricing groups begin on {begins.isoformat()}."
-            raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_PRICING_GROUP_BEGINS_TWICE)
-
-        begin_dates.add(begins)
-
-
-def _validate_reservation_unit_can_use(
-    *,
-    pricing_group: PricingGroup,
-    own_pricing_group_pks: set[int],
-    usable_unit_group_pks: set[int],
-) -> None:
-    if pricing_group.unit_group_id is None:
-        can_use = pricing_group.pk in own_pricing_group_pks
-    else:
-        can_use = pricing_group.unit_group_id in usable_unit_group_pks
-
-    if not can_use:
-        msg = (
-            f"Reservation unit cannot use pricing group {pricing_group.pk}. "
-            f"The pricing group must be shared with the unit of the reservation unit, or be its own pricing group."
-        )
-        raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_CANNOT_USE_PRICING_GROUP)
 
 
 def _validate_schedule(*, reservation_unit: ReservationUnit, rows: list[ReservationUnitPricingGroup]) -> None:
