@@ -1,6 +1,7 @@
 /**
  * Desktop tests where a customer books and an admin handles the booking, where an admin creates and changes a
- * reservation unit that the customer finds, and where a customer cancels seasonal reservations and an admin sees it.
+ * reservation unit that the customer finds, and where a customer cancels or an admin changes seasonal reservations and
+ * the other one sees it.
  */
 import type { Booking } from "./booking";
 import { test } from "./fixtures";
@@ -38,6 +39,8 @@ import {
   HANDLED_ROUND,
   HANDLED_ROUND_SECTIONS_CANCEL_ALL,
   HANDLED_ROUND_SECTIONS_CANCEL_ONE,
+  HANDLED_ROUND_SECTIONS_CHANGE_TIMES,
+  HANDLED_ROUND_SECTIONS_DENY,
   NEW_RESERVATION_UNIT_SPACE,
   UNIT_LOCATION,
   URL_TEST,
@@ -545,6 +548,122 @@ test.describe(
           await appAdmin.adminOpensTheSeriesOfTheHandledRoundSection(section);
           await adminReservations.adminChecksReservationStatus(IN_RESERVATIONS_STATUS_CANCELED);
           await adminReservations.adminChecksTheDatesOfTheSeries(afterCancel);
+        });
+      }
+    );
+
+    test(
+      "Admin changes the times of a seasonal series and adds a date to it, and User sees the changes",
+      { tag: ["@combined-test-data-set-8", "@own-users-in-sequential-mode", "@change-seasonal-series"] },
+      async ({ adminReservations, appAdmin, appCommon, applicationView, dataModification, session, state, topnav }) => {
+        // Each attempt has a section of its own, because an earlier attempt can leave its reservations changed
+        const section = HANDLED_ROUND_SECTIONS_CHANGE_TIMES[test.info().retry];
+        if (section === undefined) {
+          throw new Error(`HANDLED_ROUND_SECTIONS_CHANGE_TIMES has no section for retry ${test.info().retry}`);
+        }
+        const reservations = await dataModification.getTheReservationsOfTheHandledRoundSection(section);
+        const [first, second, third, fourth] = reservations;
+        const movedFirst = first.as("moved", [13, 15]);
+        const afterMove = [movedFirst, second, third, fourth];
+        const newHours = [16, 18] as const;
+        const afterChange = reservations.map((reservation) => reservation.as("moved", newHours));
+        // Added at other hours than the section's, so the customer's list shows it as "Muokattu", like a moved one
+        const added = fourth.as("moved", newHours).aWeekLater();
+        const afterAdd = [...afterChange, added];
+
+        await test.step("Admin logs in and opens the series", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          await appAdmin.adminOpensTheSeriesOfTheHandledRoundSection(section);
+          await adminReservations.adminChecksTheDatesOfTheSeries(reservations);
+        });
+
+        await test.step("Admin moves the first reservation", async () => {
+          await adminReservations.adminMovesTheReservationOfTheSeries(first, movedFirst);
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterMove);
+        });
+
+        await test.step("User logs in and sees the first reservation moved", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appCommon.userLogsInWithSuomiFi();
+          await topnav.navigateToMyApplications();
+          await applicationView.userOpensTheApplication(HANDLED_ROUND, section.organisation);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterMove);
+        });
+
+        await test.step("Admin changes the time of the whole series", async () => {
+          await session.switchTo(state.pageAdminSide);
+          await adminReservations.adminChangesTheTimeOfTheSeries(section, newHours);
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterChange);
+        });
+
+        await test.step("User sees all the reservations at the new time", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appCommon.reloadPage();
+          await applicationView.userChecksTheSeriesOfTheSection(section, newHours);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterChange);
+        });
+
+        await test.step("Admin adds a reservation to the series", async () => {
+          await session.switchTo(state.pageAdminSide);
+          await adminReservations.adminAddsAReservationToTheSeries(added);
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterAdd);
+        });
+
+        await test.step("User sees the added reservation", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appCommon.reloadPage();
+          await applicationView.userChecksTheSection(section, afterAdd.length, newHours);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterAdd);
+        });
+      }
+    );
+
+    test(
+      "Admin denies a seasonal reservation and the rest of its series, and User sees them denied",
+      { tag: ["@combined-test-data-set-9", "@own-users-in-sequential-mode", "@deny-seasonal-series"] },
+      async ({ adminReservations, appAdmin, appCommon, applicationView, dataModification, session, state, topnav }) => {
+        // Each attempt has a section of its own, because an earlier attempt can leave its reservations denied
+        const section = HANDLED_ROUND_SECTIONS_DENY[test.info().retry];
+        if (section === undefined) {
+          throw new Error(`HANDLED_ROUND_SECTIONS_DENY has no section for retry ${test.info().retry}`);
+        }
+        const reservations = await dataModification.getTheReservationsOfTheHandledRoundSection(section);
+        const [first, second, third, fourth] = reservations;
+        const afterDeny = [first.as("denied"), second, third, fourth];
+        const afterDenyAll = reservations.map((reservation) => reservation.as("denied"));
+
+        await test.step("Admin logs in and opens the series", async () => {
+          await appCommon.adminOpensOwnBrowserToLandingPage();
+          await appCommon.adminLogsInWithSuomiFi();
+          await appAdmin.adminOpensTheSeriesOfTheHandledRoundSection(section);
+          await adminReservations.adminChecksTheDatesOfTheSeries(reservations);
+        });
+
+        await test.step("Admin denies the first reservation", async () => {
+          await adminReservations.adminDeniesTheReservationOfTheSeries(first);
+          await adminReservations.adminChecksReservationStatus(MYBOOKINGS_STATUS_REJECTED);
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterDeny);
+        });
+
+        await test.step("User logs in and sees the first reservation denied", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appCommon.userLogsInWithSuomiFi();
+          await topnav.navigateToMyApplications();
+          await applicationView.userOpensTheApplication(HANDLED_ROUND, section.organisation);
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterDeny);
+        });
+
+        await test.step("Admin denies the rest of the series", async () => {
+          await session.switchTo(state.pageAdminSide);
+          await adminReservations.adminDeniesAllTheReservationsOfTheSeries();
+          await adminReservations.adminChecksTheDatesOfTheSeries(afterDenyAll);
+        });
+
+        await test.step("User sees all the reservations denied", async () => {
+          await session.switchTo(state.pageUserSide);
+          await appCommon.reloadPage();
+          await applicationView.userChecksTheReservationsOfTheSection(section.name, afterDenyAll);
         });
       }
     );

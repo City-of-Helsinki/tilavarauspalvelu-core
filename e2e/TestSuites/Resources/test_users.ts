@@ -754,6 +754,72 @@ export const COMBINED_DATA_SETS: Record<string, CombinedDataSet> = {
       password: "Laaksonen",
     },
   },
+  // TEST: "Admin changes the times of a seasonal series and adds a date to it, and User sees the changes"
+  // DESCRIPTION: Admin moves one reservation of a handled application, changes the time of the whole series and adds a
+  // reservation to it, customer sees each change
+  // NOTE: The applications of the handled seasonal application round are the customer's, and the admin's only permission
+  // is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "combined-test-data-set-8": {
+    user: {
+      // Old email: qfaksi+juha@gmail.com
+      // Django username: u-inuxeh7p4jaohbnbfzmpqxrpxy
+      // NOTE: Also the user of user-data-set-13, combined-test-data-set-6 and combined-test-data-set-7. Each test opens
+      // an application of its own, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "220978-907U",
+      phone: "+35840123691",
+      firstName: "Juha",
+      lastName: "Heikkinen",
+      fullName: "Juha Heikkinen",
+      password: "Heikkinen",
+    },
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5, admin-test-data-set-6, combined-test-data-set-6 and
+      // combined-test-data-set-7. The test of set 5 handles another round, and this one changes only its own
+      // application's reservations, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "Admin denies a seasonal reservation and the rest of its series, and User sees them denied"
+  // DESCRIPTION: Admin denies the first of the four reservations of a handled application and then the others, customer
+  // sees them denied
+  // NOTE: The applications of the handled seasonal application round are the customer's, and the admin's only permission
+  // is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "combined-test-data-set-9": {
+    user: {
+      // Old email: qfaksi+juha@gmail.com
+      // Django username: u-inuxeh7p4jaohbnbfzmpqxrpxy
+      // NOTE: Also the user of user-data-set-13 and combined-test-data-set-6 to combined-test-data-set-8. Each test opens
+      // an application of its own, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "220978-907U",
+      phone: "+35840123691",
+      firstName: "Juha",
+      lastName: "Heikkinen",
+      fullName: "Juha Heikkinen",
+      password: "Heikkinen",
+    },
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5, admin-test-data-set-6 and combined-test-data-set-6 to
+      // combined-test-data-set-8. The test of set 5 handles another round, and this one changes only its own
+      // application's reservations, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
 };
 
 /** Users that no test uses yet, kept for new tests */

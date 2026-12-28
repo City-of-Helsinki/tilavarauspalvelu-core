@@ -101,10 +101,15 @@ export class ApplicationView extends PageObject {
   /**
    * Checks the list next to the section's heading: the count of its reservations, its weekly time and its unit, e.g.
    * "3 varausta", "Ma 8–10" and "Maksuton KAUSIVARAUS yksikkö (AUTOMAATIOTESTI ÄLÄ POISTA), Harakka, piilokoju". A date
-   * that the round couldn't reserve isn't a reservation, so the count leaves it out.
+   * that the round couldn't reserve isn't a reservation, so the count leaves it out. The weekly time is the section's
+   * until the admin changes the time of the series.
    */
   @step("application_view.User Checks The Section")
-  async userChecksTheSection(section: HandledRoundSection, reservation_count: number) {
+  async userChecksTheSection(
+    section: HandledRoundSection,
+    reservation_count: number,
+    [begins, ends]: readonly [number, number] = [section.begins, section.ends]
+  ) {
     const [short_weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
     await expect(
       this.sectionHeading(section.name).locator("..").getByRole("listitem"),
@@ -112,16 +117,22 @@ export class ApplicationView extends PageObject {
     ).toHaveText(
       [
         `${reservation_count} ${APPLICATION_RESERVATION_COUNT}`,
-        `${short_weekday} ${section.begins}–${section.ends}`,
+        `${short_weekday} ${begins}–${ends}`,
         `${HANDLED_ROUND_UNIT}, ${UNIT_LOCATION}`,
       ],
       { useInnerText: true }
     );
   }
 
-  /** Checks the section's series in the table "Kausivaraukset": its unit, weekday and time, e.g. Maanantai 8–10 */
+  /**
+   * Checks the section's series in the table "Kausivaraukset": its unit, weekday and time, e.g. Maanantai 8–10. The time
+   * is the section's until the admin changes the time of the series.
+   */
   @step("application_view.User Checks The Series Of The Section")
-  async userChecksTheSeriesOfTheSection(section: HandledRoundSection) {
+  async userChecksTheSeriesOfTheSection(
+    section: HandledRoundSection,
+    [begins, ends]: readonly [number, number] = [section.begins, section.ends]
+  ) {
     const [, weekday] = RECURRING_BOOKING_WEEKDAYS[section.weekday];
     const series = this.rows(this.seriesTable(section.name));
     await expect(series, "The section has one series").toHaveCount(1);
@@ -129,7 +140,7 @@ export class ApplicationView extends PageObject {
     await expect(series.getByRole("cell", { name: weekday, exact: true }), "The series' weekday").toBeVisible();
     // On a desktop, the time's cell has the weekday for phones hidden in it
     await expect(series.getByLabel(APPLICATION_TIME, { exact: true }), "The series' time").toHaveText(
-      `${section.begins}–${section.ends}`,
+      `${begins}–${ends}`,
       { useInnerText: true }
     );
   }

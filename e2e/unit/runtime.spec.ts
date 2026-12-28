@@ -315,13 +315,16 @@ test.describe("Runtime", () => {
 
     // A step title shows a reservation by its date, hours and status
     const [section] = HANDLED_ROUND_SECTIONS;
-    const [, second] = await dataModification.getTheReservationsOfTheHandledRoundSection(
+    const [, second, , fourth] = await dataModification.getTheReservationsOfTheHandledRoundSection(
       section,
       new Date(2026, 11, 21, 12, 0)
     );
     expect(JSON.stringify(second)).toBe('"1.2.2027 8–10"');
     expect(JSON.stringify(second.as("rejected"))).toBe('"1.2.2027 8–10 rejected"');
     expect(JSON.stringify(second.as("moved", [13, 15]))).toBe('"1.2.2027 13–15 moved"');
+    // A week later, over the end of a month
+    expect(JSON.stringify(fourth.as("moved", [13, 15]).aWeekLater())).toBe('"22.2.2027 13–15 moved"');
+    expect(JSON.stringify(fourth.aWeekLater().aWeekLater())).toBe('"1.3.2027 8–10"');
   });
 
   test("Get Modified Date And Time gives a new day and hour on each call", async () => {
