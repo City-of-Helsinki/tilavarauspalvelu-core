@@ -15,7 +15,7 @@ VALID_SIGNATURE = "87cbd7cc4f1730cb71094d2648e79045d0dde31e1025695b69f4d76c301e4
 ORGANIZATION = settings.HAUKI_ORGANISATION_ID
 
 
-@freeze_time("2021-01-01 12:00:00", tz_offset=2)
+@freeze_time("2021-01-01T12:00:00Z", tz_offset=2)
 def test__hauki__link_generation__signature() -> None:
     link = generate_hauki_link(reservation_unit_uuid="123", user_email="foo@bar.com", organization_id=ORGANIZATION)
     params = dict(parse.parse_qsl(link))
@@ -23,7 +23,7 @@ def test__hauki__link_generation__signature() -> None:
     assert hmac.compare_digest(VALID_SIGNATURE, params["hsa_signature"]) is True
 
 
-@freeze_time("2021-01-01 14:00:00", tz_offset=2)
+@freeze_time("2021-01-01T14:00:00Z", tz_offset=2)
 def test__hauki__link_generation__signature_with_incorrect_datetime() -> None:
     link = generate_hauki_link(reservation_unit_uuid="123", user_email="foo@bar.com", organization_id=ORGANIZATION)
     params = dict(parse.parse_qsl(link))

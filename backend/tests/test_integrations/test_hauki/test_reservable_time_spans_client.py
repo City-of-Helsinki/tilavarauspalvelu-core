@@ -208,7 +208,7 @@ def _get_normalised_time_spans() -> list[TimeSpanElement]:
 #############################################
 
 
-@freeze_time("2020-01-01")
+@freeze_time("2020-01-01T00:00:00Z")
 def test__ReservableTimeSpanClient__init__latest_fetched_date_is_none(reservation_unit: ReservationUnit) -> None:
     assert reservation_unit.origin_hauki_resource is not None
     reservation_unit.origin_hauki_resource.latest_fetched_date = None
@@ -221,7 +221,7 @@ def test__ReservableTimeSpanClient__init__latest_fetched_date_is_none(reservatio
     assert client.end_date == datetime.date(2021, 12, 31)
 
 
-@freeze_time("2020-01-01")
+@freeze_time("2020-01-01T00:00:00Z")
 def test__ReservableTimeSpanClient__init__latest_fetched_date_is_defined(reservation_unit: ReservationUnit) -> None:
     today = datetime.date(2020, 1, 1)
 

@@ -18,7 +18,7 @@ pytestmark = [
 ]
 
 
-@freeze_time("2024-01-01 00:00:00")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_deactivate_old_permissions__last_login_older_than_limit__deactivates_roles_and_staff_flags(
     settings: Settings,
 ) -> None:
@@ -57,7 +57,7 @@ def test_deactivate_old_permissions__last_login_older_than_limit__deactivates_ro
     assert user.is_superuser is False
 
 
-@freeze_time("2024-01-01 00:00:00")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_deactivate_old_permissions__last_login_at_limit__keeps_roles_and_staff_flags(settings: Settings) -> None:
     delta = 1
     settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = delta

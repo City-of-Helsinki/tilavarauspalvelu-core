@@ -326,7 +326,7 @@ def test_query_user_data__not_authenticated(api_client: APIClient, settings: Set
 
 
 @patch_method(SentryLogger.log_message)
-@freeze_time("2024-01-01T00:00:00")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_query_user_data__wrong_scope(api_client: APIClient, settings: Settings) -> None:
     user = UserFactory.create()
 
@@ -363,7 +363,7 @@ def test_query_user_data__wrong_scope(api_client: APIClient, settings: Settings)
 
 
 @patch_method(SentryLogger.log_message)
-@freeze_time("2024-01-01T00:00:00")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_query_user_data__insufficient_loa(api_client: APIClient, settings: Settings) -> None:
     user = UserFactory.create(username="foo")
 
@@ -474,7 +474,7 @@ def test_delete_user_data__dont_anonymize_if_open_payments(api_client: APIClient
     assert user.username == "foo"
 
 
-@freeze_time("2024-06-15T12:00:00")
+@freeze_time("2024-06-15T12:00:00Z")
 def test_delete_user_data__dont_anonymize_if_open_reservations(api_client: APIClient, settings: Settings) -> None:
     user = UserFactory.create(username="foo")
     begin = local_datetime()
@@ -506,7 +506,7 @@ def test_delete_user_data__dont_anonymize_if_open_reservations(api_client: APICl
     assert user.username == "foo"
 
 
-@freeze_time("2024-06-15T12:00:00")
+@freeze_time("2024-06-15T12:00:00Z")
 def test_delete_user_data__dont_anonymize_if_reservation_one_month_ago(
     api_client: APIClient, settings: Settings
 ) -> None:
@@ -646,7 +646,7 @@ def test_delete_user_data__not_authenticated(api_client: APIClient, settings: Se
 
 
 @patch_method(SentryLogger.log_message)
-@freeze_time("2024-01-01T00:00:00")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_delete_user_data__wrong_scope(api_client: APIClient, settings: Settings) -> None:
     user = UserFactory.create(username="foo")
 
@@ -685,7 +685,7 @@ def test_delete_user_data__wrong_scope(api_client: APIClient, settings: Settings
 
 
 @patch_method(SentryLogger.log_message)
-@freeze_time("2024-01-01T00:00:00")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_delete_user_data__insufficient_loa(api_client: APIClient, settings: Settings) -> None:
     user = UserFactory.create(username="foo")
 

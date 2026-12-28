@@ -710,7 +710,7 @@ def test_reservation__filter__by_text_search__email_pattern(graphql: GraphQLClie
     assert response.node(1) == {"pk": reservation_2.pk}
 
 
-@freeze_time("2021-01-01", tz_offset=2)  # UTC+2
+@freeze_time("2021-01-01T00:00:00Z", tz_offset=2)  # UTC+2
 def test_reservation__filter__by_begin_and_end_dates_is_timezone_aware(graphql: GraphQLClient) -> None:
     assert str(DEFAULT_TIMEZONE) == "Europe/Helsinki"
 

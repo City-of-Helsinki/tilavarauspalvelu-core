@@ -36,7 +36,7 @@ def pindora_reservation_response(*, access_code_is_active: bool) -> PindoraReser
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(
     PindoraClient.create_reservation,
     return_value=pindora_reservation_response(access_code_is_active=True),
@@ -67,7 +67,7 @@ def test_create_missing_pindora_reservations__create_missing() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(
     PindoraClient.create_reservation,
     return_value=pindora_reservation_response(access_code_is_active=False),
@@ -96,7 +96,7 @@ def test_create_missing_pindora_reservations__blocked() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.create_reservation)
 def test_create_missing_pindora_reservations__in_the_past() -> None:
     now = local_datetime()
@@ -121,7 +121,7 @@ def test_create_missing_pindora_reservations__in_the_past() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(
     PindoraClient.create_reservation,
     return_value=pindora_reservation_response(access_code_is_active=True),
@@ -152,7 +152,7 @@ def test_create_missing_pindora_reservations__ongoing() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.create_reservation)
 def test_create_missing_pindora_reservations__not_confirmed() -> None:
     now = local_datetime()
@@ -177,7 +177,7 @@ def test_create_missing_pindora_reservations__not_confirmed() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.create_reservation)
 def test_create_missing_pindora_reservations__not_access_code() -> None:
     now = local_datetime()
@@ -202,7 +202,7 @@ def test_create_missing_pindora_reservations__not_access_code() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.create_reservation)
 def test_create_missing_pindora_reservations__already_generated() -> None:
     now = local_datetime()
@@ -227,7 +227,7 @@ def test_create_missing_pindora_reservations__already_generated() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(
     PindoraClient.create_reservation,
     return_value=pindora_reservation_response(access_code_is_active=False),
@@ -270,7 +270,7 @@ def test_create_missing_pindora_reservations__multiple() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.create_reservation, side_effect=PindoraAPIError())
 def test_create_missing_pindora_reservations__pindora_error() -> None:
     now = local_datetime()
@@ -295,7 +295,7 @@ def test_create_missing_pindora_reservations__pindora_error() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.create_reservation)
 def test_create_missing_pindora_reservations__reservation_series_is_ignored() -> None:
     now = local_datetime()

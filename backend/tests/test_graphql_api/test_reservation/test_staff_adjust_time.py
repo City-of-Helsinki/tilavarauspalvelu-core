@@ -496,7 +496,7 @@ def test_reservation__staff_adjust_time__reservation_start_interval_over_30_trea
     assert reservation.ends_at == end.astimezone(datetime.UTC)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         origin_hauki_resource=OriginHaukiResourceFactory.create(id=999),
@@ -535,7 +535,7 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: Gr
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_adjust_time__reservation_block_whole_day__ignore_given_buffers(
     graphql: GraphQLClient,
 ) -> None:

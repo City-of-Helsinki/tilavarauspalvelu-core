@@ -49,7 +49,7 @@ pytestmark = [
 ]
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=Decimal(10),
@@ -86,7 +86,7 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_create__reservation_block_whole_day__ignore_given_buffers(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=Decimal(10),

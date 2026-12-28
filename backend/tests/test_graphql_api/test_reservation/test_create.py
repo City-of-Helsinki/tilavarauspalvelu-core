@@ -1222,7 +1222,7 @@ def test_reservation__create__prefilled_with_profile_data__ad_login(
     assert reservation.municipality is None
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_filled_by_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -1249,7 +1249,7 @@ def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__start_and_end_at_midnight_has_no_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -1276,7 +1276,7 @@ def test_reservation__create__reservation_block_whole_day__start_and_end_at_midn
     assert reservation.buffer_time_after == datetime.timedelta(hours=0)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__back_to_back_whole_days(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_reservable_now(
         reservation_block_whole_day=True,
@@ -1401,7 +1401,7 @@ def test_reservation__create__reservation_block_whole_day__back_to_back__on_dayl
     assert reservation.buffer_time_after == datetime.timedelta(hours=12)
 
 
-@freezegun.freeze_time("2021-01-01 12:00")
+@freezegun.freeze_time("2021-01-01T12:00:00Z")
 @pytest.mark.parametrize(
     ("new_reservation_begin_delta", "error_message"),
     [

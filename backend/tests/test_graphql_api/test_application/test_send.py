@@ -855,7 +855,7 @@ def test_application__send__company_applicant__identifier_missing(graphql: Graph
     assert response.field_error_messages() == ["Application organisation must have an identifier."]
 
 
-@freeze_time("2024-01-01")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_application__send__user_is_not_adult(graphql: GraphQLClient) -> None:
     application = ApplicationFactory.create_application_ready_for_sending(
         user__date_of_birth=datetime.date(2020, 1, 1),

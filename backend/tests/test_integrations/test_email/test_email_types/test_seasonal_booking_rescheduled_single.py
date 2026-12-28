@@ -233,7 +233,7 @@ def test_seasonal_booking_rescheduled_single__send_email__normal_reservation(
 
 
 @pytest.mark.django_db
-@freeze_time("2024-01-02")
+@freeze_time("2024-01-02T00:00:00Z")
 def test_seasonal_booking_rescheduled_single__send_email__reservation_in_the_past(
     settings: Settings,
     outbox: list[EmailMultiAlternatives],

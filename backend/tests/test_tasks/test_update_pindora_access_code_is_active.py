@@ -15,7 +15,7 @@ from tests.helpers import as_mock, patch_method
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
@@ -43,7 +43,7 @@ def test_update_pindora_access_code_is_active__activate() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 def test_update_pindora_access_code_is_active__deactivate() -> None:
@@ -69,7 +69,7 @@ def test_update_pindora_access_code_is_active__deactivate() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 def test_update_pindora_access_code_is_active__already_active() -> None:
@@ -95,7 +95,7 @@ def test_update_pindora_access_code_is_active__already_active() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 def test_update_pindora_access_code_is_active__already_not_active() -> None:
@@ -121,7 +121,7 @@ def test_update_pindora_access_code_is_active__already_not_active() -> None:
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code, side_effect=PindoraAPIError())
 @patch_method(PindoraClient.deactivate_reservation_access_code, side_effect=PindoraAPIError())
 def test_update_pindora_access_code_is_active__activate__pindora_error() -> None:
@@ -147,7 +147,7 @@ def test_update_pindora_access_code_is_active__activate__pindora_error() -> None
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code, side_effect=PindoraNotFoundError("error"))
 @patch_method(PindoraClient.deactivate_reservation_access_code, side_effect=PindoraNotFoundError("error"))
 def test_update_pindora_access_code_is_active__activate__pindora_error__404() -> None:
@@ -173,7 +173,7 @@ def test_update_pindora_access_code_is_active__activate__pindora_error__404() ->
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code, side_effect=PindoraAPIError())
 @patch_method(PindoraClient.deactivate_reservation_access_code, side_effect=PindoraAPIError())
 def test_update_pindora_access_code_is_active__deactivate__pindora_error() -> None:
@@ -199,7 +199,7 @@ def test_update_pindora_access_code_is_active__deactivate__pindora_error() -> No
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code, side_effect=PindoraNotFoundError("error"))
 @patch_method(PindoraClient.deactivate_reservation_access_code, side_effect=PindoraNotFoundError("error"))
 def test_update_pindora_access_code_is_active__deactivate__pindora_error__404() -> None:
@@ -225,7 +225,7 @@ def test_update_pindora_access_code_is_active__deactivate__pindora_error__404() 
 
 
 @pytest.mark.django_db
-@freeze_time("2023-01-01")
+@freeze_time("2023-01-01T00:00:00Z")
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 def test_update_pindora_access_code_is_active__reservation_series_is_ignored() -> None:

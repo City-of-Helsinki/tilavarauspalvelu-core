@@ -186,7 +186,7 @@ def test_anonymization__reservation() -> None:
     assert LogEntry.objects.get_for_object(reservation.reservation_series).count() == 0
 
 
-@freeze_time("2024-01-01")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_anonymization__can_anonymize__open_reservations() -> None:
     user = UserFactory.create(first_name="foo")
 
@@ -234,7 +234,7 @@ def test_anonymization__can_anonymize__open_payments() -> None:
     assert can_anonymize.has_open_payments is True
 
 
-@freeze_time("2024-01-01")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_anonymization__anonymize_inactive_users(settings: Settings) -> None:
     settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
     now = local_datetime()

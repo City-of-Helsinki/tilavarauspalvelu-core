@@ -54,7 +54,7 @@ def reservation_unit() -> ReservationUnit:
 
 
 @pytest.mark.django_db
-@freeze_time("2022-01-01")
+@freeze_time("2022-01-01T00:00:00Z")
 def test__reservation_unit_reservation_scheduler__get_reservation_unit_possible_start_times(
     reservation_unit: ReservationUnit,
 ) -> None:

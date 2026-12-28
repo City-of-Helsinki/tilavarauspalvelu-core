@@ -245,7 +245,7 @@ def test_reservation_denied__send_email__wrong_state(settings: Settings, outbox:
 
 
 @pytest.mark.django_db
-@freeze_time("2024-01-02")
+@freeze_time("2024-01-02T00:00:00Z")
 def test_reservation_denied__send_email__reservation_in_the_past(
     settings: Settings, outbox: list[EmailMultiAlternatives]
 ) -> None:
