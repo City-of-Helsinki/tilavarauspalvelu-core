@@ -98,6 +98,7 @@ export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarPro
       title = format(date, dateStr, culture);
       break;
     }
+    case "week":
     case "month":
     case "work_week":
     case "agenda": {
