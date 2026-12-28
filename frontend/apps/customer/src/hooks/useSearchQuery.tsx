@@ -1,9 +1,7 @@
 import { useSearchReservationUnitsQuery } from "@gql/gql-types";
 import type { SearchReservationUnitsQueryVariables } from "@gql/gql-types";
 
-/* Wrap the search query with a custom hook to page with the current variables.
- * hasNextPage is set in the Apollo cache policy, because the backend value is not reliable.
- */
+/* hasNextPage is set in the Apollo cache policy, because the backend value is not reliable. */
 export function useSearchQuery(variables: SearchReservationUnitsQueryVariables) {
   const query = useSearchReservationUnitsQuery({
     variables,

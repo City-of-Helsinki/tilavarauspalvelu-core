@@ -43,7 +43,7 @@ export const EVENT_STYLE_RESERVATION_FRAGMENT = gql`
 
 type CurrentReservationType = Pick<EventStyleReservationFieldsFragment, "pk" | "reservationSeries">;
 
-// TODO: merge this with eventStyleGetter in admin-ui/src/lib/my-units/[id]/eventStyleGetter.ts
+// TODO: merge this with eventStyleGetter in apps/staff/src/lib/my-units/[id]/eventStyleGetter.ts
 const eventStyleGetter =
   (currentReservation: CurrentReservationType, selectedReservation: EventType | undefined) =>
   ({
@@ -80,7 +80,7 @@ const eventStyleGetter =
       Object.assign(style, {
         ...EVENT_BUFFER.style,
         border: 0,
-        // Invisible text, real solution is to fix big-calendar not to render it
+        // Hide the text that big-calendar renders here.
         color: "var(--color-black-10)",
       });
     } else {

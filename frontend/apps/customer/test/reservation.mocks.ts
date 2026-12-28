@@ -349,7 +349,6 @@ export const reservationRenderProps = (
         },
       };
     case "default":
-      // Set all available attribute defaults
       return {
         pk: 1,
         state: ReservationStateChoice.Confirmed,
@@ -478,8 +477,7 @@ export function createMetaFieldsFragment(type: ReserveeType = ReserveeType.Compa
 }
 
 export function createSupportedFieldsMock(type: ReserveeType | "reservation" = "reservation") {
-  // We need to include the reserveeType field in the supported fields
-  // so that the application fields can be rendered correctly.
+  // The application fields render correctly only when reserveeType is a supported field.
   if (type === "reservation") {
     return ["reserveeType", "numPersons", "purpose", "ageGroup"] as const;
   }

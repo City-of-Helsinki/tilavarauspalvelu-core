@@ -1,7 +1,4 @@
-/** Common functions for checking if a reservation is valid
- *  If it can be made, or if it can be changed
- *  Used by both new reservations and editing existing ones.
- */
+/** Checks if a reservation can be made or changed. New reservations and edits both use these functions. */
 import { gql } from "@apollo/client";
 import {
   differenceInSeconds,
@@ -56,11 +53,8 @@ export function dateToKey(date: Date): ReservableMapKey {
   return formatApiDateUnsafe(date);
 }
 
-/// This function converts a time span array into a map of days with the time spans
-// Cases:
-// - multiple time spans on the same day
-// - single time span spanning multiple days
-// - a time span that starts on the previous day and ends on the next day
+/// Converts time spans into a map of days with their time spans.
+/// A day can have many time spans, and a time span can cover many days.
 export function generateReservableMap(reservableTimeSpans: ReadonlyArray<ReservableTimeSpanType>): ReservableMap {
   const converted = reservableTimeSpans
     .map((n) => {
@@ -75,11 +69,10 @@ export function generateReservableMap(reservableTimeSpans: ReadonlyArray<Reserva
       if (isBefore(end, start)) {
         return null;
       }
-      // remove all days that are in the past
       if (isBefore(end, new Date())) {
         return null;
       }
-      // remove all past times while preserving today (long interval)
+      // A long time span that began in the past starts from the start of today.
       if (isBefore(start, startOfDay(new Date()))) {
         start.setTime(startOfDay(new Date()).getTime());
       }
@@ -112,7 +105,6 @@ export function generateReservableMap(reservableTimeSpans: ReadonlyArray<Reserva
         map.set(day, arr);
       }
     } else {
-      // the simplest case is when the start and end are on the same day
       const day = dateToKey(new Date(n.start));
       const arr = map.get(day) ?? [];
       arr.push(n);
@@ -211,8 +203,7 @@ export function isRangeReservable({
     return false;
   }
 
-  // check interval length
-  // can't use normalized end because that would make the interval 1ms shorter
+  // Use the real end. The normalized end makes the interval 1 ms shorter.
   const intervalMinutes = getIntervalMinutes(reservationStartInterval);
   if (differenceInMinutes(end, start) % intervalMinutes !== 0) {
     return false;
@@ -249,8 +240,7 @@ export function isRangeReservable({
     return false;
   }
 
-  // This is the slowest part of the function => run it last
-  // because the reservationSet includes every reservation not just for the selected day
+  // This is the slowest check, so run it last. blockingReservations has the reservations of all days.
   const others = blockingReservations
     .filter((x) => shouldReservationBlock(x))
     .filter((r) => {
@@ -276,7 +266,6 @@ export function isRangeReservable({
 }
 
 export type TimeFrameSlot = { start: Date; end: Date };
-/// checks that the start time is valid for the interval of the reservation unit
 export function isStartTimeValid(date: Date, timeSlots: ReservableMap, interval: ReservationStartInterval): boolean {
   const slotsForDay = timeSlots.get(dateToKey(date));
   if (slotsForDay == null) {
@@ -347,8 +336,7 @@ function getBufferedEventTimes(
   };
 }
 
-/// check if a reservation or it's buffer would collide with a new reservation
-/// buffer overlap is allowed but neither buffer can overlap with another reservation
+/// Buffers can overlap each other, but a buffer cannot overlap the other reservation.
 function hasCollisions(
   reservation: BufferCollideCheckReservation,
   newReservation: {
@@ -433,7 +421,7 @@ function isSlotWithinTimeframe(
   const isLegalTimeframe =
     isAfter(start, new Date()) && isSlotWithinReservationTime({ start, reservationBeginsAt, reservationEndsAt });
   const maxDay = addDays(new Date(), maxDaysBefore);
-  // if max days === 0 => latest = today
+  // A max days before of 0 means no limit.
   const isBeforeMaxDaysBefore = maxDaysBefore === 0 || !isAfter(start, maxDay);
   const isAfterMinDaysBefore = !isBefore(start, minStart);
   return isLegalTimeframe && isAfterMinDaysBefore && isBeforeMaxDaysBefore;
@@ -463,7 +451,6 @@ function areSlotsReservable(
 ): boolean {
   return slots.every(
     (slotDate) =>
-      // NOTE seems that the order of checks improves performance
       isSlotWithinTimeframe(slotDate, minStart, reservationsMaxDaysBefore, reservationBeginsAt, reservationEndsAt) &&
       areReservableTimesAvailable(reservableTimes, slotDate) &&
       !doesSlotCollideWithApplicationRounds(slotDate, activeApplicationRounds)
@@ -529,18 +516,15 @@ export function getBoundCheckedReservation({
   >;
   durationOptions: Array<{ label: string; value: number }>;
 }): { start: Date; end: Date } | null {
-  // the next check is going to systematically fail unless the times are at least minReservationDuration apart
   const { minReservationDuration, reservationStartInterval } = reservationUnit;
   const minReservationDurationMinutes = getMinReservationDuration(reservationUnit);
   const maxReservationDurationMinutes = getMaxReservationDuration(reservationUnit);
 
   const minEnd = addSeconds(start, minReservationDuration ?? 0);
-  // duration should never be smaller than the minimum duration option
   const originalDuration = differenceInMinutes(end, start);
 
-  // start time and duration needs to be snapped to the nearest interval
-  // i.e. case where the options are 60 mins apart but the drag and drop allows 30 mins increments
-  // this causes backend validation errors
+  // Snap the duration to the interval. The drag and drop can give 30 minute steps
+  // when the interval is 60 minutes, and the backend rejects them.
   const interval = getIntervalMinutes(reservationStartInterval);
   const newStart = start;
   let duration = clampDuration(
@@ -559,22 +543,21 @@ export function getBoundCheckedReservation({
   return { start: newStart, end: newEnd };
 }
 
-// technically can be left empty (backend allows it)
+// The backend allows an empty value, so use a default.
 export function getMinReservationDuration(
   reservationUnit: Pick<ReservationUnitNode, "minReservationDuration">
 ): number {
   return reservationUnit.minReservationDuration ? reservationUnit.minReservationDuration / 60 : 30;
 }
 
-// technically can be left empty (backend allows it)
+// The backend allows an empty value, so use a default.
 export function getMaxReservationDuration(
   reservationUnit: Pick<ReservationUnitNode, "maxReservationDuration">
 ): number {
   return reservationUnit.maxReservationDuration ? reservationUnit.maxReservationDuration / 60 : Number.MAX_SAFE_INTEGER;
 }
 
-// Duration needs to always be within the bounds of the reservation unit
-// and be defined otherwise the Duration select breaks (visual bugs)
+// The Duration select breaks if the value is undefined or outside the bounds of the reservation unit.
 export function clampDuration(
   duration: number,
   minReservationDurationMinutes: number,

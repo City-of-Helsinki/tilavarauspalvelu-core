@@ -116,7 +116,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 
   const client = createApolloClient(ctx);
 
-  // NOTE have to be done with double query because applications returns everything the user has access to (not what he owns)
+  // Get the user first. The applications query returns all applications the user can access, not only their own.
   const { data: userData } = await client.query<CurrentUserQuery>({
     query: CurrentUserDocument,
   });
@@ -144,8 +144,6 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   };
 }
 
-// NOTE because this doesn't have pagination we use orderBy for development purposes only
-// if you create new application it's the first one in the list
 export const APPLICATIONS = gql`
   query Applications($user: Int!, $status: [ApplicationStatusChoice]!, $orderBy: [ApplicationOrderingChoices]!) {
     applications(user: $user, status: $status, orderBy: $orderBy) {

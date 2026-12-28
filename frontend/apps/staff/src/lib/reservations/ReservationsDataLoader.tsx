@@ -143,7 +143,7 @@ function transformOrderBy(orderBy: string, { desc }: Readonly<{ desc: boolean }>
         : ReservationOrderingChoices.ReservationUnitNameFiAsc;
     case "unit_name_fi":
       return desc ? ReservationOrderingChoices.UnitNameFiDesc : ReservationOrderingChoices.UnitNameFiAsc;
-    // NOTE inconsistent naming
+    // This key is camelCase, the other keys are snake_case.
     case "orderStatus":
       return desc ? ReservationOrderingChoices.OrderStatusDesc : ReservationOrderingChoices.OrderStatusAsc;
     case "state":

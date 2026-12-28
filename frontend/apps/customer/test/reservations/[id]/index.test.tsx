@@ -45,7 +45,7 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-// mocking nextjs useRouter doesn't propagate to other packages so we have to mock the hook using it
+// A mock of the Next.js useRouter does not reach other packages, so mock the hook that uses it.
 vi.mock("ui/src/hooks/useToastIfQueryParam", () => ({
   useToastIfQueryParam: vi.fn(),
 }));
@@ -238,9 +238,8 @@ describe("Page: View reservation", () => {
   });
 });
 
-// If you don't wait for something the mock query is still loading
-// even if you don't need the statusLabel
-// waiting for this is a proxy that the query has finished
+// The mock query is still loading until the test waits for something.
+// The address section shows when the query is done.
 async function waitForAddressSection(view: ReturnType<typeof customRender>): Promise<HTMLElement> {
   const addressSection = view.getByTestId("reservation-unit__address--container");
   await waitFor(() => expect(addressSection).toBeInTheDocument());

@@ -67,7 +67,7 @@ export function ApplicationStepper({
       return;
     }
     if (pathname.endsWith(targetPage)) {
-      return; // already on the page, so do nothing
+      return;
     }
 
     await push(getApplicationPath(application?.pk, targetPage));

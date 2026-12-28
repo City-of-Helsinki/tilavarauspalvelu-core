@@ -324,10 +324,9 @@ function AccessCodeChangeRepairButton({
         data-testid="AccessCodeChangeRepairButton--open-dialog"
         onClick={async () => {
           if (!reservation.isAccessCodeIsActiveCorrect) {
-            // if access code is broken, execute mutation immediately, no need to confirm
+            // A broken access code needs no confirmation.
             await handleExecuteMutation();
           } else {
-            // Otherwise open confirmation dialog
             setIsModalOpen(true);
           }
         }}

@@ -5,11 +5,7 @@ import { fontBold } from "@ui/styled";
 import { gridTableStyles } from "../CalendarGrid/styles";
 import type { CellAppearance } from "./types";
 
-/**
- * `invalid` are runs that getRunError rejects, drawn as in the calendar: primary in 75% opaque error red
- * with a white arrow, secondary in 30% opaque error red with an error red outline and a black arrow. Both are shown
- * with a split legend swatch, so the user can see that the run is invalid but still distinguish its priority by shape.
- */
+/** `invalid` is a run that getRunError rejects. Its legend swatch is split, so it also shows the priority by shape. */
 export type LegendState = CellAppearance | "open" | "closed" | "unavailable" | "invalid";
 export type LegendItem = { state: LegendState; label: string; current?: boolean };
 
@@ -25,8 +21,7 @@ export const arrow = css`
   border-right: 5px solid transparent;
 `;
 
-// The fill (background and text colour) applies to every cell of a run. The arrow indicator
-// is split out separately so it can be restricted to just the first cell of a run.
+// The fill applies to every cell of a run. The arrow is separate, so that only the first cell shows it.
 export const primaryFill = css`
   background: var(--color-bus);
   color: var(--color-white);
@@ -52,8 +47,7 @@ export const secondaryIndicator = css`
   }
 `;
 
-// Full fragment (fill + indicator), for contexts like the legend swatch where there's
-// no "run" to speak of and the arrow should always be shown.
+// Fill and arrow together, for the legend swatch where the arrow always shows.
 const primaryFragment = css`
   ${primaryFill};
   ${primaryIndicator};
@@ -74,7 +68,7 @@ const eventBackground = (appearance: CellAppearance) => css`
     content: "";
     position: absolute;
     z-index: 1;
-    inset: 0 var(--event-gap) -2px; /* The event should be drawn on top of eventual cell bottom-border. */
+    inset: 0 var(--event-gap) -2px; /* Draw over the bottom border of the cell. */
     padding-inline: 4px;
     ${appearance === "secondary" && "border-inline: 1px solid var(--border-color)"};
     font-size: var(--fontsize-body-s);
@@ -86,7 +80,7 @@ const eventBackground = (appearance: CellAppearance) => css`
   &[data-run-start] {
     z-index: 2;
 
-    /* The run's time label, laid over the box ::before draws, in the same place the box's own text used to be. */
+    /* The time label of the run, on top of the ::before box. */
     & > [data-run-time] {
       position: absolute;
       z-index: 2;
@@ -111,9 +105,8 @@ const eventBackground = (appearance: CellAppearance) => css`
   }
 
   /*
-    Only the ends of a block are rounded. Where runs of different data touch, they join square and without a gap, so
-    the time reads as one: the earlier run's box keeps reaching over the cell border (the -2px above), and the later
-    run's box covers its own top border, which its z-index would otherwise draw over the earlier box.
+    Only the ends of a block are rounded. Touching runs of different data join square and without a gap.
+    The earlier box reaches over the cell border (the -2px above) and the later box covers its own top border.
   */
   &[data-block-start]::before {
     border-top-left-radius: var(--event-border-radius);
@@ -158,9 +151,8 @@ export const WeeklyPatternRoot = styled.div`
   min-width: 0;
 
   /*
-    The shared table has fixed layout and an explicit colgroup, which keeps every weekday column the same width.
-    Keeps every day column at least as wide as the original per-cell min-width.
-    The container's overflow-x: auto scrolls instead of squeezing columns too thin.
+    The shared table has fixed layout and a colgroup, so all weekday columns have the same width.
+    The min-width stops the columns from getting too thin. The scroller scrolls instead.
   */
   table {
     /* Fills the box by default. A view that sets --weekly-pattern-width to 0 gets a table just as wide as its minimum. */
@@ -250,8 +242,7 @@ export const WeeklyPatternRoot = styled.div`
     }
 
     &[data-availability="closed"] {
-      /* A run can be painted on closed cells, as long as at least one space has the time reservable. Then the
-         hatch-pattern shows through it. So a run can be placed on closed cells, but not on unavailable ones. */
+      /* A run can be on closed cells when at least one space can be reserved at that time. The hatch pattern shows through it. */
       &[data-appearance="primary"],
       &[data-appearance="secondary"] {
         cursor: pointer;
@@ -259,8 +250,7 @@ export const WeeklyPatternRoot = styled.div`
         background-size: auto calc(var(--step-height) / 2);
       }
 
-      /* Due to the opacity being lower, a darker background can be used. It also makes a clearer distinction between
-         the parts of the run which are on closed cells. */
+      /* A darker colour with lower opacity. It also marks the parts of the run that are on closed cells. */
       &[data-appearance="primary"]::before {
         background-color: var(--color-bus-dark-alpha-60);
       }
@@ -289,9 +279,7 @@ export const WeeklyPatternRoot = styled.div`
     }
 
     /*
-      A run that getRunError rejects (data-invalid), e.g. one shorter than a minimum duration.
-      It is drawn in error red with white text (about 7:1), whatever its priority. The priority arrow stays, so the run
-      still shows its priority by shape, but turns white like the text.
+      A run that getRunError rejects. The arrow stays, so the run still shows its priority by shape.
       The selectors repeat [data-appearance] and [data-run-start] to outweigh the appearance, closed and arrow rules.
     */
     &[data-invalid][data-appearance]::before {
@@ -311,9 +299,8 @@ export const WeeklyPatternRoot = styled.div`
     }
 
     /*
-      An invalid secondary run is drawn light, so it differs from an invalid primary one by colour too: a light error
-      fill with black text and arrow, outlined in error red where a valid secondary run has its dark outline (the sides,
-      and the top and bottom at the block's ends). Placed after the rules above, so it wins at equal specificity.
+      An invalid secondary run is light, so it also differs from an invalid primary run by colour.
+      It comes after the rules above, so it wins at equal specificity.
     */
     &[data-invalid][data-appearance="secondary"] {
       &::before {
@@ -343,15 +330,9 @@ export const WeeklyPatternRoot = styled.div`
   }
 
   /*
-    Select mode. The Selection is one run of cells on one weekday, so it is drawn as one frame around the run:
-    both sides on every cell, the top on the first and the bottom on the last. A view that wants a tint as well
-    styles these same attributes. The frame is a box shadow, so it takes no space and leaves the focus outline,
-    which is an outline, to show on top of it.
-
-    All four shadows are always there, and the two that only the ends of the run need are turned on by their
-    colour. Hiding an edge by its offset instead would need a zero length, and a zero length in a custom property
-    is easy to write without a unit. That makes the offset a number, which is not a length, and one invalid
-    shadow drops the whole declaration, so the frame would disappear from every cell but one.
+    Select mode draws one frame around the Selection. The frame is a box shadow, so it takes no space and the focus
+    outline shows on top of it. The top and bottom edges turn on by colour, not by offset, because a unitless zero
+    offset is not a length and drops the whole box shadow.
   */
   table[data-select] tbody td[data-selected] {
     --selection-top-color: transparent;
@@ -388,11 +369,8 @@ export const WeeklyPatternRoot = styled.div`
 `;
 
 /*
-  A sticky element sticks inside its nearest scroll container. The grid scrolls sideways (overflow-x: auto), which makes
-  it a scroll container in both directions, so a sticky <thead> inside it could never stick to the page. The weekday
-  header is therefore drawn twice: this copy sits outside the scroll area and sticks to the top of the page, and the
-  grid's own <thead> stays in the table for assistive technology, visually hidden. The copy follows the grid's
-  horizontal scroll position (set in JS), and both tables share the same fixed layout, so their columns line up.
+  overflow-x makes the grid scroller a scroll container in both directions, so a sticky <thead> inside it cannot
+  stick to the page. This visual copy of the header is outside the scroller. The real <thead> stays for assistive technology.
 */
 export const WeeklyPatternStickyHeader = styled.div`
   position: sticky;

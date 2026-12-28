@@ -45,10 +45,8 @@ type ReservationNotificationProps = Readonly<{
   isLoading?: boolean;
 }>;
 
-/// Get the time before the reservation expires
-/// handle both Payment and Initial variants
-/// backend doesn't return remaining time for Initial reservations
-/// @return 0 if the reservation has expired otherwise time till expires in minutes
+/// The minutes until the reservation expires, or 0 when it has expired.
+/// The backend gives the remaining time only for a payment, so a Created reservation uses draftExpiresAt.
 function getRemainingMinutes(reservation: ReservationNotificationFragment): number {
   if (reservation.state === ReservationStateChoice.WaitingForPayment) {
     return reservation.paymentOrder?.expiresInMinutes ?? 0;
@@ -140,10 +138,8 @@ export function InProgressReservationNotification(): React.ReactElement {
 
   const reservations = filterNonNullable(data?.reservations?.edges.map((e) => e?.node));
 
-  // Hide on some routes
-  // We want to filter these two routes for
-  // WaitingForPayment: when cancelling and success
-  // Created: user is already in the funnel (no need to redirect him to the funnel page)
+  // Hide the payment notification on the cancel and success pages.
+  // Hide the Created notification in the funnel, because the user is already there.
   const hidePaymentNotificationRoutes = ["/reservation/cancel", "/success"];
   const hideCreatedNotificationRoutes = ["/reservation-unit/[...params]"];
 
@@ -170,7 +166,6 @@ export function InProgressReservationNotification(): React.ReactElement {
 
   const lang = getLocalizationLang(i18n.language);
 
-  // Lazy minimal query to check if the reservation is still valid
   const [reservationQ] = useReservationStateLazyQuery({
     fetchPolicy: "no-cache",
   });
@@ -203,11 +198,7 @@ export function InProgressReservationNotification(): React.ReactElement {
     return Promise.all([p1, p2]);
   };
 
-  // NOTE don't need to invalidate the cache on reservations list page because Created is not shown on it.
-  // how about WaitingForPayment?
-  // it would still be proper to invalidate the cache so if there is such a page, it would show the correct data.
   const handleDelete = async (reservation: ReservationNotificationFragment) => {
-    // never happens but isn't type enforced
     if (reservation?.pk == null) {
       return;
     }
@@ -243,8 +234,6 @@ export function InProgressReservationNotification(): React.ReactElement {
           return;
         }
       }
-      // If we are on the page for the reservation we are deleting, we should redirect to the front page.
-      // The funnel page: reservation-unit/:pk/reservation/:pk should not show this notification at all.
       try {
         const { data } = await deleteReservation({
           variables: {
@@ -260,7 +249,7 @@ export function InProgressReservationNotification(): React.ReactElement {
           });
         }
       } catch (err) {
-        // silently ignore NOT_FOUND (just refresh query cache)
+        // NOT_FOUND means that the reservation is already gone
         if (!isNotFoundError(err)) {
           displayError(err);
         }
@@ -284,7 +273,6 @@ export function InProgressReservationNotification(): React.ReactElement {
   };
 
   const handleContinue = async (reservation: ReservationNotificationFragment) => {
-    // never happens but isn't type enforced
     if (reservation.reservationUnit.pk == null || reservation.pk == null) {
       return;
     }
@@ -321,7 +309,7 @@ export function InProgressReservationNotification(): React.ReactElement {
     await router.push(url);
   };
 
-  // We want to only show the most recent reservation one of each type.
+  // Show at most one reservation of each state.
   // The key has the state, so that the countdown starts again when a refetch changes the state.
   const list = filterNonNullable([unpaidReservation, createdReservation]);
 
@@ -351,8 +339,7 @@ export function InProgressReservationNotification(): React.ReactElement {
   );
 }
 
-// we match both the base name (reservations) and the specific reservation pk
-// NOTE we could remove this if the Created reservation would always redirect to the funnel page instead of reservation/:pk page
+// True on the page of the deleted reservation, which no longer exists.
 function shouldRedirectAfterDelete(reservationPk: number, pathname: string, query: ParsedUrlQuery): boolean {
   const isReservationPage = pathname.includes("/reservations/");
   if (isReservationPage) {

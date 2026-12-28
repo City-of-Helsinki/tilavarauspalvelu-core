@@ -52,29 +52,16 @@ function populateTimes(populateTimesProps?: PopulateTimesProps): Option[] {
       value: label,
     });
     minute += interval;
-    // Reset the minute counter, and increment the hour counter if necessary
     if (minute >= 60) {
       minute = 0;
       hour += 1;
     }
   }
-  // we need to add the minute times to the beginning of the duration options
   return times;
 }
 
-/*
- *  @brief A component for selecting a time range, checks for whether the end time is before the begin time
- *  @param {Control} control - the parent form's `control` object (required)
- *  @param {begin: Path<T>, end: Path<T>} name - the name objects for the time values (required)
- *  @param {begin?: boolean, end?: boolean} [name] - flags for whether the begin and/or end times are required (optional)
- *  @param {begin?: string, end?: string} [label] - the label text for the begin and/or end times (optional)
- *  @param {begin?: boolean, end?: boolean} [placeholder] - a function to execute upon clicking the button (optional)
- *  @param {begin?: boolean, end?: boolean} [clearable] -
- *  @returns {React.ReactElement} Two `<Select>` components for selecting a begin and end time, populated by options from
- *  00:00 to 23:59 in 30min intervals. If the end time is before the begin time, an error message is displayed (the
- *  error is internal, and does not trigger invaliditiy of parent form). Returned elements don't have a wrapping
- *  element, so wrap the component in the parent form if needed.
- */
+/// Two selects for a begin and an end time in 30 minute steps. They have no wrapper element.
+/// An end time that is not after the begin time shows an error, but the parent form stays valid.
 export function TimeRangePicker<T extends FieldValues>({
   control,
   names,

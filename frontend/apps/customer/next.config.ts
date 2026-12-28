@@ -8,15 +8,15 @@ import { SENTRY_APPLICATION_KEY, getCustomerRelease } from "@/modules/baseUtils"
 import i18nconfig from "./next-i18next.config.cjs";
 import { env } from "./src/env.mjs";
 
-// NOTE required for next-i18next to find the config file (when not .js)
-// required to be cjs because they don't support esm
+// next-i18next finds a config file that is not .js only through this. The config is CommonJS, because next-i18next does not support ESM.
 process.env.I18NEXT_DEFAULT_CONFIG_PATH = "./next-i18next.config.cjs";
 
 const ROOT_PATH = url.fileURLToPath(new URL(".", import.meta.url));
 const HDS_COOKIE_CONSENT_IMPORT = "hds-core/lib/components/cookie-consent/cookieConsent";
 const HDS_COOKIE_CONSENT_TARGET = "hds-core/lib/components/cookie-consent/cookieConsent.ts";
 
-// Set NEXT_BUILD_CPUS to limit the build workers, for example in Docker where the CPU limit does not apply.
+// NEXT_BUILD_CPUS limits the build workers. The default count uses os.cpus(), which ignores container CPU limits,
+// so a memory limited container can run out of memory.
 const envCores = Number(process.env.NEXT_BUILD_CPUS);
 const numberOfCores = envCores > 0 ? envCores : availableParallelism();
 
@@ -25,8 +25,6 @@ const { i18n } = i18nconfig;
 const nextConfig: NextConfig = {
   agentRules: false,
   reactStrictMode: true,
-  // NOTE default worker count uses os.cpus() which ignores container CPU limits
-  // and spawns too many workers (OOM in memory limited containers)
   experimental: {
     cpus: numberOfCores,
     serverSourceMaps: env.SENTRY_CREATE_RELEASE,
@@ -37,9 +35,8 @@ const nextConfig: NextConfig = {
     proxyPrefetch: "strict",
   },
   transpilePackages: ["ui", "hds-core", "hds-react"],
-  // create a smaller bundle
   output: "standalone",
-  // this includes files from the monorepo base two directories up
+  // The monorepo root, so that the trace includes the shared packages.
   outputFileTracingRoot: join(ROOT_PATH, "../../"),
   typescript: {
     ignoreBuildErrors: true,
@@ -100,7 +97,7 @@ const nextConfig: NextConfig = {
   },
   // oxlint-disable-next-line require-await
   async headers() {
-    // path-to-regex has some weird matching for the base path
+    // path-to-regexp matches the base path in an unexpected way, so "/" is listed on its own.
     return ["/", "/(.*)"].map((source) => ({
       source,
       headers: [
@@ -111,8 +108,7 @@ const nextConfig: NextConfig = {
       ],
     }));
   },
-  // Sentry upload options don't fully control all emitted chunk sourcemaps.
-  // In this app, sourcemap generation is controlled via Next.js/Turbopack config.
+  // The Sentry upload options do not control all chunk source maps, so Next.js makes them.
   productionBrowserSourceMaps: env.SENTRY_CREATE_RELEASE,
   compiler: {
     styledComponents: {
@@ -139,7 +135,7 @@ export default withSentryConfig(nextConfig, {
   applicationKey: SENTRY_APPLICATION_KEY,
   // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
   tunnelRoute: "/monitoring",
-  // Disable sourcemaps because we use nextjs configuration for it
+  // Next.js makes the source maps. See productionBrowserSourceMaps.
   sourcemaps: {
     disable: true,
   },

@@ -58,8 +58,7 @@ describe("ErrorInfo", () => {
   });
 
   it("renders an accessTypes.root error (added then removed access type)", async () => {
-    // NOTE `accessTypes.root` is a valid runtime error path for array fields (see FieldErrorsImpl in
-    // react-hook-form), but it isn't part of the typed `setError` name union, hence the cast below.
+    // `accessTypes.root` is a valid error path at runtime, but the typed `setError` names do not include it.
     const setAccessTypesRootError = (form: UseFormReturn<ReservationUnitEditFormValues>) =>
       (form.setError as unknown as (name: string, error: { type: string; message: string }) => void)(
         "accessTypes.root",

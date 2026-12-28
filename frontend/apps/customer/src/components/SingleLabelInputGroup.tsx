@@ -28,9 +28,7 @@ const Label = styled.label`
   font-weight: 500;
 `;
 
-// A wrapper to supply a singular label to two related input fields:
-// Visually hides the original input labels from HDS-components while retaining their aria-attributes for a18y,
-// thus removing the need to try using hacks like empty label strings for the desired effect
+// One label for two related inputs. The HDS labels are hidden visually but stay for screen readers.
 export const SingleLabelInputGroup = ({ label, children }: SingleLabelInputGroupProps) => {
   return (
     <div>

@@ -74,7 +74,6 @@ describe("SearchTags", () => {
     render(<SearchTags translateTag={translateTag} />);
 
     const deleteButtons = screen.getAllByRole("button");
-    // Find the delete button for the first tag
     const [firstDeleteButton] = deleteButtons;
     if (firstDeleteButton == null) {
       throw new Error("Expected at least one delete button to be rendered");
@@ -105,7 +104,6 @@ describe("SearchTags", () => {
 
     const { container } = render(<SearchTags translateTag={translateTag} />);
 
-    // Should only render the container, no reset button
     expect(container.querySelector("button")).not.toBeInTheDocument();
   });
 

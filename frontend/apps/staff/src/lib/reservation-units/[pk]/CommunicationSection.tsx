@@ -43,7 +43,7 @@ export function CommunicationSection({
 }: Readonly<{ form: UseFormReturn<ReservationUnitEditFormValues> }>) {
   const { t } = useTranslation();
 
-  // NOTE no required fields
+  // This section has no required fields, so it has no errors to show.
   return (
     <EditAccordion heading={t("reservationUnitEditor:communication")}>
       <Flex>
@@ -67,11 +67,7 @@ export function CommunicationSection({
         ).map((n) => (
           <ControlledRichTextInput control={control} fieldName={n} key={n} />
         ))}
-        <SubAccordion
-          // don't open there is no errors under this
-          heading={t("reservationUnitEditor:cancelledSubAccordion")}
-          headingLevel="h3"
-        >
+        <SubAccordion heading={t("reservationUnitEditor:cancelledSubAccordion")} headingLevel="h3">
           <H4 $noMargin>{t("reservationUnitEditor:cancelledInstructions")}</H4>
           {(
             [

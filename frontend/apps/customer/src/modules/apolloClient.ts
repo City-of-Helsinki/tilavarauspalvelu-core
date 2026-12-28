@@ -9,8 +9,7 @@ import { createSentryContextLink } from "@ui/modules/apollo/sentryLink";
 import { buildGraphQLUrl, getBrowserApiBaseUrl } from "@ui/modules/urlBuilder";
 import { env } from "@/env.mjs";
 
-/* The backend can't tell if a next page exists. It filters by reservability after paging,
- * so hasNextPage and totalCount are not reliable.
+/* The backend filters by reservability after paging, so hasNextPage and totalCount are not reliable.
  * Mark the end of the list in the cache when a page is not full.
  * This also changes the cache when fetchMore returns no edges,
  * so the query leaves the loading state.

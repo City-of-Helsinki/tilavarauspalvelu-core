@@ -31,7 +31,7 @@ export type NewReservationListItem = {
   };
 };
 
-// In the UI spec parent container max height is 22rem, but overflow forces us to define child max-height
+// The UI spec gives the parent a max height of 22rem. The overflow needs a max height on the child.
 const ListWrapper = styled.div<{ $isTall?: boolean }>`
   max-height: ${({ $isTall }) => ($isTall ? "48rem" : "18.5rem")};
   overflow: hidden auto;
@@ -61,8 +61,7 @@ const TextWrapper = styled.div<{ $failed: boolean }>`
   ${({ $failed }) => ($failed ? "color: var(--color-black-60)" : "")};
 `;
 
-// min-width because some dates have less characters and font-width varries
-// magic number 19 works for longer dates while not adding too much white-space on mobile
+// Dates have different widths. 19ch fits the long dates without too much white space on mobile.
 const DateElement = styled.div<{ $isRemoved: boolean }>`
   min-width: 19ch;
   text-transform: capitalize;
@@ -103,7 +102,7 @@ function getStatus(x: NewReservationListItem) {
     };
   }
   if (x.error) {
-    // NOTE the error handling is messy because impossible to get codes rather than the error message string
+    // The backend gives no error codes here, so match the error messages.
     const intervalErrorMsg = /ApolloError: Reservation start time does not match the allowed interval/;
     const overlapErrorMsg = /Overlapping reservations are not allowed/;
     const reservationInPastErrorMsg = /ApolloError: Reservation new begin cannot be in the past/;

@@ -13,7 +13,7 @@ const StyledImage = styled.img`
 `;
 
 function RUImage({ image }: Readonly<{ image: ImageFormType }>): React.ReactElement {
-  // medium url seems to work when deployed but locally it's not available
+  // The medium URL is not available in local development.
   const [imageUrl, setImageUrl] = useState<string>(image.mediumUrl || image.imageUrl || "");
 
   if (image.bytes) {
@@ -130,7 +130,7 @@ export function ImageEditor({ images, setImages, style, className }: ImageEditor
   };
 
   const deleteImage = (pk: number) => {
-    // NOTE this doesn't swap the main image, but customer UI defaults to the first other image if there is no main image
+    // This does not change the main image. The customer UI shows the first other image when there is no main image.
     if (pk > 0) {
       setImages(
         images.map((image) => ({

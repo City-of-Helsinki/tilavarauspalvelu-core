@@ -1,8 +1,8 @@
 import { useRouter } from "next/router";
 import { ignoreMaybeArray } from "ui/src/modules/helpers";
 
-/// @param keysToCopy - copy these from the original query. required because of the way Next.js route params work
-/// ex. without keys a path with [id] param turns .../8 into .../[id]. there is no automatic substitution
+/// @param keysToCopy the route params to copy from the current query.
+/// Next.js does not fill them in, so without them a path such as .../8 turns into .../[id].
 export function useSetSearchParams(keysToCopy: string[] = ["id", "pk"]): (params: URLSearchParams) => Promise<boolean> {
   const router = useRouter();
 

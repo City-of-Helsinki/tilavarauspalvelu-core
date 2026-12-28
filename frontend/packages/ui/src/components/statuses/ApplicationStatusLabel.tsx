@@ -50,7 +50,7 @@ function getCustomerApplicationStatusLabelProps(status: ApplicationStatusChoice)
       return { type: "info", icon: <IconCogwheel /> };
     case ApplicationStatusChoice.Received:
       return { type: "alert", icon: <IconEnvelope /> };
-    // These two should never be shown to the client, so they are shown as any other unexpected status
+    // Customers are not expected to see these two, so they get the same style as an unknown status.
     case ApplicationStatusChoice.Cancelled:
     case ApplicationStatusChoice.Expired:
       return { type: "neutral", icon: <IconQuestionCircle /> };
@@ -63,12 +63,7 @@ type ApplicationStatusLabelProps = Readonly<{
   slim?: boolean;
   user: UserTypeChoice;
 }>;
-/** Renders a status label for an application.
- *  @param status - The status of the application.
- *  @param testId - Optional id for testing.
- *  @param slim - Optional boolean for table version.
- *  @param user - The type of user viewing the label.
- * */
+/** @param slim - Use the smaller label in a table. */
 export function ApplicationStatusLabel({
   status,
   testId,

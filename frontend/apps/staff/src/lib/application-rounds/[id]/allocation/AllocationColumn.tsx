@@ -120,7 +120,6 @@ function toWeekday(selected: Option[]): Weekday | null {
   return WEEKDAYS_SORTED.find((weekday) => weekday === value) ?? null;
 }
 
-/** Two spans are the same one when the weekday and both times match. */
 function isSameInterval(a: WeekdayInterval, b: WeekdayInterval): boolean {
   return a.weekday === b.weekday && a.beginMinutes === b.beginMinutes && a.endMinutes === b.endMinutes;
 }
@@ -135,10 +134,8 @@ type AllocationTimeFormProps = Readonly<{
 }>;
 
 /**
- * The weekday, the begin time and the end time of the Selection, which is the same task the grid does with a drag.
- *
- * All three fields are always visible, and the grid's skip link lands on the fieldset around them. The times come from the
- * hours the grid draws, at the grid's own 15 minute step, so the two ways of saying a time offer the same times.
+ * The weekday, the begin time and the end time of the Selection. It does the same task as a drag in the grid.
+ * The time options come from the hours the grid draws, at the same 15 minute step.
  */
 function AllocationTimeForm({
   extent,
@@ -165,11 +162,10 @@ function AllocationTimeForm({
     }
   });
   const [selection, setSelection] = useSlotSelection();
-  // The span this form wrote last. The status line speaks for a change made here and stays quiet for one made in
-  // the grid, which announces its own changes. A change from the grid is another span, so it does not match.
+  // The span this form wrote last. The status line speaks only for changes made here, because the grid announces its own.
   const [formSelection, setFormSelection] = useState<WeekdayInterval | null>(null);
 
-  /** Writes the Selection from one of the fields. Only a pick that writes moves the focus, so no later render can. */
+  /** Writes the Selection from one field. That field gets the focus back after the render. */
   const write = (next: WeekdayInterval, field: RefObject<HTMLButtonElement | null>): void => {
     fieldToFocusRef.current = field;
     setSelection(next);
@@ -188,8 +184,8 @@ function AllocationTimeForm({
     if (weekday == null) {
       return;
     }
-    // A weekday alone starts a Selection, so the whole task can be done without the grid. It opens at the first
-    // time the grid draws and is one step long, and the two time fields then say what the time really is.
+    // A weekday alone starts a Selection, so the task does not need the grid.
+    // The Selection starts one step long at the first hour that the grid draws.
     if (selection == null) {
       const beginMinutes = extent.beginMinutes;
       write({ weekday, beginMinutes, endMinutes: beginMinutes + ALLOCATION_STEP_MINUTES }, weekdayRef);
@@ -221,8 +217,6 @@ function AllocationTimeForm({
     write({ ...selection, endMinutes }, endTimeRef);
   };
 
-  // What the form says back after a change of its own. The grid says its own changes, so a span that the form did
-  // not write is left in silence.
   const status =
     selection != null && formSelection != null && isSameInterval(selection, formSelection)
       ? [
@@ -294,8 +288,7 @@ export function AllocationColumn({
   const { t } = useTranslation();
   const { selection, setSelection } = useSelectedSlots();
 
-  // The cards of the Selection are read once, so the status line of the form and the cards under it cannot
-  // disagree about how many there are.
+  // Compute the cards once, so the status line and the cards under it use the same counts.
   const cards =
     selection == null ? null : toSelectionCards({ selection, applicationSections, reservationUnit, priorityFilter });
 
@@ -351,8 +344,7 @@ type SelectionCardsData = {
 };
 
 /**
- * The cards of one Selection. The rule and the filter are the builder's own, so a cell's number, the number of
- * request cards and the number the status line reads out cannot disagree.
+ * The cards of one Selection. It uses the rule and the filter of the builder, so the card counts match the cell numbers.
  */
 function toSelectionCards({
   selection,

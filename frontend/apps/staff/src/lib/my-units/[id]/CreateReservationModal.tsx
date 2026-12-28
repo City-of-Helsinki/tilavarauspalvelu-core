@@ -28,7 +28,7 @@ import { useCheckCollisions } from "@/hooks";
 import { getBufferTime, getNormalizedInterval } from "@/modules/helpers";
 import { FixedDialog } from "@/styled/FixedDialog";
 
-// NOTE HDS forces buttons over each other on mobile, we want them side-by-side
+// HDS stacks the buttons on mobile. We want them side by side.
 const ActionButtons = styled(Dialog.ActionButtons)`
   && {
     display: flex;
@@ -218,26 +218,24 @@ function DialogContent({
     getFieldState,
   } = form;
 
-  // show errors if the clicked start date is invalid (both previous day and today but in the past)
+  // Show the errors at once if the clicked start time is in the past.
   useEffect(() => {
     if (startDate < new Date()) {
       void trigger();
     }
   }, [startDate, trigger]);
 
-  // force form vaildation on date change but not on first render
+  // Validate the form when the date changes, but not on the first render.
   const formDate = watch("date");
   useEffect(() => {
-    // Is touched is always false with controller
+    // isTouched is always false with a Controller, so use isDirty.
     if (getFieldState("date").isDirty) {
       void trigger();
     }
   }, [formDate, trigger, getFieldState]);
 
-  // force revalidation of end time on start time change
   const formStartTime = watch("startTime");
   useEffect(() => {
-    // Is touched is always false with controller
     if (getFieldState("endTime").isDirty) {
       void trigger("endTime");
     }

@@ -278,7 +278,7 @@ describe("SchedulesList (via ApplicationSectionCard)", () => {
     await user.click(screen.getByRole("button", { name: "common:show" }));
     await user.click(screen.getByRole("button", { name: "allocation:lockOptions" }));
 
-    // The mutation was attempted and rejected; footer/menu remains since state doesn't change.
+    // The mutation fails, so the state does not change and the footer stays.
     await waitFor(() => expect(screen.getByText(/allocation:schedulesWithoutAllocation/)).toBeInTheDocument());
   });
 

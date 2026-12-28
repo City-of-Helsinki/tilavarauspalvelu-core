@@ -4,8 +4,7 @@ import { parseUIDateUnsafe, timeToMinutes, setMondayFirst } from "ui/src/modules
 import type { Weekday } from "@gql/gql-types";
 import type { TimeSelectionFormValues } from "@/schemas";
 
-// NOTE Custom UTC date code because taking only the date part of Date results
-// in the previous date in UTC+2 timezone
+// Count days in UTC. The date part of a local Date is the previous day in UTC+2.
 const MILLISECONDS_IN_DAY = 24 * 60 * 60 * 1000;
 
 function eachDayOfInterval(start: number, end: number, stepDays = 1) {
@@ -17,7 +16,7 @@ function eachDayOfInterval(start: number, end: number, stepDays = 1) {
   return Array.from({ length: days }).map((_, i) => i * (MILLISECONDS_IN_DAY * stepDays) + start);
 }
 
-// epoch is Thue (4)
+// Day 0 of the epoch is a Thursday (4).
 function dayOfWeek(time: number): Weekday {
   const weekdayNumber = (Math.floor(time / MILLISECONDS_IN_DAY) + 4) % 7;
   return transformWeekday(setMondayFirst(weekdayNumber));

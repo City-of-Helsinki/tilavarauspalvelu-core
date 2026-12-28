@@ -6,8 +6,6 @@ type LayoutProps = Readonly<{
   children: React.ReactNode;
   version: string;
 }>;
-// NOTE for now this is just the header for now
-// should include html layout but it's all client routed so can't include in next page
 export function Layout({ children, version }: LayoutProps) {
   const { t } = useTranslation();
   return (

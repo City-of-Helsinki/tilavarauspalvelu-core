@@ -86,17 +86,9 @@ export default function MyUnitsPage({
     }
   }, [searchParams]);
 
-  // Unlike calendar opening this does not cause content jumping when using only client side (modalContext)
-  // The problem with calendar is that it's deeper in the hierarchy
-  // -> searchParams change (reservationUnit)
-  // -> this component is redrawn
-  // -> all sub components redraw
-  // -> something in the chain is completely redrawn / remounted
-  // -> content jumps / flashes
+  // Open this modal from the modal context, not from searchParams.
+  // A searchParams change redraws the page, so the content jumps and the button loses the focus.
   const handleOpenModal = () => {
-    // Legacy way of opening modal because getting React refs to work with Next.js handling of searchParams is a pain
-    // using searchParams redraws the buttons, and while the ref is set correctly focus is lost
-    // probably due to focus being set first, and then the button being redrawn
     setModalContent(
       <CreateReservationModal
         start={new Date()}

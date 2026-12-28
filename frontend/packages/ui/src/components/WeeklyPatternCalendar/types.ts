@@ -103,7 +103,7 @@ type ReadOnlyProps<TData extends CalendarData> = {
  */
 type SelectProps<TData extends CalendarData> = {
   readOnly?: false;
-  /** Never called in this mode. It is taken so the props of a form field can still be spread in. */
+  /** Select mode does not call it. It is here so that the props of a form field can be spread in. */
   onChange?: (value: WeeklyPatternValue<TData>) => void;
   announcements?: never;
   /** The chosen span, or `null` when nothing is chosen. */
@@ -142,22 +142,14 @@ export type WeeklyPatternTableProps<TData extends CalendarData> = Readonly<
     /** Return a reason to refuse a paint. The reason is announced to screen readers. */
     isValidPaint?: (span: WeeklyPatternSpan<TData>) => string | null;
 
-    /**
-     * How a weekday name is shown in the visible column header. Short is for a narrow day column, where a long name such
-     * as "keskiviikko" does not fit. The grid's own header keeps the long name for screen readers either way, and so
-     * does a cell label.
-     */
+    /** The weekday name in the visible column header. Short is for a narrow column. Screen readers always get the long name. */
     weekdayNameStyle?: "long" | "short";
     /** Translated state word for a cell, e.g. "Closed", "Free", "Primary". */
     getStateLabel: (cell: WeeklyPatternCellInfo<TData>) => string;
     getCellAppearance?: (data: TData) => CellAppearance | undefined;
     /**
-     * Why a painted run is invalid, or `null` when it is fine. Called for painted cells, with the run's extent on the
-     * cell and every run painted on that day, in order (including a gesture in progress), for rules that depend on the
-     * neighbouring runs. An invalid run is marked (`data-invalid`), its reason is added to the cells' accessible names,
-     * and it is shown in a tooltip while the run is hovered or holds focus.
-     * The time being painted (a drag until release, a Shift+Arrow sweep until Shift is released), with the runs touching
-     * it, is checked only once the paint ends. Other runs, also on the same day, are checked as usual.
+     * Why a painted run is invalid, or `null` when it is valid. `dayRuns` lets a rule look at the other runs of the day.
+     * The reason goes to the accessible names of the cells and to a tooltip. A run that is being painted is checked when the paint ends.
      */
     getRunError?: (cell: WeeklyPatternCellInfo<TData>, dayRuns: WeeklyPatternValue<TData>) => string | null;
     getCellProps?: (cell: WeeklyPatternCellInfo<TData>) => WeeklyPatternCellProps;
@@ -167,10 +159,8 @@ export type WeeklyPatternTableProps<TData extends CalendarData> = Readonly<
      */
     renderCellContent?: (cell: WeeklyPatternCellInfo<TData>) => ReactNode;
     /**
-     * The equal alternative for the same task, e.g. a form or a list of the times. A skip link to it is shown before the
-     * grid. Leave it out when the alternative is already as easy to reach.
-     * Give `onFollow` when the alternative is not always on the page, e.g. in a tab next to the calendar.
-     * The link then calls it, instead of moving to `id`, so it can show the alternative and move the focus to it.
+     * Another way to do the same task, such as a form. A skip link to it shows before the grid.
+     * Give `onFollow` when the alternative is not always on the page. The link then calls it and does not move to `id`.
      */
     alternative?: { id: string; label: string; onFollow?: () => void };
 

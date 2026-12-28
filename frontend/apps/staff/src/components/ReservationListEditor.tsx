@@ -14,11 +14,8 @@ export function isReservationEq(a: NewReservationListItem, b: NewReservationList
   return a.date.getTime() === b.date.getTime() && a.endTime === b.endTime && a.startTime === b.startTime;
 }
 
-/// @param items the checked list of all new reservations to make
-/// @param removedReservations the events the user wanted to remove
-/// @param setRemovedReservations update the user's list
-/// Using two arrays because modifiying a single array causes the hooks to rerun
-/// flow: user makes a time selection => do a query => allow user to disable dates.
+/// @param items the new reservations to make, after the collision check
+/// The removed reservations are in a separate array, because a change to items runs the hooks again.
 export function ReservationListEditor({
   items,
   removedReservations,

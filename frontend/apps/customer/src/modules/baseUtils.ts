@@ -6,15 +6,12 @@ import { env } from "../env.mjs";
 /// The build and the client init must use the same value, so do not read it from the env.
 export const SENTRY_APPLICATION_KEY = "varaamo-customer";
 
-/** @returns {string} version string based on GIT */
+/** The version string from the git branch name or commit. */
 export function getVersion() {
   return gitVersion(env.NEXT_PUBLIC_SOURCE_BRANCH_NAME, env.NEXT_PUBLIC_SOURCE_VERSION);
 }
 
-/**
- * Returns the version string for the customer app
- * @returns {string}
- */
+/** The Sentry release name of the customer app, in the format "app@version". */
 export function getCustomerRelease() {
   // Use SENTRY_PROJECT for consistency with Sentry config and runtime
   const app = env.SENTRY_PROJECT || "tilavarauspalvelu-customer-ui";

@@ -96,7 +96,7 @@ const SubHeading = styled(H4).attrs({
   }
 `;
 
-/* use empty liberally to remove empty elements that add spacing because of margins */
+/* Hide empty elements, because their margins add space. */
 const Actions = styled(Flex).attrs({
   $direction: "row",
   $wrap: "wrap",
@@ -143,7 +143,6 @@ function shouldShowPaymentNotification(reservation: Pick<PropsNarrowed, "reserva
   );
 }
 
-/// Type safe "notify" query param converter
 function convertNotify(str: string | null): ReservationNotifications | null {
   if (str == null) {
     return null;

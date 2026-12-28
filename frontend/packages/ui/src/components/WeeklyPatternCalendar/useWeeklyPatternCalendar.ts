@@ -65,9 +65,7 @@ export type UseWeeklyPatternCalendarProps<TData extends CalendarData> = Readonly
   }
 >;
 
-// A pointer drag on one weekday: the cell it started on and the cell the pointer is over now. A paint gesture
-// also carries what it does, which is fixed on the cell it started on. A select gesture needs no mode, because
-// choosing a Selection has one meaning.
+// A pointer drag on one weekday. A paint gesture fixes its mode on the cell where it starts.
 type Gesture<TData> = { weekday: Weekday; anchor: number; current: number } & (
   | { kind: "paint"; mode: PaintMode<TData> }
   | { kind: "select" }
@@ -75,9 +73,8 @@ type Gesture<TData> = { weekday: Weekday; anchor: number; current: number } & (
 // The cells a paint in progress covers on one weekday, as inclusive indexes.
 type PaintRange = { weekday: Weekday; first: number; last: number };
 
-// The keyboard twin of a gesture, on one weekday. A paint sweep fixes its mode and the grid before the sweep when
-// it starts. A select sweep holds the end that stays put, so the moving end can shrink the Selection as well as
-// grow it.
+// The keyboard version of a gesture, on one weekday. A select sweep holds the fixed end, so the moving end can
+// make the Selection smaller or larger.
 type PaintSweep<TData> = {
   kind: "paint";
   weekday: Weekday;
@@ -389,7 +386,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
     return true;
   };
 
-  // Dragging across weekdays is intentionally unsupported: a gesture paints or chooses a single-day range.
+  // A gesture stays on one weekday. A drag to another weekday does not extend it.
   const extendGesture = (weekday: Weekday, index: number) => {
     const running = gestureRef.current;
     if (!running || running.weekday !== weekday || running.current === index) {
@@ -462,9 +459,8 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   const canSelect = (weekday: Weekday, index: number) => interactive && isPaintable(weekday, index);
 
   /**
-   * The end of the Selection that stays put while Shift and an arrow move the other one. It is the far end when
-   * focus sits on one end of the Selection, and the focused cell itself otherwise. Once a sweep runs the anchor
-   * is held, because the consumer owns the Selection and may not have echoed the last change back yet.
+   * The end of the Selection that stays put while Shift and an arrow move the other end. A running sweep holds it,
+   * because the consumer owns the Selection and may not have sent the last change back yet.
    */
   const sweepAnchor = (weekday: Weekday, index: number): number => {
     const running = sweepRef.current;
@@ -690,9 +686,8 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
         }
       : sweepRange;
 
-  // Whether a cell belongs to the time being painted: its block (the painted cells around it, of any data) overlaps
-  // or touches the paint in progress. Validation waits for the paint to end there, so a run isn't shown as invalid on
-  // its way to a valid length. Every other run, also on the same day, is validated as usual.
+  // True when the block of the cell overlaps or touches the paint in progress. Validation waits for the paint to end
+  // there, so a run is not invalid on its way to a valid length.
   const isPaintPending = (weekday: Weekday, index: number): boolean => {
     const cells = grid[weekday];
     if (!pendingRange || pendingRange.weekday !== weekday || !cells || cells[index] === undefined) {

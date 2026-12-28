@@ -264,7 +264,7 @@ function TimeChunkSection({
   const { t } = useTranslation();
   const { setValue, watch } = form;
 
-  // A map of all available times for the day, chunked into groups of 8
+  // One carousel slide for each group of 8 times
   const timeChunks: string[][] = useMemo(() => {
     const itemsPerChunk = 8;
 
@@ -275,7 +275,6 @@ function TimeChunkSection({
   }, [startingTimeOptions]);
 
   const time = watch("time");
-  // Find out which slide has the slot that reflects the selected focusSlot
   const activeChunk: number = useMemo(() => {
     let runner = 0;
     for (let i = 0; i < timeChunks.length; i++) {

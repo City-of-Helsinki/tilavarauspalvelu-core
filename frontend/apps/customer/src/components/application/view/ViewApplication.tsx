@@ -28,7 +28,7 @@ export function ViewApplication({ application, children }: ViewApplicationProps)
       {children}
       {shouldShowNotification && (
         <div>
-          {/* Wrap the notification in a div, since HDS-notification has <section> as the root element and we need section:last-of-type to hit the last ApplicationSection */}
+          {/* The HDS Notification root is a <section>. The div keeps section:last-of-type on the last ApplicationSection. */}
           <StyledNotification label={t("application:preview.notification.processing")}>
             {t("application:preview.notification.body")}
           </StyledNotification>

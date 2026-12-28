@@ -4,7 +4,7 @@ import { vi, expect, afterEach, afterAll, beforeAll } from "vitest";
 import type { Mock } from "vitest";
 
 beforeAll(() => {
-  // Workaround react-testing-library hard coding to jest.useFakeTimers
+  // react-testing-library calls jest timer functions directly when fake timers are on.
   vi.stubGlobal("jest", {
     advanceTimersByTime: vi.advanceTimersByTime.bind(vi),
   });
@@ -13,7 +13,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-// react-dom tests can't automatically cleanup without vitest globals
+// react-testing-library does not clean up by itself without vitest globals.
 afterEach(() => {
   cleanup();
 });
@@ -24,7 +24,6 @@ vi.mock("next-i18next/pages", async (importOriginal) => {
     useTranslation: () => {
       return {
         t: (str: string, args: unknown) => `${str}${args ? " " + JSON.stringify(args) : ""}`,
-        // t: (str: string) => str,
         i18n: {
           changeLanguage: () => new Promise(() => {}),
           language: "fi",
@@ -38,9 +37,7 @@ vi.mock("next-i18next/pages", async (importOriginal) => {
 });
 
 expect.extend({
-  // specialised version to match next/navigation updates when
-  // we only save values to search params without causing side effects on the UI (e.g. scroll)
-  // expect the nth call to have url params
+  // Checks that the nth router call saved these search params with no scroll and a shallow update.
   searchParamCall(received: Mock, params: URLSearchParams, nth = 0) {
     if (received.mock.calls.length < nth + 1) {
       return {

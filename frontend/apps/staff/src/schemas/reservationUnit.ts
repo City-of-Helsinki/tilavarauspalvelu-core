@@ -21,8 +21,7 @@ const cleanHtmlWhitespace = (str: string) => {
 };
 
 const PricingFormSchema = z.object({
-  // pk === 0 fails silently on the backend, but undefined creates a new pricing
-  // on the frontend pk <= 0 is a new pricing
+  // pk <= 0 is a new pricing. Send it as undefined, because the backend ignores pk 0 without an error.
   pk: z.number(),
   // The saved price in effect today. The backend does not allow changes to it.
   isReadOnly: z.boolean(),
@@ -33,12 +32,11 @@ const PricingFormSchema = z.object({
   price: z.number({ error: "Required" }),
   priceUnit: z.enum(PriceUnit).nullable(),
   canApplyForDiscount: z.boolean(),
-  // NOTE this has to be a string because of HDS date input in ui format: "d.M.yyyy"
+  // A string in the UI format "d.M.yyyy" for the HDS date input.
   begins: z.string(),
-  // frontend only value, otherwise invalid begin values will break future dates
+  // Frontend only. A flag, because an invalid begin date cannot tell if the price is in the future.
   isFuture: z.boolean(),
-  // frontend only value, this is used to control if we should show price section
-  // A new price has no choice, so that it is not saved as free by accident
+  // Frontend only. It controls if the form shows the price. A new price has no value, so that it is not saved as free by accident.
   isPaid: z.boolean().nullable(),
   hasMaterialPrice: z.boolean(),
   materialPriceDescriptionFi: z
@@ -151,7 +149,7 @@ const ImageFormSchema = z.object({
 });
 export type ImageFormType = z.infer<typeof ImageFormSchema>;
 
-// Time is saved in a string format "HH:mm:ss" backend accepts also "HH:mm"
+// The backend saves times as "HH:mm:ss" and also accepts "HH:mm".
 const ReservableTimeSchema = z.object({
   begin: z.string(),
   end: z.string(),
@@ -161,10 +159,8 @@ const SeasonalFormSchema = z.object({
   pk: z.number(),
   closed: z.boolean(),
   weekday: z.enum(Weekday),
-  // unregister leaves undefined in the array
-  // undefined => not rendered, not saved
-  // empty => rendered as empty, not saved
-  // valid => rendered as valid, saved
+  // unregister leaves undefined in the array. Undefined is not shown and not saved.
+  // An empty time is shown but not saved. A valid time is shown and saved.
   reservableTimes: z.array(ReservableTimeSchema.optional()),
 });
 export type SeasonalFormType = z.infer<typeof SeasonalFormSchema>;
@@ -203,18 +199,17 @@ function validateAccessTypes(accessTypes: AccessTypesFormType[], ctx: z.Refineme
 function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): void {
   for (const season of data) {
     const index = data.indexOf(season);
-    // closed don't need validation (time is not saved)
+    // A closed day saves no times, so skip it.
     if (season.closed) {
       continue;
     }
-    // pass empties and "" because they are never sent
+    // Skip empty times, because the form does not send them.
     let lastEnd: number | null = null;
     for (const reservableTime of season.reservableTimes) {
       const i = season.reservableTimes.indexOf(reservableTime);
       if (reservableTime == null) {
         continue;
       }
-      // check both begin and end
       if (reservableTime.begin == null && reservableTime.end == null) {
         continue;
       }
@@ -243,7 +238,6 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
         });
       }
 
-      // check that the beginning is before the end
       const t1 = beginTimeMinutes;
       const t2 = endTimeMinutes;
       if (t1 >= t2 && t2 !== 0) {
@@ -254,14 +248,13 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
         });
       }
 
-      // check that the first can't end after the second begins
       if (i > 0) {
         if (lastEnd != null) {
           if (lastEnd === beginTimeMinutes) {
             ctx.addIssue({
               code: "custom",
               message: "Previous end can't be the same as next begin",
-              // NOTE design has it the other way around
+              // The design shows these errors on the previous end.
               path: [...path, "begin"],
             });
           }
@@ -269,7 +262,6 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
             ctx.addIssue({
               code: "custom",
               message: "Previous end must be before next begin",
-              // NOTE design has it the other way around
               path: [...path, "begin"],
             });
           }
@@ -365,8 +357,7 @@ function validateDateTimeInterval({
 
 const bufferTimeSchema = z.literal("noBuffer").or(z.literal("blocksWholeDay")).or(z.literal("bufferTimesSet"));
 
-// Don't enable blocksWholeDay as selectable option for users
-// because it doesn't work in customer ui (backend supports it though)
+// blocksWholeDay is not an option, because the customer UI does not support it. The backend does.
 export const BUFFER_TIME_OPTIONS = ["noBuffer", "bufferTimesSet"] as const;
 
 export const ReservationUnitEditSchema = z
@@ -389,12 +380,10 @@ export const ReservationUnitEditSchema = z
     maxReservationDuration: z.number().nullable(),
     minReservationDuration: z.number().nullable(),
     pk: z.number(),
-    // Date in string format
     publishBeginsDate: z.string(),
     publishBeginsTime: z.string(),
     publishEndsDate: z.string(),
     publishEndsTime: z.string(),
-    // Date in string format
     reservationBeginsDate: z.string(),
     reservationBeginsTime: z.string(),
     reservationEndsDate: z.string(),
@@ -457,7 +446,7 @@ export const ReservationUnitEditSchema = z
     nameFi: z.string().min(1, { message: "Required" }).max(80),
     nameEn: z.string().max(80),
     nameSv: z.string().max(80),
-    // backend allows nulls but not empty strings, these are not required though
+    // Not required. The backend accepts null but not an empty string.
     notesWhenApplyingFi: z
       .string()
       .transform(cleanHtmlWhitespace)
@@ -477,7 +466,7 @@ export const ReservationUnitEditSchema = z
     pricings: z.array(PricingFormSchema),
     paymentType: z.enum(PaymentType).nullable(),
     seasons: z.array(SeasonalFormSchema),
-    // "Not draft reservation unit must have a reservation unit type."
+    // The backend requires a type when the reservation unit is not a draft.
     reservationUnitType: z.number().nullable(),
     cancellationRule: z.number().nullable(),
     // Terms pks are actually slugs
@@ -488,11 +477,10 @@ export const ReservationUnitEditSchema = z
     reservationForm: z.enum(ReservationFormType).optional(),
     surfaceArea: z.number({ error: "Required" }).int({ error: "integer" }),
     images: z.array(ImageFormSchema),
-    // internal values
     isDraft: z.boolean(),
     // The prices of a shared pricing group are not edited in this form
     isSharedPricingGroup: z.boolean(),
-    // do we show optional fields to the user? not sent to backend but changes if the field is sent
+    // Frontend only. These show the optional fields and decide if the form sends them.
     hasFuturePricing: z.boolean(),
     hasScheduledPublish: z.boolean(),
     hasPublishBegins: z.boolean(),

@@ -51,9 +51,7 @@ type ApplicationFunnelWrapperProps = Readonly<{
   children?: React.ReactNode;
 }>;
 
-/// Page wrapper for application funnel pages (steps 1, 2, 3, 4)
-/// Includes general structure like breadcrumb and title
-/// and specific funnel elements like stepper and notes
+/// Page wrapper for the application funnel pages, with the breadcrumb, title, stepper and notes
 export function ApplicationFunnelWrapper({
   application,
   page,

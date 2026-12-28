@@ -5,7 +5,7 @@ import { ErrorContainer } from "ui/src/components";
 import { useEnvContext } from "@/context/EnvContext";
 import { PUBLIC_URL } from "@/modules/const";
 
-/// next doesn't allow getServersideProps in 500.tsx (you have to use app router for that)
+/// Next does not allow getServerSideProps in 500.tsx, so all props come from the build.
 export async function getStaticProps({ locale }: GetServerSidePropsContext) {
   return {
     props: {

@@ -12,13 +12,9 @@ import {
 import { Weekday } from "@gql/gql-types";
 import type { ReservationStartInterval } from "@gql/gql-types";
 
-// NOTE schema refinement is quirky since zod objects can't be merged after it
-// always use the exact refined scheme for validation and displaying errors to the user
-// the merged schemes are for type inference.
+// Zod cannot merge a schema after a refinement. So validate with the refined schema and use the merged ones only for types.
 
-// NOTE zod doesn't run refinements if part of the required data is missing
-// i.e. the core zod schema is run first if it passes then refinements are run
-// solutions to that are either use partial schemas or split schemas and check the parts.
+// Zod runs the refinements only after the base schema passes. To check a part early, use a partial or a split schema.
 
 const TimeSelectionSchemaBase = z.object({
   startingDate: z.string(),
@@ -61,7 +57,7 @@ export function getReservationSeriesSchema(interval: ReservationStartInterval) {
       )
       .superRefine((val, ctx) => checkReservationInterval(val.endTime, ctx, "endTime", 15))
       .superRefine((val, ctx) => checkStartEndTime(val, ctx))
-      // custom email validator because the base schema doesn't work for Series and Django validates email strings
+      // Our own email check that also accepts an empty string. The base schema does not work for a series.
       .superRefine((val, ctx) => {
         const emailValidator = z.union([z.email(), z.string().length(0)]).optional();
         const res = emailValidator.safeParse(val.reserveeEmail);
@@ -91,7 +87,7 @@ export type RescheduleReservationSeriesForm = z.infer<typeof RescheduleReservati
 export function getRescheduleReservationSeriesSchema(interval: ReservationStartInterval) {
   return (
     RescheduleReservationSeriesFormSchema
-      /* Don't validate start time since it's not editable */
+      // The start date cannot change, so it is not checked for the past.
       .superRefine((val, ctx) => checkDateNotInPast(convertToDate(val.endingDate), ctx, "endingDate"))
       .refine((s) => dateIsBefore(convertToDate(s.startingDate), convertToDate(s.endingDate)), {
         path: ["endingDate"],

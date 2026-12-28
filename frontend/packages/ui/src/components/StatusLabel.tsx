@@ -30,20 +30,12 @@ const ColoredLabel = styled(HDSStatusLabel)<{
   }
 `;
 
-/* @name StatusLabel
- * @description StatusLabel component (extends HDS StatusLabel with "draft" type)
- * @param {StatusLabelWithDraftType} type - StatusLabel type (neutral, info, alert, success, error, draft)
- * @param {React.ReactElement} icon - Icon element
- * @param {boolean} slim - Toggle slim mode, for use in tight layouts (e.g. tables) (uses negative block margins)
- * @param {string} dataTestId - Test id
- * @param {React.ReactNode} children - Label text
- * @returns {React.ReactElement} - Rendered StatusLabel component
- */
+/** The HDS StatusLabel with an extra "draft" type. slim uses negative block margins for tight layouts such as tables. */
 export function StatusLabel({ type, icon, slim = false, children, ...rest }: StatusLabelProps): React.ReactElement {
   return (
     <ColoredLabel
       {...rest}
-      type={type === "draft" ? "neutral" : type} // HDS StatusLabel does not support "draft" type - so convert it to "neutral"
+      type={type === "draft" ? "neutral" : type} // HDS has no "draft" type, so use "neutral".
       iconStart={icon}
       $type={type}
       $slim={slim}
@@ -64,7 +56,7 @@ export const getStatusBorderColor = ($type: StatusLabelType) => {
     case "success":
       return "var(--color-tram-medium-light)";
     case "error":
-      // using custom value since there is no suitable color in the HDS color palette for this (--color-metro is too dark)
+      // No HDS colour fits. --color-metro is too dark.
       return "#FBA782";
     case "draft":
       return "var(--color-suomenlinna)";

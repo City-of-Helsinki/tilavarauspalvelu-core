@@ -30,7 +30,7 @@ export function useReservationCalendarData({
       pk: reservationUnitPk ?? 0,
       beginDate: formatApiDate(begin ?? today) ?? "",
       endDate: formatApiDate(end ?? today) ?? "",
-      // NOTE we need denied to show the past reservations
+      // Denied is needed to show the past reservations.
       state: [
         ReservationStateChoice.Confirmed,
         ReservationStateChoice.RequiresHandling,

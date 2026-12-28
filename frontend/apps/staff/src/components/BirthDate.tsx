@@ -8,8 +8,8 @@ import { Flex } from "ui/src/styled";
 import { useReservationDateOfBirthQuery, useApplicationDateOfBirthQuery } from "@gql/gql-types";
 import type { ReservationDateOfBirthQuery, ApplicationDateOfBirthQuery } from "@gql/gql-types";
 
-// NOTE separate query because all requests for dateOfBirth are logged
-// so don't make them automatically or inside other queries
+// The backend logs every dateOfBirth request.
+// Keep it in a separate query, and run it only when the user asks for it.
 export const APPLICATION_DATE_OF_BIRTH_QUERY = gql`
   query ApplicationDateOfBirth($id: ID!) {
     application(id: $id) {
@@ -54,11 +54,8 @@ type BirthDateProps = Readonly<
     }
 >;
 
-/// Component for toggling the visibility of the user's birth date
-/// Queries through reservation or application because of permission checks (most users are not allowed query users api)
-/// @param reservationPk - the pk of the reservation
-/// @param applicationPk - the pk of the application
-/// Only makes the query if the user clicks the show button to minimise logging
+/// Shows or hides the birth date of the user.
+/// It queries through the reservation or the application, because most users have no permission to query users.
 export function BirthDate(props: BirthDateProps): React.ReactElement {
   const [visible, setVisible] = useState(false);
 

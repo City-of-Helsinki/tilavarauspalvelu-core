@@ -44,9 +44,6 @@ type CalendarProps = Readonly<{
 
 const isInsideCalendarRange = (x: { start: Date; end: Date }) => x.end.getHours() > 6;
 
-/// @param reservation the current reservation to show in calendar
-/// @param selected (for recurring only) different styling
-/// @param focusDate date to show in the calendar
 const Calendar = forwardRef(function Calendar(
   { reservation, refetch, focusDate, events: eventsAll }: CalendarProps,
   ref: Ref<HTMLDivElement>
@@ -59,7 +56,7 @@ const Calendar = forwardRef(function Calendar(
   const selected = toNumber(searchParams.get("selected"));
   const selectedEvent = eventsAll.find((e) => e.event?.pk === selected);
 
-  // Because the calendar is fixed to 6 - 24 interval anything outside it causes rendering artefacts.
+  // The calendar shows 6:00 to 24:00. An event outside that range breaks the rendering.
 
   const events = eventsAll.filter((evt) => isInsideCalendarRange(evt));
 
@@ -88,7 +85,7 @@ const Calendar = forwardRef(function Calendar(
         toolbarComponent={(props) => (
           <Toolbar {...props}>
             {isAllowedToModify && (
-              // NOTE don't use HDS buttons in the toolbar, breaks mobile layout
+              // HDS buttons in the toolbar break the mobile layout.
               <VisibleIfPermission reservation={reservation} permission={UserPermissionChoice.CanManageReservations}>
                 <ToolbarBtn onClick={handleEditTimeClick}>{t("reservation:EditTimeModal.acceptBtn")}</ToolbarBtn>
               </VisibleIfPermission>
@@ -130,11 +127,8 @@ export function TimeBlockSection({
 }>): React.ReactElement {
   const { t } = useTranslation();
 
-  // date focus rules for Calendar
-  // (1) if selected => show that
-  // (2) else if reservation is in the future => show that
-  // (3) else if reservation.recurrence has an event in the future => show that
-  // (4) else show today
+  // The calendar shows the selected reservation, else this reservation if it is in the future,
+  // else the next reservation of the series, else today.
   const { reservations } = useReservationSeries(reservation.reservationSeries?.pk ?? undefined);
 
   const nextReservation = reservations.find(
@@ -167,9 +161,8 @@ export function TimeBlockSection({
     }
   };
 
-  // No month view so always query the whole week even if a single day is selected
-  // to avoid spamming queries and having to deal with start of day - end of day.
-  // focus day can be in the middle of the week.
+  // There is no month view, so query the whole week also when one day is shown.
+  // This keeps the number of queries low.
   const { events: eventsAll, refetch: calendarRefetch } = useReservationCalendarData({
     begin: startOfISOWeek(focusDate),
     end: add(startOfISOWeek(focusDate), { days: 7 }),
@@ -215,7 +208,7 @@ export function TimeBlockSection({
           focusDate={focusDate}
           refetch={async (d) => {
             await onReservationUpdated();
-            // NOTE setting focus date refetches calendar data, don't double refetch
+            // A new focus date refetches the calendar data, so only refetch here when it stays the same.
             if (!d || focusDate === d) {
               await calendarRefetch();
             } else {

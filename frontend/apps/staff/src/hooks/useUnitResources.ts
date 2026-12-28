@@ -39,7 +39,7 @@ function createDummyReservationUnit(opt: ReservationUnitOption): ReservationUnit
 export function useUnitResources({
   begin,
   unitPk,
-  reservationUnitOptions, // Used to prefill the calendar before the actual data is loaded
+  reservationUnitOptions, // Prefills the calendar before the data loads
   reservationUnitTypeFilter = [],
 }: UseUnitResourcesProps) {
   const { t } = useTranslation();

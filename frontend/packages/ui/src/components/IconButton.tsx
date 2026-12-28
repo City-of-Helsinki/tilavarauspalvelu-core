@@ -6,15 +6,13 @@ import { anchorStyles, focusStyles, fontMedium, visitedStyles, Flex } from "../s
 
 type IconButtonProps = Readonly<
   HTMLAttributes<HTMLElement> & {
-    // the button label text
     label: string;
-    // a HDS-icon element (use `null` if no icon is desired)
+    // Use null for no icon.
     icon: React.ReactNode;
-    // the link URI (defaults to "javascript:void(0);" to not interfere with onClick if not in use)
+    // Without an href, it renders a button.
     href?: string | null;
-    // should the link open in a new tab (true if href begins "http...", otherwise false by default)
+    // Defaults to true for an href that starts with "http".
     openInNewTab?: boolean;
-    // an optional function to call when clicking the button
     onClick?: (e?: React.MouseEvent<HTMLElement>) => void;
     disabled?: boolean;
   }
@@ -51,7 +49,7 @@ const StyledLinkButton = styled.button`
   ${focusStyles}
   ${fontMedium}
 
-  /* button user-agent sizes are supper small */
+  /* The user agent font size of a button is very small */
   font-size: var(--fontsize-body-m);
 
   cursor: pointer;
@@ -142,7 +140,7 @@ function IconButtonImpl({
   icon,
   label,
   href,
-  openInNewTab = !!href && href.startsWith("http"), // open external links in a new tab by default
+  openInNewTab = !!href && href.startsWith("http"),
   ...rest
 }: IconButtonProps): React.ReactElement {
   if (href == null || href === "") {
@@ -165,19 +163,10 @@ function IconButtonImpl({
   );
 }
 
-/**
- *  @prop {string} label - the button label text (required)
- *  @prop {React.ReactNode} icon - an HDS-icon element (required)
- *  @prop {string} [href] - the link URI (optional) if none is provided, renders a non-link button
- *  @prop {boolean} [openInNewTab] - should the link open in a new tab (optional, default true if href begins "http...")
- *  @prop {function} [onClick] - a function to execute upon clicking the button (optional)
- *  @returns {React.ReactElement} A `<Link>` for internal or an `<a>` for external `href`s, with the `icon` aligned to the
- *  right of the `label` text. Can also be used as a non-link button via the `onClick` attribute (still renders an
- *  `<a>` element). Accepts other parameters through `...rest` - for id's, aria-attributes, testing etc.
- */
+/** A label with an icon on its right. It renders a next Link, an <a> for an external href, or a button without an href. */
 export function IconButton(props: IconButtonProps): React.ReactElement {
   return (
-    // Wrap inside a block so the inner element doesn't respond to clicks outside the content
+    // A block wrapper, so that clicks outside the content do not reach the inner element.
     <div>
       <IconButtonImpl {...props} />
     </div>

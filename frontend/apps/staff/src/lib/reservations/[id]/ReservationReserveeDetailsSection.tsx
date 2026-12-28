@@ -264,8 +264,8 @@ export const RESERVATION_RESERVEE_DETAILS_SECTION_FRAGMENT = gql`
   }
 `;
 
-// NOTE separate query because all requests for dateOfBirth/profileData are logged,
-// so don't make them automatically or inside other queries
+// A separate query, because the backend logs every request for dateOfBirth and profile data.
+// Do not run it automatically or inside other queries.
 export const RESERVATION_DATE_OF_BIRTH_QUERY = gql`
   query ReservationDateOfBirth($id: ID!) {
     reservation(id: $id) {

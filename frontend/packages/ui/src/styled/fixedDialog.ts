@@ -5,9 +5,9 @@ export type FixedDialogProps = {
   $fixedHeight?: boolean;
 };
 
-/// Export only the CSS because exporting styled(Dialog) from common breaks Dialog.Title (close btn / focus)
+/// Export only the CSS. Exporting styled(Dialog) from common breaks Dialog.Title, the close button and the focus.
 export const fixedDialogCss = css<FixedDialogProps>`
-  /* Hack to deal with modal trying to fit content. So an error message -> layout shift */
+  /* A fixed width. The modal fits its content, so an error message would shift the layout. */
   &&& {
     /* stylelint-disable custom-property-pattern */
     width: min(calc(100vw - 2rem), var(--container-width-${(props) => props.$maxWidth ?? "l"}));

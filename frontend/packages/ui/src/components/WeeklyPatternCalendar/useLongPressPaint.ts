@@ -48,12 +48,8 @@ function scrollParent(element: HTMLElement): HTMLElement {
 }
 
 /**
- * Touch painting for the weekly grid. A swipe scrolls the page as usual. Holding a finger still on a cell
- * for `LONG_PRESS_MS` starts a paint gesture, and from then on the finger paints instead of scrolling.
- *
- * Pointer events cannot do this. The browser decides at touchstart whether a touch may pan (`touch-action`),
- * and once it pans it sends `pointercancel`. Only `preventDefault()` on a non-passive `touchmove` can keep
- * a touch that is allowed to pan from scrolling, and React registers its touch listeners as passive.
+ * Touch painting. A swipe scrolls and a long press starts a paint gesture. This uses native touch listeners,
+ * because only preventDefault on a non-passive touchmove stops a pan, and React touch listeners are passive.
  */
 export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }: Readonly<{ enabled: boolean }>) {
   const tableRef = useRef<HTMLTableElement>(null);

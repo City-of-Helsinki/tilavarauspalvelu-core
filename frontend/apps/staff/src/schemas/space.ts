@@ -15,7 +15,7 @@ export const SpaceUpdateSchema = z.object({
     .min(1, { error: "Number must be greater than or equal to 1" })
     .nullish(),
   unit: z.number(),
-  // optional because of TS, update requires it, create can't have it
+  // Optional, because the create mutation cannot have it. The update mutation requires it.
   pk: z.number().optional(),
   parent: z.number().nullable(),
   code: z.string().nullish(),

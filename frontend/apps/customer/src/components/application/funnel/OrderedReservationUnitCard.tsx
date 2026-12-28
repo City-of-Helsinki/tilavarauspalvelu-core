@@ -28,7 +28,7 @@ const PreCardLabel = styled(H6).attrs({ as: "h3" })`
     margin-bottom: 0;
     font-size: var(--fontsize-heading-l);
     width: 3ch;
-    overflow: hidden; /* maybe overkill, but this makes sure index numbers > 99 won't end up breaking the layout */
+    overflow: hidden; /* index numbers over 99 do not break the layout */
     ${fontRegular}
     span {
       display: none;
@@ -130,7 +130,7 @@ const OrderButton = styled(Button)`
       &:not(:disabled) {
         --background-color: var(--color-white);
         --border-color: var(--color-black-90);
-        {/* after the button has been pressed it uses --border-color-hover while remaining in focus, thus requiring overriding a hover style in mobile */}
+        {/* After a press, the focused button uses --border-color-hover, so mobile overrides the hover style */}
         --border-color-hover: var(--color-black-90);
       }
     }

@@ -6,14 +6,14 @@ export const truncatedText = css`
   text-overflow: ellipsis;
 `;
 
-// css doesn't allow overriding local variables so can't define a default value for a visited link here
+// CSS cannot override a local variable, so this cannot set a default visited color.
 export const visitedStyles = css`
   &:visited {
     color: var(--link-visited-color);
   }
 `;
 
-// Define a default value for a disabled link
+// An anchor without href is a disabled link, so it gets the gray default.
 export const anchorStyles = css`
   color: var(--color-black-30);
   cursor: default;
@@ -24,7 +24,7 @@ export const anchorStyles = css`
   }
 `;
 
-// should be default to all components but for legacy reasons have to be per component
+// Not a global style, because old components depend on the default box sizing.
 export const borderBoxSizing = css`
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
@@ -33,7 +33,7 @@ export const borderBoxSizing = css`
 
 export const removeButtonStyles = css`
   ${borderBoxSizing};
-  /* without flex we have extra padding */
+  /* Without flex, the button gets extra padding. */
   display: flex;
   background-color: transparent;
   border-width: 0;
@@ -45,7 +45,7 @@ export const removeButtonStyles = css`
   padding: 0;
 `;
 
-// default z-order > 0 to draw the box shadow over other elements
+// A z-index above 0 draws the focus shadow over other elements.
 export const focusStyles = css`
   --background-color-focus: transparent;
   --color-focus: var(--color-black);

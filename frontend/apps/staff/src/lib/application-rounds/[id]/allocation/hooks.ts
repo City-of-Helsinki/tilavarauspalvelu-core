@@ -44,7 +44,7 @@ export function useFocusApplicationEvent(): [number | null, (aes?: SectionNodeT)
   return [selectedAeasPk, setFocused];
 }
 
-/// Mutaully exclusive with useFocusApplicationEvent
+/// Mutually exclusive with useFocusApplicationEvent
 export function useFocusAllocatedSlot(): [
   number | undefined,
   (allocated?: Pick<AllocatedTimeSlotNodeT, "pk">) => void,
@@ -77,7 +77,6 @@ export function useSlotSelection(): [WeekdayInterval | null, (next: WeekdayInter
   return [selection, setSelection];
 }
 
-// side effects that should happen when a modification is made
 export function useRefreshApplications(
   fetchCallback: () => Promise<ApolloQueryResult<ApplicationSectionAllocationsQuery>>
 ): [(options?: Readonly<{ clearSelection?: boolean }>) => Promise<void>, boolean] {
@@ -88,7 +87,7 @@ export function useRefreshApplications(
     setIsRefetchLoading(true);
     await fetchCallback();
     setIsRefetchLoading(false);
-    // Close all the cards (requires removing the selection)
+    // Removing the Selection closes all the cards.
     if (clearSelection) {
       setSelection(null);
     }
@@ -141,10 +140,8 @@ export function useAcceptSlotMutation({
       return;
     }
 
-    // NOTE the pk is an update pk that matches AllocatedTimeSlot (not the applicationSection)
     const input: AllocatedTimeSlotCreateMutationInput = {
       reservationUnitOption: reservationUnitOptionPk,
-      // The Selection says which weekday it is on, so no Suitable Time Range is searched for it.
       dayOfTheWeek: selection.weekday,
       beginTime: toApiTime(selection.beginMinutes),
       endTime: toApiTime(selection.endMinutes),
@@ -158,7 +155,7 @@ export function useAcceptSlotMutation({
           input,
         },
       });
-      // NOTE there should be no errors here (the new api throws them as exceptions)
+      // The API throws mutation errors as exceptions. This is a fallback.
       if (errors != null && errors.length > 0) {
         throw new ApolloError({
           graphQLErrors: errors,

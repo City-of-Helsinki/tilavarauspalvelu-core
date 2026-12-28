@@ -59,7 +59,7 @@ async function handleRequest(req: NextRequest) {
     if (isLinkPreviewBot(req)) {
       return linkPreviewResponse(req, "Tilavarauskäsittely");
     }
-    // block infinite redirect loop (there is no graceful way to handle this)
+    // Stop an infinite redirect loop.
     if (req.url.includes("redirect_to")) {
       logError("Middleware: Infinite redirect loop detected");
       return NextResponse.next();
@@ -67,8 +67,7 @@ async function handleRequest(req: NextRequest) {
     return NextResponse.redirect(csrfRedirectUrl);
   }
 
-  // Do a user query to check that backend is alive
-  // => if it's not return a 503 page instead of 500 (uncaught exception)
+  // The user query checks that the backend is up. If it is not, show the 503 page and not a 500.
   try {
     const data = await fetchUserData(req);
     const res = NextResponse.next();
@@ -88,7 +87,7 @@ export const proxy = Sentry.wrapMiddlewareWithSentry(handleRequest);
 export const config = {
   matcher: [
     {
-      // regex matching page patterns is too error prone, match inside the middleware instead
+      // Match all paths and filter inside the middleware. A regex for page patterns is error prone.
       source: "/:path*",
     },
   ],

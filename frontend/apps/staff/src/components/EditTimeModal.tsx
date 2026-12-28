@@ -253,7 +253,6 @@ export function NewReservationModal({ reservationToCopy, onAccept, onClose }: Ne
 
   const reservationUnit = reservationToCopy.reservationUnit;
 
-  // NOTE 0 => buffer disabled for this reservation, undefined => no buffers selected
   const bufferTimeBefore = reservationUnit.bufferTimeBefore ?? 0;
   const bufferTimeAfter = reservationUnit.bufferTimeAfter ?? 0;
 
@@ -265,7 +264,7 @@ export function NewReservationModal({ reservationToCopy, onAccept, onClose }: Ne
     defaultValues: {
       enableBufferTimeAfter: true,
       enableBufferTimeBefore: true,
-      // NOTE type is required because it overrides buffer times
+      // The type is required because it overrides the buffer times.
       type: reservationToCopy?.type ?? ReservationTypeChoice.Staff,
     },
   });
@@ -336,7 +335,6 @@ export function EditTimeModal({
 
   const reservationUnit = reservation.reservationUnit;
 
-  // NOTE 0 => buffer disabled for this reservation, undefined => no buffers selected
   const bufferTimeBefore = (reservation.bufferTimeBefore || reservationUnit.bufferTimeBefore) ?? 0;
   const bufferTimeAfter = (reservation.bufferTimeAfter || reservationUnit.bufferTimeAfter) ?? 0;
 

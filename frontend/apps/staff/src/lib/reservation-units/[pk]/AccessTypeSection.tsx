@@ -85,7 +85,6 @@ function AccessTypePart({
     });
 
   const firstAccessType = getValues("accessTypes")[0];
-  // Access Type exists and has already begun
   const isAccessTypeStarted =
     firstAccessType?.pk &&
     firstAccessType?.beginDate &&

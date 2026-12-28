@@ -10,8 +10,8 @@ type TableWrapperProps = {
   $colWidths?: string[];
 };
 
-// NOTE: do not remove the wrapper because HDS spreads action container and table without a parent div
-// -> our flex gaps will affect the gap between action buttons and the table
+// Keep this wrapper. HDS renders the action container and the table without a parent div.
+// Without it our flex gaps also go between the action buttons and the table.
 const Wrapper = styled.div`
   [class*="Table-module_actionContainer"] [class*="actionButtonContainer"] {
     width: 100%;
@@ -44,7 +44,6 @@ const StyledTable = styled(Table)<TableWrapperProps>`
   }
 `;
 
-// Custom sort callback for backwards compatibility (can be refactored out)
 type CustomTableProps = Readonly<
   Omit<TableProps, "onSort"> & {
     setSort?: (col: string) => void;
@@ -53,7 +52,6 @@ type CustomTableProps = Readonly<
   }
 >;
 
-// @param isLoading - if true, table is rendered with a loading overlay
 export function CustomTable({
   isLoading,
   setSort,
@@ -76,9 +74,8 @@ export function CustomTable({
         {...props}
         variant="light"
         onSort={!enableFrontendSorting ? onSort : undefined}
-        // NOTE when using backend sorting we need to unmount the table
-        // otherwise the table header is not updated
-        // unmounting on other data changes is not necessary and causes other bugs like automatic scrolling.
+        // A backend sort changes the key to remount the table, otherwise the header does not update.
+        // A remount on other data changes causes bugs such as automatic scrolling.
         $tableBackground={isLoading ? "var(--color-black-10)" : "transparent"}
         $colWidths={props?.cols ? props.cols.map((col) => get(col, "width", "auto")) : []}
       />

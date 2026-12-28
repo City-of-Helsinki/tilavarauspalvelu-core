@@ -20,7 +20,6 @@ export function useToastIfQueryParam({
   useEffect(() => {
     const removeTimeUpdatedParam: () => Promise<boolean> = () => {
       const { pathname, query } = router;
-      // NOTE ParsedQuery is a Record<string, string>
       const params = new URLSearchParams(query as Record<string, string>);
       if (Array.isArray(key)) {
         for (const k of key) {

@@ -9,7 +9,7 @@ const FieldGroupWrapper = styled.div`
   grid-template-columns: 1fr 32px;
   justify-content: space-between;
 `;
-// NOTE using span for easier css selectors
+// A span makes the CSS selectors simpler.
 const FieldGroupHeading = styled.span`
   padding-bottom: var(--spacing-xs);
   display: block;

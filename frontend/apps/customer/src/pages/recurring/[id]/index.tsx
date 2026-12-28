@@ -183,9 +183,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       applicationRound: applicationRound.pk ?? 0,
     };
 
-    // don't catch errors here -> results in 500 page
-    // we can't display proper error message to user (no page for it)
-    // and we can't handle them
+    // Do not catch errors here. An error shows the 500 page, because no page can show a better message.
     const mutRes = await apolloClient.mutate<CreateApplicationMutation, CreateApplicationMutationVariables>({
       mutation: CreateApplicationDocument,
       variables: {

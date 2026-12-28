@@ -22,12 +22,8 @@ function translateDuration(t: TFunction, duration: number): string {
   return t("searchForm:filters.duration", { unit });
 }
 
-/// Uses query params to display tags for the search form
-/// Generic enough to work for both reservation unit search pages
-/// @param filters - list of filters in the order they should be displayed
-/// @param multiSelectFilters - list of filters that can have multiple values
-/// @param hideList - list of filters that should not be displayed
-/// @param translateTag - function to translate the tag
+/// Shows the search query params as removable tags, on both reservation unit search pages.
+/// @param filters - the filters in display order
 export function FilterTagList({ filters, multiSelectFilters, hideList, translateTag }: FilterTagListProps) {
   const { t } = useTranslation();
 
@@ -68,8 +64,7 @@ export function FilterTagList({ filters, multiSelectFilters, hideList, translate
           value,
           count: Number(value),
         });
-        // Still have the old string encoded values (key=v1,v2,v3) for backwards compatibility
-        // but support the better array version (key=v1&key=v2&key=v3) for new code
+        // Accept both key=v1&key=v2 and the comma format key=v1,v2 that saved links can still have
         const isMultiSelect = multiSelectFilters.includes(key);
         if (isMultiSelect) {
           const isOldFormat = value.length === 1 && value[0]?.includes(",");

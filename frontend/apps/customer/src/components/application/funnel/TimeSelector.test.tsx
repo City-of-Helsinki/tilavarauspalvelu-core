@@ -25,7 +25,7 @@ function hhmm(minutes: number): string {
   return formatTimeStruct({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
 }
 
-// Every weekday open from 07:00 until midnight, which is the window the old hourly grid hardcoded.
+// Every weekday open from 07:00 until midnight, the window that the funnel calendar shows.
 const OPEN_ALL_WEEK: TimeSelectorFragment[] = WEEKDAYS_SORTED.map((weekday, index) => ({
   id: createNodeId("TimeSelector", index),
   weekday,
@@ -54,7 +54,7 @@ function customRender(props: WrapTimeSelectorProps = {}): ReturnType<typeof rend
   return render(<WrapTimeSelector {...props} />);
 }
 
-// To use hooks have to use component wrap
+// A wrapper component, because the form hooks need one
 function WrapTimeSelector({
   onSubmit = vi.fn(),
   reservationUnitOpeningHours = OPEN_ALL_WEEK,
@@ -79,7 +79,6 @@ function WrapTimeSelector({
     resolver: validate ? zodResolver(ApplicationPage2SchemaRefined(sectionsOpeningHours)) : undefined,
   });
 
-  // wrap handler to match the only form values
   const onSubmitHandler = async (data: ApplicationPage2FormValues) => {
     await onSubmit(data);
   };

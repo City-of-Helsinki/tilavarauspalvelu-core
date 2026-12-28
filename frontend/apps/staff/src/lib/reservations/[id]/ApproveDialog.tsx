@@ -139,7 +139,7 @@ function getOnlyPriceLine(reservation: ApprovalDialogFieldsFragment): PriceLine 
 /// The handler can only change the price when the reservation applies for a free of charge reservation.
 /// In other cases, keep the current overrides of the price lines.
 /// The dialog has one price input. With one price line, the price is the final amount of the line.
-/// With many lines, the handler can only make every line free, until the dialog has an input for each line.
+/// With many lines, the handler can only make every line free.
 function getPriceLinesInput(
   reservation: ApprovalDialogFieldsFragment,
   price: number

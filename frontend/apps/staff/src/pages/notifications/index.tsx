@@ -28,7 +28,6 @@ import { GQL_MAX_RESULTS_PER_QUERY } from "@/modules/const";
 import { getNotificationListUrl, getNotificationUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-// Tila, Nimi, Voimassa alk, Voimassa asti, Kohderyhmä, Tyyppi
 const getColConfig = (t: TFunction) => [
   {
     headerName: t("notification:headings.state"),
@@ -121,7 +120,6 @@ function getListVariables(sort: string): BannerNotificationsListQueryVariables {
   };
 }
 
-/// @brief this is the listing page for all notifications.
 function Notifications({ notifications: notificationsOriginal }: NotificationsPageProps) {
   const [sort, setSort] = useState<string>(DEFAULT_SORT);
 

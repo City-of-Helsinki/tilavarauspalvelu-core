@@ -64,7 +64,7 @@ export function StartApplicationBar({ applicationRound }: StartApplicationBarPro
   if (isBrowser) {
     bottomOffset =
       (document?.querySelector(".hds-cc__target")?.shadowRoot?.querySelector(".hds-cc__container")?.clientHeight ??
-        -8) + 8; // CC-border width is 8px, which isn't included in clientHeight. If it's undefined, use -8 to nullify the result
+        -8) + 8; // clientHeight leaves out the 8px banner border. Without a banner, -8 + 8 gives 0.
   }
   const { getReservationUnits, clearSelections, PARAM_NAME } = useReservationUnitList(applicationRound);
   const searchValues = useSearchParams();

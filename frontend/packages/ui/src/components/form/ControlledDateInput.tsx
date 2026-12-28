@@ -22,7 +22,7 @@ type ControlledDateInputProps<T extends FieldValues> = Readonly<
   }
 >;
 
-// NOTE string version because Date breaks keyboard input
+// The value is a string, because a Date value breaks keyboard input.
 export function ControlledDateInput<T extends FieldValues>({
   control,
   name,

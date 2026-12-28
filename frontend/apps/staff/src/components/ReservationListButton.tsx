@@ -13,7 +13,7 @@ import type { TFunction } from "i18next";
 
 type ReservationListButtonType = "remove" | "deny" | "restore" | "change" | "show";
 
-/// NOTE don't use hooks here; buttons are dynamically added to arrays (so the amount of hooks can change)
+/// Do not use hooks here. The callers add these buttons to arrays, so the number of hooks can change.
 export function ReservationListButton({
   type,
   callback,
@@ -21,7 +21,6 @@ export function ReservationListButton({
 }: Readonly<{
   type: ReservationListButtonType;
   callback: () => void;
-  // Pass the TFunc because the amount of buttons change and hooks break
   t: TFunction;
 }>) {
   return (

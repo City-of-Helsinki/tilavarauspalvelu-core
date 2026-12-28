@@ -234,8 +234,7 @@ function SchedulesList({
 }>): React.ReactElement {
   const { t } = useTranslation();
 
-  // NOTE we want only the allocated slots here, but we need the information about which reservation unit it's allocated to
-  // this information is not available in the allocated time slot (it could be, but it causes extra query complexity and dublicates fields).
+  // The allocated time slot does not tell its reservation unit, so read the slots through the reservation unit options.
   const resUnitOpts = section.reservationUnitOptions?.filter(
     (ruo) => ruo.allocatedTimeSlots != null && ruo.allocatedTimeSlots.length > 0
   );

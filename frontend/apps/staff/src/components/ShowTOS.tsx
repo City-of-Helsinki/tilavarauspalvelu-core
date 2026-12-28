@@ -5,8 +5,6 @@ import { Sanitize } from "ui/src/components/Sanitize";
 import { useGenericTerms } from "ui/src/hooks/useGenericTerms";
 import type { Maybe, TermsOfUseTextFieldsFragment } from "@gql/gql-types";
 
-// NOTE This is partial duplicate from ui/application/Preview.tsx
-// see if we can combine them (and other Terms later with parameters)
 const Terms = styled.div`
   border-top: 8px solid var(--color-bus);
   margin-top: var(--spacing-m);

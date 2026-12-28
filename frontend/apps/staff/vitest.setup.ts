@@ -8,7 +8,7 @@ import * as axeMatchers from "vitest-axe/matchers";
 expect.extend(axeMatchers);
 
 beforeAll(() => {
-  // Workaround react-testing-library hard coding to jest.useFakeTimers
+  // react-testing-library calls jest timer functions when fake timers are on, so map them to vi.
   vi.stubGlobal("jest", {
     advanceTimersByTime: vi.advanceTimersByTime.bind(vi),
   });
@@ -18,7 +18,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-// react-dom tests can't automatically cleanup without vitest globals
+// Without vitest globals, react-testing-library does not clean up by itself.
 afterEach(() => {
   cleanup();
 });

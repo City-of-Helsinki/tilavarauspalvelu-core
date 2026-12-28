@@ -26,8 +26,7 @@ const Links = styled(Flex).attrs({
   }
 `;
 
-/// Common type for url constructors
-/// Always returns a string, but can be empty => empty url is rendered as a disabled link
+/// An empty url renders as a disabled link.
 type UrlReturn = string;
 
 export function createHslUrl(

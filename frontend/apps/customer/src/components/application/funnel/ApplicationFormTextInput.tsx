@@ -34,8 +34,7 @@ export function ApplicationFormTextInput({
 }>): React.ReactElement {
   const { t } = useTranslation();
   const { control, getFieldState, formState } = useFormContext<ApplicationPage3FormValues>();
-  // NOTE getFieldState does not update unless we extract formState also
-  // but using errors is too difficult for nested fields
+  // getFieldState updates only when formState.errors is read. Reading the errors directly is too hard for nested fields.
   const { errors: _ } = formState;
 
   const translateError = (errorMsg?: string) => (errorMsg ? t(`application:validation.${errorMsg}`) : "");

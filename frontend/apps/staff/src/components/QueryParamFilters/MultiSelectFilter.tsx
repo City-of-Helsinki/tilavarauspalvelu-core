@@ -85,7 +85,7 @@ type ControlledMultiSelectFilterProps<T extends FieldValues> = Readonly<
     }
 >;
 
-/// Controlled variant for transitioning on select searching to submit based searching
+/// A form controlled variant. It changes the form value, not the search params.
 export function ControlledMultiSelectFilter<T extends FieldValues>({
   name,
   options,
@@ -107,7 +107,7 @@ export function ControlledMultiSelectFilter<T extends FieldValues>({
     }
   };
 
-  // HDS select operates on strings only we need numbers primarily
+  // HDS select uses only strings, but the values are often numbers.
   const convertedValues: string[] = Array.isArray(value) ? value.map((v: unknown) => v?.toString()) : [];
 
   return (

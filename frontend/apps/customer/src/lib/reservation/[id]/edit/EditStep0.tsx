@@ -92,7 +92,7 @@ type EditStep0WrappedProps = Readonly<{
   nextStep: () => void;
 }>;
 
-// Non null assertion to simplify types
+// Narrows reservationUnit to non null, so EditStep0 has simpler types.
 function EditStep0Wrapped(props: EditStep0WrappedProps): React.ReactElement {
   const reservationUnit = props.reservation.reservationUnit;
   if (reservationUnit == null) {
@@ -122,7 +122,7 @@ function EditStep0({
 
   const { watch, handleSubmit, formState } = reservationForm;
   const { dirtyFields } = formState;
-  // skip control fields
+  // Only the date and time fields count. The other fields are controls.
   const isDirty = dirtyFields.date || dirtyFields.time || dirtyFields.duration;
 
   const reservableTimes = useReservableTimes(reservationUnit);
@@ -216,10 +216,9 @@ function EditStep0({
         nextAvailableTime={nextAvailableTime}
         focusSlot={focusSlot}
         submitReservation={submitReservation}
-        // edit page has different submit button (and no login)
+        // The edit page has its own submit button and no login.
         LoginAndSubmit={<div />}
-        // no subvention possibility
-        // if it is subventioned -> it requires handling -> can't be edited
+        // A subventioned reservation needs handling, so it cannot be edited.
         subventionSuffix={undefined}
       />
       <StyledCalendarWrapper>

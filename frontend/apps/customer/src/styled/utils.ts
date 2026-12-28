@@ -18,7 +18,7 @@ export const BlackButton = styled(Button)`
   ${fontMedium};
 `;
 
-/// Used for making a reservation, scales the button to max container width
+/// The submit button of a reservation. It grows to the width of the container.
 export const SubmitButton = styled(Button)`
   flex-grow: 1;
 `;
@@ -33,11 +33,11 @@ export const InlineStyledLink = styled(Link)`
 `;
 
 export const StyledStepper = styled(Stepper)`
-  /* HDS uses fixed width for the stepper content, make sure it's long enough for all variations (single line). */
+  /* HDS gives the stepper content a fixed width. Make it wide enough for each label on one line. */
   & {
     --hds-step-width: 155px;
   }
-  /* HDS stepper line breaks aggressively while adding extra white space */
+  /* The HDS stepper breaks lines too early and adds white space. */
   p {
     white-space: nowrap;
     @media (max-width: ${breakpoints.m}) {

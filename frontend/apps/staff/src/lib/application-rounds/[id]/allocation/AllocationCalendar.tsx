@@ -35,7 +35,7 @@ const EVERY_DAY_OPEN: WeeklyPatternAvailability = WEEKDAYS_SORTED.map((weekday) 
   endMinutes: MINUTES_PER_DAY,
 }));
 
-/** The Demand buckets, which are the thresholds the colours have always used. */
+/** The Demand bucket for a count. Each bucket has its own colour. */
 function demandBucket(count: number): string {
   if (count > 10) {
     return "full";
@@ -50,8 +50,8 @@ function demandBucket(count: number): string {
 }
 
 /**
- * The span that outlines this cell, or null. An Allocation wins over a Suitable Time Range, because it lies
- * inside the section's own ranges and its frame is the one that says where the Allocation is.
+ * The span that outlines this cell, or null.
+ * An Allocation wins over a Suitable Time Range, because the Allocation lies inside the section's ranges.
  */
 function findHighlight(
   highlights: ReadonlyArray<AllocationHighlight>,
@@ -80,8 +80,8 @@ function renderCellContent(cell: WeeklyPatternCellInfo<AllocationCellData>): Rea
 }
 
 /**
- * The allocation grid. It is the shared calendar in select mode, so this file only turns the cell states into
- * words, icons and data attributes. The states themselves are resolved by the builder, one per cell.
+ * The allocation grid. It is the shared calendar in select mode.
+ * The builder resolves one state per cell, and this file turns the states into words, icons and data attributes.
  */
 export function AllocationCalendar({
   pattern,
@@ -146,7 +146,7 @@ export function AllocationCalendar({
   );
 }
 
-/* One colour pair per cell state. The variables are the ones the old grid used. */
+/* One colour pair per cell state. */
 const cellStates = css`
   &[data-state="demand"][data-demand="one"] {
     background-color: var(--tilavaraus-allocation-calendar-colour-bg-one);
@@ -191,7 +191,7 @@ const selectionTint = css`
 
 /*
   The Highlight's frame, drawn on a pseudo element so it takes no space and leaves the focus outline on top. A
-  Suitable Time Range is dashed and an Allocation is double, so the two never differ by colour alone.
+  Suitable Time Range is dashed and an Allocation is double, so they do not differ only by colour.
 */
 const highlightFrame = css`
   &[data-highlight] {
@@ -234,13 +234,9 @@ const cellContent = css`
 `;
 
 /*
-  The grid's size and its colours. The sizes are custom properties the shared calendar reads: rows of
-  24px, which is the smallest target WCAG 2.5.8 allows, 68 of them, and no inner scroll, so the page carries the
-  whole day.
-
-  The state rules are repeated for a hovered cell. The shared calendar washes a hovered cell grey, which would
-  otherwise hide the Demand colour and the icons. A cell with no Demand keeps that wash, so the pointer still
-  gets an answer from the grid.
+  A row is 24px, the smallest target WCAG 2.5.8 allows. The grid has no inner scroll, so the page scrolls the whole day.
+  The state rules repeat for a hovered cell, because the shared calendar makes a hovered cell grey.
+  A cell with no Demand keeps the grey, so the pointer still gets feedback.
 */
 const Grid = styled.div`
   --weekly-pattern-height: auto;
@@ -329,10 +325,7 @@ const LEGEND_ROWS: ReadonlyArray<LegendRow> = [
   },
 ];
 
-/**
- * What every colour, icon and frame in the grid means. An allocated and a taken cell share a shape of their own,
- * so the legend is not optional.
- */
+/** Explains each colour, icon and frame in the grid. */
 function AllocationLegend(): React.ReactElement {
   const { t } = useTranslation();
 

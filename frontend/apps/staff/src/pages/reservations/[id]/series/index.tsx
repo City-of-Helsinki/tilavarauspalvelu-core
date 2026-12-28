@@ -64,8 +64,8 @@ import { Element } from "@/styled";
 type NodeT = NonNullable<SeriesPageQuery["reservation"]>["reservationSeries"];
 
 function convertToForm(value: NodeT): RescheduleReservationSeriesForm {
-  // buffer times can be changed individually but the base value is not saved to the recurring series
-  // so we take the most common value from all future reservations
+  // Each reservation can have its own buffer times and the series does not save a base value.
+  // So use the median of the future reservations.
   const reservations = filterNonNullable(value?.reservations).filter((x) => new Date(x.beginsAt) >= new Date());
   const bufferTimeBefore = calculateMedian(reservations.map((x) => x.bufferTimeBefore));
   const bufferTimeAfter = calculateMedian(reservations.map((x) => x.bufferTimeAfter));
@@ -157,9 +157,8 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
     reservationUnit,
   });
 
-  // NOTE we need to get any denied reservations (they are not included in the query)
-  // needs to only be run when the query data changes (first fetch is null)
-  // can't change when the form values change -> otherwise we overwrite user selection
+  // Find the dates that are not in the series, such as denied reservations. The query does not return them.
+  // Run only when the query data changes. A run on form changes overwrites the user selection.
   useEffect(() => {
     // Compare calendar days in Helsinki. In another zone, an early reservation falls on the day before.
     const existingDaySet = new Set(
@@ -242,20 +241,16 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       if (mutRes.data?.rescheduleReservationSeries?.pk == null) {
         throw new Error("Mutation failed");
       }
-      // NOTE we are on a page that is tied to the current reservation pk
-      // that reservation might have been destroyed by the move
-      // so get the new reservation pk
-      // better would be to track the current reservation and find the new one that matches it
+      // The move can delete the reservation of this page. So get a reservation of the series to redirect to.
       const seriesPk = mutRes.data.rescheduleReservationSeries.pk;
       const res = await client.query<ReservationSeriesQuery, ReservationSeriesQueryVariables>({
         query: ReservationSeriesDocument,
         variables: { id: createNodeId("ReservationSeriesNode", seriesPk) },
-        // NOTE disable cache is mandatory, all the old data is invalid here
+        // The move makes all cached data of the series invalid.
         fetchPolicy: "no-cache",
       });
       const d = res.data?.reservationSeries;
       const createdReservations = filterNonNullable(d?.reservations);
-      // find the first reservation that is in the future and redirect to it
       const first = createdReservations.find((x) => new Date(x.beginsAt) >= new Date()) ?? createdReservations[0];
       if (first == null) {
         throw new Error("No reservations found");
@@ -310,7 +305,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
               control={control}
               error={translateError(errors.startingDate?.message)}
               required
-              // NOTE we can't change the start date of the series
+              // The start date of a series cannot change.
               disabled
             />
 
@@ -325,7 +320,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
               control={control}
               name="startTime"
               render={({ field: { ...field } }) => (
-                // NOTE using our custom time input because HDS doesn't allow reset
+                // Our own TimeInput, because the HDS one cannot reset.
                 <TimeInput {...field} label={t(`common:startTime`)} error={translateError(errors.startTime?.message)} />
               )}
             />
@@ -334,7 +329,6 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
               control={control}
               name="endTime"
               render={({ field: { ...field } }) => (
-                // NOTE using our custom time input because HDS doesn't allow reset
                 <TimeInput {...field} label={t(`common:endTime`)} error={translateError(errors.endTime?.message)} />
               )}
             />

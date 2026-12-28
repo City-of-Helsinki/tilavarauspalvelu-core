@@ -96,13 +96,7 @@ const StyledAccordion = styled(Accordion)`
   }
 `;
 
-/// Why two different components?
-/// because they require different props
-/// allocated requires the allocated data structure (with the pk) so it can be change or destroyed
-/// requested requires the reservationUnitOptions so it can be allocated
-/// The mutations they use are completely different.
-/// - yes the error handling is common
-/// - yes we should move them to hooks, but still it's two different hooks
+/// AllocatedCard and SuitableTimeCard are separate, because they need different props and use different mutations.
 export function AllocatedCard({
   applicationSection,
   refetchApplicationEvents,
@@ -162,8 +156,7 @@ export function AllocatedCard({
   );
 }
 
-/// Right hand side single card
-/// Contains the single applicationScheduleEvent and its actions (accept / decline etc.)
+/// A card for one section that wants the time of the Selection, with the action to allocate it.
 export function SuitableTimeCard({
   applicationSection,
   reservationUnitOptionPk,
@@ -184,12 +177,10 @@ export function SuitableTimeCard({
   });
   const applicantName = getApplicantName(applicationSection.application);
 
-  // The duration is the Selection's own length, so a 45 minute Selection reads as 45 minutes.
   const selectionMins = selection.endMinutes - selection.beginMinutes;
   const minDurationSeconds = applicationSection.reservationMinDuration ?? 0;
   const maxDurationSeconds = applicationSection.reservationMaxDuration ?? 0;
   const selectionDurationString = formatDuration(t, { minutes: selectionMins });
-  // Duration checks
   const isTooShort = selectionMins < minDurationSeconds / 60;
   const isTooLong = selectionMins > maxDurationSeconds / 60;
   const durationIsInvalid = isTooShort || isTooLong;
@@ -240,7 +231,6 @@ export function SuitableTimeCard({
 
 function AllocatedDetails({ allocatedTimeSlot }: Readonly<{ allocatedTimeSlot: AllocatedTimeSlotNodeT }>) {
   const { t } = useTranslation();
-  // In minutes, as on the request card, so a 45 minute Allocation reads as 45 minutes and not as 0.75 hours.
   const allocationMins = endTimeToMinutes(allocatedTimeSlot.endTime) - timeToMinutes(allocatedTimeSlot.beginTime);
   const timeString = formatSuitableTimeRange(t, allocatedTimeSlot);
 

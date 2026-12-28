@@ -16,7 +16,7 @@ type ApprovalButtonsRecurringProps = Readonly<{
   disableNonEssentialButtons?: boolean;
 }>;
 
-// NOTE some copy paste from ApprovalButtons
+// Parts of this are copied from ApprovalButtons.
 export function ApprovalButtonsRecurring({
   reservationSeries,
   handleClose,

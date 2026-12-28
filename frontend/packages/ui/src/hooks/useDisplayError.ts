@@ -4,9 +4,7 @@ import { errorToast } from "../components/toast";
 import { getApiErrors } from "../modules/apollo/helpers";
 import type { ApiError } from "../modules/apollo/helpers";
 
-/// formatErrorMessage
-/// this should not check for missing keys
-/// reason: if the key is missing it's a bug
+/// Does not check for missing translation keys, because a missing key is a bug.
 export function formatErrorMessage(t: TFunction, err: ApiError): string {
   if (err.code === "MUTATION_VALIDATION_ERROR") {
     const validation_code =
@@ -17,11 +15,8 @@ export function formatErrorMessage(t: TFunction, err: ApiError): string {
   return t(`errors:api.${err.code}`);
 }
 
-/// useDisplayError
-/// convert backend error code to user friendly message and toast it
-/// only usable for mutations
-/// you can pass the error object directly from the catch block
-/// NOTE don't use this for queries (they don't return an error code)
+/// Shows each backend error code of a mutation error as a toast. Pass the error from the catch block.
+/// Do not use it for queries, because they do not return an error code.
 export function useDisplayError() {
   const { t } = useTranslation();
 

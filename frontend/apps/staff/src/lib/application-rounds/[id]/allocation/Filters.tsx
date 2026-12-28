@@ -78,7 +78,6 @@ export function Filters({ hideSearchTags, units, isLoading }: FiltersProps): Rea
   const originalOptions = useFilterOptions();
   const options = {
     ...originalOptions,
-    /// Remove units that the user has no access to or don't have any applications
     units: units.map((unit) => ({ label: unit.nameFi ?? "", value: unit.pk ?? 0 })),
   };
 

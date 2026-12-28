@@ -63,16 +63,8 @@ function filterStep(step: number | null): 0 | 1 {
   return 0;
 }
 
-// NOTE back / forward buttons (browser) do NOT work properly
-// router.beforePopState could be used to handle them but it's super hackish
-// the correct solution is to create separate pages (files) for each step (then next-router does this for free)
-// Known issues with using beforePopState:
-// - using back button changes the url but if the confirmation is cancelled the page is not changed
-//   so it will break at least refresh (but next links still work like the url was correct)
-// - it interfares with the confirmNavigation (incorrect url changes will break it)
-// - using back multiple times breaks the confirmation hook (bypassing it or blocking the navigation while deleting the reservation)
-// - requires complex logic to handle the steps and keep the url in sync with what's on the page
-// - forward / backward navigation work differently
+// The back and forward buttons of the browser do not work between the steps.
+// A separate page for each step would fix this. router.beforePopState breaks the navigation confirmation.
 function NewReservation(props: NewReservationWrapperProps): React.ReactElement | null {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -135,12 +127,12 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
   const lang = getLocalizationLang(i18n.language);
   const notesWhenReserving = getTranslation(reservationUnit, "notesWhenApplying", lang);
 
-  // it should be Created only here (SSR should have redirected)
+  // getServerSideProps redirects a reservation that is not Created, so this is only a guard.
   if (reservation.state !== ReservationStateChoice.Created) {
     return <NextError statusCode={404} />;
   }
 
-  // If steps > 2 then it requires payment but the payment provider has a separate stepper so hide ours
+  // More than 2 steps means a payment. The payment provider has its own stepper, so hide this one.
   const shouldShowStepper = steps.length <= 2;
 
   return (

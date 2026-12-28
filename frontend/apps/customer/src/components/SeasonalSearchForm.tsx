@@ -92,10 +92,8 @@ export function SeasonalSearchForm({
       as="form"
       noValidate
       onSubmit={async (evt) => {
-        // React.createPortal does not stop propagation
-        // the only way to handle nested forms in React is to move Modals out of the JSX tree (and vdom)
-        // e.g. use context with a list of elements to render that moves the JSX out of the main tree
-        // portal only moves the DOM element, while propagation works on the vdom
+        // A portal moves only the DOM element. Events still propagate through the React tree,
+        // so the submit of a form in a modal also reaches this form.
         evt.stopPropagation();
         evt.preventDefault();
         await handleSubmit(onSubmit)();

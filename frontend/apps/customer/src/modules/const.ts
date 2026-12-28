@@ -22,7 +22,7 @@ export const SEARCH_PAGING_LIMIT = 36;
 type DurationOption = { label: string; value: number };
 function durationMinuteOptions(t: TFunction) {
   const durations: DurationOption[] = [];
-  let minute = 30; // no zero duration option, as all available reservations have a positive/non-zero duration
+  let minute = 30; // No zero option. A reservation always has a positive duration.
   while (minute <= 90) {
     durations.push({
       label: t("common:minute_other", { count: minute }),
@@ -45,13 +45,11 @@ export function getDurationOptions(t: TFunction): DurationOption[] {
       value: hour * 60 + minute,
     });
     minute += 30;
-    // Reset the minute counter, and increment the hour counter if necessary
     if (minute === 60) {
       minute = 0;
       hour++;
     }
   }
 
-  // we need to add the minute times to the beginning of the duration options
   return [...durationMinuteOptions(t), ...times];
 }

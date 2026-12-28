@@ -7,13 +7,8 @@ import { filterNonNullable } from "ui/src/modules/helpers";
 import { useAffectingReservationsQuery } from "@gql/gql-types";
 import { BLOCKING_RESERVATIONS_POLL_INTERVAL_MS } from "@/modules/const";
 
-// NOTE use client side polling because
-// - it gets outdated fast (somebody else makes a reservation)
-// - it's outdated if the user cancels current reservation (dangling tentative reservation)
-// - it's relatively expensive (since we are taking 2 year time span, instead of just the required single week)
-// other considerations
-// - it's below the fold
-// - it's inside a Calendar component (mostly) so no layout shifts
+// Poll on the client, because other users and cancelled reservations make the data stale fast, and the two year query is expensive.
+// The calendar is below the fold, so a late load does not shift the layout.
 export function useBlockingReservations(
   reservationUnitPk: number | null,
   currentReservationPk?: number | null,
@@ -25,8 +20,7 @@ export function useBlockingReservations(
   const { data, ...rest } = useAffectingReservationsQuery({
     pollInterval: BLOCKING_RESERVATIONS_POLL_INTERVAL_MS,
     skip: reservationUnitPk == null || reservationUnitPk < 1,
-    // no-cache because we are polling and have no pagination
-    // Apollo cant automatically merge when reservation is deleted
+    // no-cache, because Apollo can not merge the list when a reservation is deleted
     fetchPolicy: "no-cache",
     variables: {
       pk: reservationUnitPk ?? 0,

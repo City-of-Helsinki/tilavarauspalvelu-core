@@ -34,7 +34,7 @@ function Page2({
 
   const saveAndNavigate = async (values: ApplicationPage2FormValues) => {
     try {
-      // Log to Sentry if not number (should not happen but has happened)
+      // Report a section pk that is not a number to Sentry. It is not expected, but it has occurred.
       const isInvalidPk = values.applicationSections.some((section) => typeof (section.pk as unknown) !== "number");
       if (isInvalidPk) {
         const context = {

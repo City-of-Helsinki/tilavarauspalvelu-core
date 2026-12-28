@@ -6,9 +6,7 @@ import { filterEmpty } from "../../modules/helpers";
 import { getReservationSchemaBase } from "../../schemas";
 import type { ReservationFormValueT } from "../../schemas";
 
-/* NOTE: backend returns validation errors if text fields are too long
- * remove maxlength after adding proper schema validation
- */
+// The backend rejects text fields that are longer than this.
 export const RESERVATION_FIELD_MAX_TEXT_LENGTH = 255;
 
 /// These match the keys of both GraphQL fragment and the form schema
@@ -23,14 +21,12 @@ const COMMON_RESERVEE_FIELDS = [
 
 const ORGANISATION_FIELDS = [...COMMON_RESERVEE_FIELDS, "reserveeOrganisationName", "reserveeIdentifier"] as const;
 
-// reservation fields is always shown first
-// reserver is shown after it
 const RESERVATION_FIELDS = {
-  // reserver : Varaajan tiedot
+  // The "Varaajan tiedot" section
   individual: COMMON_RESERVEE_FIELDS,
   nonprofit: ORGANISATION_FIELDS,
   company: ORGANISATION_FIELDS,
-  // reservation : Varauksen tiedot (aka generalFields)
+  // The "Varauksen tiedot" section
   general: ["name", "purpose", "numPersons", "ageGroup", "description"] as const,
 } as const;
 
@@ -47,10 +43,8 @@ function convertTypeToKey(t: ReserveeType | "general"): keyof typeof RESERVATION
   }
 }
 
-/// non filtered version of the Varauksen tiedot section
-/// this is only applicable for Summaries / Errors
-/// for rendering forms use a the filtered variation
-/// this adds optional free of charge that is not included in the form enums (but directly controlled with reservation unit toggle).
+/// All fields of the "Varauksen tiedot" section for summaries and errors. Forms use getFilteredGeneralFields.
+/// It adds the free of charge fields. A reservation unit setting controls them, so the form types do not include them.
 export function getExtendedGeneralFormFields() {
   return [...RESERVATION_FIELDS["general"], "applyingForFreeOfCharge", "freeOfChargeReason"] as const;
 }
@@ -74,12 +68,10 @@ export function getReservationFormReserveeFields({ reserveeType }: { reserveeTyp
   return baseFields.filter((n) => n !== "reserveeType");
 }
 
-/// Helper function to type safely pick the general fields from the reservation
 export function getFilteredGeneralFields(formType: ReservationFormType): FormFieldArray {
   return RESERVATION_FIELDS["general"].filter((field) => formContainsField(formType, field));
 }
 
-/// Get stored reservation fields (graphql) based on form type.
 function getFormFields(type: ReservationFormType): FormFieldArray {
   const schema = getReservationSchemaBase(type)({ minPersons: 1, maxPersons: Infinity, numPersonsRequired: false });
   const keys = schema.keyof().options;
@@ -106,7 +98,7 @@ export function translateReserveeFormError(
   }
 
   const { maxValue, minValue } = params;
-  // custom error message can be set, but not type / code
+  // The schema can set a custom message, but not the type.
   // Check "integer" first. Zod gives the integer check the type "invalid_type", the same as a missing value.
   if (error.message === "integer") {
     return t("forms:integerNumPersons");

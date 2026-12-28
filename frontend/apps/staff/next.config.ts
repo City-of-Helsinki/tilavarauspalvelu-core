@@ -7,23 +7,22 @@ import { CSP_HEADER } from "ui/src/modules/baseUtils";
 import { env } from "./src/env.mjs";
 import { SENTRY_APPLICATION_KEY, getStaffRelease } from "./src/modules/baseUtils";
 
-// NOTE required for next-i18next to find the config file (when not .js)
-// required to be cjs because they don't support esm
+// next-i18next needs this to find a config file that is not .js.
+// The config is CommonJS because next-i18next does not support ESM.
 process.env.I18NEXT_DEFAULT_CONFIG_PATH = "./next-i18next.config.cjs";
 
 const ROOT_PATH = url.fileURLToPath(new URL(".", import.meta.url));
 const HDS_COOKIE_CONSENT_IMPORT = "hds-core/lib/components/cookie-consent/cookieConsent";
 const HDS_COOKIE_CONSENT_TARGET = "hds-core/lib/components/cookie-consent/cookieConsent.ts";
 
-// Set NEXT_BUILD_CPUS to limit the build workers, for example in Docker where the CPU limit does not apply.
+// Set NEXT_BUILD_CPUS to limit the build workers in a container.
+// The CPU count ignores container CPU limits, and too many workers run out of memory.
 const envCores = Number(process.env.NEXT_BUILD_CPUS);
 const numberOfCores = envCores > 0 ? envCores : availableParallelism();
 
 const config: NextConfig = {
   agentRules: false,
   reactStrictMode: true,
-  // NOTE default worker count uses os.cpus() which ignores container CPU limits
-  // and spawns too many workers (OOM in memory limited containers)
   experimental: {
     cpus: numberOfCores,
     serverSourceMaps: env.SENTRY_CREATE_RELEASE,
@@ -38,7 +37,7 @@ const config: NextConfig = {
   output: "standalone",
   // this includes files from the monorepo base two directories up
   outputFileTracingRoot: join(ROOT_PATH, "../../"),
-  // don't block builds use a separate CI step for this
+  // A separate CI step checks the types, so type errors do not block the build.
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -57,7 +56,7 @@ const config: NextConfig = {
   },
   // oxlint-disable-next-line require-await
   async headers() {
-    // path-to-regex has some weird matching for the base path
+    // path-to-regexp does not match the base path with "/(.*)" alone.
     return ["/", "/(.*)"].map((source) => ({
       source,
       headers: [

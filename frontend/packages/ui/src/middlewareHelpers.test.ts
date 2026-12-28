@@ -85,7 +85,6 @@ describe("redirectCsrfToken", () => {
     const req = createRequest("https://example.com/search?textSearch=sauna&units=1&units=2");
     const url = redirectCsrfToken(req);
     expect(url?.searchParams.get("redirect_to")).toBe("/search?textSearch=sauna&units=1&units=2");
-    // the original params must not leak into the csrf url itself
     expect(url?.searchParams.has("textSearch")).toBe(false);
   });
 

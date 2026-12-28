@@ -107,7 +107,7 @@ const ApplicationInfo = styled(Card)`
 `;
 
 function ApplicationInfoCard({ reservation }: Readonly<{ reservation: ReservationCancellationFragment }>) {
-  // NOTE assumes that the name of the reservationSeries is copied from applicationSection when it's created
+  // The reservation series gets its name from the application section when it is created.
   const name = reservation.reservationSeries?.name;
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
@@ -148,7 +148,7 @@ function getBackPath(reservation: Pick<ReservationCancellationFragment, "reserva
   return getReservationPath(reservation.pk);
 }
 
-/// For applications use application round terms of use
+/// A reservation from an application uses the terms of use of the application round.
 function getTranslatedTerms(
   reservation: Pick<ReservationCancellationFragment, "reservationSeries" | "reservationUnit" | "pk">,
   lang: LocalizationLanguages

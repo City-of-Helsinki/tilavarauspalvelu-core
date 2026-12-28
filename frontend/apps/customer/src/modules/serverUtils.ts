@@ -43,8 +43,7 @@ export function getDefaultServerSideProps(): CustomerEnvConfig {
 }
 
 export function getCommonServerSideProps(): CustomerEnvConfig {
-  // NOTE don't return undefined here, it breaks JSON.stringify used by getServerSideProps
-  // use null or default value instead
+  // Do not return undefined. It breaks the JSON.stringify of getServerSideProps. Use null or a default.
   const isMatomoEnabled = env.MATOMO_ENABLED ?? false;
   const isHotjarEnabled = env.HOTJAR_ENABLED ?? false;
   const profileLink = env.PROFILE_UI_URL ?? "";
@@ -74,8 +73,7 @@ export async function getGenericTerms(apolloClient: ApolloClient<unknown>): Prom
 
   const tos = tosData?.termsOfUse?.edges?.map((e) => e?.node).find(() => true) ?? null;
 
-  // NOTE there is no error reporting in the Pages even though this is required data
-  // so Pages / Components might return null if tos is missing
+  // The pages do not report a missing terms of use. They can render null, so log it here.
   if (tos == null) {
     logError(`No terms of use found for slug "${genericTermsVariant.BOOKING}"`);
   }
@@ -137,7 +135,7 @@ export async function getReservationByOrderUuid(
   return order.reservation ?? null;
 }
 
-// NOTE: Needs to match ReservationStateQuery
+// Keep this the same as ReservationStateQuery.
 export const GET_ORDER = gql`
   query Order($orderUuid: String!) {
     order(orderUuid: $orderUuid) {

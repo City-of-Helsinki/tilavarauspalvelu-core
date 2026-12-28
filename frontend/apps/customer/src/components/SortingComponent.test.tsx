@@ -4,7 +4,7 @@ import { vi, describe, test, expect, afterEach, beforeEach } from "vitest";
 import { selectOption } from "@test/test.utils";
 import { SORTING_OPTIONS, SortingComponent } from "./SortingComponent";
 
-// Reusing mocks is ridiculously difficult because of hoisted imports
+// vi.mock is hoisted above the imports, so this file defines its own mocks.
 const { mockedRouterReplace, useRouter } = vi.hoisted(() => {
   const mockedRouterReplace = vi.fn();
   return {
@@ -32,8 +32,6 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-// everything should respond to query params
-// -> separate tests for fetching (they are based only on query params)
 describe("SortingComponent", () => {
   beforeEach(() => {
     mockedSearchParams.mockReturnValue(new URLSearchParams());

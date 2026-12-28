@@ -6,7 +6,6 @@ import { translateReserveeFormError } from "./utils";
 const t = ((key: string) => key) as TFunction;
 
 describe("translateReserveeFormError", () => {
-  // Zod gives the integer check the type "invalid_type", the same as a missing value
   test("translates the integer error of the number of persons", () => {
     expect(translateReserveeFormError(t, "label", { type: "invalid_type", message: "integer" })).toBe(
       "forms:integerNumPersons"

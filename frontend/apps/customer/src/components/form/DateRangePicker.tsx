@@ -57,7 +57,7 @@ export function DateRangePicker({
         id="start-date"
         value={startDate}
         onChange={onChangeStartDate}
-        // disableConfirmation: is not accessible
+        // disableConfirmation is left out of both inputs, because it is not accessible
         helperText={showHelperText ? helperText : undefined}
         minDate={startOfDay(limits?.startMinDate ?? new Date())}
         maxDate={limits?.startMaxDate}
@@ -76,7 +76,6 @@ export function DateRangePicker({
         id="end-date"
         value={endDate}
         onChange={onChangeEndDate}
-        // disableConfirmation: is not accessible
         helperText={showHelperText ? helperText : undefined}
         minDate={startOfDay(limits?.endMinDate ?? new Date())}
         maxDate={limits?.endMaxDate}

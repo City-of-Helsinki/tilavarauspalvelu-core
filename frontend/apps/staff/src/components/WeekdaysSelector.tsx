@@ -31,7 +31,7 @@ const Day = styled.button`
   }
 `;
 
-// Custom copy of HDS error field component which isn't exported
+// A copy of the HDS error field component, which HDS does not export.
 const ErrorText = styled.div`
   --icon-size: var(--fontsize-body-m);
   position: relative;
@@ -65,7 +65,7 @@ const WarningIcon = () => (
 
 type WeekdaysSelectorProps = Readonly<{
   label: string;
-  // NOTE: react-hook-form Controller might pass undefined here without type errors so provide a default
+  // react-hook-form Controller can pass undefined here without a type error.
   value?: Weekday[];
   disabled?: boolean;
   onChange: (value: Weekday[]) => void;

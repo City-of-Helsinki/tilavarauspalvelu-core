@@ -20,9 +20,7 @@ type HookVars = {
 
 export const SEASONAL_SELECTED_PARAM_KEY = "selectedReservationUnits";
 
-/// @param round filter the reservation units by the application round
-/// Problem with this is that the current system is not based on around requiring an application round
-/// but the actual use case is, so have to do filtering case by case.
+/// @param round - filters the reservation units by the application round
 export function useReservationUnitList(round: HookVars | undefined): ReservationUnitList {
   const searchValues = useSearchParams();
   const { handleRouteChange } = useSearchModify();

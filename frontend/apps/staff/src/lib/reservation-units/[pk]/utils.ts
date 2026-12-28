@@ -1,4 +1,4 @@
-// For these fields only Fi has tooltips
+// Only the Finnish fields have tooltips.
 import type { TFunction } from "next-i18next/pages";
 
 export const getTranslatedTooltipTex = (t: TFunction, fieldName: string) => {

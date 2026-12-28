@@ -366,8 +366,7 @@ describe("Page1", () => {
     expect(within(section).getAllByText("application:validation.noReservationUnits")).toHaveLength(2);
   });
 
-  // it's an error not to select all fields, but what if we have no options?
-  // due to temporary backend error or a software bug?
+  // An empty field is an error. It is not clear what to do when the backend returns no options.
   test.todo("What should happen if options are not available?");
 
   test.todo("should not allow navigation by default");
@@ -494,6 +493,5 @@ describe("Page1: multiple sections", () => {
     expect(getVisibleErrorTexts(firstSection)).toStrictEqual(firstSectionErrorTexts);
   });
 
-  // the select modal should only modify the section it was opened for
   test.todo("adding reservation units should not affect other sections");
 }, 10_000);

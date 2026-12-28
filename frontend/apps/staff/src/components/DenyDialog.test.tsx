@@ -93,7 +93,6 @@ describe("DenyDialog", () => {
       </MockedProvider>
     );
 
-    // free reservation: no refund radio group rendered
     expect(screen.queryByText("reservation:DenyDialog.refund.radioLabel")).not.toBeInTheDocument();
 
     const user = await selectDenyReason();
@@ -135,7 +134,6 @@ describe("DenyDialog", () => {
     expect(screen.getByText("reservation:DenyDialog.refund.radioLabel")).toBeInTheDocument();
 
     const user = await selectDenyReason();
-    // Deny button should be disabled until a refund choice is made
     expect(screen.getByTestId("deny-dialog__deny-button")).toBeDisabled();
 
     await user.click(screen.getByRole("radio", { name: "reservation:DenyDialog.refund.returnChoice" }));

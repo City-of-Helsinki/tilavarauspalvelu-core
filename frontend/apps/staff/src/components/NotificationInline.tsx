@@ -42,9 +42,7 @@ function getIcon(type: NotificationProps["type"]): React.ReactNode {
   }
 }
 
-/// Inline replacement for HDS Notification component.
-/// Without this the inline icon is not aligned properly.
-/// Doesn't include the title (label) prop of HDS Notification.
+/// An inline HDS Notification with a correctly aligned icon. It has no title (label) prop.
 export function NotificationInline({ children, type }: NotificationInlineProps): React.ReactElement {
   return (
     <StyledNotification type={type}>

@@ -376,7 +376,7 @@ describe("conversion", () => {
   describe("dateToMinutes", () => {
     it("converts date to minutes", () => {
       const date = new Date("2023-12-25T15:30:00");
-      expect(dateToMinutes(date)).toBe(15 * 60 + 30); // 930 minutes
+      expect(dateToMinutes(date)).toBe(15 * 60 + 30);
     });
 
     it("handles midnight", () => {
@@ -386,7 +386,7 @@ describe("conversion", () => {
 
     it("handles late evening", () => {
       const date = new Date("2023-12-25T23:59:00");
-      expect(dateToMinutes(date)).toBe(23 * 60 + 59); // 1439 minutes
+      expect(dateToMinutes(date)).toBe(23 * 60 + 59);
     });
   });
 
@@ -404,7 +404,7 @@ describe("conversion", () => {
     });
 
     it("handles whole hours without trailing minutes", () => {
-      expect(minutesToHoursString(900)).toBe("15"); // 15 * 60 = 900
+      expect(minutesToHoursString(900)).toBe("15");
     });
 
     it("shows trailing minutes when requested", () => {
@@ -437,7 +437,7 @@ describe("conversion", () => {
     it("handles invalid time strings", () => {
       expect(timeToMinutes("invalid")).toBe(0);
       expect(timeToMinutes("")).toBe(0);
-      expect(timeToMinutes("25:00")).toBe(25 * 60); // Function doesn't validate, just calculates
+      expect(timeToMinutes("25:00")).toBe(25 * 60); // Out of range hours are not checked
     });
 
     it("handles malformed strings", () => {

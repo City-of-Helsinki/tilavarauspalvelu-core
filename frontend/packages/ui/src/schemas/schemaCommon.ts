@@ -6,7 +6,7 @@ const THREE_YEARS_MS = 3 * 365 * 24 * 60 * 60 * 1000;
 const TIME_PATTERN = /^[0-2][0-9]:[0-5][0-9]$/;
 
 export const emailField = z.email({ error: "invalidEmail" }).max(254);
-// backend doesn't accept bad emails (empty is fine)
+// The backend rejects an invalid email, but accepts an empty one.
 export const optionalEmailField = z.union([emailField, z.string().length(0)]).optional();
 
 export function checkDateNotInPast(date: Date | null, ctx: z.RefinementCtx, path: string): void {
@@ -30,7 +30,7 @@ export function checkDateWithinThreeYears(date: Date | null, ctx: z.RefinementCt
 }
 
 export function checkValidDateOnly(date: Date | null, ctx: z.RefinementCtx, path: string) {
-  // NOTE typical use case goes through our date parser that converts invalid dates -> null
+  // The date parsers return null for an invalid date, so null is the usual case.
   if (date == null || Number.isNaN(date.getTime())) {
     ctx.addIssue({
       code: "custom",
@@ -46,7 +46,7 @@ export function checkValidDate(date: Date | null, ctx: z.RefinementCtx, path: st
 }
 
 export function checkValidFutureDate(date: Date | null, ctx: z.RefinementCtx, path: string): void {
-  // different order so we get "not past" errors before of "not inside 3-year range"
+  // Check the past first, so that the past error shows before the three year error.
   checkValidDateOnly(date, ctx, path);
   checkDateNotInPast(date, ctx, path);
   checkDateWithinThreeYears(date, ctx, path);

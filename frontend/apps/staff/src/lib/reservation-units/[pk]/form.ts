@@ -146,7 +146,6 @@ function convertAccessTypes(accessTypes: NonNullable<Node["accessTypes"]>): Acce
 
 export function convertReservationUnit(data?: Node): ReservationUnitEditFormValues {
   const ownPricings = data != null ? getOwnPricings(data, new Date()) : null;
-  // Convert from API data to form values
   return {
     bufferType:
       data?.reservationBlockWholeDay === true
@@ -238,7 +237,6 @@ function maybeToApiDateTime(date: string, time: string): string | null {
 
 // Too hard to type this because of two separate mutations that have optional fields in them
 export function transformReservationUnit(values: ReservationUnitEditFormValues, taxLevelOptions: TaxLevelOption[]) {
-  // Convert from form values to API data
   const {
     pk,
     isDraft,
@@ -276,7 +274,7 @@ export function transformReservationUnit(values: ReservationUnitEditFormValues, 
     ...vals
   } = values;
 
-  // NOTE mutation doesn't support pks (even if changing not adding) unlike other mutations
+  // This mutation does not take pks, not even for a change. Other mutations do.
   const applicationRoundTimeSlots: UpdateApplicationRoundTimeSlotSerializerInput[] = seasons
     .filter((s) => s.reservableTimes.some(isReservableTime) || s.closed)
     .map((s) => ({
@@ -309,8 +307,8 @@ export function transformReservationUnit(values: ReservationUnitEditFormValues, 
     publishBeginsAt:
       hasScheduledPublish && hasPublishBegins ? maybeToApiDateTime(publishBeginsDate, publishBeginsTime) : null,
     publishEndsAt: hasScheduledPublish && hasPublishEnds ? maybeToApiDateTime(publishEndsDate, publishEndsTime) : null,
-    // Set min/max reservation duration to null if ReservationKind is Season
-    // (They are not used and can cause errors if reservation interval is changed)
+    // A season reservation unit does not use the durations.
+    // An old value can fail the validation when the reservation interval changes.
     minReservationDuration: reservationKind !== ReservationKind.Season ? minReservationDuration : null,
     maxReservationDuration: reservationKind !== ReservationKind.Season ? maxReservationDuration : null,
     reservationBlockWholeDay: bufferType === "blocksWholeDay",
@@ -337,8 +335,8 @@ function transformPricing(
   values: PricingFormValues,
   taxLevelOptions: TaxLevelOption[]
 ): OwnPricingInputSerializerInput {
-  // without a valid taxLevel mutation fails even if it's free pricing
-  // but we don't have a valid taxLevel for free pricings (user has made no selection)
+  // The mutation needs a valid taxLevel, also for a free price.
+  // A free price has no selected taxLevel, so use the first option.
   const taxLevel = values.taxLevel > 0 ? values.taxLevel : (taxLevelOptions[0]?.pk ?? 0);
   if (taxLevel === 0) {
     throw new Error("Tax level is required for pricing");

@@ -22,9 +22,7 @@ import { TrackingWrapper } from "@/modules/tracking";
 import "../styles/global.scss";
 import sitesettings from "./sitesettings.json";
 
-/// check if the user has accepted the statistics cookies
-/// only client side
-/// the HDS version of this hook doesn't work
+/// Check in the browser if the user accepted the statistics cookies. The HDS version of this hook does not work.
 function hasUserAcceptedStatistics(): boolean {
   if (!isBrowser) {
     return false;
@@ -45,7 +43,7 @@ function hasUserAcceptedStatistics(): boolean {
   return false;
 }
 
-// hook wrap so we can recheck the cookie as a side effect
+// A hook, so the cookie can be checked again as a side effect.
 function useHasUserAcceptedStatistics() {
   const [analyticsAccepted, setAnalyticsAccepted] = useState(false);
   useEffect(() => {
@@ -128,5 +126,5 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
   return { ...ctx, envConfig: commonProps };
 };
 
-// NOTE infered type problem so casting to FC
+// The inferred type is wrong, so cast to FC.
 export default appWithTranslation(MyApp) as FC;

@@ -9,8 +9,6 @@ import { pixel } from "./const";
 import { convertWeekday } from "./conversion";
 import type { LocalizationLanguages } from "./urlBuilder";
 
-/// Enforce readonly on all nested properties
-/// only single level deep i.e. {a: {b: {c: string}}} -> {readonly a: {b: {c: string}}}
 export type ReadonlyDeep<T> = {
   readonly [P in keyof T]: ReadonlyDeep<T[P]>;
 };
@@ -36,14 +34,12 @@ export function hasAtMostDecimals(value: number, decimals: number): boolean {
   return Number(value.toFixed(decimals)) === value;
 }
 
-/// Safe string -> number conversion
-/// handles the special cases of empty string and NaN with type safety
-/// @return null if the string is empty or NaN otherwise the number
+/// Returns null for an empty string or a value that is not a number.
 export function toNumber(filter: Maybe<string> | undefined): number | null {
   if (filter == null) {
     return null;
   }
-  // empty string converts to 0 which is not what we want
+  // Number("") gives 0.
   if (filter.trim() === "") {
     return null;
   }
@@ -54,8 +50,7 @@ export function toNumber(filter: Maybe<string> | undefined): number | null {
   return n;
 }
 
-/// Safe string -> integer conversion
-/// Always truncates the number to an integer
+/// Same as toNumber, but rounds down to an integer.
 export function toInteger(filter: Maybe<string> | undefined): number | null {
   const val = toNumber(filter);
   if (val == null) {
@@ -117,10 +112,8 @@ export function truncate(val: string, maxLen: number): string {
   return val.length > maxLen ? `${val.slice(0, maxLen - 1)}…` : val;
 }
 
-/// Always return an image because the Design and process should not allow imageless reservation units
-/// On production returns the cached medium image url
-/// On development we don't have image cache so we return the full image url
-/// If image is null or undefined returns a static pixel
+/// Always returns an image source. It falls back to the full image, and then to a static pixel.
+/// Development has no image cache, so there only the full image url is set.
 export function getImageSource(
   image: ImageFragment | null,
   size: "small" | "large" | "medium" | "full" = "medium"
@@ -165,7 +158,6 @@ function pickMaybeDay(
   return compF(a, b) ? a : b;
 }
 
-// Returns a Date object with the first day of the given array of Dates
 export function dayMin(days: Readonly<Array<Readonly<Date | undefined>>>): Date | undefined {
   return filterNonNullable(days).reduce<Date | undefined>((acc, day) => {
     return pickMaybeDay(acc, day, isBefore);
@@ -190,7 +182,6 @@ export function formatApiTimeInterval({
   if (!beginTime || !endTime) {
     return "";
   }
-  // NOTE this uses extra cycles because of double conversions but it's safer than stripping from raw data
   const btime = minutesToHoursString(timeToMinutes(beginTime), { trailingMinutes });
   const endTimeMins = timeToMinutes(endTime);
   const etime = minutesToHoursString(endTimeMins === 0 ? 24 * 60 : endTimeMins, { trailingMinutes });
@@ -207,15 +198,12 @@ export function formatDayTimes(
     .join(", ");
 }
 
-/// Primary use case is to clip out seconds from backend time strings
-/// Assumed only to be used for backend time strings which are in format HH:MM or HH:MM:SS
-/// NOTE does not handle incorrect time strings (ex. bar:foo)
-/// NOTE does not have any boundary checks (ex. 25:99 is allowed)
+/// Cuts the seconds from a backend time, so HH:mm:ss becomes HH:mm. The time is not validated.
 export function convertTime(t: Maybe<string> | undefined): string {
   if (t == null || t === "") {
     return "";
   }
-  // NOTE split has incorrect typing
+  // The type of split does not include undefined.
   const [h, m, _]: Array<string | undefined> = t.split(":");
   return `${h ?? "00"}:${m ?? "00"}`;
 }
@@ -250,7 +238,7 @@ export function convertOptionToHDS(option: {
   };
 }
 
-/// @description Convert a list of strings to a comma separated string
+/// Joins the items with commas, and the last item with the translated "and".
 export function formatListToCSV(t: TFunction, list: Readonly<Array<Readonly<string>>>): string {
   if (list.length === 0) {
     return "";
@@ -262,10 +250,6 @@ export function formatListToCSV(t: TFunction, list: Readonly<Array<Readonly<stri
   return list.slice(0, -1).join(", ") + ` ${t("common:and")} ${lastItem}`;
 }
 
-/// @description Converts time struct to string
-/// @param hour - hour in 24h format
-/// @param minute - minute in 24h format
-/// @return string in format HH:MM
 export function formatTimeStruct({ hour, minute }: { hour: number; minute: number }): string {
   return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
 }
@@ -288,9 +272,8 @@ export function filterEmptyArray<T>(param: T[]): T[] | undefined {
 
 type PossibleKeys = string;
 type Lang = Capitalize<LocalizationLanguages>;
-// extend an arbitrary record to always have all language variants for the "key" (user defined)
+// A record with the Fi, Sv and En variants of the key. Other keys are allowed.
 type RecordWithTranslation<K extends PossibleKeys, T extends string | null> = Record<`${K}${Lang}`, T> &
-  // allow any other keys we don't care about
   Record<string, unknown>;
 
 function getTranslationFallback<K extends PossibleKeys, T extends string | null>(
@@ -301,7 +284,6 @@ function getTranslationFallback<K extends PossibleKeys, T extends string | null>
   return cleanTranslatedValue(val, key);
 }
 
-/// helper for type narrowing translated fields from arbitrary records
 function cleanTranslatedValue<K extends PossibleKeys, T extends string | null>(
   value:
     | RecordWithTranslation<K, T>[`${K}Fi`]
@@ -309,7 +291,6 @@ function cleanTranslatedValue<K extends PossibleKeys, T extends string | null>(
     | RecordWithTranslation<K, T>[`${K}En`],
   key: PossibleKeys
 ): string {
-  // type guard for return type (type enforcement checks that the Keys map to strings)
   if (typeof value === "string") {
     return value;
   }
@@ -317,16 +298,11 @@ function cleanTranslatedValue<K extends PossibleKeys, T extends string | null>(
   if (value === null) {
     return "";
   }
-  // never
   throw new Error(`Object is missing translation for ${key}`);
 }
 
-/// Pick the correct translation from a GraphQL result type safely.
-/// @param dict - GraphQL node (can be arbitrary record) will be type checked for key
-/// @key - record key we want the localised version (without the localisation postfix e.g. Fi)
-/// @param lang - language to use, use useTranslation hook in get the current language inside a component
-/// GrpaphQL schema allows for nulls for translated fields -> treat them as empty strings.
-/// Fallback to Finnish translations if localisation is empty (undefined / missing is an error).
+/// Returns the translated field, for example nameSv for the key "name" and the language "sv".
+/// A null or empty value falls back to Finnish. A missing field throws.
 export function getTranslation<K extends PossibleKeys, T extends string | null>(
   dict: RecordWithTranslation<K, T>,
   key: K,
@@ -337,33 +313,25 @@ export function getTranslation<K extends PossibleKeys, T extends string | null>(
   return value || getTranslationFallback(dict, key);
 }
 
-/**
- * Strips all HTML tags from a string and decodes HTML entities
- * @param html - String containing HTML tags and entities
- * @returns Plain text with tags removed and entities decoded
- * @example
- * stripHtml("<p>Hello &amp; <strong>world</strong>!</p>")
- * // Returns: "Hello & world!"
- */
+/** Removes the HTML tags and decodes the HTML entities. */
 export function stripHtml(html: string): string {
   if (typeof window === "undefined") {
-    // Server-side: use regex-based approach
+    // The server has no DOMParser.
     return formatWhitespace(
       html
-        .replaceAll(/<[^>]*>/g, "") // Remove HTML tags
-        .replaceAll("&nbsp;", "\u00A0") // Decode non-breaking space
-        .replaceAll("&amp;", "&") // Decode ampersand
-        .replaceAll("&lt;", "<") // Decode less than
-        .replaceAll("&gt;", ">") // Decode greater than
-        .replaceAll("&quot;", '"') // Decode double quote
-        .replaceAll("&#39;", "'") // Decode single quote
-        .replaceAll("&apos;", "'") // Decode apostrophe
-        .replaceAll(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec))) // Decode numeric entities
-        .replaceAll(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16))) // Decode hex entities
+        .replaceAll(/<[^>]*>/g, "")
+        .replaceAll("&nbsp;", "\u00A0")
+        .replaceAll("&amp;", "&")
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#39;", "'")
+        .replaceAll("&apos;", "'")
+        .replaceAll(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+        .replaceAll(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
     );
   }
 
-  // Client-side: use browser's built-in HTML parser
   const doc = new DOMParser().parseFromString(html, "text/html");
   return formatWhitespace(doc.body.textContent) || "";
 }
@@ -396,8 +364,7 @@ export const sanitizeConfig = {
   allowedSchemes: ["http", "https", "mailto"],
 };
 
-/// Remove unwanted tags from content
-/// Turns all empty content (even with empty tags) to empty string
+/// Removes the tags that are not allowed. Content with only empty tags gives an empty string.
 export function cleanHtmlContent(html: string): string {
   if (html === "") {
     return "";
@@ -426,7 +393,7 @@ export function formatWhitespace(value: string | null | undefined): string {
 type AgeGroup = AgeGroupNode;
 export function sortAgeGroups(ageGroups: ReadonlyArray<AgeGroup>): AgeGroup[] {
   return sort(ageGroups, (a, b) => {
-    // special case of 1-99 -> move to last
+    // The 1-99 group goes last.
     if (a.minimum === 1 && a.maximum === 99) {
       return 1;
     } else if (b.minimum === 1 && b.maximum === 99) {

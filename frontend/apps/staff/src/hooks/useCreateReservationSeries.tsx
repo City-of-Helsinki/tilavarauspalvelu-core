@@ -14,7 +14,7 @@ import type {
 import { useSession } from "@/hooks";
 import type { ReservationSeriesFormValues } from "@/schemas";
 
-// Not all choices are valid for reservation series (the ui should not allow these)
+// Normal and seasonal types are not valid for a reservation series, so this throws for them.
 function transformReservationTypeStaffChoice(t: ReservationTypeChoice): ReservationTypeStaffChoice {
   switch (t) {
     case ReservationTypeChoice.Staff:
@@ -36,7 +36,7 @@ export function useCreateReservationSeries() {
 
   const { user } = useSession();
 
-  // NOTE unsafe
+  // Throws when the user pk is missing or the reservation type is not valid.
   const mutate = async (props: {
     data: Omit<ReservationSeriesFormValues, "enableBufferTimeAfter" | "enableBufferTimeBefore">;
     skipDates: Date[];

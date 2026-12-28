@@ -25,8 +25,8 @@ export function getFilterSearchParams({
   searchParams: ReadonlyURLSearchParams;
   unitOptions?: Array<{ label: string; value: number }>;
 }) {
-  // If unitParam is empty, use all units the user has permission to as the filter
-  // This is required on some endpoints, in case the user is missing permissions for some units
+  // Without a unit param, filter by all units the user has permission to.
+  // Some endpoints need this when the user has no permission to some units.
   const unitParam = mapParamToInteger(searchParams.getAll("unit"), 1);
   const unitFilter = unitParam.length > 0 ? unitParam : unitOptions.map((u) => u.value);
 
@@ -78,8 +78,7 @@ export function getFilterSearchParams({
       filterNonNullable(searchParams.getAll("municipality").map((municipality) => transformMunicipality(municipality)))
     ),
     purposeFilter,
-    // backend error if these are floats
-    // could show validation errors for these but since it's not that important just clip the values to integers
+    // The backend gives an error for floats, so convert these to integers.
     maxPersonsGteFilter: toInteger(searchParams.get("maxPersonsGte")) ?? undefined,
     maxPersonsLteFilter: toInteger(searchParams.get("maxPersonsLte")) ?? undefined,
     surfaceAreaGteFilter: toInteger(searchParams.get("surfaceAreaGte")) ?? undefined,

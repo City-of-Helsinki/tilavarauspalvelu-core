@@ -49,8 +49,7 @@ const move = (units: number[], from: number, to: number): number[] => {
   return copy;
 };
 
-// selected reservation units are applicationEvent.eventReservationUnits
-// available reservation units are applicationRound.reservationUnits
+// The field value holds the selected reservation unit pks. applicationRound.reservationUnits are the available ones.
 export function ReservationUnitList<T extends FieldValues>({
   name,
   control,
@@ -110,7 +109,7 @@ export function ReservationUnitList<T extends FieldValues>({
     onChange(move(value, from, to));
   };
 
-  // Form only stores pks so turn those into Card Fragments
+  // The form stores only pks, so find the reservation units for them
   const avail = filterNonNullable(applicationRound.reservationUnits);
   const selected: typeof avail = filterNonNullable(value.map((pk: T) => avail.find((ru) => ru.pk === Number(pk))));
 

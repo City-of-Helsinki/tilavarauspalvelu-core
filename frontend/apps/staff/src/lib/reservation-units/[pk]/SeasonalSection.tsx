@@ -35,8 +35,7 @@ const SeasonRowWrapper = styled.div`
     "c0 c1";
   grid-template-columns: repeat(2, auto);
 
-  /* difference between xl and l is huge, but l is not enough here
-   * container query or responsive grid would fix the responsiveness */
+  /* the l breakpoint is too narrow for this layout */
   @media (min-width: ${breakpoints.xl}) {
     /* three rows: label + input + error */
     grid-template:
@@ -141,7 +140,7 @@ const Controls = styled.div`
     }
   }
 
-  /* hack to get the IconButton to bottom align */
+  /* align the IconButton to the bottom */
 
   & > button > div {
     margin: 0;

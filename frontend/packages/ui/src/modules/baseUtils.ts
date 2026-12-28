@@ -1,9 +1,4 @@
-/**
- * @description returns the app version based on GIT
- * @param {string?} branch - git branch name from env
- * @param {string?} sha - git version SHA
- * @returns {string} version string
- **/
+/** Returns the branch name, else the short commit SHA, else "local". The main branch gives the SHA. */
 export function getVersion(branch?: string, sha?: string) {
   const name = branch === "main" ? "" : branch;
   return name || sha?.slice(0, 8) || "local";

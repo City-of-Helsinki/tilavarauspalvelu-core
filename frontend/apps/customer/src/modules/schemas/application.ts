@@ -44,9 +44,9 @@ const ApplicationSectionPage1Schema = z
     begin: z.string().min(1, { message: "Required" }),
     end: z.string().min(1, { message: "Required" }),
     reservationUnits: z.array(z.number()).min(1, { message: "Required" }),
-    // frontend only props
+    // Not sent to the backend.
     isAccordionOpen: z.boolean(),
-    // form specific: new events don't have pks and we need a unique identifier
+    // A new section has no pk, so the form needs its own key.
     formKey: z.string(),
     // required only when the application round has price options (checked in ApplicationPage1SchemaRefined)
     priceOption: z.number().optional(),
@@ -93,7 +93,7 @@ const ApplicationSectionPage2BaseSchema = z.object({
   name: z.string().min(1, { message: "Required" }).max(100),
   reservationUnitPk: z.number(),
   priority: z.enum(Priority),
-  // NOTE: not sent or modified here, but required for validation
+  // Not sent or changed here, but the validation needs it.
   appliedReservationsPerWeek: z.number({ error: "Required" }).int({ error: "integer" }).min(1, { error: "gte_1" }),
   // Only the sports form shows this field. It is empty on the default form.
   multipleReservationsPerDayWish: z.string(),
@@ -141,11 +141,11 @@ export const ApplicationPage2Schema = z.object({
 export type ApplicationPage2FormValues = z.infer<typeof ApplicationPage2Schema>;
 
 /**
- * Page 2 with the times checked against each section's opening hours (by section index): every reservation unit's of
- * the section, as a time any of them opens can be applied for. The hours aren't form values, so they're given here.
+ * Page 2 with the times checked against the opening hours of each section, by section index.
+ * A time can be applied for if any reservation unit of the section is open. The hours are not form values.
  */
 export function ApplicationPage2SchemaRefined(sectionsOpeningHours: ReadonlyArray<ReservableTimeSlots>) {
-  // The sections' own schema can't know their opening hours, so all the checks of the times are run here, in order.
+  // The section schema does not know the opening hours, so all checks of the times run here, in order.
   return z
     .object({
       pk: z.number(),
@@ -212,9 +212,8 @@ function checkDateRange(props: {
   }
 }
 
-/// check that the given time is inside a DateRange
-/// Assumes that date validity has already been checked (adds a range error if the date is invalid)
-/// but that's implementation specific and could change in the future (depending on the parseUIDate implementation)
+/// Check that the section dates are inside the round dates.
+/// Validate the dates before this. An invalid date gets a range error here.
 function checkApplicationRoundDates(
   round: {
     begin: Date;
@@ -321,11 +320,11 @@ export function ApplicationPage1SchemaRefined(
   });
 }
 
-// use optionals for unregistering fields that are only required for some Applicant types (doesn't require superRefine)
+// Fields that only some applicant types need are optional, so the form can unregister them.
 export const ApplicationPage3Schema = z
   .object({
     pk: z.number(),
-    // use a refine to allow undefined initialisation
+    // The refine allows an undefined initial value.
     applicantType: ApplicantTypeSchema.optional().refine((val) => val != null, { message: "Required" }),
     organisationName: z.string().min(1, { error: "Required" }).max(255).optional(),
     organisationIdentifier: z.string().max(255).optional(),
@@ -344,12 +343,12 @@ export const ApplicationPage3Schema = z
     billingStreetAddress: z.string().min(1, { error: "Required" }).max(80).optional(),
     billingCity: z.string().min(1, { error: "Required" }).max(80).optional(),
     billingPostCode: z.string().min(1, { error: "Required" }).max(32).optional(),
-    // not submitted, we use it to remove the billing address from submit without losing the frontend state
+    // Not sent. Submit leaves out the billing address without it, but the form keeps the values.
     hasBillingAddress: z.boolean(),
-    // not submitted
+    // Not sent.
     isRegisteredAssociation: z.boolean(),
     additionalInformation: z.string().transform(formatWhitespace).optional(),
-    // municipality is only for Organisations
+    // Only organisations have a municipality.
     municipality: z.enum([MunicipalityChoice.Helsinki, MunicipalityChoice.Other]).optional(),
   })
   .superRefine((val, ctx) => {

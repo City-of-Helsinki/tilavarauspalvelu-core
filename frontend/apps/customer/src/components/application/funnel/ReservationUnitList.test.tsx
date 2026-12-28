@@ -117,7 +117,7 @@ function WrappedRender({
     },
   });
   const { handleSubmit, control } = form;
-  // NOTE required to bridge react-hook-form and vitest mock fn otherwise we get html in the mock fn call
+  // handleSubmit also passes the event, and the mock must get only the data
   const onSubmitWrapper = (data: FormValues) => {
     onSubmit(data);
   };

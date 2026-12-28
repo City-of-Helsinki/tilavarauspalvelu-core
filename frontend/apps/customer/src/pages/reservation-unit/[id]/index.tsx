@@ -306,7 +306,6 @@ function ReservationUnit({
     }
   };
 
-  // store reservation unit overall reservability to use in JSX and pass to some child elements
   const { isReservable: reservationUnitIsReservable } = isReservationUnitReservable(reservationUnit);
 
   const equipment = filterNonNullable(reservationUnit.equipments);

@@ -6,11 +6,8 @@ import { useReservationSeries } from "@/hooks";
 
 type ReservationType = NonNullable<ReservationEditPageQuery["reservation"]>;
 
-/// @param id fetch reservation related to this pk
-/// Overly complex because editing DENIED or past reservations is not allowed
-/// but the UI makes no distinction between past and present instances of a recurrence.
-/// If we don't get the next valid reservation for edits: the mutations work,
-/// but the UI is not updated to show the changes (since it's looking at a past instance).
+/// Past and DENIED reservations cannot be edited, but the UI shows all reservations of a series the same way.
+/// So for a series this loads the next confirmed reservation. Otherwise the mutations work, but the UI does not show the changes.
 export function useReservationEditData(pk: number): {
   reservation: Maybe<ReservationType> | undefined;
   loading: boolean;
@@ -25,9 +22,7 @@ export function useReservationEditData(pk: number): {
   const recurringPk = data?.reservation?.reservationSeries?.pk;
   const { reservations: reservationSeries } = useReservationSeries(recurringPk);
 
-  // NOTE have to be done like this instead of query params because of cache
-  // real solution is to fix the cache, but without fixing passing query params
-  // into it will break the reservation queries elsewhere.
+  // Filter here, not with query params. Query params break the cache of the reservation queries elsewhere.
   const possibleReservations = reservationSeries
     .filter((x) => new Date(x.beginsAt) > new Date())
     .filter((x) => x.state === ReservationStateChoice.Confirmed);

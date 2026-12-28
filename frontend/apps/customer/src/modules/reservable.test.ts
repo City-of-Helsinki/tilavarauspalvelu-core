@@ -28,14 +28,8 @@ afterEach(() => {
 });
 
 describe("generateReservableMap", () => {
-  // Range format: { start: Date, end: Date }
-  // the backend returns N of these ranges
-  // they are always disjoint
-  // they can be cross multiple days
-  // there can be multiple of these per day
-  // range can be in the past for example { start: 2021-01-01T00:00:00, end: 2029-01-01T01:00:00 }
-  // - where today is 2024-01-01
-  // - i.e. a long running range (more theoretical than an actual use case)
+  // The backend returns disjoint ranges. A day can have many ranges, and a range can cover many days.
+  // A range can also begin in the past, for example from 2021 to 2029.
 
   function toRange({ start, end }: { start: Date; end: Date }) {
     return {
@@ -52,8 +46,7 @@ describe("generateReservableMap", () => {
     return { y, m, d };
   }
 
-  // - the easy one: all ranges in the future, one week of ranges (7 days) (from today ->)
-  //   all ranges are 09:00-21:00
+  // All ranges are in the future, from 09:00 to 21:00.
   test("7 days single range per day", () => {
     const data = [0, 1, 2, 3, 4, 5, 6].map((i) => ({
       start: addDays(addHours(startOfToday(), 9), i),
@@ -75,8 +68,6 @@ describe("generateReservableMap", () => {
     }
   });
 
-  // - disjointed one 7 days
-  //   - multiple ranges per day
   test("7 days multiple ranges per day", () => {
     const startHour = [9, 13];
     const endHour = [12, 17];

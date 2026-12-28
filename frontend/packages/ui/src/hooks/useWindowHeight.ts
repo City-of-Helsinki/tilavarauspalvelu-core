@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-/// Hook to get the window height
 export function useWindowHeight(): number {
   const [windowHeight, setWindowHeight] = useState(0);
 

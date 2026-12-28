@@ -30,9 +30,7 @@ vi.mock("ui/src/components/toast", () => ({
 }));
 
 function createReservation(overrides: Partial<ChangeReservationTimeFragment> = {}): ChangeReservationTimeFragment {
-  // NOTE: use a date well in the future (relative to "now") and at fixed local
-  // wall-clock hours so the date/time validation schema (which rejects past
-  // dates) always passes regardless of when the test suite runs.
+  // Use a date a week ahead at fixed local hours, because the validation schema rejects past dates.
   const begin = new Date();
   begin.setDate(begin.getDate() + 7);
   begin.setHours(10, 0, 0, 0);
@@ -67,8 +65,7 @@ beforeEach(() => {
 
 async function makeFormDirty() {
   const user = userEvent.setup();
-  // Toggling a buffer checkbox is the simplest way to make the form dirty
-  // without needing to interact with the HDS date/time inputs.
+  // A buffer checkbox makes the form dirty without the HDS date and time inputs.
   const [checkbox] = screen.getAllByRole("checkbox");
   if (!checkbox) {
     throw new Error("Expected at least one buffer checkbox to be rendered");

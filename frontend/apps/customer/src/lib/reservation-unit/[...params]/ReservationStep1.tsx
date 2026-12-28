@@ -25,7 +25,7 @@ type ReservationStep1Props = Readonly<{
 
 export function ReservationStep1({ reservation, options, requiresPayment }: ReservationStep1Props): React.ReactElement {
   const { t, i18n } = useTranslation();
-  // empty react-hook-form on purpose (still using old useState for data)
+  // A form without fields on purpose. It gives only the submit state.
   const {
     formState: { isSubmitting },
     handleSubmit,
@@ -57,7 +57,6 @@ export function ReservationStep1({ reservation, options, requiresPayment }: Rese
           },
         },
       });
-      // window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
       const { pk, state } = data?.confirmReservation ?? {};
       if (pk == null) {
         throw new Error("confirm reservation mutation failed");

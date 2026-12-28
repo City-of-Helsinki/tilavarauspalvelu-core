@@ -85,10 +85,8 @@ function useSlotPropGetter(
     const isPast = cellStart < new Date();
     if (isPast) return { style: NOT_RESERVABLE.style };
 
-    // Calendar cells are 30min slots
     const cellEnd = addMinutes(cellStart, 30);
 
-    // Cell is buffer, if it overlaps with any buffer time span
     const buffer = bufferTimeSpans.find((span) => isCellOverlappingSpan(cellStart, cellEnd, span.start, span.end));
     if (buffer) {
       // Show clock icon only for the first and last buffer cell
@@ -113,7 +111,6 @@ function useSlotPropGetter(
       return { style: EVENT_BUFFER.style };
     }
 
-    // Cell is closed, if it doesn't overlap with any reservable time span
     const isClosed = !reservableTimeSpanDates.some((span) =>
       isCellOverlappingSpan(cellStart, cellEnd, span.start, span.end)
     );

@@ -1,7 +1,7 @@
 // @ts-check
 import { z } from "zod";
 
-// Coerces a string to true if it's "true" or "1", false if "false" or "0"
+// Coerces "true" and "1" to true. Any other value is false.
 const coerceBoolean = z
   .enum(["0", "1", "true", "false"])
   .catch("false")
@@ -13,7 +13,6 @@ const optionalUrl = z
   .optional()
   .or(z.literal("").transform((_) => undefined));
 
-// Same as UI envs, Azure has prefix on the server variables
 const ServerSchema = z.object({
   ENABLE_CONSOLE_LOGGING: coerceBoolean,
   // Allows the ?throw query parameter that throws test errors. Keep it off in production.
@@ -25,13 +24,11 @@ const ServerSchema = z.object({
   SENTRY_ORG: z.string().optional(),
   SKIP_ENV_VALIDATION: coerceBoolean,
   RESERVATION_UNIT_PREVIEW_URL_PREFIX: optionalUrl,
-  // mandatory because the SSR can't connect to the API without it
-  // frontend SSR is running on a different host than the backend
+  // Required, because the SSR runs on a different host than the backend.
   TILAVARAUS_API_URL: z.url(),
 });
 
-// NOTE if you add a new variable to client it will be fixed in the build
-// and the same build image will be deployed to all environments
+// The build fixes the client variables, and the same image goes to all environments.
 const ClientSchema = z.object({
   NEXT_PUBLIC_BASE_URL: z.string(),
   NEXT_PUBLIC_SOURCE_BRANCH_NAME: z.string().optional(),
@@ -77,7 +74,7 @@ function createEnv() {
   }
 
   const clientSchema = skipValidation ? ClientSchema.partial() : ClientSchema;
-  // NOTE NextJs does substitutions for process.env. Not using the full variable breaks it!
+  // Next.js replaces only full process.env.NAME expressions, so write out each variable.
   const clientConfig = clientSchema.safeParse({
     NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
     NEXT_PUBLIC_SOURCE_BRANCH_NAME: process.env.NEXT_PUBLIC_SOURCE_BRANCH_NAME,

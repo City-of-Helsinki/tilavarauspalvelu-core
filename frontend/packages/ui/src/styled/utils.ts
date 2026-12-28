@@ -92,8 +92,7 @@ export const CenterSpinner = styled(LoadingSpinner)`
   margin: 0 auto var(--spacing-2-xl) auto;
 `;
 
-/// Tab causes horizontal overflow without this
-/// we use grids primarily and components inside grid without max-width overflow.
+/// Without a max width, the tabs overflow horizontally inside a grid.
 export const TabWrapper = styled.div`
   max-width: calc(100vw - 2 * var(--spacing-xs));
   @media (min-width: ${breakpoints.s}) {
@@ -104,8 +103,8 @@ export const TabWrapper = styled.div`
   }
 `;
 
-/// Container for Heading + label / buttons
-/// Assumes that you disable outer margins on the children and it's inside a flex container with gaps.
+/// Container for a heading with a label or buttons.
+/// The children must have no outer margins, and the parent must be a flex container with gaps.
 /// With breadcrumbs, use $noMargin.
 export const TitleSection = styled(Flex).attrs({
   $direction: "row",
@@ -117,7 +116,7 @@ export const TitleSection = styled(Flex).attrs({
   margin-top: ${({ $noMargin }) => ($noMargin ? "0" : "var(--spacing-l)")};
 `;
 
-// inverted button colors to be used on dark background
+// Inverted button colors for a dark background.
 export const WhiteButton = styled(Button)<{
   disabled?: boolean;
   variant: ButtonVariant;

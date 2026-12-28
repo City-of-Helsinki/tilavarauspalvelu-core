@@ -34,9 +34,6 @@ const TimeInputContainer = styled.div`
     margin-right: auto;
     outline: none;
 
-    /* mobile scale to full width inside a parent
-     * desktop define a minimum size that shows HH:mm
-     */
     max-width: none;
     width: 100%;
     box-sizing: border-box;
@@ -76,17 +73,12 @@ type TimeInputProps = Readonly<
   } & React.InputHTMLAttributes<HTMLInputElement>
 >;
 
-/// Custom component because
-/// HDS TimeInput can't be changed programmatically
-/// which breaks react-hook-forms because they rely on resetting the value (both controlled / uncontrolled)
+/// The HDS TimeInput value cannot be changed from code. react-hook-form needs that to reset the value.
 export const TimeInput = forwardRef(function TimeInput(
   { error, label, className, style, onChange, onKeyDown, ...props }: TimeInputProps,
   ref: Ref<HTMLInputElement>
 ) {
   const { t } = useTranslation();
-  // block if the input is not a number or :
-  // allow overwriting selection
-  // automatic adding of : if the user types 3 numbers
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const isNumber = !Number.isNaN(Number(e.key));
     const { value, selectionStart, selectionEnd } = e.currentTarget;
@@ -102,39 +94,33 @@ export const TimeInput = forwardRef(function TimeInput(
       e.key === "Home" ||
       e.key === "End"
     ) {
-      // noop
+      // Navigation keys are allowed.
     } else if (e.key === "Backspace") {
-      // automatically delete ':' - To simplify the logic we only care non selected variation here
-      // there are issues when user selects ':' + other numbers around it (getting blocked by the validator)
+      // Remove the ':' so that Backspace also deletes the digit before it. A selection is not handled.
       if (value.length === 3 && (selectionStart === 2 || selectionStart === 3) && selectionEnd === 3) {
         e.currentTarget.value = value.slice(0, 2);
       }
     } else if (e.key === "Delete") {
-      // should be the same as backspace
+      // Delete does not remove the ':' as Backspace does.
     } else if (
       ((e.key === "v" || e.key === "z" || e.key === "x" || e.key === "c" || e.key === "a") && e.ctrlKey) ||
       e.metaKey
     ) {
-      // noop
+      // Clipboard, undo and select all shortcuts are allowed.
     } else if (e.key !== ":" && !isNumber) {
       e.preventDefault();
     }
     onKeyDown?.(e);
   };
 
-  // Separate onChange handler for validation and modification of the value
-  // NOTE without calling onChange (e.g. preventDefault) the value in react-hook-form is not updated
-  // Known issues:
-  // user can select and delete the ':' character but it's recreated instantly (ex. 11:1 -> 11 -> 11:)
-  // user can try to delete ':' in the middle (ex. 11:11) but it's blocked
-  // deleting first two numbers while leaving the ':' doesn't work (proper solution is to automatically delete ':')
+  // When onChange is not called, react-hook-form does not get the value.
+  // Known issues: a deleted ':' comes back at once (11:1 -> 11 -> 11:). A ':' between digits (11:11) cannot be deleted.
   const handleOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.currentTarget;
-    // automatically add ':' after the user types 2 numbers
     if (value.length === 2 && !value.includes(":")) {
       e.currentTarget.value = `${value}:`;
     }
-    // add the : automatically if it's missing and more than 2 numbers are added (primarily paste 0000 => 00:00)
+    // Mostly for a paste, for example 0000 becomes 00:00.
     else if (!value.includes(":") && value.length > 2) {
       const modVal = `${value.slice(0, 2)}:${value.slice(2)}`;
       if (isValid(modVal)) {
@@ -155,12 +141,11 @@ export const TimeInput = forwardRef(function TimeInput(
       <label htmlFor={props.name}>{label}</label>
       <input
         {...props}
-        // use numeric keyboard on mobile
         inputMode="numeric"
         pattern="[0-9]:*"
         placeholder={t("common:timePlaceholder")}
         ref={ref}
-        // setting size={X} breaks css styling... because of course it does
+        // Do not set size. It breaks the CSS styles.
         onKeyDown={handleKeyDown}
         onChange={handleOnChange}
       />
@@ -169,7 +154,7 @@ export const TimeInput = forwardRef(function TimeInput(
   );
 });
 
-// NOTE Extra div around the svg is required because of scaling issues with multi line text
+// The div around the svg is necessary. Without it, the icon scales wrong when the text has many lines.
 const ErrorWrapper = styled.div`
   display: flex;
   color: var(--color-error);
@@ -179,7 +164,7 @@ const ErrorWrapper = styled.div`
   margin-right: var(--spacing-3-xs);
 `;
 
-// Smaller version of Error for this component (the standard HDS doubles the size of this component for no reason)
+// A smaller error text than the HDS one. The HDS error doubles the height of this component.
 function FormErrorText({ children }: Readonly<{ children: string }>): React.ReactElement {
   return (
     <ErrorWrapper>

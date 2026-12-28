@@ -14,8 +14,7 @@ import { ApplicationSectionStatusChoice } from "@gql/gql-types";
 import type { Priority, Weekday } from "@gql/gql-types";
 
 /**
- * What the allocation calendar draws, built from the query result alone. There is no React and no GraphQL here,
- * so every rule below can be read and tested on its own.
+ * What the allocation calendar draws, built from the query result alone.
  *
  * Demand is how many Application Sections still want a time, an Allocation is a time staff gave a section on the shown
  * reservation unit, and an Affecting Allocation takes a time away from that unit.
@@ -61,7 +60,7 @@ export type PriorityFilter = ReadonlyArray<Priority> | null | undefined;
 
 /**
  * One resolved state per cell. A cell is allocated, or taken by an Affecting Allocation, or it holds Demand with a
- * count. A label cannot say "allocated, and two others still want this", which nobody can see today either.
+ * count. A label cannot say "allocated, and two others still want this".
  */
 export type AllocationCellData = { state: "allocated" } | { state: "affecting" } | { state: "demand"; count: number };
 

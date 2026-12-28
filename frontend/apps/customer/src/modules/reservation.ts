@@ -28,13 +28,9 @@ import { getReservationPath } from "@/modules/urls";
 import { isRangeReservable } from "./reservable";
 import type { ReservableMap, RoundPeriod } from "./reservable";
 
-// TimeSlots change the Calendar view. How many intervals are shown i.e. every half an hour, every hour
-// we use every hour only => 2
+// The number of 30 minute slots in one time group of the calendar view.
 export const SLOTS_EVERY_HOUR = 2;
 
-/// @param opts subset of ReservationUnitNode
-/// @param t translation function
-/// opts should never include undefined values but our codegen doesn't properly type it
 export function getDurationOptions(
   opts: Pick<ReservationUnitNode, "minReservationDuration" | "maxReservationDuration" | "reservationStartInterval">,
   t: TFunction
@@ -213,17 +209,14 @@ export type CanReservationBeChangedProps = {
 };
 
 export function getWhyReservationCantBeChanged(reservation: CanReservationBeChangedFragment): string | null {
-  // existing reservation state is not CONFIRMED
   if (!isReservationConfirmed(reservation)) {
     return "RESERVATION_MODIFICATION_NOT_ALLOWED";
   }
 
-  // existing reservation has been handled
   if (reservation.isHandled) {
     return "RESERVATION_MODIFICATION_NOT_ALLOWED";
   }
 
-  // existing reservation begin time is in the future
   if (isReservationInThePast(reservation)) {
     return "RESERVATION_BEGIN_IN_PAST";
   }
@@ -233,12 +226,11 @@ export function getWhyReservationCantBeChanged(reservation: CanReservationBeChan
     return "CANCELLATION_NOT_ALLOWED";
   }
 
-  // existing reservation cancellation buffer is not exceeded
   if (!isReservationCancellable(reservation)) {
     return "CANCELLATION_TIME_PAST";
   }
 
-  // can't move the reservation if it's not free but we can still cancel it
+  // A reservation that is not free can be cancelled, but not moved.
   if (!isReservationFreeOfCharge(reservation)) {
     return "RESERVATION_MODIFICATION_NOT_ALLOWED";
   }
@@ -390,7 +382,7 @@ export function createDateTime(date: string, time: string): Date {
   return new Date();
 }
 
-// NOTE backend throws errors in some cases if we accidentally send seconds or milliseconds that are not 0
+// The backend can give an error if the seconds or milliseconds are not 0.
 export function convertReservationFormToApi(
   formValues: PendingReservationFormType
 ): { beginsAt: string; endsAt: string } | null {
@@ -434,12 +426,10 @@ export const RESERVATION_PAYMENT_URL_FRAGMENT = gql`
   }
 `;
 
-/// Get the payment url for a reservation
-/// unified interface for both handled and direct payments
+/// The payment url of a reservation, for both handled and direct payments.
 /// In components, use usePaymentUrl. It gives the page origin only in the browser.
-/// @param pageOrigin - origin of the page, for example window.location.origin. null on the server.
-/// @return the payment url or undefined if the reservation is not waiting for payment
-/// undefined is safe to assign to html a link href and disables the link
+/// @param pageOrigin - for example window.location.origin. null on the server.
+/// @return undefined if the reservation is not waiting for payment. An undefined link href disables the link.
 export function getPaymentUrl(
   reservation: ReservationPaymentUrlFragment,
   lang: LocalizationLanguages,
@@ -524,8 +514,7 @@ function getCheckoutRedirectUrl(pk: number, lang: LocalizationLanguages, pageOri
 }
 
 /// Get the direct payment (webstore) url for a reservation
-/// @deprecated use getPaymentUrl instead because it's more robust
-/// left because requires refactoring old users to include more ReservationNode parameters
+/// @deprecated Use getPaymentUrl. It also handles the payment of a handled reservation.
 export function getCheckoutUrl(
   order: Pick<PaymentOrderNode, "checkoutUrl"> | undefined | null,
   lang: LocalizationLanguages

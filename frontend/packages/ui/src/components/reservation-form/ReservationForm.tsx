@@ -233,7 +233,6 @@ export function ReservationFormReserveeSection({
   const organisationFields = fields.filter((x) => organisationOnlySet.has(x));
   const otherFields = fields.filter((x) => !organisationOnlySet.has(x));
   const showMunicipality = otherFields.some((x) => x === "municipality");
-  // default to non orgs (e.g. if no reserveeType is selected)
   const isOrganisation = reserveeType === ReserveeType.Nonprofit || reserveeType === ReserveeType.Company;
 
   return (

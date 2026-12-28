@@ -144,7 +144,7 @@ const ChildContainer = styled.div`
   align-content: end;
 `;
 
-// Don't import react-router-dom here because we don't want to have it as a dependency
+// Own copies of the react-router-dom types, so that this package does not depend on it.
 type LinkProps = {
   children: React.ReactNode;
   tabIndex?: number;
@@ -189,30 +189,7 @@ function WrapWithLink({
   );
 }
 
-/**
- * @name Card
- * @description Card component that displays a plain card with a heading and main text. It may also contain an image and tags/status labels, infos, and buttons. Any child elements are rendered after the main text.
- * @param {string} [heading] - The heading text of the card.
- * @param {string} [headingTestId] - The test ID of the heading element.
- * @param {string} [headingLevel=3] - The level of the heading element (1-6)
- * @param {string} [text] - The main text content of the card.
- * @param {string} [textTestId] - The test ID of the text element.
- * @param {"default" | "vertical"} [variant="default"] - The variant of the card, either "default" or "vertical".
- * @param {string} [backgroundColor="var(--color-black-5)"] - The background color of the card.
- * @param {string} [testId] - The test ID of the card component.
- * @param {string} [link] - The URL to navigate to when the card is clicked.
- * @param {string} [imageSrc] - The URL of the image to display in the card.
- * @param {string} [imageAlt=""] - The alt text of the image.
- * @param {Array<React.ReactElement>} [tags] - An array of JSX elements (should be either Tag or StatusLabel) to display in the card.
- * @param {Array<{ key: string; value: string; icon?: React.ReactElement, testId?: string }>} [infos] - An array of info objects (icon & text) to display in the card.
- * @param {Array<React.ReactElement>} [buttons] - An array of button elements to display in the card.
- * @param {ReactNode} [children] - Additional children elements to render in the card, after the main text.
- * @param {string} [className] - Additional class names to apply to the card.
- * @param {React.CSSProperties} [style] - Additional styles to apply to the card.
- * @param {React.ReactElement} [LinkComponent] - A custom Link component to use instead of the next Link.
- *
- * @returns {React.ReactElement} The rendered Card component.
- */
+/** A card with a heading and text. It can also show an image, tags, infos and buttons. Children come after the text. */
 export function Card({
   heading,
   headingTestId,
@@ -280,8 +257,8 @@ export function Card({
   );
 }
 
-// For all Containers the base (==mobile) styling is close to identical with the card--vertical styles,
-// thus we only need to define the desktop styles for the default card variant
+// The mobile styles of all containers are almost the same as the vertical card.
+// So only the default variant needs desktop styles.
 const TextContainer = styled.div`
   grid-column: 1;
   grid-row: 1;

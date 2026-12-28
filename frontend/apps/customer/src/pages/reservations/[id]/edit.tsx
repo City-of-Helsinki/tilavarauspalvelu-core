@@ -63,7 +63,7 @@ function ReservationEditPage(props: ReservationEditPageWrapperProps): React.Reac
   const {
     formState: { isValid, dirtyFields },
   } = form;
-  // skip control fields
+  // Only the date and time fields count. The other fields are controls.
   const isDirty = dirtyFields.date || dirtyFields.time || dirtyFields.duration;
   const steps = [
     {
@@ -170,7 +170,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   };
 }
 
-// NOTE fragment input parameters lack documentation IsReservableFields requires $beginDate and $endDate
+// IsReservableFields needs the variables $beginDate and $endDate.
 export const RESERVATION_EDIT_PAGE_QUERY = gql`
   query ReservationEditPage($id: ID!, $beginDate: Date!, $endDate: Date!) {
     reservation(id: $id) {

@@ -42,7 +42,6 @@ describe("MultiSelectFilter", () => {
       />
     );
 
-    // HDS Select renders differently, just check that the filter is applied
     expect(screen.getByRole("button")).toBeInTheDocument();
   });
 
@@ -63,9 +62,7 @@ describe("MultiSelectFilter", () => {
       />
     );
 
-    // Without a selection, the dropdown trigger has role "combobox" (the
-    // clear "x" button, which has an implicit "button" role, only renders
-    // once something is selected)
+    // The clear button shows only after a selection, so the dropdown trigger is the combobox.
     await user.click(screen.getByRole("combobox"));
     const [firstOption] = screen.getAllByRole("option");
     if (firstOption == null) {
@@ -83,9 +80,7 @@ describe("MultiSelectFilter", () => {
 
     render(<MultiSelectFilter name="status" options={[]} />);
 
-    // HDS Select exposes "disabled" via aria-disabled rather than the native
-    // disabled attribute, so toBeDisabled() (which only checks the native
-    // attribute) doesn't apply here.
+    // HDS Select sets aria-disabled, not the native disabled attribute, so toBeDisabled() does not work.
     expect(screen.getByRole("combobox")).toHaveAttribute("aria-disabled", "true");
   });
 

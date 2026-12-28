@@ -20,7 +20,7 @@ export const TableLink = styled(Link)`
   }
 `;
 
-// NOTE not using IconButton because of hover effect
+// Not an IconButton, because of its hover effect.
 export const ExternalTableLink = styled(Link).attrs({
   target: "_blank",
   rel: "noopener noreferrer",

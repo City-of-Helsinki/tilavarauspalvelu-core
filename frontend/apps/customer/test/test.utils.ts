@@ -2,7 +2,7 @@ import { render, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect } from "vitest";
 
-// Default implementation fakes all timers (expect tick), remove performance from the list
+// The default list of vitest also fakes performance. This list leaves it out.
 export const TIMERS_TO_FAKE = [
   "setTimeout",
   "clearTimeout",
@@ -41,11 +41,9 @@ export async function selectOption(
   expect(btn).not.toHaveAttribute("aria-disabled", "true");
   await user.click(btn);
   const openedAt = Date.now();
-  // NOTE using "listbox" forces the users to narrow down the view
-  // if this finds multiple elements, the test will fail
-  // not an issue with multiple HDS selects since "listbox" is only visible after click
+  // HDS shows the listbox only after the click, so there is only one even with many selects.
   const listbox = view.getByRole("listbox");
-  // Hack to deal with options not having unique labels due to translation mocks
+  // The translation mocks can give options the same label, so take the first match.
   const opts = within(listbox).getAllByText(optionLabel);
   const opt = opts[0];
   if (opt == null) {
@@ -116,9 +114,7 @@ export async function selectFirstOption(
   expect(btn).not.toHaveAttribute("aria-disabled", "true");
   await user.click(btn);
   const openedAt = Date.now();
-  // NOTE using "listbox" forces the users to narrow down the view
-  // if this finds multiple elements, the test will fail
-  // not an issue with multiple HDS selects since "listbox" is only visible after click
+  // HDS shows the listbox only after the click, so there is only one even with many selects.
   const listbox = view.getByRole("listbox");
   const opt = within(listbox).getAllByRole("option")[0];
   if (opt == null) {

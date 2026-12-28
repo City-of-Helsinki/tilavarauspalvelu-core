@@ -44,8 +44,8 @@ export function ReservationStep0({
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  // Get prefilled profile user fields from the reservation (backend fills them when created).
-  // NOTE this is only updated on load (not after mutation or refetch)
+  // The backend fills the profile fields when it creates the reservation.
+  // These defaults are read only on load, not after a mutation or refetch.
   const defaultValues: ReservationFormValueT = {
     pk: reservation.pk ?? 0,
     name: reservation.name ?? "",
@@ -90,7 +90,6 @@ export function ReservationStep0({
       reserveeLastName,
       reserveePhone,
       reserveeEmail,
-      // boolean toggles
       applyingForFreeOfCharge,
       freeOfChargeReason,
       ...rest
@@ -102,16 +101,15 @@ export function ReservationStep0({
     type Writable<T> = {
       -readonly [K in keyof T]: T[K];
     };
-    // Use explicit copying of attributes instead of spread so we don't pass unknown fields to the mutation
-    // typescript catches invalid fields when they are explicit but not for spread
+    // Copy each field by name, not with a spread. TypeScript then catches unknown fields, which the mutation must not get.
     const input: Writable<ReservationUpdateMutationInput> = {
       pk: reservationPk,
       reserveeFirstName,
       reserveeLastName,
       reserveePhone,
       reserveeEmail,
-      // force update to empty -> NA
       applyingForFreeOfCharge,
+      // An empty reason clears a saved one
       freeOfChargeReason: applyingForFreeOfCharge ? freeOfChargeReason : "",
     };
 

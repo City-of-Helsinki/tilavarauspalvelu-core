@@ -12,10 +12,9 @@ type SearchTagsProps = Readonly<{
   clearButtonAriaLabel?: string;
 }>;
 
-/// Creates tags from the search params (uses react-router-dom)
-/// @param translateTag callback to format the tag
-/// @param hide list of search param keys that are not shown as tags
-/// @param defaultTags default optios to set when user clicks clear tags
+/// Shows the search params as tags.
+/// @param hide the search param keys that do not show as tags
+/// @param defaultTags the values to set when the user clears the tags
 export function SearchTags({
   translateTag,
   hide = [],

@@ -37,7 +37,6 @@ import type {
   AvailableTimesProps,
 } from "./reservationUnit";
 
-// Turn into describe block and spec the tests
 describe("getPossibleTimesForDay", () => {
   beforeEach(() => {
     vi.useFakeTimers({
@@ -84,7 +83,7 @@ describe("getPossibleTimesForDay", () => {
     };
   }
 
-  // Doesn't care about the time (outside of can't be in the past) only the day
+  // Only the day matters. The time only must not be in the past.
   test("returns a list of possible times for today in the future", () => {
     const date = startOfToday();
     const hour = getHours(new Date());
@@ -167,8 +166,7 @@ describe("getPossibleTimesForDay", () => {
     expect(getPossibleTimesForDay(input)).toStrictEqual([]);
   });
 
-  // getPossibleTimesForDay does multiple calls to isRangeReservable which is heavy
-  // a lot of array copying / generation
+  // getPossibleTimesForDay calls isRangeReservable many times, and each call copies arrays.
   test("performance", () => {
     const date = startOfToday();
     const reservableTimes = mockReservableTimes();
@@ -218,7 +216,7 @@ function createMockEquipment({
     category: {
       id: cat,
       ...generateNameFragment(cat),
-      // category name does frontend matching to known list by nameFi
+      // The frontend matches the category to a known list by nameFi.
       nameFi: cat,
     },
   };
@@ -634,20 +632,13 @@ describe("getLastPossibleReservationDate", () => {
 function constructDate(d: Date, hours: number, minutes: number) {
   return set(d, { hours, minutes, seconds: 0, milliseconds: 0 });
 }
-// Rules for writing tests:
-// 1. default data for happy path, progressively modify it for other cases
-// 2. only modify one thing at a time
-// 3. never cast inputs for any reason
-// These avoid errors (false positives) due to incorrect mocks.
-// More important when testing error cases.
-// Alternative would be to refactor and reduce inputs to the function.
-// e.g. this is not necessary for a function that takes 2 - 3 parameters.
+// Start from happy path data and change one thing at a time. Do not cast the inputs.
+// This prevents false positives from wrong mocks, which matters most in the error cases.
 
 describe("getNextAvailableTime", () => {
   beforeAll(() => {
     vi.useFakeTimers({
       toFake: [...TIMERS_TO_FAKE],
-      // There is some weird time zone issues (this seems to work)
       now: new Date(2024, 0, 1, 9, 0, 0),
     });
   });
@@ -1071,8 +1062,7 @@ describe("formatNDays", () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mockT = ((key: string, record: any) => `${record.count} ${key}`) as TFunction;
 
-  // Same list of options available in the admin-ui
-  // this is the primary use case
+  // The same options as in the admin UI. This is the main use case.
   test.for([
     { value: 14, label: "2 common:weeks" },
     { value: 30, label: "1 common:months" },

@@ -99,14 +99,13 @@ const H3 = styled(H5).attrs({
 
 export const BREAKPOINT = breakpoints.m;
 
-// Tables can't do horizontal scroll without wrapping the table in a div
-// NOTE HDS Table can't be styled so have to wrap it in an extra div.
-// NOTE hide-on-desktop hides only the element. $mobileHiddenColumnList hides whole cells,
+// A table scrolls horizontally only inside a wrapper, and the HDS Table can not be styled. So the styles are on this div.
+// hide-on-desktop hides only the element. $mobileHiddenColumnList hides whole cells,
 // because on mobile an empty cell adds an extra gap to the card.
 const TableWrapper = styled.div<{ $mobileHiddenColumnList: ReadonlyArray<number> }>`
   /* Mobile uses cards, so no horizontal scroll */
   @media (min-width: ${BREAKPOINT}) {
-    /* NOTE this requires using buttons (or other elements with padding) on every row */
+    /* This requires buttons, or other elements with padding, on every row */
     & tbody > tr > td {
       padding-top: 0;
       padding-bottom: 0;
@@ -242,9 +241,8 @@ function formatNumberOfReservations(t: TFunction, aes: ApplicationSectionReserva
   return `${count} ${t("application:view.reservationsTab.reservationCountPostfix")}`;
 }
 
-// if the series has been moved after allocation dayOfTheWeek is incorrect
-// series weekdays are only updated when the whole series is move (not when single reservation is moved)
-// series created for applications don't have multiple weekdays attached to them (so taking only first is fine)
+// dayOfTheWeek is stale after the whole series moves, but the series weekdays are updated.
+// A series made for an application has only one weekday.
 function getSeriesWeekday(
   ats: ApplicationSectionReservationFragment["reservationUnitOptions"][0]["allocatedTimeSlots"][0]
 ): DayT {
@@ -376,15 +374,13 @@ const IconTextWrapper = styled.span`
 type ReservationSeriesTableElem = {
   reservationUnit: ApplicationSectionReservationUnitFragment;
   dateOfWeek: string;
-  // same for this actual end / start times or a combined string
   time: string;
   accessType: AccessTypeWithMultivalued | null;
   usedAccessTypes: Readonly<AccessType[]> | null;
   pindoraInfo: PindoraSectionFragment | null;
 };
 
-/// Have to asign min-height on desktop otherwise the table rows are too small
-/// can't assign it on mobile because it's a card and 44px is too much
+/// Without min-height the table rows are too small on desktop. On mobile the row is a card, and 44px is too much.
 const StyledLinkLikeButton = styled(LinkLikeButton)`
   @media (min-width: ${BREAKPOINT}) {
     min-height: 44px;
@@ -571,17 +567,14 @@ function ReservationUnitAccessTypeList({
         </li>
         {getReservationUnitAccessPeriods(accessTypes)
           .filter(
-            // Filter out access periods which end before the season starts, or start after the season has ended
             (accessTypePeriod) =>
               (!accessTypePeriod.endDate || isBefore(roundReservationBegin, accessTypePeriod.endDate)) &&
               isBefore(accessTypePeriod.beginDate, roundReservationEnd)
           )
           .map((period) => {
-            // If an access period starts before the season show the season's start as the access period begin date
             const periodBeginDate = isBefore(period.beginDate, roundReservationBegin)
               ? roundReservationBegin
               : period.beginDate;
-            // If an access period ends after the season (or doesn't end) show the season's end as the access period end date
             const periodEndDate =
               !period.endDate || isBefore(roundReservationEnd, period.endDate) ? roundReservationEnd : period.endDate;
             return (
@@ -969,7 +962,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
     const expanded: ReservationsTableElem[] = getReservations(r);
     combinedReservations.push(...expanded, ...rejected);
   }
-  // NOTE have to sort here because we are combining two lists
+  // Sort, because the list joins two lists
   return combinedReservations.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
@@ -985,7 +978,7 @@ function sectionToReservationUnits(t: TFunction, section: ApplicationSectionT): 
         const { reservationUnit } = series;
         return {
           reservationUnit,
-          // NOTE monday first for sorting
+          // Monday first for sorting
           day: getSeriesWeekday(ats),
           reservationSeries: series,
           time: formatApiTimeInterval(series),
@@ -996,7 +989,7 @@ function sectionToReservationUnits(t: TFunction, section: ApplicationSectionT): 
     const { reservationUnit, day, time, reservationSeries } = x;
     return {
       reservationUnit,
-      // NOTE our translations are sunday first
+      // The translations are Sunday first
       dateOfWeek: t(`common:weekDayLong.${setSundayFirst(day)}`),
       time,
       accessType: reservationSeries.accessType,
@@ -1036,8 +1029,7 @@ export function ApplicationSection({
 
   const reservationUnits: ReservationSeriesTableElem[] = sectionToReservationUnits(t, applicationSection);
   const reservations = sectionToreservations(t, applicationSection)
-    // NOTE we need to slice even if backend returns only 20 of each
-    // because we want to keep the total at 20
+    // Slice also when the backend returns only 20 of each, so that the total stays at 20
     .slice(0, N_RESERVATIONS_TO_SHOW);
   const hasCancellableReservations = sectionToreservations(t, applicationSection).some(
     (r) => r.isCancellableReason === ""
@@ -1135,10 +1127,7 @@ export const APPLICATION_SECTION_RESERVATION_FRAGMENT = gql`
   }
 `;
 
-// client side query, for now take all the data needed for this Tab
-// client side because the SSR query is too complex already
-// this allows faster iteration and splitting the query if needed (based on open Accordions)
-// we can cache data on client side (when user opens Accordions)
+// A client side query, because the SSR query is already too complex
 export const APPLICATION_RESERVATIONS_QUERY = gql`
   query ApplicationReservations($id: ID!, $beginDate: Date!) {
     application(id: $id) {

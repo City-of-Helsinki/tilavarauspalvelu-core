@@ -186,7 +186,7 @@ describe("stripHtml", () => {
     expect(stripHtml("&lt;tag&gt;")).toBe("<tag>");
     expect(stripHtml("&quot;quoted&quot;")).toBe('"quoted"');
     expect(stripHtml("&apos;apostrophe&apos;")).toBe("'apostrophe'");
-    // Note: &nbsp; decodes to non-breaking space (U+00A0), not regular space
+    // &nbsp; decodes to a non-breaking space (U+00A0), not to a normal space.
     expect(stripHtml("Non&nbsp;breaking&nbsp;space")).toBe("Non\u00A0breaking\u00A0space");
   });
 

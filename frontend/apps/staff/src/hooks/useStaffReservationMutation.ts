@@ -21,7 +21,7 @@ type UseStaffReservationMutationProps = Readonly<{
   onSuccess: () => void;
 }>;
 
-/// Combines regular and recurring reservation change mutation
+/// Changes a single reservation, or the whole series when the reservation is in a series.
 export function useStaffReservationMutation({ reservation, onSuccess }: UseStaffReservationMutationProps) {
   const { t } = useTranslation();
   const displayError = useDisplayError();

@@ -144,8 +144,7 @@ function getFilteredMenu({
       }
     );
   }
-  // NOTE: this is shown even if there are no application rounds accessible for this user
-  // i.e. they have the permission to a unit that is not on any application round
+  // This shows even when the units of the user are not in any application round.
   if (hasPermission(UserPermissionChoice.CanViewApplications)) {
     menuItems.push({
       title: "navigation:applicationRounds",
@@ -213,8 +212,8 @@ function NavigationLink({
     evt.preventDefault();
     const route = routes[0];
     if (route != null) {
-      // NOTE: this is a workaround for the HDS Header component not closing the mobile menu on navigation, if there isn't a page reload
-      // TODO: remove this when HDS Header is fixed
+      // HDS Header does not close the mobile menu on navigation without a page reload.
+      // TODO: Remove this when HDS fixes it.
       document.querySelector("#Menu")?.querySelector("button")?.click();
       await router.push(route);
     }
@@ -224,7 +223,7 @@ function NavigationLink({
   const excludesWithPrefix = exclude?.map((route) => `${PUBLIC_URL}${route}`);
   const isActive = checkActive(pathname, routesWithPrefix, { exact, exclude: excludesWithPrefix });
 
-  // NOTE Use Header.Link here. HDS wraps each menu child in an <li>.
+  // Use Header.Link here. HDS wraps each menu child in an <li>.
   // Header.ActionBarSubItem renders its own <li>, which causes a hydration error.
   return (
     <Header.Link

@@ -78,10 +78,8 @@ const StyledH2 = styled(H2)`
   line-height: var(--header-line-height);
 `;
 
-/// HDS Accordion doesn't update when it's initiallyOpen prop changes
-/// so we can't programmatically open it (for example from validation errors)
-/// @param open programmaticaly open the accordion (overrides user state temporarily)
-/// @param initiallyOpen set the default open state (overrides user state permanently)
+/// HDS Accordion does not update when its initiallyOpen prop changes, so code cannot open it on validation errors.
+/// @param forceOpen keeps the accordion open while it is true, whatever the user state is
 export function Accordion({
   heading,
   headingLevel = "h2",

@@ -84,10 +84,10 @@ function EditReservation({
     const { seriesName, comments, reserveeIsUnregisteredAssociation, reserveeIdentifier, ...rest } = values;
 
     const toSubmit = {
-      // TODO: don't use spread it breaks type checking for unknown fields
+      // TODO: Do not spread. The spread hides unknown fields from type checking.
       ...rest,
       seriesName,
-      // force update to empty -> NA
+      // An empty string clears the saved identifier.
       reserveeIdentifier: !reserveeIsUnregisteredAssociation ? reserveeIdentifier : "",
       workingMemo: comments,
     };
@@ -109,7 +109,7 @@ function EditReservation({
         <ReservationTypeForm
           reservationUnit={reservationUnit}
           disableBufferToggle
-          // backend doesn't allow changing type for series but does allow it for single reservations
+          // The backend allows a type change for a single reservation but not for a series.
           disableTypeSelect={reservation.reservationSeries?.pk != null}
         >
           {reservation.reservationSeries?.pk && (

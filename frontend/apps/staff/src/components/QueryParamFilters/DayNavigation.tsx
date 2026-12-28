@@ -17,9 +17,7 @@ const Wrapper = styled(Flex).attrs({
   position: relative;
 `;
 
-/* hackish way to add date label inside the date selector
- * if position is not absolute it breaks the responsivity of the date selector
- */
+/* The weekday label sits inside the date input. Without absolute position the date input is not responsive. */
 const WeekDay = styled.span`
   position: absolute;
   left: 17%;
@@ -69,7 +67,6 @@ export function DayNavigation({ name }: DayNavigationProps): React.ReactElement 
   };
 
   const uiDate = searchParams.get(name) ?? "";
-  // fronUIDate returns null if the input is invalid
   const d = parseUIDate(uiDate) ?? new Date();
 
   const onPreviousDay = () => {
@@ -79,7 +76,6 @@ export function DayNavigation({ name }: DayNavigationProps): React.ReactElement 
     void handleChange(formatDate(addDays(d, 1)));
   };
 
-  // unsafe is fine here d is a valid date and getDay has only 6 possible values
   const day = setMondayFirst(d.getDay());
 
   return (

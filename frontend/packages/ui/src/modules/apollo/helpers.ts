@@ -61,7 +61,6 @@ function mapValidationError(gqlError: GraphQLFormattedError): ValidationError[] 
   const { extensions } = gqlError;
   const code = getExtensionCode(gqlError);
   if (extensions != null && "errors" in extensions && Array.isArray(extensions.errors)) {
-    // field errors
     const { errors } = extensions;
     const errs = errors.map((err: unknown) => {
       if (typeof err !== "object" || err == null) {
@@ -240,7 +239,7 @@ function getExtensionCode(e: GraphQLFormattedError): string | null {
   if (e.extensions.error_code != null && typeof e.extensions.error_code === "string") {
     return e.extensions.error_code;
   }
-  // old extension name
+  // Mutation validation errors use "code".
   if (e.extensions.code != null && typeof e.extensions.code === "string") {
     return e.extensions.code;
   }
@@ -287,12 +286,9 @@ function isExpectedError(error: QueryErrorT, expectedErrorCodeList: ReadonlyArra
   });
 }
 
-/// Capture all graphql errors as warnings in Sentry
-/// if some errors are properly handled in the UI add filter here
-/// During development log to console
+/// Sends GraphQL and network errors to Sentry, except the expected errors.
 export const errorLink = onError(({ graphQLErrors, networkError, operation }) => {
-  // graphQLError can also raise 400 network error
-  // don't toast that, but allow 400 errors in case they are not graphql errors
+  // A GraphQL error can come with a 400 network error. Toast a network error only if there are no GraphQL errors.
   if (graphQLErrors == null && networkError != null && isBrowser) {
     toastNetworkError(networkError);
   }
@@ -305,9 +301,6 @@ export const errorLink = onError(({ graphQLErrors, networkError, operation }) =>
   logGraphQLError(errors, operation);
 });
 
-// helper to ignore 403 CSRF errors
-// admin ui has no middleware that could redirect to backend when it's missing
-// in practice this is not a problem because login sets the CSRF token and login page is static
 function isCSRFError(error: Error | ServerParseError | ServerError): boolean {
   const statusCode = "statusCode" in error ? error.statusCode : null;
 
@@ -326,6 +319,7 @@ function isCSRFError(error: Error | ServerParseError | ServerError): boolean {
   return false;
 }
 
+// The i18n translation function is not available here.
 const NETWORK_ERROR_TRANSLATIONS: Record<LocalizationLanguages, string> = {
   en: "Unable to connect to the service. Please try again.",
   fi: "Palveluun ei saada yhteyttä, yritä uudelleen.",
@@ -340,7 +334,6 @@ function toastNetworkError(error: Error | ServerParseError | ServerError): void 
   if (!isBrowser) {
     return;
   }
-  // don't toast CSRF errors
   if (isCSRFError(error)) {
     return;
   }
@@ -349,9 +342,7 @@ function toastNetworkError(error: Error | ServerParseError | ServerError): void 
 
   const errorToastId = NETWORK_ERROR_TOAST_ID;
 
-  // don't create multiple toasts
   if (!document.querySelector(`#${errorToastId}`)) {
-    // Not translated because of how difficult it is to pass the translation function here
     if ("statusCode" in error) {
       errorMsg += `: ${error.statusCode}`;
     }
@@ -383,12 +374,11 @@ export function enchancedFetch(req?: IncomingMessage) {
     const csrfToken = isServer ? getServerCookie(req?.headers, "csrftoken") : getCookie("csrftoken");
 
     const headers = new Headers(init?.headers);
-    // missing csrf token is a non recoverable error
     if (csrfToken != null) {
       headers.set("X-Csrftoken", csrfToken);
     }
 
-    // NOTE server requests don't include cookies by default
+    // Server side requests do not send cookies, so add them here.
     if (isServer) {
       if (req == null) {
         throw new Error("request is required for server-side fetch");
@@ -400,7 +390,7 @@ export function enchancedFetch(req?: IncomingMessage) {
         throw new CsrfTokenNotFound();
       }
       headers.append("Cookie", `csrftoken=${csrfToken}`);
-      // Django fails with 403 if there is no referer (only on Kubernetes)
+      // Django returns 403 if there is no referer. This happens only on Kubernetes.
       const requestUrl = req.url ?? "";
       // A TLS socket has "encrypted" set to true.
       const isEncrypted = req.socket != null && "encrypted" in req.socket && req.socket.encrypted === true;
@@ -459,7 +449,7 @@ export function logGraphQLError(error: QueryErrorT, operation?: Operation): void
         } else {
           log.error(`graphql errors: ${JSON.stringify(error)}`);
         }
-        // NOTE in case we have multiple errors in the response this will create separate buckets for those
+        // Each set of error codes gets its own Sentry issue.
         const apiErrorCodes = error.details.flatMap((e) => extractErrorCode(e));
         const codes = [...new Set(apiErrorCodes)];
         context.extra = {
@@ -641,8 +631,7 @@ export function logGraphQLQuery(
   );
 }
 
-// This only returns one error from the ApolloError, technically it could include both network and graphql errors
-// but in what case that would happen? a fetch fail + parse error maybe.
+// Returns only one error, even if the ApolloError has both network and GraphQL errors.
 function transformApolloError(error: ApolloError): QueryErrorT {
   const { graphQLErrors } = error;
   const ERROR_400_STRING = "Response not successful: Received status code 400";
@@ -668,7 +657,7 @@ function transformApolloError(error: ApolloError): QueryErrorT {
     };
   }
 
-  // NOTE have to process GraphQL errors first becasue they might raise 400 user error
+  // Check the GraphQL errors first, because they can come with a 400 network error.
   if (error.networkError != null) {
     // enchancedFetch throws this before it sends the request, so the error has no status code.
     if (error.networkError instanceof CsrfTokenNotFound) {
@@ -692,7 +681,7 @@ function transformApolloError(error: ApolloError): QueryErrorT {
       cause.code != null &&
       typeof cause.code === "string"
     ) {
-      // The backend is down (nodejs version)
+      // Node.js gives this code when the backend is down.
       if (cause.code === "ECONNREFUSED") {
         return {
           type: "ECONNREFUSED",
@@ -707,7 +696,7 @@ function transformApolloError(error: ApolloError): QueryErrorT {
     } else if (cause == null) {
       if (networkError instanceof TypeError) {
         const terror = networkError;
-        // Browser errors have zero info why it failed outside of message
+        // A browser fetch error tells the cause only in the message.
         const BROWSER_ECONREFUSED_MSG = "Failed to fetch";
         if (terror.message.startsWith(BROWSER_ECONREFUSED_MSG)) {
           return {
