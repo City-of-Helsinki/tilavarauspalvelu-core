@@ -15,6 +15,11 @@ export async function reachesState(
   }
 }
 
+/** A name as the admin UI cuts it: one longer than `length` ends with "…" at that length, e.g. "Automaatiotestin ku…" */
+export function cutName(name: string, length: number): string {
+  return name.length > length ? `${name.slice(0, length - 1)}…` : name;
+}
+
 /**
  * A price as a pattern for `toHaveText`, without the typography that the frontend's unit tests check: any spaces
  * (non-breaking ones too), any dash in a range, and whole euros with or without ",00". The amounts, the tax and the

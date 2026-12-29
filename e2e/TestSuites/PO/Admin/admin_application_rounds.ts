@@ -1,7 +1,9 @@
+import { cutName } from "../../../lib/locators";
 import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
   ADMIN_ROUND_ALLOCATE,
+  ADMIN_ROUND_APPLICATION_COUNT,
   ADMIN_ROUND_CREATION_FAILED,
   ADMIN_ROUND_DATE_NOT_AVAILABLE,
   ADMIN_ROUND_END_HANDLING,
@@ -9,6 +11,7 @@ import {
   ADMIN_ROUND_END_HANDLING_DIALOG,
   ADMIN_ROUND_MADE_RESERVATIONS_TAB,
   ADMIN_ROUND_REJECTED_DATES_TAB,
+  ADMIN_ROUND_SECTION_COUNT,
   ADMIN_ROUND_SEND_RESULTS,
   ADMIN_ROUND_STATUS_RESULTS_SENT,
   ADMIN_ROUND_VIEW,
@@ -20,6 +23,13 @@ const pad2 = (value: number) => String(value).padStart(2, "0");
 
 /** The list of seasonal application rounds and a round's page, where the admin ends the handling and sends results. */
 export class AdminApplicationRounds extends PageObject {
+  /** The round's card on the list of rounds. The rounds are loaded after the list opens, so the checks wait for it. */
+  private roundCard(round_name: string) {
+    return this.page
+      .locator(".card--default")
+      .filter({ has: this.page.getByRole("heading", { name: round_name, exact: true }) });
+  }
+
   /** The round's heading on its page */
   private roundHeading(round_name: string) {
     return this.page.getByRole("heading", { level: 1, name: round_name, exact: true });
@@ -37,12 +47,19 @@ export class AdminApplicationRounds extends PageObject {
       .first();
   }
 
+  /** Checks the count on the round's card, e.g. "8 hakemusta". It has the applications that the admin can't see too. */
+  @step("admin_application_rounds.Admin Checks The Count Of Applications On The Card")
+  async adminChecksTheCountOfApplicationsOnTheCard(round_name: string, count: number) {
+    const text = `${count} ${ADMIN_ROUND_APPLICATION_COUNT}`;
+    await expect(
+      this.roundCard(round_name).getByText(text, { exact: true }),
+      `The round's card shows ${text}`
+    ).toBeVisible();
+  }
+
   @step("admin_application_rounds.Admin Opens The Application Round")
   async adminOpensTheApplicationRound(round_name: string, status: string) {
-    // The rounds are loaded after the list opens, so the checks wait for the round's card
-    const card = this.page
-      .locator(".card--default")
-      .filter({ has: this.page.getByRole("heading", { name: round_name, exact: true }) });
+    const card = this.roundCard(round_name);
     await expect(card.getByTestId("card__tags"), `The round's card shows the status ${status}`).toContainText(status);
     await card.getByRole("link", { name: ADMIN_ROUND_VIEW }).click();
     await this.page.waitForURL((url) => /\/application-rounds\/\d+$/.test(url.pathname));
@@ -73,6 +90,42 @@ export class AdminApplicationRounds extends PageObject {
     // The link shows while the round is in allocation and has applications
     await this.page.getByRole("link", { name: ADMIN_ROUND_ALLOCATE, exact: true }).click();
     await this.page.waitForURL((url) => /\/application-rounds\/\d+\/allocation$/.test(url.pathname));
+  }
+
+  @step("admin_application_rounds.Admin Opens The Tab")
+  async adminOpensTheTab(tab: string) {
+    await this.page.getByRole("tab", { name: tab, exact: true }).click();
+  }
+
+  /**
+   * Checks the whole list of the open tab: the names in a column of its table, which cuts them to `name_length`, and
+   * the count above the table. HDS gives a table's cell the test id "<the column's key>-<the row>".
+   */
+  private async checkTheList(column: string, names: ReadonlyArray<string>, name_length: number, count_label: string) {
+    const list = this.page.getByRole("tabpanel");
+    await expect(list.getByTestId(new RegExp(`^${column}-\\d+$`)), `The list has only ${names.join(", ")}`).toHaveText(
+      names.map((name) => cutName(name, name_length))
+    );
+    const count = `${names.length} ${count_label}`;
+    await expect(list.getByText(count, { exact: true }), `The count is ${count}`).toBeVisible();
+  }
+
+  /** Checks the tab "Hakemukset", which is open when the round's page opens: only these applicants' applications */
+  @step("admin_application_rounds.Admin Checks The Applications")
+  async adminChecksTheApplications(applicants: ReadonlyArray<string>) {
+    await this.checkTheList("applicant", applicants, 20, ADMIN_ROUND_APPLICATION_COUNT);
+  }
+
+  /** Checks the tab "Haetut vuorot": only these sections */
+  @step("admin_application_rounds.Admin Checks The Applied Sections")
+  async adminChecksTheAppliedSections(section_names: ReadonlyArray<string>) {
+    await this.checkTheList("nameFi", section_names, 30, ADMIN_ROUND_SECTION_COUNT);
+  }
+
+  /** Checks the tab "Jaetut vuorot": only the allocated times of these sections */
+  @step("admin_application_rounds.Admin Checks The Allocated Times")
+  async adminChecksTheAllocatedTimes(section_names: ReadonlyArray<string>) {
+    await this.checkTheList("application_event_name_fi", section_names, 23, ADMIN_ROUND_SECTION_COUNT);
   }
 
   /**

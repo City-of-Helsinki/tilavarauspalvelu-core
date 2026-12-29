@@ -1,6 +1,21 @@
 /** Desktop browser tests for Admin functionality */
 import { test } from "./fixtures";
 import {
+  ADMIN_ALLOCATION_ALL_1_SHOWN,
+  ADMIN_ALLOCATION_ALL_5_SHOWN,
+  ADMIN_ALLOCATION_ALLOCATED,
+  ADMIN_ALLOCATION_BLOCKED,
+  ADMIN_FILTER_AGES_9_TO_12,
+  ADMIN_FILTER_IN_ALLOCATION,
+  ADMIN_FILTER_NONPROFITS,
+  ADMIN_FILTER_REJECTED,
+  ADMIN_FILTER_SECONDARY_TIMES,
+  ADMIN_FILTER_TUESDAY,
+  ADMIN_ROUND_ALLOCATED_TIMES_TAB,
+  ADMIN_ROUND_APPLIED_SECTIONS_TAB,
+  ADMIN_ROUND_STATUS_IN_ALLOCATION,
+} from "./Resources/texts_FI";
+import {
   ADMIN_ROLE_ADMIN,
   ADMIN_ROLE_HANDLER,
   ADMIN_ROLE_NOTIFICATION_MANAGER,
@@ -9,6 +24,14 @@ import {
   HANDLED_ROUND,
   HANDLED_ROUND_SECTION_WITH_REJECTED_DATE,
   PAID_ROUNDS_IN_ALLOCATION,
+  RECURRING_UNIT_KALEVI,
+  RECURRING_UNIT_KALEVIN_OSA,
+  RECURRING_UNIT_PIITU,
+  ROUND_IN_ALLOCATION,
+  ROUND_IN_ALLOCATION_APPLICANTS,
+  ROUND_IN_ALLOCATION_FRI_16_18_FREE,
+  ROUND_IN_ALLOCATION_SECTIONS,
+  ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED,
   UNIT_LOCATION,
   URL_ADMIN,
   URL_DJANGO_ADMIN,
@@ -387,6 +410,157 @@ test.describe(
           await adminApplicationRounds.adminOpensTheSeriesOfTheRejectedDate(rejected);
           await adminReservations.adminOpensTheDatesOfTheSeries();
           await adminReservations.adminChecksTheDatesOfTheSeries([first, rejected, third, fourth]);
+        });
+      }
+    );
+
+    test(
+      "Admin of one unit sees and filters only the applications of that unit in a seasonal application round",
+      { tag: ["@admin-test-data-set-7", "@admin-suite", "@own-users-in-sequential-mode"] },
+      async ({ adminApplicationRounds, adminFilters, adminNavigationMenu, appCommon }) => {
+        await appCommon.adminLogsInWithSuomiFi();
+
+        await test.step("Admin sees seven of the round's eight applications", async () => {
+          await adminNavigationMenu.adminNavigatesToApplicationRounds();
+          await adminApplicationRounds.adminChecksTheCountOfApplicationsOnTheCard(ROUND_IN_ALLOCATION, 8);
+          await adminApplicationRounds.adminOpensTheApplicationRound(
+            ROUND_IN_ALLOCATION,
+            ADMIN_ROUND_STATUS_IN_ALLOCATION
+          );
+          await adminApplicationRounds.adminChecksTheApplications(ROUND_IN_ALLOCATION_APPLICANTS);
+        });
+
+        await test.step("Admin filters the applications by the applicant's type and the status", async () => {
+          // The filter of the status has every status picked at first. Either filter alone leaves more applications: five
+          // by the type and three by the status.
+          await adminFilters.adminPicksTheFilter(...ADMIN_FILTER_NONPROFITS);
+          await adminFilters.adminUnpicksTheFilter(...ADMIN_FILTER_IN_ALLOCATION);
+          await adminFilters.adminClicksSearch();
+          await adminApplicationRounds.adminChecksTheApplications([
+            "Automaatiotestin kuoro ry",
+            "Automaatiotestin tanssiseura ry",
+          ]);
+          await adminFilters.adminClearsTheFilters();
+          await adminApplicationRounds.adminChecksTheApplications(ROUND_IN_ALLOCATION_APPLICANTS);
+        });
+
+        await test.step("Admin sees the sections of the same applications, and filters them", async () => {
+          await adminApplicationRounds.adminOpensTheTab(ADMIN_ROUND_APPLIED_SECTIONS_TAB);
+          await adminApplicationRounds.adminChecksTheAppliedSections(ROUND_IN_ALLOCATION_SECTIONS);
+          await adminFilters.adminPicksTheFilter(...ADMIN_FILTER_REJECTED);
+          await adminFilters.adminClicksSearch();
+          await adminApplicationRounds.adminChecksTheAppliedSections(["Kuoroharjoitukset"]);
+          await adminFilters.adminClearsTheFilters();
+          await adminApplicationRounds.adminChecksTheAppliedSections(ROUND_IN_ALLOCATION_SECTIONS);
+          await adminFilters.adminSearchesWithTheText("salibandy");
+          await adminApplicationRounds.adminChecksTheAppliedSections(["Salibandyvuoro"]);
+          // The filters stay when the tab changes, so they are cleared first
+          await adminFilters.adminClearsTheFilters();
+          await adminApplicationRounds.adminChecksTheAppliedSections(ROUND_IN_ALLOCATION_SECTIONS);
+        });
+
+        await test.step("Admin filters the allocated times by the weekday", async () => {
+          await adminApplicationRounds.adminOpensTheTab(ADMIN_ROUND_ALLOCATED_TIMES_TAB);
+          await adminApplicationRounds.adminChecksTheAllocatedTimes([
+            "Henkilöstön virkistysvuoro",
+            "Bändiharjoitukset",
+            "Junioreiden harjoitukset",
+            "Tanssiharjoitukset",
+          ]);
+          await adminFilters.adminPicksTheFilter(...ADMIN_FILTER_TUESDAY);
+          await adminFilters.adminClicksSearch();
+          await adminApplicationRounds.adminChecksTheAllocatedTimes(["Bändiharjoitukset", "Junioreiden harjoitukset"]);
+        });
+      }
+    );
+
+    test(
+      "Admin filters the sections in the allocation view of a seasonal application round",
+      { tag: ["@admin-test-data-set-8", "@admin-suite", "@own-users-in-sequential-mode"] },
+      async ({ adminAllocation, adminFilters, appAdmin, appCommon }) => {
+        const all_sections = [
+          RECURRING_UNIT_PIITU,
+          ["Soittotunnit", "Junioreiden harjoitukset", "Henkilöstön virkistysvuoro", "Tanssiharjoitukset"],
+          ADMIN_ALLOCATION_ALL_5_SHOWN,
+        ] as const;
+        await appCommon.adminLogsInWithSuomiFi();
+
+        await test.step("Admin opens the allocation view, which lists the first unit's sections", async () => {
+          await appAdmin.adminOpensTheAllocationViewOfTheApplicationRound(ROUND_IN_ALLOCATION);
+          await adminAllocation.adminChecksTheSectionsOfTheReservationUnit(
+            RECURRING_UNIT_KALEVI,
+            ["Salibandyvuoro", "Junioreiden harjoitukset", "Bändiharjoitukset", "Tanssiharjoitukset"],
+            ADMIN_ALLOCATION_ALL_5_SHOWN
+          );
+          // TODO check that "Hylätyt" has "Kuoroharjoitukset", when the app bug TILA-4898 is fixed: the locked list of
+          // ApplicationSectionColumn (staff app, ApplicationEvents.tsx) keeps only the sections of the allocated list
+        });
+
+        await test.step("Admin opens another reservation unit, which lists its own sections", async () => {
+          await adminAllocation.adminOpensTheReservationUnit(RECURRING_UNIT_PIITU);
+          await adminAllocation.adminChecksTheSectionsOfTheReservationUnit(...all_sections);
+        });
+
+        await test.step("Admin filters the sections by the age group, then also by the type of the times", async () => {
+          await adminAllocation.adminShowsMoreFilters();
+          await adminFilters.adminPicksTheFilter(...ADMIN_FILTER_AGES_9_TO_12);
+          await adminFilters.adminClicksSearch();
+          await adminAllocation.adminChecksTheSectionsOfTheReservationUnit(
+            RECURRING_UNIT_PIITU,
+            ["Soittotunnit", "Junioreiden harjoitukset", "Tanssiharjoitukset"],
+            "3 / 5"
+          );
+          await adminFilters.adminPicksTheFilter(...ADMIN_FILTER_SECONDARY_TIMES);
+          await adminFilters.adminClicksSearch();
+          // "Henkilöstön virkistysvuoro" has a secondary time too, but the age group leaves it out
+          await adminAllocation.adminChecksTheSectionsOfTheReservationUnit(
+            RECURRING_UNIT_PIITU,
+            ["Junioreiden harjoitukset"],
+            "1 / 5"
+          );
+        });
+
+        await test.step("Admin clears the filters", async () => {
+          await adminAllocation.adminClearsTheFiltersOfTheSections();
+          await adminAllocation.adminChecksTheSectionsOfTheReservationUnit(...all_sections);
+        });
+      }
+    );
+
+    test(
+      "Admin cannot allocate a time that is already allocated in the same or a linked reservation unit",
+      { tag: ["@admin-test-data-set-9", "@admin-suite", "@own-users-in-sequential-mode"] },
+      async ({ adminAllocation, appAdmin, appCommon }) => {
+        await appCommon.adminLogsInWithSuomiFi();
+
+        await test.step("Admin can allocate a free time of the first unit", async () => {
+          await appAdmin.adminOpensTheAllocationViewOfTheApplicationRound(ROUND_IN_ALLOCATION);
+          await adminAllocation.adminSelectsTheTime(...ROUND_IN_ALLOCATION_FRI_16_18_FREE);
+          await adminAllocation.adminChecksThatTheSectionCanGetTheTime("Junioreiden harjoitukset");
+        });
+
+        await test.step("Admin cannot allocate a time that another section has in the unit", async () => {
+          await adminAllocation.adminChecksTheTimeInTheCalendar(
+            ...ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED,
+            ADMIN_ALLOCATION_ALLOCATED
+          );
+          await adminAllocation.adminSelectsTheTime(...ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED);
+          await adminAllocation.adminChecksThatTheSectionCannotGetTheTime("Salibandyvuoro");
+        });
+
+        await test.step("Admin cannot allocate the same time in the linked unit", async () => {
+          await adminAllocation.adminOpensTheReservationUnit(RECURRING_UNIT_KALEVIN_OSA);
+          await adminAllocation.adminChecksTheSectionsOfTheReservationUnit(
+            RECURRING_UNIT_KALEVIN_OSA,
+            ["Koripallovuoro"],
+            ADMIN_ALLOCATION_ALL_1_SHOWN
+          );
+          await adminAllocation.adminChecksTheTimeInTheCalendar(
+            ...ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED,
+            ADMIN_ALLOCATION_BLOCKED
+          );
+          await adminAllocation.adminSelectsTheTime(...ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED);
+          await adminAllocation.adminChecksThatTheSectionCannotGetTheTime("Koripallovuoro");
         });
       }
     );

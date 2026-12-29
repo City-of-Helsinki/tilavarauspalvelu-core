@@ -75,6 +75,37 @@ export const PAID_ROUNDS_IN_ALLOCATION = [
   },
 ] as const;
 export type PaidRoundInAllocation = (typeof PAID_ROUNDS_IN_ALLOCATION)[number];
+// The seasonal application round in allocation that the tests only read, with the applicants and the sections that a
+// handler of the unit "Harakka, piilokoju" sees, in the order of the round's lists. The round has one more application,
+// from "Automaatiotestin lintuyhdistys ry", which asks only for a reservation unit of "Harakka, lintutorni".
+export const ROUND_IN_ALLOCATION = "Kausivaraus käsittelyyn, suodattimet (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const ROUND_IN_ALLOCATION_APPLICANTS = [
+  "Automaatiotestin urheiluseura ry",
+  "Automaatiotesti Oy",
+  "Hakija Automaatiotesti",
+  "Automaatiotestin kuoro ry",
+  "Automaatiotestin tanssiseura ry",
+  "Automaatiotestin salibandyseura ry",
+  "Automaatiotestin koripalloseura ry",
+] as const;
+export const ROUND_IN_ALLOCATION_SECTIONS = [
+  "Junioreiden harjoitukset",
+  "Henkilöstön virkistysvuoro",
+  "Bändiharjoitukset",
+  "Soittotunnit",
+  "Kuoroharjoitukset",
+  "Tanssiharjoitukset",
+  "Salibandyvuoro",
+  "Koripallovuoro",
+] as const;
+// Three of the round's reservation units. The space of "Kalevin osa" is a part of Kalevi's space, so an allocation in
+// either unit blocks the same time in the other. "Tanssiharjoitukset" has the Thursday time in Kalevi. Nothing has the
+// Friday time.
+export const RECURRING_UNIT_KALEVI = "KAUSIVARAUS yksikkö Kalevi (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const RECURRING_UNIT_KALEVIN_OSA = "KAUSIVARAUS yksikkö Kalevin osa (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const RECURRING_UNIT_PIITU = "KAUSIVARAUS yksikkö Piitu (AUTOMAATIOTESTI ÄLÄ POISTA)";
+export const ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED = ["Torstai", "16:00", "18:00"] as const;
+export const ROUND_IN_ALLOCATION_FRI_16_18_FREE = ["Perjantai", "16:00", "18:00"] as const;
 // The seasonal application round whose results are sent. Its nine applications are Juha Heikkinen's, from
 // "Automaatiotestin kerho 1 ry" to "Automaatiotestin kerho 9 ry", each with one section. A section has a weekly 2-hour
 // time in the free seasonal unit, and the round made the section's reservations on four of its weekdays from 35 days on

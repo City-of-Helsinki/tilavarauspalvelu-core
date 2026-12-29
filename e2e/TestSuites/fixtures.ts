@@ -113,6 +113,9 @@ export const test = base.extend<
   adminApplicationRounds: async ({ pages }, use) => {
     await use(pages.adminApplicationRounds);
   },
+  adminFilters: async ({ pages }, use) => {
+    await use(pages.adminFilters);
+  },
   adminLandingpage: async ({ pages }, use) => {
     await use(pages.adminLandingpage);
   },
