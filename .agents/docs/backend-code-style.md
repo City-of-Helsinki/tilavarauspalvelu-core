@@ -6,6 +6,10 @@
 
 - Use functions designed for formatting strings instead of hand-rolling them, e.g. `urllib.parse.urlencode` to build query strings.
 - Run `just be mypy` from the repository root after you change backend code. CI fails on any mypy error.
+- Run `backend/.venv/bin/python .agents/hooks/review-lint` from the repository root after you change backend code.
+  It checks the lines that the branch adds for some of the rules in the backend docs.
+  Fix the code instead of ignoring a match. If a rule does not fit, add
+  `# review-lint: ignore[<rule>] <reason>` to the line that the script prints.
 
 ## Readability
 

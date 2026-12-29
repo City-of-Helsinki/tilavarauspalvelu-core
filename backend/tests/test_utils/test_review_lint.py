@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import subprocess  # noqa: S404
@@ -47,11 +48,12 @@ class Repository(NamedTuple):
         self.git("commit", "--message", "Example")
         return self.git("rev-parse", "HEAD")
 
-    def lint(self, *args: str) -> subprocess.CompletedProcess[str]:
+    def lint(self, *args: str, stdin: str = "") -> subprocess.CompletedProcess[str]:
         return subprocess.run(  # noqa: S603
             [sys.executable, str(SCRIPT), *args],
             cwd=self.root,
             env=clean_environment(),
+            input=stdin,
             check=False,
             capture_output=True,
             text=True,
@@ -1306,3 +1308,161 @@ def test_review_lint__file_with_a_syntax_error(repository: Repository) -> None:
     message = "review-lint did not check these files, because they have a syntax error:"
     assert result.stderr == f"{message}\n{API}:1 invalid syntax\n"
     assert result.returncode == 1
+
+
+# ── Hook ──
+
+
+@pytest.fixture
+def run_hook(repository: Repository) -> Callable[..., subprocess.CompletedProcess[str]]:
+    def run(*, path: str, **tool_input: str) -> subprocess.CompletedProcess[str]:
+        file_path = str(repository.root / path)
+        stdin = json.dumps({"tool_input": {"file_path": file_path, **tool_input}})
+        return repository.lint("--hook", stdin=stdin)
+
+    return run
+
+
+def test_review_lint__hook__edit(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="idx = 1\nerr = 2\n")
+
+    result = run_hook(path=API, new_string="err = 2")
+
+    assert result.stderr == (
+        "review-lint found problems in the added lines:\n"
+        f"{API}:2 [abbreviated-name] Write the name in full, such as `error`.\n"
+    )
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__edit_of_a_tracked_file(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="idx = 1\nerr = 2\n")
+    repository.commit()
+    repository.git("switch", "--create", "feature")
+    repository.write(path=API, source="idx = 1\nerr = 2\nval = 3\ncnt = 4\n")
+
+    result = run_hook(path=API, new_string="err = 2\nval = 3")
+
+    assert reported(result.stderr) == ["3 abbreviated-name"]
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__edit_of_a_repeated_text(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="idx = 1\nerr = 2\nidx = 1\n")
+
+    result = run_hook(path=API, new_string="idx = 1")
+
+    assert reported(result.stderr) == ["1 abbreviated-name", "3 abbreviated-name"]
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__edit_that_ends_with_a_newline(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="idx = 1\nerr = 2\n")
+
+    result = run_hook(path=API, new_string="idx = 1\n")
+
+    assert reported(result.stderr) == ["1 abbreviated-name"]
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__edit_with_text_that_is_not_in_the_file(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="idx = 1\nerr = 2\n")
+
+    result = run_hook(path=API, new_string="err=2")
+
+    assert reported(result.stderr) == ["1 abbreviated-name", "2 abbreviated-name"]
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__write(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    source = "idx = 1\nerr = 2\n"
+    repository.write(path=API, source=source)
+
+    result = run_hook(path=API, content=source)
+
+    assert reported(result.stderr) == ["1 abbreviated-name", "2 abbreviated-name"]
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__deletion(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="idx = 1\n")
+
+    result = run_hook(path=API, new_string="")
+
+    assert result.stderr == ""
+    assert result.returncode == 0
+
+
+def test_review_lint__hook__file_outside_the_backend(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path="scripts/example.py", source="idx = 1\n")
+
+    result = run_hook(path="scripts/example.py", content="idx = 1\n")
+
+    assert result.stderr == ""
+    assert result.returncode == 0
+
+
+def test_review_lint__hook__file_in_another_worktree(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.git("worktree", "add", "worktree")
+    path = f"worktree/{API}"
+    repository.write(path=path, source="idx = 1\n")
+
+    result = run_hook(path=path, content="idx = 1\n")
+
+    assert reported(result.stderr) == ["1 abbreviated-name"]
+    assert result.returncode == 2
+
+
+def test_review_lint__hook__file_in_another_repository(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    other = create_repository(repository.root / "other")
+    other.write(path=API, source="idx = 1\n")
+
+    result = run_hook(path=f"other/{API}", content="idx = 1\n")
+
+    assert result.stderr == ""
+    assert result.returncode == 0
+
+
+def test_review_lint__hook__file_with_a_syntax_error(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.write(path=API, source="def run(:\n")
+
+    result = run_hook(path=API, content="def run(:\n")
+
+    message = "review-lint did not check these files, because they have a syntax error:"
+    assert result.stderr == f"{message}\n{API}:1 invalid syntax\n"
+    assert result.returncode == 1
+
+
+def test_review_lint__hook__no_merge_base_does_not_block(
+    repository: Repository, run_hook: Callable[..., subprocess.CompletedProcess[str]]
+) -> None:
+    repository.git("branch", "--move", "main", "other")
+    repository.write(path=API, source="idx = 1\n")
+
+    result = run_hook(path=API, content="idx = 1\n")
+
+    message = "review-lint: found no merge base with origin/main or main. Give another base with --base.\n"
+    assert result.stderr == message
+    assert result.returncode == 0

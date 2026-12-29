@@ -74,6 +74,7 @@ The comment does nothing without the rule and the reason.
 
 Usage:
     backend/.venv/bin/python .agents/hooks/review-lint [--base <ref>] [--head <ref>] [path ...]
+    backend/.venv/bin/python .agents/hooks/review-lint --hook   (Claude Code PostToolUse hook, reads the tool call from stdin)
 """
 
 from __future__ import annotations
@@ -81,6 +82,7 @@ from __future__ import annotations
 import argparse
 import ast
 import builtins
+import json
 import os
 import re
 import subprocess
@@ -1581,15 +1583,67 @@ def merge_base_of(head: str, *, refs: list[str]) -> str | None:
     return None
 
 
+def common_directory(directory: Path) -> str | None:
+    """Return the git directory that all worktrees of a repository share, or None outside a repository."""
+    try:
+        return git("-C", str(directory), "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+    except subprocess.CalledProcessError:
+        return None
+
+
+def edited_lines(tool_input: dict, source: str) -> set[int] | None:
+    """
+    Return the line numbers in `source` of the text that the Edit or Write tool call wrote.
+    The tool call does not tell which copy of a repeated text it wrote, so the lines of every copy are included.
+    Return None for a Write, and if the text is not found, so that the caller checks every added line.
+    """
+    if "content" in tool_input:  # Write replaces the whole file.
+        return None
+
+    lines: set[int] = set()
+    new_string = tool_input.get("new_string") or ""
+    if not new_string:
+        return lines  # A deletion adds no lines.
+
+    start = source.find(new_string)
+    if start == -1:
+        return None
+
+    while start != -1:
+        first = source.count("\n", 0, start) + 1
+        # A newline at the end does not write the next line.
+        last = first + new_string.removesuffix("\n").count("\n")
+        lines.update(range(first, last + 1))
+        start = source.find(new_string, start + len(new_string))
+
+    return lines
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     base_help = "The ref to compare with, from its merge base with --head, or with HEAD. Default: origin/main."
     parser.add_argument("--base", help=base_help)
     parser.add_argument("--head", help="The ref to check, such as a pull request ref. Default: the working tree.")
+    parser.add_argument("--hook", action="store_true", help="Run as a Claude Code PostToolUse hook.")
     parser.add_argument("paths", nargs="*", default=["backend"], help="Paths from the repository root.")
     args = parser.parse_args()
+    paths = args.paths
+
+    if args.hook:
+        tool_input = json.load(sys.stdin).get("tool_input", {})
+        file_path = Path(tool_input.get("file_path") or "").resolve()
+        # The file can be in another worktree than the session. A file of another project is not checked.
+        project = common_directory(Path.cwd())
+        if project is None or common_directory(file_path.parent) != project:
+            return 0
+
+        os.chdir(file_path.parent)
+        paths = [str(file_path)]
 
     os.chdir(git("rev-parse", "--show-toplevel").strip())
+    if args.hook and not is_checked(relative_path(paths[0]) or ""):
+        return 0
+
     if sys.version_info < MINIMUM_PYTHON:
         version = ".".join(str(part) for part in sys.version_info[:2])
         print(f"review-lint needs Python 3.14, not {version}. Run it with backend/.venv/bin/python.", file=sys.stderr)
@@ -1600,14 +1654,14 @@ def main() -> int:
             print(f"review-lint: `{ref}` is not a commit in this repository.", file=sys.stderr)
             return 1
 
-    paths: list[str] = []
-    for path in args.paths:
+    relative_paths: list[str] = []
+    for path in paths:
         relative = relative_path(path)
         if relative is None or not path_exists(relative, args.head):
             print(f"review-lint: found no `{path}`. Give the path from the repository root.", file=sys.stderr)
             return 1
 
-        paths.append(relative)
+        relative_paths.append(relative)
 
     # The local main can be older than the base of the branch, so it is used only in a clone without origin/main.
     base_refs = [args.base] if args.base else ["origin/main", "main"]
@@ -1615,9 +1669,19 @@ def main() -> int:
     if base is None:
         names = " or ".join(base_refs)
         print(f"review-lint: found no merge base with {names}. Give another base with --base.", file=sys.stderr)
-        return 1
+        # In a hook, the error must not block the edit.
+        return 0 if args.hook else 1
 
-    files = added_lines(base, args.head, paths)
+    files = added_lines(base, args.head, relative_paths)
+    if args.hook and files:
+        # Report only the lines of this edit, so that Claude does not change other work in the file.
+        path = relative_paths[0]
+        source = read_source(path, None) or ""
+        edited = edited_lines(tool_input, source)
+        if edited is not None:
+            added = files[path]
+            files[path] = edited if added is None else added & edited
+
     result = check(files, base, args.head)
 
     if result.skipped:
@@ -1625,9 +1689,15 @@ def main() -> int:
         print(f"review-lint did not check these files, because they have a syntax error:\n{skipped}", file=sys.stderr)
 
     if not result.errors:
+        # In a hook, exit code 1 shows the message to the user and does not block the edit.
         return 1 if result.skipped else 0
 
-    print("\n".join(result.errors))
+    output = "\n".join(result.errors)
+    if args.hook:
+        print(f"review-lint found problems in the added lines:\n{output}", file=sys.stderr)
+        return 2
+
+    print(output)
     return 1
 
 
