@@ -10,7 +10,9 @@
 ## Readability
 
 - Use unabbreviated names for classes, functions, and variables.
-- Assign class instances and function return values to variables before passing them as arguments or using them in comparisons.
+- Assign the result of a nested call to a variable before you pass it as an argument or compare it.
+  A simple call can stay inline, such as `local_date()` or `data.get("name")`.
+  One database query can also stay inline, such as `list(Unit.objects.filter(...).order_by("pk"))`.
 - Write code that a reader can follow top to bottom without jumping to another function.
   Repeat similar code in each place, rather than moving the shared shape into a helper.
 - Extract a helper only for one self-contained job that a reader understands from its name alone
