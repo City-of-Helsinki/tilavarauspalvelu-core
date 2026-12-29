@@ -1,5 +1,5 @@
 import datetime
-from typing import Literal, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, Self, TypeVar
 
 from django.conf import settings
 from django.contrib.postgres.aggregates import ArrayAgg
@@ -19,9 +19,13 @@ from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
 from utils.date_utils import local_date, utc_datetime
 from utils.mixins import SerializableModelManagerMixin
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
 __all__ = [
     "ApplicationManager",
     "ApplicationQuerySet",
+    "add_units_for_joined_applications",
     "add_units_for_permissions",
 ]
 
@@ -178,3 +182,24 @@ def add_units_for_permissions(applications: list[Application]) -> None:
 
     for application in applications:
         application.units_for_permissions = [unit for unit in units if application.pk in unit.application_ids]
+
+
+def add_units_for_joined_applications(instances: Iterable[models.Model], *, path: list[str]) -> None:
+    """
+    Fetch the units for the permission checks of the applications that a queryset loaded with a join.
+    The path has the names of the relations from the instances to the application.
+    """
+    applications: list[Application] = []
+    for instance in instances:
+        related: Any = instance
+        for name in path:
+            # Reading a relation that is not loaded would make a query for each row.
+            related = related._meta.get_field(name).get_cached_value(related, default=None)
+            if related is None:
+                break
+
+        # A prefetched application has its units already, see 'ApplicationQuerySet.with_permissions'.
+        if related is not None and not hasattr(related, "_units_for_permissions"):
+            applications.append(related)
+
+    add_units_for_permissions(applications)
