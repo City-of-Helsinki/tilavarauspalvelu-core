@@ -3,6 +3,7 @@ import { addDays, addHours, addMonths, endOfDay, getHours, set, startOfDay, star
 import { vi, describe, test, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
 import type { TFunction } from "i18next";
 import { formatApiDateUnsafe } from "ui/src/modules/date-utils";
+import { withTimeZone } from "ui/src/modules/date-utils/__test__/mocks";
 import { createNodeId } from "ui/src/modules/helpers";
 import type { ReadonlyDeep } from "ui/src/modules/helpers";
 import {
@@ -15,7 +16,7 @@ import type { AccessType, ReservationUnitNode, EquipmentFieldsFragment } from "@
 import { createMockIsReservableFieldsFragment } from "@test/reservation-unit.mocks";
 import { generateNameFragment } from "@test/test.gql.utils";
 import { TIMERS_TO_FAKE } from "@test/test.utils";
-import { dateToKey } from "./reservable";
+import { dateToKey, generateReservableMap } from "./reservable";
 import type { ReservableMap, RoundPeriod } from "./reservable";
 import {
   getDayIntervals,
@@ -1032,6 +1033,33 @@ describe("getNextAvailableTime", () => {
       });
       const value = getNextAvailableTime(input);
       expect(value).toBeNull();
+    });
+
+    test("finds the first Helsinki day after the round in New York", () => {
+      // The round ends on 7 June in Helsinki. The unit opens at 02:00 in Helsinki,
+      // which is 19:00 on the day before in New York.
+      // The first free slot is 02:00 on 8 June in Helsinki, which is 7 June in New York.
+      const originalNow = new Date();
+      vi.setSystemTime(new Date("2026-06-01T09:00:00Z"));
+      try {
+        withTimeZone("America/New_York", () => {
+          const spanList = Array.from({ length: 20 }, (_, i) => ({
+            startDatetime: new Date(Date.UTC(2026, 4, 31 + i, 23, 0)).toISOString(),
+            endDatetime: new Date(Date.UTC(2026, 5, 1 + i, 3, 0)).toISOString(),
+          }));
+          const input = createInput({
+            start: new Date(),
+            duration: 60,
+            activeApplicationRounds: [
+              { reservationPeriodBeginDate: "2026-05-25", reservationPeriodEndDate: "2026-06-07" },
+            ],
+          });
+          const value = getNextAvailableTime({ ...input, reservableTimes: generateReservableMap(spanList) });
+          expect(value).toEqual(new Date("2026-06-07T23:00:00Z"));
+        });
+      } finally {
+        vi.setSystemTime(originalNow);
+      }
     });
 
     test("performance: finds the next available time after a long application round", () => {

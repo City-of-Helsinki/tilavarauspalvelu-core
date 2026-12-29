@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { addDays, addHours, subDays } from "date-fns";
 import { GraphQLError } from "graphql";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { withTimeZone } from "ui/src/modules/date-utils/__test__/mocks";
 import {
   AccessType,
   ChangeReservationAccessCodeSeriesDocument,
@@ -198,6 +199,42 @@ describe("ReservationKeylessEntry", () => {
     renderComponent(createReservation({ endsAt: subDays(new Date(), 2).toISOString() }));
 
     expect(screen.getByTestId("AccessCodeChangeRepairButton--open-dialog")).toBeDisabled();
+  });
+
+  describe("series end in New York", () => {
+    // The series ends at the end of 7 June in Helsinki, which is 20:59:59 UTC.
+    // In New York it is still 7 June until 03:59:59 UTC on 8 June.
+    // The clock and the zone stay set until the check ends, so a later render cannot change the result.
+    function checkButtonAt(now: string, check: (button: HTMLElement) => void) {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
+      try {
+        withTimeZone("America/New_York", () => {
+          renderComponent(
+            createReservation({
+              reservationSeries: {
+                id: "series-1",
+                pk: 7,
+                endDate: "2026-06-07",
+                isAccessCodeIsActiveCorrect: true,
+                usedAccessTypes: [AccessType.AccessCode],
+                pindoraInfo: { accessCode: "5678", accessCodeIsActive: true, accessCodeValidity: [] },
+              },
+            })
+          );
+          check(screen.getByTestId("AccessCodeChangeRepairButton--open-dialog"));
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it("enables the button before the series ends in Helsinki", () => {
+      checkButtonAt("2026-06-07T20:00:00Z", (button) => expect(button).toBeEnabled());
+    });
+
+    it("disables the button after the series ends in Helsinki, while it is still the same day in New York", () => {
+      checkButtonAt("2026-06-07T22:00:00Z", (button) => expect(button).toBeDisabled());
+    });
   });
 
   it("renders the recurring layout with change/repair using series mutations", async () => {
