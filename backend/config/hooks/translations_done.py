@@ -46,6 +46,9 @@ def main() -> int:
     return 0
 
 
+# Internals
+
+
 def _get_languages() -> Generator[str]:
     # Enables adding more languages
     yield from ["fi", "sv"]
@@ -113,7 +116,7 @@ def _get_current_translations() -> list[TranslationData]:
 
 
 @contextmanager
-def working_directory(directory: Path) -> Generator[None]:
+def _working_directory(directory: Path) -> Generator[None]:
     current_path = Path.cwd()
     try:
         os.chdir(directory)
@@ -123,7 +126,7 @@ def working_directory(directory: Path) -> Generator[None]:
 
 
 def _run_translation_command() -> None:
-    with working_directory(BASE_PATH):
+    with _working_directory(BASE_PATH):
         call_command(
             "maketranslations",
             *(arg for lang in _get_languages() for arg in ["-l", lang]),

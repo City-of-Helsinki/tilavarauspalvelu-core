@@ -124,17 +124,6 @@ class PriceComponentFormSet(BaseInlineFormSet):
         ]
 
 
-def _with_changes(saved_component: PriceComponent, form: forms.ModelForm[PriceComponent]) -> PriceComponent:
-    """
-    Copy the saved component with only the fields that the user changed.
-    The form gives None for an empty translated text, and the saved component can have "" for it.
-    """
-    changed_component = copy.copy(saved_component)
-    for field_name in form.changed_data:
-        setattr(changed_component, field_name, getattr(form.instance, field_name))
-    return changed_component
-
-
 class PriceComponentInline(TranslationStackedInline):
     model = PriceComponent
     fields = [
@@ -191,3 +180,18 @@ class ReservationUnitPricingGroupInline(admin.TabularInline):
     formset = ReservationUnitPricingGroupFormSet
     autocomplete_fields = ["reservation_unit"]
     extra = 0
+
+
+# Internals
+
+
+def _with_changes(saved_component: PriceComponent, form: forms.ModelForm[PriceComponent]) -> PriceComponent:
+    """
+    Copy the saved component with only the fields that the user changed.
+    The form gives None for an empty translated text, and the saved component can have "" for it.
+    """
+    changed_component = copy.copy(saved_component)
+    for field_name in form.changed_data:
+        setattr(changed_component, field_name, getattr(form.instance, field_name))
+
+    return changed_component

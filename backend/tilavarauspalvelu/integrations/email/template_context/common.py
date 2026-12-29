@@ -540,6 +540,9 @@ def get_section_allocation(*, section: ApplicationSection) -> list[dict[str, Any
 type AllocationsMap = defaultdict[int, dict[Weekday, dict[str, str]]]
 
 
+# Internals
+
+
 def _initialize_allocations_map(section: ApplicationSection) -> AllocationsMap:
     """
     Initializes a map of allocation data for a given series.
