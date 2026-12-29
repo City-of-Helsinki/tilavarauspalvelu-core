@@ -8,7 +8,7 @@ import { H4, Strong } from "ui/src/styled";
 import type { ReservationInfoSectionFragment } from "@gql/gql-types";
 import { formatNDays } from "@/modules/reservationUnit";
 
-const Subheading = styled(H4).attrs({ as: "h2", $noMargin: true })`
+const Subheading = styled(H4).attrs({ as: "h2", $hasNoMargin: true })`
   border-bottom: 1px solid var(--color-black-50);
   padding-bottom: var(--spacing-s);
   margin-bottom: var(--spacing-s);

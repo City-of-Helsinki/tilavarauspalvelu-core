@@ -88,7 +88,7 @@ function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
       <Flex $direction="row" $alignItems="center">
         <Image src={`${PUBLIC_URL}/images/unit-placeholder.jpg`} alt="" />
         <Heading>
-          <H1 $noMargin>{unit?.nameFi}</H1>
+          <H1 $hasNoMargin>{unit?.nameFi}</H1>
           {address !== "" ? <Address>{address}</Address> : <Address $disabled>{t("unit:noAddress")}</Address>}
         </Heading>
         <Link href={getSpacesResourcesUrl(unitPk)}>{t("unit:showSpacesAndResources")}</Link>
@@ -99,7 +99,7 @@ function Unit({ unitPk }: Readonly<{ unitPk: number }>): React.ReactElement {
         </Notification>
       ) : null}
       <ExternalLink href={`${UNIT_REGISTRY_LINK}${unit.tprekId}`}>{t("unit:maintainOpeningHours")}</ExternalLink>
-      <H2 $noMargin>{t("unit:reservationUnitTitle")}</H2>
+      <H2 $hasNoMargin>{t("unit:reservationUnitTitle")}</H2>
       <Flex $direction="row" $justifyContent="space-between">
         {reservationUnitList.length > 0 ? (
           <ResourceUnitCount>

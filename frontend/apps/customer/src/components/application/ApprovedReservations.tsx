@@ -92,7 +92,7 @@ type ApprovedReservationsProps = Readonly<{
 
 const H3 = styled(H5).attrs({
   as: "h3",
-  $noMargin: true,
+  $hasNoMargin: true,
 })`
   ${fontMedium}
 `;
@@ -1012,7 +1012,7 @@ export function AllReservations({
   const reservationList = sectionToreservations(t, applicationSection);
   return (
     <>
-      <H3 $noMargin>{t("application:view.reservationsTab.reservationsTitle")}</H3>
+      <H3 $hasNoMargin>{t("application:view.reservationsTab.reservationsTitle")}</H3>
       <ReservationsTable reservations={reservationList} application={application} />
     </>
   );

@@ -316,7 +316,7 @@ function ApplicationRoundAllocation({
   return (
     <>
       <div>
-        <H1 $noMargin>{t("allocation:allocationTitle")}</H1>
+        <H1 $hasNoMargin>{t("allocation:allocationTitle")}</H1>
         <Ingress>{roundName}</Ingress>
       </div>
       <Filters units={unitList} hideSearchTags={hideSearchTagList} isLoading={loading} />

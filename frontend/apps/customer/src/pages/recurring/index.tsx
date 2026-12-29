@@ -79,7 +79,7 @@ function RecurringLander({
       </div>
       <>
         <Flex data-testid="recurring-lander__application-round-container--active">
-          <H2 $noMargin>{t("recurringLander:roundHeadings.active")}</H2>
+          <H2 $hasNoMargin>{t("recurringLander:roundHeadings.active")}</H2>
           {active.length > 0 ? (
             active.map((round) => <ApplicationRoundCard key={round.pk} applicationRound={round} />)
           ) : (
@@ -88,7 +88,7 @@ function RecurringLander({
         </Flex>
         {upcoming.length > 0 && (
           <Flex data-testid="recurring-lander__application-round-container--pending">
-            <H2 $noMargin>{t("recurringLander:roundHeadings.pending")}</H2>
+            <H2 $hasNoMargin>{t("recurringLander:roundHeadings.pending")}</H2>
             {upcoming.map((round) => (
               <ApplicationRoundCard key={round.pk} applicationRound={round} />
             ))}
@@ -96,7 +96,7 @@ function RecurringLander({
         )}
         {past.length > 0 && (
           <Flex data-testid="recurring-lander__application-round-container--past">
-            <H2 $noMargin>{t("recurringLander:roundHeadings.past")}</H2>
+            <H2 $hasNoMargin>{t("recurringLander:roundHeadings.past")}</H2>
             {past.map((round) => (
               <ApplicationRoundCard key={round.pk} applicationRound={round} />
             ))}

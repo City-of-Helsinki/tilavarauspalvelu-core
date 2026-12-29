@@ -47,7 +47,7 @@ export function CommunicationSection({
   return (
     <EditAccordion heading={t("reservationUnitEditor:communication")}>
       <Flex>
-        <H4 $noMargin>{t("reservationUnitEditor:pendingInstructions")}</H4>
+        <H4 $hasNoMargin>{t("reservationUnitEditor:pendingInstructions")}</H4>
         {(
           [
             "reservationPendingInstructionsFi",
@@ -57,7 +57,7 @@ export function CommunicationSection({
         ).map((n) => (
           <ControlledRichTextInput control={control} fieldName={n} key={n} />
         ))}
-        <H4 $noMargin>{t("reservationUnitEditor:confirmedInstructions")}</H4>
+        <H4 $hasNoMargin>{t("reservationUnitEditor:confirmedInstructions")}</H4>
         {(
           [
             "reservationConfirmedInstructionsFi",
@@ -68,7 +68,7 @@ export function CommunicationSection({
           <ControlledRichTextInput control={control} fieldName={n} key={n} />
         ))}
         <SubAccordion heading={t("reservationUnitEditor:cancelledSubAccordion")} headingLevel="h3">
-          <H4 $noMargin>{t("reservationUnitEditor:cancelledInstructions")}</H4>
+          <H4 $hasNoMargin>{t("reservationUnitEditor:cancelledInstructions")}</H4>
           {(
             [
               "reservationCancelledInstructionsFi",

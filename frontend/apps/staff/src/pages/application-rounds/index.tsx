@@ -49,17 +49,17 @@ const StyledAccordion = styled(AccordionWithoutTopPadding).attrs({
 function RoundsAccordion({
   rounds: roundList,
   name,
-  hideIfEmpty = false,
+  shouldHideIfEmpty = false,
   isInitiallyOpen,
   emptyContent,
 }: Readonly<{
   rounds: ApplicationRoundListElementFragment[];
-  hideIfEmpty?: boolean;
+  shouldHideIfEmpty?: boolean;
   name: string;
   isInitiallyOpen?: boolean;
   emptyContent?: React.ReactElement;
 }>): React.ReactElement | null {
-  if (roundList.length === 0 && hideIfEmpty) {
+  if (roundList.length === 0 && shouldHideIfEmpty) {
     return null;
   }
 
@@ -150,20 +150,20 @@ function AllApplicationRounds(): React.ReactElement | null {
       </div>
       <RoundsAccordion
         isInitiallyOpen
-        hideIfEmpty
+        shouldHideIfEmpty
         name={t("applicationRound:groupLabel.handling")}
         rounds={orderBy(currentApplicationRoundList, ["status", "applicationPeriodEndsAt"], ["asc", "asc"])}
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.notSent")}
         rounds={handledApplicationRoundList}
-        hideIfEmpty
+        shouldHideIfEmpty
         isInitiallyOpen
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.open")}
         rounds={orderBy(openApplicationRoundList, ["applicationPeriodEndsAt", "asc"], [])}
-        hideIfEmpty
+        shouldHideIfEmpty
         isInitiallyOpen
       />
       <RoundsAccordion

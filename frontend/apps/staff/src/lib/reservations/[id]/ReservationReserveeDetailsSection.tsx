@@ -130,7 +130,7 @@ export function ReservationReserveeDetailsSection({
         <Notification
           type="alert"
           size={NotificationSize.Large}
-          label={<H5 $noMargin>{t("reservation:reserveeUnableToShowData")}</H5>}
+          label={<H5 $hasNoMargin>{t("reservation:reserveeUnableToShowData")}</H5>}
         >
           {errorMessage}
         </Notification>

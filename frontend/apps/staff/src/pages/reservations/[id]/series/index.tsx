@@ -297,7 +297,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
   return (
     <>
       <LinkPrevious route={getReservationUrl(reservation?.pk)} />
-      <H1 $noMargin>{t("myUnits:ReservationSeriesForm.edit.heading")}</H1>
+      <H1 $hasNoMargin>{t("myUnits:ReservationSeriesForm.edit.heading")}</H1>
       <FormProvider {...form}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <AutoGrid $minWidth="12rem" $gap="xl">

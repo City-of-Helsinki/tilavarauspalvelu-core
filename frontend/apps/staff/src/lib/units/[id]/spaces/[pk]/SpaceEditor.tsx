@@ -115,7 +115,7 @@ export function SpaceEditor({ space, unit }: SpaceEditorProps): React.ReactEleme
         maxPersons={maxPersons}
         surfaceArea={surfaceArea}
       />
-      <H2 $noMargin>{t("spaces:SpaceEditor.details")}</H2>
+      <H2 $hasNoMargin>{t("spaces:SpaceEditor.details")}</H2>
       <Form noValidate onSubmit={handleSubmit(onSubmit)}>
         <FormErrorSummary errors={errors} />
         <section>

@@ -127,7 +127,7 @@ export function AllocatedCard({
 
   return (
     <Wrapper>
-      <H5 as="h3" $noMargin>
+      <H5 as="h3" $hasNoMargin>
         {applicationSection.name}
       </H5>
       <Applicant>{applicantName}</Applicant>
@@ -200,7 +200,7 @@ export function SuitableTimeCard({
 
   return (
     <Wrapper>
-      <H5 as="h3" $noMargin>
+      <H5 as="h3" $hasNoMargin>
         {applicationSection.name}
       </H5>
       <Applicant>{applicantName}</Applicant>

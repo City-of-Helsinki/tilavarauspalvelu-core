@@ -10,12 +10,12 @@ type AccordionProps = Readonly<{
   children: React.ReactNode;
   onToggle?: () => void;
   id?: string;
-  disableBottomMargin?: boolean;
+  hasNoBottomMargin?: boolean;
 }>;
 
-const AccordionElement = styled.div<{ $noBottomMargin?: boolean }>`
+const AccordionElement = styled.div<{ $hasNoBottomMargin?: boolean }>`
   padding-bottom: var(--spacing-xs);
-  margin-bottom: ${({ $noBottomMargin }) => ($noBottomMargin ? "0" : "var(--spacing-layout-xs)")};
+  margin-bottom: ${({ $hasNoBottomMargin }) => ($hasNoBottomMargin ? "0" : "var(--spacing-layout-xs)")};
   margin-left: 0;
   padding-left: 0;
   --accordion-border-color: var(--color-black-50);
@@ -61,7 +61,7 @@ export function Accordion({
   children,
   onToggle,
   id,
-  disableBottomMargin,
+  hasNoBottomMargin,
   ...rest
 }: AccordionProps): React.ReactElement {
   const { isOpen, openAccordion, closeAccordion } = useAccordion({
@@ -81,7 +81,7 @@ export function Accordion({
   const icon = isOpen ? <IconAngleUp aria-hidden="true" /> : <IconAngleDown aria-hidden="true" />;
 
   return (
-    <AccordionElement id={id} {...rest} $noBottomMargin={disableBottomMargin}>
+    <AccordionElement id={id} {...rest} $hasNoBottomMargin={hasNoBottomMargin}>
       <Heading as={`h${headingLevel}`}>
         <HeadingButton onClick={onToggle} type="button" aria-expanded={isOpen}>
           {icon}

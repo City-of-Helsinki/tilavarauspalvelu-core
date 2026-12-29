@@ -28,8 +28,8 @@ const linkStyleList = css`
 `;
 
 // Allow disabling the visited color so internal links look like buttons without borders
-const StyledLink = styled(Link)<{ $disableVisitedStyles?: boolean }>`
-  ${({ $disableVisitedStyles }) => $disableVisitedStyles && "--link-visited-color: var(--color-link)"};
+const StyledLink = styled(Link)<{ $areVisitedStylesDisabled?: boolean }>`
+  ${({ $areVisitedStylesDisabled }) => $areVisitedStylesDisabled && "--link-visited-color: var(--color-link)"};
   ${linkStyleList}
   ${focusStyles}
   ${anchorStyles}
@@ -130,7 +130,7 @@ function LinkWrapper({ label, icon, href, ...rest }: LinkWrapperProps) {
     );
   }
   return (
-    <StyledLink {...rest} href={href} $disableVisitedStyles>
+    <StyledLink {...rest} href={href} $areVisitedStylesDisabled>
       <LinkElement label={label} icon={icon} />
     </StyledLink>
   );

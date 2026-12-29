@@ -19,7 +19,7 @@ describe("ParentSelector", () => {
       data: undefined,
     } as never);
 
-    render(<ParentSelector unitPk={0} onChange={vi.fn()} value={null} label="Parent" noParentless />);
+    render(<ParentSelector unitPk={0} onChange={vi.fn()} value={null} label="Parent" hasNoParentless />);
 
     expect(screen.getByRole("combobox", { name: /parent/i })).toHaveAttribute("aria-disabled", "true");
   });
@@ -33,7 +33,7 @@ describe("ParentSelector", () => {
       },
     } as never);
 
-    render(<ParentSelector unitPk={1} onChange={vi.fn()} value={null} label="Parent" noParentless />);
+    render(<ParentSelector unitPk={1} onChange={vi.fn()} value={null} label="Parent" hasNoParentless />);
 
     expect(screen.getByRole("combobox", { name: /parent/i })).toHaveAttribute("aria-disabled", "true");
   });
@@ -97,7 +97,7 @@ describe("ParentSelector", () => {
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 
-  it("excludes parentless option when noParentless is true", () => {
+  it("excludes parentless option when hasNoParentless is true", () => {
     vi.mocked(useUnitSpacesQuery).mockReturnValue({
       data: {
         unit: {
@@ -106,7 +106,7 @@ describe("ParentSelector", () => {
       },
     } as never);
 
-    render(<ParentSelector unitPk={1} onChange={vi.fn()} value={null} label="Parent" noParentless />);
+    render(<ParentSelector unitPk={1} onChange={vi.fn()} value={null} label="Parent" hasNoParentless />);
 
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });

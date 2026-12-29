@@ -28,7 +28,7 @@ export default function Page({ unitPk, reservationUnits: reservationUnitList }: 
     <AuthorizationChecker permission={UserPermissionChoice.CanCreateStaffReservations} unitPk={unitPk}>
       <TimeZoneNotification />
       <LinkPrevious />
-      <H1 $noMargin>{t("myUnits:ReservationSeries.pageTitle")}</H1>
+      <H1 $hasNoMargin>{t("myUnits:ReservationSeries.pageTitle")}</H1>
       {reservationUnitOptionList.length > 0 ? (
         <ReservationSeriesForm reservationUnitOptions={reservationUnitOptionList} unitPk={unitPk} />
       ) : (

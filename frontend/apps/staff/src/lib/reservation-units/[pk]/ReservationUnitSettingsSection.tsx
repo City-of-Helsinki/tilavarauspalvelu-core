@@ -16,20 +16,20 @@ import { FieldGroup } from "./FieldGroup";
 import { SpecializedRadioGroup } from "./SpecializedRadioGroup";
 import { EditAccordion } from "./styled";
 
-const Indent = styled.div<{ $noIndent: boolean }>`
-  ${({ $noIndent }) => ($noIndent ? null : `margin-left: var(--spacing-l);`)}
+const Indent = styled.div<{ $hasNoIndent: boolean }>`
+  ${({ $hasNoIndent }) => ($hasNoIndent ? null : `margin-left: var(--spacing-l);`)}
 `;
 
-const Wrapper = styled.div<{ $noMargin: boolean }>`
-  ${({ $noMargin }) => ($noMargin ? null : `margin-top: var(--spacing-s);`)}
+const Wrapper = styled.div<{ $hasNoMargin: boolean }>`
+  ${({ $hasNoMargin }) => ($hasNoMargin ? null : `margin-top: var(--spacing-s);`)}
 `;
 
 type ActivationGroupProps<T extends FieldValues> = Readonly<
   UseControllerProps<T> & {
     label: string;
     children: React.ReactNode;
-    noIndent?: boolean;
-    noMargin?: boolean;
+    hasNoIndent?: boolean;
+    hasNoMargin?: boolean;
     style?: React.CSSProperties;
     className?: string;
   }
@@ -40,8 +40,8 @@ function ActivationGroup<T extends FieldValues>({
   name,
   label,
   children,
-  noIndent = false,
-  noMargin = false,
+  hasNoIndent = false,
+  hasNoMargin = false,
   style,
   className,
 }: ActivationGroupProps<T>): React.ReactElement {
@@ -50,11 +50,11 @@ function ActivationGroup<T extends FieldValues>({
   } = useController({ control, name });
 
   return (
-    <Wrapper $noMargin={noMargin} style={style} className={className}>
+    <Wrapper $hasNoMargin={hasNoMargin} style={style} className={className}>
       <Checkbox id={name} label={label} checked={value} onChange={onChange} />
       {value ? (
-        <Wrapper $noMargin={noMargin}>
-          <Indent $noIndent={noIndent}>{children}</Indent>
+        <Wrapper $hasNoMargin={hasNoMargin}>
+          <Indent $hasNoIndent={hasNoIndent}>{children}</Indent>
         </Wrapper>
       ) : null}
     </Wrapper>
@@ -152,8 +152,8 @@ export function ReservationUnitSettingsSection({
                   label={t("reservationUnitEditor:publishBeginsAt")}
                   control={control}
                   name="hasPublishBegins"
-                  noIndent
-                  noMargin
+                  hasNoIndent
+                  hasNoMargin
                 >
                   <DateTimeInput
                     control={control}
@@ -168,8 +168,8 @@ export function ReservationUnitSettingsSection({
                   label={t("reservationUnitEditor:publishEndsAt")}
                   control={control}
                   name="hasPublishEnds"
-                  noIndent
-                  noMargin
+                  hasNoIndent
+                  hasNoMargin
                 >
                   <DateTimeInput
                     control={control}
@@ -196,7 +196,7 @@ export function ReservationUnitSettingsSection({
                 label={t("reservationUnitEditor:reservationBeginsAt")}
                 control={control}
                 name="hasReservationBegins"
-                noIndent
+                hasNoIndent
               >
                 <DateTimeInput
                   control={control}
@@ -212,7 +212,7 @@ export function ReservationUnitSettingsSection({
                 label={t("reservationUnitEditor:reservationEndsAt")}
                 control={control}
                 name="hasReservationEnds"
-                noIndent
+                hasNoIndent
               >
                 <DateTimeInput
                   control={control}
@@ -285,8 +285,8 @@ export function ReservationUnitSettingsSection({
               name="bufferType"
               options={BUFFER_TIME_OPTIONS}
               control={control}
-              noLabel
-              noTooltip
+              hasNoLabel
+              hasNoTooltip
             />
             {watch("bufferType") === "bufferTimesSet" && (
               <>
@@ -332,9 +332,9 @@ export function ReservationUnitSettingsSection({
               name="cancellationRule"
               options={cancellationRuleOptionList}
               control={control}
-              noLabel
-              noTooltip
-              noTranslation
+              hasNoLabel
+              hasNoTooltip
+              hasNoTranslation
             />
           </ActivationGroup>
         </FieldGroup>

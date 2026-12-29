@@ -11,7 +11,7 @@ export function ApplicationHead({
 }>): React.ReactElement {
   return (
     <Flex $direction="row" $alignItems="flex-start" $justifyContent="space-between" $wrap="wrap">
-      <H1 $noMargin>{title}</H1>
+      <H1 $hasNoMargin>{title}</H1>
       <ApplicationStatusLabel status={status} user="customer" />
     </Flex>
   );

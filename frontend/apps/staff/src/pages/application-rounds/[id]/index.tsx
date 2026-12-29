@@ -132,7 +132,7 @@ export default function ApplicationRound({
     <>
       <TitleSection>
         <div>
-          <H1 $noMargin>{applicationRound.nameFi}</H1>
+          <H1 $hasNoMargin>{applicationRound.nameFi}</H1>
           <Flex $justifyContent="flex-start" $direction="row" $marginTop="xs">
             <TimeframeStatus
               applicationPeriodBeginsAt={applicationRound.applicationPeriodBeginsAt}

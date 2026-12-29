@@ -14,18 +14,18 @@ export function SpecializedRadioGroup({
   control,
   direction,
   required,
-  noLabel,
-  noTooltip,
-  noTranslation,
+  hasNoLabel,
+  hasNoTooltip,
+  hasNoTranslation,
 }: Readonly<{
   name: "reservationKind" | "bufferType" | "cancellationRule";
   options: ReadonlyArray<string> | ReadonlyArray<{ label: string; value: number }>;
   control: Control<ReservationUnitEditFormValues>;
   direction?: "horizontal" | "vertical";
   required?: boolean;
-  noLabel?: boolean;
-  noTooltip?: boolean;
-  noTranslation?: boolean;
+  hasNoLabel?: boolean;
+  hasNoTooltip?: boolean;
+  hasNoTranslation?: boolean;
 }>): React.ReactElement {
   const { t } = useTranslation();
   const { fieldState } = useController({ name, control });
@@ -33,8 +33,8 @@ export function SpecializedRadioGroup({
 
   const isMobile = useMedia(`(max-width: ${breakpoints.m})`, false);
 
-  const groupLabel = !noLabel ? t(`reservationUnitEditor:label.${name}`) : undefined;
-  const tooltip = !noTooltip ? t(`reservationUnitEditor:tooltip.${name}`) : undefined;
+  const groupLabel = !hasNoLabel ? t(`reservationUnitEditor:label.${name}`) : undefined;
+  const tooltip = !hasNoTooltip ? t(`reservationUnitEditor:tooltip.${name}`) : undefined;
 
   const optionList = options.map((opt) => {
     const prefix = `reservationUnitEditor:label.options.${name}`;
@@ -59,7 +59,7 @@ export function SpecializedRadioGroup({
       direction={correctDirection}
       error={getTranslatedError(t, error?.message)}
       options={optionList}
-      noTranslation={noTranslation}
+      hasNoTranslation={hasNoTranslation}
     />
   );
 }

@@ -37,7 +37,7 @@ function ViewAll({ applicationSection }: ViewAllProps): React.ReactElement {
   return (
     <>
       <Breadcrumb routes={route} />
-      <H1 $noMargin>{heading}</H1>
+      <H1 $hasNoMargin>{heading}</H1>
       <AllReservations applicationSection={applicationSection} application={application} />
     </>
   );

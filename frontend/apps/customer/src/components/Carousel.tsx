@@ -12,7 +12,7 @@ type CarouselProps = Readonly<{
   slidesToScroll?: number;
   cellSpacing?: number;
   shouldWrapAround?: boolean;
-  hideCenterControls?: boolean;
+  shouldHideCenterControls?: boolean;
   controlAriaLabel?: string;
   slideIndex?: number;
   frameAriaLabel?: string;
@@ -89,7 +89,7 @@ export const Carousel = forwardRef(function Carousel(
     slidesToScroll = 1,
     cellSpacing = 1,
     shouldWrapAround = true,
-    hideCenterControls = false,
+    shouldHideCenterControls = false,
     controlAriaLabel = "",
     ...rest
   }: CarouselProps,
@@ -123,7 +123,7 @@ export const Carousel = forwardRef(function Carousel(
         </SmallArrowButton>
       )}
       renderBottomCenterControls={({ currentSlide, goToSlide }) =>
-        hideCenterControls ? null : (
+        shouldHideCenterControls ? null : (
           <CustomBottomControls>
             <ul>
               {children.map((child, idx) => (

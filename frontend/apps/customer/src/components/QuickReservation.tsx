@@ -187,7 +187,7 @@ export function QuickReservation({
       className={className}
       style={style}
     >
-      <H4 as="h2" $noMargin>
+      <H4 as="h2" $hasNoMargin>
         {t("reservationCalendar:quickReservation.heading")}
       </H4>
       <Selects>
@@ -319,7 +319,7 @@ function TimeChunkSection({
         )}
       </NoTimes>
       {hasTimes && (
-        <Carousel hideCenterControls shouldWrapAround={false} slideIndex={activeChunk}>
+        <Carousel shouldHideCenterControls shouldWrapAround={false} slideIndex={activeChunk}>
           {timeChunkList.map((chunk: string[]) => (
             <SlotGroup key={chunk[0]}>
               {chunk.map((value: string) => (

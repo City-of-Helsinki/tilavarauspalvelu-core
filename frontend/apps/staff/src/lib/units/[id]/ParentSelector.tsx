@@ -38,7 +38,7 @@ type ParentSelectorProps = Readonly<{
   label: string;
   placeholder?: string;
   helperText?: string;
-  noParentless?: boolean;
+  hasNoParentless?: boolean;
   errorText?: string;
   selfPk?: number;
   onChange: (value: number | null, name?: string) => void;
@@ -57,7 +57,7 @@ export function ParentSelector({
   value,
   label,
   placeholder,
-  noParentless = false,
+  hasNoParentless = false,
   selfPk,
   helperText,
   errorText,
@@ -80,7 +80,7 @@ export function ParentSelector({
       value: space.pk ?? 0,
     }));
 
-  const options = noParentless ? optionList : [...optionList, parentLessOption(t)];
+  const options = hasNoParentless ? optionList : [...optionList, parentLessOption(t)];
 
   const hdsOptionList = options.map((option) => convertOptionToHDS(option));
   return (

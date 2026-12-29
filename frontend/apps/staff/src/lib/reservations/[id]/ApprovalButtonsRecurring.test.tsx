@@ -71,7 +71,7 @@ describe("ApprovalButtonsRecurring", () => {
     expect(mockSetModalContent).toHaveBeenCalledTimes(1);
   });
 
-  it("hides the non-essential edit links when disableNonEssentialButtons is set", () => {
+  it("hides the non-essential edit links when areNonEssentialButtonsDisabled is set", () => {
     mockUseReservationSeries.mockReturnValue({
       loading: false,
       reservations: [reservation()],
@@ -83,7 +83,7 @@ describe("ApprovalButtonsRecurring", () => {
         reservationSeries={{ pk: 1 }}
         handleClose={vi.fn()}
         handleAccept={vi.fn()}
-        disableNonEssentialButtons
+        areNonEssentialButtonsDisabled
       />
     );
 
