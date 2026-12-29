@@ -4,6 +4,7 @@ Check the added backend lines for review rules that ruff does not have.
 
 Only code with a line that was added since the merge base with `origin/main` is checked.
 The older code can still have matches, so a check of the whole codebase is not useful.
+In migrations, only the rules module-docstring, migration-reverse and migration-import are checked.
 
 Rules:
     inline-call   The result of a nested call is passed as an argument or used in a comparison.
@@ -35,6 +36,14 @@ Rules:
                   See "Assertions" in .agents/docs/backend-testing.md.
     drf-validation-error  DRF `ValidationError` is raised outside `api/` and the `validators.py` modules.
                   See "Framework exceptions" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    lock-joins    `select_for_update()` with `select_related()` and no `of=` also locks the joined rows.
+                  See "Concurrency and transactions" in .agents/docs/backend-orm.md. Not checked in backend/tests/.
+    model-field-annotation  A model field has a type annotation.
+                  Only many-to-many fields and arrays of `HStoreField` need one.
+                  See "Model layer" in .agents/docs/backend-architecture.md.
+                  Checked only in tilavarauspalvelu/models/.
+    task-on-commit  A Celery task is started inside `transaction.atomic()` or in a signal receiver, before the commit.
+                  See "Concurrency and transactions" in .agents/docs/backend-orm.md. Not checked in backend/tests/.
     exception-message  The API uses the text of a built-in, a database or a third-party exception
                   outside a logging call.
                   See "Error handling" in .agents/docs/backend-code-style.md. Checked only in tilavarauspalvelu/api/.
@@ -51,8 +60,14 @@ Rules:
                   Private functions with a decorator, and private functions that the module uses when it loads,
                   are not checked. The test data commands are not checked.
                   See "Module structure" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    dependency-direction  `models/`, `services/`, `integrations/` or `utils/` imports from `api/` or `admin/`.
+                  See "Dependency direction" in .agents/docs/backend-architecture.md.
+    optimizer-queryset  An `optimize_<field>` method or `pre_optimization_hook` changes the queryset.
+                  See "GraphQL optimizer" in .agents/docs/backend-orm.md. Checked only in tilavarauspalvelu/api/.
     raises-match  `pytest.raises` matches a part of the message. Use `exact(...)`. An `IntegrityError` is not checked,
                   since its message has the values of the row. See "Assertions" in .agents/docs/backend-testing.md.
+    migration-reverse  `RunPython` has no reverse function. See "Migrations" in .agents/docs/backend-orm.md.
+    migration-import  A migration imports code from the app. See "Migrations" in .agents/docs/backend-orm.md.
 
 To allow a match, add the comment `# review-lint: ignore[<rule>] <reason>` to the line that the script prints.
 The comment does nothing without the rule and the reason.
@@ -174,6 +189,9 @@ TRUSTED_PACKAGES = {
 
 # The text of a Django database exception comes from the database, such as the constraint and the values of a row.
 DATABASE_MODULE_RE = re.compile(r"^django\.db(\.|$)")
+
+# Layers that `api/` and `admin/` depend on.
+LOWER_LAYER_RE = re.compile(r"^backend/(utils|tilavarauspalvelu/(models|services|integrations))/")
 
 # A UTC offset at the end of an ISO string, such as `Z`, `+02:00` or `-0500`.
 UTC_OFFSET_RE = re.compile(r"\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$")
@@ -582,6 +600,38 @@ def find_drf_validation_error_matches(tree: ast.Module) -> list[Match]:
     return matches
 
 
+def chain_calls(top: ast.AST) -> list[ast.Call]:
+    """Return the calls in a chain such as `a.b().c()`."""
+    calls: list[ast.Call] = []
+    node = top
+    while isinstance(node, (ast.Call, ast.Attribute)):
+        if isinstance(node, ast.Call):
+            calls.append(node)
+            node = node.func
+        else:
+            node = node.value
+
+    return calls
+
+
+def is_join(node: ast.Call) -> bool:
+    """Return True for `select_related("x")`. `select_related(None)` removes the joins."""
+    is_reset = len(node.args) == 1 and isinstance(node.args[0], ast.Constant) and node.args[0].value is None
+    return call_name(node) == "select_related" and not is_reset
+
+
+def is_wide_lock(node: ast.Call) -> bool:
+    """Return True for a `select_for_update()` that also locks the joined rows."""
+    return call_name(node) == "select_for_update" and all(keyword.arg != "of" for keyword in node.keywords)
+
+
+def is_chain_link(child: ast.AST, parent: ast.AST | None) -> bool:
+    """Return True if `parent` continues the method chain of `child`, and does not only take it as an argument."""
+    return (isinstance(parent, ast.Attribute) and parent.value is child) or (
+        isinstance(parent, ast.Call) and parent.func is child
+    )
+
+
 def parents_of(tree: ast.Module) -> dict[ast.AST, ast.AST]:
     """Return the parent of each node in `tree`."""
     return {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
@@ -594,6 +644,79 @@ def enclosing_scope(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> ast.AST:
         scope = parents[scope]
 
     return scope
+
+
+def find_lock_joins_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+
+    # The calls in the values of each variable, for each function or for the module.
+    # `qs = Model.objects.select_related("x")` gives the calls of the chain for `qs`.
+    assigned_calls: dict[ast.AST, dict[str, list[ast.Call]]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)) or node.value is None:
+            continue
+
+        target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+        if isinstance(target, ast.Name):
+            scope = enclosing_scope(node, parents)
+            assigned_calls.setdefault(scope, {}).setdefault(target.id, []).extend(chain_calls(node.value))
+
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not (is_wide_lock(node) or is_join(node)):
+            continue
+
+        # Find the outermost call of the method chain, then read the calls in it.
+        top: ast.AST = node
+        while is_chain_link(top, parents.get(top)):
+            top = parents[top]
+
+        calls = chain_calls(top)
+        # A match with both calls in one chain is reported for the lock.
+        if is_join(node) and any(is_wide_lock(call) for call in calls):
+            continue
+
+        # A name that the function does not assign comes from the module.
+        scope = enclosing_scope(node, parents)
+        start_name = chain_start(top) or ""
+        names = assigned_calls.get(scope, {})
+        calls += names.get(start_name) or assigned_calls.get(tree, {}).get(start_name, [])
+        if any(is_wide_lock(call) for call in calls) and any(is_join(call) for call in calls):
+            message = 'Add `of=("self",)` to `select_for_update()`. Without it, the joined rows are locked too.'
+            # `select_related()` can come after `select_for_update()`, so use the lines of the whole chain.
+            matches.append(Match(line=node.lineno, last_line=last_line_of(top), rule="lock-joins", message=message))
+
+    return matches
+
+
+def find_model_field_annotation_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for class_node in ast.walk(tree):
+        if not isinstance(class_node, ast.ClassDef):
+            continue
+
+        for node in class_node.body:
+            if not isinstance(node, ast.AnnAssign) or not isinstance(node.value, ast.Call):
+                continue
+
+            name = call_name(node.value)
+            is_field = name.endswith("Field") or name == "ForeignKey"
+            # These need the annotation to type the related manager or the array items.
+            needs_annotation = name == "ManyToManyField" or (
+                name == "ArrayField" and "HStoreField" in ast.unparse(node.value)
+            )
+            if is_field and not needs_annotation:
+                message = "Remove the type annotation of the model field. The Django plugin of mypy gives the type."
+                matches.append(
+                    Match(
+                        line=node.lineno,
+                        last_line=last_line_of(node.annotation),
+                        rule="model-field-annotation",
+                        message=message,
+                    )
+                )
+
+    return matches
 
 
 def find_inline_call_matches(tree: ast.Module) -> list[Match]:
@@ -886,6 +1009,52 @@ def find_module_docstring_matches(tree: ast.Module) -> list[Match]:
     return [match_of(tree.body[0], rule="module-docstring", message="Remove the module docstring.")]
 
 
+def is_in_transaction(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
+    """Return True if the function that contains `node` runs it inside `transaction.atomic()`."""
+    parent = parents.get(node)
+    while parent is not None:
+        if isinstance(parent, ast.With) and any("atomic" in ast.unparse(item.context_expr) for item in parent.items):
+            return True
+
+        if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            return any("atomic" in ast.unparse(decorator) for decorator in parent.decorator_list)
+
+        if isinstance(parent, ast.Lambda):  # Such as `transaction.on_commit(lambda: task.delay())`.
+            return False
+
+        parent = parents.get(parent)
+
+    return False
+
+
+def find_task_on_commit_matches(tree: ast.Module, *, is_signals: bool) -> list[Match]:
+    parents = parents_of(tree)
+    # Functions that are given to `transaction.on_commit(...)` by name.
+    callback_names = {
+        argument.id
+        for call in ast.walk(tree)
+        if isinstance(call, ast.Call) and call_name(call) == "on_commit"
+        for argument in call.args
+        if isinstance(argument, ast.Name)
+    }
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) not in {"delay", "apply_async"}:
+            continue
+
+        scope = enclosing_scope(node, parents)
+        is_callback = not isinstance(scope, ast.Module) and scope.name in callback_names
+        if is_callback or is_inside_call(node, parents, names={"on_commit"}):
+            continue
+
+        # The code that sends a signal can be inside a transaction.
+        if is_signals or is_in_transaction(node, parents):
+            message = f"Use `{call_name(node)}_on_commit(...)`. The task can start before the transaction is committed."
+            matches.append(match_of(node, rule="task-on-commit", message=message))
+
+    return matches
+
+
 def is_inside_call(node: ast.AST, parents: dict[ast.AST, ast.AST], *, names: set[str]) -> bool:
     """Return True if `node` is inside a call that has one of `names` in it, such as `x()`, `x.y()` or `y.x()`."""
     parent = parents.get(node)
@@ -1115,6 +1284,93 @@ def find_internals_banner_matches(tree: ast.Module, source: str) -> list[Match]:
     return matches
 
 
+def find_dependency_direction_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            modules = [f"{node.module}.{alias.name}" for alias in node.names]
+        elif isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        else:
+            continue
+
+        if any(re.match(r"tilavarauspalvelu\.(api|admin)(\.|$)", module) for module in modules):
+            message = "Do not import from `api/` or `admin/` here. They depend on this layer."
+            matches.append(match_of(node, rule="dependency-direction", message=message))
+
+    return matches
+
+
+def find_optimizer_queryset_matches(tree: ast.Module) -> list[Match]:
+    message = "Add the work to the `optimizer` argument, and return the queryset unchanged."
+    matches: list[Match] = []
+    methods = [
+        node for class_node in ast.walk(tree) if isinstance(class_node, ast.ClassDef) for node in class_node.body
+    ]
+    for function in methods:
+        if not isinstance(function, ast.FunctionDef):
+            continue
+
+        if not function.name.startswith("optimize_") and function.name != "pre_optimization_hook":
+            continue
+
+        returned_names = {
+            value.id
+            for node in nodes_of(function)
+            if isinstance(node, ast.Return)
+            for value in possible_values(node.value)
+            if isinstance(value, ast.Name)
+        }
+        for node in nodes_of(function):
+            is_changed_return = isinstance(node, ast.Return) and any(
+                isinstance(value, ast.Call) and not is_super_call(value) for value in possible_values(node.value)
+            )
+            is_changed_variable = (
+                isinstance(node, (ast.Assign, ast.AnnAssign))
+                and ast.unparse(node.targets[0] if isinstance(node, ast.Assign) else node.target)
+                in returned_names | {"queryset"}
+                and any(
+                    not isinstance(value, ast.Name) and not is_super_call(value)
+                    for value in possible_values(node.value)
+                )
+            )
+            if is_changed_return or is_changed_variable:
+                matches.append(match_of(node, rule="optimizer-queryset", message=message))
+
+    return matches
+
+
+def nodes_of(function: ast.FunctionDef) -> list[ast.AST]:
+    """Return the nodes in the body of `function`, but not the ones in a function inside it."""
+    found: list[ast.AST] = []
+    nodes: list[ast.AST] = list(function.body)
+    while nodes:
+        node = nodes.pop()
+        found.append(node)
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            nodes += ast.iter_child_nodes(node)
+
+    return found
+
+
+def possible_values(node: ast.expr | None) -> list[ast.expr]:
+    """Return both results of a conditional expression such as `a if x else b`, or the expression itself."""
+    if isinstance(node, ast.IfExp):
+        return [*possible_values(node.body), *possible_values(node.orelse)]
+
+    return [node] if node else []
+
+
+def is_super_call(node: ast.AST | None) -> bool:
+    """Return True for a call of a parent method, such as `super().pre_optimization_hook(queryset, optimizer)`."""
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Call)
+        and call_name(node.func.value) == "super"
+    )
+
+
 def find_raises_match_matches(tree: ast.Module) -> list[Match]:
     parents = parents_of(tree)
     matches: list[Match] = []
@@ -1168,12 +1424,34 @@ def is_partial_pattern(node: ast.expr) -> bool:
     return not texts or not texts[0].startswith("^") or re.search(r"(?<!\\)\$$", texts[-1]) is None
 
 
+def find_migration_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and call_name(node) == "RunPython":
+            reverse = [*node.args[1:2], *(keyword.value for keyword in node.keywords if keyword.arg == "reverse_code")]
+            has_reverse = any(not isinstance(item, ast.Constant) for item in reverse)
+            if not has_reverse:
+                message = "Give `RunPython` a reverse function, or `migrations.RunPython.noop`."
+                matches.append(match_of(node, rule="migration-reverse", message=message))
+
+        # The generated migrations import modules with `import`, and choices from the enums.
+        if not isinstance(node, ast.ImportFrom):
+            continue
+
+        modules = [f"{node.module}.{alias.name}" for alias in node.names]
+        if any(re.match(r"tilavarauspalvelu\.(?!enums(\.|$))", module) for module in modules):
+            message = "Do not import code from the app. Get the models with `apps.get_model()`."
+            matches.append(match_of(node, rule="migration-import", message=message))
+
+    return matches
+
+
 def find_matches(*, path: str, source: str, is_new_file: bool) -> list[Match]:
     tree = ast.parse(source, filename=path)
-    if "/migrations/" in path:
-        return []
-
     matches = find_module_docstring_matches(tree)
+    if "/migrations/" in path:
+        return matches + find_migration_matches(tree)
+
     matches += find_blank_line_matches(tree, source)
     if path not in DATE_HELPER_FILES:
         matches += find_local_datetime_matches(tree)
@@ -1191,6 +1469,7 @@ def find_matches(*, path: str, source: str, is_new_file: bool) -> list[Match]:
         return matches
 
     matches += find_inline_call_matches(tree)
+    matches += find_lock_joins_matches(tree)
     matches += find_signature_matches(tree)
     matches += find_dynamic_name_matches(tree)
     matches += find_query_string_matches(tree)
@@ -1202,11 +1481,19 @@ def find_matches(*, path: str, source: str, is_new_file: bool) -> list[Match]:
     if "/data_creation/" not in path:
         matches += find_internals_banner_matches(tree, source)
 
+    matches += find_task_on_commit_matches(tree, is_signals=path == "backend/tilavarauspalvelu/signals.py")
     if path.startswith("backend/tilavarauspalvelu/api/"):
         matches += find_exception_message_matches(tree)
+        matches += find_optimizer_queryset_matches(tree)
+
+    if LOWER_LAYER_RE.match(path):
+        matches += find_dependency_direction_matches(tree)
 
     if not DRF_ERROR_ALLOWED_RE.match(path):
         matches += find_drf_validation_error_matches(tree)
+
+    if path.startswith("backend/tilavarauspalvelu/models/"):
+        matches += find_model_field_annotation_matches(tree)
 
     return matches
 

@@ -15,7 +15,10 @@ if TYPE_CHECKING:
 SCRIPT = Path(settings.BASE_DIR).parent / ".agents" / "hooks" / "review-lint"
 
 API = "backend/tilavarauspalvelu/api/example.py"
+MIGRATION = "backend/tilavarauspalvelu/migrations/0001_example.py"
+MODEL = "backend/tilavarauspalvelu/models/example/model.py"
 SERVICE = "backend/tilavarauspalvelu/services/example.py"
+SIGNALS = "backend/tilavarauspalvelu/signals.py"
 TEST = "backend/tests/test_example.py"
 DATE_UTILS = "backend/utils/date_utils.py"
 
@@ -392,6 +395,7 @@ class RuleParams(NamedTuple):
             API, "def run():\n    raise KeyError(name)\n", ["2 raise-builtin"]
         ),
         "module-docstring": RuleParams(API, '"""Example."""\n', ["1 module-docstring"]),
+        "module-docstring in a migration": RuleParams(MIGRATION, '"""Example."""\n', ["1 module-docstring"]),
         "module-docstring string that is not first": RuleParams(API, 'x = 1\n"""Example."""\n', []),
         "has-errors-only alone": RuleParams(
             TEST, "def test_example():\n    assert response.has_errors\n", ["2 has-errors-only"]
@@ -498,6 +502,85 @@ class RuleParams(NamedTuple):
         "drf-validation-error other error of the module": RuleParams(
             SERVICE, "from rest_framework import exceptions\n\nraise exceptions.NotFound(message)\n", []
         ),
+        "lock-joins in one chain": RuleParams(
+            API, 'Unit.objects.select_for_update().select_related("x")\n', ["1 lock-joins"]
+        ),
+        "lock-joins through a variable": RuleParams(
+            API, 'units = Unit.objects.select_related("x")\nunits.select_for_update()\n', ["2 lock-joins"]
+        ),
+        "lock-joins with of": RuleParams(API, 'Unit.objects.select_for_update(of=("self",)).select_related("x")\n', []),
+        "lock-joins without a join": RuleParams(API, "Unit.objects.select_for_update()\n", []),
+        "lock-joins join in a later statement": RuleParams(
+            API, 'units = Unit.objects.select_for_update()\nunits = units.select_related("x")\n', ["2 lock-joins"]
+        ),
+        "lock-joins through a variable with an annotation": RuleParams(
+            API, 'units: Units = Unit.objects.select_related("x")\nunits.select_for_update()\n', ["2 lock-joins"]
+        ),
+        "lock-joins through a variable of the module": RuleParams(
+            API,
+            'units = Unit.objects.select_related("x")\n\n\ndef lock():\n    units.select_for_update()\n',
+            ["5 lock-joins"],
+        ),
+        "lock-joins through a variable of another function": RuleParams(
+            API,
+            (
+                "def read():\n"
+                '    units = Unit.objects.select_related("x")\n'
+                "\n"
+                "\n"
+                "def lock(units):\n"
+                "    units.select_for_update()\n"
+            ),
+            [],
+        ),
+        "lock-joins removed join": RuleParams(API, "Unit.objects.select_for_update().select_related(None)\n", []),
+        "lock-joins join in another query": RuleParams(
+            API, 'Unit.objects.select_for_update().filter(space__in=Space.objects.select_related("x"))\n', []
+        ),
+        "model-field-annotation plain field": RuleParams(
+            MODEL, "class Example(Model):\n    name: str = CharField()\n", ["2 model-field-annotation"]
+        ),
+        "model-field-annotation array of a plain field": RuleParams(
+            MODEL,
+            "class Example(Model):\n    names: list[str] = ArrayField(CharField())\n",
+            ["2 model-field-annotation"],
+        ),
+        "model-field-annotation array of hstore": RuleParams(
+            MODEL, "class Example(Model):\n    items: list[Item] = ArrayField(HStoreField())\n", []
+        ),
+        "model-field-annotation many-to-many": RuleParams(
+            MODEL, "class Example(Model):\n    units: Manager[Unit] = ManyToManyField(Unit)\n", []
+        ),
+        "model-field-annotation foreign key": RuleParams(
+            MODEL, "class Example(Model):\n    unit: Unit = ForeignKey(Unit)\n", ["2 model-field-annotation"]
+        ),
+        "model-field-annotation not a field": RuleParams(
+            MODEL, "class Example(Model):\n    objects: ClassVar[Manager] = LazyModelManager.new()\n    name: str\n", []
+        ),
+        "task-on-commit in a transaction": RuleParams(
+            API, "with transaction.atomic():\n    task.delay()\n", ["2 task-on-commit"]
+        ),
+        "task-on-commit outside a transaction": RuleParams(API, "task.delay()\n", []),
+        "task-on-commit in a signal": RuleParams(SIGNALS, "def receive():\n    task.delay()\n", ["2 task-on-commit"]),
+        "task-on-commit after the commit in a signal": RuleParams(
+            SIGNALS, "def receive():\n    transaction.on_commit(lambda: task.delay())\n", []
+        ),
+        "task-on-commit after the commit in a transaction": RuleParams(
+            API, "with transaction.atomic():\n    transaction.on_commit(lambda: task.delay())\n", []
+        ),
+        "task-on-commit in a decorated function": RuleParams(
+            API, "@transaction.atomic\ndef send():\n    task.apply_async()\n", ["3 task-on-commit"]
+        ),
+        "task-on-commit in a function inside a transaction": RuleParams(
+            API, "with transaction.atomic():\n\n    def send():\n        task.delay()\n", []
+        ),
+        "task-on-commit in a lambda inside a transaction": RuleParams(
+            API, "with transaction.atomic():\n    run(lambda: task.delay())\n", []
+        ),
+        "task-on-commit in a function for on_commit in a signal": RuleParams(
+            SIGNALS, "def receive():\n    def send():\n        task.delay()\n\n    transaction.on_commit(send)\n", []
+        ),
+        "task-on-commit in another context manager": RuleParams(API, "with lock():\n    task.delay()\n", []),
         "exception-message returned": RuleParams(
             API, "try:\n    run()\nexcept Exception as error:\n    x = str(error)\n", ["4 exception-message"]
         ),
@@ -708,6 +791,95 @@ class RuleParams(NamedTuple):
         "internals-banner in the test data commands": RuleParams(
             "backend/tilavarauspalvelu/management/commands/data_creation/example.py", "def _run(): ...\n", []
         ),
+        "dependency-direction from the api": RuleParams(
+            SERVICE, "from tilavarauspalvelu.api import example\n", ["1 dependency-direction"]
+        ),
+        "dependency-direction from the models": RuleParams(SERVICE, "from tilavarauspalvelu.models import Unit\n", []),
+        "dependency-direction module import": RuleParams(
+            SERVICE, "import tilavarauspalvelu.admin.example\n", ["1 dependency-direction"]
+        ),
+        "dependency-direction similar name": RuleParams(SERVICE, "import tilavarauspalvelu.api_example\n", []),
+        "dependency-direction in the api": RuleParams(API, "from tilavarauspalvelu.api import example\n", []),
+        "optimizer-queryset changed": RuleParams(
+            API,
+            "class Node(Base):\n    def optimize_x(queryset, optimizer):\n        return queryset.distinct()\n",
+            ["3 optimizer-queryset"],
+        ),
+        "optimizer-queryset other variable": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        units = queryset.distinct()\n        return units\n",
+            ["3 optimizer-queryset"],
+        ),
+        "optimizer-queryset annotated variable": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        units: Units = queryset.distinct()\n        return units\n",
+            ["3 optimizer-queryset"],
+        ),
+        "optimizer-queryset same variable": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        queryset = queryset.distinct()\n        return queryset\n",
+            ["3 optimizer-queryset"],
+        ),
+        "optimizer-queryset changed after the parent method": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        return super().pre_optimization_hook(queryset, optimizer).distinct()\n",
+            ["3 optimizer-queryset"],
+        ),
+        "optimizer-queryset variable that is not returned": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        user_optimizer = optimizer.get_or_set_child_optimizer(name)\n        return queryset\n",
+            [],
+        ),
+        "optimizer-queryset returned from the parent method": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        return super().pre_optimization_hook(queryset, optimizer)\n",
+            [],
+        ),
+        "optimizer-queryset assigned from the parent method": RuleParams(
+            API,
+            "class Node(Base):\n    def pre_optimization_hook(queryset, optimizer):\n"
+            "        queryset = super().pre_optimization_hook(queryset, optimizer)\n        return queryset\n",
+            [],
+        ),
+        "optimizer-queryset changed in a conditional return": RuleParams(
+            API,
+            (
+                "class Node(Base):\n"
+                "    def optimize_x(queryset, optimizer):\n"
+                "        return queryset.filter(a=1) if x else queryset\n"
+            ),
+            ["3 optimizer-queryset"],
+        ),
+        "optimizer-queryset unchanged in a conditional return": RuleParams(
+            API,
+            ("class Node(Base):\n    def optimize_x(queryset, optimizer):\n        return queryset if x else other\n"),
+            [],
+        ),
+        "optimizer-queryset unchanged": RuleParams(
+            API, "class Node(Base):\n    def optimize_x(queryset, optimizer):\n        return queryset\n", []
+        ),
+        "optimizer-queryset function inside the method": RuleParams(
+            API,
+            (
+                "class Node(Base):\n"
+                "    def optimize_x(queryset, optimizer):\n"
+                "        def run():\n"
+                "            return first()\n"
+                "\n"
+                "        return queryset\n"
+            ),
+            [],
+        ),
+        "optimizer-queryset function outside a class": RuleParams(API, "def optimize_x():\n    return run()\n", []),
+        "optimizer-queryset other method": RuleParams(
+            API, "class Node(Base):\n    def filter_queryset(queryset, info):\n        return queryset.distinct()\n", []
+        ),
         "raises-match plain text": RuleParams(TEST, 'raises(Example, match="oo")\n', ["1 raises-match"]),
         "raises-match only the end": RuleParams(TEST, 'raises(Example, match="oo$")\n', ["1 raises-match"]),
         "raises-match only the start": RuleParams(TEST, 'raises(Example, match="^oo")\n', ["1 raises-match"]),
@@ -732,6 +904,24 @@ class RuleParams(NamedTuple):
         "raises-match other argument": RuleParams(TEST, 'raises(Example, reason="oo")\n', []),
         "raises-match other variable": RuleParams(
             TEST, 'name = "oo"\nmessage = exact(name)\nraises(Example, match=message)\n', []
+        ),
+        "migration-reverse missing": RuleParams(MIGRATION, "RunPython(forward)\n", ["1 migration-reverse"]),
+        "migration-reverse given": RuleParams(MIGRATION, "RunPython(forward, RunPython.noop)\n", []),
+        "migration-reverse keyword": RuleParams(MIGRATION, "RunPython(forward, reverse_code=RunPython.noop)\n", []),
+        "migration-reverse none": RuleParams(MIGRATION, "RunPython(forward, None)\n", ["1 migration-reverse"]),
+        "migration-reverse none as a keyword": RuleParams(
+            MIGRATION, "RunPython(forward, reverse_code=None)\n", ["1 migration-reverse"]
+        ),
+        "migration-import model": RuleParams(
+            MIGRATION, "from tilavarauspalvelu.models import Unit\n", ["1 migration-import"]
+        ),
+        "migration-import enum": RuleParams(MIGRATION, "from tilavarauspalvelu.enums import Weekday\n", []),
+        "migration-import enums module": RuleParams(MIGRATION, "from tilavarauspalvelu import enums\n", []),
+        "migration-import models module": RuleParams(
+            MIGRATION, "from tilavarauspalvelu import models\n", ["1 migration-import"]
+        ),
+        "migration-import similar name": RuleParams(
+            MIGRATION, "from tilavarauspalvelu.enums_example import Weekday\n", ["1 migration-import"]
         ),
     })
 )
