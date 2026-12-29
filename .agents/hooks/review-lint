@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""
+Check the added backend lines for review rules that ruff does not have.
+
+Only code with a line that was added since the merge base with `origin/main` is checked.
+The older code can still have matches, so a check of the whole codebase is not useful.
+
+Rules:
+    inline-call   The result of a nested call is passed as an argument or used in a comparison.
+                  One database query is allowed. See "Readability" in .agents/docs/backend-code-style.md.
+                  Not checked in backend/tests/.
+    abbreviated-name  A variable, an argument or a caught exception has a short name, such as `err` or `res`.
+                  See "Readability" in .agents/docs/backend-code-style.md.
+
+To allow a match, add the comment `# review-lint: ignore[<rule>] <reason>` to the line that the script prints.
+The comment does nothing without the rule and the reason.
+
+Usage:
+    backend/.venv/bin/python .agents/hooks/review-lint [--base <ref>] [--head <ref>] [path ...]
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import NamedTuple
+
+MINIMUM_PYTHON = (3, 14)
+
+# The rule names and the reason are required, as in `# review-lint: ignore[inline-call] The call is lazy.`
+IGNORE_RE = re.compile(r"# review-lint: ignore\[([\w, -]+)\] +\S")
+
+# Calls that are values, not work. They do not make a call nested.
+INLINE_ALLOWED = {
+    "bool",
+    "dict",
+    "float",
+    "frozenset",
+    "getattr",
+    "hasattr",
+    "include",
+    "int",
+    "isinstance",
+    "issubclass",
+    "iter",
+    "len",
+    "list",
+    "range",
+    "repr",
+    "set",
+    "str",
+    "super",
+    "tuple",
+    "type",
+    "_",
+    "gettext",
+    "gettext_lazy",
+    "pgettext",
+    "pgettext_lazy",
+    "ngettext",
+    "date",
+    "datetime",
+    "time",
+    "timedelta",
+}
+
+# Names that only a queryset chain has. `all`, `get` and `values` are left out, since other objects have them too.
+QUERY_NAMES = {
+    "annotate",
+    "distinct",
+    "exclude",
+    "filter",
+    "objects",
+    "order_by",
+    "prefetch_related",
+    "select_for_update",
+    "select_related",
+    "values_list",
+}
+
+# Short names that the code must not use, and a full name for each.
+ABBREVIATIONS = {
+    "cnt": "count",
+    "ctx": "context",
+    "err": "error",
+    "ex": "error",
+    "exc": "error",
+    "fmt": "time_format",
+    "idx": "index",
+    "num": "number",
+    "res": "reservation",
+    "ru": "reservation_unit",
+    "tmp": "temporary_file",
+    "val": "value",
+}
+
+HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+
+def git(*args: str) -> str:
+    """Run git in the current directory. `main` changes it to the repository root."""
+    return subprocess.run(
+        ["git", "-c", "core.quotePath=false", *args], check=True, capture_output=True, text=True
+    ).stdout
+
+
+def relative_path(path: str) -> str | None:
+    """Return the path from the repository root, or None if the path is outside the repository."""
+    resolved = Path(path).resolve()
+    root = Path.cwd()
+    return str(resolved.relative_to(root)) if resolved.is_relative_to(root) else None
+
+
+def path_exists(path: str, head: str | None) -> bool:
+    """Look for the path in the head ref, or in the working tree when there is no head ref."""
+    if head:
+        return bool(git("ls-tree", "--name-only", head, "--", path))
+
+    return Path(path).exists()
+
+
+def added_lines(base: str, head: str | None, paths: list[str]) -> dict[str, set[int] | None]:
+    """
+    Return the added line numbers of each backend Python file, by its path from the repository root.
+    The value is None for a file that git does not track, since all of its lines are new.
+    For a moved file, only the lines that changed in the move are added.
+    """
+    result: dict[str, set[int] | None] = {}
+    refs = [base, head] if head else [base]
+    # The git config of the user can change the path prefixes.
+    prefixes = ["--src-prefix=a/", "--dst-prefix=b/"]
+    # Git finds a moved file only if the diff has the old path too, so the diff is not limited to `paths`.
+    diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", *prefixes, *refs, "--", "backend")
+    current: set[int] | None = None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            # Git adds a tab after a path that has a space.
+            path = line[6:].removesuffix("\t") if line.startswith("+++ b/") else None
+            current = None
+            if path:
+                current = set()
+                result[path] = current
+
+            continue
+
+        match = HUNK_RE.match(line)
+        if match and current is not None:
+            start = int(match.group(1))
+            count = int(match.group(2) or "1")
+            current.update(range(start, start + count))
+
+    if head is None:
+        for path in git("ls-files", "--others", "--exclude-standard", "--", "backend").splitlines():
+            result[path] = None
+
+    return {
+        path: lines
+        for path, lines in result.items()
+        if is_checked(path) and any(Path(path).is_relative_to(parent) for parent in paths)
+    }
+
+
+def is_checked(path: str) -> bool:
+    return path.startswith("backend/") and path.endswith(".py")
+
+
+def call_name(node: ast.Call) -> str:
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+
+    if isinstance(func, ast.Name):
+        return func.id
+
+    return ""
+
+
+def is_nested_call(node: ast.expr) -> bool:
+    """
+    Return True for a call that has another call in its arguments, such as `f(g())`.
+    A method chain is not nested, such as `data.get("name", "").strip()`.
+    One database query is not nested, such as `Unit.objects.filter(begins__lt=local_date()).order_by("pk")`.
+    """
+    if not is_work_call(node):
+        return False
+
+    if is_query(node):
+        return any(is_nested_call(argument) or is_query(argument) for argument in chain_arguments(node))
+
+    return any(is_work_call(argument) for argument in chain_arguments(node))
+
+
+def is_query(node: ast.expr) -> bool:
+    """Return True for a method chain that builds a queryset."""
+    if not isinstance(node, ast.Call):
+        return False
+
+    names: set[str] = set()
+    link: ast.AST = node
+    while isinstance(link, (ast.Call, ast.Attribute)):
+        # An expression can have the same methods, such as `L("weekday").order_by()`.
+        if isinstance(link, ast.Call) and isinstance(link.func, ast.Name):
+            return False
+
+        if isinstance(link, ast.Attribute):
+            names.add(link.attr)
+
+        link = link.func if isinstance(link, ast.Call) else link.value
+
+    return not names.isdisjoint(QUERY_NAMES)
+
+
+def chain_arguments(node: ast.expr) -> list[ast.expr]:
+    """
+    Return the arguments of every call in a method chain, and the expression at the start of the chain.
+    This includes the expressions inside them, such as the operands of an operator.
+    """
+    arguments: list[ast.expr] = []
+    link: ast.AST = node
+    while isinstance(link, (ast.Call, ast.Attribute)):
+        if isinstance(link, ast.Call):
+            for argument in [*link.args, *(keyword.value for keyword in link.keywords)]:
+                arguments += evaluated_expressions(argument)
+
+            link = link.func
+        else:
+            link = link.value
+
+    return arguments + evaluated_expressions(link)
+
+
+def evaluated_expressions(node: ast.AST) -> list[ast.expr]:
+    """
+    Return `node` and the expressions inside it. Leave out the code that runs once for each item,
+    such as the body of a lambda and `item.strip()` in `any(item.strip() for item in items)`.
+    """
+    expressions: list[ast.expr] = []
+    nodes = [node]
+    while nodes:
+        current = nodes.pop()
+        if isinstance(current, ast.expr):
+            expressions.append(current)
+
+        if isinstance(current, (ast.GeneratorExp, ast.ListComp, ast.SetComp, ast.DictComp)):
+            nodes.append(current.generators[0].iter)
+        elif not isinstance(current, ast.Lambda):
+            nodes += ast.iter_child_nodes(current)
+
+    return expressions
+
+
+def operands(node: ast.expr) -> list[ast.expr]:
+    """
+    Return the values that `node` combines, such as `a()` and `b()` in `a() + b()`, `a() or b()`, `[a(), b()]`
+    or an f-string. For `a().name` and `a()[0]`, return `a()`. For `a[b()]`, return `a` and `b()`.
+    """
+    parts: list[ast.expr | None]
+    if isinstance(node, (ast.Await, ast.Starred, ast.FormattedValue, ast.Attribute)):
+        parts = [node.value]
+    elif isinstance(node, ast.Subscript):
+        parts = [node.value, node.slice]
+    elif isinstance(node, ast.Slice):
+        parts = [node.lower, node.upper, node.step]
+    elif isinstance(node, ast.UnaryOp):
+        parts = [node.operand]
+    elif isinstance(node, ast.BinOp):
+        parts = [node.left, node.right]
+    elif isinstance(node, ast.IfExp):
+        parts = [node.test, node.body, node.orelse]
+    elif isinstance(node, (ast.BoolOp, ast.JoinedStr)):
+        parts = [*node.values]
+    elif isinstance(node, ast.Dict):
+        parts = [*node.keys, *node.values]
+    elif isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        parts = [*node.elts]
+    else:
+        return [node]
+
+    # A limit that a slice leaves out, and the key of `**other` in a dict, are None.
+    return [operand for part in parts if part for operand in operands(part)]
+
+
+def expression_to_assign(operand: ast.expr, *, argument: ast.expr) -> ast.expr:
+    """
+    Return the part of `argument` that is safe to assign to a variable. This is `operand`, or the whole
+    `x or operand` or `operand if x else y`, since Python does not always run `operand` there.
+    """
+    for node in ast.walk(argument):
+        if isinstance(node, (ast.BoolOp, ast.IfExp)) and operand in ast.walk(node):
+            return node
+
+    return operand
+
+
+def is_conditional(node: ast.expr, parents: dict[ast.AST, ast.AST]) -> bool:
+    """Return True if Python can skip `node` in its statement, such as `b()` in `a and b()` or in `b() if a else c`."""
+    child: ast.AST = node
+    parent = parents.get(node)
+    while isinstance(parent, (ast.expr, ast.keyword)):
+        if isinstance(parent, ast.BoolOp) and child is not parent.values[0]:
+            return True
+
+        if isinstance(parent, ast.IfExp) and child is not parent.test:
+            return True
+
+        child = parent
+        parent = parents.get(parent)
+
+    return False
+
+
+def is_work_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+
+    name = call_name(node)
+    # A capitalized name is a class. Inline ORM expressions such as `Q(...)` and `Value(...)` are normal.
+    return bool(name) and name not in INLINE_ALLOWED and not name[0].isupper()
+
+
+class Match(NamedTuple):
+    """A match is reported if any line from `line` to `last_line` was added."""
+
+    line: int
+    last_line: int
+    rule: str
+    message: str
+
+
+def last_line_of(node: ast.expr | ast.stmt | ast.arg) -> int:
+    return node.end_lineno or node.lineno
+
+
+def match_of(node: ast.expr | ast.stmt, *, rule: str, message: str) -> Match:
+    """Return a match for all lines of `node`."""
+    return Match(line=node.lineno, last_line=last_line_of(node), rule=rule, message=message)
+
+
+def parents_of(tree: ast.Module) -> dict[ast.AST, ast.AST]:
+    """Return the parent of each node in `tree`."""
+    return {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+
+
+def find_inline_call_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    matches: list[Match] = []
+    reported: set[ast.AST] = set()
+    # `ast.walk` gives the outer calls first, so a call inside a reported call is not reported again.
+    for node in ast.walk(tree):
+        if node in reported:
+            continue
+
+        if isinstance(node, ast.Call):
+            arguments = [*node.args, *(keyword.value for keyword in node.keywords)]
+            action = "pass"
+        elif isinstance(node, ast.Compare):
+            arguments = [node.left, *node.comparators]
+            action = "compare"
+        else:
+            continue
+
+        for argument in arguments:
+            for operand in operands(argument):
+                if is_nested_call(operand):
+                    expression = expression_to_assign(operand, argument=argument)
+                    text = ast.unparse(expression)
+                    message = f"Assign the result of `{text}` to a variable before you {action} it."
+                    if is_conditional(expression, parents):
+                        message += " Python does not always run it here, so assign it inside an `if` statement."
+
+                    matches.append(match_of(operand, rule="inline-call", message=message))
+                    reported.update(ast.walk(operand))
+
+    return matches
+
+
+def find_abbreviated_name_matches(tree: ast.Module) -> list[Match]:
+    # A method of a class with a base class can override a framework method, so its argument names are not free.
+    framework_arguments = {
+        argument
+        for class_node in ast.walk(tree)
+        if isinstance(class_node, ast.ClassDef) and class_node.bases
+        for method in class_node.body
+        if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for argument in ast.walk(method.args)
+    }
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        name: str | None = None
+        if isinstance(node, ast.ExceptHandler):
+            name = "err" if node.name == "e" else node.name
+        elif isinstance(node, ast.arg) and node not in framework_arguments:
+            name = node.arg
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            name = node.id
+
+        if name in ABBREVIATIONS:
+            message = f"Write the name in full, such as `{ABBREVIATIONS[name]}`."
+            matches.append(Match(line=node.lineno, last_line=node.lineno, rule="abbreviated-name", message=message))
+
+    return matches
+
+
+def find_matches(*, path: str, source: str) -> list[Match]:
+    tree = ast.parse(source, filename=path)
+    if "/migrations/" in path:
+        return []
+
+    matches = find_abbreviated_name_matches(tree)
+
+    if path.startswith("backend/tests/"):
+        return matches
+
+    matches += find_inline_call_matches(tree)
+    return matches
+
+
+def read_source(path: str, head: str | None) -> str | None:
+    """Read the file from the head ref, or from the working tree when there is no head ref."""
+    if head:
+        try:
+            return git("show", f"{head}:{path}")
+        except subprocess.CalledProcessError:
+            return None
+
+    file_path = Path(path)
+    if not file_path.exists():
+        return None
+
+    return file_path.read_text(encoding="utf-8")
+
+
+@dataclass
+class CheckResult:
+    errors: list[str] = field(default_factory=list)
+    # Files with a syntax error.
+    skipped: list[str] = field(default_factory=list)
+
+
+def check(files: dict[str, set[int] | None], head: str | None) -> CheckResult:
+    result = CheckResult()
+    for path, lines in sorted(files.items()):
+        source = read_source(path, head)
+        if source is None:
+            continue
+
+        source_lines = source.splitlines()
+        try:
+            matches = find_matches(path=path, source=source)
+        except SyntaxError as error:
+            result.skipped.append(f"{path}:{error.lineno} {error.msg}")
+            continue
+
+        for match in sorted(set(matches)):
+            if lines is not None and lines.isdisjoint(range(match.line, match.last_line + 1)):
+                continue
+
+            if match.rule in ignored_rules(source_lines[match.line - 1]):
+                continue
+
+            result.errors.append(f"{path}:{match.line} [{match.rule}] {match.message}")
+
+    return result
+
+
+def ignored_rules(line: str) -> set[str]:
+    """Return the rules in an ignore comment such as `# review-lint: ignore[inline-call] The call is lazy.`"""
+    comment = IGNORE_RE.search(line)
+    return {rule.strip() for rule in comment.group(1).split(",")} if comment else set()
+
+
+def is_commit(ref: str) -> bool:
+    try:
+        git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    except subprocess.CalledProcessError:
+        return False
+
+    return True
+
+
+def merge_base_of(head: str, *, refs: list[str]) -> str | None:
+    """Return the merge base of `head` with the first of `refs` that has one."""
+    for ref in refs:
+        try:
+            return git("merge-base", ref, head).strip()
+        except subprocess.CalledProcessError:
+            continue
+
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    base_help = "The ref to compare with, from its merge base with --head, or with HEAD. Default: origin/main."
+    parser.add_argument("--base", help=base_help)
+    parser.add_argument("--head", help="The ref to check, such as a pull request ref. Default: the working tree.")
+    parser.add_argument("paths", nargs="*", default=["backend"], help="Paths from the repository root.")
+    args = parser.parse_args()
+
+    os.chdir(git("rev-parse", "--show-toplevel").strip())
+    if sys.version_info < MINIMUM_PYTHON:
+        version = ".".join(str(part) for part in sys.version_info[:2])
+        print(f"review-lint needs Python 3.14, not {version}. Run it with backend/.venv/bin/python.", file=sys.stderr)
+        return 1
+
+    for ref in [args.base, args.head]:
+        if ref and not is_commit(ref):
+            print(f"review-lint: `{ref}` is not a commit in this repository.", file=sys.stderr)
+            return 1
+
+    paths: list[str] = []
+    for path in args.paths:
+        relative = relative_path(path)
+        if relative is None or not path_exists(relative, args.head):
+            print(f"review-lint: found no `{path}`. Give the path from the repository root.", file=sys.stderr)
+            return 1
+
+        paths.append(relative)
+
+    # The local main can be older than the base of the branch, so it is used only in a clone without origin/main.
+    base_refs = [args.base] if args.base else ["origin/main", "main"]
+    base = merge_base_of(args.head or "HEAD", refs=base_refs)
+    if base is None:
+        names = " or ".join(base_refs)
+        print(f"review-lint: found no merge base with {names}. Give another base with --base.", file=sys.stderr)
+        return 1
+
+    files = added_lines(base, args.head, paths)
+    result = check(files, args.head)
+
+    if result.skipped:
+        skipped = "\n".join(result.skipped)
+        print(f"review-lint did not check these files, because they have a syntax error:\n{skipped}", file=sys.stderr)
+
+    if not result.errors:
+        return 1 if result.skipped else 0
+
+    print("\n".join(result.errors))
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
