@@ -145,11 +145,11 @@ export function isValidDate(date: Date): boolean {
 }
 
 /** Minutes since midnight. The date and the seconds are dropped. */
-export function dateToMinutes(d: Date | null): number | null {
-  if (!d || !isValidDate(d)) {
+export function dateToMinutes(date: Date | null): number | null {
+  if (!date || !isValidDate(date)) {
     return null;
   }
-  return d.getHours() * 60 + d.getMinutes();
+  return date.getHours() * 60 + date.getMinutes();
 }
 
 export function minutesToHoursString(
@@ -157,10 +157,10 @@ export function minutesToHoursString(
   { trailingMinutes = false }: Readonly<{ trailingMinutes?: boolean }> = {}
 ): string {
   const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  const showMins = trailingMinutes || mins > 0;
-  if (showMins) {
-    return `${hours}:${mins < 10 ? `0${mins}` : mins}`;
+  const remainingMinutes = minutes % 60;
+  const shouldShowMinutes = trailingMinutes || remainingMinutes > 0;
+  if (shouldShowMinutes) {
+    return `${hours}:${remainingMinutes < 10 ? `0${remainingMinutes}` : remainingMinutes}`;
   }
   return `${hours}`;
 }

@@ -19,11 +19,11 @@ import {
   RegularText,
 } from "@/styled/application";
 
-function ageGroupToString(ag: Maybe<AgeGroupNode> | undefined): string {
-  if (!ag) {
+function ageGroupToString(ageGroup: Maybe<AgeGroupNode> | undefined): string {
+  if (!ageGroup) {
     return "";
   }
-  return `${ag.minimum} - ${ag.maximum}`;
+  return `${ageGroup.minimum} - ${ageGroup.maximum}`;
 }
 
 function InfoListItem({ label, value }: Readonly<{ label: string; value: string | React.ReactElement }>) {

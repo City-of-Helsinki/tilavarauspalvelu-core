@@ -31,10 +31,10 @@ type QueryData = ReservationUnitEditQuery["reservationUnit"];
 type Node = NonNullable<QueryData>;
 
 function convertBegins(begins?: string) {
-  const d = begins != null && begins !== "" ? parseApiDate(begins) : undefined;
+  const date = begins != null && begins !== "" ? parseApiDate(begins) : undefined;
   const today = new Date();
-  if (d != null) {
-    return formatDate(d);
+  if (date != null) {
+    return formatDate(date);
   }
   return formatDate(today);
 }
@@ -231,8 +231,8 @@ export function convertReservationUnit(data?: Node): ReservationUnitEditFormValu
 const isReservableTime = (t?: SeasonalFormType["reservableTimes"][0]) => t && t.begin && t.end;
 
 function maybeToApiDateTime(date: string, time: string): string | null {
-  const d = fromUIDateTime(date, time);
-  return d != null ? d.toISOString() : null;
+  const dateTime = fromUIDateTime(date, time);
+  return dateTime != null ? dateTime.toISOString() : null;
 }
 
 // Too hard to type this because of two separate mutations that have optional fields in them

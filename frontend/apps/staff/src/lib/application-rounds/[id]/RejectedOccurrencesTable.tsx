@@ -12,8 +12,8 @@ import { getApplicantName } from "@/modules/helpers";
 import { getApplicationUrl, getReservationUrl } from "@/modules/urls";
 import { ExternalTableLink } from "@/styled";
 
-const unitsTruncateLen = 23;
-const applicantTruncateLen = 20;
+const unitsTruncateLength = 23;
+const applicantTruncateLength = 20;
 
 type RejectedOccurrencesTableProps = Readonly<{
   sort: string | null;
@@ -82,7 +82,7 @@ const COLS = [
     key: "applicant",
     transform: ({ applicantName, applicationPk, pk }: RejectedOccurrencesView) => (
       <ExternalTableLink href={getApplicationUrl(applicationPk, pk)}>
-        {truncate(applicantName ?? "-", applicantTruncateLen)}
+        {truncate(applicantName ?? "-", applicantTruncateLength)}
         <IconLinkExternal size={IconSize.ExtraSmall} />
       </ExternalTableLink>
     ),
@@ -91,20 +91,20 @@ const COLS = [
     headerTKey: "applicationSection:schedule.headings.eventName",
     isSortable: true,
     key: "rejected_event_name_fi",
-    transform: ({ name }: RejectedOccurrencesView) => <span>{truncate(name ?? "-", unitsTruncateLen)}</span>,
+    transform: ({ name }: RejectedOccurrencesView) => <span>{truncate(name ?? "-", unitsTruncateLength)}</span>,
   },
   {
     headerTKey: "applicationSection:headings.unit",
     isSortable: true,
     key: "rejected_unit_name_fi",
-    transform: ({ unitName }: RejectedOccurrencesView) => <span>{truncate(unitName ?? "-", unitsTruncateLen)}</span>,
+    transform: ({ unitName }: RejectedOccurrencesView) => <span>{truncate(unitName ?? "-", unitsTruncateLength)}</span>,
   },
   {
     headerTKey: "applicationSection:schedule.headings.reservationUnit",
     isSortable: true,
     key: "rejected_reservation_unit_name_fi",
     transform: ({ allocatedReservationUnitName }: RejectedOccurrencesView) => (
-      <span>{truncate(allocatedReservationUnitName ?? "-", unitsTruncateLen)}</span>
+      <span>{truncate(allocatedReservationUnitName ?? "-", unitsTruncateLength)}</span>
     ),
   },
   {
@@ -126,7 +126,7 @@ const COLS = [
   },
 ];
 
-const getColConfig = (t: TFunction) =>
+const getColumnConfig = (t: TFunction) =>
   COLS.map(({ headerTKey, ...col }) => ({
     ...col,
     headerName: t(headerTKey),
@@ -143,7 +143,7 @@ export function RejectedOccurrencesTable({
   const { t } = useTranslation();
 
   const rowList = rejectedOccurrenceList.map((ro) => timeSlotMapper(t, ro));
-  const colList = memoize(() => getColConfig(t))();
+  const columnList = memoize(() => getColumnConfig(t))();
 
   if (rowList.length === 0) {
     const name = t("applicationSection:emptyFilterPageName");
@@ -158,7 +158,7 @@ export function RejectedOccurrencesTable({
       indexKey="pk"
       isLoading={isLoading}
       rows={rowList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

@@ -32,15 +32,15 @@ const Button = styled.button`
   text-decoration: underline;
 `;
 
-function getUser(d: ReservationDateOfBirthQuery | ApplicationDateOfBirthQuery | undefined) {
-  if (d == null) {
+function getUser(data: ReservationDateOfBirthQuery | ApplicationDateOfBirthQuery | undefined) {
+  if (data == null) {
     return null;
   }
-  if ("reservation" in d) {
-    return d.reservation?.user;
+  if ("reservation" in data) {
+    return data.reservation?.user;
   }
-  if ("application" in d) {
-    return d.application?.user;
+  if ("application" in data) {
+    return data.application?.user;
   }
   return null;
 }

@@ -1,12 +1,12 @@
 // eslint-disable require-await, @typescript-eslint/no-explicit-any
 import { describe, expect, it, vi } from "vitest";
 
-async function withMockedEnv(env: Record<string, any>, fn: (utils: any) => Promise<void>) {
+async function withMockedEnv(env: Record<string, any>, callback: (utils: any) => Promise<void>) {
   vi.resetModules();
   vi.doMock("../env.mjs", () => ({ env }));
   // vi.doMock only affects later imports, so each test imports baseUtils again with its own env.
   const utils = await import("./baseUtils");
-  await fn(utils);
+  await callback(utils);
 }
 
 describe("getStaffRelease", () => {

@@ -21,9 +21,9 @@ vi.mock("ui/src/modules/conversion", () => ({
 vi.mock("ui/src/modules/date-utils", () => ({
   timeToMinutes: (time: string) => {
     const partList = time.split(":").map(Number);
-    const h = partList[0] ?? 0;
-    const m = partList[1] ?? 0;
-    return h * 60 + m;
+    const hours = partList[0] ?? 0;
+    const minutes = partList[1] ?? 0;
+    return hours * 60 + minutes;
   },
   formatTimeRange: (start: number, end: number) => `${start}-${end}`,
 }));

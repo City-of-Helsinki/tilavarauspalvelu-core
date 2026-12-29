@@ -9,7 +9,7 @@ import { H1 } from "ui/src/styled";
 import { SeriesReservationUnitDocument, UserPermissionChoice } from "@gql/gql-types";
 import type { SeriesReservationUnitQuery, SeriesReservationUnitQueryVariables } from "@gql/gql-types";
 import { AuthorizationChecker } from "@/components/AuthorizationChecker";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { createClient } from "@/modules/apolloClient";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { ReservationSeriesForm } from "@lib/my-units/[id]/recurring/ReservationSeriesForm";
@@ -27,7 +27,7 @@ export default function Page({ unitPk, reservationUnits: reservationUnitList }: 
   return (
     <AuthorizationChecker permission={UserPermissionChoice.CanCreateStaffReservations} unitPk={unitPk}>
       <TimeZoneNotification />
-      <LinkPrev />
+      <LinkPrevious />
       <H1 $noMargin>{t("myUnits:ReservationSeries.pageTitle")}</H1>
       {reservationUnitOptionList.length > 0 ? (
         <ReservationSeriesForm reservationUnitOptions={reservationUnitOptionList} unitPk={unitPk} />

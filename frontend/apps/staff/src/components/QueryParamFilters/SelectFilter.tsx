@@ -60,19 +60,19 @@ function BaseSelectFilter({
   const id = useId();
 
   const sortedOptionList = useMemo(() => {
-    const opts = [...options];
+    const optionList = [...options];
     if (sort) {
-      opts.sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase()));
+      optionList.sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase()));
     }
-    return opts;
+    return optionList;
   }, [options, sort]);
 
   const handleChange = (selected: Option[]) => {
-    const val = selected.find(() => true);
+    const selectedValue = selected.find(() => true);
     if (typeof options[0]?.value === "number") {
-      onChange(toNumber(val?.value));
+      onChange(toNumber(selectedValue?.value));
     } else {
-      onChange(val?.value);
+      onChange(selectedValue?.value);
     }
   };
 

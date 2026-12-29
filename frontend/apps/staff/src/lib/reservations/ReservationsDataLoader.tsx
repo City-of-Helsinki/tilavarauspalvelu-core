@@ -103,10 +103,10 @@ export function ReservationsDataLoader(): React.ReactElement {
     },
   });
 
-  const currData = data ?? previousData;
+  const currentData = data ?? previousData;
 
-  const reservationList = filterNonNullable(currData?.reservations?.edges.map((edge) => edge?.node));
-  const totalCount = currData?.reservations?.totalCount;
+  const reservationList = filterNonNullable(currentData?.reservations?.edges.map((edge) => edge?.node));
+  const totalCount = currentData?.reservations?.totalCount;
 
   if (loading && reservationList.length === 0) {
     return <CenterSpinner />;
@@ -163,9 +163,9 @@ function transformSortString(orderBy: string | null): ReservationOrderingChoices
     return defaultSort;
   }
 
-  const desc = orderBy.startsWith("-");
-  const rest = desc ? orderBy.slice(1) : orderBy;
-  const transformed = transformOrderBy(rest, { desc });
+  const description = orderBy.startsWith("-");
+  const rest = description ? orderBy.slice(1) : orderBy;
+  const transformed = transformOrderBy(rest, { desc: description });
   if (transformed == null) {
     return defaultSort;
   }

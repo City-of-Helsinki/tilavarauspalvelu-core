@@ -14,7 +14,7 @@ vi.mock("next-i18next/pages", () => ({
 vi.mock("ui/src/modules/date-utils", () => ({
   formatDateTime: (date: Date) => date.toISOString(),
   formatDateTimeRange: (start: Date, end: Date) => `${start.toISOString()} - ${end.toISOString()}`,
-  parseValidDateObject: (dateStr: string) => new Date(dateStr),
+  parseValidDateObject: (d: string) => new Date(d),
 }));
 
 vi.mock("ui/src/components/statuses", () => ({

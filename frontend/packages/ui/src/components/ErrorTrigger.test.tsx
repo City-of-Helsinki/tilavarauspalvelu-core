@@ -37,12 +37,12 @@ describe("getErrorTriggerMode", () => {
 
 describe("triggerServerError", () => {
   // The test environment has a window, so remove it to act as the server
-  function withoutWindow(fn: () => void) {
+  function withoutWindow(callback: () => void) {
     const original = globalThis.window;
     // @ts-expect-error -- simulate the server
     delete globalThis.window;
     try {
-      fn();
+      callback();
     } finally {
       globalThis.window = original;
     }

@@ -103,15 +103,15 @@ function getStatus(x: NewReservationListItem) {
   }
   if (x.error) {
     // The backend gives no error codes here, so match the error messages.
-    const intervalErrorMsg = /ApolloError: Reservation start time does not match the allowed interval/;
-    const overlapErrorMsg = /Overlapping reservations are not allowed/;
-    const reservationInPastErrorMsg = /ApolloError: Reservation new begin cannot be in the past/;
+    const intervalErrorMessage = /ApolloError: Reservation start time does not match the allowed interval/;
+    const overlapErrorMessage = /Overlapping reservations are not allowed/;
+    const reservationInPastErrorMessage = /ApolloError: Reservation new begin cannot be in the past/;
     let errorCode = "default";
-    if (intervalErrorMsg.test(x.error)) {
+    if (intervalErrorMessage.test(x.error)) {
       errorCode = "interval";
-    } else if (overlapErrorMsg.test(x.error)) {
+    } else if (overlapErrorMessage.test(x.error)) {
       errorCode = "overlap";
-    } else if (reservationInPastErrorMsg.test(x.error)) {
+    } else if (reservationInPastErrorMessage.test(x.error)) {
       errorCode = "reservationInPast";
     }
 

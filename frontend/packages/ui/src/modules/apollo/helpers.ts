@@ -62,7 +62,7 @@ function mapValidationError(gqlError: GraphQLFormattedError): ValidationError[] 
   const code = getExtensionCode(gqlError);
   if (extensions != null && "errors" in extensions && Array.isArray(extensions.errors)) {
     const { errors } = extensions;
-    const errList = errors.map((err: unknown) => {
+    const errorList = errors.map((err: unknown) => {
       if (typeof err !== "object" || err == null) {
         return null;
       }
@@ -78,7 +78,7 @@ function mapValidationError(gqlError: GraphQLFormattedError): ValidationError[] 
       }
       return null;
     });
-    return errList.filter((e): e is ValidationError => e != null);
+    return errorList.filter((e): e is ValidationError => e != null);
   } else if (code != null) {
     return [
       {
@@ -148,7 +148,7 @@ function mapOverlapError(gqlError: GraphQLFormattedError) {
     if (code == null || !Array.isArray(overlapping) || overlapping.length === 0) {
       return [];
     }
-    const ov = overlapping.map((o: unknown) => {
+    const parsedOverlapList = overlapping.map((o: unknown) => {
       if (typeof o !== "object" || o == null) {
         return null;
       }
@@ -161,7 +161,7 @@ function mapOverlapError(gqlError: GraphQLFormattedError) {
       }
       return null;
     });
-    const fov = ov.filter((e): e is { begin: string; end: string } => e != null);
+    const fov = parsedOverlapList.filter((e): e is { begin: string; end: string } => e != null);
     return { overlapping: fov, code };
   }
   return [];
@@ -338,16 +338,16 @@ function toastNetworkError(error: Error | ServerParseError | ServerError): void 
     return;
   }
   const lang = getLocalizationLang(document.documentElement.lang);
-  let errorMsg = NETWORK_ERROR_TRANSLATIONS[lang];
+  let errorMessage = NETWORK_ERROR_TRANSLATIONS[lang];
 
   const errorToastId = NETWORK_ERROR_TOAST_ID;
 
   if (!document.querySelector(`#${errorToastId}`)) {
     if ("statusCode" in error) {
-      errorMsg += `: ${error.statusCode}`;
+      errorMessage += `: ${error.statusCode}`;
     }
     toast({
-      text: errorMsg,
+      text: errorMessage,
       type: "error",
       options: { toastId: errorToastId },
     });
@@ -368,10 +368,10 @@ function getServerCookie(headers: IncomingHttpHeaders | undefined, name: string)
   return token;
 }
 
-export function enchancedFetch(req?: IncomingMessage) {
+export function enchancedFetch(request?: IncomingMessage) {
   return (url: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const isServer = typeof window === "undefined";
-    const csrfToken = isServer ? getServerCookie(req?.headers, "csrftoken") : getCookie("csrftoken");
+    const csrfToken = isServer ? getServerCookie(request?.headers, "csrftoken") : getCookie("csrftoken");
 
     const headers = new Headers(init?.headers);
     if (csrfToken != null) {
@@ -380,10 +380,10 @@ export function enchancedFetch(req?: IncomingMessage) {
 
     // Server side requests do not send cookies, so add them here.
     if (isServer) {
-      if (req == null) {
+      if (request == null) {
         throw new Error("request is required for server-side fetch");
       }
-      if (req?.headers == null) {
+      if (request?.headers == null) {
         throw new Error("request headers must be defined for server-side fetch");
       }
       if (csrfToken == null) {
@@ -391,22 +391,22 @@ export function enchancedFetch(req?: IncomingMessage) {
       }
       headers.append("Cookie", `csrftoken=${csrfToken}`);
       // Django returns 403 if there is no referer. This happens only on Kubernetes.
-      const requestUrl = req.url ?? "";
+      const requestUrl = request.url ?? "";
       // A TLS socket has "encrypted" set to true.
-      const isEncrypted = req.socket != null && "encrypted" in req.socket && req.socket.encrypted === true;
+      const isEncrypted = request.socket != null && "encrypted" in request.socket && request.socket.encrypted === true;
       const requestProtocol = isEncrypted ? "https" : "http";
-      headers.append("Referer", `${getClientOrigin(req.headers, requestProtocol) ?? ""}${requestUrl}`);
+      headers.append("Referer", `${getClientOrigin(request.headers, requestProtocol) ?? ""}${requestUrl}`);
       // Forward the browser values, so backend logs and traces don't show the Node.js fetch defaults
-      const userAgent = req.headers["user-agent"];
+      const userAgent = request.headers["user-agent"];
       if (userAgent != null) {
         headers.set("User-Agent", userAgent);
       }
-      const acceptLanguage = req.headers["accept-language"];
+      const acceptLanguage = request.headers["accept-language"];
       if (acceptLanguage != null) {
         headers.set("Accept-Language", acceptLanguage);
       }
 
-      const sessionCookie = getServerCookie(req?.headers, "sessionid");
+      const sessionCookie = getServerCookie(request?.headers, "sessionid");
       if (sessionCookie != null) {
         headers.append("Cookie", `sessionid=${sessionCookie}`);
       }

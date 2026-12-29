@@ -37,7 +37,7 @@ const ErrorWrapper = styled.div`
   }
 `;
 
-const Img = styled(Image)`
+const StyledImage = styled(Image)`
   object-fit: contain;
   margin: 0 auto;
   width: 80%;
@@ -124,7 +124,7 @@ export function ErrorContainer({
 
   return (
     <ErrorWrapper>
-      <Img
+      <StyledImage
         loading="eager"
         src={
           imgSrc ??

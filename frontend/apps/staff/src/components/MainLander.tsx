@@ -11,7 +11,7 @@ import { HERO_IMAGE_URL } from "@/modules/const";
 import { getAccessibilityTermsUrl } from "@/modules/urls";
 import { KorosHeading, Heading } from "./KorosHeading";
 
-const LargeLoginBtn = styled(Button)`
+const LargeLoginButton = styled(Button)`
   --background-color: var(--color-white);
   --background-color-focus: var(--color-bus-dark);
   --background-color-hover: var(--color-bus-dark);
@@ -54,7 +54,7 @@ export function MainLander(): React.ReactElement {
     <>
       <KorosHeading heroImage={HERO_IMAGE_URL}>
         <Heading>{t("common:applicationName")}</Heading>
-        <LargeLoginBtn
+        <LargeLoginButton
           iconStart={<IconGroup />}
           iconEnd={<IconArrowRight />}
           onClick={() =>
@@ -65,7 +65,7 @@ export function MainLander(): React.ReactElement {
           }
         >
           {t("navigation:login")}
-        </LargeLoginBtn>
+        </LargeLoginButton>
       </KorosHeading>
       <Content>
         <Ingress as="p">{t("mainLander:ingress")}</Ingress>

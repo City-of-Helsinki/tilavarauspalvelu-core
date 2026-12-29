@@ -97,7 +97,7 @@ function createMockReservation({
 }): CanReservationBeChangedProps["reservation"] {
   const start = beginsAt ?? addHours(startOfToday(), 34);
   const end = addHours(start, 1);
-  const resUnit = reservationUnit ?? {
+  const mockReservationUnit = reservationUnit ?? {
     ...createMockReservationUnit({
       reservationsMinDaysBefore,
       reservationEndsAt,
@@ -110,7 +110,7 @@ function createMockReservation({
     totalPrice: price ?? "0",
     beginsAt: start.toISOString(),
     endsAt: end.toISOString(),
-    reservationUnit: resUnit,
+    reservationUnit: mockReservationUnit,
     isHandled,
   };
 }

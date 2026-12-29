@@ -37,7 +37,7 @@ export function ApplicationFormTextInput({
   // getFieldState updates only when formState.errors is read. Reading the errors directly is too hard for nested fields.
   const { errors: _ } = formState;
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`application:validation.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`application:validation.${e}`) : "");
   const state = getFieldState(name);
 
   return (

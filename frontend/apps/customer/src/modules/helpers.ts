@@ -8,12 +8,12 @@ export function getPostLoginUrl(params: Readonly<URLSearchParams> = new Readonly
     return undefined;
   }
   const { origin, pathname, searchParams } = new URL(window.location.href);
-  const p = new URLSearchParams(searchParams);
+  const newSearchParams = new URLSearchParams(searchParams);
   for (const [key, value] of params) {
-    p.append(key, value);
+    newSearchParams.append(key, value);
   }
-  p.set("isPostLogin", "true");
-  return `${origin}${pathname}?${p.toString()}`;
+  newSearchParams.set("isPostLogin", "true");
+  return `${origin}${pathname}?${newSearchParams.toString()}`;
 }
 
 export function isSent(status: Maybe<ApplicationStatusChoice> | undefined): boolean {

@@ -70,9 +70,9 @@ async function handleRequest(req: NextRequest) {
   // The user query checks that the backend is up. If it is not, show the 503 page and not a 500.
   try {
     const data = await fetchUserData(req);
-    const res = NextResponse.next();
-    res.headers.set("x-session-is-valid", String(data?.currentUser?.pk != null));
-    return res;
+    const response = NextResponse.next();
+    response.headers.set("x-session-is-valid", String(data?.currentUser?.pk != null));
+    return response;
   } catch (err) {
     logError(err);
     const rewriteUrl = new URL(`${env.NEXT_PUBLIC_BASE_URL ?? ""}/503`, req.url);

@@ -60,8 +60,8 @@ export function getReservationSeriesSchema(interval: ReservationStartInterval) {
       // Our own email check that also accepts an empty string. The base schema does not work for a series.
       .superRefine((val, ctx) => {
         const emailValidator = z.union([z.email(), z.string().length(0)]).optional();
-        const res = emailValidator.safeParse(val.reserveeEmail);
-        if (!res.success) {
+        const result = emailValidator.safeParse(val.reserveeEmail);
+        if (!result.success) {
           ctx.addIssue({
             code: "custom",
             validation: "email",

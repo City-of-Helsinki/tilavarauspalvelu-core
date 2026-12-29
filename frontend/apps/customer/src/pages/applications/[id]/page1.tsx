@@ -70,8 +70,8 @@ function Page1({
   };
 
   const { applicationRound } = application;
-  const resUnitPkList = applicationRound.reservationUnits?.map((resUnit) => resUnit.unit?.pk);
-  const unitsInApplicationRound = filterNonNullable(uniq(resUnitPkList));
+  const reservationUnitPkList = applicationRound.reservationUnits?.map((r) => r.unit?.pk);
+  const unitsInApplicationRound = filterNonNullable(uniq(reservationUnitPkList));
 
   const options = {
     ...optionsOrig,

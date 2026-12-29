@@ -45,8 +45,8 @@ export function RecurringCard({
       ? getTranslation(reservationUnit.reservationUnitType, "name", lang)
       : undefined;
 
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "small");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "small");
 
   const infoList: CardInfoItem[] = [];
   if (reservationUnitTypeName) {
@@ -108,7 +108,7 @@ export function RecurringCard({
     </ButtonLikeLink>
   );
 
-  return <Card imageSrc={imgSrc} heading={name ?? ""} text={unitName ?? ""} infos={infoList} buttons={buttonList} />;
+  return <Card imageSrc={imageSrc} heading={name ?? ""} text={unitName ?? ""} infos={infoList} buttons={buttonList} />;
 }
 
 export const RECURRING_CARD_FRAGMENT = gql`

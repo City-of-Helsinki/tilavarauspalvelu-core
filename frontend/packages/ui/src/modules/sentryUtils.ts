@@ -87,11 +87,11 @@ export const beforeSendTransaction = <T extends object>(event: T, _hint?: unknow
 
 /** Parses a sample rate and clamps it to the range 0 to 1. A value that does not parse gives 0. */
 export function parseSampleRate(value?: string): number {
-  const n = Number.parseFloat(value ?? "");
-  if (!Number.isFinite(n)) {
+  const sampleRate = Number.parseFloat(value ?? "");
+  if (!Number.isFinite(sampleRate)) {
     return 0;
   }
-  return Math.max(0, Math.min(1, n));
+  return Math.max(0, Math.min(1, sampleRate));
 }
 
 /// Returns true if the request URL has isPostLogin=true.

@@ -241,7 +241,7 @@ function DialogContent({
     }
   }, [formStartTime, trigger, getFieldState]);
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`reservationForm:errors.${e}`) : "");
 
   return (
     <FormProvider {...form}>

@@ -48,8 +48,8 @@ function renderAndSubmit(params: string) {
   mockedSearchParams.mockReturnValue(new URLSearchParams(params));
   const view = render(<SingleSearchForm options={options} isLoading={false} />);
   const user = userEvent.setup();
-  const searchBtn = view.getByRole("button", { name: "searchForm:searchButton" });
-  return { view, submit: () => user.click(searchBtn) };
+  const searchButton = view.getByRole("button", { name: "searchForm:searchButton" });
+  return { view, submit: () => user.click(searchButton) };
 }
 
 beforeEach(() => {

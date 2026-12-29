@@ -70,8 +70,8 @@ function ReservationUnitCard({ reservationUnit, handleAdd, handleRemove, isSelec
     : undefined;
   const unitName = getTranslation(reservationUnit.unit, "name", lang);
 
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "small");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "small");
   const infoList = [
     {
       key: "reservationUnitType",
@@ -108,7 +108,7 @@ function ReservationUnitCard({ reservationUnit, handleAdd, handleRemove, isSelec
     <ImageSizeWrapper>
       <Card
         heading={name ?? ""}
-        imageSrc={imgSrc}
+        imageSrc={imageSrc}
         text={unitName}
         infos={infoList}
         buttons={buttonList}
@@ -122,8 +122,8 @@ type AppRoundNode = Omit<ApplicationReservationUnitListFragment, "reservationUni
 
 export type ReservationUnitModalContentProps = Readonly<{
   applicationRound: AppRoundNode;
-  handleAdd: (ru: Pick<RecurringCardFragment, "pk">) => void;
-  handleRemove: (ru: Pick<RecurringCardFragment, "pk">) => void;
+  handleAdd: (reservationUnit: Pick<RecurringCardFragment, "pk">) => void;
+  handleRemove: (reservationUnit: Pick<RecurringCardFragment, "pk">) => void;
   currentReservationUnits: Array<Pick<RecurringCardFragment, "pk">>;
   options: Pick<OptionsListT, "intendedUses" | "reservationUnitTypes" | "units">;
 }>;

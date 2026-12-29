@@ -18,13 +18,13 @@ if (process.env.NODE_ENV === "development") {
 }
 
 /// The server connects to the backend with TILAVARAUS_API_URL. The browser uses getBrowserApiBaseUrl.
-export function createClient(req?: IncomingMessage): ApolloClient<NormalizedCacheObject> {
+export function createClient(request?: IncomingMessage): ApolloClient<NormalizedCacheObject> {
   const isServer = typeof window === "undefined";
   const uri = buildGraphQLUrl(isServer ? (env.TILAVARAUS_API_URL ?? "") : getBrowserApiBaseUrl());
   const uploadLinkOptions = {
     uri,
     credentials: "include",
-    fetch: enchancedFetch(req),
+    fetch: enchancedFetch(request),
   };
 
   const uploadLink: ApolloLink = createUploadLink(uploadLinkOptions);
@@ -32,7 +32,7 @@ export function createClient(req?: IncomingMessage): ApolloClient<NormalizedCach
   const httpLink = new HttpLink({
     uri,
     credentials: "include",
-    fetch: enchancedFetch(req),
+    fetch: enchancedFetch(request),
   });
 
   return new ApolloClient({

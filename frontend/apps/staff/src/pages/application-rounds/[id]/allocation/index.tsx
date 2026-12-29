@@ -25,7 +25,7 @@ import type {
   ApplicationSectionAllocationsQueryVariables,
 } from "@gql/gql-types";
 import { Error403 } from "@/components/Error403";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { useGetFilterSearchParams, useSession } from "@/hooks";
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 import { Filters } from "@/lib/application-rounds/[id]/allocation/Filters";
@@ -120,14 +120,14 @@ function useQueryVariables(
   };
 }
 
-function mapOrderFilter(val: ApplicationSectionAllocationsQueryVariables["preferredOrder"]): number[] {
-  if (val == null) {
+function mapOrderFilter(value: ApplicationSectionAllocationsQueryVariables["preferredOrder"]): number[] {
+  if (value == null) {
     return [];
   }
-  if (typeof val === "number") {
-    return [val];
+  if (typeof value === "number") {
+    return [value];
   }
-  return val.filter((x): x is number => x != null);
+  return value.filter((x): x is number => x != null);
 }
 
 type ApplicationRoundAllocationProps = Readonly<{
@@ -154,14 +154,14 @@ function ApplicationRoundAllocation({
    * Selection goes with the unit too, and `SelectedSlotsContextProvider` keys its state on the unit for that.
    */
   const setSelectedReservationUnit = (value: number | null) => {
-    const vals = new URLSearchParams(searchParams);
+    const newSearchParams = new URLSearchParams(searchParams);
     if (value == null) {
-      vals.delete("reservationUnit");
+      newSearchParams.delete("reservationUnit");
     } else {
-      vals.set("reservationUnit", value.toString());
+      newSearchParams.set("reservationUnit", value.toString());
     }
-    clearHighlightParams(vals);
-    void setParams(vals);
+    clearHighlightParams(newSearchParams);
+    void setParams(newSearchParams);
   };
 
   const unitFilter = toNumber(searchParams.get("unit"));
@@ -235,20 +235,22 @@ function ApplicationRoundAllocation({
     (allEventsData ?? allEventsPreviousData)?.applicationSections?.edges.map((e) => e?.node)
   );
   if (allEventList.length !== totalCount && totalCount < 100) {
-    const msg = `Total count of application sections "${totalCount}" does not match array length "${allEventList.length}"`;
-    logError(msg, "warning");
+    const message = `Total count of application sections "${totalCount}" does not match array length "${allEventList.length}"`;
+    logError(message, "warning");
   }
   const totalNumberOfEvents = totalCount;
   // The count of the old tab is not shown, because it would read as the count of the new one.
   const isCountOutOfDate = isLoadingNewData || allEventsData == null;
 
-  const appEventsData = data ?? previousData;
+  const applicationSectionData = data ?? previousData;
 
   // The query is not filtered, because allocations on other units must show.
   // So drop the unallocated options that do not match preferredOrder here. The calendar filters more later.
-  const applicationSectionList = filterNonNullable(appEventsData?.applicationSections?.edges.map((e) => e?.node))
+  const applicationSectionList = filterNonNullable(
+    applicationSectionData?.applicationSections?.edges.map((e) => e?.node)
+  )
     .filter((section) => {
-      const opts = section.reservationUnitOptions.filter((r) => {
+      const options = section.reservationUnitOptions.filter((r) => {
         if (r.allocatedTimeSlots.some((ats) => ats.reservationUnitOption.pk === r.pk)) {
           return true;
         }
@@ -262,19 +264,19 @@ function ApplicationRoundAllocation({
         }
         return r.reservationUnit.pk === selectedReservationUnit;
       });
-      return opts.length > 0;
+      return options.length > 0;
     })
     .map((section) => {
       // The query includes locked and rejected options for the left column.
       // They cannot be allocated, so remove them here.
-      const opts = section.reservationUnitOptions.filter((r) => {
+      const options = section.reservationUnitOptions.filter((r) => {
         if (r.reservationUnit.pk !== selectedReservationUnit) {
           return false;
         }
         return !(r.isLocked || r.isRejected);
       });
 
-      if (opts.length === 0) {
+      if (options.length === 0) {
         return {
           ...section,
           suitableTimeRanges: [],
@@ -370,17 +372,20 @@ function useFilteredUnits(applicationRound: ApplicationRoundFilterQueryType | nu
   const canManageApplications = (unit: ApplicationRoundFilterQueryType["reservationUnits"][0]["unit"]) =>
     unit.pk != null && hasUnitPermission(user, UserPermissionChoice.CanManageApplications, unit?.pk);
 
-  const resUnitList = filterNonNullable(applicationRound?.reservationUnits).filter((ru) =>
+  const filteredReservationUnitList = filterNonNullable(applicationRound?.reservationUnits).filter((ru) =>
     canManageApplications(ru.unit)
   );
-  const unitList = uniqBy(filterNonNullable(resUnitList.map((ru) => ru?.unit)), "pk");
+  const unitList = uniqBy(filterNonNullable(filteredReservationUnitList.map((ru) => ru?.unit)), "pk");
 
   const sortedUnitList = sort(
     unitList.filter((x) => canManageApplications(x)),
     (a, b) => a.nameFi?.localeCompare(b.nameFi ?? "") ?? 0
   );
 
-  const reservationUnitList = sort(uniqBy(resUnitList, "pk"), (a, b) => a.nameFi?.localeCompare(b.nameFi ?? "") ?? 0);
+  const reservationUnitList = sort(
+    uniqBy(filteredReservationUnitList, "pk"),
+    (a, b) => a.nameFi?.localeCompare(b.nameFi ?? "") ?? 0
+  );
 
   return [sortedUnitList, reservationUnitList] as const;
 }
@@ -397,10 +402,10 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
   useEffect(() => {
     const setUnitFilter = (value: number) => {
       // This sets two params in one write.
-      const vals = new URLSearchParams(searchParams);
-      vals.set("unit", value.toString());
-      vals.delete("reservationUnit");
-      void setParams(vals);
+      const newSearchParams = new URLSearchParams(searchParams);
+      newSearchParams.set("unit", value.toString());
+      newSearchParams.delete("reservationUnit");
+      void setParams(newSearchParams);
     };
     const unitFilter = toNumber(searchParams.get("unit"));
     if (filteredUnitList.length > 0 && (unitFilter == null || unitFilter < 1)) {
@@ -413,9 +418,9 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
   useEffect(() => {
     const unit = toNumber(searchParams.get("unit"));
     if (unit != null && !filteredUnitList.some((u) => u.pk === unit)) {
-      const p = new URLSearchParams(searchParams);
-      p.delete("unit");
-      void setParams(p);
+      const newSearchParams = new URLSearchParams(searchParams);
+      newSearchParams.delete("unit");
+      void setParams(newSearchParams);
     }
   }, [filteredUnitList, searchParams, setParams]);
 
@@ -425,7 +430,7 @@ export default function ApplicationRoundRouted(props: ApplicationRoundRoutedProp
 
   return (
     <>
-      <LinkPrev />
+      <LinkPrevious />
       <ApplicationRoundAllocation
         applicationRound={applicationRound}
         units={filteredUnitList}

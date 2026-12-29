@@ -81,8 +81,8 @@ describe("DayNavigation", () => {
     mockUseSetSearchParams.mockReturnValue(mockSetParams);
 
     render(<DayNavigation name="date" />);
-    const prevButton = screen.getByRole("button", { name: /prev/i });
-    await user.click(prevButton);
+    const previousButton = screen.getByRole("button", { name: /prev/i });
+    await user.click(previousButton);
 
     expect(mockSetParams).toHaveBeenCalled();
   });

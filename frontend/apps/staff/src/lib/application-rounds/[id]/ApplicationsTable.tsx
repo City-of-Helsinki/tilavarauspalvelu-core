@@ -13,8 +13,8 @@ import { getApplicationUrl } from "@/modules/urls";
 import { ExternalTableLink } from "@/styled";
 import { calculateAppliedReservationTime, formatAppliedReservationTime } from "./utils";
 
-const unitsTruncateLen = 23;
-const applicantTruncateLen = 20;
+const unitsTruncateLength = 23;
+const applicantTruncateLength = 20;
 
 type UnitType = {
   pk: number;
@@ -34,7 +34,7 @@ type ApplicationView = {
 
 export const SORT_KEYS = ["pk", "applicant", "applicantType", "preferredUnitNameFi", "application_status"];
 
-const getColConfig = (t: TFunction) =>
+const getColumnConfig = (t: TFunction) =>
   [
     {
       headerTKey: "application:headings.id",
@@ -46,7 +46,7 @@ const getColConfig = (t: TFunction) =>
       key: "applicant",
       transform: ({ applicantName, pk }: ApplicationView) => (
         <ExternalTableLink href={getApplicationUrl(pk)}>
-          {truncate(applicantName ?? "-", applicantTruncateLen)}
+          {truncate(applicantName ?? "-", applicantTruncateLength)}
           <IconLinkExternal size={IconSize.ExtraSmall} aria-hidden="true" />
         </ExternalTableLink>
       ),
@@ -68,7 +68,7 @@ const getColConfig = (t: TFunction) =>
                 .filter((_, i) => i < 2)
                 .map((u) => u.name)
                 .join(", "),
-              unitsTruncateLen
+              unitsTruncateLength
             )}
           </span>
         );
@@ -93,8 +93,8 @@ const getColConfig = (t: TFunction) =>
     isSortable: SORT_KEYS.includes(key) ?? undefined,
   }));
 
-function appMapper(app: ApplicationsTableElementFragment, t: TFunction): ApplicationView {
-  const applicationSectionList = (app.applicationSections ?? [])
+function applicationMapper(application: ApplicationsTableElementFragment, t: TFunction): ApplicationView {
+  const applicationSectionList = (application.applicationSections ?? [])
     .flatMap((ae) => ae?.reservationUnitOptions)
     .flatMap((eru) => ({
       ...eru?.reservationUnit?.unit,
@@ -104,14 +104,16 @@ function appMapper(app: ApplicationsTableElementFragment, t: TFunction): Applica
     .map(({ pk, nameFi }) => ({ pk, name: nameFi }))
     .filter((u): u is UnitType => u.pk != null && u.name != null);
 
-  const name = app.applicationSections?.find(() => true)?.name || "-";
-  const firstSection = app.applicationSections?.find(() => true);
+  const name = application.applicationSections?.find(() => true)?.name || "-";
+  const firstSection = application.applicationSections?.find(() => true);
   const sectionPk = firstSection?.pk ?? 0;
-  const status = app.status;
-  const applicantName = getApplicantName(app);
-  const applicantType = translateReserveeType(t, app.applicantType, app.organisationIdentifier) || "-";
+  const status = application.status;
+  const applicantName = getApplicantName(application);
+  const applicantType = translateReserveeType(t, application.applicantType, application.organisationIdentifier) || "-";
 
-  const time = filterNonNullable(app.applicationSections?.map((ae) => calculateAppliedReservationTime(ae))).reduce<{
+  const time = filterNonNullable(
+    application.applicationSections?.map((ae) => calculateAppliedReservationTime(ae))
+  ).reduce<{
     count: number;
     hours: number;
   }>(
@@ -124,8 +126,8 @@ function appMapper(app: ApplicationsTableElementFragment, t: TFunction): Applica
   const applicationCount = formatAppliedReservationTime(time);
 
   return {
-    key: `${app.pk}-${sectionPk || "-"} `,
-    pk: app.pk ?? 0,
+    key: `${application.pk}-${sectionPk || "-"} `,
+    pk: application.pk ?? 0,
     sectionPk,
     applicantName,
     applicantType,
@@ -151,8 +153,8 @@ export function ApplicationsTable({
 }: ApplicationsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const colList = memoize(() => getColConfig(t))();
-  const rowList = applicationList.map((app) => appMapper(app, t));
+  const columnList = memoize(() => getColumnConfig(t))();
+  const rowList = applicationList.map((app) => applicationMapper(app, t));
 
   if (rowList.length === 0) {
     const name = t("application:emptyFilterPageName");
@@ -167,7 +169,7 @@ export function ApplicationsTable({
       indexKey="pk"
       isLoading={isLoading}
       rows={rowList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

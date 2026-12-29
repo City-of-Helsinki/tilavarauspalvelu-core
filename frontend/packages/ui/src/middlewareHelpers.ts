@@ -150,16 +150,16 @@ export async function gqlQueryFetch(req: NextRequest, query: GqlQuery, apiUrl: s
   const body: string = JSON.stringify(query);
 
   try {
-    const res = await fetch(buildGraphQLUrl(apiUrl), {
+    const response = await fetch(buildGraphQLUrl(apiUrl), {
       method: "POST",
       headers: newHeaders,
       body,
     });
 
-    const data: unknown = await res.json();
+    const data: unknown = await response.json();
 
-    if (!res.ok) {
-      const { status, statusText } = res;
+    if (!response.ok) {
+      const { status, statusText } = response;
       throw new GraphQLFetchError(status, statusText, query, data);
     }
     return data;

@@ -31,8 +31,8 @@ export function FormErrorSummary<T extends FieldValues>({
   const summaryRef = useRef<HTMLDivElement>(null);
 
   const keyList: string[] = [];
-  for (const err in errors) {
-    keyList.push(err);
+  for (const error in errors) {
+    keyList.push(error);
   }
 
   useEffect(() => {

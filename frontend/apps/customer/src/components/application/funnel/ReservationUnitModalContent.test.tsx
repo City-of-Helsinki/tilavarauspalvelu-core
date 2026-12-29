@@ -151,8 +151,8 @@ describe("Modal search", () => {
 
 describe("modal card actions", () => {
   test.for(Array.from({ length: 10 }).map((_, i) => i))("should add correct %s reservation units", async (index) => {
-    const addCb = vi.fn();
-    const view = customRender({ handleAdd: addCb });
+    const addCallback = vi.fn();
+    const view = customRender({ handleAdd: addCallback });
     await isReady(view);
     const user = userEvent.setup();
 
@@ -169,8 +169,8 @@ describe("modal card actions", () => {
       throw new Error("No select found");
     }
     await user.click(select);
-    expect(addCb).toHaveBeenCalledTimes(1);
-    expect(addCb).toHaveBeenLastCalledWith({
+    expect(addCallback).toHaveBeenCalledTimes(1);
+    expect(addCallback).toHaveBeenLastCalledWith({
       pk: index + 1,
     });
     // button value is not changed since it is not a controlled component
@@ -187,11 +187,11 @@ describe("modal card actions", () => {
   });
 
   test.for(Array.from({ length: 10 }).map((_, i) => i))("should remove selected %s reservation unit", async (index) => {
-    const addCb = vi.fn();
-    const removeCb = vi.fn();
+    const addCallback = vi.fn();
+    const removeCallback = vi.fn();
     const view = customRender({
-      handleAdd: addCb,
-      handleRemove: removeCb,
+      handleAdd: addCallback,
+      handleRemove: removeCallback,
       // Select all, and expect only the clicked one to be removed
       currentReservationUnits: Array.from({ length: 10 })
         .map((_, i) => i + 1)
@@ -218,21 +218,21 @@ describe("modal card actions", () => {
       throw new Error("No select found");
     }
     await user.click(select);
-    expect(removeCb).toHaveBeenCalledTimes(1);
-    expect(removeCb).toHaveBeenLastCalledWith({
+    expect(removeCallback).toHaveBeenCalledTimes(1);
+    expect(removeCallback).toHaveBeenLastCalledWith({
       pk: index + 1,
     });
-    expect(addCb).toHaveBeenCalledTimes(0);
+    expect(addCallback).toHaveBeenCalledTimes(0);
   });
 });
 
 // Client side query will return loading on first render
 // submit button in this case works as a proxy for the query loading state
 async function isReady(view: ReturnType<typeof customRender>): Promise<HTMLElement> {
-  const submitBtn = view.getByRole("button", {
+  const submitButton = view.getByRole("button", {
     name: "searchForm:searchButton",
   });
-  expect(submitBtn).toBeInTheDocument();
-  await waitFor(() => expect(submitBtn).not.toBeDisabled());
-  return submitBtn;
+  expect(submitButton).toBeInTheDocument();
+  await waitFor(() => expect(submitButton).not.toBeDisabled());
+  return submitButton;
 }

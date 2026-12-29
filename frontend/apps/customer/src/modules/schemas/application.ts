@@ -106,12 +106,12 @@ const ApplicationSectionPage2BaseSchema = z.object({
  */
 function checkSuitableTimes(
   section: z.infer<typeof ApplicationSectionPage2BaseSchema>,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   path: ReadonlyArray<string | number>,
   openingHourList: ReservableTimeSlots | undefined
 ): void {
   const addIssue = (message: string) =>
-    ctx.addIssue({ code: "custom", path: [...path, "suitableTimeRanges"], message });
+    context.addIssue({ code: "custom", path: [...path, "suitableTimeRanges"], message });
 
   if (openingHourList != null && !isInsideOpeningHours(section.suitableTimeRanges, openingHourList)) {
     addIssue(OUTSIDE_OPENING_HOURS_ERROR);
@@ -219,11 +219,11 @@ function checkApplicationRoundDates(
     begin: Date;
     end: Date;
   },
-  val: ApplicationSectionPage1FormValues,
+  value: ApplicationSectionPage1FormValues,
   pathRoot: ReadonlyArray<string | number>,
-  ctx: z.RefinementCtx
+  context: z.RefinementCtx
 ) {
-  const { begin, end } = val;
+  const { begin, end } = value;
   if (begin == null || end == null) {
     return;
   }
@@ -236,7 +236,7 @@ function checkApplicationRoundDates(
       pathRoot,
       part: "begin",
       range: { begin: round.begin, end: round.end },
-      ctx,
+      ctx: context,
     });
   }
 
@@ -246,7 +246,7 @@ function checkApplicationRoundDates(
       pathRoot,
       part: "end",
       range: { begin: round.begin, end: round.end },
-      ctx,
+      ctx: context,
     });
   }
 }
@@ -266,16 +266,16 @@ function getPriceOptionError(
   return null;
 }
 
-function checkSportsData(section: ApplicationSectionPage1FormValues, index: number, ctx: z.RefinementCtx): void {
+function checkSportsData(section: ApplicationSectionPage1FormValues, index: number, context: z.RefinementCtx): void {
   if (section.sport === 0) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: ["applicationSections", index, "sport"],
       message: "Required",
     });
   }
   if (section.sport === SPORT_OTHER_OPTION_VALUE && section.sportOther.trim() === "") {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: ["applicationSections", index, "sportOther"],
       message: "Required",

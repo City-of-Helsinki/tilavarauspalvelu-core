@@ -29,8 +29,8 @@ export function useStaffReservationMutation({ reservation, onSuccess }: UseStaff
   const [recurringMutation] = useUpdateReservationSeriesMutation();
 
   const handleSuccess = ({ isRecurring }: Readonly<{ isRecurring: boolean }>) => {
-    const trKey = `reservation:EditPage.${isRecurring ? "saveSuccessRecurring" : "saveSuccess"}`;
-    successToast({ text: t(trKey) });
+    const translationKey = `reservation:EditPage.${isRecurring ? "saveSuccessRecurring" : "saveSuccess"}`;
+    successToast({ text: t(translationKey) });
     onSuccess();
   };
 
@@ -53,14 +53,14 @@ export function useStaffReservationMutation({ reservation, onSuccess }: UseStaff
           ageGroup: rest.ageGroup,
           reservationDetails,
         };
-        const res = await recurringMutation({
+        const result = await recurringMutation({
           variables: {
             input,
           },
         });
 
-        if (res.errors != null && res.errors.length > 0) {
-          throw new ApolloError({ graphQLErrors: res.errors });
+        if (result.errors != null && result.errors.length > 0) {
+          throw new ApolloError({ graphQLErrors: result.errors });
         }
         handleSuccess({ isRecurring: true });
       } else {

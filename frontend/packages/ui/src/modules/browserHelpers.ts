@@ -87,17 +87,20 @@ export function initialiseLogWrite() {
     globalThis.ROARR = globalThis.ROARR ?? {};
     // @ts-expect-error -- ROARR is not in the globalThis type
     globalThis.ROARR.write = (message: string) => {
-      const res = LogMessageSchema.safeParse(JSON.parse(message));
-      if (res.success) {
-        const { message: msg, context } = res.data;
+      const result = LogMessageSchema.safeParse(JSON.parse(message));
+      if (result.success) {
+        const { message: msg, context } = result.data;
         const { logLevel, query, variables, type, operationName: _, ...rest } = context;
         const css = getCSSPerLogLevel(logLevel);
         const hasContext = !isEmpty(rest);
-        const ctxStr = hasContext ? `\nwith context: ${JSON.stringify(rest)}` : "";
-        const queryStr = query != null ? `\n${query}` : "";
-        const variablesStr = variables != null ? `\nwith variables: ${variables}` : "";
+        const contextString = hasContext ? `\nwith context: ${JSON.stringify(rest)}` : "";
+        const queryString = query != null ? `\n${query}` : "";
+        const variablesString = variables != null ? `\nwith variables: ${variables}` : "";
         // oxlint-disable-next-line no-console
-        console.log(`%c${formatLogLevel(logLevel)}: ${type ?? ""} ${msg}${queryStr}${variablesStr}${ctxStr}`, css);
+        console.log(
+          `%c${formatLogLevel(logLevel)}: ${type ?? ""} ${msg}${queryString}${variablesString}${contextString}`,
+          css
+        );
       }
     };
   }

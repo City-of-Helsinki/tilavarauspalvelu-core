@@ -14,18 +14,18 @@ export type ReadonlyDeep<T> = {
 };
 
 export function filterNonNullable<T>(
-  arr: Maybe<Readonly<Array<Maybe<T | undefined>>>> | undefined
+  list: Maybe<Readonly<Array<Maybe<T | undefined>>>> | undefined
 ): Array<NonNullable<T>> {
-  return arr?.filter((n): n is NonNullable<T> => n != null) ?? [];
+  return list?.filter((n): n is NonNullable<T> => n != null) ?? [];
 }
 
 type SortFunc<T> = (a: T, b: T) => number;
-export function sort<T>(arr: Readonly<T[]>, func: SortFunc<T>): T[] {
-  return [...arr].sort((a, b) => func(a, b));
+export function sort<T>(list: Readonly<T[]>, compare: SortFunc<T>): T[] {
+  return [...list].sort((a, b) => compare(a, b));
 }
 
-export function capitalize<T extends string>(s: T): Capitalize<T> {
-  return (s.charAt(0).toUpperCase() + s.slice(1)) as Capitalize<T>;
+export function capitalize<T extends string>(value: T): Capitalize<T> {
+  return (value.charAt(0).toUpperCase() + value.slice(1)) as Capitalize<T>;
 }
 
 /// True if the number has at most the given number of decimals, for example a price in euros and cents
@@ -43,20 +43,20 @@ export function toNumber(filter: Maybe<string> | undefined): number | null {
   if (filter.trim() === "") {
     return null;
   }
-  const n = Number(filter);
-  if (Number.isNaN(n)) {
+  const filterNumber = Number(filter);
+  if (Number.isNaN(filterNumber)) {
     return null;
   }
-  return n;
+  return filterNumber;
 }
 
 /// Same as toNumber, but rounds down to an integer.
 export function toInteger(filter: Maybe<string> | undefined): number | null {
-  const val = toNumber(filter);
-  if (val == null) {
+  const value = toNumber(filter);
+  if (value == null) {
     return null;
   }
-  return Math.floor(val);
+  return Math.floor(value);
 }
 
 export function pick<T, K extends keyof T>(reservation: T, keyList: ReadonlyArray<K>): Pick<T, K> {
@@ -86,30 +86,30 @@ export function getLocalizationLang(code?: string): LocalizationLanguages {
 
 export const isBrowser = typeof window !== "undefined";
 
-function base64encode(str: string) {
+function base64encode(string: string) {
   if (isBrowser) {
-    return window.btoa(str);
+    return window.btoa(string);
   }
-  return Buffer.from(str, "binary").toString("base64");
+  return Buffer.from(string, "binary").toString("base64");
 }
 
 export function createNodeId(type: string, pk: number): string {
   return base64encode(`${type}:${pk}`);
 }
 
-export async function hash(val: string): Promise<string> {
+export async function hash(value: string): Promise<string> {
   if (!isBrowser) {
     throw new Error("hash is only available in the browser");
   }
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
+  const hashBuffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   const hexList = [],
-    view = new DataView(h);
+    view = new DataView(hashBuffer);
   for (let i = 0; i < view.byteLength; i += 4) hexList.push(`00000000${view.getUint32(i).toString(16)}`.slice(-8));
   return hexList.join("");
 }
 
-export function truncate(val: string, maxLen: number): string {
-  return val.length > maxLen ? `${val.slice(0, maxLen - 1)}…` : val;
+export function truncate(value: string, maxLength: number): string {
+  return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
 }
 
 /// Always returns an image source. It falls back to the full image, and then to a static pixel.
@@ -140,8 +140,8 @@ function getImageSourceWithoutDefault(
   }
 }
 
-export function getMainImage(ru?: { images: Readonly<ImageFragment[]> }): ImageFragment | null {
-  return ru?.images.find((img) => img.imageType === ReservationUnitImageType.Main) ?? null;
+export function getMainImage(reservationUnit?: { images: Readonly<ImageFragment[]> }): ImageFragment | null {
+  return reservationUnit?.images.find((img) => img.imageType === ReservationUnitImageType.Main) ?? null;
 }
 
 function pickMaybeDay(
@@ -182,10 +182,10 @@ export function formatApiTimeInterval({
   if (!beginTime || !endTime) {
     return "";
   }
-  const btime = minutesToHoursString(timeToMinutes(beginTime), { trailingMinutes });
-  const endTimeMins = timeToMinutes(endTime);
-  const etime = minutesToHoursString(endTimeMins === 0 ? 24 * 60 : endTimeMins, { trailingMinutes });
-  return `${btime}–${etime}`;
+  const beginTimeString = minutesToHoursString(timeToMinutes(beginTime), { trailingMinutes });
+  const endTimeMinutes = timeToMinutes(endTime);
+  const endTimeString = minutesToHoursString(endTimeMinutes === 0 ? 24 * 60 : endTimeMinutes, { trailingMinutes });
+  return `${beginTimeString}–${endTimeString}`;
 }
 
 export function formatDayTimes(
@@ -259,11 +259,11 @@ export function mapParamToInteger(param: string[], min?: number): number[] {
   return min != null ? numberList.filter((n) => n >= min) : numberList;
 }
 
-export function filterEmpty<S, T extends S[] | string>(val: T | null | undefined): T | null {
-  if (val == null || val.length === 0) {
+export function filterEmpty<S, T extends S[] | string>(value: T | null | undefined): T | null {
+  if (value == null || value.length === 0) {
     return null;
   }
-  return val;
+  return value;
 }
 
 export function filterEmptyArray<T>(param: T[]): T[] | undefined {
@@ -280,8 +280,8 @@ function getTranslationFallback<K extends PossibleKeys, T extends string | null>
   dict: RecordWithTranslation<K, T>,
   key: K
 ): string {
-  const val = dict[`${key}Fi`];
-  return cleanTranslatedValue(val, key);
+  const value = dict[`${key}Fi`];
+  return cleanTranslatedValue(value, key);
 }
 
 function cleanTranslatedValue<K extends PossibleKeys, T extends string | null>(
@@ -332,8 +332,8 @@ export function stripHtml(html: string): string {
     );
   }
 
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  return formatWhitespace(doc.body.textContent) || "";
+  const parsedDocument = new DOMParser().parseFromString(html, "text/html");
+  return formatWhitespace(parsedDocument.body.textContent) || "";
 }
 
 export const sanitizeConfig = {

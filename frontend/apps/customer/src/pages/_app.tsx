@@ -30,11 +30,11 @@ function hasUserAcceptedStatistics(): boolean {
   const cookies = document.cookie.split(";").map((cookie) => cookie.trim());
   const consentCookie = cookies.find((cookie) => cookie.startsWith("varaamo-cookie-consents="));
   if (consentCookie) {
-    const val = consentCookie.split("=")[1];
-    if (val == null) {
+    const value = consentCookie.split("=")[1];
+    if (value == null) {
       return false;
     }
-    const des = decodeURIComponent(val);
+    const des = decodeURIComponent(value);
     const parsed = JSON.parse(des);
     if (parsed) {
       return parsed.groups[ANALYTICS_COOKIE_GROUP_NAME] != null;
@@ -115,15 +115,15 @@ type AppOwnProps = {
   envConfig: CustomerEnvConfig;
 };
 MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppInitialProps> => {
-  const ctx = await App.getInitialProps(context);
+  const initialProps = await App.getInitialProps(context);
   // Next.js runs this in the browser on client navigation to a page without getServerSideProps.
   // Server env is empty in the browser, so reuse the env of the first server render.
   if (isBrowser) {
-    return { ...ctx, envConfig: window.__NEXT_DATA__.props.envConfig };
+    return { ...initialProps, envConfig: window.__NEXT_DATA__.props.envConfig };
   }
   const commonProps = getCommonServerSideProps();
   triggerServerError({ enabled: commonProps.isErrorTriggerEnabled, ctx: context.ctx });
-  return { ...ctx, envConfig: commonProps };
+  return { ...initialProps, envConfig: commonProps };
 };
 
 // The inferred type is wrong, so cast to FC.

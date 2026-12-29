@@ -155,7 +155,7 @@ type RichTextInputProps = Readonly<
     label?: string;
     value: string;
     id: string;
-    onChange: (v: string) => void;
+    onChange: (value: string) => void;
     errorText?: string;
     tooltipText?: string;
     helperText?: string;
@@ -201,6 +201,6 @@ export function RichTextInput({
   );
 }
 
-function removeLineFeeds(str: string): string {
-  return str.replaceAll(/\n|\r/g, "");
+function removeLineFeeds(string: string): string {
+  return string.replaceAll(/\n|\r/g, "");
 }

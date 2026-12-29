@@ -207,9 +207,11 @@ export function ReservationFormReserveeSection({
 
   const reserveeType = watch("reserveeType");
 
-  const reserveeTypeErrorTr = errors.reserveeType?.message ? `forms:${errors.reserveeType.message}` : undefined;
-  const reserveeTypeError = reserveeTypeErrorTr
-    ? t(reserveeTypeErrorTr, { fieldName: t("reservationApplication:reserveeType") })
+  const reserveeTypeErrorTranslation = errors.reserveeType?.message
+    ? `forms:${errors.reserveeType.message}`
+    : undefined;
+  const reserveeTypeError = reserveeTypeErrorTranslation
+    ? t(reserveeTypeErrorTranslation, { fieldName: t("reservationApplication:reserveeType") })
     : undefined;
 
   const createLabel = (field: keyof ReservationFormValueT): string => {

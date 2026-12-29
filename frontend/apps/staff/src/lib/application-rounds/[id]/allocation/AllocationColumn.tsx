@@ -53,7 +53,7 @@ const Wrapper = styled.div`
   max-width: 300px;
 `;
 
-const CloseBtn = styled.button`
+const CloseButton = styled.button`
   background-color: transparent;
   border: none;
   position: absolute;
@@ -296,9 +296,9 @@ export function AllocationColumn({
 
   return (
     <Wrapper>
-      <CloseBtn type="button" aria-label={t("allocation:form.clearSelection")} onClick={() => setSelection(null)}>
+      <CloseButton type="button" aria-label={t("allocation:form.clearSelection")} onClick={() => setSelection(null)}>
         <IconCross aria-hidden />
-      </CloseBtn>
+      </CloseButton>
       {/* The heading of the column. The cards under it have h3 titles. */}
       <TimeLabel>
         <HiddenText>

@@ -160,7 +160,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
     setLocalError(null);
   }, [startDate, endDate, repeatOnDayList, repeatPattern]);
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`reservationForm:errors.${e}`) : "");
 
   const newReservationList = useMultipleReservation({
     values,
@@ -213,9 +213,9 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
 
       await router.push(getReservationSeriesUrl(unitPk, recurringPk, "completed"));
     } catch (err) {
-      const errList = getSeriesOverlapErrors(err);
-      if (errList.length > 0) {
-        const overlapList = errList.flatMap((x) => x.overlapping);
+      const errorList = getSeriesOverlapErrors(err);
+      if (errorList.length > 0) {
+        const overlapList = errorList.flatMap((x) => x.overlapping);
         const count = overlapList.length;
         setLocalError(t("myUnits:ReservationSeriesForm.newOverlapError", { count }));
         document.querySelector("#create-recurring__reservations-list")?.scrollIntoView();

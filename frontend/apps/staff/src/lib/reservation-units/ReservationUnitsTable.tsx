@@ -27,7 +27,7 @@ type ReservationUnitsTableProps = Readonly<{
   setSelectedRows: Dispatch<SetStateAction<SelectedRow[]>>;
 }>;
 
-const getColConfig = (t: TFunction) => [
+const getColumnConfig = (t: TFunction) => [
   {
     headerName: "Select checkbox heading - not rendered",
     key: "pk",
@@ -44,7 +44,7 @@ const getColConfig = (t: TFunction) => [
     headerName: t("reservationUnit:headings.unitName"),
     key: "unitNameFi",
     isSortable: true,
-    transform: (resUnit: ReservationUnitTableElementFragment) => resUnit.unit?.nameFi ?? "-",
+    transform: (r: ReservationUnitTableElementFragment) => r.unit?.nameFi ?? "-",
   },
   {
     headerName: t("reservationUnit:headings.reservationUnitType"),
@@ -100,7 +100,7 @@ export function ReservationUnitsTable({
 }: ReservationUnitsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const colList = getColConfig(t);
+  const columnList = getColumnConfig(t);
 
   if (reservationUnitList.length === 0) {
     const name = t("reservationUnit:emptyFilterPageName");
@@ -112,7 +112,7 @@ export function ReservationUnitsTable({
       indexKey="pk"
       renderIndexCol={false}
       rows={reservationUnitList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}
       isLoading={isLoading}

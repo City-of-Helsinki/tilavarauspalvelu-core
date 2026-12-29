@@ -30,8 +30,8 @@ const StyledCheckBox = styled(Checkbox)`
 `;
 
 function mapQueryToForm(params: ReadonlyURLSearchParams): SingleSearchFormValues {
-  const dur = toNumber(params.get("duration"));
-  const duration = dur != null && dur > 0 ? dur : null;
+  const durationParam = toNumber(params.get("duration"));
+  const duration = durationParam != null && durationParam > 0 ? durationParam : null;
   const showOnlyReservable = ignoreMaybeArray(params.getAll("showOnlyReservable")) !== "false";
   return {
     intendedUses: mapParamToInteger(params.getAll("intendedUses"), 1),
@@ -74,7 +74,7 @@ type SingleSearchFormProps = Readonly<{
 }>;
 
 // The option value can be a number or a string.
-const compFn = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
+const compareFunction = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
 
 export function SingleSearchForm({
   options: {
@@ -127,17 +127,17 @@ export function SingleSearchForm({
   const translateTag = (key: string, value: string): string | undefined => {
     switch (key) {
       case "units":
-        return unitList.find((n) => compFn(n, value))?.label;
+        return unitList.find((n) => compareFunction(n, value))?.label;
       case "reservationUnitTypes":
-        return reservationUnitTypeList.find((n) => compFn(n, value))?.label;
+        return reservationUnitTypeList.find((n) => compareFunction(n, value))?.label;
       case "intendedUses":
-        return intendedUseList.find((n) => compFn(n, value))?.label;
+        return intendedUseList.find((n) => compareFunction(n, value))?.label;
       case "equipments":
-        return equipmentList.find((n) => compFn(n, value))?.label;
+        return equipmentList.find((n) => compareFunction(n, value))?.label;
       case "duration":
-        return durationOptionList.find((n) => compFn(n, value))?.label;
+        return durationOptionList.find((n) => compareFunction(n, value))?.label;
       case "accessTypes":
-        return accessTypeOptionList.find((n) => compFn(n, value))?.label;
+        return accessTypeOptionList.find((n) => compareFunction(n, value))?.label;
       case "startDate":
       case "endDate":
       case "timeBegin":

@@ -36,7 +36,7 @@ export function SpecializedRadioGroup({
   const groupLabel = !noLabel ? t(`reservationUnitEditor:label.${name}`) : undefined;
   const tooltip = !noTooltip ? t(`reservationUnitEditor:tooltip.${name}`) : undefined;
 
-  const opts = options.map((opt) => {
+  const optionList = options.map((opt) => {
     const prefix = `reservationUnitEditor:label.options.${name}`;
     const label = typeof opt === "string" ? `${prefix}.${opt}` : opt.label;
     const value = typeof opt === "string" ? opt : opt.value;
@@ -58,7 +58,7 @@ export function SpecializedRadioGroup({
       required={required}
       direction={correctDirection}
       error={getTranslatedError(t, error?.message)}
-      options={opts}
+      options={optionList}
       noTranslation={noTranslation}
     />
   );

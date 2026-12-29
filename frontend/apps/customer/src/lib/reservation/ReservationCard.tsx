@@ -52,8 +52,8 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
 
   const normalizedOrderStatus = getNormalizedReservationOrderStatus(reservation);
 
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "medium");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "medium");
   const tagList = [];
   if (normalizedOrderStatus != null)
     tagList.push(
@@ -123,7 +123,7 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
       headingLevel={2}
       text={timeString}
       textTestId="reservation-card__time"
-      imageSrc={imgSrc}
+      imageSrc={imageSrc}
       link={link}
       testId="reservation-card__container"
       tags={tagList}

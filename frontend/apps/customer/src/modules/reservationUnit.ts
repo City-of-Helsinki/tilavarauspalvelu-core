@@ -72,14 +72,14 @@ export function getEquipmentCategories(
   return uniq(categoryList);
 }
 
-function equipmentFilterFunc(n: EquipmentFieldsFragment, category: string): boolean {
-  if (n.category.nameFi == null) {
+function equipmentFilterFunction(equipment: EquipmentFieldsFragment, category: string): boolean {
+  if (equipment.category.nameFi == null) {
     return false;
   }
-  if (n.category.nameFi === category) {
+  if (equipment.category.nameFi === category) {
     return true;
   }
-  return category === "Muu" && !equipmentCategoryOrder.some((order) => order === n.category.nameFi);
+  return category === "Muu" && !equipmentCategoryOrder.some((order) => order === equipment.category.nameFi);
 }
 
 // Sorts by the Finnish name in each category, in all languages.
@@ -95,7 +95,7 @@ export function getEquipmentList(
 
   const sortedEquipment = categoryList.flatMap((category) =>
     equipmentList
-      .filter((n) => equipmentFilterFunc(n, category))
+      .filter((n) => equipmentFilterFunction(n, category))
       .sort((a, b) => (a.nameFi && b.nameFi ? a.nameFi.localeCompare(b.nameFi) : 0))
   );
 
@@ -136,9 +136,9 @@ export function getDayIntervals(
     if (i + iMins > endMins + 1) {
       break;
     }
-    const m = i % 60;
-    const h = (i - m) / 60;
-    intervalList.push({ h, m });
+    const minutes = i % 60;
+    const hours = (i - minutes) / 60;
+    intervalList.push({ h: hours, m: minutes });
   }
   return intervalList;
 }
@@ -172,7 +172,7 @@ export function getPossibleTimesForDay({
     const begin = isSameDay(startDate, date) ? startDate : set(date, { hours: 0, minutes: 0 });
     const end = isSameDay(endDate, date) ? endDate : set(date, { hours: 23, minutes: 59 });
 
-    const s: { h: number; m: number } = {
+    const start: { h: number; m: number } = {
       h: getHours(begin),
       m: getMinutes(begin),
     };
@@ -180,7 +180,7 @@ export function getPossibleTimesForDay({
       h: getHours(end),
       m: getMinutes(end),
     };
-    const intervalList = getDayIntervals(s, e, interval);
+    const intervalList = getDayIntervals(start, e, interval);
     allTimeList.push(...intervalList);
   }
 
@@ -346,9 +346,9 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
 
   // Find the first possible day
   let openTimeList = reservableTimeMap.get(dateToKey(minDay)) ?? [];
-  const it = reservableTimeMap.entries();
+  const iterator = reservableTimeMap.entries();
   while (openTimeList.length === 0) {
-    const result = it.next();
+    const result = iterator.next();
     if (result.done) {
       return null;
     }
@@ -465,13 +465,13 @@ function getNotReservableReason(reservationUnit: NotReservableFieldsFragmentNarr
   ) {
     return "reservationUnit is not reservable";
   }
-  const resBegins = reservationBeginsAt ? new Date(reservationBeginsAt) : null;
+  const reservationBegins = reservationBeginsAt ? new Date(reservationBeginsAt) : null;
   const hasReservableTimes = (reservableTimeSpanList?.length ?? 0) > 0;
   if (!hasReservableTimes) {
     return "reservationUnit has no reservable times";
   }
   // No reservationBeginsAt means no limit.
-  if (resBegins != null && resBegins > new Date()) {
+  if (reservationBegins != null && reservationBegins > new Date()) {
     return "reservationUnit reservation begins in future";
   }
   if (!minReservationDuration || !maxReservationDuration) {

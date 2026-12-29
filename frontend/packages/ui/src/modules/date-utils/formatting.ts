@@ -107,11 +107,11 @@ export function formatDateTime(
   ).trim();
 }
 
-/** The date, the time range and the weekday of a reservation. isModified is true if the time is not the same as in orig. */
+/** The date, the time range and the weekday of a reservation. isModified is true if the time is not the same as in originalTime. */
 export function applicationReservationDateTime({
   t,
   reservation,
-  orig,
+  originalTime,
   trailingMinutes = true,
 }: {
   t: TFunction;
@@ -119,7 +119,7 @@ export function applicationReservationDateTime({
     beginsAt: string;
     endsAt: string;
   };
-  orig?: {
+  originalTime?: {
     beginTime: string;
     endTime: string;
   };
@@ -129,12 +129,13 @@ export function applicationReservationDateTime({
   const end = new Date(reservation.endsAt);
   const dayOfWeek = t(`common:weekDayLong.${start.getDay()}`);
 
-  const originalBeginMins = orig != null ? timeToMinutes(orig.beginTime) : -1;
-  const originalEndMins = orig != null ? timeToMinutes(orig.endTime) : -1;
-  const beginMins = dateToMinutes(start) ?? 0;
-  const endMins = dateToMinutes(end) ?? 0;
-  const isModified = orig != null && (originalBeginMins !== beginMins || originalEndMins !== endMins);
-  const time = formatTimeRange(beginMins, endMins, { trailingMinutes });
+  const originalBeginMinutes = originalTime != null ? timeToMinutes(originalTime.beginTime) : -1;
+  const originalEndMinutes = originalTime != null ? timeToMinutes(originalTime.endTime) : -1;
+  const beginMinutes = dateToMinutes(start) ?? 0;
+  const endMinutes = dateToMinutes(end) ?? 0;
+  const isModified =
+    originalTime != null && (originalBeginMinutes !== beginMinutes || originalEndMinutes !== endMinutes);
+  const time = formatTimeRange(beginMinutes, endMinutes, { trailingMinutes });
   return {
     date: start,
     time,
@@ -145,22 +146,22 @@ export function applicationReservationDateTime({
 
 /** Formats a range of minutes since midnight, for example 930 and 1020 give "15:30–17:00". */
 export function formatTimeRange(
-  beginMins: number | null,
-  endMins: number | null,
+  beginMinutes: number | null,
+  endMinutes: number | null,
   { trailingMinutes = true }: Readonly<{ trailingMinutes?: boolean }> = {}
 ): string {
-  if (beginMins == null || beginMins < 0 || beginMins > 1440) {
+  if (beginMinutes == null || beginMinutes < 0 || beginMinutes > 1440) {
     return "";
   }
-  if (endMins == null) {
-    return minutesToHoursString(beginMins, { trailingMinutes });
+  if (endMinutes == null) {
+    return minutesToHoursString(beginMinutes, { trailingMinutes });
   }
   // An end at 0:00 is the midnight at the end of the day. So 0:00–0:00 is a whole day.
-  const endMinsOfDay = endMins === 0 ? 24 * 60 : endMins;
-  if (beginMins === endMinsOfDay) {
-    return minutesToHoursString(beginMins, { trailingMinutes });
+  const endMinutesOfDay = endMinutes === 0 ? 24 * 60 : endMinutes;
+  if (beginMinutes === endMinutesOfDay) {
+    return minutesToHoursString(beginMinutes, { trailingMinutes });
   }
-  return `${minutesToHoursString(beginMins, { trailingMinutes })}–${minutesToHoursString(endMinsOfDay, { trailingMinutes })}`;
+  return `${minutesToHoursString(beginMinutes, { trailingMinutes })}–${minutesToHoursString(endMinutesOfDay, { trailingMinutes })}`;
 }
 
 /** Formats a date range. A range inside one day shows only the start date. */
@@ -217,30 +218,30 @@ export function formatDuration(
   { abbreviated = true }: Readonly<{ abbreviated?: boolean }> = {}
 ): string {
   const { hours = 0, minutes = 0, seconds = 0 } = duration;
-  const secs = (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
-  if (!secs && secs !== 0) {
+  const totalSeconds = (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
+  if (!totalSeconds && totalSeconds !== 0) {
     return "-";
   }
 
-  const hour = Math.floor(secs / 60 / 60);
-  const min = Math.floor((secs / 60) % 60);
+  const hour = Math.floor(totalSeconds / 60 / 60);
+  const min = Math.floor((totalSeconds / 60) % 60);
 
   const hourKey = abbreviated ? "common:abbreviations:hour" : "common:hour";
   const minuteKey = abbreviated ? "common:abbreviations:minute" : "common:minute";
 
-  const p: string[] = [];
+  const partList: string[] = [];
 
   if (hour > 0) {
-    p.push(t(hourKey, { count: hour }));
+    partList.push(t(hourKey, { count: hour }));
   }
   if (min > 0) {
-    p.push(t(minuteKey, { count: min }));
+    partList.push(t(minuteKey, { count: min }));
   }
   if (hour === 0 && min === 0) {
-    p.push(t(minuteKey, { count: 0 }));
+    partList.push(t(minuteKey, { count: 0 }));
   }
 
-  return p.join(" ");
+  return partList.join(" ");
 }
 
 /** Formats a range of durations. Equal durations show only one value. */
@@ -257,9 +258,9 @@ export function formatDurationRange({
 }): string {
   const min = formatDuration(t, minDuration, { abbreviated });
   const max = formatDuration(t, maxDuration, { abbreviated });
-  const minSecs = (minDuration.hours ?? 0) * 3600 + (minDuration.minutes ?? 0) * 60 + (minDuration.seconds ?? 0);
-  const maxSecs = (maxDuration.hours ?? 0) * 3600 + (maxDuration.minutes ?? 0) * 60 + (maxDuration.seconds ?? 0);
-  return minSecs === maxSecs ? max : `${min}–${max}`;
+  const minSeconds = (minDuration.hours ?? 0) * 3600 + (minDuration.minutes ?? 0) * 60 + (minDuration.seconds ?? 0);
+  const maxSeconds = (maxDuration.hours ?? 0) * 3600 + (maxDuration.minutes ?? 0) * 60 + (maxDuration.seconds ?? 0);
+  return minSeconds === maxSeconds ? max : `${min}–${max}`;
 }
 
 export function formatDurationFromDates(
@@ -274,14 +275,14 @@ export function formatDurationFromDates(
   if (!isBefore(start, end)) {
     return "-";
   }
-  const beginMins = dateToMinutes(start);
-  const endMins = dateToMinutes(end);
-  if (beginMins == null || endMins == null) {
+  const beginMinutes = dateToMinutes(start);
+  const endMinutes = dateToMinutes(end);
+  if (beginMinutes == null || endMinutes == null) {
     return "";
   }
   return formatDuration(
     t,
-    { hours: Math.floor((endMins - beginMins) / 60), minutes: (endMins - beginMins) % 60 },
+    { hours: Math.floor((endMinutes - beginMinutes) / 60), minutes: (endMinutes - beginMinutes) % 60 },
     { abbreviated }
   );
 }

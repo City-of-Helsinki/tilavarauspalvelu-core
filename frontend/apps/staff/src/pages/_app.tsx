@@ -108,14 +108,14 @@ type AppOwnProps = {
 // Every page needs currentUser and the permission list, so fetch them for the whole app.
 // This turns off automatic static page generation.
 MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppInitialProps> => {
-  const ctx = await App.getInitialProps(context);
+  const initialProps = await App.getInitialProps(context);
 
   // Next.js runs this in the browser on client navigation to a page without getServerSideProps.
   // Server env is empty in the browser, so reuse the env of the first server render.
   // The Apollo cache already has the user and navigation data, so do not query them again.
   if (typeof window !== "undefined") {
     return {
-      ...ctx,
+      ...initialProps,
       envConfig: window.__NEXT_DATA__.props.envConfig,
       currentUser: undefined,
       handlingData: null,
@@ -130,7 +130,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
   // The proxy shows 503 when the backend is down, so do not query it
   if (context.router.pathname === "/503") {
     return {
-      ...ctx,
+      ...initialProps,
       envConfig: commonProps,
       currentUser: null,
       handlingData: null,
@@ -174,7 +174,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
     const { data: notificationsData } = resolved[2];
 
     return {
-      ...ctx,
+      ...initialProps,
       envConfig: commonProps,
       currentUser: currentUserData.currentUser,
       handlingData,
@@ -187,7 +187,7 @@ MyApp.getInitialProps = async (context: AppContext): Promise<AppOwnProps & AppIn
   }
 
   return {
-    ...ctx,
+    ...initialProps,
     envConfig: commonProps,
     currentUser: null,
     handlingData: null,

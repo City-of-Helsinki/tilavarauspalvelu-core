@@ -28,7 +28,7 @@ import { GQL_MAX_RESULTS_PER_QUERY } from "@/modules/const";
 import { getNotificationListUrl, getNotificationUrl } from "@/modules/urls";
 import { TableLink } from "@/styled";
 
-const getColConfig = (t: TFunction) => [
+const getColumnConfig = (t: TFunction) => [
   {
     headerName: t("notification:headings.state"),
     key: "state",
@@ -91,7 +91,7 @@ function NotificationsTable({
   isLoading: boolean;
 }>) {
   const { t } = useTranslation();
-  const colList = getColConfig(t);
+  const columnList = getColumnConfig(t);
 
   if (notificationList.length === 0) {
     return <p>{t("notification:noNotifications")}</p>;
@@ -102,7 +102,7 @@ function NotificationsTable({
       setSort={(sortBy) => onSortChanged(sortBy)}
       indexKey="pk"
       rows={notificationList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}
       isLoading={isLoading}
@@ -202,9 +202,9 @@ function transformSortString(sort: string | null): BannerNotificationOrderingCho
   if (!sort) {
     return [BannerNotificationOrderingChoices.StateDesc];
   }
-  const desc = sort.startsWith("-");
-  const sortKey = desc ? sort.slice(1) : sort;
-  const orderBy = transformOrderBy(sortKey, { desc });
+  const description = sort.startsWith("-");
+  const sortKey = description ? sort.slice(1) : sort;
+  const orderBy = transformOrderBy(sortKey, { desc: description });
   return orderBy ? [orderBy] : [BannerNotificationOrderingChoices.StateDesc];
 }
 

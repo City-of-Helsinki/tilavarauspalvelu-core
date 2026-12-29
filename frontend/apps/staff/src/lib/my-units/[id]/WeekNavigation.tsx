@@ -6,7 +6,7 @@ import styled from "styled-components";
 import { formatDateRange } from "ui/src/modules/date-utils";
 import { Flex } from "ui/src/styled";
 
-const Btn = styled(Button)`
+const StyledButton = styled(Button)`
   color: var(--color-black);
   padding: 0;
 `;
@@ -24,7 +24,7 @@ export function WeekNavigation({ date, onNext, onPrev }: WeekNavigationProps): R
   const dateRange = formatDateRange(startOfISOWeek(date), endOfISOWeek(date), { showYear: false });
   return (
     <Flex $alignItems="center" $direction="row">
-      <Btn
+      <StyledButton
         aria-label={t("common:prev")}
         size={ButtonSize.Small}
         variant={ButtonVariant.Supplementary}
@@ -32,11 +32,11 @@ export function WeekNavigation({ date, onNext, onPrev }: WeekNavigationProps): R
         iconStart={<IconAngleLeft />}
       >
         {" "}
-      </Btn>
+      </StyledButton>
       <div style={{ minWidth: "10em", textAlign: "center" }}>
         {t("common:week")} {week} / {dateRange}
       </div>
-      <Btn
+      <StyledButton
         aria-label={t("common:next")}
         size={ButtonSize.Small}
         variant={ButtonVariant.Supplementary}
@@ -44,7 +44,7 @@ export function WeekNavigation({ date, onNext, onPrev }: WeekNavigationProps): R
         iconStart={<IconAngleRight />}
       >
         {" "}
-      </Btn>
+      </StyledButton>
     </Flex>
   );
 }

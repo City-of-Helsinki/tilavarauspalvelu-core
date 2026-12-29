@@ -191,11 +191,11 @@ export function InProgressReservationNotification(): React.ReactElement {
 
   const client = useApolloClient();
   const refreshQueryCache = () => {
-    const p1 = client.refetchQueries({
+    const refetchQuotaPromise = client.refetchQueries({
       include: ["ReservationQuotaReached", "AffectingReservations"],
     });
-    const p2 = refetch();
-    return Promise.all([p1, p2]);
+    const refetchListPromise = refetch();
+    return Promise.all([refetchQuotaPromise, refetchListPromise]);
   };
 
   const handleDelete = async (reservation: ReservationNotificationFragment) => {
@@ -276,12 +276,12 @@ export function InProgressReservationNotification(): React.ReactElement {
     if (reservation.reservationUnit.pk == null || reservation.pk == null) {
       return;
     }
-    const res = await reservationQ({
+    const result = await reservationQ({
       variables: {
         id: createNodeId("ReservationNode", reservation.pk),
       },
     });
-    if (res.data?.reservation == null) {
+    if (result.data?.reservation == null) {
       errorToast({
         text: t("errors:api:NOT_FOUND"),
       });
@@ -290,7 +290,7 @@ export function InProgressReservationNotification(): React.ReactElement {
     }
     // The list can be older than the reservation state, for example after the user confirmed the reservation.
     // The funnel page redirects such a reservation to its own page, so go there directly.
-    const currentState = res.data.reservation.state;
+    const currentState = result.data.reservation.state;
     if (currentState !== ReservationStateChoice.Created) {
       Sentry.captureMessage("In-progress reservation notification showed a reservation that cannot be continued", {
         level: "warning",

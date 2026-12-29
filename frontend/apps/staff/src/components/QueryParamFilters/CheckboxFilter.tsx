@@ -21,7 +21,7 @@ function BaseCheckboxFilter({
 }: Readonly<{
   name: string;
   checked: boolean;
-  onChange: (val: boolean) => void;
+  onChange: (value: boolean) => void;
 }>): React.ReactElement {
   const { t } = useTranslation();
   return (

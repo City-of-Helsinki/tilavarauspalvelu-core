@@ -9,9 +9,9 @@ export const emailField = z.email({ error: "invalidEmail" }).max(254);
 // The backend rejects an invalid email, but accepts an empty one.
 export const optionalEmailField = z.union([emailField, z.string().length(0)]).optional();
 
-export function checkDateNotInPast(date: Date | null, ctx: z.RefinementCtx, path: string): void {
+export function checkDateNotInPast(date: Date | null, context: z.RefinementCtx, path: string): void {
   if (date && date < subDays(new Date(), 1)) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [path],
       message: "Date can't be in the past",
@@ -19,9 +19,9 @@ export function checkDateNotInPast(date: Date | null, ctx: z.RefinementCtx, path
   }
 }
 
-export function checkDateWithinThreeYears(date: Date | null, ctx: z.RefinementCtx, path: string): void {
+export function checkDateWithinThreeYears(date: Date | null, context: z.RefinementCtx, path: string): void {
   if (date && Math.abs(Date.now() - date.getTime()) > THREE_YEARS_MS) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [path],
       message: "Date needs to be within three years.",
@@ -29,10 +29,10 @@ export function checkDateWithinThreeYears(date: Date | null, ctx: z.RefinementCt
   }
 }
 
-export function checkValidDateOnly(date: Date | null, ctx: z.RefinementCtx, path: string) {
+export function checkValidDateOnly(date: Date | null, context: z.RefinementCtx, path: string) {
   // The date parsers return null for an invalid date, so null is the usual case.
   if (date == null || Number.isNaN(date.getTime())) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [path],
       message: "Invalid date",
@@ -40,38 +40,38 @@ export function checkValidDateOnly(date: Date | null, ctx: z.RefinementCtx, path
   }
 }
 
-export function checkValidDate(date: Date | null, ctx: z.RefinementCtx, path: string): void {
-  checkValidDateOnly(date, ctx, path);
-  checkDateWithinThreeYears(date, ctx, path);
+export function checkValidDate(date: Date | null, context: z.RefinementCtx, path: string): void {
+  checkValidDateOnly(date, context, path);
+  checkDateWithinThreeYears(date, context, path);
 }
 
-export function checkValidFutureDate(date: Date | null, ctx: z.RefinementCtx, path: string): void {
+export function checkValidFutureDate(date: Date | null, context: z.RefinementCtx, path: string): void {
   // Check the past first, so that the past error shows before the three year error.
-  checkValidDateOnly(date, ctx, path);
-  checkDateNotInPast(date, ctx, path);
-  checkDateWithinThreeYears(date, ctx, path);
+  checkValidDateOnly(date, context, path);
+  checkDateNotInPast(date, context, path);
+  checkDateWithinThreeYears(date, context, path);
 }
 
 export function checkTimeStringFormat(
   data: string | undefined,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   path: ReadonlyArray<string | number>,
   errorKey?: string
 ) {
   if (!data) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [...path],
       message: `Required`,
     });
   } else if (!TIME_PATTERN.test(data)) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [...path],
       message: `${errorKey ?? path.join(".")} is not in time format.`,
     });
   } else if (Number(data.replace(":", ".")) >= 24) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [...path],
       message: `${errorKey ?? path.join(".")} can't be more than 24 hours.`,

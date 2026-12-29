@@ -57,17 +57,17 @@ export function formatSuitableTimeRange(
 
 export function formatTimeRangeList(
   t: TFunction,
-  aes: Array<Pick<SuitableTimeRangeNode, "dayOfTheWeek" | "beginTime" | "endTime" | "priority">>,
+  suitableTimeRange: Array<Pick<SuitableTimeRangeNode, "dayOfTheWeek" | "beginTime" | "endTime" | "priority">>,
   priority: Priority
 ): string {
   const scheduleList = sort(
-    aes.filter((s) => s.priority === priority),
+    suitableTimeRange.filter((s) => s.priority === priority),
     (a, b) => {
-      const d1 = convertWeekday(a.dayOfTheWeek);
-      const d2 = convertWeekday(b.dayOfTheWeek);
-      if (d1 < d2) {
+      const dayA = convertWeekday(a.dayOfTheWeek);
+      const dayB = convertWeekday(b.dayOfTheWeek);
+      if (dayA < dayB) {
         return -1;
-      } else if (d1 > d2) {
+      } else if (dayA > dayB) {
         return 1;
       }
       const begin1 = timeToMinutes(a.beginTime);
@@ -88,9 +88,10 @@ export function createDurationString(
   const minDuration = section.reservationMinDuration;
   const maxDuration = section.reservationMaxDuration;
 
-  const minDurString = formatDuration(t, { seconds: minDuration });
-  const maxDurString = formatDuration(t, { seconds: maxDuration });
-  const durationString = minDuration === maxDuration ? minDurString : `${minDurString ?? ""} - ${maxDurString ?? ""}`;
+  const minDurationString = formatDuration(t, { seconds: minDuration });
+  const maxDurationString = formatDuration(t, { seconds: maxDuration });
+  const durationString =
+    minDuration === maxDuration ? minDurationString : `${minDurationString ?? ""} - ${maxDurationString ?? ""}`;
   return durationString;
 }
 

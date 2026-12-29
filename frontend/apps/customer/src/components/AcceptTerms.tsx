@@ -12,7 +12,7 @@ export function AcceptTerms({
 }: Readonly<{
   reservationUnit: Pick<TermsOfUseFragment, "cancellationTerms" | "paymentTerms" | "serviceSpecificTerms">;
   isTermsAccepted: { space: boolean; service: boolean };
-  setIsTermsAccepted: (key: "space" | "service", val: boolean) => void;
+  setIsTermsAccepted: (key: "space" | "service", value: boolean) => void;
 }>): React.ReactElement {
   const { t } = useTranslation();
 

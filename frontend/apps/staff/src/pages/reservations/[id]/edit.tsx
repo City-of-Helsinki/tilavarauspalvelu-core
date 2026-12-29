@@ -21,7 +21,7 @@ import type {
   ReservationPermissionsQueryVariables,
 } from "@gql/gql-types";
 import { AuthorizationChecker } from "@/components/AuthorizationChecker";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { ReservationTypeForm } from "@/components/ReservationTypeForm";
 import { useReservationEditData, useStaffReservationMutation } from "@/hooks";
 import { createClient } from "@/modules/apolloClient";
@@ -101,7 +101,7 @@ function EditReservation({
     formState: { errors, isDirty, isSubmitting },
   } = form;
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`reservationForm:errors.${e}`) : "");
 
   return (
     <FormProvider {...form}>
@@ -221,7 +221,7 @@ function Wrapper({
 
   return (
     <>
-      <LinkPrev />
+      <LinkPrevious />
       {reservation && (
         <ReservationTitleSection reservation={reservation} tagline={tagline} overrideTitle={title} noMargin />
       )}

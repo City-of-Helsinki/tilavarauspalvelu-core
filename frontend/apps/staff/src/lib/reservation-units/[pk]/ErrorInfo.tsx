@@ -30,8 +30,8 @@ export function ErrorInfo({
             return null;
           }
           const label = t(`reservationUnitEditor:label.${key}`);
-          const errMsg = getTranslatedError(t, value.message);
-          return `${label} : ${errMsg}`;
+          const errorMessage = getTranslatedError(t, value.message);
+          return `${label} : ${errorMessage}`;
         }
         return null;
       })
@@ -40,14 +40,14 @@ export function ErrorInfo({
   // If there are no access types, then the error is directly in `accessTypes`
   if (accessTypes?.message) {
     const label = t(`reservationUnitEditor:label.accessTypes`);
-    const errMsg = getTranslatedError(t, accessTypes.message);
-    accessTypeErrorList.push(`${label} : ${errMsg}`);
+    const errorMessage = getTranslatedError(t, accessTypes.message);
+    accessTypeErrorList.push(`${label} : ${errorMessage}`);
   }
   // If accessType is added, then removed, the error is under `accessTypes.root`
   if (accessTypes?.root?.message) {
     const label = t(`reservationUnitEditor:label.accessTypes`);
-    const errMsg = getTranslatedError(t, accessTypes.root.message);
-    accessTypeErrorList.push(`${label} : ${errMsg}`);
+    const errorMessage = getTranslatedError(t, accessTypes.root.message);
+    accessTypeErrorList.push(`${label} : ${errorMessage}`);
   }
 
   // The error types of pricings are too complex, so check them at runtime.
@@ -60,8 +60,8 @@ export function ErrorInfo({
             return null;
           }
           const label = t(`reservationUnitEditor:label.${key}`);
-          const errMsg = getTranslatedError(t, value.message);
-          return `${label} : ${errMsg}`;
+          const errorMessage = getTranslatedError(t, value.message);
+          return `${label} : ${errorMessage}`;
         }
         return null;
       })

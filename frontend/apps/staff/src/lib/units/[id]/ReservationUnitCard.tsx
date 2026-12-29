@@ -20,7 +20,7 @@ export function ReservationUnitCard({ reservationUnit, unitPk }: ReservationUnit
   const image = getMainImage(reservationUnit);
   const hasPurposes = (reservationUnit.intendedUses.length ?? 0) > 0;
   const link = getReservationUnitUrl(unitPk, reservationUnit.pk);
-  const imgSrc = getImageSource(image, "medium");
+  const imageSrc = getImageSource(image, "medium");
 
   const infoList = [];
   if (hasPurposes) {
@@ -78,7 +78,7 @@ export function ReservationUnitCard({ reservationUnit, unitPk }: ReservationUnit
           : "reservationUnitCard:spaceOnly"
       )}
       link={link}
-      imageSrc={imgSrc}
+      imageSrc={imageSrc}
       infos={infoList}
       tags={tagList}
       buttons={buttonList}

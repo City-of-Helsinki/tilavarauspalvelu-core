@@ -87,7 +87,7 @@ const APPLICATION_QUERY = `
 /// Returns null if the user is not logged in.
 async function fetchUserData(
   req: NextRequest,
-  opts?: {
+  options?: {
     applicationPk?: number | null;
     reservationPk?: number | null;
   }
@@ -100,8 +100,8 @@ async function fetchUserData(
     return null;
   }
 
-  const applicationId = opts?.applicationPk != null ? createNodeId("ApplicationNode", opts.applicationPk) : null;
-  const reservationId = opts?.reservationPk != null ? createNodeId("ReservationNode", opts.reservationPk) : null;
+  const applicationId = options?.applicationPk != null ? createNodeId("ApplicationNode", options.applicationPk) : null;
+  const reservationId = options?.reservationPk != null ? createNodeId("ReservationNode", options.reservationPk) : null;
 
   // Build the query here, because the parameters are optional.
   const params =
@@ -129,26 +129,26 @@ ${applicationId ? "$applicationId: ID!" : ""}
   const data = await gqlQueryFetch(req, query, API_BASE_URL);
 
   const parsed = MiddlewareQuerySchema.parse(data);
-  const res = parsed.data;
-  if (res.currentUser == null) {
+  const result = parsed.data;
+  if (result.currentUser == null) {
     return null;
   }
 
   // A missing object is not an access problem. The page shows its own 404.
   // The backend hides the owner of a reservation from users with no access to it.
   // So a null owner means that the current user has no access.
-  const currentUserPk = res.currentUser.pk;
+  const currentUserPk = result.currentUser.pk;
   const isOwner = (item: { user: { pk: number } | null } | null | undefined) =>
     item == null || item.user?.pk === currentUserPk;
   return {
     reservation: {
-      state: res.reservation?.state ?? null,
-      type: res.reservation?.type ?? null,
-      resUnitPk: res.reservation?.reservationUnit.pk ?? null,
+      state: result.reservation?.state ?? null,
+      type: result.reservation?.type ?? null,
+      resUnitPk: result.reservation?.reservationUnit.pk ?? null,
     },
     user: {
       pk: currentUserPk,
-      hasAccess: isOwner(res.reservation) && isOwner(res.application),
+      hasAccess: isOwner(result.reservation) && isOwner(result.application),
     },
   };
 }
@@ -337,9 +337,9 @@ async function handleRequest(req: NextRequest) {
       const lang = await maybeSaveUserLanguage(req, user);
 
       if (lang != null) {
-        const n = NextResponse.next();
-        n.cookies.set("language", lang);
-        return n;
+        const response = NextResponse.next();
+        response.cookies.set("language", lang);
+        return response;
       }
     } catch (err) {
       logError(err);

@@ -30,7 +30,7 @@ type ControlledSelectProps<T extends FieldValues> = Readonly<
     required?: boolean;
     placeholder?: string;
     error?: string;
-    validate?: Record<string, (val: string) => boolean>;
+    validate?: Record<string, (value: string) => boolean>;
     style?: React.CSSProperties;
     className?: string;
     clearable?: boolean;
@@ -53,8 +53,8 @@ const toHDSValue = (
     return [];
   }
   if (Array.isArray(val)) {
-    const keyValList = filterNonNullable(val.map((v) => opts.find((o) => o.value === v)));
-    return keyValList.map((option) => convertOptionToHDS(option));
+    const keyValueList = filterNonNullable(val.map((v) => opts.find((o) => o.value === v)));
+    return keyValueList.map((option) => convertOptionToHDS(option));
   }
   return opts.filter((o) => o.value === val).map((option) => convertOptionToHDS(option));
 };
@@ -106,7 +106,7 @@ export function ControlledSelect<T extends FieldValues>({
       return;
     }
     if (multiselect && Array.isArray(selection)) {
-      const v = filterNonNullable(
+      const valueList = filterNonNullable(
         selection
           .map((x) => x.value)
           .map((x) => {
@@ -116,14 +116,14 @@ export function ControlledSelect<T extends FieldValues>({
             return x;
           })
       );
-      onChange(v);
-      afterChange?.(v);
+      onChange(valueList);
+      afterChange?.(valueList);
     } else if (Array.isArray(selection)) {
-      const val = selection.find(() => true)?.value;
-      const v = typeof options[0]?.value === "number" ? toNumber(val) : val;
+      const selectedValue = selection.find(() => true)?.value;
+      const convertedValue = typeof options[0]?.value === "number" ? toNumber(selectedValue) : selectedValue;
       isFocusPendingRef.current = true;
-      onChange(v);
-      afterChange?.(v ?? undefined);
+      onChange(convertedValue);
+      afterChange?.(convertedValue ?? undefined);
     } else {
       throw new TypeError("Invalid selection");
     }

@@ -82,8 +82,8 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
       ? getTranslation(reservationUnit.reservationUnitType, "name", lang)
       : undefined;
 
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "small");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "small");
 
   const tagList = [
     <StatusTag
@@ -146,7 +146,7 @@ export function SingleSearchCard({ reservationUnit }: SingleSearchCardProps): Re
       headingLevel={2}
       text={unitName ?? ""}
       link={link}
-      imageSrc={imgSrc}
+      imageSrc={imageSrc}
       tags={tagList}
       infos={infoList}
       buttons={buttonList}

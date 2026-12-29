@@ -27,53 +27,53 @@ describe("hasAtMostDecimals", () => {
 
 describe("formatApiTimeInterval", () => {
   test("should properly format api time interval", () => {
-    const t1 = "12:30:00";
-    const t2 = "13:30:00";
-    const result = formatApiTimeInterval({ beginTime: t1, endTime: t2 });
+    const startTime = "12:30:00";
+    const endTime = "13:30:00";
+    const result = formatApiTimeInterval({ beginTime: startTime, endTime: endTime });
     expect(result).toBe("12:30–13:30");
   });
 
   test("should properly format api time interval without trailing minutes", () => {
-    const t1 = "12:00:00";
-    const t2 = "14:00:00";
-    const result = formatApiTimeInterval({ beginTime: t1, endTime: t2 });
+    const startTime = "12:00:00";
+    const endTime = "14:00:00";
+    const result = formatApiTimeInterval({ beginTime: startTime, endTime: endTime });
     expect(result).toBe("12–14");
   });
 
   test("should properly format api time interval without trailing minutes", () => {
-    const t1 = "12:00:00";
-    const t2 = "14:30:00";
-    const result = formatApiTimeInterval({ beginTime: t1, endTime: t2 });
+    const startTime = "12:00:00";
+    const endTime = "14:30:00";
+    const result = formatApiTimeInterval({ beginTime: startTime, endTime: endTime });
     expect(result).toBe("12–14:30");
   });
 
   test("should properly format api time interval without trailing minutes", () => {
-    const t1 = "12:30:00";
-    const t2 = "14:00:00";
-    const result = formatApiTimeInterval({ beginTime: t1, endTime: t2 });
+    const startTime = "12:30:00";
+    const endTime = "14:00:00";
+    const result = formatApiTimeInterval({ beginTime: startTime, endTime: endTime });
     expect(result).toBe("12:30–14");
   });
 
   test("should properly format api time interval without trailing minutes", () => {
-    const t1 = "12:30:00";
-    const t2 = "14:30:00";
-    const result = formatApiTimeInterval({ beginTime: t1, endTime: t2 });
+    const startTime = "12:30:00";
+    const endTime = "14:30:00";
+    const result = formatApiTimeInterval({ beginTime: startTime, endTime: endTime });
     expect(result).toBe("12:30–14:30");
   });
 
   test("should show ending 00:00 as 24:00", () => {
-    const t1 = "00:00:00";
-    const t2 = "00:00:00";
-    const result = formatApiTimeInterval({ beginTime: t1, endTime: t2 });
+    const startTime = "00:00:00";
+    const endTime = "00:00:00";
+    const result = formatApiTimeInterval({ beginTime: startTime, endTime: endTime });
     expect(result).toBe("0–24");
   });
 
   test("should properly format api time interval with trailing minutes", () => {
-    const t1 = "12:00:00";
-    const t2 = "14:00:00";
+    const startTime = "12:00:00";
+    const endTime = "14:00:00";
     const result = formatApiTimeInterval({
-      beginTime: t1,
-      endTime: t2,
+      beginTime: startTime,
+      endTime: endTime,
       trailingMinutes: true,
     });
     expect(result).toBe("12:00–14:00");
@@ -101,14 +101,14 @@ describe("formatListToCSV", () => {
   test("should return comma seperated when given ten items", () => {
     const list = Array.from({ length: 10 }, (_, i) => `item${i + 1}`);
     const result = formatListToCSV(mockT, list);
-    const res = list.slice(0, 9).join(", ") + ` common:and item10`;
-    expect(result).toBe(res);
+    const expected = list.slice(0, 9).join(", ") + ` common:and item10`;
+    expect(result).toBe(expected);
   });
 });
 
 describe("getTranslation", () => {
   test("allows unknown parameters", () => {
-    const t3 = {
+    const nameObject = {
       nameFi: "foobar",
       nameEn: "bar",
       nameSv: "sv",
@@ -116,9 +116,9 @@ describe("getTranslation", () => {
         bar: "fooba",
       },
     };
-    expect(getTranslation(t3, "name", "fi")).toBe("foobar");
-    expect(getTranslation(t3, "name", "en")).toBe("bar");
-    expect(getTranslation(t3, "name", "sv")).toBe("sv");
+    expect(getTranslation(nameObject, "name", "fi")).toBe("foobar");
+    expect(getTranslation(nameObject, "name", "en")).toBe("bar");
+    expect(getTranslation(nameObject, "name", "sv")).toBe("sv");
   });
 
   test("non string types are an error", () => {

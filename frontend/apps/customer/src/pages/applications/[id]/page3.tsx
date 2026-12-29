@@ -133,7 +133,7 @@ export default function Page3({
     }
   };
 
-  const onPrev = () => router.push(getApplicationPath(application.pk, "page2"));
+  const onPrevious = () => router.push(getApplicationPath(application.pk, "page2"));
   const disableNav = isSubmitting || isSaving;
 
   return (
@@ -154,7 +154,7 @@ export default function Page3({
               variant={ButtonVariant.Secondary}
               iconStart={<IconArrowLeft />}
               size={ButtonSize.Small}
-              onClick={onPrev}
+              onClick={onPrevious}
               disabled={disableNav}
             >
               {t("common:prev")}

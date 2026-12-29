@@ -46,7 +46,7 @@ const StyledTable = styled(Table)<TableWrapperProps>`
 
 type CustomTableProps = Readonly<
   Omit<TableProps, "onSort"> & {
-    setSort?: (col: string) => void;
+    setSort?: (column: string) => void;
     isLoading?: boolean;
     enableFrontendSorting?: boolean;
   }
@@ -59,8 +59,8 @@ export function CustomTable({
   ...props
 }: CustomTableProps): React.ReactElement {
   const [keyOverride, setKeyOverride] = useState<number>(0);
-  const onSort = (order: "asc" | "desc", colKey: string) => {
-    const field = order === "asc" ? colKey : `-${colKey}`;
+  const onSort = (order: "asc" | "desc", k: string) => {
+    const field = order === "asc" ? k : `-${k}`;
     if (setSort) {
       setKeyOverride((prev) => prev + 1);
       setSort(field);

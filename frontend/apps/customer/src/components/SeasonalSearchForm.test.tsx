@@ -32,8 +32,8 @@ vi.mock("next/router", () => ({
   useRouter,
 }));
 
-function constructOption(label: string, n: number) {
-  return Array.from({ length: n })
+function constructOption(label: string, value: number) {
+  return Array.from({ length: value })
     .map((_, i) => i + 1)
     .map((i) => ({
       value: i,
@@ -71,19 +71,19 @@ afterEach(() => {
 describe("SeasonalSearchForm", () => {
   test("should render empty search form", () => {
     const view = customRender();
-    const searchBtn = view.getByRole("button", {
+    const searchButton = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
-    expect(searchBtn).toBeInTheDocument();
-    expect(searchBtn).not.toBeDisabled();
+    expect(searchButton).toBeInTheDocument();
+    expect(searchButton).not.toBeDisabled();
   });
 
   test("should be disabled while loading", () => {
     const view = customRender({ isLoading: true });
-    const searchBtn = view.getByRole("button", {
+    const searchButton = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
-    expect(searchBtn).toBeDisabled();
+    expect(searchButton).toBeDisabled();
   });
 
   test("should search (update query params) on submit", async () => {
@@ -94,11 +94,11 @@ describe("SeasonalSearchForm", () => {
     const selected = options.intendedUses[0] ?? { label: "", value: 0 };
     await selectOption(view, "searchForm:labels.intendedUses", selected.label);
     expect(handleSearch).toHaveBeenCalledTimes(0);
-    const searchBtn = view.getByRole("button", {
+    const searchButton = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
-    expect(searchBtn).toBeInTheDocument();
-    await user.click(searchBtn);
+    expect(searchButton).toBeInTheDocument();
+    await user.click(searchButton);
     expect(handleSearch).toHaveBeenCalledTimes(1);
   });
 
@@ -108,12 +108,12 @@ describe("SeasonalSearchForm", () => {
       const options = { ...constructOptions() };
       options[key] = [];
       const view = customRender({ options });
-      const btn = view.getByLabelText(`searchForm:labels.${key}`, {
+      const button = view.getByLabelText(`searchForm:labels.${key}`, {
         selector: "button",
       });
-      expect(btn).toBeInTheDocument();
+      expect(button).toBeInTheDocument();
       // HDS doesn't actually disable the select in DOM, but sets aria-disabled
-      expect(btn).toHaveAttribute("aria-disabled", "true");
+      expect(button).toHaveAttribute("aria-disabled", "true");
     }
   );
 
@@ -125,10 +125,10 @@ describe("SeasonalSearchForm", () => {
     mockedSearchParams.mockReturnValue(params);
     const view = customRender({ options });
     const label = "searchForm:labels.intendedUses";
-    const btn = view.getByLabelText(label, {
+    const button = view.getByLabelText(label, {
       selector: "button",
     });
-    expect(within(btn).getByText(selected.label)).toBeInTheDocument();
+    expect(within(button).getByText(selected.label)).toBeInTheDocument();
   });
 
   test("allow input text search but dont search automatically", async () => {
@@ -140,11 +140,11 @@ describe("SeasonalSearchForm", () => {
     expect(view.getByLabelText(searchLabel)).toBeInTheDocument();
     await user.type(view.getByLabelText(searchLabel), searchValue);
     expect(handleSearch).toHaveBeenCalledTimes(0);
-    const searchBtn = view.getByRole("button", {
+    const searchButton = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
-    expect(searchBtn).toBeInTheDocument();
-    await user.click(searchBtn);
+    expect(searchButton).toBeInTheDocument();
+    await user.click(searchButton);
     expect(handleSearch).toHaveBeenCalledTimes(1);
   });
 
@@ -156,11 +156,11 @@ describe("SeasonalSearchForm", () => {
     const optionLabel = "reservationUnitTypes 1";
     await selectOption(view, listboxLabel, optionLabel);
     expect(handleSearch).toHaveBeenCalledTimes(0);
-    const searchBtn = view.getByRole("button", {
+    const searchButton = view.getByRole("button", {
       name: "searchForm:searchButton",
     });
-    expect(searchBtn).toBeInTheDocument();
-    await user.click(searchBtn);
+    expect(searchButton).toBeInTheDocument();
+    await user.click(searchButton);
     expect(handleSearch).toHaveBeenCalledTimes(1);
   });
 
@@ -281,16 +281,16 @@ describe("Tags should modify search params", () => {
     // check that we have one tag + the clear all button
     expect(tags.children).toHaveLength(3);
     expect(within(tags).getByText("common:clear")).toBeInTheDocument();
-    const tagBtnList = within(tags).getAllByRole("button", {
+    const tagButtonList = within(tags).getAllByRole("button", {
       name: 'searchForm:removeFilter {"value":"intendedUses 1"}',
     });
-    const removeBtn = tagBtnList[0];
-    if (!removeBtn) {
+    const removeButton = tagButtonList[0];
+    if (!removeButton) {
       throw new Error("No remove button found");
     }
-    expect(removeBtn).toBeInTheDocument();
-    expect(removeBtn).toHaveTextContent(`intendedUses ${selected.value}`);
-    await user.click(removeBtn);
+    expect(removeButton).toBeInTheDocument();
+    expect(removeButton).toHaveTextContent(`intendedUses ${selected.value}`);
+    await user.click(removeButton);
     expect(mockedRouterReplace).toHaveBeenCalledTimes(1);
     // check we only removed the first tag
     expect(mockedRouterReplace).toHaveBeenCalledWith({ query: "intendedUses=2" }, undefined, {
@@ -312,11 +312,11 @@ describe("Tags should modify search params", () => {
     const view = customRender({ options, handleSearch });
     const tags = view.getByTestId("search-form__filter--tags");
     expect(tags).toBeInTheDocument();
-    const resetBtn = within(tags).getByRole("button", {
+    const resetButton = within(tags).getByRole("button", {
       name: "common:clear",
     });
-    expect(resetBtn).toBeInTheDocument();
-    await user.click(resetBtn);
+    expect(resetButton).toBeInTheDocument();
+    await user.click(resetButton);
     expect(mockedRouterReplace).toHaveBeenCalledTimes(1);
     expect(mockedRouterReplace).toHaveBeenCalledWith({ query: "" }, undefined, {
       scroll: false,

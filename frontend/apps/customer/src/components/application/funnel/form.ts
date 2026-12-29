@@ -150,9 +150,9 @@ function transformDateString(date?: string | null): string | null {
   if (date == null) {
     return null;
   }
-  const d = parseUIDate(date);
-  if (d != null) {
-    return formatApiDate(d);
+  const parsedDate = parseUIDate(date);
+  if (parsedDate != null) {
+    return formatApiDate(parsedDate);
   }
   return null;
 }
@@ -169,35 +169,35 @@ function transformSuitableTimeRange(timeRange: SuitableTimeRangeFormValues): Sui
 
 // Works only for the sections inside an application mutation. A section mutation of its own needs a different input type.
 function transformApplicationSection(
-  ae: ApplicationSectionPage1FormValues
+  applicationSection: ApplicationSectionPage1FormValues
 ): UpdateApplicationSectionForApplicationSerializerInput {
-  const begin = transformDateString(ae.begin);
-  const end = transformDateString(ae.end);
+  const begin = transformDateString(applicationSection.begin);
+  const end = transformDateString(applicationSection.end);
 
   const commonData: UpdateApplicationSectionForApplicationSerializerInput = {
     ...(begin != null ? { reservationsBeginDate: begin } : {}),
     ...(end != null ? { reservationsEndDate: end } : {}),
-    name: ae.name,
-    numPersons: ae.numPersons,
-    ageGroup: ae.ageGroup,
-    purpose: ae.purpose,
-    reservationMinDuration: ae.minDuration ?? 0, // "3600" == 1h
-    reservationMaxDuration: ae.maxDuration ?? 0, // "7200" == 2h
-    appliedReservationsPerWeek: ae.appliedReservationsPerWeek,
+    name: applicationSection.name,
+    numPersons: applicationSection.numPersons,
+    ageGroup: applicationSection.ageGroup,
+    purpose: applicationSection.purpose,
+    reservationMinDuration: applicationSection.minDuration ?? 0, // "3600" == 1h
+    reservationMaxDuration: applicationSection.maxDuration ?? 0, // "7200" == 2h
+    appliedReservationsPerWeek: applicationSection.appliedReservationsPerWeek,
     // Exactly one of the sport and the other sport is saved. Empty values are not sports data for the backend,
     // so the default form can send them too.
-    sport: ae.sport > 0 ? ae.sport : null,
-    sportOther: ae.sport === SPORT_OTHER_OPTION_VALUE ? ae.sportOther.trim() : "",
-    participantGender: ae.participantGender,
-    leagueLevel: ae.leagueLevel.trim(),
-    reservationUnitOptions: ae.reservationUnits.map((ruo, ruoIndex) => transformEventReservationUnit(ruo, ruoIndex)),
+    sport: applicationSection.sport > 0 ? applicationSection.sport : null,
+    sportOther: applicationSection.sport === SPORT_OTHER_OPTION_VALUE ? applicationSection.sportOther.trim() : "",
+    participantGender: applicationSection.participantGender,
+    leagueLevel: applicationSection.leagueLevel.trim(),
+    reservationUnitOptions: applicationSection.reservationUnits.map((ruo, i) => transformEventReservationUnit(ruo, i)),
     // Always sent, so that null clears a saved option
-    priceOption: ae.priceOption ?? null,
+    priceOption: applicationSection.priceOption ?? null,
   };
-  if (ae.pk != null) {
+  if (applicationSection.pk != null) {
     return {
       ...commonData,
-      pk: ae.pk,
+      pk: applicationSection.pk,
     };
   }
 
@@ -206,44 +206,48 @@ function transformApplicationSection(
 
 export function transformApplicationPage2(values: ApplicationPage2FormValues): ApplicationUpdateMutationInput {
   const { pk } = values;
-  const appEventList = values.applicationSections;
+  const applicationSectionList = values.applicationSections;
   return {
     pk,
-    applicationSections: appEventList.map((ae) => transformApplicationSectionPage2(ae)),
+    applicationSections: applicationSectionList.map((ae) => transformApplicationSectionPage2(ae)),
   };
 }
 
 export function transformApplicationPage1(values: ApplicationPage1FormValues): ApplicationUpdateMutationInput {
   const { pk, applicantType } = values;
-  const appEventList = filterNonNullable(values.applicationSections);
+  const applicationSectionList = filterNonNullable(values.applicationSections);
   return {
     pk,
     ...(applicantType != null ? { applicantType } : {}),
-    applicationSections: appEventList.map((ae) => transformApplicationSection(ae)),
+    applicationSections: applicationSectionList.map((ae) => transformApplicationSection(ae)),
   };
 }
 
 export function convertApplicationPage2(
-  app: ReadonlyDeep<Pick<ApplicationPage2FieldsFragment, "pk" | "applicationSections">>
+  application: ReadonlyDeep<Pick<ApplicationPage2FieldsFragment, "pk" | "applicationSections">>
 ): ApplicationPage2FormValues {
   return {
-    pk: app?.pk ?? 0,
-    applicationSections: app.applicationSections?.map((section) => convertApplicationSectionPage2(section)) ?? [],
+    pk: application?.pk ?? 0,
+    applicationSections:
+      application.applicationSections?.map((section) => convertApplicationSectionPage2(section)) ?? [],
   };
 }
 
 /// reservationUnits and defaultParticipantGender are the defaults for a new application section.
 export function convertApplicationPage1(
-  app: ReadonlyDeep<ApplicationFormFragment>,
+  application: ReadonlyDeep<ApplicationFormFragment>,
   reservationUnitList: number[],
   defaultParticipantGender: number | null
 ): ApplicationPage1FormValues {
-  const formAeList = filterNonNullable(app?.applicationSections).map((ae) => convertApplicationSectionPage1(ae));
-  const defaultAes = createDefaultPage1Section(reservationUnitList, defaultParticipantGender);
+  const formApplicationSectionList = filterNonNullable(application?.applicationSections).map((ae) =>
+    convertApplicationSectionPage1(ae)
+  );
+  const defaultApplicationSection = createDefaultPage1Section(reservationUnitList, defaultParticipantGender);
   return {
-    pk: app?.pk ?? 0,
-    applicantType: app?.applicantType ?? undefined,
-    applicationSections: formAeList.length > 0 ? formAeList : [defaultAes],
+    pk: application?.pk ?? 0,
+    applicantType: application?.applicantType ?? undefined,
+    applicationSections:
+      formApplicationSectionList.length > 0 ? formApplicationSectionList : [defaultApplicationSection],
   };
 }
 
@@ -271,61 +275,62 @@ export function createDefaultPage1Section(
   };
 }
 
-function isAnyOrganisationField(app: ApplicantFieldsFragment): boolean {
+function isAnyOrganisationField(application: ApplicantFieldsFragment): boolean {
   return (
-    app.organisationName !== "" ||
-    app.organisationIdentifier !== "" ||
-    app.organisationCoreBusiness !== "" ||
-    app.organisationStreetAddress !== "" ||
-    app.organisationCity !== "" ||
-    app.organisationPostCode !== ""
+    application.organisationName !== "" ||
+    application.organisationIdentifier !== "" ||
+    application.organisationCoreBusiness !== "" ||
+    application.organisationStreetAddress !== "" ||
+    application.organisationCity !== "" ||
+    application.organisationPostCode !== ""
   );
 }
 
 export function convertApplicationPage3(
-  app: Maybe<ApplicantFieldsFragment>,
+  application: Maybe<ApplicantFieldsFragment>,
   { isSportsForm }: Readonly<{ isSportsForm: boolean }>
 ): ApplicationPage3FormValues {
-  const isOrganisation = app?.applicantType !== ReserveeType.Individual;
+  const isOrganisation = application?.applicantType !== ReserveeType.Individual;
 
   const hasBillingAddress =
-    app?.applicantType === ReserveeType.Individual ||
-    (app?.billingStreetAddress != null && app?.billingStreetAddress !== "");
+    application?.applicantType === ReserveeType.Individual ||
+    (application?.billingStreetAddress != null && application?.billingStreetAddress !== "");
 
   // False by default, also for a Nonprofit. A saved Nonprofit application with organisation data but no identifier is unregistered.
   const isUnregisteredAssociation =
-    app != null &&
-    app.applicantType === ReserveeType.Nonprofit &&
-    isAnyOrganisationField(app) &&
-    app.organisationIdentifier === "";
+    application != null &&
+    application.applicantType === ReserveeType.Nonprofit &&
+    isAnyOrganisationField(application) &&
+    application.organisationIdentifier === "";
 
   return {
-    pk: app?.pk ?? 0,
-    applicantType: app?.applicantType ?? undefined,
+    pk: application?.pk ?? 0,
+    applicantType: application?.applicantType ?? undefined,
 
-    organisationName: isOrganisation ? app?.organisationName : undefined,
-    organisationIdentifier: isOrganisation ? app?.organisationIdentifier : undefined,
-    organisationCoreBusiness: isOrganisation ? app?.organisationCoreBusiness : undefined,
-    organisationStreetAddress: isOrganisation ? app?.organisationStreetAddress : undefined,
-    organisationCity: isOrganisation ? app?.organisationCity : undefined,
-    organisationPostCode: isOrganisation ? app?.organisationPostCode : undefined,
+    organisationName: isOrganisation ? application?.organisationName : undefined,
+    organisationIdentifier: isOrganisation ? application?.organisationIdentifier : undefined,
+    organisationCoreBusiness: isOrganisation ? application?.organisationCoreBusiness : undefined,
+    organisationStreetAddress: isOrganisation ? application?.organisationStreetAddress : undefined,
+    organisationCity: isOrganisation ? application?.organisationCity : undefined,
+    organisationPostCode: isOrganisation ? application?.organisationPostCode : undefined,
     // Old applications of the default form can have a value. The backend accepts it only on the sports form.
-    organisationActiveMembers: isOrganisation && isSportsForm ? (app?.organisationActiveMembers ?? null) : undefined,
+    organisationActiveMembers:
+      isOrganisation && isSportsForm ? (application?.organisationActiveMembers ?? null) : undefined,
 
-    contactPersonFirstName: app?.contactPersonFirstName ?? "",
-    contactPersonLastName: app?.contactPersonLastName ?? "",
-    contactPersonEmail: app?.contactPersonEmail ?? "",
-    contactPersonPhoneNumber: app?.contactPersonPhoneNumber ?? "",
+    contactPersonFirstName: application?.contactPersonFirstName ?? "",
+    contactPersonLastName: application?.contactPersonLastName ?? "",
+    contactPersonEmail: application?.contactPersonEmail ?? "",
+    contactPersonPhoneNumber: application?.contactPersonPhoneNumber ?? "",
 
     hasBillingAddress,
     isRegisteredAssociation: !isUnregisteredAssociation,
 
-    billingStreetAddress: hasBillingAddress ? app?.billingStreetAddress : undefined,
-    billingCity: hasBillingAddress ? app?.billingCity : undefined,
-    billingPostCode: hasBillingAddress ? app?.billingPostCode : undefined,
+    billingStreetAddress: hasBillingAddress ? application?.billingStreetAddress : undefined,
+    billingCity: hasBillingAddress ? application?.billingCity : undefined,
+    billingPostCode: hasBillingAddress ? application?.billingPostCode : undefined,
 
-    additionalInformation: app?.additionalInformation || undefined,
-    municipality: app?.municipality ?? undefined,
+    additionalInformation: application?.additionalInformation || undefined,
+    municipality: application?.municipality ?? undefined,
   };
 }
 

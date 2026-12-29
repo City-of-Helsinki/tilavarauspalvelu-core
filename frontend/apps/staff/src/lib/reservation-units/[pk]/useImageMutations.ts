@@ -17,7 +17,7 @@ export function useImageMutations() {
   const [delImage] = useDeleteImageMutation();
   const [updateImagetype] = useUpdateImageMutation();
 
-  const reconcileImageChanges = async (resUnitPk: number, imageList: ImageFormType[]): Promise<boolean> => {
+  const reconcileImageChanges = async (reservationUnitPk: number, imageList: ImageFormType[]): Promise<boolean> => {
     try {
       await Promise.all(
         imageList
@@ -32,7 +32,7 @@ export function useImageMutations() {
             createImage({
               variables: {
                 image: image.bytes,
-                reservationUnit: resUnitPk,
+                reservationUnit: reservationUnitPk,
                 imageType: image.imageType ?? ReservationUnitImageType.Other,
               },
             })

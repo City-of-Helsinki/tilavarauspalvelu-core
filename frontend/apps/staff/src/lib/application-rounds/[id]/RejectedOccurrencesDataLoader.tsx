@@ -87,34 +87,36 @@ function transformOrderBy(orderBy: string | null): RejectedOccurrenceOrderingCho
   if (orderBy == null) {
     return [];
   }
-  const desc = orderBy.startsWith("-");
-  const rest = desc ? orderBy.slice(1) : orderBy;
+  const description = orderBy.startsWith("-");
+  const rest = description ? orderBy.slice(1) : orderBy;
   switch (rest) {
     case "application_id,application_section_id":
     case "application_id,-application_section_id":
-      return desc
+      return description
         ? [RejectedOccurrenceOrderingChoices.ApplicationPkDesc, RejectedOccurrenceOrderingChoices.PkDesc]
         : [RejectedOccurrenceOrderingChoices.ApplicationPkAsc, RejectedOccurrenceOrderingChoices.PkAsc];
     case "applicant":
-      return desc
+      return description
         ? [RejectedOccurrenceOrderingChoices.ApplicantDesc]
         : [RejectedOccurrenceOrderingChoices.ApplicantAsc];
     case "rejected_event_name_fi":
-      return desc
+      return description
         ? [RejectedOccurrenceOrderingChoices.ApplicationSectionNameDesc]
         : [RejectedOccurrenceOrderingChoices.ApplicationSectionNameAsc];
     case "rejected_unit_name_fi":
-      return desc ? [RejectedOccurrenceOrderingChoices.UnitNameDesc] : [RejectedOccurrenceOrderingChoices.UnitNameAsc];
+      return description
+        ? [RejectedOccurrenceOrderingChoices.UnitNameDesc]
+        : [RejectedOccurrenceOrderingChoices.UnitNameAsc];
     case "rejected_reservation_unit_name_fi":
-      return desc
+      return description
         ? [RejectedOccurrenceOrderingChoices.ReservationUnitNameDesc]
         : [RejectedOccurrenceOrderingChoices.ReservationUnitNameAsc];
     case "time_of_occurrence":
-      return desc
+      return description
         ? [RejectedOccurrenceOrderingChoices.BeginDatetimeDesc]
         : [RejectedOccurrenceOrderingChoices.BeginDatetimeAsc];
     case "rejection_reason":
-      return desc
+      return description
         ? [RejectedOccurrenceOrderingChoices.RejectionReasonDesc]
         : [RejectedOccurrenceOrderingChoices.RejectionReasonAsc];
     default:

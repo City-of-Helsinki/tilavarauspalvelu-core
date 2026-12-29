@@ -26,7 +26,7 @@ type ColumnType = {
   isSortable: boolean;
 };
 
-function getColConfig(t: TFunction, { isMyUnits }: Readonly<{ isMyUnits?: boolean }> = {}): ColumnType[] {
+function getColumnConfig(t: TFunction, { isMyUnits }: Readonly<{ isMyUnits?: boolean }> = {}): ColumnType[] {
   return [
     {
       headerName: t("units:headings.name"),
@@ -66,7 +66,7 @@ export function UnitsTable({
 }: UnitsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const colList = memoize(() => getColConfig(t, { isMyUnits }))();
+  const columnList = memoize(() => getColumnConfig(t, { isMyUnits }))();
 
   if (unitList.length === 0) {
     const name = t("unit:emptyFilterPageName");
@@ -77,7 +77,7 @@ export function UnitsTable({
       setSort={onSortChanged}
       indexKey="pk"
       rows={unitList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}
       isLoading={isLoading}

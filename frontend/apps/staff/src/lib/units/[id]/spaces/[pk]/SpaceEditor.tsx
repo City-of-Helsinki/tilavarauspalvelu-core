@@ -13,7 +13,7 @@ import { ButtonContainer, CenterSpinner, H2, H3 } from "ui/src/styled";
 import { useUpdateSpaceMutation, useSpaceQuery } from "@gql/gql-types";
 import type { SpaceUpdateMutationInput } from "@gql/gql-types";
 import { FormErrorSummary } from "@/components/FormErrorSummary";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { getUnitUrl } from "@/modules/urls";
 import { SpaceUpdateSchema } from "@/schemas";
 import type { SpaceUpdateForm } from "@/schemas";
@@ -108,7 +108,7 @@ export function SpaceEditor({ space, unit }: SpaceEditorProps): React.ReactEleme
 
   return (
     <>
-      <LinkPrev route={getUnitUrl(unit, "spaces-resources")} />
+      <LinkPrevious route={getUnitUrl(unit, "spaces-resources")} />
       <SpaceHead
         title={data?.space?.parent?.nameFi || t("spaces:noParent")}
         space={data?.space}

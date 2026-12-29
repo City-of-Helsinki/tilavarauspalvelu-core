@@ -43,8 +43,8 @@ export function ReservationListEditor({
     if (x.isOverlapping) {
       return x;
     }
-    const elem = removedReservationList.find((y) => isReservationEq(x, y));
-    const isRemoved = elem !== undefined;
+    const element = removedReservationList.find((y) => isReservationEq(x, y));
+    const isRemoved = element !== undefined;
 
     return {
       ...x,

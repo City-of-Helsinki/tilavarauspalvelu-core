@@ -32,13 +32,13 @@ import type { ReservableMap, RoundPeriod } from "./reservable";
 export const SLOTS_EVERY_HOUR = 2;
 
 export function getDurationOptions(
-  opts: Pick<ReservationUnitNode, "minReservationDuration" | "maxReservationDuration" | "reservationStartInterval">,
+  options: Pick<ReservationUnitNode, "minReservationDuration" | "maxReservationDuration" | "reservationStartInterval">,
   t: TFunction
 ): Array<{ label: string; value: number }> {
-  if (opts.minReservationDuration == null || opts.maxReservationDuration == null) {
+  if (options.minReservationDuration == null || options.maxReservationDuration == null) {
     return [];
   }
-  const intervalMinutes = getIntervalMinutes(opts.reservationStartInterval);
+  const intervalMinutes = getIntervalMinutes(options.reservationStartInterval);
   if (!intervalMinutes) {
     return [];
   }
@@ -54,8 +54,8 @@ export function getDurationOptions(
   };
 
   const durationOptionList: Array<{ label: string; value: number }> = [];
-  const minReservationDurationMinutes = opts.minReservationDuration / 60;
-  const maxReservationDurationMinutes = opts.maxReservationDuration / 60;
+  const minReservationDurationMinutes = options.minReservationDuration / 60;
+  const maxReservationDurationMinutes = options.maxReservationDuration / 60;
   const start = minReservationDurationMinutes > intervalMinutes ? minReservationDurationMinutes : intervalMinutes;
 
   for (let i = start; i <= maxReservationDurationMinutes; i += intervalMinutes) {

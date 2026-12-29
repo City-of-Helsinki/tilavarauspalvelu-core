@@ -26,22 +26,22 @@ export function clearHighlightParams(params: URLSearchParams): void {
   params.delete("allocated");
 }
 
-export function useFocusApplicationEvent(): [number | null, (aes?: SectionNodeT) => void] {
+export function useFocusApplicationEvent(): [number | null, (applicationSection?: SectionNodeT) => void] {
   const params = useSearchParams();
   const setParams = useSetSearchParams();
 
-  const selectedAeasPk = toNumber(params.get("aes"));
+  const selectedApplicationSectionPk = toNumber(params.get("aes"));
 
-  const setFocused: (aes?: SectionNodeT) => Promise<void> = async (aes) => {
-    const p = new URLSearchParams(params);
-    clearHighlightParams(p);
+  const setFocused: (applicationSection?: SectionNodeT) => Promise<void> = async (aes) => {
+    const newSearchParams = new URLSearchParams(params);
+    clearHighlightParams(newSearchParams);
     if (aes?.pk != null) {
-      p.set("aes", aes.pk.toString());
+      newSearchParams.set("aes", aes.pk.toString());
     }
-    await setParams(p);
+    await setParams(newSearchParams);
   };
 
-  return [selectedAeasPk, setFocused];
+  return [selectedApplicationSectionPk, setFocused];
 }
 
 /// Mutually exclusive with useFocusApplicationEvent
@@ -55,12 +55,12 @@ export function useFocusAllocatedSlot(): [
   const allocatedPk = params.get("allocated") ? Number(params.get("allocated")) : undefined;
 
   const setAllocated: (allocated?: Pick<AllocatedTimeSlotNodeT, "pk">) => Promise<void> = async (allocated) => {
-    const p = new URLSearchParams(params);
-    clearHighlightParams(p);
+    const newSearchParams = new URLSearchParams(params);
+    clearHighlightParams(newSearchParams);
     if (allocated?.pk != null) {
-      p.set("allocated", allocated.pk.toString());
+      newSearchParams.set("allocated", allocated.pk.toString());
     }
-    await setParams(p);
+    await setParams(newSearchParams);
   };
 
   return [allocatedPk, setAllocated];
@@ -162,8 +162,8 @@ export function useAcceptSlotMutation({
         });
       }
       const { name } = applicationSection;
-      const msg = t("allocation:acceptingSuccess", { name });
-      successToast({ text: msg });
+      const message = t("allocation:acceptingSuccess", { name });
+      successToast({ text: message });
       refresh();
     } catch (err) {
       displayError(err);
@@ -209,8 +209,8 @@ export function useRemoveAllocation({
       const { deleteAllocatedTimeslot: res } = data || {};
       if (res?.deleted) {
         const { name } = applicationSection;
-        const msg = t("allocation:resetSuccess", { name });
-        successToast({ text: msg });
+        const message = t("allocation:resetSuccess", { name });
+        successToast({ text: message });
         refresh();
       }
     } catch (err) {

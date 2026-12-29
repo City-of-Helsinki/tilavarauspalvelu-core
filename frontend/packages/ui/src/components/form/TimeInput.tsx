@@ -122,9 +122,9 @@ export const TimeInput = forwardRef(function TimeInput(
     }
     // Mostly for a paste, for example 0000 becomes 00:00.
     else if (!value.includes(":") && value.length > 2) {
-      const modVal = `${value.slice(0, 2)}:${value.slice(2)}`;
-      if (isValid(modVal)) {
-        e.currentTarget.value = modVal;
+      const formattedValue = `${value.slice(0, 2)}:${value.slice(2)}`;
+      if (isValid(formattedValue)) {
+        e.currentTarget.value = formattedValue;
       } else {
         e.preventDefault();
         return;

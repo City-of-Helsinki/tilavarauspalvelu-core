@@ -300,14 +300,14 @@ export function SeasonalSection({
 
   const handleClear = () => {
     // Generate 7 empty days and replace the current seasons
-    const val = WEEKDAYS_SORTED.map((weekday) => ({
+    const value = WEEKDAYS_SORTED.map((weekday) => ({
       pk: 0,
       weekday: weekday,
       closed: false,
       reservableTimes: [{ begin: "", end: "" }],
     }));
 
-    replace(val);
+    replace(value);
   };
 
   return (

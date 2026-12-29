@@ -62,11 +62,11 @@ export function getReservationPrice(
   defaultText: string,
   { trailingZeros, language = "fi" }: Readonly<{ trailingZeros: boolean; language?: string }>
 ): string {
-  const p = toNumber(price);
-  if (p == null || p === 0) {
+  const numericPrice = toNumber(price);
+  if (numericPrice == null || numericPrice === 0) {
     return defaultText;
   }
   const formatterName = trailingZeros ? "currencyWithDecimals" : "currency";
-  const f = formatters(language)[formatterName];
-  return f?.format(p) ?? defaultText;
+  const formatter = formatters(language)[formatterName];
+  return formatter?.format(numericPrice) ?? defaultText;
 }

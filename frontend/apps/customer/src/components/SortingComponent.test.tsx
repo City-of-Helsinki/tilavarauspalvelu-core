@@ -43,8 +43,8 @@ describe("SortingComponent", () => {
 
   test("should render sorting component", () => {
     const view = render(<SortingComponent />);
-    const btnLabel = view.getByText("searchResultList:sortButtonLabel");
-    expect(btnLabel).toBeInTheDocument();
+    const buttonLabel = view.getByText("searchResultList:sortButtonLabel");
+    expect(buttonLabel).toBeInTheDocument();
   });
 
   test("sort component should default to by name", () => {
@@ -64,13 +64,13 @@ describe("SortingComponent", () => {
 
   test("should respond to order asc/desc", async () => {
     const view = render(<SortingComponent />);
-    const orderBtn = view.getByRole("button", {
+    const orderButton = view.getByRole("button", {
       name: "search:sorting.action.descending",
     });
-    expect(orderBtn).toBeInTheDocument();
+    expect(orderButton).toBeInTheDocument();
     const user = userEvent.setup();
     expect(mockedRouterReplace).toHaveBeenCalledTimes(0);
-    await user.click(orderBtn);
+    await user.click(orderButton);
     expect(mockedRouterReplace).toHaveBeenCalledTimes(1);
   });
 
@@ -79,10 +79,10 @@ describe("SortingComponent", () => {
     params.set("order", "desc");
     mockedSearchParams.mockReturnValue(params);
     const view = render(<SortingComponent />);
-    const orderBtn = view.getByRole("button", {
+    const orderButton = view.getByRole("button", {
       name: "search:sorting.action.ascending",
     });
-    expect(orderBtn).toBeInTheDocument();
+    expect(orderButton).toBeInTheDocument();
   });
 
   test.for(SORTING_OPTIONS)("should select sort by query param $value", ({ value, label }) => {

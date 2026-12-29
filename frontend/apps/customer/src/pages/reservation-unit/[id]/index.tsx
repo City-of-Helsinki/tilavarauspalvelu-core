@@ -209,8 +209,8 @@ function ReservationUnit({
       });
       return;
     }
-    const msgList = mutationErrorList.map((e) => formatErrorMessage(t, e));
-    for (const text of msgList) {
+    const messageList = mutationErrorList.map((e) => formatErrorMessage(t, e));
+    for (const text of messageList) {
       errorToast({
         text,
       });
@@ -291,12 +291,12 @@ function ReservationUnit({
       if (reservationUnit.pk == null) {
         throw new Error("Reservation unit pk is missing");
       }
-      const res = await createReservationMutation({
+      const result = await createReservationMutation({
         variables: {
           input,
         },
       });
-      const { pk } = res.data?.createReservation ?? {};
+      const { pk } = result.data?.createReservation ?? {};
       if (pk == null) {
         throw new Error("Reservation creation failed");
       }
@@ -479,13 +479,13 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     };
 
     try {
-      const res = await apolloClient.mutate<CreateReservationMutation, CreateReservationMutationVariables>({
+      const result = await apolloClient.mutate<CreateReservationMutation, CreateReservationMutationVariables>({
         mutation: CreateReservationDocument,
         variables: {
           input,
         },
       });
-      const { pk: reservationPk } = res.data?.createReservation ?? {};
+      const { pk: reservationPk } = result.data?.createReservation ?? {};
       return {
         redirect: {
           destination: getReservationInProgressPath(pk, reservationPk),

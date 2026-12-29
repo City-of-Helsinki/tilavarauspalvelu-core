@@ -27,25 +27,25 @@ const optionalUIDate = z
 function checkNumberRange(
   min: number | null | undefined,
   max: number | null | undefined,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   path: string
 ): void {
   if (min != null && max != null && min > max) {
-    ctx.addIssue({ code: "custom", path: [path], message: INVALID_NUMBER_RANGE });
+    context.addIssue({ code: "custom", path: [path], message: INVALID_NUMBER_RANGE });
   }
 }
 
 function checkDateRange(
   begin: string | null | undefined,
   end: string | null | undefined,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   path: string
 ): void {
   // An invalid date has its own error
   const beginDate = begin ? parseUIDate(begin) : null;
   const endDate = end ? parseUIDate(end) : null;
   if (beginDate != null && endDate != null && endDate < beginDate) {
-    ctx.addIssue({ code: "custom", path: [path], message: INVALID_DATE_RANGE });
+    context.addIssue({ code: "custom", path: [path], message: INVALID_DATE_RANGE });
   }
 }
 

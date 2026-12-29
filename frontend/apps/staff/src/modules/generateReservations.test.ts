@@ -39,117 +39,117 @@ function createInput({
 
 describe("generate reservations", () => {
   test("can generate reservations with valid data", () => {
-    const res = generateReservations(createInput({}));
-    expect(res).toHaveLength(2);
+    const resultList = generateReservations(createInput({}));
+    expect(resultList).toHaveLength(2);
   });
 
   test("two weeks twice a week", () => {
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         repeatOnDays: [Weekday.Tuesday, Weekday.Thursday],
       })
     );
-    expect(res).toHaveLength(4);
+    expect(resultList).toHaveLength(4);
   });
 
   test("two weeks every day a week => 15 elements", () => {
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         repeatOnDays: WEEKDAYS_SORTED,
       })
     );
-    expect(res).toHaveLength(14);
+    expect(resultList).toHaveLength(14);
   });
 
   // inclusive of both start and end
   test("monday to monday with only mondays => two elements", () => {
     const start = nextMonday(new Date());
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         startingDate: start,
         endingDate: addDays(start, 7),
         repeatOnDays: [Weekday.Monday],
       })
     );
-    expect(res).toHaveLength(2);
+    expect(resultList).toHaveLength(2);
   });
 
   test("repeat on for less than a week has inclusive range [start, end]", () => {
     const start = nextMonday(new Date());
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         startingDate: start,
         endingDate: addDays(start, 1),
         repeatOnDays: [Weekday.Monday, Weekday.Tuesday],
       })
     );
-    expect(res).toHaveLength(2);
+    expect(resultList).toHaveLength(2);
   });
 
   test("repeat on monday with no monday on range => empty result", () => {
     const start = nextMonday(new Date());
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         startingDate: addDays(start, 1),
         endingDate: addDays(start, 6),
         repeatOnDays: [Weekday.Monday],
       })
     );
-    expect(res).toHaveLength(0);
+    expect(resultList).toHaveLength(0);
   });
 
   test("four weeks once a week weekly", () => {
     const today = new Date();
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         endingDate: addDays(today, 27),
         repeatOnDays: [Weekday.Monday],
       })
     );
-    expect(res).toHaveLength(4);
+    expect(resultList).toHaveLength(4);
   });
 
   test("four weeks once a week biweekly", () => {
     const today = new Date();
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         endingDate: addDays(today, 27),
         repeatOnDays: [Weekday.Monday],
         repeatPattern: "biweekly",
       })
     );
-    expect(res).toHaveLength(2);
+    expect(resultList).toHaveLength(2);
   });
 
   test("start date > end date => empty array", () => {
     const today = new Date();
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         startingDate: addDays(today, 28),
         endingDate: addDays(today, 20),
         repeatOnDays: [Weekday.Monday],
       })
     );
-    expect(res).toHaveLength(0);
+    expect(resultList).toHaveLength(0);
   });
 
   test("start date === end date => one", () => {
     const today = new Date();
-    const res = generateReservations(
+    const resultList = generateReservations(
       createInput({
         endingDate: addDays(today, 28),
         startingDate: addDays(today, 28),
         repeatOnDays: WEEKDAYS_SORTED,
       })
     );
-    expect(res).toHaveLength(1);
+    expect(resultList).toHaveLength(1);
   });
 
   test.each(["Europe/Helsinki", "UTC", "America/New_York", "Asia/Tokyo"])(
     "returns the selected calendar days in %s",
     (timeZone) => {
       withTimeZone(timeZone, () => {
-        const res = generateReservations({
+        const resultList = generateReservations({
           // 1.6.2099 is a Monday
           startingDate: "1.6.2099",
           endingDate: "14.6.2099",
@@ -158,7 +158,7 @@ describe("generate reservations", () => {
           repeatOnDays: [Weekday.Monday],
           repeatPattern: "weekly",
         });
-        expect(res.map((x) => formatApiDate(x.date))).toEqual(["2099-06-01", "2099-06-08"]);
+        expect(resultList.map((x) => formatApiDate(x.date))).toEqual(["2099-06-01", "2099-06-08"]);
       });
     }
   );

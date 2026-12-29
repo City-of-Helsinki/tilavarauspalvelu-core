@@ -29,7 +29,7 @@ const getSectionId = (index: number) => `timeSelector-${index}`;
 
 type Page2Props = Readonly<{
   application: ApplicationPage2FieldsFragment;
-  onNext: (appToSave: ApplicationPage2FormValues) => void;
+  onNext: (applicationToSave: ApplicationPage2FormValues) => void;
 }>;
 
 export function Page2({ application, onNext }: Page2Props): React.ReactElement {
@@ -150,15 +150,15 @@ function ApplicationSectionTimePicker({
       label: `${n.unit && getTranslation(n.unit, "name", language) + ": "}${getTranslation(n, "name", language)}`,
     }));
 
-  const aes = watch(`applicationSections.${sectionIndex}`);
+  const applicationSection = watch(`applicationSections.${sectionIndex}`);
 
   return (
     <Accordion
       open={isOpen}
       onToggle={onToggle}
-      key={aes.pk}
+      key={applicationSection.pk}
       id={getSectionId(sectionIndex)}
-      heading={aes.name}
+      heading={applicationSection.name}
       // The page subtitle above the sections is an h2.
       headingLevel={3}
     >

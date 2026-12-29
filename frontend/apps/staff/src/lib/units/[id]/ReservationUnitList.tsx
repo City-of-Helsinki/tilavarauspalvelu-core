@@ -13,8 +13,8 @@ export function ReservationUnitList({
 }: ReservationUnitListProps): React.ReactElement {
   return (
     <>
-      {reservationUnitList.map((resUnit) => (
-        <ReservationUnitCard reservationUnit={resUnit} unitPk={unitPk} key={resUnit.pk} />
+      {reservationUnitList.map((r) => (
+        <ReservationUnitCard reservationUnit={r} unitPk={unitPk} key={r.pk} />
       ))}
     </>
   );

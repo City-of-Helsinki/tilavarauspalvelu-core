@@ -5,8 +5,8 @@ import { getIntervalMinutes } from "../../modules/conversion";
 import { getEventBuffers } from "./utils";
 
 const tfunction = (str: string, options: { count: number }) => {
-  const countStr = options?.count > 1 ? "plural" : "singular";
-  return options?.count ? `${options.count} ${countStr}` : str;
+  const countString = options?.count > 1 ? "plural" : "singular";
+  return options?.count ? `${options.count} ${countString}` : str;
 };
 
 vi.mock("next-i18next/pages", () => ({

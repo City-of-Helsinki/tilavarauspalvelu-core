@@ -342,18 +342,18 @@ describe("reservationToInterval", () => {
   });
 
   test("returns null for reservation without dates", () => {
-    const res = {
+    const result = {
       beginsAt: null,
       endsAt: null,
       bufferTimeBefore: 0,
       bufferTimeAfter: 0,
       type: ReservationTypeChoice.Normal,
     } as unknown;
-    expect(reservationToInterval(res as never, ReservationTypeChoice.Normal)).toBeNull();
+    expect(reservationToInterval(result as never, ReservationTypeChoice.Normal)).toBeNull();
   });
 
   test("creates interval from valid reservation", () => {
-    const res = {
+    const reservation = {
       beginsAt: "2023-04-01T10:00:00Z",
       endsAt: "2023-04-01T12:00:00Z",
       bufferTimeBefore: 600,
@@ -362,14 +362,14 @@ describe("reservationToInterval", () => {
       type: ReservationTypeChoice.Normal,
     } as unknown;
 
-    const result = reservationToInterval(res as never, ReservationTypeChoice.Normal);
+    const result = reservationToInterval(reservation as never, ReservationTypeChoice.Normal);
     expect(result).not.toBeNull();
     expect(result?.buffers.before).toBe(600);
     expect(result?.buffers.after).toBe(600);
   });
 
   test("handles blocked reservation type", () => {
-    const res = {
+    const reservation = {
       beginsAt: "2023-04-01T10:00:00Z",
       endsAt: "2023-04-01T12:00:00Z",
       bufferTimeBefore: 600,
@@ -377,7 +377,7 @@ describe("reservationToInterval", () => {
       type: ReservationTypeChoice.Blocked,
     } as unknown;
 
-    const result = reservationToInterval(res as never, ReservationTypeChoice.Normal);
+    const result = reservationToInterval(reservation as never, ReservationTypeChoice.Normal);
     expect(result?.buffers.before).toBe(0);
     expect(result?.buffers.after).toBe(0);
   });

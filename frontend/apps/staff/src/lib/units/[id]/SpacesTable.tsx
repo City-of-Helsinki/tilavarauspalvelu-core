@@ -56,15 +56,15 @@ export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactEle
       return;
     }
     try {
-      const res = await deleteSpaceMutation({
+      const result = await deleteSpaceMutation({
         variables: { input: { pk: String(pk) } },
       });
-      if (res.errors != null && res.errors.length > 0) {
+      if (result.errors != null && result.errors.length > 0) {
         throw new ApolloError({
-          graphQLErrors: res.errors,
+          graphQLErrors: result.errors,
         });
       }
-      if (res.data?.deleteSpace?.deleted) {
+      if (result.data?.deleteSpace?.deleted) {
         setSpaceWaitingForDelete(null);
         await refetch();
       } else {
@@ -114,7 +114,7 @@ export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactEle
     await router.push(link);
   }
 
-  const colList: SpacesTableColumn[] = [
+  const columnList: SpacesTableColumn[] = [
     {
       headerName: t("spaces:headings.name"),
       key: "nameFi",
@@ -189,7 +189,7 @@ export function SpacesTable({ unit, refetch }: SpacesTableProps): React.ReactEle
       <CustomTable
         indexKey="pk"
         rows={rowList}
-        cols={colList}
+        cols={columnList}
         // no sort on purpose
       />
       {spaceWaitingForDelete && (

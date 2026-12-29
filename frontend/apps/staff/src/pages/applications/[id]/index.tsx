@@ -85,7 +85,7 @@ const DeclinedTag = styled(Tag)`
   }
 `;
 
-const KV = ({ k, v, dataId }: Readonly<{ k: string; v?: string; dataId?: string }>): React.ReactElement => (
+const KeyValue = ({ k, v, dataId }: Readonly<{ k: string; v?: string; dataId?: string }>): React.ReactElement => (
   <div key={k}>
     <span id={k}>{k}</span>:{" "}
     <Value aria-labelledby={k} data-testid={dataId}>
@@ -102,7 +102,7 @@ function formatApplicationDuration(durationSeconds: number | undefined, t: TFunc
   return `${type ? t(translationKey) : ""} ${formatDuration(t, { seconds: durationSeconds })}`;
 }
 
-function appEventDuration(min: number | undefined, max: number | undefined, t: TFunction): string {
+function applicationSectionDuration(min: number | undefined, max: number | undefined, t: TFunction): string {
   let duration = "";
   if (isEqual(min, max)) {
     duration += formatApplicationDuration(min, t);
@@ -304,7 +304,7 @@ const ReservationUnitOptionRow = styled.tr`
   border-top: 1px solid var(--color-black-20);
 `;
 
-const ReservationUnitOptionElem = styled.td<{ $hideOnMobile?: boolean }>`
+const ReservationUnitOptionElement = styled.td<{ $hideOnMobile?: boolean }>`
   box-sizing: border-box;
   padding: var(--spacing-2-xs);
   display: ${({ $hideOnMobile }) => ($hideOnMobile ? "none" : "table-cell")};
@@ -341,7 +341,7 @@ function ReservationUnitOptionsSection({
 }>) {
   const { t } = useTranslation();
 
-  const colList: ColumnType[] = [
+  const columnList: ColumnType[] = [
     {
       key: "index",
       transform: (d: DataType) => d.index.toString(),
@@ -382,10 +382,10 @@ function ReservationUnitOptionsSection({
         <tbody>
           {rowList.map((row) => (
             <ReservationUnitOptionRow key={row.pk}>
-              {colList.map((col) => (
-                <ReservationUnitOptionElem key={`${col.key}-${row.pk}`} $hideOnMobile={col.key === "status"}>
+              {columnList.map((col) => (
+                <ReservationUnitOptionElement key={`${col.key}-${row.pk}`} $hideOnMobile={col.key === "status"}>
                   {col.transform(row)}
-                </ReservationUnitOptionElem>
+                </ReservationUnitOptionElement>
               ))}
             </ReservationUnitOptionRow>
           ))}
@@ -411,7 +411,7 @@ function ApplicationSectionDetails({
   const sport = section.sport?.nameFi || section.sportOther;
   const minDuration = section.reservationMinDuration;
   const maxDuration = section.reservationMaxDuration;
-  const duration = appEventDuration(minDuration, maxDuration, t);
+  const duration = applicationSectionDuration(minDuration, maxDuration, t);
   const hash = section.pk?.toString() ?? "";
   const previewId = `requested-times-${section.pk ?? "unknown"}`;
   const heading = `${application.pk ?? "-"}-${section.pk ?? "-"} ${section.name}`;
@@ -534,16 +534,18 @@ function RejectApplicationButton({
   };
 
   const isChangeAllowed = canChangeReservationUnitOptions(application);
-  const aes = application.applicationSections ?? [];
-  const hasBeenAllocated = aes.some((section) =>
+  const applicationSectionList = application.applicationSections ?? [];
+  const hasBeenAllocated = applicationSectionList.some((section) =>
     section.reservationUnitOptions.some((option) => option.allocatedTimeSlots?.length > 0)
   );
   const canReject = isChangeAllowed && !hasBeenAllocated;
-  const isRejected = aes.every((section) =>
+  const isRejected = applicationSectionList.every((section) =>
     section.reservationUnitOptions.every((option) => option.isRejected || option.isLocked)
   );
   // edge case: only locked options -> rejection has no effect
-  const isAllLocked = aes.every((section) => section.reservationUnitOptions.every((x) => x.isLocked));
+  const isAllLocked = applicationSectionList.every((section) =>
+    section.reservationUnitOptions.every((x) => x.isLocked)
+  );
   const isDisabled = !canReject || !hasPermission || isAllLocked;
 
   if (!hasPermission) {
@@ -634,11 +636,17 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
         </div>
 
         <Summary>
-          <KV k={t("application:applicantType")} v={applicantType} dataId="application-details__data--applicant-type" />
-          <KV k={t("common:municipality")} v={municipality} />
-          {isOrganisation && <KV k={t("application:coreActivity")} v={application.organisationCoreBusiness || "-"} />}
-          <KV k={t("application:numHours")} v="-" />
-          <KV k={t("application:numTurns")} v="-" />
+          <KeyValue
+            k={t("application:applicantType")}
+            v={applicantType}
+            dataId="application-details__data--applicant-type"
+          />
+          <KeyValue k={t("common:municipality")} v={municipality} />
+          {isOrganisation && (
+            <KeyValue k={t("application:coreActivity")} v={application.organisationCoreBusiness || "-"} />
+          )}
+          <KeyValue k={t("application:numHours")} v="-" />
+          <KeyValue k={t("application:numTurns")} v="-" />
         </Summary>
 
         <Accordion heading={t("reservation:workingMemo")} initiallyOpen={application.workingMemo.length > 0}>

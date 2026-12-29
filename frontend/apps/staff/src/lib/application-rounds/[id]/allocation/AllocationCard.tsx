@@ -234,13 +234,13 @@ function AllocatedDetails({ allocatedTimeSlot }: Readonly<{ allocatedTimeSlot: A
   const allocationMins = endTimeToMinutes(allocatedTimeSlot.endTime) - timeToMinutes(allocatedTimeSlot.beginTime);
   const timeString = formatSuitableTimeRange(t, allocatedTimeSlot);
 
-  const durString = formatDuration(t, { minutes: allocationMins });
+  const durationString = formatDuration(t, { minutes: allocationMins });
 
   return (
     <DetailRow>
       <span>{t("allocation:allocatedTime")}</span>
       <SemiBold>
-        {timeString} ({durString})
+        {timeString} ({durationString})
       </SemiBold>
     </DetailRow>
   );
@@ -251,9 +251,9 @@ function TimeRequested({ applicationSection }: Readonly<{ applicationSection: Se
   const { appliedReservationsPerWeek } = applicationSection;
   const durationString = createDurationString(applicationSection, t);
 
-  const aes = filterNonNullable(applicationSection?.suitableTimeRanges);
-  const primaryTimes = formatTimeRangeList(t, aes, Priority.Primary);
-  const secondaryTimes = formatTimeRangeList(t, aes, Priority.Secondary);
+  const suitableTimeRangeList = filterNonNullable(applicationSection?.suitableTimeRanges);
+  const primaryTimes = formatTimeRangeList(t, suitableTimeRangeList, Priority.Primary);
+  const secondaryTimes = formatTimeRangeList(t, suitableTimeRangeList, Priority.Secondary);
 
   return (
     <div>

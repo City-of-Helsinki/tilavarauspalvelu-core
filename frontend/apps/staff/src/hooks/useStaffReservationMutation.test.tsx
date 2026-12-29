@@ -27,7 +27,7 @@ function TestComponent({
   onSuccess: () => void;
   seriesName?: string;
 }>): ReactElement {
-  const mutationFn = useStaffReservationMutation({
+  const mutationFunction = useStaffReservationMutation({
     reservation,
     onSuccess,
   });
@@ -39,16 +39,16 @@ function TestComponent({
   };
 
   return (
-    <button type="button" onClick={() => mutationFn(input)}>
+    <button type="button" onClick={() => mutationFunction(input)}>
       {"mutate"}
     </button>
   );
 }
 
-const successCb = vi.fn(() => {});
+const successCallback = vi.fn(() => {});
 
 beforeEach(() => {
-  successCb.mockReset();
+  successCallback.mockReset();
 });
 
 describe("edit mutation hook single reservation", () => {
@@ -62,32 +62,32 @@ describe("edit mutation hook single reservation", () => {
   };
 
   test("edit mutation hook single reservation", async () => {
-    const view = wrappedRender(1, successCb);
-    const btn = view.getByRole("button", { name: /mutate/i });
-    expect(btn).toBeInTheDocument();
+    const view = wrappedRender(1, successCallback);
+    const button = view.getByRole("button", { name: /mutate/i });
+    expect(button).toBeInTheDocument();
     const user = userEvent.setup();
-    await user.click(btn);
+    await user.click(button);
 
-    await waitFor(() => expect(successCb).toHaveBeenCalled());
+    await waitFor(() => expect(successCallback).toHaveBeenCalled());
   });
 
   test("reservation failing with GQL error", async () => {
-    const view = wrappedRender(111, successCb);
-    const btn = view.getByRole("button", { name: /mutate/i });
-    expect(btn).toBeInTheDocument();
+    const view = wrappedRender(111, successCallback);
+    const button = view.getByRole("button", { name: /mutate/i });
+    expect(button).toBeInTheDocument();
     const user = userEvent.setup();
-    await user.click(btn);
+    await user.click(button);
 
-    expect(successCb).not.toHaveBeenCalled();
+    expect(successCallback).not.toHaveBeenCalled();
   });
 
   test("reservation 666 doesn't exist causes an Error", async () => {
-    const view = wrappedRender(666, successCb);
-    const btn = view.getByRole("button", { name: /mutate/i });
-    expect(btn).toBeInTheDocument();
+    const view = wrappedRender(666, successCallback);
+    const button = view.getByRole("button", { name: /mutate/i });
+    expect(button).toBeInTheDocument();
     const user = userEvent.setup();
-    await user.click(btn);
+    await user.click(button);
 
-    expect(successCb).not.toHaveBeenCalled();
+    expect(successCallback).not.toHaveBeenCalled();
   });
 });

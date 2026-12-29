@@ -208,7 +208,7 @@ function NavigationLink({
   }
   const shouldDisplayCount = title === "navigation:requestedReservations" && count && count > 0;
 
-  const handleClick: (evt: React.MouseEvent<HTMLAnchorElement>) => Promise<void> = async (evt) => {
+  const handleClick: (event: React.MouseEvent<HTMLAnchorElement>) => Promise<void> = async (evt) => {
     evt.preventDefault();
     const route = routeList[0];
     if (route != null) {

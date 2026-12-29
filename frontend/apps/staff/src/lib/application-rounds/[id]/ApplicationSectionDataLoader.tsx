@@ -83,24 +83,26 @@ function transformOrderBy(orderBy: string | null): ApplicationSectionOrderingCho
   if (orderBy == null) {
     return [];
   }
-  const desc = orderBy.startsWith("-");
-  const rest = desc ? orderBy.slice(1) : orderBy;
+  const description = orderBy.startsWith("-");
+  const rest = description ? orderBy.slice(1) : orderBy;
   switch (rest) {
     case "nameFi":
-      return desc ? [ApplicationSectionOrderingChoices.NameDesc] : [ApplicationSectionOrderingChoices.NameAsc];
+      return description ? [ApplicationSectionOrderingChoices.NameDesc] : [ApplicationSectionOrderingChoices.NameAsc];
     case "preferredUnitNameFi":
-      return desc
+      return description
         ? [ApplicationSectionOrderingChoices.PreferredUnitNameFiDesc]
         : [ApplicationSectionOrderingChoices.PreferredUnitNameFiAsc];
     case "status":
-      return desc ? [ApplicationSectionOrderingChoices.StatusDesc] : [ApplicationSectionOrderingChoices.StatusAsc];
+      return description
+        ? [ApplicationSectionOrderingChoices.StatusDesc]
+        : [ApplicationSectionOrderingChoices.StatusAsc];
     case "applicant":
-      return desc
+      return description
         ? [ApplicationSectionOrderingChoices.ApplicantDesc]
         : [ApplicationSectionOrderingChoices.ApplicantAsc];
     case "application_id,pk":
     case "application_id,-pk":
-      return desc
+      return description
         ? [ApplicationSectionOrderingChoices.ApplicationPkDesc, ApplicationSectionOrderingChoices.PkDesc]
         : [ApplicationSectionOrderingChoices.ApplicationPkAsc, ApplicationSectionOrderingChoices.PkAsc];
     default:

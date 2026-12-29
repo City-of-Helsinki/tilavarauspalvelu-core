@@ -96,9 +96,9 @@ export const COMBINE_AFFECTED_RESERVATIONS_FRAGMENT = gql`
 
 function isAffecting(
   reservation: Pick<CombineAffectedReservationsFragment, "affectedReservationUnits">,
-  resUnitPk: number
+  reservationUnitPk: number
 ) {
-  return reservation.affectedReservationUnits?.some((pk) => pk === resUnitPk);
+  return reservation.affectedReservationUnits?.some((pk) => pk === reservationUnitPk);
 }
 
 export function combineAffectingReservations<T extends AffectedReservations>(
@@ -126,14 +126,14 @@ export const APPLICANT_NAME_FRAGMENT = gql`
   }
 `;
 
-export function getApplicantName(app: ApplicantNameFieldsFragment): string {
-  if (!app) {
+export function getApplicantName(application: ApplicantNameFieldsFragment): string {
+  if (!application) {
     return "-";
   }
-  if (app.applicantType === ReserveeType.Individual) {
-    return `${app.contactPersonFirstName || "-"} ${app.contactPersonLastName || "-"}`;
+  if (application.applicantType === ReserveeType.Individual) {
+    return `${application.contactPersonFirstName || "-"} ${application.contactPersonLastName || "-"}`;
   }
-  return app.organisationName || "-";
+  return application.organisationName || "-";
 }
 
 export function getReserveeTypeTranslationKey(
@@ -201,11 +201,14 @@ export function formatAddress(location: LocationFieldsFragment | null | undefine
   if (!location) {
     return defaultValue;
   }
-  const res = trim(`${location.addressStreetFi ?? ""}, ${location.addressZip} ${location.addressCityFi ?? ""}`, ", ");
-  if (res === "") {
+  const result = trim(
+    `${location.addressStreetFi ?? ""}, ${location.addressZip} ${location.addressCityFi ?? ""}`,
+    ", "
+  );
+  if (result === "") {
     return defaultValue;
   }
-  return res;
+  return result;
 }
 
 export function getTranslatedError(t: TFunction, error: string | undefined): string | undefined {

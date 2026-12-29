@@ -254,13 +254,13 @@ function ControlledToggler({
     if (!focusSlot.isReservable) {
       return t("reservationCalendar:selectTime");
     }
-    const dateStr = capitalize(
+    const dateString = capitalize(
       formatDateTimeRange(focusSlot.start, focusSlot.end, { locale: getLocalizationLang(i18n.language) })
     );
     const selected = durationOptionList.find((opt) => opt.value === duration);
-    const durationStr = selected?.label ?? "";
+    const durationString = selected?.label ?? "";
 
-    return `${dateStr}, ${durationStr}`;
+    return `${dateString}, ${durationString}`;
   })();
 
   const {

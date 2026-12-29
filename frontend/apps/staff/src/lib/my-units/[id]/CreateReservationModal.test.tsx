@@ -208,10 +208,10 @@ describe("CreateReservationModal", () => {
   });
 
   it("submits the reservation, renaming and stripping fields as expected, then shows a success toast and closes", async () => {
-    const dateStr = formatDate(START, {});
-    const startTimeStr = formatTime(START);
-    const expectedBeginsAt = fromUIDateTimeUnsafe(dateStr, startTimeStr).toISOString();
-    const expectedEndsAt = fromUIDateTimeUnsafe(dateStr, "11:00").toISOString();
+    const dateString = formatDate(START, {});
+    const startTimeString = formatTime(START);
+    const expectedBeginsAt = fromUIDateTimeUnsafe(dateString, startTimeString).toISOString();
+    const expectedEndsAt = fromUIDateTimeUnsafe(dateString, "11:00").toISOString();
 
     const refetchMock = reservationUnitMock();
     const refetchResult = vi.fn(() => refetchMock.result);
@@ -251,10 +251,10 @@ describe("CreateReservationModal", () => {
   });
 
   it("shows an error toast and does not close when the mutation fails", async () => {
-    const dateStr = formatDate(START, {});
-    const startTimeStr = formatTime(START);
-    const expectedBeginsAt = fromUIDateTimeUnsafe(dateStr, startTimeStr).toISOString();
-    const expectedEndsAt = fromUIDateTimeUnsafe(dateStr, "11:00").toISOString();
+    const dateString = formatDate(START, {});
+    const startTimeString = formatTime(START);
+    const expectedBeginsAt = fromUIDateTimeUnsafe(dateString, startTimeString).toISOString();
+    const expectedEndsAt = fromUIDateTimeUnsafe(dateString, "11:00").toISOString();
 
     const mocks = [
       reservationUnitMock(),

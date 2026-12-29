@@ -23,8 +23,8 @@ export function CustomNumberInput({
   const { formState, control } = form;
   const { errors } = formState;
 
-  const errMsg = errors[name]?.message;
-  const tErrMsg = getTranslatedError(t, errMsg);
+  const errorMessage = errors[name]?.message;
+  const translatedErrorMessage = getTranslatedError(t, errorMessage);
 
   const label = t(`reservationUnitEditor:label.${name}`);
   const tooltipText = t(`reservationUnitEditor:tooltip.${name}`);
@@ -41,7 +41,7 @@ export function CustomNumberInput({
       label={label}
       tooltipText={tooltipText}
       helperText={helperText}
-      errorText={tErrMsg}
+      errorText={translatedErrorMessage}
     />
   );
 }

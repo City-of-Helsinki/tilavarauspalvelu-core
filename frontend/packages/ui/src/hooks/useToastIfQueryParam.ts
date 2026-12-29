@@ -36,7 +36,7 @@ export function useToastIfQueryParam({
         }
       );
     };
-    const q = router.query;
+    const query = router.query;
 
     const titleText = title ? (typeof title === "string" ? title : title()) : undefined;
     const text = typeof message === "string" ? message : message();
@@ -49,10 +49,10 @@ export function useToastIfQueryParam({
       await removeTimeUpdatedParam();
     };
     if (Array.isArray(key)) {
-      if (key.every((k) => q[k])) {
+      if (key.every((k) => query[k])) {
         void handle();
       }
-    } else if (q[key]) {
+    } else if (query[key]) {
       void handle();
     }
   }, [router, t, key, message, type, title]);

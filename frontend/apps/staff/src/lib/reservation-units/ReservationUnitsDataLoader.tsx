@@ -42,9 +42,9 @@ function transformSortString(orderBy: string | null): ReservationUnitOrderingCho
     return [];
   }
 
-  const desc = orderBy.startsWith("-");
-  const rest = desc ? orderBy.slice(1) : orderBy;
-  const transformed = transformOrderBy(rest, { desc });
+  const description = orderBy.startsWith("-");
+  const rest = description ? orderBy.slice(1) : orderBy;
+  const transformed = transformOrderBy(rest, { desc: description });
   if (transformed) {
     return [transformed];
   }
@@ -104,16 +104,16 @@ export function ReservationUnitsDataReader({
   const { fetchMore, loading, data, previousData } = query;
 
   const { reservationUnits } = data ?? previousData ?? {};
-  const resUnitList = filterNonNullable(reservationUnits?.edges.map((edge) => edge?.node));
+  const reservationUnitList = filterNonNullable(reservationUnits?.edges.map((edge) => edge?.node));
 
-  if (loading && resUnitList.length === 0) {
+  if (loading && reservationUnitList.length === 0) {
     return <CenterSpinner />;
   }
 
   return (
     <>
       <ReservationUnitsTable
-        reservationUnits={resUnitList}
+        reservationUnits={reservationUnitList}
         sort={sort}
         sortChanged={onSortChanged}
         isLoading={loading}
@@ -123,7 +123,7 @@ export function ReservationUnitsDataReader({
       <More
         totalCount={data?.reservationUnits?.totalCount ?? 0}
         pageInfo={data?.reservationUnits?.pageInfo}
-        count={resUnitList.length}
+        count={reservationUnitList.length}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />
     </>

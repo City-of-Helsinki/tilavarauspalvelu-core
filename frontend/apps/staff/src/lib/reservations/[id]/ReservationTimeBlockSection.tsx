@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import styled from "styled-components";
 import { getEventBuffers } from "@ui/components/calendar/utils";
 import { Calendar as CommonCalendar } from "ui/src/components/calendar/Calendar";
-import { Toolbar, ToolbarBtn } from "ui/src/components/calendar/Toolbar";
+import { Toolbar, ToolbarButton } from "ui/src/components/calendar/Toolbar";
 import { filterNonNullable, toNumber } from "ui/src/modules/helpers";
 import { ReservationStateChoice, ReservationTypeChoice, UserPermissionChoice } from "@gql/gql-types";
 import type { TimeBlockSectionFragment } from "@gql/gql-types";
@@ -87,7 +87,7 @@ const Calendar = forwardRef(function Calendar(
             {isAllowedToModify && (
               // HDS buttons in the toolbar break the mobile layout.
               <VisibleIfPermission reservation={reservation} permission={UserPermissionChoice.CanManageReservations}>
-                <ToolbarBtn onClick={handleEditTimeClick}>{t("reservation:EditTimeModal.acceptBtn")}</ToolbarBtn>
+                <ToolbarButton onClick={handleEditTimeClick}>{t("reservation:EditTimeModal.acceptBtn")}</ToolbarButton>
               </VisibleIfPermission>
             )}
           </Toolbar>
@@ -114,9 +114,9 @@ const Calendar = forwardRef(function Calendar(
   );
 });
 
-const maybeStringToDate: (s?: string) => Date | undefined = (str) => (str ? new Date(str) : undefined);
+const maybeStringToDate: (value?: string) => Date | undefined = (str) => (str ? new Date(str) : undefined);
 
-const onlyFutureDates: (d?: Date) => Date | undefined = (d) => (d && d > new Date() ? d : undefined);
+const onlyFutureDates: (date?: Date) => Date | undefined = (d) => (d && d > new Date() ? d : undefined);
 
 export function TimeBlockSection({
   reservation,

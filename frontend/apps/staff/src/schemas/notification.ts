@@ -13,12 +13,12 @@ function checkStartIsBeforeEnd(
     activeFromTime: string;
     activeUntilTime: string;
   },
-  ctx: z.RefinementCtx
+  context: z.RefinementCtx
 ) {
   const start = fromUIDateTime(data.activeFrom, data.activeFromTime);
   const end = fromUIDateTime(data.activeUntil, data.activeUntilTime);
   if (start && end && start > end) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       // Use one path only. More paths hide the error message.
       path: ["activeUntil"],

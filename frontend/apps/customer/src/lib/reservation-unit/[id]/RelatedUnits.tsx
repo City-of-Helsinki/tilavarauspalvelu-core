@@ -86,8 +86,8 @@ function RelatedUnitCard({
     reservationUnit.reservationUnitType != null
       ? getTranslation(reservationUnit.reservationUnitType, "name", lang)
       : undefined;
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "medium");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "medium");
 
   const infoList = [];
   if (reservationUnitTypeName) {
@@ -128,7 +128,7 @@ function RelatedUnitCard({
       text={unitName}
       infos={infoList}
       buttons={buttonList}
-      imageSrc={imgSrc}
+      imageSrc={imageSrc}
     />
   );
 }

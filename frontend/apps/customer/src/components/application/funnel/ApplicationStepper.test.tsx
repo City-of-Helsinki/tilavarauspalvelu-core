@@ -29,14 +29,14 @@ function checkStepperStep(
   label: string,
   { isDisabled, isCompleted }: Readonly<{ isDisabled: boolean; isCompleted?: boolean }>
 ) {
-  const btn = view.getByRole("button", {
+  const button = view.getByRole("button", {
     name: new RegExp(`application:navigation.${label}.+${isCompleted ? "Valmis\\.$" : ""}`),
   });
-  expect(btn).toBeInTheDocument();
+  expect(button).toBeInTheDocument();
   if (isDisabled) {
-    expect(btn).toBeDisabled();
+    expect(button).toBeDisabled();
   } else {
-    expect(btn).not.toBeDisabled();
+    expect(button).not.toBeDisabled();
   }
 }
 

@@ -158,9 +158,9 @@ const NotificationForm = ({
       level: data.level,
       pk: data.pk,
     };
-    const mutationFn = data.pk === 0 ? createMutation : updateMutation;
+    const mutationFunction = data.pk === 0 ? createMutation : updateMutation;
     try {
-      await mutationFn({
+      await mutationFunction({
         variables: {
           input,
         },
@@ -177,7 +177,7 @@ const NotificationForm = ({
     }
   };
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`forms:errors.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`forms:errors.${e}`) : "");
 
   const levelOptionList = Object.values(BannerNotificationLevel).map((x) => ({
     value: x,
@@ -394,16 +394,16 @@ function useRemoveNotification({
 
   const removeNotification = async () => {
     try {
-      const res = await removeMutation({
+      const result = await removeMutation({
         variables: {
           input: {
             pk: String(notification?.pk ?? 0),
           },
         },
       });
-      if (res.errors != null && res.errors?.length > 0) {
+      if (result.errors != null && result.errors?.length > 0) {
         throw new ApolloError({
-          graphQLErrors: res.errors,
+          graphQLErrors: result.errors,
         });
       }
 

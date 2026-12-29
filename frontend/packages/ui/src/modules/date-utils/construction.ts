@@ -91,13 +91,13 @@ export function parseDateTimeStruct(date: Date | null | undefined): TimeStruct |
   if (!date) {
     return null;
   }
-  const secs = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
-  if (!secs && secs !== 0) {
+  const seconds = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
+  if (!seconds && seconds !== 0) {
     return null;
   }
 
-  const hours = Math.floor(secs / 60 / 60);
-  const minutes = Math.floor((secs / 60) % 60);
+  const hours = Math.floor(seconds / 60 / 60);
+  const minutes = Math.floor((seconds / 60) % 60);
   return {
     hours,
     minutes,

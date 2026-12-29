@@ -68,14 +68,14 @@ export const ReservationFormMetaSchema = z.object({
 
 export function checkStartEndTime(
   data: Pick<TimeFormValuesT, "startTime" | "endTime">,
-  ctx: z.RefinementCtx
+  context: z.RefinementCtx
 ): undefined {
   if (
     data.startTime &&
     data.endTime &&
     Number(data.startTime.replace(":", ".")) >= Number(data.endTime.replace(":", "."))
   ) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: ["endTime"],
       message: "End time needs to be after start time.",
@@ -85,12 +85,12 @@ export function checkStartEndTime(
 
 export function checkReservationInterval(
   time: string | undefined,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   path: string,
   interval: number
 ): undefined {
   if (time && Number(time.slice(3)) % interval !== 0) {
-    ctx.addIssue({
+    context.addIssue({
       code: "custom",
       path: [path],
       message: `${path} has to be in ${interval} minutes increments.`,

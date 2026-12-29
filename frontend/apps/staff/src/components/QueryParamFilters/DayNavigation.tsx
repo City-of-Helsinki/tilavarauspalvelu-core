@@ -38,7 +38,7 @@ const BorderlessDatePicker = styled(DateInput)`
   }
 `;
 
-const Btn = styled(Button)`
+const StyledButton = styled(Button)`
   color: var(--color-black);
   padding: 0;
 `;
@@ -67,20 +67,20 @@ export function DayNavigation({ name }: DayNavigationProps): React.ReactElement 
   };
 
   const uiDate = searchParams.get(name) ?? "";
-  const d = parseUIDate(uiDate) ?? new Date();
+  const date = parseUIDate(uiDate) ?? new Date();
 
   const onPreviousDay = () => {
-    void handleChange(formatDate(subDays(d, 1)));
+    void handleChange(formatDate(subDays(date, 1)));
   };
   const onNextDay = () => {
-    void handleChange(formatDate(addDays(d, 1)));
+    void handleChange(formatDate(addDays(date, 1)));
   };
 
-  const day = setMondayFirst(d.getDay());
+  const day = setMondayFirst(date.getDay());
 
   return (
     <Wrapper>
-      <Btn
+      <StyledButton
         aria-label={t("common:prev")}
         size={ButtonSize.Small}
         variant={ButtonVariant.Supplementary}
@@ -88,19 +88,19 @@ export function DayNavigation({ name }: DayNavigationProps): React.ReactElement 
         iconStart={<IconAngleLeft />}
       >
         {" "}
-      </Btn>
+      </StyledButton>
       <WeekDay>{`${t(`translation:dayShort.${day}`)} `}</WeekDay>
       <BorderlessDatePicker
         disableConfirmation
         id="date-input"
         aria-label={t("common:date")}
-        initialMonth={d}
+        initialMonth={date}
         language="fi"
         required
         onChange={(value) => handleChange(value)}
         value={uiDate}
       />
-      <Btn
+      <StyledButton
         aria-label={t("common:next")}
         size={ButtonSize.Small}
         variant={ButtonVariant.Supplementary}
@@ -108,7 +108,7 @@ export function DayNavigation({ name }: DayNavigationProps): React.ReactElement 
         iconStart={<IconAngleRight />}
       >
         {" "}
-      </Btn>
+      </StyledButton>
     </Wrapper>
   );
 }

@@ -68,6 +68,6 @@ export function Footer({ feedbackUrl }: Readonly<{ feedbackUrl: string }>) {
 }
 
 function ExternalLinkIcon({ size = "s" }: Readonly<{ size?: "s" | "xs" }>): React.ReactElement {
-  const s = size === "xs" ? IconSize.ExtraSmall : IconSize.Small;
-  return <IconLinkExternal size={s} aria-hidden="true" />;
+  const iconSize = size === "xs" ? IconSize.ExtraSmall : IconSize.Small;
+  return <IconLinkExternal size={iconSize} aria-hidden="true" />;
 }

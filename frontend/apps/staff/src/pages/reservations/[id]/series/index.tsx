@@ -46,7 +46,7 @@ import type {
 import { BufferToggles } from "@/components/BufferToggles";
 import { Error403 } from "@/components/Error403";
 import { Error404 } from "@/components/Error404";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { ReservationListEditor } from "@/components/ReservationListEditor";
 import type { NewReservationListItem } from "@/components/ReservationsList";
 import { WeekdaysSelector } from "@/components/WeekdaysSelector";
@@ -165,7 +165,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       (reservationSeries?.reservations ?? []).map((x) => formatApiDateInHelsinki(new Date(x.beginsAt)))
     );
     const values = convertToForm(reservationSeries);
-    const vals = {
+    const timeValues = {
       startingDate: values.startingDate,
       endingDate: values.endingDate,
       startTime: values.startTime,
@@ -173,7 +173,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       repeatPattern: values.repeatPattern,
       repeatOnDays: values.repeatOnDays,
     };
-    const result = generateReservations(vals);
+    const result = generateReservations(timeValues);
     const removed = result.filter((x) => !existingDaySet.has(formatApiDate(x.date)));
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
     setRemovedReservationList(removed);
@@ -238,20 +238,20 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
         bufferTimeAfter: bufferTimeAfter.toString(),
         skipDates: skipDateList.map((x) => formatApiDateUnsafe(x)),
       };
-      const mutRes = await mutate({ variables: { input } });
-      if (mutRes.data?.rescheduleReservationSeries?.pk == null) {
+      const mutationResult = await mutate({ variables: { input } });
+      if (mutationResult.data?.rescheduleReservationSeries?.pk == null) {
         throw new Error("Mutation failed");
       }
       // The move can delete the reservation of this page. So get a reservation of the series to redirect to.
-      const seriesPk = mutRes.data.rescheduleReservationSeries.pk;
-      const res = await client.query<ReservationSeriesQuery, ReservationSeriesQueryVariables>({
+      const seriesPk = mutationResult.data.rescheduleReservationSeries.pk;
+      const result = await client.query<ReservationSeriesQuery, ReservationSeriesQueryVariables>({
         query: ReservationSeriesDocument,
         variables: { id: createNodeId("ReservationSeriesNode", seriesPk) },
         // The move makes all cached data of the series invalid.
         fetchPolicy: "no-cache",
       });
-      const d = res.data?.reservationSeries;
-      const createdReservationList = filterNonNullable(d?.reservations);
+      const seriesData = result.data?.reservationSeries;
+      const createdReservationList = filterNonNullable(seriesData?.reservations);
       const first = createdReservationList.find((x) => new Date(x.beginsAt) >= new Date()) ?? createdReservationList[0];
       if (first == null) {
         throw new Error("No reservations found");
@@ -264,8 +264,8 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       await router.push(getReservationUrl(first.pk));
     } catch (err) {
       if (err instanceof ApolloError) {
-        const errList = getSeriesOverlapErrors(err);
-        const overlapList = errList.flatMap((x) => x.overlapping);
+        const errorList = getSeriesOverlapErrors(err);
+        const overlapList = errorList.flatMap((x) => x.overlapping);
         const count = overlapList.length;
         if (count > 0) {
           await checkedReservations.refetch();
@@ -280,7 +280,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
     }
   };
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`reservationForm:errors.${e}`) : "");
 
   const reservationsCount =
     checkedReservations.reservations.filter((x) => !x.isRemoved).length - removedReservationList.length;
@@ -296,7 +296,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
 
   return (
     <>
-      <LinkPrev route={getReservationUrl(reservation?.pk)} />
+      <LinkPrevious route={getReservationUrl(reservation?.pk)} />
       <H1 $noMargin>{t("myUnits:ReservationSeriesForm.edit.heading")}</H1>
       <FormProvider {...form}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate>

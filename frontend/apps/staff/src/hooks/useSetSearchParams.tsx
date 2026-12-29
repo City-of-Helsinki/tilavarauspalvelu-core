@@ -10,9 +10,9 @@ export function useSetSearchParams(keysToCopy: string[] = ["id", "pk"]): (params
     const { pathname, query } = router;
 
     for (const key of keysToCopy) {
-      const val = ignoreMaybeArray(query[key]);
-      if (val != null) {
-        params.set(key, val);
+      const value = ignoreMaybeArray(query[key]);
+      if (value != null) {
+        params.set(key, value);
       }
     }
 

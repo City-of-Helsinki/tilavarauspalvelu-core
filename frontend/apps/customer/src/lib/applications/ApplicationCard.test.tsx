@@ -67,11 +67,11 @@ describe("ApplicationCard", () => {
   });
 
   test("renders application card with application round name", () => {
-    const mockApp = createMockApplication();
+    const mockApplication = createMockApplication();
 
     render(
       <MockedProvider>
-        <ApplicationCard application={mockApp} onCancelled={vi.fn()} />
+        <ApplicationCard application={mockApplication} onCancelled={vi.fn()} />
       </MockedProvider>
     );
 
@@ -79,11 +79,11 @@ describe("ApplicationCard", () => {
   });
 
   test("renders applicant type", () => {
-    const mockApp = createMockApplication();
+    const mockApplication = createMockApplication();
 
     render(
       <MockedProvider>
-        <ApplicationCard application={mockApp} onCancelled={vi.fn()} />
+        <ApplicationCard application={mockApplication} onCancelled={vi.fn()} />
       </MockedProvider>
     );
 
@@ -91,11 +91,11 @@ describe("ApplicationCard", () => {
   });
 
   test("renders status label", () => {
-    const mockApp = createMockApplication();
+    const mockApplication = createMockApplication();
 
     render(
       <MockedProvider>
-        <ApplicationCard application={mockApp} onCancelled={vi.fn()} />
+        <ApplicationCard application={mockApplication} onCancelled={vi.fn()} />
       </MockedProvider>
     );
 
@@ -103,11 +103,11 @@ describe("ApplicationCard", () => {
   });
 
   test("renders view button", () => {
-    const mockApp = createMockApplication();
+    const mockApplication = createMockApplication();
 
     render(
       <MockedProvider>
-        <ApplicationCard application={mockApp} onCancelled={vi.fn()} />
+        <ApplicationCard application={mockApplication} onCancelled={vi.fn()} />
       </MockedProvider>
     );
 
@@ -115,11 +115,11 @@ describe("ApplicationCard", () => {
   });
 
   test("renders edit and cancel buttons when application is editable", () => {
-    const mockApp = createMockApplication({ status: ApplicationStatusChoice.Draft });
+    const mockApplication = createMockApplication({ status: ApplicationStatusChoice.Draft });
 
     render(
       <MockedProvider>
-        <ApplicationCard application={mockApp} onCancelled={vi.fn()} />
+        <ApplicationCard application={mockApplication} onCancelled={vi.fn()} />
       </MockedProvider>
     );
 
@@ -129,11 +129,11 @@ describe("ApplicationCard", () => {
   });
 
   test("disables cancel button when application is not editable", () => {
-    const mockApp = createMockApplication({ status: ApplicationStatusChoice.Handled });
+    const mockApplication = createMockApplication({ status: ApplicationStatusChoice.Handled });
 
     render(
       <MockedProvider>
-        <ApplicationCard application={mockApp} onCancelled={vi.fn()} />
+        <ApplicationCard application={mockApplication} onCancelled={vi.fn()} />
       </MockedProvider>
     );
 

@@ -21,12 +21,12 @@ import { getSearchOptions, processVariables } from "@/modules/search";
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const { locale } = ctx;
   const apolloClient = createApolloClient(ctx);
-  const opts = await getSearchOptions(apolloClient, "direct", locale ?? "");
+  const options = await getSearchOptions(apolloClient, "direct", locale ?? "");
 
   return {
     props: {
       ...(await serverSideTranslations(locale ?? "fi")),
-      options: opts,
+      options,
     },
   };
 }
@@ -46,9 +46,9 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
   const query = useSearchQuery(vars);
   const { data, isLoading, error, fetchMore, previousData } = query;
 
-  const currData = data ?? previousData;
-  const reservationUnitList = filterNonNullable(currData?.reservationUnits?.edges?.map((e) => e?.node));
-  const pageInfo = currData?.reservationUnits?.pageInfo;
+  const currentData = data ?? previousData;
+  const reservationUnitList = filterNonNullable(currentData?.reservationUnits?.edges?.map((e) => e?.node));
+  const pageInfo = currentData?.reservationUnits?.pageInfo;
 
   const content = useRef<HTMLElement>(null);
 
@@ -58,7 +58,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
     if (
       window.location.hash === "#content" &&
       isMobile &&
-      currData?.reservationUnits != null &&
+      currentData?.reservationUnits != null &&
       content?.current?.offsetTop != null
     ) {
       window.scroll({
@@ -67,7 +67,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
         behavior: "smooth",
       });
     }
-  }, [currData?.reservationUnits, isMobile]);
+  }, [currentData?.reservationUnits, isMobile]);
 
   const routeList = [
     {
