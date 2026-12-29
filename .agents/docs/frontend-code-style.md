@@ -20,7 +20,8 @@
 ## Readability
 
 - Use unabbreviated names for classes, functions, and variables. In a lambda, name captured variables as usual and give
-  uncaptured parameters short abbreviations.
+  uncaptured parameters short abbreviations. Common short names are fine outside lambdas too: `t`, `i`, `e`, `err` in
+  a catch, and `ctx`, `req` and `res` in Next.js functions.
 - Extract a lambda to a regular function when it's long or defines multiple local variables.
 - Name a thing for the work it does, so a reader who knows the module can guess the body from the name.
 - Check the names already in the module before adding one. Make sure the reader can tell two similar names apart.
