@@ -2,6 +2,7 @@ import React from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "next-i18next/pages";
 import { ErrorListBox } from "ui/src/components/ErrorListBox";
+import { filterNonNullable } from "ui/src/modules/helpers";
 import { getTranslatedError } from "@/modules/helpers";
 import type { ReservationUnitEditFormValues } from "@/schemas";
 
@@ -23,8 +24,8 @@ export function ErrorInfo({
   // The error types of access types are too complex, so check them at runtime.
   const nonNullAccessTypeList = accessTypes != null && Array.isArray(accessTypes) ? accessTypes : [];
   const accessTypeErrorList = nonNullAccessTypeList.flatMap((pricing) =>
-    Object.entries(pricing ?? {})
-      .map(([key, value]) => {
+    filterNonNullable(
+      Object.entries(pricing ?? {}).map(([key, value]) => {
         if (value != null && typeof value === "object" && "message" in value) {
           if (value?.message == null || typeof value.message !== "string") {
             return null;
@@ -35,7 +36,7 @@ export function ErrorInfo({
         }
         return null;
       })
-      .filter((x): x is string => x != null)
+    )
   );
   // If there are no access types, then the error is directly in `accessTypes`
   if (accessTypes?.message) {
@@ -53,8 +54,8 @@ export function ErrorInfo({
   // The error types of pricings are too complex, so check them at runtime.
   const nonNullPricingList = pricings != null && Array.isArray(pricings) ? pricings : [];
   const pricingErrorList = nonNullPricingList.flatMap((pricing) =>
-    Object.entries(pricing ?? {})
-      .map(([key, value]) => {
+    filterNonNullable(
+      Object.entries(pricing ?? {}).map(([key, value]) => {
         if (value != null && typeof value === "object" && "message" in value) {
           if (value?.message == null || typeof value.message !== "string") {
             return null;
@@ -65,7 +66,7 @@ export function ErrorInfo({
         }
         return null;
       })
-      .filter((x): x is string => x != null)
+    )
   );
 
   const errorsToPrint: Array<{ key: string; label: string }> = [

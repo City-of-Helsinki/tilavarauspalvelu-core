@@ -3,7 +3,14 @@ import { addMinutes, addSeconds, isAfter, roundToNearestMinutes, differenceInMin
 import type { TFunction } from "i18next";
 import { logError } from "@ui/modules/errors";
 import { getIntervalMinutes } from "ui/src/modules/conversion";
-import { formatTime, parseUIDate, isValidDate, timeToMinutes, formatDate } from "ui/src/modules/date-utils";
+import {
+  formatTime,
+  parseUIDate,
+  isValidDate,
+  timeToMinutes,
+  formatDate,
+  parseStringTimeStruct,
+} from "ui/src/modules/date-utils";
 import { getBrowserApiBaseUrl } from "ui/src/modules/urlBuilder";
 import type { LocalizationLanguages } from "ui/src/modules/urlBuilder";
 import { ReservationStateChoice, OrderStatus, ReservationCancelReasonChoice } from "@gql/gql-types";
@@ -338,20 +345,14 @@ export function convertFormToFocustimeSlot({
   activeApplicationRounds: ReadonlyArray<RoundPeriod>;
   blockingReservations: ReadonlyArray<BlockingReservationFieldsFragment>;
 }): FocusTimeSlot | { isReservable: false } {
-  const [hours, minutes]: Array<number | undefined> = data.time
-    .split(":")
-    .map(Number)
-    .filter((n) => Number.isFinite(n));
+  const time = parseStringTimeStruct(data.time);
   const maybeDate = parseUIDate(data.date);
-  let start: Date | null = null;
-  if (maybeDate != null && isValidDate(maybeDate)) {
-    start = set(maybeDate, { hours, minutes });
-  }
-  if (hours == null || minutes == null || start == null) {
+  if (time?.hours == null || time.minutes == null || maybeDate == null || !isValidDate(maybeDate)) {
     return {
       isReservable: false,
     };
   }
+  const start = set(maybeDate, { hours: time.hours, minutes: time.minutes });
 
   const end = addMinutes(start, data.duration);
   const isReservable = isRangeReservable({

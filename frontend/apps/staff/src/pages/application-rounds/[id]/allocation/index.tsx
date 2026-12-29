@@ -127,7 +127,7 @@ function mapOrderFilter(value: ApplicationSectionAllocationsQueryVariables["pref
   if (typeof value === "number") {
     return [value];
   }
-  return value.filter((x): x is number => x != null);
+  return filterNonNullable(value);
 }
 
 type ApplicationRoundAllocationProps = Readonly<{

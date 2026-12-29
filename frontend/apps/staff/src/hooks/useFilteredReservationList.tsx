@@ -4,7 +4,7 @@ import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
 import { RELATED_RESERVATION_STATES } from "ui/src/modules/const";
 import { isValidDate, formatApiDate, timeToMinutes } from "ui/src/modules/date-utils";
-import { createNodeId } from "ui/src/modules/helpers";
+import { createNodeId, filterNonNullable } from "ui/src/modules/helpers";
 import { ReservationTypeChoice, useReservationsByReservationUnitQuery } from "@gql/gql-types";
 import type { Maybe } from "@gql/gql-types";
 import type { NewReservationListItem } from "@/components/ReservationsList";
@@ -48,9 +48,9 @@ function useReservationsInInterval({
     errorToast({ text: t("errors:errorFetchingData") });
   }, [error, t]);
 
-  const reservationList = combineAffectingReservations(data, reservationUnitPk)
-    .map((x) => reservationToInterval(x, reservationType))
-    .filter((x): x is CollisionInterval => x != null);
+  const reservationList = filterNonNullable(
+    combineAffectingReservations(data, reservationUnitPk).map((x) => reservationToInterval(x, reservationType))
+  );
 
   return { reservations: reservationList, loading, refetch };
 }

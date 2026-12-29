@@ -13,7 +13,7 @@ import type { PopoverTriggerProps } from "@ui/components/Popover";
 import type { CalendarEvent } from "ui/src/components/calendar/Calendar";
 import { useWindowHeight } from "ui/src/hooks";
 import { breakpoints } from "ui/src/modules/const";
-import { formatTimeRange, timeForInput, timeToMinutes } from "ui/src/modules/date-utils";
+import { dateToMinutes, formatTimeRange, timeForInput, timeToMinutes } from "ui/src/modules/date-utils";
 import { focusStyles } from "ui/src/styled";
 import { ReservationTypeChoice } from "@gql/gql-types";
 import type { ReservationUnitReservationsFragment } from "@gql/gql-types";
@@ -394,7 +394,7 @@ function Event({
   const endDate = new Date(event.end);
 
   const durationMinutes = differenceInMinutes(endDate, start);
-  const startMinutes = start.getHours() * 60 + start.getMinutes();
+  const startMinutes = dateToMinutes(start) ?? 0;
   const hours = startMinutes / 60;
   const hourPercent = 100 / N_HOURS;
 

@@ -5,6 +5,7 @@ import { IconAlertCircleFill } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { timeToMinutes } from "../../modules/date-utils";
+import { formatTimeStruct } from "../../modules/helpers";
 import { ControlledSelect } from "./ControlledSelect";
 
 type TimeRangePickerProps<T extends FieldValues> = Readonly<
@@ -46,11 +47,8 @@ function populateTimes(populateTimesProps?: PopulateTimesProps): Option[] {
   let minute = beginHour % 1 ? (beginHour % 1) * 60 : 0;
 
   while (hour < endHour) {
-    const label = `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
-    timeList.push({
-      label: `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`,
-      value: label,
-    });
+    const label = formatTimeStruct({ hour, minute });
+    timeList.push({ label, value: label });
     minute += interval;
     if (minute >= 60) {
       minute = 0;

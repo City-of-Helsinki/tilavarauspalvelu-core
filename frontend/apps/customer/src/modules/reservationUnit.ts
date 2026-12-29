@@ -3,7 +3,12 @@ import { addDays, addMinutes, getHours, getMinutes, isAfter, isBefore, isSameDay
 import { uniq } from "lodash-es";
 import type { TFunction } from "i18next";
 import { getIntervalMinutes } from "@ui/modules/conversion";
-import { parseApiDate, parseApiDateAsHelsinkiStartOfDay, timeToMinutes } from "@ui/modules/date-utils";
+import {
+  parseApiDate,
+  parseApiDateAsHelsinkiStartOfDay,
+  parseStringTimeStruct,
+  timeToMinutes,
+} from "@ui/modules/date-utils";
 import { getTranslation, dayMax, dayMin, filterNonNullable, formatTimeStruct } from "@ui/modules/helpers";
 import type { LocalizationLanguages } from "@ui/modules/urlBuilder";
 import { ReservationKind, ReservationUnitPublishingState, ReservationUnitReservationState } from "@gql/gql-types";
@@ -275,18 +280,19 @@ function getAvailableTimesForDay({
   const [timeHours, timeMinutesRaw] = [0, 0];
 
   const timeMinutes = Math.min(59, timeMinutesRaw);
-  return getPossibleTimesForDay({
+  const slotList = getPossibleTimesForDay({
     reservableTimes: reservableTimeMap,
     date: start,
     reservationUnit,
     activeApplicationRounds: activeApplicationRoundList,
     duration,
     blockingReservations: blockingReservationList,
-  })
-    .map((n) => {
-      const [slotHours, slotMinutes] = n.label.split(":").map(Number);
+  });
+  return filterNonNullable(
+    slotList.map((n) => {
+      const slot = parseStringTimeStruct(n.label);
       const startDate = new Date(start);
-      startDate.setHours(slotHours ?? 0, slotMinutes, 0, 0);
+      startDate.setHours(slot?.hours ?? 0, slot?.minutes ?? 0, 0, 0);
       const endDate = addMinutes(startDate, duration ?? 0);
       const startTime = new Date(start);
       startTime.setHours(timeHours, timeMinutes, 0, 0);
@@ -303,7 +309,7 @@ function getAvailableTimesForDay({
 
       return isReservable && !isBefore(startDate, startTime) ? n.label : null;
     })
-    .filter((n): n is NonNullable<typeof n> => n != null);
+  );
 }
 
 export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
