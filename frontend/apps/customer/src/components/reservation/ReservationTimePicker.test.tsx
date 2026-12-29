@@ -75,8 +75,8 @@ type MockCalendarProps = {
   onSelectSlot?: (props: { start: Date; end: Date; action: string; slots: Date[] }) => boolean;
   onEventDrop?: (props: { start: Date; end: Date }) => boolean;
   onSelecting?: (props: { start: Date; end: Date }) => boolean;
-  onNavigate?: (d: Date) => void;
-  onView?: (n: string) => void;
+  onNavigate?: (date: Date) => void;
+  onView?: (view: string) => void;
 };
 
 vi.mock("ui/src/components/calendar/Calendar", () => ({

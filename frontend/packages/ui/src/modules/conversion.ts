@@ -14,8 +14,8 @@ import {
 } from "../../gql/gql-types";
 import type { DayT } from "./const";
 
-export function transformWeekday(d: DayT): Weekday {
-  switch (d) {
+export function transformWeekday(weekday: DayT): Weekday {
+  switch (weekday) {
     case 0:
       return Weekday.Monday;
     case 1:
@@ -33,8 +33,8 @@ export function transformWeekday(d: DayT): Weekday {
   }
 }
 
-export function convertWeekday(d: Weekday): DayT {
-  switch (d) {
+export function convertWeekday(weekday: Weekday): DayT {
+  switch (weekday) {
     case Weekday.Monday:
       return 0;
     case Weekday.Tuesday:
@@ -59,8 +59,8 @@ export function numberToDayT(day: number): DayT | null {
   return null;
 }
 
-export function transformReservationType(d: string): ReservationTypeChoice | null {
-  switch (d) {
+export function transformReservationType(value: string): ReservationTypeChoice | null {
+  switch (value) {
     case ReservationTypeChoice.Staff:
       return ReservationTypeChoice.Staff;
     case ReservationTypeChoice.Behalf:

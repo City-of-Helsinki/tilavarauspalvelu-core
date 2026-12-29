@@ -51,7 +51,10 @@ vi.mock("@/components/ReservationSeriesView", () => ({
 }));
 
 vi.mock("ui/src/components/calendar/Calendar", () => ({
-  Calendar: (props: { toolbarComponent?: (p: unknown) => React.ReactNode; onNavigate?: (d: Date) => void }) => (
+  Calendar: (props: {
+    toolbarComponent?: (toolbarProps: unknown) => React.ReactNode;
+    onNavigate?: (date: Date) => void;
+  }) => (
     <div data-testid="mock-calendar">
       {props.toolbarComponent?.({})}
       <button type="button" data-testid="mock-navigate" onClick={() => props.onNavigate?.(addDays(new Date(), 90))}>
@@ -63,7 +66,7 @@ vi.mock("ui/src/components/calendar/Calendar", () => ({
 
 vi.mock("ui/src/components/calendar/Toolbar", () => ({
   Toolbar: ({ children }: { children?: React.ReactNode }) => <div data-testid="mock-toolbar">{children}</div>,
-  ToolbarBtn: ({ onClick, children }: { onClick?: () => void; children?: React.ReactNode }) => (
+  ToolbarButton: ({ onClick, children }: { onClick?: () => void; children?: React.ReactNode }) => (
     <button type="button" data-testid="mock-edit-time-button" onClick={onClick}>
       {children}
     </button>

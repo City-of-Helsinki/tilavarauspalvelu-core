@@ -13,7 +13,7 @@ import { ResourceLocationType, useUpdateResourceMutation, useResourceQuery } fro
 import type { ResourceUpdateMutationInput } from "@gql/gql-types";
 import { Error404 } from "@/components/Error404";
 import { FormErrorSummary } from "@/components/FormErrorSummary";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { getUnitUrl } from "@/modules/urls";
 import { ResourceUpdateSchema } from "@/schemas";
 import type { ResourceUpdateForm } from "@/schemas";
@@ -43,9 +43,9 @@ export function ResourceEditor({ resourcePk, unitPk }: ResourceEditorProps) {
   const [mutation, { loading: isMutationLoading }] = useUpdateResourceMutation();
 
   const updateResource = async (input: ResourceUpdateMutationInput) => {
-    const res = await mutation({ variables: { input } });
+    const result = await mutation({ variables: { input } });
     await refetch();
-    return res;
+    return result;
   };
 
   const form = useForm<ResourceUpdateForm>({
@@ -101,7 +101,7 @@ export function ResourceEditor({ resourcePk, unitPk }: ResourceEditorProps) {
 
   return (
     <>
-      <LinkPrev route={getUnitUrl(unit.pk, "spaces-resources")} />
+      <LinkPrevious route={getUnitUrl(unit.pk, "spaces-resources")} />
       <SubPageHead unit={unit} title={resource.nameFi || t("spaces:ResourceEditor.defaultHeading")} />
       <FormErrorSummary errors={errors} />
       <form noValidate onSubmit={handleSubmit(onSubmit)}>

@@ -13,8 +13,8 @@ type BufferControllerProps = Readonly<{
 function BufferController({ name, seconds, control }: BufferControllerProps) {
   const { t } = useTranslation();
 
-  const trKeyName = name.replace("enableB", "b");
-  const label = t(`reservationApplication:buffers.${trKeyName}`, {
+  const translationKeyName = name.replace("enableB", "b");
+  const label = t(`reservationApplication:buffers.${translationKeyName}`, {
     minutes: seconds / 60,
   });
   return (

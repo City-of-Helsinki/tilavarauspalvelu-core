@@ -805,8 +805,8 @@ describe("WeeklyPatternCalendar in select mode", () => {
       cell(/^common:weekdayLongEnum.MONDAY, 09:00–09:30/),
     ];
 
-    for (const td of cellList) {
-      const shadowList = [...getComputedStyle(td).boxShadow.matchAll(/inset (\S+) (\S+)/g)];
+    for (const tableCell of cellList) {
+      const shadowList = [...getComputedStyle(tableCell).boxShadow.matchAll(/inset (\S+) (\S+)/g)];
       expect(shadowList).toHaveLength(4);
       for (const [, offsetX, offsetY] of shadowList) {
         expect(offsetX).toMatch(/^-?(0|\d+px)$/);

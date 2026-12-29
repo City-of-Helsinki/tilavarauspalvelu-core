@@ -53,7 +53,7 @@ const Wrapper = styled(Flex).attrs({
   }
 `;
 
-const OrderBtn = styled.button`
+const OrderButton = styled.button`
   border: 0;
   background: transparent;
   position: relative;
@@ -114,9 +114,9 @@ export function SortingComponent() {
   };
 
   const handleSelect: (options: Option[]) => void = (options) => {
-    const val = options.find((option) => option.selected)?.value;
-    if (val != null) {
-      void handleSort(val);
+    const selectedValue = options.find((option) => option.selected)?.value;
+    if (selectedValue != null) {
+      void handleSort(selectedValue);
     }
   };
 
@@ -131,7 +131,7 @@ export function SortingComponent() {
 
   return (
     <Wrapper>
-      <OrderBtn
+      <OrderButton
         type="button"
         onClick={toggleOrder}
         aria-label={t(`search:sorting.action.${isOrderingAsc ? "descending" : "ascending"}`)}
@@ -150,7 +150,7 @@ export function SortingComponent() {
             aria-hidden="false"
           />
         )}
-      </OrderBtn>
+      </OrderButton>
       <StyledSelect
         texts={{
           label: t("searchResultList:sortButtonLabel"),

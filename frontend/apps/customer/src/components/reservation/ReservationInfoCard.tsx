@@ -123,8 +123,8 @@ export function ReservationInfoCard({
   const showReservationNumber = state != null && state !== ReservationStateChoice.Created;
 
   const name = getTranslation(reservationUnit, "name", lang);
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "medium");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "medium");
 
   const unitName = reservationUnit.unit != null ? getTranslation(reservationUnit.unit, "name", lang) : "-";
 
@@ -134,7 +134,7 @@ export function ReservationInfoCard({
       backgroundColor={bgColor === "gold" ? "var(--color-gold-light)" : "var(--color-silver-light)"}
       className={className}
       style={{ ...style, height: "auto" }}
-      imageSrc={!disableImage ? imgSrc : undefined}
+      imageSrc={!disableImage ? imageSrc : undefined}
       imageAlt={!disableImage ? name : undefined}
       heading={name}
       headingLevel={2}

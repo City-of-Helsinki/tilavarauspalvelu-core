@@ -29,18 +29,18 @@ export default function Index({ rand }: IndexProps) {
 
   const { user } = useSession();
 
-  let headingStr = t("mainLander:welcome");
+  let headingString = t("mainLander:welcome");
   if (
     user != null &&
     CUSTOM_WELCOME_USERNAME_SET.has(user.username) &&
     rand < 0.1 // 10% chance
   ) {
-    headingStr = t("mainLander:welcomeCustom");
+    headingString = t("mainLander:welcomeCustom");
   }
 
   const name = user?.firstName;
   if (name) {
-    headingStr += `, ${name}`;
+    headingString += `, ${name}`;
   }
 
   if (user == null) {
@@ -50,7 +50,7 @@ export default function Index({ rand }: IndexProps) {
   return (
     <div>
       <KorosHeading heroImage={HERO_IMAGE_URL}>
-        <Heading>{headingStr}!</Heading>
+        <Heading>{headingString}!</Heading>
       </KorosHeading>
       <Ingress as="p">{t("mainLander:ingress")}</Ingress>
     </div>

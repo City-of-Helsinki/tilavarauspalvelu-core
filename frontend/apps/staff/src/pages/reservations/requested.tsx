@@ -24,12 +24,12 @@ export default function RequestedListingPage(_props: RequestedListingPageProps) 
   const setParams = useSetSearchParams();
   useEffect(() => {
     if (params.size === 0) {
-      const p = new URLSearchParams(params);
-      p.set("dateGte", formatDate(today));
+      const newSearchParams = new URLSearchParams(params);
+      newSearchParams.set("dateGte", formatDate(today));
       for (const state of defaultStateList) {
-        p.append("state", state);
+        newSearchParams.append("state", state);
       }
-      void setParams(p);
+      void setParams(newSearchParams);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on page load
   }, []);

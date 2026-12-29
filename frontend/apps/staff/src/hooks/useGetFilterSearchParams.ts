@@ -129,9 +129,9 @@ export function useGetFilterSearchParams({
 }
 
 function transformApplicationStatusList(filterList: string[]): ApplicationStatusChoice[] {
-  const valList = filterNonNullable(filterList.map((status) => transformApplicationStatus(status)));
-  if (valList.length === 0) {
+  const valueList = filterNonNullable(filterList.map((status) => transformApplicationStatus(status)));
+  if (valueList.length === 0) {
     return VALID_ALLOCATION_APPLICATION_STATUSES;
   }
-  return valList;
+  return valueList;
 }

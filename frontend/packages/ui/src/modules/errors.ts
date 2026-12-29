@@ -64,19 +64,19 @@ export class NotBrowserError extends Error {
   }
 }
 
-export function logError(err: unknown, level: "warning" | "error" = "error") {
-  if (err instanceof GraphQLFetchError) {
+export function logError(error: unknown, level: "warning" | "error" = "error") {
+  if (error instanceof GraphQLFetchError) {
     const ctx_extra = {
-      data: JSON.stringify(err.data),
-      operation: JSON.stringify(err.operation),
+      data: JSON.stringify(error.data),
+      operation: JSON.stringify(error.operation),
     };
-    log({ ...ctx_extra, logLevel: level }, err.name);
-    Sentry.captureException(err, { extra: ctx_extra, level });
-  } else if (typeof err === "string") {
-    log({ logLevel: level }, err);
-    Sentry.captureMessage(err, level);
+    log({ ...ctx_extra, logLevel: level }, error.name);
+    Sentry.captureException(error, { extra: ctx_extra, level });
+  } else if (typeof error === "string") {
+    log({ logLevel: level }, error);
+    Sentry.captureMessage(error, level);
   } else {
-    log({ logLevel: level }, `Exception: ${String(err)}`);
-    Sentry.captureException(err, { level });
+    log({ logLevel: level }, `Exception: ${String(error)}`);
+    Sentry.captureException(error, { level });
   }
 }

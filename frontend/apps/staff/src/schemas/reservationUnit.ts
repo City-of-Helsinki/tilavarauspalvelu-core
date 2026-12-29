@@ -66,14 +66,14 @@ export function isShownPaidPricing(
 
 function validatePricing(
   data: PricingFormValues | undefined,
-  ctx: z.RefinementCtx,
+  context: z.RefinementCtx,
   path: ReadonlyArray<string | number>
 ) {
   if (data == null || data.isReadOnly) {
     return;
   }
   if (data.begins === "") {
-    ctx.addIssue({
+    context.addIssue({
       message: "Required",
       path: [...path, "begins"],
       code: "custom",
@@ -81,7 +81,7 @@ function validatePricing(
   }
   const date = parseUIDate(data.begins);
   if (date == null || Number.isNaN(date.getTime())) {
-    ctx.addIssue({
+    context.addIssue({
       message: "Invalid date",
       path: [...path, "begins"],
       code: "custom",
@@ -89,7 +89,7 @@ function validatePricing(
   }
 
   if (data.isFuture && date && date <= endOfDay(new Date())) {
-    ctx.addIssue({
+    context.addIssue({
       message: "Begin needs to be in the future",
       path: [...path, "begins"],
       code: "custom",
@@ -97,7 +97,7 @@ function validatePricing(
   }
   // A saved price can only begin in the future, so a new current price begins today or earlier
   if (!data.isFuture && date && date > endOfDay(new Date())) {
-    ctx.addIssue({
+    context.addIssue({
       message: "Begin can't be in the future",
       path: [...path, "begins"],
       code: "custom",
@@ -106,14 +106,14 @@ function validatePricing(
 
   if (data.isPaid) {
     if (data.taxLevel <= 0) {
-      ctx.addIssue({
+      context.addIssue({
         message: "taxLevel must be selected",
         path: [...path, "taxLevel"],
         code: "custom",
       });
     }
     if (data.priceUnit == null) {
-      ctx.addIssue({
+      context.addIssue({
         message: "Required",
         path: [...path, "priceUnit"],
         code: "custom",
@@ -127,7 +127,7 @@ function validatePricing(
         "materialPriceDescriptionEn",
       ] as const) {
         if (stripHtml(data[fieldName]).length === 0) {
-          ctx.addIssue({
+          context.addIssue({
             message: "Required",
             path: [...path, fieldName],
             code: "custom",
@@ -172,31 +172,31 @@ const AccessTypesFormSchema = z.object({
 });
 export type AccessTypesFormType = z.infer<typeof AccessTypesFormSchema>;
 
-function validateAccessTypes(accessTypeList: AccessTypesFormType[], ctx: z.RefinementCtx): void {
+function validateAccessTypes(accessTypeList: AccessTypesFormType[], context: z.RefinementCtx): void {
   const seenDateList: string[] = [];
 
-  for (const at of accessTypeList) {
-    const index = accessTypeList.indexOf(at);
-    if (parseUIDate(at.beginDate) == null) {
-      ctx.addIssue({
+  for (const accessType of accessTypeList) {
+    const index = accessTypeList.indexOf(accessType);
+    if (parseUIDate(accessType.beginDate) == null) {
+      context.addIssue({
         code: "custom",
         message: "access type invalid beginDate",
         path: ["accessTypes", index, "beginDate"],
       });
     }
 
-    if (seenDateList.includes(at.beginDate)) {
-      ctx.addIssue({
+    if (seenDateList.includes(accessType.beginDate)) {
+      context.addIssue({
         code: "custom",
         message: "access type duplicate beginDate",
         path: ["accessTypes", index, "beginDate"],
       });
     }
-    seenDateList.push(at.beginDate);
+    seenDateList.push(accessType.beginDate);
   }
 }
 
-function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): void {
+function validateSeasonalTimes(data: SeasonalFormType[], context: z.RefinementCtx): void {
   for (const season of data) {
     const index = data.indexOf(season);
     // A closed day saves no times, so skip it.
@@ -217,31 +217,31 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
         continue;
       }
       const path = ["seasons", index, "reservableTimes", i] as const;
-      checkTimeStringFormat(reservableTime?.begin, ctx, [...path, "begin"], "time");
-      checkTimeStringFormat(reservableTime?.end, ctx, [...path, "end"], "time");
+      checkTimeStringFormat(reservableTime?.begin, context, [...path, "begin"], "time");
+      checkTimeStringFormat(reservableTime?.end, context, [...path, "end"], "time");
 
       const beginTimeMinutes = timeToMinutes(reservableTime.begin);
       const endTimeMinutes = timeToMinutes(reservableTime.end);
       // this corresponds to the backend error: "Timeslot 1 begin and end time must be at 30 minute intervals."
       if (beginTimeMinutes % 30 !== 0) {
-        ctx.addIssue({
+        context.addIssue({
           code: "custom",
           message: "time must be at 30 minute intervals",
           path: [...path, "begin"],
         });
       }
       if (endTimeMinutes % 30 !== 0) {
-        ctx.addIssue({
+        context.addIssue({
           code: "custom",
           message: "time must be at 30 minute intervals",
           path: [...path, "end"],
         });
       }
 
-      const t1 = beginTimeMinutes;
-      const t2 = endTimeMinutes;
-      if (t1 >= t2 && t2 !== 0) {
-        ctx.addIssue({
+      const beginMinutes = beginTimeMinutes;
+      const endMinutes = endTimeMinutes;
+      if (beginMinutes >= endMinutes && endMinutes !== 0) {
+        context.addIssue({
           code: "custom",
           message: "Begin must be before end",
           path: [...path, "end"],
@@ -251,7 +251,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
       if (i > 0) {
         if (lastEnd != null) {
           if (lastEnd === beginTimeMinutes) {
-            ctx.addIssue({
+            context.addIssue({
               code: "custom",
               message: "Previous end can't be the same as next begin",
               // The design shows these errors on the previous end.
@@ -259,7 +259,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
             });
           }
           if (lastEnd === 0 || lastEnd > beginTimeMinutes) {
-            ctx.addIssue({
+            context.addIssue({
               code: "custom",
               message: "Previous end must be before next begin",
               path: [...path, "begin"],
@@ -267,7 +267,7 @@ function validateSeasonalTimes(data: SeasonalFormType[], ctx: z.RefinementCtx): 
           }
         }
         if (lastEnd == null) {
-          ctx.addIssue({
+          context.addIssue({
             code: "custom",
             message: "Not allowed to add a second time without first",
             path: [...path, "begin"],

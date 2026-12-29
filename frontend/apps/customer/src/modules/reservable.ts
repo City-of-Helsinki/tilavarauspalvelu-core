@@ -85,30 +85,30 @@ export function generateReservableMap(reservableTimeSpanList: ReadonlyArray<Rese
     .filter((n): n is NonNullable<typeof n> => n != null);
 
   const map: ReservableMap = new Map();
-  for (const n of converted) {
-    if (!isSameDay(n.start, n.end)) {
-      const start = startOfDay(n.start);
-      const end = endOfDay(n.end);
+  for (const timeRange of converted) {
+    if (!isSameDay(timeRange.start, timeRange.end)) {
+      const start = startOfDay(timeRange.start);
+      const end = endOfDay(timeRange.end);
       for (let i = start; i < end; i = addDays(i, 1)) {
         const day = dateToKey(i);
-        const start_ = dayMax([n.start, i]);
-        const end_ = dayMin([n.end, endOfDay(i)]);
+        const start_ = dayMax([timeRange.start, i]);
+        const end_ = dayMin([timeRange.end, endOfDay(i)]);
         if (start_ == null || end_ == null) {
           continue;
         }
-        const val = {
+        const value = {
           start: start_,
           end: end_,
         };
-        const arr = map.get(day) ?? [];
-        arr.push(val);
-        map.set(day, arr);
+        const list = map.get(day) ?? [];
+        list.push(value);
+        map.set(day, list);
       }
     } else {
-      const day = dateToKey(new Date(n.start));
-      const arr = map.get(day) ?? [];
-      arr.push(n);
-      map.set(day, arr);
+      const day = dateToKey(new Date(timeRange.start));
+      const list = map.get(day) ?? [];
+      list.push(timeRange);
+      map.set(day, list);
     }
   }
 
@@ -210,14 +210,14 @@ export function isRangeReservable({
   }
 
   if (minReservationDuration) {
-    const dur = differenceInSeconds(new Date(end), new Date(start));
-    if (!(dur >= minReservationDuration)) {
+    const duration = differenceInSeconds(new Date(end), new Date(start));
+    if (!(duration >= minReservationDuration)) {
       return false;
     }
   }
   if (maxReservationDuration) {
-    const dur = differenceInSeconds(new Date(end), new Date(start));
-    if (!(dur <= maxReservationDuration)) {
+    const duration = differenceInSeconds(new Date(end), new Date(start));
+    if (!(duration <= maxReservationDuration)) {
       return false;
     }
   }
@@ -301,8 +301,8 @@ function isRangeReservable_({
   }
   const slotList = generateSlots(start, end, ReservationStartInterval.Interval_15Minutes);
 
-  const res = slotList.map((slot) => areReservableTimesAvailable(reservableTimeMap, slot));
-  if (!res.every(Boolean)) {
+  const resultList = slotList.map((slot) => areReservableTimesAvailable(reservableTimeMap, slot));
+  if (!resultList.every(Boolean)) {
     return false;
   }
 

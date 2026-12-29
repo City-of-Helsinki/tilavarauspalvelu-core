@@ -58,8 +58,8 @@ export function useSearchModify() {
     const newOrder = order != null && !Array.isArray(order) ? order : null;
     // The query params are the only way to tell the fetching hook about a submit. Increment ref, so that
     // a submit of the same search fetches again. Without it, the same search breaks pagination.
-    const v = Number(ref) > 0 ? Number(ref) : null;
-    const nextRef = v != null ? v + 1 : 1;
+    const previousRef = Number(ref) > 0 ? Number(ref) : null;
+    const nextRef = previousRef != null ? previousRef + 1 : 1;
 
     const newValues = {
       ...criteria,
@@ -99,8 +99,8 @@ export function useSearchModify() {
       const values = searchValues.getAll(key);
       const isOldFormat = values.length === 1 && values[0]?.includes(",");
       if (isOldFormat) {
-        const newVal = isOldFormat ? (values[0]?.split(",") ?? []) : values;
-        const newValue = newVal.filter((n) => n !== value);
+        const newValueList = isOldFormat ? (values[0]?.split(",") ?? []) : values;
+        const newValue = newValueList.filter((n) => n !== value);
         newValues.set(key, newValue.join(","));
       } else {
         newValues.delete(key, value);

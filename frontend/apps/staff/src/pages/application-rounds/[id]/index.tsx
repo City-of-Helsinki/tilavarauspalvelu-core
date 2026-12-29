@@ -93,12 +93,12 @@ export default function ApplicationRound({
     if (unitParam.length > 0) {
       const filteredUnitList = unitParam.filter((u) => unitOptionList.some((unit) => unit.value === Number(u)));
       if (filteredUnitList.length !== unitParam.length) {
-        const p = new URLSearchParams(searchParams);
-        p.delete("unit");
-        for (const u of filteredUnitList) {
-          p.append("unit", u);
+        const newSearchParams = new URLSearchParams(searchParams);
+        newSearchParams.delete("unit");
+        for (const unit of filteredUnitList) {
+          newSearchParams.append("unit", unit);
         }
-        void setParams(p);
+        void setParams(newSearchParams);
       }
     }
   }, [unitOptionList, searchParams, setParams]);

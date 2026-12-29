@@ -75,7 +75,7 @@ export function TimeSlotDataLoader({
   }
 
   const totalCount = dataToUse?.allocatedTimeSlots?.totalCount ?? 0;
-  const aes = filterNonNullable(dataToUse?.allocatedTimeSlots?.edges.map((edge) => edge?.node));
+  const allocatedTimeSlotList = filterNonNullable(dataToUse?.allocatedTimeSlots?.edges.map((edge) => edge?.node));
 
   return (
     <>
@@ -84,10 +84,15 @@ export function TimeSlotDataLoader({
           {totalCount} {t("applicationRound:applicationEventCount")}
         </b>
       </span>
-      <AllocatedSectionsTable schedules={aes} sort={orderBy} sortChanged={handleSortChanged} isLoading={loading} />
+      <AllocatedSectionsTable
+        schedules={allocatedTimeSlotList}
+        sort={orderBy}
+        sortChanged={handleSortChanged}
+        isLoading={loading}
+      />
       <More
         totalCount={totalCount}
-        count={aes.length}
+        count={allocatedTimeSlotList.length}
         pageInfo={dataToUse?.allocatedTimeSlots?.pageInfo}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />
@@ -99,33 +104,35 @@ function transformOrderBy(orderBy: string | null): AllocatedTimeSlotOrderingChoi
   if (orderBy == null) {
     return [];
   }
-  const desc = orderBy.startsWith("-");
-  const rest = desc ? orderBy.slice(1) : orderBy;
+  const description = orderBy.startsWith("-");
+  const rest = description ? orderBy.slice(1) : orderBy;
   switch (rest) {
     case "allocated_reservation_unit_name_fi":
-      return desc
+      return description
         ? [AllocatedTimeSlotOrderingChoices.AllocatedReservationUnitNameFiDesc]
         : [AllocatedTimeSlotOrderingChoices.AllocatedReservationUnitNameFiAsc];
     case "allocated_unit_name_fi":
-      return desc
+      return description
         ? [AllocatedTimeSlotOrderingChoices.AllocatedUnitNameFiDesc]
         : [AllocatedTimeSlotOrderingChoices.AllocatedUnitNameFiAsc];
     case "application_event_name_fi":
-      return desc
+      return description
         ? [AllocatedTimeSlotOrderingChoices.ApplicationSectionNameDesc]
         : [AllocatedTimeSlotOrderingChoices.ApplicationSectionNameAsc];
     case "applicant":
-      return desc ? [AllocatedTimeSlotOrderingChoices.ApplicantDesc] : [AllocatedTimeSlotOrderingChoices.ApplicantAsc];
+      return description
+        ? [AllocatedTimeSlotOrderingChoices.ApplicantDesc]
+        : [AllocatedTimeSlotOrderingChoices.ApplicantAsc];
     case "application_id,application_section_id":
     case "application_id,-application_section_id":
-      return desc
+      return description
         ? [
             AllocatedTimeSlotOrderingChoices.ApplicationPkDesc,
             AllocatedTimeSlotOrderingChoices.ApplicationSectionPkDesc,
           ]
         : [AllocatedTimeSlotOrderingChoices.ApplicationPkAsc, AllocatedTimeSlotOrderingChoices.ApplicationSectionPkAsc];
     case "allocated_time_of_week":
-      return desc
+      return description
         ? [AllocatedTimeSlotOrderingChoices.AllocatedTimeOfWeekDesc]
         : [AllocatedTimeSlotOrderingChoices.AllocatedTimeOfWeekAsc];
     default:

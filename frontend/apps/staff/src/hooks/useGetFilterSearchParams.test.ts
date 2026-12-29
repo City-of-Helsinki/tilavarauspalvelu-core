@@ -21,18 +21,18 @@ function toSearchParams(init: Array<[string, string]>): ReadonlyURLSearchParams 
 
 describe("getFilterSearchParams", () => {
   it("leaves every filter undefined when there are no search params", () => {
-    const res = getFilterSearchParams({ searchParams: toSearchParams([]) });
-    expect(res.unitFilter).toBeUndefined();
-    expect(res.textFilter).toBeUndefined();
-    expect(res.reservationStatusFilter).toBeUndefined();
-    expect(res.weekDayFilter).toBeUndefined();
-    expect(res.recurringFilter).toBeUndefined();
+    const result = getFilterSearchParams({ searchParams: toSearchParams([]) });
+    expect(result.unitFilter).toBeUndefined();
+    expect(result.textFilter).toBeUndefined();
+    expect(result.reservationStatusFilter).toBeUndefined();
+    expect(result.weekDayFilter).toBeUndefined();
+    expect(result.recurringFilter).toBeUndefined();
     // the application status filter is the one filter with a default
-    expect(res.applicationStatusFilter).toEqual(VALID_ALLOCATION_APPLICATION_STATUSES);
+    expect(result.applicationStatusFilter).toEqual(VALID_ALLOCATION_APPLICATION_STATUSES);
   });
 
   it("transforms each enum param into its gql enum value", () => {
-    const res = getFilterSearchParams({
+    const result = getFilterSearchParams({
       searchParams: toSearchParams([
         ["applicantType", ReserveeType.Individual],
         ["state", ReservationStateChoice.Confirmed],
@@ -46,20 +46,20 @@ describe("getFilterSearchParams", () => {
         ["weekday", "1"],
       ]),
     });
-    expect(res.applicantTypeFilter).toEqual([ReserveeType.Individual]);
-    expect(res.reservationStatusFilter).toEqual([ReservationStateChoice.Confirmed]);
-    expect(res.sectionStatusFilter).toEqual([ApplicationSectionStatusChoice.Handled]);
-    expect(res.accessCodeStateFilter).toEqual([AccessCodeState.AccessCodeCreated]);
-    expect(res.reservationTypeFilter).toEqual([ReservationTypeChoice.Staff]);
-    expect(res.orderStatusFilter).toEqual([OrderStatusWithFree.Paid]);
-    expect(res.reservationUnitStateFilter).toEqual([ReservationUnitPublishingState.Published]);
-    expect(res.municipalityFilter).toEqual([MunicipalityChoice.Helsinki]);
-    expect(res.applicationStatusFilter).toEqual([ApplicationStatusChoice.Handled]);
-    expect(res.weekDayFilter).toEqual([Weekday.Tuesday]);
+    expect(result.applicantTypeFilter).toEqual([ReserveeType.Individual]);
+    expect(result.reservationStatusFilter).toEqual([ReservationStateChoice.Confirmed]);
+    expect(result.sectionStatusFilter).toEqual([ApplicationSectionStatusChoice.Handled]);
+    expect(result.accessCodeStateFilter).toEqual([AccessCodeState.AccessCodeCreated]);
+    expect(result.reservationTypeFilter).toEqual([ReservationTypeChoice.Staff]);
+    expect(result.orderStatusFilter).toEqual([OrderStatusWithFree.Paid]);
+    expect(result.reservationUnitStateFilter).toEqual([ReservationUnitPublishingState.Published]);
+    expect(result.municipalityFilter).toEqual([MunicipalityChoice.Helsinki]);
+    expect(result.applicationStatusFilter).toEqual([ApplicationStatusChoice.Handled]);
+    expect(result.weekDayFilter).toEqual([Weekday.Tuesday]);
   });
 
   it("drops values that are not known enum members", () => {
-    const res = getFilterSearchParams({
+    const result = getFilterSearchParams({
       searchParams: toSearchParams([
         ["applicantType", "NOT_A_RESERVEE_TYPE"],
         ["state", "NOT_A_STATE"],
@@ -68,29 +68,29 @@ describe("getFilterSearchParams", () => {
         ["status", "NOT_A_STATUS"],
       ]),
     });
-    expect(res.applicantTypeFilter).toBeUndefined();
-    expect(res.reservationStatusFilter).toBeUndefined();
-    expect(res.municipalityFilter).toBeUndefined();
-    expect(res.weekDayFilter).toBeUndefined();
+    expect(result.applicantTypeFilter).toBeUndefined();
+    expect(result.reservationStatusFilter).toBeUndefined();
+    expect(result.municipalityFilter).toBeUndefined();
+    expect(result.weekDayFilter).toBeUndefined();
     // an unknown status falls back to the default instead of filtering nothing out
-    expect(res.applicationStatusFilter).toEqual(VALID_ALLOCATION_APPLICATION_STATUSES);
+    expect(result.applicationStatusFilter).toEqual(VALID_ALLOCATION_APPLICATION_STATUSES);
   });
 
   it("reads the applicant type from the legacy applicant param", () => {
-    const res = getFilterSearchParams({
+    const result = getFilterSearchParams({
       searchParams: toSearchParams([["applicant", ReserveeType.Company]]),
     });
-    expect(res.applicantTypeFilter).toEqual([ReserveeType.Company]);
+    expect(result.applicantTypeFilter).toEqual([ReserveeType.Company]);
   });
 
   it("prefers the applicantType param over the legacy applicant param", () => {
-    const res = getFilterSearchParams({
+    const result = getFilterSearchParams({
       searchParams: toSearchParams([
         ["applicant", ReserveeType.Company],
         ["applicantType", ReserveeType.Nonprofit],
       ]),
     });
-    expect(res.applicantTypeFilter).toEqual([ReserveeType.Nonprofit]);
+    expect(result.applicantTypeFilter).toEqual([ReserveeType.Nonprofit]);
   });
 
   it("falls back to the units the user has permission to when no unit is selected", () => {
@@ -107,17 +107,17 @@ describe("getFilterSearchParams", () => {
   });
 
   it("clips the person and surface area limits to integers", () => {
-    const res = getFilterSearchParams({
+    const result = getFilterSearchParams({
       searchParams: toSearchParams([
         ["maxPersonsGte", "1.7"],
         ["surfaceAreaLte", "20.4"],
         ["minPrice", "10.5"],
       ]),
     });
-    expect(res.maxPersonsGteFilter).toBe(1);
-    expect(res.surfaceAreaLteFilter).toBe(20);
+    expect(result.maxPersonsGteFilter).toBe(1);
+    expect(result.surfaceAreaLteFilter).toBe(20);
     // prices are not clipped
-    expect(res.minPriceFilter).toBe(10.5);
+    expect(result.minPriceFilter).toBe(10.5);
   });
 
   it("reads the recurring and free of charge flags", () => {

@@ -11,7 +11,7 @@ import { fontBold, H2, CenterSpinner, Flex } from "ui/src/styled";
 import { UserPermissionChoice, useSpacesResourcesQuery } from "@gql/gql-types";
 import { AuthorizationChecker } from "@/components/AuthorizationChecker";
 import { Error404 } from "@/components/Error404";
-import { LinkPrev } from "@/components/LinkPrev";
+import { LinkPrevious } from "@/components/LinkPrevious";
 import { useModal } from "@/context/ModalContext";
 import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { FixedDialog } from "@/styled/FixedDialog";
@@ -85,7 +85,7 @@ function SpacesResources({ unitPk }: Readonly<{ unitPk: number }>): React.ReactE
 
   return (
     <>
-      <LinkPrev />
+      <LinkPrevious />
       <SubPageHead title={t("spaces:spacesAndResources")} unit={unit} />
       <Flex $direction="row" $justifyContent="space-between" $alignItems="center">
         <H2 $noMargin>{t("spaces:spaces")}</H2>

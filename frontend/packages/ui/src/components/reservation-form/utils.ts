@@ -132,6 +132,6 @@ export function constructReservationFieldLabel(
   type: ExtendedReserveeType | undefined,
   field: keyof ReservationFormValueT
 ): string {
-  const trKey = type?.toLocaleLowerCase() || "individual";
-  return t(`reservationApplication:label.${trKey}.${field}`);
+  const translationKey = type?.toLocaleLowerCase() || "individual";
+  return t(`reservationApplication:label.${translationKey}.${field}`);
 }

@@ -71,7 +71,7 @@ export type ReservationTimePickerProps = Readonly<{
   blockingReservations: ReadonlyArray<BlockingReservationFieldsFragment>;
   reservationForm: UseFormReturn<PendingReservationFormType>;
   isReservationQuotaReached: boolean;
-  submitReservation: (d: PendingReservationFormType) => void;
+  submitReservation: (values: PendingReservationFormType) => void;
   loginAndSubmitButton?: React.ReactElement;
   startingTimeOptions: Array<{ value: string; label: string }>;
 }>;
@@ -139,7 +139,7 @@ function useCalendarEventChange({
     });
 
     const { bufferTimeBefore, bufferTimeAfter } = reservationUnit;
-    const evtList = filterNonNullable(eventList.map((e) => e.event));
+    const calendarEventList = filterNonNullable(eventList.map((e) => e.event));
     const pendingReservation = focusSlot.isReservable
       ? {
           beginsAt: focusSlot.start.toISOString(),
@@ -153,7 +153,7 @@ function useCalendarEventChange({
 
     return [
       ...eventList,
-      ...getEventBuffers([...evtList, ...(pendingReservation != null ? [pendingReservation] : [])]),
+      ...getEventBuffers([...calendarEventList, ...(pendingReservation != null ? [pendingReservation] : [])]),
     ];
   }, [reservationUnit, t, focusSlot, blockingReservationList]);
 }

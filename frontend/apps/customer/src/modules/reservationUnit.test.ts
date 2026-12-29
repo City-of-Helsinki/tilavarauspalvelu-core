@@ -433,8 +433,8 @@ describe("getDayIntervals", () => {
       output.push({ h: i, m: 0 });
       output.push({ h: i, m: 30 });
     }
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual(output);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual(output);
   });
   test("getDayIntervals from 9 to 17 with 15 min interval", () => {
     const input = {
@@ -449,8 +449,8 @@ describe("getDayIntervals", () => {
       output.push({ h: i, m: 30 });
       output.push({ h: i, m: 45 });
     }
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual(output);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual(output);
   });
   test("getDayIntervals from 9 to 17 with 60 min interval", () => {
     const input = {
@@ -462,8 +462,8 @@ describe("getDayIntervals", () => {
     for (let i = 9; i < 17; i++) {
       output.push({ h: i, m: 0 });
     }
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual(output);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual(output);
   });
   test("getDayIntervals from 0 to 24 with 30 min interval", () => {
     const input = {
@@ -476,8 +476,8 @@ describe("getDayIntervals", () => {
       output.push({ h: i, m: 0 });
       output.push({ h: i, m: 30 });
     }
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual(output);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual(output);
   });
   test("getDayIntervals with invalid range", () => {
     const input = {
@@ -485,8 +485,8 @@ describe("getDayIntervals", () => {
       endTime: { h: 9, m: 0 },
       interval: ReservationStartInterval.Interval_30Minutes,
     };
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual([]);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual([]);
   });
   test("getDayIntervals with 0 size range", () => {
     const input = {
@@ -494,8 +494,8 @@ describe("getDayIntervals", () => {
       endTime: { h: 17, m: 0 },
       interval: ReservationStartInterval.Interval_30Minutes,
     };
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual([]);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual([]);
   });
   test("getDayIntervals with uneven times", () => {
     const input = {
@@ -508,8 +508,8 @@ describe("getDayIntervals", () => {
       output.push({ h: i, m: 20 });
       output.push({ h: i, m: 50 });
     }
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual(output);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual(output);
   });
   test("getDayIntervals with uneven times", () => {
     const input = {
@@ -524,8 +524,8 @@ describe("getDayIntervals", () => {
         output.push({ h: i, m: 50 });
       }
     }
-    const res = getDayIntervals(input.startTime, input.endTime, input.interval);
-    expect(res).toEqual(output);
+    const resultList = getDayIntervals(input.startTime, input.endTime, input.interval);
+    expect(resultList).toEqual(output);
   });
 });
 
@@ -629,8 +629,8 @@ describe("getLastPossibleReservationDate", () => {
   });
 });
 
-function constructDate(d: Date, hours: number, minutes: number) {
-  return set(d, { hours, minutes, seconds: 0, milliseconds: 0 });
+function constructDate(date: Date, hours: number, minutes: number) {
+  return set(date, { hours, minutes, seconds: 0, milliseconds: 0 });
 }
 // Start from happy path data and change one thing at a time. Do not cast the inputs.
 // This prevents false positives from wrong mocks, which matters most in the error cases.
@@ -719,9 +719,9 @@ describe("getNextAvailableTime", () => {
       start: today,
       duration: 60,
     });
-    const val = getNextAvailableTime(input);
-    const d = startOfDay(today);
-    expect(val).toEqual(addHours(d, 11));
+    const value = getNextAvailableTime(input);
+    const date = startOfDay(today);
+    expect(value).toEqual(addHours(date, 11));
   });
 
   // there is earlier times available but they are too short
@@ -731,9 +731,9 @@ describe("getNextAvailableTime", () => {
       start: today,
       duration: 90,
     });
-    const val = getNextAvailableTime(input);
-    const d = startOfDay(today);
-    expect(val).toEqual(addHours(d, 13));
+    const value = getNextAvailableTime(input);
+    const date = startOfDay(today);
+    expect(value).toEqual(addHours(date, 13));
   });
 
   // today is reservable, has available times but they are too short
@@ -743,9 +743,9 @@ describe("getNextAvailableTime", () => {
       start,
       duration: 90,
     });
-    const val = getNextAvailableTime(input);
-    const d = startOfDay(start);
-    expect(val).toEqual(addHours(d, 10));
+    const value = getNextAvailableTime(input);
+    const date = startOfDay(start);
+    expect(value).toEqual(addHours(date, 10));
   });
 
   test("finds the next available time tomorrow when today has too short times", () => {
@@ -754,9 +754,9 @@ describe("getNextAvailableTime", () => {
       start,
       duration: 300,
     });
-    const val = getNextAvailableTime(input);
-    const d = startOfDay(addDays(new Date(), 1));
-    expect(val).toEqual(addHours(d, 10));
+    const value = getNextAvailableTime(input);
+    const date = startOfDay(addDays(new Date(), 1));
+    expect(value).toEqual(addHours(date, 10));
   });
 
   test("finds no available times if the duration is too long", () => {
@@ -770,8 +770,8 @@ describe("getNextAvailableTime", () => {
       start: today,
       duration: 160,
     });
-    const val = getNextAvailableTime(input);
-    expect(val).toBeNull();
+    const value = getNextAvailableTime(input);
+    expect(value).toBeNull();
   });
 
   test("Finds a date even if there are empty ranges before it", () => {
@@ -788,8 +788,8 @@ describe("getNextAvailableTime", () => {
       start: today,
       duration: 30,
     });
-    const val = getNextAvailableTime(input);
-    expect(val).toEqual(addHours(startOfDay(date), 10));
+    const value = getNextAvailableTime(input);
+    expect(value).toEqual(addHours(startOfDay(date), 10));
   });
 
   test("Finds a single date after two months", () => {
@@ -806,8 +806,8 @@ describe("getNextAvailableTime", () => {
       start: today,
       duration: 30,
     });
-    const val = getNextAvailableTime(input);
-    expect(val).toEqual(addHours(startOfDay(date), 10));
+    const value = getNextAvailableTime(input);
+    expect(value).toEqual(addHours(startOfDay(date), 10));
   });
 
   test("Finds a date after a requested date", () => {
@@ -831,8 +831,8 @@ describe("getNextAvailableTime", () => {
       start: addDays(date1, 1),
       duration: 30,
     });
-    const val = getNextAvailableTime(input);
-    expect(val).toEqual(addHours(startOfDay(date2), 10));
+    const value = getNextAvailableTime(input);
+    expect(value).toEqual(addHours(startOfDay(date2), 10));
   });
 
   describe("reservationsMinDaysBefore check", () => {
@@ -844,9 +844,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMinDaysBefore: 0,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(today);
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(today);
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("Min days before 1, should find tomorrow", () => {
@@ -857,9 +857,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMinDaysBefore: 1,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(today, 1));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(today, 1));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("finds the next available time a week from now", () => {
@@ -870,9 +870,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMinDaysBefore: 7,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(today, 7));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(today, 7));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("NO times if times are only available before reservationsMinDaysBefore", () => {
@@ -884,8 +884,8 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMinDaysBefore: 7,
       });
-      const val = getNextAvailableTime(input);
-      expect(val).toBeNull();
+      const value = getNextAvailableTime(input);
+      expect(value).toBeNull();
       // date should not be modified
       expect(today).toEqual(cpy);
     });
@@ -900,9 +900,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMaxDaysBefore: 0,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(today, 7));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(today, 7));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("Max days before undefined is equal to 0", () => {
@@ -913,9 +913,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMaxDaysBefore: undefined,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(today, 7));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(today, 7));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("Max days before 6, should not find a week from now", () => {
@@ -926,8 +926,8 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         reservationsMaxDaysBefore: 6,
       });
-      const val = getNextAvailableTime(input);
-      expect(val).toBeNull();
+      const value = getNextAvailableTime(input);
+      expect(value).toBeNull();
     });
 
     test("NO times if times are only available after reservationsMaxDaysBefore", () => {
@@ -939,8 +939,8 @@ describe("getNextAvailableTime", () => {
         duration: 30,
         reservationsMaxDaysBefore: 1,
       });
-      const val = getNextAvailableTime(input);
-      expect(val).toBeNull();
+      const value = getNextAvailableTime(input);
+      expect(value).toBeNull();
       // date should not be modified
       expect(today).toEqual(cpy);
     });
@@ -962,9 +962,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         activeApplicationRounds: activeApplicationRoundList,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(end, 1));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(end, 1));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("multiple overlapping activeApplicationRounds", () => {
@@ -986,9 +986,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         activeApplicationRounds: activeApplicationRoundList,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(end, 3));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(end, 3));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("finds a time between non-overlapping activeApplicationRounds", () => {
@@ -1010,9 +1010,9 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         activeApplicationRounds: activeApplicationRoundList,
       });
-      const val = getNextAvailableTime(input);
-      const d = startOfDay(addDays(middle, 1));
-      expect(val).toEqual(addHours(d, 10));
+      const value = getNextAvailableTime(input);
+      const date = startOfDay(addDays(middle, 1));
+      expect(value).toEqual(addHours(date, 10));
     });
 
     test("no times available after activeApplicationRound", () => {
@@ -1030,8 +1030,8 @@ describe("getNextAvailableTime", () => {
         duration: 60,
         activeApplicationRounds: activeApplicationRoundList,
       });
-      const val = getNextAvailableTime(input);
-      expect(val).toBeNull();
+      const value = getNextAvailableTime(input);
+      expect(value).toBeNull();
     });
 
     test("performance: finds the next available time after a long application round", () => {
@@ -1049,10 +1049,10 @@ describe("getNextAvailableTime", () => {
         activeApplicationRounds: activeApplicationRoundList,
       });
       const perfStart = performance.now();
-      const val = getNextAvailableTime(input);
+      const value = getNextAvailableTime(input);
       const perfEnd = performance.now();
       const perfTime = perfEnd - perfStart;
-      expect(val).toBeInstanceOf(Date);
+      expect(value).toBeInstanceOf(Date);
       expect(perfTime).toBeLessThan(100);
     });
   });
@@ -1072,43 +1072,43 @@ describe("formatNDays", () => {
     { value: 365, label: "12 common:months" },
     { value: 730, label: "24 common:months" },
   ])("formats $value days correctly as $label", ({ value, label }) => {
-    const res = formatNDays(mockT, value);
-    expect(res).toBe(label);
+    const result = formatNDays(mockT, value);
+    expect(result).toBe(label);
   });
 
   test.for([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])("formats < 2 weeks as days", (val) => {
-    const res = formatNDays(mockT, val);
-    expect(res).toBe(`${val} common:days`);
+    const result = formatNDays(mockT, val);
+    expect(result).toBe(`${val} common:days`);
   });
 
   test("formats 0 days as a empty string", () => {
-    const res = formatNDays(mockT, 0);
-    expect(res).toBe("");
+    const result = formatNDays(mockT, 0);
+    expect(result).toBe("");
   });
 
   test.for([14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29])("formats %s days as weeks", (val) => {
-    const res = formatNDays(mockT, val);
-    expect(res).toBe(`${Math.floor(val / 7)} common:weeks`);
+    const result = formatNDays(mockT, val);
+    expect(result).toBe(`${Math.floor(val / 7)} common:weeks`);
   });
 
   test.for(Array.from({ length: 30 }, (_, i) => 30 + Math.random() * 10 * i).map(Math.floor))(
     "formats %s days > as months",
     (days) => {
-      const res = formatNDays(mockT, days);
-      expect(res).toBe(`${Math.floor(days / 30)} common:months`);
+      const result = formatNDays(mockT, days);
+      expect(result).toBe(`${Math.floor(days / 30)} common:months`);
     }
   );
 
   test.for(Array.from({ length: 30 }, () => Math.random() * 365))("removes decimals from %s", (days) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const t = ((_key: string, record: any) => `${record.count}`) as TFunction;
-    const res = formatNDays(t, days);
-    expect(res).toBe(Math.floor(Number(res)).toString());
+    const result = formatNDays(t, days);
+    expect(result).toBe(Math.floor(Number(result)).toString());
   });
 
   test("formats negative days as empty string", () => {
-    const res = formatNDays(mockT, -5);
-    expect(res).toBe("");
+    const result = formatNDays(mockT, -5);
+    expect(result).toBe("");
   });
 });
 

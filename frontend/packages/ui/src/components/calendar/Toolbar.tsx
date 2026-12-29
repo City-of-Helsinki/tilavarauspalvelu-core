@@ -34,7 +34,7 @@ const Label = styled(NoWrap)`
   font-size: var(--fontsize-body-l);
 `;
 
-export const ToolbarBtn = styled.button.attrs({ type: "button" })<{
+export const ToolbarButton = styled.button.attrs({ type: "button" })<{
   $borderless?: boolean;
   $active?: boolean;
 }>`
@@ -76,8 +76,8 @@ export const ToolbarBtn = styled.button.attrs({ type: "button" })<{
 `;
 
 type ToolbarProps = Readonly<{
-  onNavigate: (n: NavigateAction) => void;
-  onView: (n: View) => void;
+  onNavigate: (action: NavigateAction) => void;
+  onView: (view: View) => void;
   view: string;
   date: Date;
   children?: React.ReactNode;
@@ -113,28 +113,28 @@ export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarPro
       className="rbc-toolbar"
     >
       <Flex $direction="row">
-        <ToolbarBtn onClick={() => onNavigate("TODAY")}>
+        <ToolbarButton onClick={() => onNavigate("TODAY")}>
           <IconCalendarRecurring />
           {t("common:today")}
-        </ToolbarBtn>
+        </ToolbarButton>
         {children}
       </Flex>
       <DateNavigationWrapper>
-        <ToolbarBtn $borderless aria-label={t("common:prev")} onClick={() => onNavigate("PREV")}>
+        <ToolbarButton $borderless aria-label={t("common:prev")} onClick={() => onNavigate("PREV")}>
           <IconAngleLeft />
-        </ToolbarBtn>
+        </ToolbarButton>
         <Label>{title}</Label>
-        <ToolbarBtn $borderless aria-label={t("common:next")} onClick={() => onNavigate("NEXT")}>
+        <ToolbarButton $borderless aria-label={t("common:next")} onClick={() => onNavigate("NEXT")}>
           <IconAngleRight />
-        </ToolbarBtn>
+        </ToolbarButton>
       </DateNavigationWrapper>
       <div>
-        <ToolbarBtn $active={view === "day"} onClick={() => onView("day")}>
+        <ToolbarButton $active={view === "day"} onClick={() => onView("day")}>
           {t("common:day")}
-        </ToolbarBtn>
-        <ToolbarBtn $active={view === "week"} onClick={() => onView("week")}>
+        </ToolbarButton>
+        <ToolbarButton $active={view === "week"} onClick={() => onView("week")}>
           {t("common:week")}
-        </ToolbarBtn>
+        </ToolbarButton>
       </div>
     </Flex>
   );

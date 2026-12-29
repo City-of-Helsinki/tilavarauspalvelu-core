@@ -17,9 +17,9 @@ export default function ListReservationsPage(): React.ReactElement {
   const setParams = useSetSearchParams();
   useEffect(() => {
     if (params.size === 0) {
-      const p = new URLSearchParams(params);
-      p.set("dateGte", formatDate(today));
-      void setParams(p);
+      const newSearchParams = new URLSearchParams(params);
+      newSearchParams.set("dateGte", formatDate(today));
+      void setParams(newSearchParams);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on page load
   }, []);

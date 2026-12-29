@@ -37,13 +37,13 @@ describe("RecurringCard", () => {
     });
     input.containsReservationUnit.mockReturnValue(true);
     const view = renderCard(input);
-    const removeBtn = view.getByRole("button", {
+    const removeButton = view.getByRole("button", {
       name: "common:removeReservationUnit",
     });
-    expect(removeBtn).toBeInTheDocument();
+    expect(removeButton).toBeInTheDocument();
     expect(view.queryByRole("button", { name: "common:selectReservationUnit" })).not.toBeInTheDocument();
     const user = userEvent.setup();
-    await user.click(removeBtn);
+    await user.click(removeButton);
     expect(input.removeReservationUnit).toHaveBeenCalledTimes(1);
   });
 
@@ -54,11 +54,11 @@ describe("RecurringCard", () => {
     });
     const view = renderCard(input);
     const user = userEvent.setup();
-    const selectBtn = view.getByRole("button", {
+    const selectButton = view.getByRole("button", {
       name: "common:selectReservationUnit",
     });
-    expect(selectBtn).toBeInTheDocument();
-    await user.click(selectBtn);
+    expect(selectButton).toBeInTheDocument();
+    await user.click(selectButton);
     expect(input.selectReservationUnit).toHaveBeenCalledTimes(1);
   });
 

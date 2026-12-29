@@ -94,29 +94,29 @@ export function translateTag(t: TFunction, options: Readonly<TagOptionsList>) {
       case "maxPrice":
         return t("filters:tag.maxPrice", { price: value });
       case "dateGte": {
-        const d = parseUIDate(value);
-        if (d == null || !isValidDate(d)) {
+        const date = parseUIDate(value);
+        if (date == null || !isValidDate(date)) {
           return "";
         }
         return t("filters:tag.dateGte", { date: value });
       }
       case "dateLte": {
-        const d = parseUIDate(value);
-        if (d == null || !isValidDate(d)) {
+        const date = parseUIDate(value);
+        if (date == null || !isValidDate(date)) {
           return "";
         }
         return t("filters:tag.dateLte", { date: value });
       }
       case "createdAtGte": {
-        const d = parseUIDate(value);
-        if (d == null || !isValidDate(d)) {
+        const date = parseUIDate(value);
+        if (date == null || !isValidDate(date)) {
           return "";
         }
         return t("filters:tag.createdAtGte", { date: value });
       }
       case "createdAtLte": {
-        const d = parseUIDate(value);
-        if (d == null || !isValidDate(d)) {
+        const date = parseUIDate(value);
+        if (date == null || !isValidDate(date)) {
           return "";
         }
         return t("filters:tag.createdAtLte", { date: value });

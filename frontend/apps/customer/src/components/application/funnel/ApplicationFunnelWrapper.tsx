@@ -91,10 +91,10 @@ export function ApplicationFunnelWrapper({
 }
 
 function getApplicationPageTitle(t: TFunction, page: ApplicationPageT) {
-  const tr = getTranslationPrefix(page);
+  const translationPrefix = getTranslationPrefix(page);
 
   const heading = t(`application:heading`);
-  const subtitle = t(`${tr}.subHeading`);
+  const subtitle = t(`${translationPrefix}.subHeading`);
 
   return {
     heading,

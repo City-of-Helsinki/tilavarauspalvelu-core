@@ -71,13 +71,13 @@ function customRender(
   );
 }
 
-const getReservationUnitBtn = () => {
+const getReservationUnitButton = () => {
   // Find and click the button so the listbox is visible
-  const btn = screen.getByLabelText(/filters:label.reservationUnit/, {
+  const button = screen.getByLabelText(/filters:label.reservationUnit/, {
     selector: "button",
   });
-  expect(btn).toBeInTheDocument();
-  return btn;
+  expect(button).toBeInTheDocument();
+  return button;
 };
 
 beforeEach(() => {
@@ -96,12 +96,12 @@ test("Render recurring reservation form with all but unit field disabled", async
     advanceTimers: vi.advanceTimersByTime.bind(vi),
   });
 
-  const resUnitSelectLabel = await screen.findByText("filters:label.reservationUnit");
-  expect(resUnitSelectLabel).toBeDefined();
+  const reservationUnitSelectLabel = await screen.findByText("filters:label.reservationUnit");
+  expect(reservationUnitSelectLabel).toBeDefined();
 
-  const btn = getReservationUnitBtn();
-  await user.click(btn);
-  expect(btn).not.toBeRequired();
+  const button = getReservationUnitButton();
+  await user.click(button);
+  expect(button).not.toBeRequired();
 
   const listbox = view.getByRole("listbox");
 
@@ -118,29 +118,29 @@ test("Render recurring reservation form with all but unit field disabled", async
   expect(within(listbox).getByText(name2)).toBeInTheDocument();
 
   const selectorFieldList = ["repeatPattern"];
-  for (const f of selectorFieldList) {
-    const el = view.getByRole("combobox", { name: new RegExp(f) });
-    expect(el).toBeInTheDocument();
-    expect(el).toHaveAttribute("aria-disabled", "true");
+  for (const field of selectorFieldList) {
+    const element = view.getByRole("combobox", { name: new RegExp(field) });
+    expect(element).toBeInTheDocument();
+    expect(element).toHaveAttribute("aria-disabled", "true");
   }
   const dateFieldList = ["startingDate", "endingDate"];
-  for (const f of dateFieldList) {
-    const labelElem = view.getByRole("textbox", { name: new RegExp(f) });
-    expect(labelElem).toBeInTheDocument();
-    expect(labelElem).toBeDisabled();
+  for (const field of dateFieldList) {
+    const labelElement = view.getByRole("textbox", { name: new RegExp(field) });
+    expect(labelElement).toBeInTheDocument();
+    expect(labelElement).toBeDisabled();
   }
 
-  const submitBtn = await screen.findByRole("button", {
+  const submitButton = await screen.findByRole("button", {
     name: "common:reserve",
   });
-  expect(submitBtn).toBeDefined();
+  expect(submitButton).toBeDefined();
 
-  const cancelBtn = await screen.findByRole("link", {
+  const cancelButton = await screen.findByRole("link", {
     name: "common:cancel",
   });
-  expect(cancelBtn).toBeDefined();
-  expect(cancelBtn).toBeInTheDocument();
-  expect(cancelBtn).not.toBeDisabled();
+  expect(cancelButton).toBeDefined();
+  expect(cancelButton).toBeInTheDocument();
+  expect(cancelButton).not.toBeDisabled();
 });
 
 test.todo("Selecting unit should replace url params with reservation unit id");
@@ -157,15 +157,15 @@ describe("With unit selected", () => {
 
     await waitForFormToBeEnabled();
 
-    const labelElem = view.getByRole("combobox", { name: new RegExp(/repeatPattern/) });
-    expect(labelElem).toBeInTheDocument();
-    expect(labelElem).not.toBeDisabled();
+    const labelElement = view.getByRole("combobox", { name: new RegExp(/repeatPattern/) });
+    expect(labelElement).toBeInTheDocument();
+    expect(labelElement).not.toBeDisabled();
 
     const dateFieldList = ["startingDate", "endingDate"];
-    for (const f of dateFieldList) {
-      const labelElem = view.getByRole("textbox", { name: new RegExp(f) });
-      expect(labelElem).toBeInTheDocument();
-      expect(labelElem).not.toBeDisabled();
+    for (const field of dateFieldList) {
+      const labelElement = view.getByRole("textbox", { name: new RegExp(field) });
+      expect(labelElement).toBeInTheDocument();
+      expect(labelElement).not.toBeDisabled();
     }
   });
 
@@ -324,8 +324,8 @@ describe("Filling the form", () => {
     const list = view.getByTestId("reservations-list");
     expect(list).toBeInTheDocument();
 
-    const elemList = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
-    expect(elemList).toHaveLength(4);
+    const elementList = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
+    expect(elementList).toHaveLength(4);
     const overlapList = within(list).queryAllByText(/overlapping/);
     expect(overlapList).toHaveLength(0);
 
@@ -357,19 +357,19 @@ describe("Filling the form", () => {
     let nMondays = 0;
     for (let day = 0; day < 367; day += 1) {
       const isMonday = (d: Date) => d.getDay() === 1;
-      const d = new Date(YEAR, 0, day);
-      if (d.getFullYear() > YEAR) {
+      const date = new Date(YEAR, 0, day);
+      if (date.getFullYear() > YEAR) {
         break;
       }
-      if (isMonday(d)) {
+      if (isMonday(date)) {
         nMondays += 1;
       }
     }
 
     const list = view.getByTestId("reservations-list");
     expect(list).toBeInTheDocument();
-    const elemList = within(list).getAllByText(/ma (?:\d+\.\d+\.\d+), 10:00-11:00/);
-    expect(elemList).toHaveLength(nMondays);
+    const elementList = within(list).getAllByText(/ma (?:\d+\.\d+\.\d+), 10:00-11:00/);
+    expect(elementList).toHaveLength(nMondays);
 
     // Can't check the count printed before the list because it's using i18n (would need to modify the TFunction mock)
     const listCountLabel = view.getByText(/ReservationSeriesForm.reservationsList/);
@@ -398,8 +398,8 @@ describe("Filling the form", () => {
     const list = view.getByTestId("reservations-list");
     expect(list).toBeInTheDocument();
 
-    const elemList = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
-    expect(elemList).toHaveLength(4);
+    const elementList = within(list).getAllByText(/ti (?:\d+\.\d+\.\d+), 10:00-11:00/);
+    expect(elementList).toHaveLength(4);
     const overlapList = within(list).queryAllByText(/overlapping/);
     expect(overlapList).toHaveLength(0);
 

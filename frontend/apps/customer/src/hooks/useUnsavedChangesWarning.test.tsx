@@ -24,8 +24,8 @@ const { router, emit, getPopStateHandler } = vi.hoisted(() => {
     }),
   };
   const emit = (type: string, ...args: unknown[]) => {
-    for (const fn of handlerMap.get(type) ?? []) {
-      fn(...args);
+    for (const handler of handlerMap.get(type) ?? []) {
+      handler(...args);
     }
   };
   return { router, emit, getPopStateHandler: () => popStateHandler };

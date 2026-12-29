@@ -25,8 +25,8 @@ export function MultiSelectFilter(props: MultiSelectFilterProps): React.ReactEle
   const setFilter: (value: string[]) => Promise<void> = async (value) => {
     const params = new URLSearchParams(searchParams);
     params.delete(name);
-    for (const v of value) {
-      params.append(name, v);
+    for (const item of value) {
+      params.append(name, item);
     }
     await setParams(params);
   };
@@ -69,8 +69,8 @@ function BaseMultiSelectFilter({
       disabled={options.length === 0}
       value={options.filter((v) => filter.includes(v.value.toString())).map((option) => convertOptionToHDS(option))}
       onChange={(selected) => {
-        const valList = selected.map((x) => x.value);
-        setFilter(valList);
+        const valueList = selected.map((x) => x.value);
+        setFilter(valueList);
       }}
     />
   );

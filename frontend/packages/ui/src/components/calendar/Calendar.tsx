@@ -50,8 +50,8 @@ type CalendarProps<T> = Readonly<{
   };
   slotPropGetter?: (date: Date) => SlotProps;
   viewType?: string;
-  onNavigate?: (n: Date) => void;
-  onView?: (n: string) => void;
+  onNavigate?: (date: Date) => void;
+  onView?: (view: string) => void;
   onSelectEvent?: (event: CalendarEvent<T>) => void;
   onSelecting?: ({ start, end }: CalendarEvent<T>) => void;
   onEventDrop?: (event: CalendarEvent<T>) => void;

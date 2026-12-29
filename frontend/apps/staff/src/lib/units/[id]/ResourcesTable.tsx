@@ -31,7 +31,7 @@ type ResourcesTableColumn = {
   transform?: (resource: ResourceT) => React.ReactElement | string;
 };
 
-function getColConfig({
+function getColumnConfig({
   t,
   unit,
   handleEditResource,
@@ -94,7 +94,7 @@ export function ResourcesTable({ unit, refetch }: ResourcesTableProps): React.Re
     setResourceWaitingForDelete(resource);
   }
 
-  const colList: ResourcesTableColumn[] = getColConfig({
+  const columnList: ResourcesTableColumn[] = getColumnConfig({
     t,
     unit,
     handleEditResource,
@@ -120,7 +120,7 @@ export function ResourcesTable({ unit, refetch }: ResourcesTableProps): React.Re
 
   return (
     <>
-      <CustomTable indexKey="pk" rows={rowList} cols={colList} />
+      <CustomTable indexKey="pk" rows={rowList} cols={columnList} />
       {resourceWaitingForDelete && (
         <ConfirmationDialog
           isOpen

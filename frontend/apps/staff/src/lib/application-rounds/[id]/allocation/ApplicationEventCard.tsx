@@ -134,7 +134,7 @@ export function ApplicationSectionCard({
   const durationString = createDurationString(applicationSection, t);
 
   const nReservationUnits = applicationSection?.reservationUnitOptions?.length ?? -1;
-  const n =
+  const optionIndex =
     applicationSection?.reservationUnitOptions?.findIndex((ru) => ru?.reservationUnit?.pk === reservationUnit?.pk) ??
     -1;
 
@@ -201,7 +201,7 @@ export function ApplicationSectionCard({
         <div>
           {t("allocation:desiredReservationUnit")}:{" "}
           <SemiBold>
-            {n + 1}/{nReservationUnits}
+            {optionIndex + 1}/{nReservationUnits}
           </SemiBold>
         </div>
       </Details>
@@ -235,11 +235,11 @@ function SchedulesList({
   const { t } = useTranslation();
 
   // The allocated time slot does not tell its reservation unit, so read the slots through the reservation unit options.
-  const resUnitOptList = section.reservationUnitOptions?.filter(
+  const reservationUnitOptionList = section.reservationUnitOptions?.filter(
     (ruo) => ruo.allocatedTimeSlots != null && ruo.allocatedTimeSlots.length > 0
   );
   const allocatedScheduleList = filterNonNullable(
-    resUnitOptList?.flatMap((ruo) => {
+    reservationUnitOptionList?.flatMap((ruo) => {
       if (ruo.allocatedTimeSlots == null) {
         return null;
       }

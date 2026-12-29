@@ -35,20 +35,20 @@ function utcDayToLocalMidnight(time: number): Date {
 }
 
 export function generateReservations(props: TimeSelectionFormValues) {
-  const vals = props;
+  const values = props;
 
   if (
-    !vals.endTime ||
-    !vals.startTime ||
-    !vals.startingDate ||
-    !vals.endingDate ||
-    !vals.repeatOnDays ||
-    !vals.repeatPattern
+    !values.endTime ||
+    !values.startTime ||
+    !values.startingDate ||
+    !values.endingDate ||
+    !values.repeatOnDays ||
+    !values.repeatPattern
   ) {
     return [];
   }
 
-  const { startingDate, startTime, endingDate, endTime, repeatPattern, repeatOnDays: repeatOnDayList } = vals;
+  const { startingDate, startTime, endingDate, endTime, repeatPattern, repeatOnDays: repeatOnDayList } = values;
 
   if (repeatOnDayList.length === 0) {
     return [];

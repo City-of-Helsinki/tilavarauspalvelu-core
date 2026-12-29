@@ -136,10 +136,14 @@ export function getTranslationKeyForCustomerTypeChoice(
 }
 
 export function translateReservationCustomerType(
-  res: Pick<ReservationType, "type" | "reserveeType" | "reserveeIdentifier">,
+  result: Pick<ReservationType, "type" | "reserveeType" | "reserveeIdentifier">,
   t: TFunction
 ): string {
-  const [part1, part2] = getTranslationKeyForCustomerTypeChoice(res.type, res.reserveeType, res.reserveeIdentifier);
+  const [part1, part2] = getTranslationKeyForCustomerTypeChoice(
+    result.type,
+    result.reserveeType,
+    result.reserveeIdentifier
+  );
   const part2WithSpace = part2 ? ` ${t(part2)}` : "";
   return `${t(part1 ?? "")}${part2WithSpace}`;
 }
@@ -175,8 +179,8 @@ function createSingleTagString(reservation: CreateTagStringFragment, t: TFunctio
 
   const unitTag = reservationUnitName(reservation.reservationUnit);
 
-  const durMinutes = differenceInMinutes(end, begin);
-  const durationTag = formatDuration(t, { minutes: durMinutes });
+  const durationMinutes = differenceInMinutes(end, begin);
+  const durationTag = formatDuration(t, { minutes: durationMinutes });
 
   return `${singleDateTimeTag}, ${durationTag} | ${unitTag}`;
 }
@@ -209,8 +213,8 @@ function createRecurringTagString(reservation: CreateTagStringFragment, t: TFunc
     .map((x) => t(`translation:dayShort.${x}`))
     .reduce((agv, x) => `${agv}${agv.length > 0 ? "," : ""} ${x}`, "");
 
-  const durMinutes = differenceInMinutes(new Date(reservation.endsAt), new Date(reservation.beginsAt));
-  const durationTag = formatDuration(t, { minutes: durMinutes });
+  const durationMinutes = differenceInMinutes(new Date(reservation.endsAt), new Date(reservation.beginsAt));
+  const durationTag = formatDuration(t, { minutes: durationMinutes });
 
   const recurringDateTag = `${weekDayTag} ${formatTimeRange(dateToMinutes(begin), dateToMinutes(end))}`;
 

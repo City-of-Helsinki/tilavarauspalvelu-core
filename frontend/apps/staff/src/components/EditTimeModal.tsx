@@ -189,7 +189,7 @@ function DialogContent({
     }
   };
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`reservationForm:errors.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`reservationForm:errors.${e}`) : "");
 
   const newTimeString = start && end ? formatDateInterval(t, start, end) : "";
   const translateKey = type === "move" ? "reservation:EditTimeModal" : "reservation:NewReservationModal";

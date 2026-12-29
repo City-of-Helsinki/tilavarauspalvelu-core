@@ -244,10 +244,10 @@ function IconList({
 }: Readonly<Pick<HeadProps, "reservationUnit" | "subventionSuffix">>): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
-  const minDur = reservationUnit.minReservationDuration ?? 0;
-  const maxDur = reservationUnit.maxReservationDuration ?? 0;
-  const minReservationDuration = formatDuration(t, { seconds: minDur });
-  const maxReservationDuration = formatDuration(t, { seconds: maxDur });
+  const minDuration = reservationUnit.minReservationDuration ?? 0;
+  const maxDuration = reservationUnit.maxReservationDuration ?? 0;
+  const minReservationDuration = formatDuration(t, { seconds: minDuration });
+  const maxReservationDuration = formatDuration(t, { seconds: maxDuration });
   const { priceSummary } = reservationUnit;
   const hasSubventionSuffix = priceSummary?.canApplyForDiscount === true && subventionSuffix != null;
 

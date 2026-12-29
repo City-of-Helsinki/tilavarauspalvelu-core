@@ -206,8 +206,8 @@ export function OrderedReservationUnitCard({
   const { unit } = reservationUnit;
   const unitName = getTranslation(unit, "name", lang);
 
-  const img = getMainImage(reservationUnit);
-  const imgSrc = getImageSource(img, "medium");
+  const image = getMainImage(reservationUnit);
+  const imageSrc = getImageSource(image, "medium");
 
   return (
     <Flex {...rest} $gap="xs">
@@ -219,7 +219,7 @@ export function OrderedReservationUnitCard({
         </PreCardLabel>
         <OverlayContainer>
           <CardContainer>
-            <Card heading={getTranslation(reservationUnit, "name", lang)} text={unitName} imageSrc={imgSrc} />
+            <Card heading={getTranslation(reservationUnit, "name", lang)} text={unitName} imageSrc={imageSrc} />
           </CardContainer>
           <OrderButtonContainer>
             <DeleteContainer>

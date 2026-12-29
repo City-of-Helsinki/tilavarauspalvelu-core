@@ -373,8 +373,8 @@ export function ApplicationSectionPage1(props: ApplicationSectionPage1Props): Re
 
   const shouldRenderInner = isVisible || hasErrors;
   const onToggleAccordion = () => {
-    const val = watch(`applicationSections.${index}.isAccordionOpen`);
-    setValue(`applicationSections.${index}.isAccordionOpen`, !val, {
+    const value = watch(`applicationSections.${index}.isAccordionOpen`);
+    setValue(`applicationSections.${index}.isAccordionOpen`, !value, {
       shouldDirty: true,
       shouldTouch: true,
     });

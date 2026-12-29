@@ -4,7 +4,7 @@ import { useTranslation } from "next-i18next/pages";
 import styled from "styled-components";
 import { focusStyles } from "ui/src/styled";
 
-const Btn = styled.button`
+const Button = styled.button`
   --min-size: 34px;
   & {
     --background-color-focus: var(--color-black);
@@ -43,9 +43,9 @@ export function ScrollToTop(): React.ReactElement | null {
     const POLL_INTERVAL = 300;
     const timer = setInterval(() => {
       const height = window.innerHeight;
-      const currPos = window.scrollY;
-      const yPos = currPos + window.innerHeight;
-      setIsVisible(yPos > height + 100);
+      const currentPosition = window.scrollY;
+      const yPosition = currentPosition + window.innerHeight;
+      setIsVisible(yPosition > height + 100);
     }, POLL_INTERVAL);
     return () => clearInterval(timer);
   }, []);
@@ -54,8 +54,8 @@ export function ScrollToTop(): React.ReactElement | null {
     return null;
   }
   return (
-    <Btn aria-label={t("common:scrollToTop")} onClick={handleClick}>
+    <Button aria-label={t("common:scrollToTop")} onClick={handleClick}>
       <IconAngleUp />
-    </Btn>
+    </Button>
   );
 }

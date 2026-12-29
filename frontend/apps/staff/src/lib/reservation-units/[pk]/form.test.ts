@@ -71,8 +71,8 @@ function createPricingQueryData({
 }
 
 // Fails at once if the index does not exist. Lint bans the `!` operator.
-function at<T>(arr: T[], index: number): T {
-  const item = arr[index];
+function at<T>(list: T[], index: number): T {
+  const item = list[index];
   if (item == null) {
     throw new Error(`Expected an item at index ${index}`);
   }

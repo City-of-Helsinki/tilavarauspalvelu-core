@@ -36,46 +36,46 @@ function createInput({
 }
 
 test("one week blocked reservation on a single day is valid", () => {
-  const res = getReservationSeriesSchema(interval).safeParse(createInput({}));
-  expect(res.success).toBeTruthy();
+  const result = getReservationSeriesSchema(interval).safeParse(createInput({}));
+  expect(result.success).toBeTruthy();
 });
 
 test("no repeat days fails with a translation key", () => {
-  const res = getReservationSeriesSchema(interval).safeParse(createInput({ repeatOnDays: [] }));
+  const result = getReservationSeriesSchema(interval).safeParse(createInput({ repeatOnDays: [] }));
 
-  expect(res.error?.issues).toEqual([
+  expect(result.error?.issues).toEqual([
     expect.objectContaining({ path: ["repeatOnDays"], message: "Array must contain at least 1 element(s)" }),
   ]);
 });
 
 test("over 24h time should fail", () => {
-  const res = getReservationSeriesSchema(interval).safeParse(
+  const result = getReservationSeriesSchema(interval).safeParse(
     createInput({
       startTime: "32:00",
       endTime: "33:15",
     })
   );
 
-  expect(res.success).toBeFalsy();
+  expect(result.success).toBeFalsy();
 });
 
 test(`invalid time string should fail`, () => {
-  const res = getReservationSeriesSchema(interval).safeParse(
+  const result = getReservationSeriesSchema(interval).safeParse(
     createInput({
       startTime: "fo:ba",
     })
   );
 
-  expect(res.success).toBeFalsy();
+  expect(result.success).toBeFalsy();
 });
 
 test(`time start after time end should fail`, () => {
-  const res = getReservationSeriesSchema(interval).safeParse(
+  const result = getReservationSeriesSchema(interval).safeParse(
     createInput({
       startTime: "10:30",
       endTime: "10:00",
     })
   );
 
-  expect(res.success).toBeFalsy();
+  expect(result.success).toBeFalsy();
 });

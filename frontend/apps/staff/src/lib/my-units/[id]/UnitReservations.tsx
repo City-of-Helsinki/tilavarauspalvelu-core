@@ -45,8 +45,8 @@ function UnitReservationsInner({
   const { t } = useTranslation();
   const { reservationUnitTypeFilter } = useGetFilterSearchParams();
 
-  const d = searchParams.get("date");
-  const currentDate = d ? parseUIDate(d) : startOfDay(new Date());
+  const dateParam = searchParams.get("date");
+  const currentDate = dateParam ? parseUIDate(dateParam) : startOfDay(new Date());
 
   const date = currentDate && isValidDate(currentDate) ? currentDate : new Date();
 
@@ -83,9 +83,9 @@ export function UnitReservations({ tagOptions, ...props }: UnitReservationsProps
   const setSearchParams = useSetSearchParams();
 
   const handleTodayClick: () => Promise<void> = async () => {
-    const p = new URLSearchParams(searchParams);
-    p.set("date", formatDate(new Date()));
-    await setSearchParams(p);
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set("date", formatDate(new Date()));
+    await setSearchParams(newSearchParams);
   };
 
   useEffect(() => {

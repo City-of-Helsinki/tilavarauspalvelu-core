@@ -145,10 +145,10 @@ describe("reservation unit list render", () => {
 
   test("should render one reservation unit card", () => {
     const view = customRender({});
-    const delBtn = view.getByRole("button", {
+    const deleteButton = view.getByRole("button", {
       name: "reservationUnitList:buttonRemove",
     });
-    expect(delBtn).not.toBeDisabled();
+    expect(deleteButton).not.toBeDisabled();
     const cardHeading = view.getByRole("heading", {
       name: "ReservationUnit 1 FI",
     });
@@ -162,10 +162,10 @@ describe("reservation unit list render", () => {
   test("render multiple reservation unit cards", () => {
     const view = customRender({ nReservationUnits: 3 });
 
-    const delBtnList = view.getAllByRole("button", {
+    const deleteButtonList = view.getAllByRole("button", {
       name: "reservationUnitList:buttonRemove",
     });
-    expect(delBtnList.length).toBe(3);
+    expect(deleteButtonList.length).toBe(3);
     const cardHeadingList = view.getAllByRole("heading", {
       name: /ReservationUnit \d+ FI/,
     });
@@ -195,32 +195,32 @@ describe("up / down buttons", () => {
   test("should be disabled if only one unit is selected", () => {
     const view = customRender({});
 
-    const cardUpBtnList = view.getAllByRole("button", {
+    const cardUpButtonList = view.getAllByRole("button", {
       name: "reservationUnitList:buttonUp",
     });
-    expect(cardUpBtnList.length).toBe(1);
-    expect(cardUpBtnList[0]).toBeDisabled();
+    expect(cardUpButtonList.length).toBe(1);
+    expect(cardUpButtonList[0]).toBeDisabled();
 
-    const cardDownBtnList = view.getAllByRole("button", {
+    const cardDownButtonList = view.getAllByRole("button", {
       name: "reservationUnitList:buttonDown",
     });
-    expect(cardDownBtnList.length).toBe(1);
-    expect(cardDownBtnList[0]).toBeDisabled();
+    expect(cardDownButtonList.length).toBe(1);
+    expect(cardDownButtonList[0]).toBeDisabled();
   });
 
   test("should be enabled for the middle unit", () => {
     const view = customRender({ nReservationUnits: 3 });
     const card = view.getByTestId("ReservationUnitList__ordered-reservation-unit-card-2");
 
-    const upBtn = within(card).getByRole("button", {
+    const upButton = within(card).getByRole("button", {
       name: "reservationUnitList:buttonUp",
     });
-    expect(upBtn).not.toBeDisabled();
+    expect(upButton).not.toBeDisabled();
 
-    const downBtn = within(card).getByRole("button", {
+    const downButton = within(card).getByRole("button", {
       name: "reservationUnitList:buttonDown",
     });
-    expect(downBtn).not.toBeDisabled();
+    expect(downButton).not.toBeDisabled();
   });
 
   test("move sanity check", async () => {
@@ -228,9 +228,9 @@ describe("up / down buttons", () => {
     const onSubmit = vi.fn();
     const view = customRender({ nReservationUnits: 3, onSubmit });
 
-    const submitBtn = view.getByRole("button", { name: "Submit" });
-    expect(submitBtn).not.toBeDisabled();
-    await user.click(submitBtn);
+    const submitButton = view.getByRole("button", { name: "Submit" });
+    expect(submitButton).not.toBeDisabled();
+    await user.click(submitButton);
     expect(onSubmit).toHaveBeenCalledWith({
       reservationUnits: [1, 2, 3],
     });
@@ -242,15 +242,15 @@ describe("up / down buttons", () => {
     const view = customRender({ nReservationUnits: 3, onSubmit });
     const card = view.getByTestId("ReservationUnitList__ordered-reservation-unit-card-2");
 
-    const upBtn = within(card).getByRole("button", {
+    const upButton = within(card).getByRole("button", {
       name: "reservationUnitList:buttonUp",
     });
-    expect(upBtn).not.toBeDisabled();
-    await user.click(upBtn);
+    expect(upButton).not.toBeDisabled();
+    await user.click(upButton);
 
-    const submitBtn = view.getByRole("button", { name: "Submit" });
-    expect(submitBtn).not.toBeDisabled();
-    await user.click(submitBtn);
+    const submitButton = view.getByRole("button", { name: "Submit" });
+    expect(submitButton).not.toBeDisabled();
+    await user.click(submitButton);
     expect(onSubmit).toHaveBeenCalledWith({
       reservationUnits: [2, 1, 3],
     });

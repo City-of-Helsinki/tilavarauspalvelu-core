@@ -26,27 +26,27 @@ function createRequest(
 
 describe("getClientUrl", () => {
   it("returns the request url without a host header", () => {
-    const req = createRequest("http://localhost:3000/search?x=1");
-    expect(getClientUrl(req).href).toBe("http://localhost:3000/search?x=1");
+    const request = createRequest("http://localhost:3000/search?x=1");
+    expect(getClientUrl(request).href).toBe("http://localhost:3000/search?x=1");
   });
 
   it("uses the host header in a container", () => {
-    const req = createRequest("http://0.0.0.0:3000/search?x=1", {}, { host: "localhost:3000" });
-    expect(getClientUrl(req).href).toBe("http://localhost:3000/search?x=1");
+    const request = createRequest("http://0.0.0.0:3000/search?x=1", {}, { host: "localhost:3000" });
+    expect(getClientUrl(request).href).toBe("http://localhost:3000/search?x=1");
   });
 
   it("keeps the https protocol of the request without a gateway", () => {
-    const req = createRequest("https://0.0.0.0:3000/search?x=1", {}, { host: "localhost:3000" });
-    expect(getClientUrl(req).href).toBe("https://localhost:3000/search?x=1");
+    const request = createRequest("https://0.0.0.0:3000/search?x=1", {}, { host: "localhost:3000" });
+    expect(getClientUrl(request).href).toBe("https://localhost:3000/search?x=1");
   });
 
   it("uses the forwarded headers behind a gateway", () => {
-    const req = createRequest(
+    const request = createRequest(
       "http://0.0.0.0:3000/kasittely/units?x=1",
       {},
       { host: "0.0.0.0:3000", "x-forwarded-host": "varaamo.hel.fi", "x-forwarded-proto": "https" }
     );
-    expect(getClientUrl(req).href).toBe("https://varaamo.hel.fi/kasittely/units?x=1");
+    expect(getClientUrl(request).href).toBe("https://varaamo.hel.fi/kasittely/units?x=1");
   });
 });
 
@@ -61,54 +61,54 @@ describe("redirectCsrfToken", () => {
 
   it("redirects to NEXT_PUBLIC_LOCAL_API_URL with the full client url", () => {
     vi.stubEnv("NEXT_PUBLIC_LOCAL_API_URL", "http://localhost:8000");
-    const req = createRequest("http://0.0.0.0:3000/search?textSearch=sauna", {}, { host: "localhost:3000" });
-    const url = redirectCsrfToken(req);
+    const request = createRequest("http://0.0.0.0:3000/search?textSearch=sauna", {}, { host: "localhost:3000" });
+    const url = redirectCsrfToken(request);
     expect(url?.origin).toBe("http://localhost:8000");
     expect(url?.pathname).toBe("/csrf/");
     expect(url?.searchParams.get("redirect_to")).toBe("http://localhost:3000/search?textSearch=sauna");
   });
 
   it("returns undefined if csrftoken cookie exists", () => {
-    const req = createRequest("https://example.com/search", { csrftoken: "token" });
-    expect(redirectCsrfToken(req)).toBeUndefined();
+    const request = createRequest("https://example.com/search", { csrftoken: "token" });
+    expect(redirectCsrfToken(request)).toBeUndefined();
   });
 
   it("redirects to the csrf endpoint on the same origin with the path", () => {
-    const req = createRequest("https://example.com/en/search");
-    const url = redirectCsrfToken(req);
+    const request = createRequest("https://example.com/en/search");
+    const url = redirectCsrfToken(request);
     expect(url?.origin).toBe("https://example.com");
     expect(url?.pathname).toBe("/csrf/");
     expect(url?.searchParams.get("redirect_to")).toBe("/en/search");
   });
 
   it("keeps the query string in redirect_to", () => {
-    const req = createRequest("https://example.com/search?textSearch=sauna&units=1&units=2");
-    const url = redirectCsrfToken(req);
+    const request = createRequest("https://example.com/search?textSearch=sauna&units=1&units=2");
+    const url = redirectCsrfToken(request);
     expect(url?.searchParams.get("redirect_to")).toBe("/search?textSearch=sauna&units=1&units=2");
     expect(url?.searchParams.has("textSearch")).toBe(false);
   });
 
   it("uses the client origin in a container", () => {
-    const req = createRequest("http://0.0.0.0:3000/search?textSearch=sauna", {}, { host: "localhost:8080" });
-    const url = redirectCsrfToken(req);
+    const request = createRequest("http://0.0.0.0:3000/search?textSearch=sauna", {}, { host: "localhost:8080" });
+    const url = redirectCsrfToken(request);
     expect(url?.origin).toBe("http://localhost:8080");
     expect(url?.searchParams.get("redirect_to")).toBe("/search?textSearch=sauna");
   });
 
   it("uses the client origin behind a gateway", () => {
-    const req = createRequest(
+    const request = createRequest(
       "http://0.0.0.0:3000/search",
       {},
       { "x-forwarded-host": "varaamo.hel.fi", "x-forwarded-proto": "https" }
     );
-    const url = redirectCsrfToken(req);
+    const url = redirectCsrfToken(request);
     expect(url?.origin).toBe("https://varaamo.hel.fi");
     expect(url?.searchParams.get("redirect_to")).toBe("/search");
   });
 
   it("keeps the base path of the staff UI in redirect_to", () => {
-    const req = createRequest("http://localhost:8080/kasittely/reservations?x=1");
-    const url = redirectCsrfToken(req);
+    const request = createRequest("http://localhost:8080/kasittely/reservations?x=1");
+    const url = redirectCsrfToken(request);
     expect(url?.pathname).toBe("/csrf/");
     expect(url?.searchParams.get("redirect_to")).toBe("/kasittely/reservations?x=1");
   });
@@ -143,18 +143,18 @@ describe("isLinkPreviewBot", () => {
 
 describe("linkPreviewResponse", () => {
   it("returns a page with the title and the client url", async () => {
-    const req = createRequest("http://0.0.0.0:3000/search?a=1&b=2", {}, { host: "localhost:3000" });
-    const res = linkPreviewResponse(req, "Tilavarauspalvelu");
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
-    const html = await res.text();
+    const request = createRequest("http://0.0.0.0:3000/search?a=1&b=2", {}, { host: "localhost:3000" });
+    const response = linkPreviewResponse(request, "Tilavarauspalvelu");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    const html = await response.text();
     expect(html).toContain("<title>Tilavarauspalvelu</title>");
     expect(html).toContain('<meta property="og:url" content="http://localhost:3000/search?a=1&amp;b=2">');
   });
 
   it("escapes html in the title", async () => {
-    const req = createRequest("http://localhost:3000/search");
-    const html = await linkPreviewResponse(req, '"><script>').text();
+    const request = createRequest("http://localhost:3000/search");
+    const html = await linkPreviewResponse(request, '"><script>').text();
     expect(html).toContain("&quot;&gt;&lt;script&gt;");
     expect(html).not.toContain("<script>");
   });

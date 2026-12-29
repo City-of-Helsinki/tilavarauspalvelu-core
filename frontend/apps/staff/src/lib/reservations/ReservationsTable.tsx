@@ -27,7 +27,7 @@ type ReservationsTableProps = Readonly<{
   reservations: ReservationTableElementFragment[];
 }>;
 
-const getColConfig = (t: TFunction): ReservationTableColumn[] => [
+const getColumnConfig = (t: TFunction): ReservationTableColumn[] => [
   {
     headerName: t("reservation:Table.headings.id"),
     key: "pk",
@@ -99,7 +99,7 @@ export function ReservationsTable({
 }: ReservationsTableProps): React.ReactElement {
   const { t } = useTranslation();
 
-  const colList = memoize(() => getColConfig(t))();
+  const columnList = memoize(() => getColumnConfig(t))();
 
   if (reservationList.length === 0) {
     const name = t("reservation:emptyFilterPageName");
@@ -111,7 +111,7 @@ export function ReservationsTable({
       setSort={onSortChanged}
       indexKey="pk"
       rows={reservationList}
-      cols={colList}
+      cols={columnList}
       isLoading={isLoading}
       initialSortingColumnKey={sort.startsWith("-") ? sort.slice(1) : sort}
       initialSortingOrder={sort.startsWith("-") ? "desc" : "asc"}

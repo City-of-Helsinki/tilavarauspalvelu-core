@@ -45,16 +45,16 @@ export function UnitsDataLoader({ isMyUnits }: UnitsDataLoaderProps): React.Reac
   });
 
   const { units } = data ?? previousData ?? {};
-  const unitsArr = filterNonNullable(units?.edges?.map((e) => e?.node));
+  const unitList = filterNonNullable(units?.edges?.map((e) => e?.node));
 
-  if (loading && unitsArr.length === 0) {
+  if (loading && unitList.length === 0) {
     return <CenterSpinner />;
   }
 
   return (
     <>
       <UnitsTable
-        units={unitsArr}
+        units={unitList}
         sort={sort}
         sortChanged={handleSortChanged}
         isMyUnits={isMyUnits}
@@ -62,7 +62,7 @@ export function UnitsDataLoader({ isMyUnits }: UnitsDataLoaderProps): React.Reac
       />
       <More
         totalCount={data?.units?.totalCount ?? 0}
-        count={unitsArr.length}
+        count={unitList.length}
         pageInfo={data?.units?.pageInfo}
         fetchMore={(after) => fetchMore({ variables: { after } })}
       />

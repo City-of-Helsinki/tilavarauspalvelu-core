@@ -13,8 +13,8 @@ import { getApplicationUrl } from "@/modules/urls";
 import { ExternalTableLink } from "@/styled";
 import { calculateAppliedReservationTime, formatAppliedReservationTime } from "./utils";
 
-const unitsTruncateLen = 23;
-const applicantTruncateLen = 20;
+const unitsTruncateLength = 23;
+const applicantTruncateLength = 20;
 
 type ApplicationSectionsTableProps = Readonly<{
   sort: string | null;
@@ -37,27 +37,27 @@ type ApplicationSectionView = {
   applicationCount: string;
 };
 
-function sectionMapper(aes: ApplicationSectionTableElementFragment): ApplicationSectionView {
-  const resUnitList = aes.reservationUnitOptions?.flatMap((eru) => ({
+function sectionMapper(applicationSection: ApplicationSectionTableElementFragment): ApplicationSectionView {
+  const reservationUnitList = applicationSection.reservationUnitOptions?.flatMap((eru) => ({
     ...eru.reservationUnit?.unit,
     priority: eru.preferredOrder,
   }));
-  const unitList = orderBy(uniqBy(resUnitList, "pk"), "priority", "asc")
+  const unitList = orderBy(uniqBy(reservationUnitList, "pk"), "priority", "asc")
     .map((unit) => ({
       pk: unit.pk,
       name: unit.nameFi,
     }))
     .filter((unit): unit is UnitType => !!unit.pk && !!unit.name);
 
-  const status = aes.status;
-  const name = aes.name || "-";
-  const applicantName = getApplicantName(aes.application);
-  const time = calculateAppliedReservationTime(aes);
+  const status = applicationSection.status;
+  const name = applicationSection.name || "-";
+  const applicantName = getApplicantName(applicationSection.application);
+  const time = calculateAppliedReservationTime(applicationSection);
   const applicationCount = formatAppliedReservationTime(time);
 
   return {
-    applicationPk: aes.application.pk,
-    pk: aes.pk,
+    applicationPk: applicationSection.application.pk,
+    pk: applicationSection.pk,
     applicantName,
     units: unitList,
     nameFi: name,
@@ -68,7 +68,7 @@ function sectionMapper(aes: ApplicationSectionTableElementFragment): Application
 
 export const SORT_KEYS = ["application_id,pk", "applicant", "nameFi", "preferredUnitNameFi", "status"];
 
-const getColConfig = (t: TFunction) =>
+const getColumnConfig = (t: TFunction) =>
   [
     {
       headerTKey: "applicationSection:headings.id",
@@ -80,7 +80,7 @@ const getColConfig = (t: TFunction) =>
       key: "applicant",
       transform: ({ applicantName, applicationPk, pk }: ApplicationSectionView) => (
         <ExternalTableLink href={getApplicationUrl(applicationPk, pk)}>
-          {truncate(applicantName ?? "-", applicantTruncateLen)}
+          {truncate(applicantName ?? "-", applicantTruncateLength)}
           <IconLinkExternal size={IconSize.ExtraSmall} aria-hidden="true" />
         </ExternalTableLink>
       ),
@@ -103,7 +103,7 @@ const getColConfig = (t: TFunction) =>
                 .filter((_u, i) => i < 2)
                 .map((u) => u.name)
                 .join(", "),
-              unitsTruncateLen
+              unitsTruncateLength
             )}
           </span>
         );
@@ -138,7 +138,7 @@ export function ApplicationSectionsTable({
 
   const viewList = applicationSectionList.map((ae) => sectionMapper(ae));
 
-  const colList = memoize(() => getColConfig(t))();
+  const columnList = memoize(() => getColumnConfig(t))();
 
   if (viewList.length === 0) {
     const name = t("applicationSection:emptyFilterPageName");
@@ -153,7 +153,7 @@ export function ApplicationSectionsTable({
       indexKey="pk"
       isLoading={isLoading}
       rows={viewList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

@@ -5,7 +5,7 @@ import type { ApplicationSectionNode } from "@gql/gql-types";
 import { formatNumber } from "@/modules/helpers";
 
 export function calculateAppliedReservationTime(
-  ae: Pick<
+  applicationSection: Pick<
     ApplicationSectionNode,
     "reservationsBeginDate" | "reservationsEndDate" | "appliedReservationsPerWeek" | "reservationMinDuration"
   >
@@ -13,12 +13,14 @@ export function calculateAppliedReservationTime(
   count: number;
   hours: number;
 } {
-  const begin = ae.reservationsBeginDate ? parseApiDate(ae.reservationsBeginDate) : undefined;
-  const end = ae.reservationsEndDate ? parseApiDate(ae.reservationsEndDate) : undefined;
-  const evtPerW = ae.appliedReservationsPerWeek ?? 0;
-  const turns = begin && end ? differenceInWeeks(end, begin) * evtPerW : 0;
+  const begin = applicationSection.reservationsBeginDate
+    ? parseApiDate(applicationSection.reservationsBeginDate)
+    : undefined;
+  const end = applicationSection.reservationsEndDate ? parseApiDate(applicationSection.reservationsEndDate) : undefined;
+  const eventsPerWeek = applicationSection.appliedReservationsPerWeek ?? 0;
+  const turns = begin && end ? differenceInWeeks(end, begin) * eventsPerWeek : 0;
 
-  const minDuration = ae.reservationMinDuration ?? 0;
+  const minDuration = applicationSection.reservationMinDuration ?? 0;
   const totalHours = (turns * minDuration) / 3600;
   return { count: turns, hours: totalHours };
 }

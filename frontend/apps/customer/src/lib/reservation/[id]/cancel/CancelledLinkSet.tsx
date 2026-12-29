@@ -12,13 +12,13 @@ type BaseLinkSetProps = Readonly<{
 
 function BaseLinkSet({ reservationUnitHome }: BaseLinkSetProps): React.ReactElement {
   const { t } = useTranslation();
-  const resUnitUrl = reservationUnitHome ?? null;
+  const reservationUnitUrl = reservationUnitHome ?? null;
 
   return (
     <Flex $gap="2-xs">
-      {resUnitUrl ? (
+      {reservationUnitUrl ? (
         <IconButton
-          href={resUnitUrl}
+          href={reservationUnitUrl}
           label={t("common:actions.backTo", { destination: t("reservation:reservationUnitPage") })}
           icon={<IconArrowRight size={IconSize.Medium} aria-hidden="true" />}
         />

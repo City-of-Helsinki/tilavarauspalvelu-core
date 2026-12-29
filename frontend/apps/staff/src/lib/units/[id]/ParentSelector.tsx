@@ -21,8 +21,8 @@ function recurse(parent: SpaceNode, spaceList: SpaceNode[], depth: number, pad: 
   if (children.length === 0) {
     return [newParent];
   }
-  const c = children.flatMap((space) => recurse(space, spaceList, depth + 1, pad));
-  return [newParent, ...c];
+  const descendantList = children.flatMap((space) => recurse(space, spaceList, depth + 1, pad));
+  return [newParent, ...descendantList];
 }
 
 function spacesAsHierarchy(unit: UnitSpacesQuery["unit"] | undefined, paddingChar: string) {
@@ -41,7 +41,7 @@ type ParentSelectorProps = Readonly<{
   noParentless?: boolean;
   errorText?: string;
   selfPk?: number;
-  onChange: (val: number | null, name?: string) => void;
+  onChange: (value: number | null, name?: string) => void;
 }>;
 
 function parentLessOption(t: TFunction) {
@@ -73,14 +73,14 @@ export function ParentSelector({
   const unitSpaceList = spacesAsHierarchy(data?.unit, "\u2007");
 
   // This only removes the direct children. A deeper hierarchy is not handled.
-  const opts = unitSpaceList
+  const optionList = unitSpaceList
     .filter((space) => selfPk == null || (space.pk !== selfPk && space.parent?.pk !== selfPk))
     .map((space) => ({
       label: space.nameFi != null && space.nameFi.length > 0 ? space.nameFi : "-",
       value: space.pk ?? 0,
     }));
 
-  const options = noParentless ? opts : [...opts, parentLessOption(t)];
+  const options = noParentless ? optionList : [...optionList, parentLessOption(t)];
 
   const hdsOptionList = options.map((option) => convertOptionToHDS(option));
   return (

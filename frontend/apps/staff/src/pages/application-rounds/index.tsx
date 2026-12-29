@@ -105,7 +105,7 @@ function AllApplicationRounds(): React.ReactElement | null {
     (ar) => ar.status === ApplicationRoundStatusChoice.Handled
   );
 
-  const colList = [
+  const columnList = [
     {
       isSortable: true,
       headerName: t("applicationRound:headings.name"),
@@ -180,7 +180,7 @@ function AllApplicationRounds(): React.ReactElement | null {
           enableFrontendSorting
           initialSortingColumnKey="applicantSort"
           initialSortingOrder="asc"
-          cols={colList}
+          cols={columnList}
           indexKey="pk"
           rows={rowList}
           variant="light"

@@ -85,8 +85,8 @@ export function StartApplicationBar({ applicationRound }: StartApplicationBarPro
         const { pk } = data.createApplication;
         const selected = searchValues.getAll(PARAM_NAME);
         const forwardParams = new URLSearchParams();
-        for (const s of selected) {
-          forwardParams.append(PARAM_NAME, s);
+        for (const selectedPk of selected) {
+          forwardParams.append(PARAM_NAME, selectedPk);
         }
         const url = `${getApplicationPath(pk, "page1")}?${forwardParams.toString()}`;
         await router.replace(url);

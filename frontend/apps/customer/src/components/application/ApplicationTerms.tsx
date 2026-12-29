@@ -9,7 +9,7 @@ type ApplicationTermsProps = Readonly<{
   generalTos: Maybe<TermsOfUseTextFieldsFragment>;
   serviceTos: Maybe<TermsOfUseTextFieldsFragment>;
   isTermsAccepted?: { general: boolean; specific: boolean };
-  setIsTermsAccepted?: (key: "general" | "specific", val: boolean) => void;
+  setIsTermsAccepted?: (key: "general" | "specific", value: boolean) => void;
 }>;
 
 export function ApplicationTerms({

@@ -55,16 +55,16 @@ describe("generateReservableMap", () => {
     const timeMap = generateReservableMap(data.map(toRange));
     expect(timeMap.size).toBe(7);
     for (const [key, value] of timeMap) {
-      const val = value[0];
+      const firstValue = value[0];
       expect(value.length).toBe(1);
-      if (val == null) {
+      if (firstValue == null) {
         throw new Error("Value is null");
       }
       const { y, m, d } = splitDateKey(key);
       const start = new Date(y, m - 1, d, 9, 0, 0);
       const end = new Date(y, m - 1, d, 21, 0, 0);
-      expect(val.start).toStrictEqual(start);
-      expect(val.end).toStrictEqual(end);
+      expect(firstValue.start).toStrictEqual(start);
+      expect(firstValue.end).toStrictEqual(end);
     }
   });
 
@@ -104,9 +104,9 @@ describe("generateReservableMap", () => {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 9, 0, 0);
-      const s = value[0]?.start?.getDate() === start.getDate() ? date : startOfDay(date);
+      const startDate = value[0]?.start?.getDate() === start.getDate() ? date : startOfDay(date);
       const e = value[0]?.end?.getDate() === start.getDate() ? endOfDay(start) : end;
-      expect(value[0]?.start).toStrictEqual(s);
+      expect(value[0]?.start).toStrictEqual(startDate);
       expect(value[0]?.end).toStrictEqual(e);
     }
   });
@@ -121,9 +121,9 @@ describe("generateReservableMap", () => {
       expect(value.length).toBe(1);
       const { y, m, d } = splitDateKey(key);
       const date = new Date(y, m - 1, d, 9, 0, 0);
-      const s = value[0]?.start?.getDate() === start.getDate() ? date : startOfDay(date);
+      const startDate = value[0]?.start?.getDate() === start.getDate() ? date : startOfDay(date);
       const e = value[0]?.end?.getDate() === start.getDate() ? endOfDay(start) : end;
-      expect(value[0]?.start).toStrictEqual(s);
+      expect(value[0]?.start).toStrictEqual(startDate);
       expect(value[0]?.end).toStrictEqual(e);
     }
   });

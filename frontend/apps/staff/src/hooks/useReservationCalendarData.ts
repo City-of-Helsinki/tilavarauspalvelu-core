@@ -55,31 +55,34 @@ export function useReservationCalendarData({
   return { ...rest, events: eventList };
 }
 
-function shouldBeShownInTheCalendar(r: CalendarReservationFragment, ownPk: Maybe<number> | undefined) {
+function shouldBeShownInTheCalendar(reservation: CalendarReservationFragment, ownPk: Maybe<number> | undefined) {
   return (
-    r.state === ReservationStateChoice.Confirmed ||
-    r.state === ReservationStateChoice.RequiresHandling ||
-    r.pk === ownPk
+    reservation.state === ReservationStateChoice.Confirmed ||
+    reservation.state === ReservationStateChoice.RequiresHandling ||
+    reservation.pk === ownPk
   );
 }
 
-function convertReservationToCalendarEvent(r: CalendarReservationFragment, blockedName: string): CalendarEventType {
+function convertReservationToCalendarEvent(
+  reservation: CalendarReservationFragment,
+  blockedName: string
+): CalendarEventType {
   const title =
     getEventName({
-      type: r.type,
-      title: getReservationTitle(r),
+      type: reservation.type,
+      title: getReservationTitle(reservation),
       blockedName,
     }) ?? undefined;
 
   return {
     title,
     event: {
-      ...r,
-      name: r.name?.trim() !== "" ? r.name : "No name",
+      ...reservation,
+      name: reservation.name?.trim() !== "" ? reservation.name : "No name",
       reservationSeries: null,
     },
-    start: new Date(r.beginsAt),
-    end: new Date(r.endsAt),
+    start: new Date(reservation.beginsAt),
+    end: new Date(reservation.endsAt),
   };
 }
 
@@ -95,6 +98,6 @@ function getEventName({
   return type === ReservationTypeChoice.Blocked ? blockedName : title.trim();
 }
 
-function getReservationTitle(r: Pick<CalendarReservationFragment, "reserveeName">): string {
-  return r.reserveeName ?? "";
+function getReservationTitle(reservation: Pick<CalendarReservationFragment, "reserveeName">): string {
+  return reservation.reserveeName ?? "";
 }

@@ -17,7 +17,7 @@ const createAddressSectionMock = ({ proper = true }: Readonly<{ proper?: boolean
   addressZip: proper ? "00100" : "",
 });
 
-const fi = getLocalizationLang("fi");
+const finnishLanguage = getLocalizationLang("fi");
 
 const customRender = ({ proper = true }: Readonly<{ proper?: boolean }> = {}): ReturnType<typeof render> => {
   return render(<AddressSection title="Test unit 1" unit={createAddressSectionMock({ proper })} />);
@@ -26,41 +26,41 @@ const customRender = ({ proper = true }: Readonly<{ proper?: boolean }> = {}): R
 describe("Component: AddressSection | Test create url functions", () => {
   it("should return expected value/format with createMapUrl function", () => {
     const mock = createAddressSectionMock();
-    expect(createMapUrl(fi, createAddressSectionMock())).toEqual(
-      `https://palvelukartta.hel.fi/${fi}/unit/${mock.tprekId}`
+    expect(createMapUrl(finnishLanguage, createAddressSectionMock())).toEqual(
+      `https://palvelukartta.hel.fi/${finnishLanguage}/unit/${mock.tprekId}`
     );
   });
   it("should return expected value/format with createGoogleUrl function", () => {
     const mock = createAddressSectionMock();
-    const addressStreet = getTranslation(mock ?? {}, "addressStreet", fi);
-    const addressCity = getTranslation(mock ?? {}, "addressCity", fi);
+    const addressStreet = getTranslation(mock ?? {}, "addressStreet", finnishLanguage);
+    const addressCity = getTranslation(mock ?? {}, "addressCity", finnishLanguage);
     const destination = encodeURI(`${addressStreet},${addressCity}`);
-    expect(createGoogleUrl(fi, mock)).toEqual(
-      `https://www.google.com/maps/dir/?api=1&hl=${fi}&destination=${destination}`
+    expect(createGoogleUrl(finnishLanguage, mock)).toEqual(
+      `https://www.google.com/maps/dir/?api=1&hl=${finnishLanguage}&destination=${destination}`
     );
   });
   it("should return expected value/format with createHslUrl function", () => {
     const mock = createAddressSectionMock();
-    const addressStreet = getTranslation(mock ?? {}, "addressStreet", fi);
-    const addressCity = getTranslation(mock ?? {}, "addressCity", fi);
+    const addressStreet = getTranslation(mock ?? {}, "addressStreet", finnishLanguage);
+    const addressCity = getTranslation(mock ?? {}, "addressCity", finnishLanguage);
     const destination = encodeURI(`${addressStreet},${addressCity}`);
-    expect(createHslUrl(fi, createAddressSectionMock())).toEqual(
-      `https://reittiopas.hsl.fi/reitti/-/${destination}/?locale=${fi}`
+    expect(createHslUrl(finnishLanguage, createAddressSectionMock())).toEqual(
+      `https://reittiopas.hsl.fi/reitti/-/${destination}/?locale=${finnishLanguage}`
     );
   });
   it("should return expected value/format with createAccessibilityUrl function", () => {
     const mock = createAddressSectionMock();
-    expect(createAccessibilityUrl(fi, createAddressSectionMock())).toEqual(
-      `https://palvelukartta.hel.fi/${fi}/unit/${mock.tprekId}?p=1&t=accessibilityDetails`
+    expect(createAccessibilityUrl(finnishLanguage, createAddressSectionMock())).toEqual(
+      `https://palvelukartta.hel.fi/${finnishLanguage}/unit/${mock.tprekId}?p=1&t=accessibilityDetails`
     );
   });
 });
 
 const linkUrls = {
-  Map: createMapUrl(fi, createAddressSectionMock()),
-  Google: createGoogleUrl(fi, createAddressSectionMock()),
-  HSL: createHslUrl(fi, createAddressSectionMock()),
-  Accessibility: createAccessibilityUrl(fi, createAddressSectionMock()),
+  Map: createMapUrl(finnishLanguage, createAddressSectionMock()),
+  Google: createGoogleUrl(finnishLanguage, createAddressSectionMock()),
+  HSL: createHslUrl(finnishLanguage, createAddressSectionMock()),
+  Accessibility: createAccessibilityUrl(finnishLanguage, createAddressSectionMock()),
 };
 
 describe("Component: AddressSection | With proper content", () => {

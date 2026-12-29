@@ -24,7 +24,7 @@ export function OrganisationForm({ isSportsForm }: OrganisationFormProps): React
   const hasBillingAddress = watch("hasBillingAddress");
   const isRegisteredAssociation = watch("isRegisteredAssociation");
 
-  const translateError = (errorMsg?: string) => (errorMsg ? t(`application:validation.${errorMsg}`) : "");
+  const translateError = (e?: string) => (e ? t(`application:validation.${e}`) : "");
 
   const municipalityOptionList = Object.values(MunicipalityChoice).map((value) => ({
     label: t(`common:municipalities.${value.toUpperCase()}`),

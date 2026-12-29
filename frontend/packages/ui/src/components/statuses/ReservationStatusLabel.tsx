@@ -10,11 +10,11 @@ export type ReservationStatusLabelProps = Readonly<{
   testId?: string;
 }>;
 
-function getStatusProps(s: ReservationStateChoice): {
+function getStatusProps(state: ReservationStateChoice): {
   type: StatusLabelType;
   icon: React.ReactElement;
 } {
-  switch (s) {
+  switch (state) {
     case ReservationStateChoice.Created:
       return { type: "draft", icon: <IconPen /> };
     case ReservationStateChoice.WaitingForPayment:

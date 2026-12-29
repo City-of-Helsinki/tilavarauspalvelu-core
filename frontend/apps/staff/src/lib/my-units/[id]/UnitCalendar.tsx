@@ -462,22 +462,22 @@ function sortByDraftStatusAndTitle(resourceList: Resource[]) {
 
 /// Scroll the horizontal calendar to current time instead of defaulting to midnight
 function scrollCalendarToCurrentTime(ref: React.RefObject<HTMLDivElement | null>, date: Date) {
-  const calendarEl = ref?.current;
-  if (!calendarEl) {
+  const calendarElement = ref?.current;
+  if (!calendarElement) {
     return;
   }
 
   const FIRST_HOUR = 7;
   const now = new Date();
   const cellToScroll = isToday(date) ? Math.min(now.getHours(), 24) : Math.min(FIRST_HOUR, 24);
-  const firstElementOfHeader = calendarEl.querySelector(`.calendar-header > div:nth-of-type(${cellToScroll})`);
+  const firstElementOfHeader = calendarElement.querySelector(`.calendar-header > div:nth-of-type(${cellToScroll})`);
   // Do not use scrollIntoView, because it changes the focus on Chrome.
-  if (firstElementOfHeader && calendarEl.parentElement) {
-    const elementPos = firstElementOfHeader.getBoundingClientRect().left;
+  if (firstElementOfHeader && calendarElement.parentElement) {
+    const elementPosition = firstElementOfHeader.getBoundingClientRect().left;
     // move a bit backwards to handle row title on mobile
-    const x = elementPos - 35;
-    const originalScrollLeft = calendarEl.parentElement.scrollLeft;
-    calendarEl.parentElement.scrollTo(x + originalScrollLeft, 0);
+    const x = elementPosition - 35;
+    const originalScrollLeft = calendarElement.parentElement.scrollLeft;
+    calendarElement.parentElement.scrollTo(x + originalScrollLeft, 0);
   }
 }
 

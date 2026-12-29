@@ -168,7 +168,7 @@ describe("formatting", () => {
         beginsAt: "2023-12-25T15:30:00.000Z",
         endsAt: "2023-12-25T17:00:00.000Z",
       };
-      const orig = {
+      const originalTime = {
         beginTime: "14:00",
         endTime: "16:00",
       };
@@ -176,7 +176,7 @@ describe("formatting", () => {
       const result = applicationReservationDateTime({
         t: mockT,
         reservation,
-        orig,
+        originalTime,
         trailingMinutes: false,
       });
 

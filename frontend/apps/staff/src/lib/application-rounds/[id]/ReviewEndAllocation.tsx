@@ -42,10 +42,10 @@ export function ReviewEndAllocation({
 
   const handleEndAllocation = async () => {
     try {
-      const res = await mutation({
+      const result = await mutation({
         variables: { pk: applicationRound.pk ?? 0 },
       });
-      if (res.data?.setApplicationRoundHandled?.pk) {
+      if (result.data?.setApplicationRoundHandled?.pk) {
         setWaitingForHandle(false);
       }
     } catch (err) {

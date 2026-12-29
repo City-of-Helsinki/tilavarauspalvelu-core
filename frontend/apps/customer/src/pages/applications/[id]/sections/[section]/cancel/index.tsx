@@ -81,9 +81,9 @@ function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactEl
           graphQLErrors: errors,
         });
       } else {
-        const res = data?.cancelAllApplicationSectionReservations;
-        if (res) {
-          const { future, cancelled } = res;
+        const result = data?.cancelAllApplicationSectionReservations;
+        if (result) {
+          const { future, cancelled } = result;
           const url = `${backLink}?cancelled=${cancelled}&future=${future}`;
           await router.push(url);
         }
@@ -150,8 +150,8 @@ function ReservationCancelPage(props: ReservationCancelPageProps): React.ReactEl
 }
 
 function getNReservations(applicationSection: Readonly<ApplicationSectionCancelQuery["applicationSection"]>) {
-  const opts = applicationSection?.reservationUnitOptions;
-  const allocatedSlotList = opts?.flatMap((option) => option.allocatedTimeSlots);
+  const options = applicationSection?.reservationUnitOptions;
+  const allocatedSlotList = options?.flatMap((option) => option.allocatedTimeSlots);
   const reservationList = allocatedSlotList?.flatMap((slot) =>
     slot?.reservationSeries?.reservations.filter(isReservationCancellable)
   );
@@ -171,12 +171,12 @@ function ApplicationSectionInfoCard({
   applicationSection: ApplicationSectionCancelQuery["applicationSection"];
 }>) {
   const name = applicationSection?.name;
-  const opts = applicationSection?.reservationUnitOptions;
-  const reservationUnitList = filterNonNullable(opts?.flatMap((option) => option?.reservationUnit));
+  const options = applicationSection?.reservationUnitOptions;
+  const reservationUnitList = filterNonNullable(options?.flatMap((option) => option?.reservationUnit));
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
   const firstReservationUnit = reservationUnitList.find(() => true);
-  const allocatedSlotList = opts?.flatMap((option) => option.allocatedTimeSlots);
+  const allocatedSlotList = options?.flatMap((option) => option.allocatedTimeSlots);
 
   const timeList = filterNonNullable(allocatedSlotList).map((slot) => {
     const dayOfWeek = slot?.dayOfTheWeek;

@@ -87,7 +87,7 @@ const ReturnMoney = ({
   price,
 }: Readonly<{
   state: ReturnAllowedState;
-  onChange: (val: ReturnAllowedState) => void;
+  onChange: (value: ReturnAllowedState) => void;
   price: number;
 }>) => {
   const { t } = useTranslation();
@@ -178,8 +178,8 @@ function DialogContent({
             options={options.map((option) => convertOptionToHDS(option))}
             value={denyReasonPk ? denyReasonPk.toString() : undefined}
             onChange={(selected) => {
-              const v = selected.find(() => true)?.value;
-              setDenyReason(toNumber(v));
+              const selectedValue = selected.find(() => true)?.value;
+              setDenyReason(toNumber(selectedValue));
             }}
           />
           <TextArea
@@ -283,15 +283,15 @@ export function DenyDialog({
         throw new Error("Reservation PK undefined");
       }
 
-      const res = await denyReservation({
+      const result = await denyReservation({
         pk: reservation.pk,
         denyReason: denyReasonPk,
         handlingDetails,
       });
 
-      if (res.errors != null && res.errors.length > 0) {
+      if (result.errors != null && result.errors.length > 0) {
         throw new ApolloError({
-          graphQLErrors: res.errors,
+          graphQLErrors: result.errors,
         });
       }
       if (shouldRefund) {
@@ -356,11 +356,11 @@ export function DenyDialogSeries({
         denyReason: denyReasonPk,
         handlingDetails,
       };
-      const res = await denyMutation({ variables: { input } });
+      const result = await denyMutation({ variables: { input } });
 
-      if (res.errors != null && res.errors.length > 0) {
+      if (result.errors != null && result.errors.length > 0) {
         throw new ApolloError({
-          graphQLErrors: res.errors,
+          graphQLErrors: result.errors,
         });
       }
       successToast({

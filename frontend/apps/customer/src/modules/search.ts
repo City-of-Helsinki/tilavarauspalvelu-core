@@ -72,29 +72,29 @@ function transformSortString(
 ): ReservationUnitOrderingChoices[] {
   const lang = getLocalizationLang(language);
   // The backend needs two orderBy values. With one, the second and later pages are sometimes wrong.
-  const sec = desc ? ReservationUnitOrderingChoices.PkDesc : ReservationUnitOrderingChoices.PkAsc;
+  const second = desc ? ReservationUnitOrderingChoices.PkDesc : ReservationUnitOrderingChoices.PkAsc;
   const transformed = transformOrderBy(orderBy, { desc, language: lang });
   if (transformed != null) {
-    return [transformed, sec];
+    return [transformed, second];
   }
   // Empty and unknown values (e.g. "sort=" after a search form submit) use the default, same as SortingComponent
   if (orderBy === "relevance" || hasTextSearch) {
     // Ascending order shows the most relevant results first. Results with the same rank,
     // or all results without a text search, are sorted by name.
     const rank = desc ? ReservationUnitOrderingChoices.SearchRankAsc : ReservationUnitOrderingChoices.SearchRankDesc;
-    return [rank, transformOrderByName({ desc, language: lang }), sec];
+    return [rank, transformOrderByName({ desc, language: lang }), second];
   }
-  return [transformOrderByName({ desc, language: lang }), sec];
+  return [transformOrderByName({ desc, language: lang }), second];
 }
 
-function filterEmpty<T>(val: T | null | undefined): T | undefined {
-  if (val == null) {
+function filterEmpty<T>(value: T | null | undefined): T | undefined {
+  if (value == null) {
     return undefined;
   }
-  if (typeof val === "string") {
-    return val.trim() !== "" ? val : undefined;
+  if (typeof value === "string") {
+    return value.trim() !== "" ? value : undefined;
   }
-  return val;
+  return value;
 }
 
 type ProcessVariablesParams =
@@ -120,16 +120,16 @@ export function processVariables({
 }: ProcessVariablesParams): QueryReservationUnitsArgs {
   const textSearch = filterEmpty(values.get("textSearch"));
   const sortCriteria = values.getAll("sort");
-  const desc = values.getAll("order").includes("desc");
+  const description = values.getAll("order").includes("desc");
   const orderBy = transformSortString(ignoreMaybeArray(sortCriteria), language, {
-    desc,
+    desc: description,
     hasTextSearch: textSearch != null,
   });
 
   const today = startOfDay(new Date());
 
-  const dur = toNumber(ignoreMaybeArray(values.getAll("duration")));
-  const duration = dur != null && dur > 0 ? dur : undefined;
+  const durationParam = toNumber(ignoreMaybeArray(values.getAll("duration")));
+  const duration = durationParam != null && durationParam > 0 ? durationParam : undefined;
   const isSeasonal = kind === ReservationKind.Season;
   const personsAllowed = filterEmpty(toNumber(values.get("personsAllowed")));
   const intendedUseList = filterEmptyArray(mapParamToInteger(values.getAll("intendedUses"), 1));
@@ -175,7 +175,7 @@ export function processVariables({
 }
 
 export function translateOption(
-  val: {
+  value: {
     pk: Maybe<number>;
     nameFi: Maybe<string>;
     nameEn: Maybe<string>;
@@ -184,8 +184,8 @@ export function translateOption(
   lang: LocalizationLanguages
 ): OptionT {
   return {
-    value: val.pk ?? 0,
-    label: getTranslation(val, "name", lang),
+    value: value.pk ?? 0,
+    label: getTranslation(value, "name", lang),
   };
 }
 

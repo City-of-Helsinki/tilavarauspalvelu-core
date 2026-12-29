@@ -163,7 +163,7 @@ function AllocationContent({
   const formId = useId();
 
   // The left column also shows other reservation units. The calendar and the right column use only this one.
-  const aesForThisUnit = filterNonNullable(applicationSectionList)
+  const applicationSectionListForThisUnit = filterNonNullable(applicationSectionList)
     .filter((ae) => {
       if (ae.reservationUnitOptions.length === 0) {
         return false;
@@ -177,13 +177,13 @@ function AllocationContent({
 
   // One pass over the data for the whole view, so the cells and the time selects use the same hours and Demand.
   const { pattern, extent } = toAllocationPattern({
-    sections: aesForThisUnit,
+    sections: applicationSectionListForThisUnit,
     affecting: relatedAllocationList,
     priorityFilter,
     selection,
   });
   const highlightList = toHighlightRanges({
-    sections: aesForThisUnit,
+    sections: applicationSectionListForThisUnit,
     sectionPk: focusedSection,
     allocationPk: focusedAllocation,
     priorityFilter,
@@ -200,7 +200,7 @@ function AllocationContent({
         />
         <AllocationCalendar pattern={pattern} extent={extent} highlights={highlightList} formId={formId} />
         <AllocationColumn
-          applicationSections={aesForThisUnit}
+          applicationSections={applicationSectionListForThisUnit}
           reservationUnit={reservationUnit}
           refetchApplicationEvents={refetchApplicationEvents}
           applicationRoundStatus={applicationRoundStatus}

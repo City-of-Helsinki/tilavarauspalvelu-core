@@ -36,7 +36,7 @@ const OPEN_ALL_WEEK: TimeSelectorFragment[] = WEEKDAYS_SORTED.map((weekday, inde
 type WrapTimeSelectorProps = Readonly<{
   /** Defaults to an application with valid page 1 data. */
   application?: ApplicationMock;
-  onSubmit?: (appToSave: ApplicationPage2FormValues) => Promise<void>;
+  onSubmit?: (applicationToSave: ApplicationPage2FormValues) => Promise<void>;
   reservationUnitOpeningHours?: TimeSelectorFormProps["reservationUnitOpeningHours"];
   /** Defaults to the shown unit's opening hours, as if the section listed only that unit. */
   sectionOpeningHours?: TimeSelectorFormProps["sectionOpeningHours"];
@@ -121,9 +121,9 @@ function WrapTimeSelector({
 }
 
 function createMockSubmitValues(
-  valList: Array<{ pk?: number; day: Weekday; start: number; end: number; priority?: Priority }>
+  valueList: Array<{ pk?: number; day: Weekday; start: number; end: number; priority?: Priority }>
 ): ApplicationPage2FormValues {
-  const suitableTimeRangeList = valList.map((val) => ({
+  const suitableTimeRangeList = valueList.map((val) => ({
     beginTime: hhmm(val.start),
     endTime: hhmm(val.end % (24 * 60)),
     pk: val.pk,
@@ -362,11 +362,11 @@ describe("TimeSelector time slot selecting", () => {
     // tuesday 14:00 - 14:15
     const select = within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 14 * 60));
     await user.click(select);
-    const btn = view.getByRole("button", { name: "submit" });
-    await user.click(btn);
+    const button = view.getByRole("button", { name: "submit" });
+    await user.click(button);
     expect(onSubmit).toHaveBeenCalledOnce();
-    const vals = createMockSubmitValues([{ day: Weekday.Tuesday, start: 14 * 60, end: 14 * 60 + STEP }]);
-    expect(onSubmit).toHaveBeenCalledWith(vals);
+    const values = createMockSubmitValues([{ day: Weekday.Tuesday, start: 14 * 60, end: 14 * 60 + STEP }]);
+    expect(onSubmit).toHaveBeenCalledWith(values);
   });
 
   test("a run being dragged shows as valid until the mouse button is released", async () => {
@@ -433,8 +433,8 @@ describe("TimeSelector time slot selecting", () => {
     // A secondary time covers only the clicked cell, so the same click removes all of it.
     await user.click(view.getByRole("radio", { name: "application:Page2.priorityLabels.secondary" }));
     await user.click(within(calendar).getByLabelText(cellName("open", Weekday.Tuesday, 14 * 60)));
-    const btn = view.getByRole("button", { name: "submit" });
-    await user.click(btn);
+    const button = view.getByRole("button", { name: "submit" });
+    await user.click(button);
     expect(submittedRanges()).toEqual([
       { dayOfTheWeek: Weekday.Tuesday, beginTime: "14:00", endTime: "14:15", priority: Priority.Secondary },
     ]);
@@ -442,7 +442,7 @@ describe("TimeSelector time slot selecting", () => {
     await user.click(
       within(calendar).getByLabelText(cellName("secondary", Weekday.Tuesday, 14 * 60, undefined, { tooShort: true }))
     );
-    await user.click(btn);
+    await user.click(button);
     expect(onSubmit).toHaveBeenCalledTimes(2);
     expect(submittedRanges()).toEqual([]);
   });
@@ -451,11 +451,11 @@ describe("TimeSelector time slot selecting", () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), onSubmit });
-    const btn = view.getByRole("button", { name: "submit" });
-    await user.click(btn);
+    const button = view.getByRole("button", { name: "submit" });
+    await user.click(button);
     expect(onSubmit).toHaveBeenCalledOnce();
-    const vals = createMockSubmitValues([{ pk: 1, day: Weekday.Wednesday, start: 8 * 60, end: 16 * 60 }]);
-    expect(onSubmit).toHaveBeenLastCalledWith(vals);
+    const values = createMockSubmitValues([{ pk: 1, day: Weekday.Wednesday, start: 8 * 60, end: 16 * 60 }]);
+    expect(onSubmit).toHaveBeenLastCalledWith(values);
   });
 
   test("a run shorter than the minimum duration is marked invalid, a long enough one is not", async () => {
@@ -928,11 +928,11 @@ describe("TimeSelector calendar select", () => {
     const view = customRender({ application: applicationFilledUpTo({ page: "page1" }), onSubmit });
     const select = within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 24 * 60 - STEP));
     await user.click(select);
-    const btn = view.getByRole("button", { name: "submit" });
-    await user.click(btn);
+    const button = view.getByRole("button", { name: "submit" });
+    await user.click(button);
     expect(onSubmit).toHaveBeenCalledOnce();
-    const vals = createMockSubmitValues([{ day: Weekday.Tuesday, start: 24 * 60 - STEP, end: 24 * 60 }]);
-    expect(onSubmit).toHaveBeenCalledWith(vals);
+    const values = createMockSubmitValues([{ day: Weekday.Tuesday, start: 24 * 60 - STEP, end: 24 * 60 }]);
+    expect(onSubmit).toHaveBeenCalledWith(values);
   });
 });
 

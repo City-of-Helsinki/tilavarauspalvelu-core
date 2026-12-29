@@ -143,14 +143,14 @@ function shouldShowPaymentNotification(reservation: Pick<PropsNarrowed, "reserva
   );
 }
 
-function convertNotify(str: string | null): ReservationNotifications | null {
-  if (str == null) {
+function convertNotify(string: string | null): ReservationNotifications | null {
+  if (string == null) {
     return null;
   }
 
   const allowedNotificationList = ["requires_handling", "confirmed", "paid"];
-  if (allowedNotificationList.includes(str)) {
-    return str as ReservationNotifications;
+  if (allowedNotificationList.includes(string)) {
+    return string as ReservationNotifications;
   }
 
   return null;

@@ -26,21 +26,21 @@ function WorkingMemo({
 
   const handleSave = async () => {
     try {
-      const res = await onMutate(workingMemo);
-      if (res.errors != null) {
-        throw new Error(res.errors[0]?.message);
+      const result = await onMutate(workingMemo);
+      if (result.errors != null) {
+        throw new Error(result.errors[0]?.message);
       }
-      const { data } = res;
+      const { data } = result;
       if (data == null) {
         throw new Error("No data returned");
       }
-      const mutRes =
+      const mutationResult =
         "updateReservationWorkingMemo" in data
           ? data.updateReservationWorkingMemo
           : "updateApplicationWorkingMemo" in data
             ? data.updateApplicationWorkingMemo
             : null;
-      if (mutRes?.pk == null) {
+      if (mutationResult?.pk == null) {
         throw new Error("No data returned");
       }
       successToast({

@@ -58,10 +58,10 @@ function getEventTitle({
   return [reserveeName, ""];
 }
 
-function constructEventTitle(res: ReservationType, resUnitPk: number, t: TFunction) {
+function constructEventTitle(result: ReservationType, reservationUnitPk: number, t: TFunction) {
   const [reservee, unit] = getEventTitle({
-    reservationUnitPk: resUnitPk,
-    reservation: res,
+    reservationUnitPk: reservationUnitPk,
+    reservation: result,
     t,
   });
   if (unit != null && unit.length > 0) {

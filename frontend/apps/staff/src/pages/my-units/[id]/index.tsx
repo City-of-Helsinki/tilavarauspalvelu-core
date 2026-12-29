@@ -48,7 +48,7 @@ export default function MyUnitsPage({
 
   const options = getFilterOptions(t, optionsData);
 
-  const createReservationBtnRef = useRef<HTMLButtonElement>(null);
+  const createReservationButtonRef = useRef<HTMLButtonElement>(null);
   const { user } = useSession();
 
   const searchParams = useSearchParams();
@@ -58,9 +58,9 @@ export default function MyUnitsPage({
   const activeTab = selectedTab === "reservation-unit" ? 1 : 0;
 
   const handleTabChange: (tab: "unit" | "reservation-unit") => Promise<void> = async (tab) => {
-    const vals = new URLSearchParams(searchParams);
-    vals.set("tab", tab);
-    await setSearchParams(vals);
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set("tab", tab);
+    await setSearchParams(newSearchParams);
   };
 
   const recurringReservationUrl = getReservationSeriesUrl(unit.pk);
@@ -79,9 +79,9 @@ export default function MyUnitsPage({
     const testId = `UnitCalendar__RowCalendar--cell-${cellId}`;
     const isModalOpen = searchParams.get("isModalOpen") === "true";
     if (isModalOpen && cellId) {
-      const el = document.querySelector(`[data-testid="${testId}"]`);
-      if (el && el instanceof HTMLInputElement) {
-        modalCloseRef.current = el;
+      const element = document.querySelector(`[data-testid="${testId}"]`);
+      if (element && element instanceof HTMLInputElement) {
+        modalCloseRef.current = element;
       }
     }
   }, [searchParams]);
@@ -92,7 +92,7 @@ export default function MyUnitsPage({
     setModalContent(
       <CreateReservationModal
         start={new Date()}
-        focusAfterCloseRef={createReservationBtnRef as React.RefObject<HTMLElement>}
+        focusAfterCloseRef={createReservationButtonRef as React.RefObject<HTMLElement>}
         reservationUnitOptions={reservationUnitOptionList}
         onClose={() => setModalContent(null)}
       />
@@ -118,7 +118,7 @@ export default function MyUnitsPage({
       </TitleSection>
       <Flex $direction="row" $gap="m">
         <Button
-          ref={createReservationBtnRef}
+          ref={createReservationButtonRef}
           variant={ButtonVariant.Secondary}
           size={ButtonSize.Small}
           onClick={handleOpenModal}

@@ -30,15 +30,15 @@ describe("CreateStaffReservation schema", () => {
   test(`date tomorrow is valid`, () => {
     const tomorrow = addDays(new Date(), 1);
     const input = createInput({ date: tomorrow });
-    const res = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes).safeParse(input);
-    expect(res.success).toBeTruthy();
+    const result = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes).safeParse(input);
+    expect(result.success).toBeTruthy();
   });
 
   test("can make a past reservation for today", () => {
     const today = new Date();
     const input = createInput({ date: today, start: { hours: 0 }, end: { hours: 5 } });
-    const res = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes).safeParse(input);
-    expect(res.success).toBeTruthy();
+    const result = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes).safeParse(input);
+    expect(result.success).toBeTruthy();
   });
 
   const yesterday = subDays(new Date(), 1);
@@ -46,10 +46,10 @@ describe("CreateStaffReservation schema", () => {
   test("cant make reservation to a day past", () => {
     const input = createInput({ date: yesterday });
 
-    const res = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes).safeParse(input);
-    expect(res.success).toBeFalsy();
-    if (!res.success) {
-      expect(res.error.issues.filter((x) => x.path.includes("date"))).toHaveLength(1);
+    const result = getCreateStaffReservationFormSchema(ReservationStartInterval.Interval_15Minutes).safeParse(input);
+    expect(result.success).toBeFalsy();
+    if (!result.success) {
+      expect(result.error.issues.filter((x) => x.path.includes("date"))).toHaveLength(1);
     }
   });
 
@@ -63,8 +63,8 @@ describe("CreateStaffReservation schema", () => {
         start: { hours: 9, minutes: start },
         end: { hours: 10, minutes: start },
       });
-      const res = schema.safeParse(input);
-      expect(res.success).toBeTruthy();
+      const result = schema.safeParse(input);
+      expect(result.success).toBeTruthy();
     });
 
     test.for(generateFuzzyIntegers(20, 0, 59, possibleMinuteList))("%d is invalid for 15 min interval", (minutes) => {
@@ -74,10 +74,10 @@ describe("CreateStaffReservation schema", () => {
         start: { hours: 9, minutes },
       });
 
-      const res = schema.safeParse(input);
-      expect(res.success).toBeFalsy();
-      if (!res.success) {
-        expect(res.error.issues.filter((x) => x.path.includes("startTime"))).toHaveLength(1);
+      const result = schema.safeParse(input);
+      expect(result.success).toBeFalsy();
+      if (!result.success) {
+        expect(result.error.issues.filter((x) => x.path.includes("startTime"))).toHaveLength(1);
       }
     });
   });
@@ -93,8 +93,8 @@ describe("CreateStaffReservation schema", () => {
         start: { hours: 9, minutes: start },
         end: { hours: 10, minutes: start },
       });
-      const res = schema.safeParse(input);
-      expect(res.success).toBeTruthy();
+      const result = schema.safeParse(input);
+      expect(result.success).toBeTruthy();
     });
 
     test.for(generateFuzzyIntegers(20, 0, 59, possibleMinuteList))("%d is invalid for 30 min interval", (minutes) => {
@@ -104,10 +104,10 @@ describe("CreateStaffReservation schema", () => {
         start: { hours: 9, minutes },
       });
 
-      const res = schema.safeParse(input);
-      expect(res.success).toBeFalsy();
-      if (!res.success) {
-        expect(res.error.issues.filter((x) => x.path.includes("startTime"))).toHaveLength(1);
+      const result = schema.safeParse(input);
+      expect(result.success).toBeFalsy();
+      if (!result.success) {
+        expect(result.error.issues.filter((x) => x.path.includes("startTime"))).toHaveLength(1);
       }
     });
   });

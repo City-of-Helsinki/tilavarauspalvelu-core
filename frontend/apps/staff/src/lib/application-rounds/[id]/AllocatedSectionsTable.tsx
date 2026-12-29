@@ -13,8 +13,8 @@ import { getApplicantName, truncate } from "@/modules/helpers";
 import { getApplicationUrl, getReservationUrl } from "@/modules/urls";
 import { ExternalTableLink, TableLink } from "@/styled";
 
-const unitsTruncateLen = 23;
-const applicantTruncateLen = 20;
+const unitsTruncateLength = 23;
+const applicantTruncateLength = 20;
 
 type AllocatedSectionsTableProps = Readonly<{
   sort: string | null;
@@ -91,7 +91,7 @@ const COLS = [
     key: "applicant",
     transform: ({ applicantName, applicationPk, pk }: ApplicationScheduleView) => (
       <ExternalTableLink href={getApplicationUrl(applicationPk, pk)}>
-        {truncate(applicantName ?? "-", applicantTruncateLen)}
+        {truncate(applicantName ?? "-", applicantTruncateLength)}
         <IconLinkExternal size={IconSize.ExtraSmall} aria-hidden="true" />
       </ExternalTableLink>
     ),
@@ -101,7 +101,7 @@ const COLS = [
     isSortable: true,
     key: "application_event_name_fi",
     transform: ({ name }: ApplicationScheduleView) => {
-      return <span>{truncate(name ?? "-", unitsTruncateLen)}</span>;
+      return <span>{truncate(name ?? "-", unitsTruncateLength)}</span>;
     },
   },
   {
@@ -109,7 +109,7 @@ const COLS = [
     isSortable: true,
     key: "allocated_unit_name_fi",
     transform: ({ unitName }: ApplicationScheduleView) => {
-      return <span>{truncate(unitName ?? "-", unitsTruncateLen)}</span>;
+      return <span>{truncate(unitName ?? "-", unitsTruncateLength)}</span>;
     },
   },
   {
@@ -119,7 +119,7 @@ const COLS = [
     transform: ({ allocatedReservationUnitName, accessCodeActiveAlert }: ApplicationScheduleView) => {
       return (
         <span style={{ position: "relative" }}>
-          {truncate(allocatedReservationUnitName ?? "-", unitsTruncateLen)}
+          {truncate(allocatedReservationUnitName ?? "-", unitsTruncateLength)}
           {accessCodeActiveAlert !== "" && <StyledTooltip>{accessCodeActiveAlert}</StyledTooltip>}
         </span>
       );
@@ -138,7 +138,7 @@ const COLS = [
   },
 ];
 
-const getColConfig = (t: TFunction) =>
+const getColumnConfig = (t: TFunction) =>
   COLS.map(({ headerTKey, ...col }) => ({
     ...col,
     headerName: t(headerTKey),
@@ -155,7 +155,7 @@ export function AllocatedSectionsTable({
 
   const viewList = scheduleList.map((aes) => timeSlotMapper(t, aes));
 
-  const colList = memoize(() => getColConfig(t))();
+  const columnList = memoize(() => getColumnConfig(t))();
 
   if (viewList.length === 0) {
     const name = t("applicationSection:allocated.emptyFilterPageName");
@@ -170,7 +170,7 @@ export function AllocatedSectionsTable({
       indexKey="key"
       isLoading={isLoading}
       rows={viewList}
-      cols={colList}
+      cols={columnList}
       initialSortingColumnKey={sortField}
       initialSortingOrder={sortDirection}
     />

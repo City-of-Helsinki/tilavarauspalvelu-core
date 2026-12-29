@@ -90,9 +90,9 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
   const query = useSearchQuery(variables);
   const { data, isLoading, error, fetchMore, previousData } = query;
 
-  const currData = data ?? previousData;
-  const reservationUnitList = filterNonNullable(currData?.reservationUnits?.edges?.map((e) => e?.node));
-  const pageInfo = currData?.reservationUnits?.pageInfo;
+  const currentData = data ?? previousData;
+  const reservationUnitList = filterNonNullable(currentData?.reservationUnits?.edges?.map((e) => e?.node));
+  const pageInfo = currentData?.reservationUnits?.pageInfo;
 
   const routeList = [
     {
@@ -184,19 +184,19 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     };
 
     // Do not catch errors here. An error shows the 500 page, because no page can show a better message.
-    const mutRes = await apolloClient.mutate<CreateApplicationMutation, CreateApplicationMutationVariables>({
+    const mutationResult = await apolloClient.mutate<CreateApplicationMutation, CreateApplicationMutationVariables>({
       mutation: CreateApplicationDocument,
       variables: {
         input,
       },
     });
 
-    if (mutRes.data?.createApplication?.pk) {
-      const { pk } = mutRes.data.createApplication;
+    if (mutationResult.data?.createApplication?.pk) {
+      const { pk } = mutationResult.data.createApplication;
       const selected = query.selectedReservationUnits ?? [];
       const forwardParams = new URLSearchParams();
-      for (const s of selected) {
-        forwardParams.append("selectedReservationUnits", s);
+      for (const selectedPk of selected) {
+        forwardParams.append("selectedReservationUnits", selectedPk);
       }
       const url = `${getApplicationPath(pk, "page1")}?${forwardParams.toString()}`;
       return {
@@ -211,11 +211,11 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     }
   }
 
-  const opts = await getSearchOptions(apolloClient, "seasonal", locale ?? "fi");
+  const options = await getSearchOptions(apolloClient, "seasonal", locale ?? "fi");
   return {
     props: {
       applicationRound,
-      options: opts,
+      options,
       ...(await serverSideTranslations(locale ?? "fi")),
     },
   };

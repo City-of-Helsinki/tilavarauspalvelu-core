@@ -21,14 +21,14 @@ type UseUnitResourcesProps = Readonly<{
 type ReservationType = NonNullable<ReservationUnitsByUnitQuery["affectingReservations"]>[number];
 type ReservationUnitType = NonNullable<NonNullable<ReservationUnitsByUnitQuery["unit"]>["reservationUnits"]>[number];
 
-function createDummyReservationUnit(opt: ReservationUnitOption): ReservationUnitType {
+function createDummyReservationUnit(option: ReservationUnitOption): ReservationUnitType {
   return {
-    id: createNodeId("ReservationUnitNode", opt.value),
-    pk: opt.value,
-    nameFi: opt.label,
+    id: createNodeId("ReservationUnitNode", option.value),
+    pk: option.value,
+    nameFi: option.label,
     bufferTimeBefore: 0,
     bufferTimeAfter: 0,
-    isDraft: opt.isDraft,
+    isDraft: option.isDraft,
     reservationUnitType: null,
     spaces: [],
     reservableTimeSpans: [],

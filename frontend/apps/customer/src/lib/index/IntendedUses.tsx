@@ -68,7 +68,7 @@ type IntendedUsesProps = Readonly<{
   intendedUses: IntendedUseCardFragment[];
 }>;
 
-const getImg = (item: Pick<IntendedUseCardFragment, "smallUrl" | "imageUrl">) => {
+const getImage = (item: Pick<IntendedUseCardFragment, "smallUrl" | "imageUrl">) => {
   return item.smallUrl || item.imageUrl || pixel;
 };
 
@@ -107,7 +107,7 @@ export function IntendedUses({ intendedUses: intendedUseList }: IntendedUsesProp
         {intendedUseList.map((item) => (
           <IntendedUseLink key={item.pk} href={getSearchLink(item)}>
             <IntendedUseItem data-testid="front-page__intended-uses__intended-use">
-              <Image src={getImg(item)} alt="" aria-hidden="true" />
+              <Image src={getImage(item)} alt="" aria-hidden="true" />
               <Flex $direction="row" $gap="xs" $alignItems="center">
                 <span>{getName(item)} </span>
                 <IconArrowRight size={IconSize.Small} />

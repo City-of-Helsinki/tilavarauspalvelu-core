@@ -5,7 +5,7 @@ import { SearchTagContainer, SearchTag, TagResetButton } from "ui/src/styled/tag
 import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 
 type SearchTagsProps = Readonly<{
-  translateTag: (key: string, val: string) => string;
+  translateTag: (key: string, value: string) => string;
   hide?: Readonly<string[]>;
   defaultTags?: Readonly<Array<{ key: string; value: string | string[] }>>;
   clearButtonLabel?: string;
@@ -27,13 +27,13 @@ export function SearchTags({
   const setParams = useSetSearchParams();
 
   const handleDelete: (tag: { key: string; value: string }) => Promise<void> = async (tag) => {
-    const vals = new URLSearchParams(params);
-    vals.delete(tag.key, tag.value);
+    const searchParams = new URLSearchParams(params);
+    searchParams.delete(tag.key, tag.value);
     // Use an empty proxy so default values don't override user choices
-    if (!vals.has(tag.key) && defaultTagList.some((d) => d.key === tag.key)) {
-      vals.set(tag.key, "");
+    if (!searchParams.has(tag.key) && defaultTagList.some((d) => d.key === tag.key)) {
+      searchParams.set(tag.key, "");
     }
-    await setParams(vals);
+    await setParams(searchParams);
   };
 
   const handleReset: () => Promise<void> = async () => {
@@ -43,13 +43,13 @@ export function SearchTags({
         newParams.append(key, value);
       }
     }
-    for (const d of defaultTagList) {
-      if (Array.isArray(d.value)) {
-        for (const v of d.value) {
-          newParams.append(d.key, v);
+    for (const tag of defaultTagList) {
+      if (Array.isArray(tag.value)) {
+        for (const tagValue of tag.value) {
+          newParams.append(tag.key, tagValue);
         }
       } else {
-        newParams.set(d.key, d.value);
+        newParams.set(tag.key, tag.value);
       }
     }
     await setParams(newParams);
@@ -60,9 +60,9 @@ export function SearchTags({
     if (hide.includes(key) || value === "") {
       continue;
     }
-    const tr = translateTag(key, value);
-    if (tr !== "") {
-      tagList.push({ key, value, tr });
+    const translatedTag = translateTag(key, value);
+    if (translatedTag !== "") {
+      tagList.push({ key, value, tr: translatedTag });
     }
   }
 
