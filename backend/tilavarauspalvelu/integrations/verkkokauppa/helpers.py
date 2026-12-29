@@ -89,8 +89,8 @@ def get_verkkokauppa_order_params(
     """
     reservation_unit: ReservationUnit = reservation.reservation_unit
     preferred_language = reservation.user.get_preferred_language()
-    reservation_unit_name = getattr(reservation_unit, f"name_{preferred_language}", reservation_unit.name)
-    unit_name = getattr(reservation_unit.unit, f"name_{preferred_language}", reservation_unit.unit.name)
+    reservation_unit_name = get_attr_by_language(reservation_unit, "name", preferred_language)
+    unit_name = get_attr_by_language(reservation_unit.unit, "name", preferred_language)
 
     order_expiration = datetime.timedelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
     last_valid_purchase_datetime = (utc_datetime() + order_expiration).astimezone(DEFAULT_TIMEZONE)
