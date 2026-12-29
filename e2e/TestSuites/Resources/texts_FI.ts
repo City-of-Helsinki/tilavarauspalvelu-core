@@ -254,14 +254,36 @@ export const ADMIN_ROUND_CREATION_FAILED = "Varausten luonti epäonnistui";
 export const ADMIN_ROUND_MADE_RESERVATIONS_TAB = "Varatut vuorot";
 export const ADMIN_ROUND_STATUS_IN_ALLOCATION = "Käsittelyssä";
 export const ADMIN_ROUND_STATUS_RESULTS_SENT = "Lähetetty";
-// The allocation view: the selects of the form that picks the time, the button that gives a 2-hour time to the section
-// that asks for it, and the end of an allocated time's calendar cell name. The toast of an allocation has the section's
-// name in quotes between the start and the end.
+// The page of a round in allocation: the tabs of the sections that the applicants ask for and of the allocated times,
+// and the words after the counts of the lists, e.g. "7 hakemusta". The round's card counts its applications too.
+export const ADMIN_ROUND_APPLIED_SECTIONS_TAB = "Haetut vuorot";
+export const ADMIN_ROUND_ALLOCATED_TIMES_TAB = "Jaetut vuorot";
+export const ADMIN_ROUND_APPLICATION_COUNT = "hakemusta";
+export const ADMIN_ROUND_SECTION_COUNT = "vuoroa";
+// The filters of a round's page and its allocation view, each as the filter's label and an option of it, the button that
+// clears the filters, and the button that shows the rest of the allocation view's filters
+export const ADMIN_FILTER_NONPROFITS = ["Asiakastyyppi", "Yhdistys"] as const;
+export const ADMIN_FILTER_IN_ALLOCATION = ["Käsittelyn vaihe", "Käsittelyssä"] as const;
+export const ADMIN_FILTER_REJECTED = ["Käsittelyn vaihe", "Hylätty"] as const;
+export const ADMIN_FILTER_TUESDAY = ["Viikonpäivä", "Tiistai"] as const;
+export const ADMIN_FILTER_AGES_9_TO_12 = ["Ikäryhmä", "9 - 12"] as const;
+export const ADMIN_FILTER_SECONDARY_TIMES = ["Aikatoive", "Muut aikatoiveet"] as const;
+export const ADMIN_FILTERS_CLEAR = "Tyhjennä hakuehdot";
+export const ADMIN_FILTERS_SHOW_MORE = "Näytä lisää suodattimia";
+// The allocation view: the count above its sections when no filter leaves any out, the button that clears its filters,
+// the selects of the form that picks the time, the button that gives a 2-hour time to the section that asks for it, and
+// the ends of the calendar cell names of a time that is allocated in the reservation unit and of a time that an
+// allocation in a linked unit blocks. The toast of an allocation has the section's name in quotes between the start and
+// the end.
+export const ADMIN_ALLOCATION_ALL_5_SHOWN = "Kaikki 5 tulosta näytetty";
+export const ADMIN_ALLOCATION_ALL_1_SHOWN = "Kaikki 1 tulosta näytetty";
+export const ADMIN_ALLOCATION_CLEAR_FILTERS = "Tyhjennä suodattimet";
 export const ADMIN_ALLOCATION_WEEKDAY = "Viikonpäivä";
 export const ADMIN_ALLOCATION_BEGINS = "Aloitusaika";
 export const ADMIN_ALLOCATION_ENDS = "Päättymisaika";
 export const ADMIN_ALLOCATION_ACCEPT_2_HOURS = "Jaa 2 t vuoro";
 export const ADMIN_ALLOCATION_ALLOCATED = "Jaettu vuoro";
+export const ADMIN_ALLOCATION_BLOCKED = "Estynyt, aika on jo jaettu";
 export const ADMIN_TOAST_ALLOCATING_START = "Vuoroa varaukselle";
 export const ADMIN_TOAST_ALLOCATING_END = "jaetaan.";
 // A handled round's tab of the dates that the round couldn't reserve, and the reason of a date that another reservation

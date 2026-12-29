@@ -2,7 +2,8 @@
  * The test users of the parallel runs. A test's data set tag picks its set (TestSuites/test-data.ts), and one test at a
  * time uses a set. In sequential mode (FORCE_SINGLE_USER=True or one worker, like the notification suite's run) and in
  * tests without a data set tag, the tests use the shared users of serial_users.ts instead. A test tagged
- * `@own-users-in-sequential-mode` keeps its set's users in sequential mode too, because its data belongs to them.
+ * `@own-users-in-sequential-mode` keeps its set's users in sequential mode too, because its data belongs to them or it
+ * checks what their role shows.
  */
 import { ROBOT_EMAIL } from "./variables";
 
@@ -541,6 +542,57 @@ export const ADMIN_DATA_SETS: Record<string, AdminDataSet> = {
       // Django username: u-g4he4jzpobhzrfulqgxslzph2m
       // NOTE: Also the admin of admin-test-data-set-5. That test handles another round and this one only reads, so the
       // two tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "Admin of one unit sees and filters only the applications of that unit in a seasonal application round"
+  // DESCRIPTION: The lists and the filters of a seasonal application round in allocation, for a handler of one unit
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-7": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5, admin-test-data-set-6 and combined-test-data-set-6 to
+      // combined-test-data-set-9. No test changes this test's round, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "Admin filters the sections in the allocation view of a seasonal application round"
+  // DESCRIPTION: The filters of the allocation view of a seasonal application round
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-8": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5 to admin-test-data-set-7 and combined-test-data-set-6 to
+      // combined-test-data-set-9. No test changes this test's round, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "Admin cannot allocate a time that is already allocated in the same or a linked reservation unit"
+  // DESCRIPTION: Allocated and blocked times in the allocation view of a seasonal application round
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-9": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5 to admin-test-data-set-8 and combined-test-data-set-6 to
+      // combined-test-data-set-9. No test changes this test's round, so the tests can run at the same time.
       email: ROBOT_EMAIL,
       hetu: "140381-936J",
       firstName: "Johanna",

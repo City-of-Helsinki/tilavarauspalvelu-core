@@ -9,7 +9,8 @@
  *   that names a suite fails, and so does any test that names one of the platform suites.
  * - In sequential mode (FORCE_SINGLE_USER=True or one worker) and in tests without a data set tag, the tests use the
  *   shared users of `Resources/serial_users`. A test tagged `@own-users-in-sequential-mode` keeps its data set's users
- *   in sequential mode too, because its data belongs to them, like the applications of a handled seasonal round.
+ *   in sequential mode too, because its data belongs to them, like the applications of a handled seasonal round, or
+ *   because it checks what their role shows.
  */
 import {
   BASIC_ADMIN_MALE,
@@ -26,7 +27,7 @@ const DATA_SET_TAG = /^(user-data|admin-test-data|combined-test-data)-set-\d+$/;
 /** A tag that looks like a data set tag, valid or not: a letter for the number, a typo or an old name */
 const LOOKS_LIKE_DATA_SET_TAG = /data-set|-set-/;
 
-/** The tag of a test whose data belongs to its data set's users, so they log in in sequential mode too */
+/** The tag of a test that needs the data or the role of its data set's users, in sequential mode too */
 const OWN_USERS_TAG = "own-users-in-sequential-mode";
 
 /**

@@ -391,6 +391,14 @@ export class AppAdmin extends PageObject {
   }
 
   // Seasonal application rounds
+  /** Opens a round in allocation from the list of rounds, and its allocation view */
+  @step("app_admin.Admin Opens The Allocation View Of The Application Round")
+  async adminOpensTheAllocationViewOfTheApplicationRound(round_name: string) {
+    await this.pages.adminNavigationMenu.adminNavigatesToApplicationRounds();
+    await this.pages.adminApplicationRounds.adminOpensTheApplicationRound(round_name, ADMIN_ROUND_STATUS_IN_ALLOCATION);
+    await this.pages.adminApplicationRounds.adminOpensTheAllocationOfTheRound();
+  }
+
   /**
    * Opens the round from the list of rounds, and in its allocation view gives the round's only section the time that
    * the section asks for. The section's application is then handled.
@@ -398,9 +406,7 @@ export class AppAdmin extends PageObject {
   @step("app_admin.Admin Allocates The Section Of The Application Round")
   async adminAllocatesTheSectionOfTheApplicationRound(round: PaidRoundInAllocation) {
     const [weekday, begins, ends] = round.time;
-    await this.pages.adminNavigationMenu.adminNavigatesToApplicationRounds();
-    await this.pages.adminApplicationRounds.adminOpensTheApplicationRound(round.name, ADMIN_ROUND_STATUS_IN_ALLOCATION);
-    await this.pages.adminApplicationRounds.adminOpensTheAllocationOfTheRound();
+    await this.adminOpensTheAllocationViewOfTheApplicationRound(round.name);
     await this.pages.adminAllocation.adminSelectsTheTime(weekday, begins, ends);
     await this.pages.adminAllocation.adminAllocatesTheTimeToTheSection(round.section, weekday, begins, ends);
   }

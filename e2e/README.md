@@ -52,7 +52,7 @@ Add `--headed` to watch the browser, `--ui` for the UI mode or `--debug` for the
 | `Tests_user_desktop_FI`            | 13    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails                   |
 | `Tests_user_mobile_android_FI`     | 7     | Customer tests on a Pixel 5 (Chromium)                                                                  |
 | `Tests_user_mobile_iphone_FI`      | 7     | Customer tests on an iPhone 14 (WebKit)                                                                 |
-| `Tests_admin_desktop_FI`           | 7     | Admin UI: login, reservation types, permissions (with Django admin in Firefox), seasonal round handling |
+| `Tests_admin_desktop_FI`           | 10    | Admin UI: login, reservation types, permissions (with Django admin in Firefox), seasonal round handling |
 | `Tests_users_with_admin_desktop`   | 10    | Customer and admin together: handled bookings, changed seasonal reservations, new and changed units     |
 | `Tests_admin_notifications_serial` | 4     | Banner notifications, one test at a time                                                                |
 
@@ -105,7 +105,7 @@ Tags pick the test's users and units before it starts (`TestSuites/test-data.ts`
 - Customer tests that also run on phones: `@also-on-phones`, or `@phone-only` for phones only.
 - `@smoke`: a desktop customer or admin test also runs in `pnpm test:smoke`.
 - `@own-users-in-sequential-mode`: the test keeps its data set's users in sequential mode too, because its data
-  belongs to them, like the applications of a handled seasonal round.
+  belongs to them, like the applications of a handled seasonal round, or because it checks what their role shows.
 
 A wrong data set or suite tag fails the test at its start. A missing one doesn't: without a data set tag, the test
 silently gets the shared customer user, and without a suite tag, the desktop units.
