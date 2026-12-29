@@ -227,7 +227,7 @@ class UserActions:
         if self.user.is_superuser and settings.FAKE_SUPERUSER_AD_GROUPS:
             ad_group_names.update(name.upper() for name in settings.FAKE_SUPERUSER_AD_GROUPS)
 
-        units_by_role: dict[UserRoleChoice, set[int]] = {}
+        role_names_by_tprek_id: dict[str, set[str]] = {}
 
         for ad_group_name in ad_group_names:
             parts = ad_group_name.split(identifier, maxsplit=1)
@@ -239,14 +239,15 @@ class UserActions:
                 continue
 
             tprek_id = info_parts[-1]
-            unit = Unit.objects.filter(tprek_id=tprek_id).first()
-            if unit is None:
-                continue
+            role_names_by_tprek_id.setdefault(tprek_id, set()).update(info_parts[:-1])
 
-            if not unit.allow_permissions_from_ad_groups:
-                continue
+        units = Unit.objects.filter(tprek_id__in=role_names_by_tprek_id, allow_permissions_from_ad_groups=True)
 
-            for role in info_parts[:-1]:
+        units_by_role: dict[UserRoleChoice, set[int]] = {}
+
+        for unit in units:
+            # The filter above matches only units that have a TPREK ID.
+            for role in role_names_by_tprek_id[unit.tprek_id]:  # type: ignore[index]
                 if role not in UserRoleChoice.allowed_roles_for_ad_permissions():
                     continue
 
