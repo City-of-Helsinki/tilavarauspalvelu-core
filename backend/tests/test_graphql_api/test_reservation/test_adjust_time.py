@@ -741,12 +741,12 @@ def test_reservation__adjust_time__overlapping_reservation_created_at_the_same_t
     data = get_adjust_data(reservation)
 
     def callback(*args: Any, **kwargs: Any) -> QuerySet[Reservation]:
-        res = ReservationFactory.create_for_reservation_unit(
+        overlapping_reservation = ReservationFactory.create_for_reservation_unit(
             reservation_unit=reservation_unit,
             begins_at=reservation_begin,
             ends_at=reservation_end,
         )
-        return Reservation.objects.filter(pk=res.pk)
+        return Reservation.objects.filter(pk=overlapping_reservation.pk)
 
     with patch_method(ReservationActions.overlapping_reservations, side_effect=callback):
         response = graphql(ADJUST_MUTATION, input_data=data)

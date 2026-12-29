@@ -28,7 +28,7 @@ class AllocatedTimeSlotFactory(GenericDjangoModelFactory[AllocatedTimeSlot]):
     def create_ready_for_reservation(
         cls,
         *,
-        num: int = 1,
+        number_of_weeks: int = 1,
         start_time: datetime.time | None = None,
         end_time: datetime.time | None = None,
         applicant_type: ReserveeType = ReserveeType.INDIVIDUAL,
@@ -52,7 +52,7 @@ class AllocatedTimeSlotFactory(GenericDjangoModelFactory[AllocatedTimeSlot]):
         application_round = ApplicationRoundFactory.create_in_status_handled(
             reservation_units=[reservation_unit],
             reservation_period_begin_date=start_of_today.date(),
-            reservation_period_end_date=(start_of_today + datetime.timedelta(days=7 * (num - 1))).date(),
+            reservation_period_end_date=(start_of_today + datetime.timedelta(days=7 * (number_of_weeks - 1))).date(),
         )
 
         return cls.create(

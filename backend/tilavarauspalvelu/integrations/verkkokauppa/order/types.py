@@ -232,10 +232,10 @@ class Order:
                 subscription_id=subscription_id or None,
                 type=json["type"],
             )
-        except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing order failed", json=json)
-            msg = f"Could not parse order: {err!s}"
-            raise ParseOrderError(msg) from err
+        except (KeyError, ValueError) as error:
+            SentryLogger.log_exception(error, details="Parsing order failed", json=json)
+            msg = f"Could not parse order: {error!s}"
+            raise ParseOrderError(msg) from error
 
 
 @dataclass(frozen=True)

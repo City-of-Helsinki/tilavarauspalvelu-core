@@ -32,7 +32,7 @@ class TextChoicesField(models.CharField):
         """
         self.enum = enum
         kwargs["choices"] = enum.choices
-        kwargs["max_length"] = max(len(val) for val in enum.values)
+        kwargs["max_length"] = max(len(value) for value in enum.values)
         super().__init__(**kwargs)
 
     def deconstruct(self) -> tuple[str, str, Sequence[str], dict[str, Any]]:

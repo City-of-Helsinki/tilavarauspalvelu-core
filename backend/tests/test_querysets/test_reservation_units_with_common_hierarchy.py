@@ -90,9 +90,13 @@ def test_reservation_units_with_common_hierarchy__action_returns_units_sharing_s
 
     ReservationUnitHierarchy.refresh()
 
-    def get_affecting(ru: ReservationUnit) -> list[int]:
+    def get_affecting(reservation_unit: ReservationUnit) -> list[int]:
         with query_counter() as counter:
-            ids = list(ru.actions.reservation_units_with_common_hierarchy.order_by("pk").values_list("pk", flat=True))
+            ids = list(
+                reservation_unit.actions.reservation_units_with_common_hierarchy.order_by("pk").values_list(
+                    "pk", flat=True
+                )
+            )
 
         assert len(counter.queries) == 1
         return ids

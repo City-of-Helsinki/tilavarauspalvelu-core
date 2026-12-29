@@ -563,9 +563,9 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
 
             try:
                 VerkkokauppaAPIClient.create_or_update_accounting(product_uuid=product.pk, params=params)
-            except CreateOrUpdateAccountingError as err:
+            except CreateOrUpdateAccountingError as error:
                 SentryLogger.log_exception(
-                    err,
+                    error,
                     details="Unable to refresh payment product accounting data",
                     reservation_unit_id=self.reservation_unit.pk,
                     payment_product_id=str(product.pk),

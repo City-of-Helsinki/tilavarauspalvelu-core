@@ -406,8 +406,8 @@ class ValidatedGenericFactory[T](GenericFactory[T]):
 
         try:
             is_correct_type = isinstance(value, origin_type)
-        except TypeError as err:
-            logger.exception("Failed to check type of %r for %r", value, field, exc_info=err)
+        except TypeError as error:
+            logger.exception("Failed to check type of %r for %r", value, field, exc_info=error)
             return
 
         if not is_correct_type:

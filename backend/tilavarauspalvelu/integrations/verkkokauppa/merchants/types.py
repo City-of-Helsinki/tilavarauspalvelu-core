@@ -36,9 +36,9 @@ class MerchantInfo:
                 business_id=json.get("merchantBusinessId", ""),
                 shop_id=json.get("merchantShopId", ""),
             )
-        except (KeyError, ValueError) as err:
-            msg = f"Could not parse merchant: {err}"
-            raise ParseMerchantInfoError(msg) from err
+        except (KeyError, ValueError) as error:
+            msg = f"Could not parse merchant: {error}"
+            raise ParseMerchantInfoError(msg) from error
 
 
 @dataclass(frozen=True)
@@ -80,9 +80,9 @@ class Merchant:
                 business_id=cls._parse_configuration("merchantBusinessId", configurations),
                 shop_id=cls._parse_configuration("merchantShopId", configurations),
             )
-        except (KeyError, ValueError) as err:
-            msg = f"Could not parse merchant: {err}"
-            raise ParseMerchantError(msg) from err
+        except (KeyError, ValueError) as error:
+            msg = f"Could not parse merchant: {error}"
+            raise ParseMerchantError(msg) from error
 
     @classmethod
     def _parse_configuration(cls, key: str, configurations: list[dict[str, Any]]) -> str:

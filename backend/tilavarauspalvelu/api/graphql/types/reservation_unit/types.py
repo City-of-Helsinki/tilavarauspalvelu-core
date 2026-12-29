@@ -232,8 +232,8 @@ class ReservationUnitNode(DjangoNode[ReservationUnit, AnyUser]):
         ]
         restricted_fields = {
             "cancellation_rule": lambda user: user.is_authenticated,
-            "payment_merchant": lambda user, ru: user.permissions.can_manage_unit(ru.unit),
-            "hauki_url": lambda user, ru: user.permissions.can_manage_unit(ru.unit),
+            "payment_merchant": lambda user, reservation_unit: user.permissions.can_manage_unit(reservation_unit.unit),
+            "hauki_url": lambda user, reservation_unit: user.permissions.can_manage_unit(reservation_unit.unit),
         }
         max_complexity = 30
         filterset_class = ReservationUnitFilterSet

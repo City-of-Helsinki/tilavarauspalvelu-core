@@ -67,9 +67,9 @@ class BaseExternalServiceClient:
         """
         try:
             response_json = response.json()
-        except (ValueError, json.JSONDecodeError) as err:
+        except (ValueError, json.JSONDecodeError) as error:
             msg = f"Parsing {cls.SERVICE_NAME} return data failed."
-            raise ExternalServiceParseJSONError(msg) from err
+            raise ExternalServiceParseJSONError(msg) from error
 
         return response_json
 
@@ -85,9 +85,9 @@ class BaseExternalServiceClient:
     def request(cls, method: Literal["get", "post", "put", "delete"], url: str, **kwargs: Any) -> Response:
         try:
             return request(method, url, **kwargs, timeout=cls.REQUEST_TIMEOUT_SECONDS)
-        except Exception as err:
+        except Exception as error:
             # Convert all exceptions to ExternalServiceError to allow easily suppressing them with
-            raise ExternalServiceError from err
+            raise ExternalServiceError from error
 
     @classmethod
     @stamina.retry(on=Exception, attempts=3)  # Likely retry should happen no matter the exception

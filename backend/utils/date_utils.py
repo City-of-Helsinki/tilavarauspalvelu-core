@@ -220,10 +220,11 @@ def local_from_iso_format(_string: str, /) -> datetime.datetime:
 
 def local_datetime_string(_datetime: datetime.datetime, /, *, seconds: bool = False) -> str:
     """Get the datetime in the local timezone in "the Finnish" datetime format."""
-    fmt = "%-d.%-m.%Y %-H:%M"
+    time_format = "%-d.%-m.%Y %-H:%M"
     if seconds:
-        fmt += ":%S"
-    return _datetime.astimezone(DEFAULT_TIMEZONE).strftime(fmt)
+        time_format += ":%S"
+
+    return _datetime.astimezone(DEFAULT_TIMEZONE).strftime(time_format)
 
 
 def local_date_string(_date: datetime.date, /) -> str:
@@ -233,10 +234,11 @@ def local_date_string(_date: datetime.date, /) -> str:
 
 def local_time_string(_time: datetime.time, /, *, seconds: bool = False) -> str:
     """Format a time to a string in "the Finnish" local format."""
-    fmt = "%-H:%M"
+    time_format = "%-H:%M"
     if seconds:
-        fmt += ":%S"
-    return _time.strftime(fmt)
+        time_format += ":%S"
+
+    return _time.strftime(time_format)
 
 
 def local_timedelta_string(delta: datetime.timedelta, /) -> str:

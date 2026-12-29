@@ -434,8 +434,8 @@ def fetch_image(image_url: str, path: Path) -> bool:
     try:
         response = requests.get(image_url, timeout=8)
         response.raise_for_status()
-    except Exception as e:  # noqa: BLE001
-        msg = f"Could not download image from '{image_url}': {e}"
+    except Exception as error:  # noqa: BLE001
+        msg = f"Could not download image from '{image_url}': {error}"
         print(msg)  # noqa: T201
         return False
 

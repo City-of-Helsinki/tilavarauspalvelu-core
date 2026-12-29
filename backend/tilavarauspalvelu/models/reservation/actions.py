@@ -383,11 +383,11 @@ class ReservationActions:
 
         try:
             return VerkkokauppaAPIClient.create_order(order_params=order_params)
-        except CreateOrderError as err:
+        except CreateOrderError as error:
             sentry_msg = "Creating order in Verkkokauppa failed"
-            SentryLogger.log_exception(err, details=sentry_msg, reservation_id=self.reservation.pk)
+            SentryLogger.log_exception(error, details=sentry_msg, reservation_id=self.reservation.pk)
             msg = "Upstream service call failed. Unable to confirm the reservation."
-            raise ReservationOrderCreationError(msg) from err
+            raise ReservationOrderCreationError(msg) from error
 
     def set_price_line_payment_products(self) -> None:
         """
