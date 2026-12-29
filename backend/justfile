@@ -91,7 +91,8 @@ schema:
 
 # Use pyproject.toml so that the git-ignored pytest.ini does not add its own options.
 pytest := "pytest -c pyproject.toml --disable-warnings"
-pytest_workers := env("PYTEST_WORKERS", "8")
+# pytest "-n auto" ignores the CPU quota of a container. num_cpus() follows it.
+pytest_workers := env("PYTEST_WORKERS", num_cpus())
 
 # Run tests. Skips slow tests, migrations and migration tests. Reuses the test database.
 [positional-arguments]

@@ -23,9 +23,9 @@ clean-cache:
 dev:
     @pnpm -r --parallel run dev
 
-# Build all apps
+# Build all apps, one at a time. Each build uses all available cores.
 build:
-    @pnpm -r run build
+    @pnpm run build
 
 # Run all apps in production mode. Run build first.
 start:
@@ -67,9 +67,9 @@ format-check:
 format-staged *files:
     @oxfmt --no-error-on-unmatched-pattern {{ files }}
 
-# Run tests
+# Run tests, one package at a time. Vitest runs the test files of a package in parallel.
 test:
-    @pnpm -r run test
+    @pnpm run test
 
 # Run tests in watch mode for one package: customer, staff or ui
 test-watch package:
@@ -77,7 +77,7 @@ test-watch package:
 
 # Run tests with coverage
 test-coverage:
-    @pnpm -r run test:coverage
+    @pnpm run test:coverage
 
 # Pluck GraphQL queries from source files
 gql-pluck:
