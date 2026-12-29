@@ -20,7 +20,7 @@ import { Images } from "./Images";
 
 type HeadProps = Readonly<{
   reservationUnit: ReservationUnitHeadFragment;
-  reservationUnitIsReservable?: boolean;
+  isReservationUnitReservable?: boolean;
   subventionSuffix?: React.ReactElement;
 }>;
 
@@ -81,7 +81,7 @@ const Wrapper = styled.div`
 
 export function Head({
   reservationUnit,
-  reservationUnitIsReservable,
+  isReservationUnitReservable,
   subventionSuffix,
 }: HeadProps): React.ReactElement {
   const { i18n } = useTranslation();
@@ -97,7 +97,7 @@ export function Head({
           {unitName}
         </H3>
         <IconList reservationUnit={reservationUnit} subventionSuffix={subventionSuffix} />
-        {!reservationUnitIsReservable && <NonReservableNotification reservationUnit={reservationUnit} />}
+        {!isReservationUnitReservable && <NonReservableNotification reservationUnit={reservationUnit} />}
       </Flex>
       <Images images={reservationUnit.images} contextName={reservationUnitName} />
     </Wrapper>

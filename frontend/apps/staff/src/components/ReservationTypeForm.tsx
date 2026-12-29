@@ -107,7 +107,7 @@ export function ReservationTypeForm({
 
   return (
     <>
-      <Element $wide>
+      <Element $isWide>
         <TypeSelect isDisabled={disableTypeSelect} />
       </Element>
       {type === ReservationTypeChoice.Blocked ? (
@@ -120,7 +120,7 @@ export function ReservationTypeForm({
       ) : (
         <>
           {showAuthWarning && (
-            <Element $wide>
+            <Element $isWide>
               <Notification label={t("reservationApplication:strongAuthentication.label")} type="info">
                 {t("reservationApplication:strongAuthentication.info")}
               </Notification>
@@ -137,7 +137,7 @@ export function ReservationTypeForm({
             errorText={errors.comments?.message != null ? t(`forms:errors.${errors.comments.message}`) : undefined}
           />
           <HR style={{ gridColumn: "1 / -1" }} />
-          <Element $wide>
+          <Element $isWide>
             <div style={{ marginBottom: 48 }}>
               <ReservationFormGeneralSection reservationUnit={reservationUnit} options={options} />
             </div>

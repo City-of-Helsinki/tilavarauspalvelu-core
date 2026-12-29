@@ -9,7 +9,7 @@ type HeadProps = Readonly<{
 export function Head(props: HeadProps): React.ReactElement {
   return (
     <div>
-      <H1 $large $marginTop="m">
+      <H1 $isLarge $marginTop="m">
         {props.heading}
       </H1>
       <p>{props.text}</p>

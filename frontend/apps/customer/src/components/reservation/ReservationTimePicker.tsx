@@ -341,11 +341,11 @@ export function ReservationTimePicker({
               setCalendarViewType(n);
             }
           }}
-          showToolbar
-          reservable={!isReservationQuotaReached}
+          shouldShowToolbar
+          isReservable={!isReservationQuotaReached}
           toolbarComponent={Toolbar}
           dateCellWrapperComponent={TouchCellWrapper}
-          resizable={!isReservationQuotaReached}
+          isResizable={!isReservationQuotaReached}
           draggable
           onSelectSlot={handleSlotClick}
           onEventDrop={handleCalendarEventChange}

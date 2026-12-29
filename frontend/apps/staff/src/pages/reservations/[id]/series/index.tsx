@@ -333,14 +333,14 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
                 <TimeInput {...field} label={t(`common:endTime`)} error={translateError(errors.endTime?.message)} />
               )}
             />
-            <Element $start>
+            <Element $isAtStart>
               <BufferToggles
                 before={reservationUnit?.bufferTimeBefore ?? 0}
                 after={reservationUnit?.bufferTimeAfter ?? 0}
               />
             </Element>
 
-            <Element $start>
+            <Element $isAtStart>
               <Controller
                 name="repeatOnDays"
                 control={control}
@@ -355,7 +355,7 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
               />
             </Element>
 
-            <Element $wide id="edit-recurring__reservations-list" $unlimitedMaxWidth>
+            <Element $isWide id="edit-recurring__reservations-list" $hasUnlimitedMaxWidth>
               <Strong>
                 {t(`myUnits:ReservationSeriesForm.reservationsList`, {
                   count: reservationsCount,

@@ -39,14 +39,14 @@ const ReservationSeriesFormSchema = z
 
 const convertToDate = (date?: string): Date | null => (date ? parseUIDate(date) : null);
 
-const dateIsBefore = (date: Date | null, other: Date | null) => date && other && date.getTime() < other.getTime();
+const isDateBefore = (date: Date | null, other: Date | null) => date && other && date.getTime() < other.getTime();
 
 export function getReservationSeriesSchema(interval: ReservationStartInterval) {
   return (
     ReservationSeriesFormSchema.extend(ReservationFormMetaSchema.shape)
       .superRefine((val, ctx) => checkDateNotInPast(convertToDate(val.startingDate), ctx, "startingDate"))
       .superRefine((val, ctx) => checkDateNotInPast(convertToDate(val.endingDate), ctx, "endingDate"))
-      .refine((s) => dateIsBefore(convertToDate(s.startingDate), convertToDate(s.endingDate)), {
+      .refine((s) => isDateBefore(convertToDate(s.startingDate), convertToDate(s.endingDate)), {
         path: ["endingDate"],
         message: "Start date can't be after end date.",
       })
@@ -89,7 +89,7 @@ export function getRescheduleReservationSeriesSchema(interval: ReservationStartI
     RescheduleReservationSeriesFormSchema
       // The start date cannot change, so it is not checked for the past.
       .superRefine((val, ctx) => checkDateNotInPast(convertToDate(val.endingDate), ctx, "endingDate"))
-      .refine((s) => dateIsBefore(convertToDate(s.startingDate), convertToDate(s.endingDate)), {
+      .refine((s) => isDateBefore(convertToDate(s.startingDate), convertToDate(s.endingDate)), {
         path: ["endingDate"],
         message: "Start date can't be after end date.",
       })

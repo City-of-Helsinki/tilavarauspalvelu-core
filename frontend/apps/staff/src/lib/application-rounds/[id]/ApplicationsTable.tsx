@@ -83,7 +83,7 @@ const getColumnConfig = (t: TFunction) =>
       headerTKey: "application:headings.phase",
       key: "application_status",
       transform: ({ status }: { status: ApplicationStatusChoice }) => (
-        <ApplicationStatusLabel status={status} user="admin" slim />
+        <ApplicationStatusLabel status={status} user="admin" isSlim />
       ),
     },
   ].map(({ headerTKey, key, ...col }) => ({

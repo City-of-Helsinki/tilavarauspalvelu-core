@@ -92,7 +92,7 @@ function ReservationNotification({
   }
 
   return (
-    <NotificationWrapper type="alert" centered label={title} data-testid="unpaid-reservation-notification__title">
+    <NotificationWrapper type="alert" isCentered label={title} data-testid="unpaid-reservation-notification__title">
       <Flex $wrap="wrap" $direction="row">
         <BodyText>{text}</BodyText>
         <Flex $gap="s" $direction="row">

@@ -59,14 +59,14 @@ const Card = styled.div<{ $type: AllocationApplicationSectionCardType }>`
   text-align: left;
 `;
 
-const StyledRadioButton = styled(RadioButton)<{ $topPadding?: boolean }>`
+const StyledRadioButton = styled(RadioButton)<{ $hasTopPadding?: boolean }>`
   display: flex;
   align-self: center;
 
   > label {
     &:before,
     &:after {
-      ${({ $topPadding }) => ($topPadding ? "top: 10px !important;" : "")}
+      ${({ $hasTopPadding }) => ($hasTopPadding ? "top: 10px !important;" : "")}
     }
 
     text-align: left;
@@ -154,7 +154,7 @@ export function ApplicationSectionCard({
           label={applicationSection.name}
           checked={isActive}
           onClick={toggleSelection}
-          $topPadding
+          $hasTopPadding
           disabled={type === "declined"}
         />
         <ToggleButton

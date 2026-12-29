@@ -29,10 +29,10 @@ export function OpeningHoursSection({
   return (
     <EditAccordion heading={t("reservationUnitEditor:openingHours")}>
       {reservationUnit?.haukiUrl ? (
-        <AutoGrid $alignCenter>
+        <AutoGrid $isCenterAligned>
           <p style={{ gridColumn: "1 / -1" }}>{t("reservationUnitEditor:openingHoursHelperTextHasLink")}</p>
           <ButtonLikeLink
-            external
+            isExternal
             disabled={!editUrl}
             href={editUrl ?? ""}
             target="_blank"
@@ -43,7 +43,7 @@ export function OpeningHoursSection({
             <IconLinkExternal style={{ marginLeft: "var(--spacing-xs)" }} />
           </ButtonLikeLink>
           <ButtonLikeLink
-            external
+            isExternal
             disabled={previewDisabled}
             href={previewUrl}
             target="_blank"

@@ -216,7 +216,7 @@ type RowCellsProps = Readonly<{
   reservableTimeSpans: TimeSpanType[];
 }>;
 
-function getIsCellClosed(offset: number, reservableTimeSpanList: TimeSpanType[], selectedDate: Date): boolean {
+function isCellClosed(offset: number, reservableTimeSpanList: TimeSpanType[], selectedDate: Date): boolean {
   // Take the date from the first reservable time span. While a new day loads, `reservableTimeSpans` still holds the
   // previous day, and `selectedDate` alone would make the cells flicker.
   const reservableStartTimeDate = reservableTimeSpanList[0]?.start ?? selectedDate;
@@ -253,7 +253,7 @@ function Cell({
   const now = new Date();
   const isPast = setHours(date, Math.round(offset / 2)) < now;
 
-  const isClosed = getIsCellClosed(offset, reservableTimeSpanList, date);
+  const isClosed = isCellClosed(offset, reservableTimeSpanList, date);
 
   const handleOpenModal: () => Promise<void> = async () => {
     if (!hasPermission) {

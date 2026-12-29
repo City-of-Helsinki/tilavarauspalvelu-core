@@ -56,12 +56,12 @@ const LargeImage = styled.img`
 export function Images({ images: imageList, contextName }: ImagesProps): React.ReactElement {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
-  const [showModal, setShowModal] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentImage, setCurrentImage] = useState<ImageFragment>();
 
   const handleShowModal = (image: ImageFragment) => {
     setCurrentImage(image);
-    setShowModal(true);
+    setIsModalOpen(true);
   };
 
   if (imageList.length === 0) {
@@ -92,8 +92,8 @@ export function Images({ images: imageList, contextName }: ImagesProps): React.R
       </Carousel>
       <FixedDialog
         id="reservation-unit-images-modal"
-        close={() => setShowModal(false)}
-        isOpen={showModal}
+        close={() => setIsModalOpen(false)}
+        isOpen={isModalOpen}
         focusAfterCloseRef={ref as React.RefObject<HTMLElement>}
         closeButtonLabelText={t("common:close")}
         aria-labelledby="modal-header"

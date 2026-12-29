@@ -6,14 +6,14 @@ import {
   changedRuns,
   gridToPattern,
   groupAvailability,
-  isEditableFor,
+  createIsEditable,
   isRangeOpen,
   mergeRanges,
   paintModeFor,
   paintRange,
   patternToGrid,
   resolveVisibleHours,
-  shallowEqual,
+  isShallowEqual,
 } from "./engine";
 import type { WeeklyPatternValue } from "./types";
 
@@ -23,10 +23,10 @@ const secondary: Data = { priority: "secondary" };
 
 describe("shallowEqual", () => {
   test("compares contents, not references", () => {
-    expect(shallowEqual({ priority: "a" }, { priority: "a" })).toBe(true);
-    expect(shallowEqual({ priority: "a" }, { priority: "b" })).toBe(false);
-    expect(shallowEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false);
-    expect(shallowEqual({ a: undefined }, { b: undefined })).toBe(false);
+    expect(isShallowEqual({ priority: "a" }, { priority: "a" })).toBe(true);
+    expect(isShallowEqual({ priority: "a" }, { priority: "b" })).toBe(false);
+    expect(isShallowEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false);
+    expect(isShallowEqual({ a: undefined }, { b: undefined })).toBe(false);
   });
 });
 
@@ -65,7 +65,7 @@ describe("patternToGrid / gridToPattern", () => {
 
   test("adjacent spans with equal data in different objects merge back into one span", () => {
     const grid = patternToGrid(value, 15);
-    expect(gridToPattern(grid, 15, shallowEqual)).toEqual([
+    expect(gridToPattern(grid, 15, isShallowEqual)).toEqual([
       { weekday: Weekday.Monday, beginMinutes: 600, endMinutes: 720, data: primary },
       { weekday: Weekday.Monday, beginMinutes: 720, endMinutes: 780, data: secondary },
     ]);
@@ -80,41 +80,43 @@ describe("patternToGrid / gridToPattern", () => {
     const end: WeeklyPatternValue<Data> = [
       { weekday: Weekday.Sunday, beginMinutes: 1380, endMinutes: 1440, data: primary },
     ];
-    expect(gridToPattern(patternToGrid(end, 60), 60, shallowEqual)).toEqual(end);
+    expect(gridToPattern(patternToGrid(end, 60), 60, isShallowEqual)).toEqual(end);
   });
 });
 
 describe("paintModeFor", () => {
   test("open cell: paint, or erase when it already holds the brush", () => {
-    expect(paintModeFor(undefined, primary, { isOpen: true, isDataEqual: shallowEqual })).toEqual({
+    expect(paintModeFor(undefined, primary, { isOpen: true, isDataEqual: isShallowEqual })).toEqual({
       kind: "paint",
       data: primary,
     });
-    expect(paintModeFor(secondary, primary, { isOpen: true, isDataEqual: shallowEqual })).toEqual({
+    expect(paintModeFor(secondary, primary, { isOpen: true, isDataEqual: isShallowEqual })).toEqual({
       kind: "paint",
       data: primary,
     });
-    expect(paintModeFor({ priority: "primary" }, primary, { isOpen: true, isDataEqual: shallowEqual })).toEqual({
+    expect(paintModeFor({ priority: "primary" }, primary, { isOpen: true, isDataEqual: isShallowEqual })).toEqual({
       kind: "erase",
     });
   });
   test("no brush means nothing can be painted", () => {
-    expect(paintModeFor(undefined, undefined, { isOpen: true, isDataEqual: shallowEqual })).toBeNull();
+    expect(paintModeFor(undefined, undefined, { isOpen: true, isDataEqual: isShallowEqual })).toBeNull();
   });
   test("closed cell can only be erased, even without a brush", () => {
-    expect(paintModeFor(undefined, primary, { isOpen: false, isDataEqual: shallowEqual })).toBeNull();
-    expect(paintModeFor(secondary, primary, { isOpen: false, isDataEqual: shallowEqual })).toEqual({ kind: "erase" });
-    expect(paintModeFor(secondary, undefined, { isOpen: false, isDataEqual: shallowEqual })).toEqual({ kind: "erase" });
+    expect(paintModeFor(undefined, primary, { isOpen: false, isDataEqual: isShallowEqual })).toBeNull();
+    expect(paintModeFor(secondary, primary, { isOpen: false, isDataEqual: isShallowEqual })).toEqual({ kind: "erase" });
+    expect(paintModeFor(secondary, undefined, { isOpen: false, isDataEqual: isShallowEqual })).toEqual({
+      kind: "erase",
+    });
   });
 });
 
 describe("paintRange", () => {
   const empty = patternToGrid<Data>([], 60);
-  const open = (index: number) => index >= 8 && index < 12;
+  const isOpen = (index: number) => index >= 8 && index < 12;
 
   test("paints only editable cells, in either drag direction", () => {
     const mode = { kind: "paint", data: primary } as const;
-    const grid = paintRange(empty, Weekday.Monday, 13, 7, mode, isEditableFor(mode, open), shallowEqual);
+    const grid = paintRange(empty, Weekday.Monday, 13, 7, mode, createIsEditable(mode, isOpen), isShallowEqual);
     expect(grid[Weekday.Monday].map((cell) => cell !== undefined).indexOf(true)).toBe(8);
     expect(grid[Weekday.Monday].filter((cell) => cell !== undefined)).toHaveLength(4);
   });
@@ -125,7 +127,7 @@ describe("paintRange", () => {
       60
     );
     const mode = { kind: "erase" } as const;
-    const grid = paintRange(painted, Weekday.Monday, 5, 6, mode, isEditableFor(mode, open), shallowEqual);
+    const grid = paintRange(painted, Weekday.Monday, 5, 6, mode, createIsEditable(mode, isOpen), isShallowEqual);
     expect(grid[Weekday.Monday].filter((cell) => cell !== undefined)).toHaveLength(0);
   });
 
@@ -135,7 +137,9 @@ describe("paintRange", () => {
       60
     );
     const mode = { kind: "paint", data: { priority: "primary" } } as const;
-    expect(paintRange(painted, Weekday.Monday, 8, 8, mode, isEditableFor(mode, open), shallowEqual)).toBe(painted);
+    expect(paintRange(painted, Weekday.Monday, 8, 8, mode, createIsEditable(mode, isOpen), isShallowEqual)).toBe(
+      painted
+    );
   });
 });
 
@@ -146,8 +150,8 @@ describe("changedRuns", () => {
       60
     );
     const mode = { kind: "paint", data: primary } as const;
-    const editable = isEditableFor(mode, (index) => index !== 9);
-    const after = paintRange(before, Weekday.Monday, 8, 12, mode, editable, shallowEqual);
+    const editable = createIsEditable(mode, (index) => index !== 9);
+    const after = paintRange(before, Weekday.Monday, 8, 12, mode, editable, isShallowEqual);
     expect(changedRuns(before[Weekday.Monday], after[Weekday.Monday], 8, 12)).toEqual([
       { first: 8, last: 8 },
       { first: 11, last: 12 },
@@ -200,13 +204,13 @@ describe("cellExtent", () => {
   const cellList = [undefined, primary, primary, secondary, undefined, primary];
 
   test("a run stops where the data changes", () => {
-    const sameAsPrimary = (cell: Data | undefined) => cell !== undefined && shallowEqual(cell, primary);
-    expect(cellExtent(cellList, 2, sameAsPrimary)).toEqual({ first: 1, last: 2 });
+    const isSameAsPrimary = (cell: Data | undefined) => cell !== undefined && isShallowEqual(cell, primary);
+    expect(cellExtent(cellList, 2, isSameAsPrimary)).toEqual({ first: 1, last: 2 });
   });
 
   test("a block runs over touching cells of any data, and stops at a gap", () => {
-    const painted = (cell: Data | undefined) => cell !== undefined;
-    expect(cellExtent(cellList, 1, painted)).toEqual({ first: 1, last: 3 });
-    expect(cellExtent(cellList, 5, painted)).toEqual({ first: 5, last: 5 });
+    const isPainted = (cell: Data | undefined) => cell !== undefined;
+    expect(cellExtent(cellList, 1, isPainted)).toEqual({ first: 1, last: 3 });
+    expect(cellExtent(cellList, 5, isPainted)).toEqual({ first: 5, last: 5 });
   });
 });

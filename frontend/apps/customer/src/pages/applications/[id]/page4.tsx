@@ -32,23 +32,23 @@ function Page4({
   const dislayError = useDisplayError();
   const { t } = useTranslation();
 
-  const [isTermsAccepted, setIsTermsAccepted] = useState({
+  const [acceptedTerms, setAcceptedTerms] = useState({
     general: false,
     specific: false,
   });
 
   const handleTermsAcceptedChange = (key: "general" | "specific", val: boolean) => {
-    setIsTermsAccepted({ ...isTermsAccepted, [key]: val });
+    setAcceptedTerms({ ...acceptedTerms, [key]: val });
   };
 
   const [send, { loading: isMutationLoading }] = useSendApplicationMutation();
 
-  const hasTermsAccepted = isTermsAccepted.general && isTermsAccepted.specific;
-  const isValid = validateApplication(application, { offeredPriceOptionPkList });
+  const hasTermsAccepted = acceptedTerms.general && acceptedTerms.specific;
+  const validationResult = validateApplication(application, { offeredPriceOptionPkList });
 
   const onSubmit = async (evt: React.FormEvent) => {
     evt.preventDefault();
-    if (!hasTermsAccepted || !isValid.valid) {
+    if (!hasTermsAccepted || !validationResult.valid) {
       return;
     }
     try {
@@ -87,16 +87,16 @@ function Page4({
           <ApplicationTerms
             generalTos={tos}
             serviceTos={application.applicationRound?.termsOfUse}
-            isTermsAccepted={isTermsAccepted}
+            acceptedTerms={acceptedTerms}
             setIsTermsAccepted={handleTermsAcceptedChange}
           />
         </ViewApplication>
-        {!isValid.valid && (
+        {!validationResult.valid && (
           <ErrorText>
             {t("application:validation.previewError", {
-              page: t(`application:navigation.${PAGES_WITH_STEPPER[isValid.page - 1]}`),
+              page: t(`application:navigation.${PAGES_WITH_STEPPER[validationResult.page - 1]}`),
             })}{" "}
-            <Link href={getApplicationPath(application.pk, `page${isValid.page}`)}>
+            <Link href={getApplicationPath(application.pk, `page${validationResult.page}`)}>
               {t("application:validation.fix")}
             </Link>
           </ErrorText>
@@ -112,7 +112,7 @@ function Page4({
             variant={isMutationLoading ? ButtonVariant.Clear : ButtonVariant.Primary}
             iconStart={isMutationLoading ? <LoadingSpinner small /> : undefined}
             size={ButtonSize.Small}
-            disabled={!hasTermsAccepted || !isValid.valid || isMutationLoading}
+            disabled={!hasTermsAccepted || !validationResult.valid || isMutationLoading}
           >
             {t("common:submit")}
           </Button>

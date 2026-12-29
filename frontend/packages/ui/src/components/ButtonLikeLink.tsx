@@ -15,7 +15,7 @@ type ButtonLikeLinkProps = Readonly<{
   style?: CSSProperties;
   role?: string;
   disabled?: boolean;
-  external?: boolean;
+  isExternal?: boolean;
   variant?: "primary" | "secondary" | "inverted";
   size?: "normal" | "large";
   width?: "full" | "auto";
@@ -40,7 +40,7 @@ export const AnchorLink = styled.a<ButtonStyleProps>`
 export const ButtonLikeLink = ({
   disabled,
   href,
-  external,
+  isExternal,
   variant,
   size,
   fontSize,
@@ -48,7 +48,7 @@ export const ButtonLikeLink = ({
   ...rest
 }: ButtonLikeLinkProps) => {
   const realHref = disabled || href == null || href === "" ? undefined : href;
-  if (!realHref || !!external) {
+  if (!realHref || !!isExternal) {
     return (
       <AnchorLink
         {...rest}

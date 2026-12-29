@@ -5,7 +5,7 @@ import {
   MINUTES_PER_DAY,
   paintRange,
   patternToGrid,
-  shallowEqual,
+  isShallowEqual,
 } from "@ui/components/WeeklyPatternCalendar/engine";
 import type { WeeklyPatternValue } from "@ui/components/WeeklyPatternCalendar/types";
 import { WEEKDAYS_SORTED } from "ui/src/modules/const";
@@ -87,9 +87,9 @@ export function addTimeRange(
     endMinutes / step - 1,
     { kind: "paint", data: { priority } },
     () => true,
-    shallowEqual
+    isShallowEqual
   );
-  return fromPattern(gridToPattern(grid, step, shallowEqual));
+  return fromPattern(gridToPattern(grid, step, isShallowEqual));
 }
 
 export function removeTimeRange(

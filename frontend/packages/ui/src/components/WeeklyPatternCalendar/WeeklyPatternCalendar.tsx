@@ -75,7 +75,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
     visibleHours,
     brush,
     isDataEqual,
-    isValidPaint,
+    getInvalidPaintReason,
     weekdayNameStyle = "long",
     getStateLabel,
     getCellAppearance,
@@ -111,7 +111,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
     visibleHours,
     brush,
     isDataEqual,
-    isValidPaint,
+    getInvalidPaintReason,
     readOnly,
     disabled,
     announcements,
@@ -150,7 +150,7 @@ function WeeklyPatternTable<TData extends CalendarData>(
   const [hovered, setHovered] = useState<CellPosition | null>(null);
   const [focused, setFocused] = useState<CellPosition | null>(null);
   // A click also focuses a cell. That focus must not open the tooltip, else it shows when the pointer leaves the calendar.
-  const isPointerFocus = useRef(false);
+  const isPointerFocusRef = useRef(false);
   const [dismissedRun, setDismissedRun] = useState<string | null>(null);
   // `hovered` leaves a run with a tooltip only after a delay, so the pointer can cross cells to the tooltip.
   // Crossed cells do not restart the delay. `pendingHover` keeps the last one.
@@ -281,23 +281,23 @@ function WeeklyPatternTable<TData extends CalendarData>(
             onPointerLeave={() => hoverAfterDelay(null)}
             // Capture, so these run before the cells' own handlers (which may move focus) and leave theirs in place.
             onPointerDownCapture={() => {
-              isPointerFocus.current = true;
+              isPointerFocusRef.current = true;
               setFocused(null);
             }}
             onKeyDownCapture={(event) => {
-              isPointerFocus.current = false;
+              isPointerFocusRef.current = false;
               // Escape dismisses the tooltip, and must not bring up the focused cell's in place of the hovered one's.
               if (event.key !== "Escape") {
                 setFocused(keepIfSame(cellFromTarget(event.target)));
               }
             }}
-            onFocus={(event) => setFocused(isPointerFocus.current ? null : keepIfSame(cellFromTarget(event.target)))}
+            onFocus={(event) => setFocused(isPointerFocusRef.current ? null : keepIfSame(cellFromTarget(event.target)))}
             onBlur={(event) => {
               grid.tableHandlers.onBlur(event);
               if (!event.currentTarget.contains(event.relatedTarget)) {
                 setFocused(null);
                 // Coming back, e.g. with Tab, is keyboard focus again.
-                isPointerFocus.current = false;
+                isPointerFocusRef.current = false;
               }
             }}
             role="grid"

@@ -33,16 +33,16 @@ export const Regular = styled.span`
   ${fontRegular}
 `;
 
-/// @param $large - Use on hero headings.
+/// @param $isLarge - Use on hero headings.
 /// @param $noMargin - Use on pages with breadcrumbs.
 /// Use $marginTop and $marginBottom only on pages without breadcrumbs.
 export const H1 = styled.h1<{
-  $large?: boolean;
+  $isLarge?: boolean;
   $noMargin?: boolean;
   $marginTop?: SpacingSize;
   $marginBottom?: SpacingSize;
 }>`
-  font-size: ${({ $large }) => (!$large ? "var(--fontsize-heading-l)" : " var(--fontsize-heading-xl-mobile)")};
+  font-size: ${({ $isLarge }) => (!$isLarge ? "var(--fontsize-heading-l)" : " var(--fontsize-heading-xl-mobile)")};
   ${fontRegular};
   line-height: var(--lineheight-s);
   margin: ${({ $noMargin, $marginTop, $marginBottom }) =>
@@ -50,7 +50,7 @@ export const H1 = styled.h1<{
   word-break: break-word;
 
   @media (min-width: ${breakpoints.s}) {
-    font-size: ${({ $large }) => (!$large ? "var(--fontsize-heading-xl)" : "var(--fontsize-heading-xxl)")};
+    font-size: ${({ $isLarge }) => (!$isLarge ? "var(--fontsize-heading-xl)" : "var(--fontsize-heading-xxl)")};
     line-height: var(--lineheight-s);
   }
 `;

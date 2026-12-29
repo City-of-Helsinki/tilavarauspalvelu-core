@@ -20,10 +20,14 @@ import { ActionContainer, NewReservationForm } from "@/styled/reservation";
 type ReservationStep1Props = Readonly<{
   reservation: ReservationStep1Fragment;
   options: Omit<OptionsRecord, "municipality">;
-  requiresPayment: boolean;
+  isPaymentRequired: boolean;
 }>;
 
-export function ReservationStep1({ reservation, options, requiresPayment }: ReservationStep1Props): React.ReactElement {
+export function ReservationStep1({
+  reservation,
+  options,
+  isPaymentRequired,
+}: ReservationStep1Props): React.ReactElement {
   const { t, i18n } = useTranslation();
   // A form without fields on purpose. It gives only the submit state.
   const {
@@ -37,16 +41,16 @@ export function ReservationStep1({ reservation, options, requiresPayment }: Rese
 
   const [confirmReservation] = useConfirmReservationMutation();
 
-  const [isTermsAccepted, setIsTermsAccepted] = useState({
+  const [acceptedTerms, setAcceptedTerms] = useState({
     space: false,
     service: false,
   });
 
   const handleTermsAcceptedChange = (key: "space" | "service", val: boolean) => {
-    setIsTermsAccepted({ ...isTermsAccepted, [key]: val });
+    setAcceptedTerms({ ...acceptedTerms, [key]: val });
   };
 
-  const areTermsAccepted = isTermsAccepted.space && isTermsAccepted.service;
+  const areTermsAccepted = acceptedTerms.space && acceptedTerms.service;
 
   const onSubmit = async (): Promise<void> => {
     try {
@@ -98,7 +102,7 @@ export function ReservationStep1({ reservation, options, requiresPayment }: Rese
         <SummaryReserveeFields reservation={reservation} options={options} />
         <AcceptTerms
           reservationUnit={reservation.reservationUnit}
-          isTermsAccepted={isTermsAccepted}
+          acceptedTerms={acceptedTerms}
           setIsTermsAccepted={handleTermsAcceptedChange}
         />
         <ActionContainer>
@@ -109,7 +113,7 @@ export function ReservationStep1({ reservation, options, requiresPayment }: Rese
             data-testid="reservation__button--continue"
             disabled={!areTermsAccepted || isSubmitting}
           >
-            {requiresPayment
+            {isPaymentRequired
               ? t("notification:waitingForPayment.continueButton")
               : t("reservationCalendar:makeReservation")}
           </Button>

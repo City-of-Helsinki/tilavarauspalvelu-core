@@ -7,11 +7,11 @@ import type { TermsOfUseTextFieldsFragment, Maybe, TermsOfUseFragment } from "@g
 
 export function AcceptTerms({
   reservationUnit,
-  isTermsAccepted,
+  acceptedTerms,
   setIsTermsAccepted,
 }: Readonly<{
   reservationUnit: Pick<TermsOfUseFragment, "cancellationTerms" | "paymentTerms" | "serviceSpecificTerms">;
-  isTermsAccepted: { space: boolean; service: boolean };
+  acceptedTerms: { space: boolean; service: boolean };
   setIsTermsAccepted: (key: "space" | "service", value: boolean) => void;
 }>): React.ReactElement {
   const { t } = useTranslation();
@@ -53,13 +53,13 @@ export function AcceptTerms({
           </>
         }
         acceptLabel={paymentTermsAcceptLabel}
-        accepted={isTermsAccepted.service}
+        isAccepted={acceptedTerms.service}
         setAccepted={(val) => setIsTermsAccepted("service", val)}
       />
       <TermsBox
         id="generic-and-service-specific-terms"
         heading={t("reservationCalendar:heading.termsOfUse")}
-        body={<SanitizedTerms terms={serviceSpecificTerms} returnEmpty />}
+        body={<SanitizedTerms terms={serviceSpecificTerms} shouldReturnEmpty />}
         links={[
           {
             href: "/terms/booking",
@@ -67,7 +67,7 @@ export function AcceptTerms({
           },
         ]}
         acceptLabel={serviceSpecificAcceptLabel}
-        accepted={isTermsAccepted.space}
+        isAccepted={acceptedTerms.space}
         setAccepted={(val) => setIsTermsAccepted("space", val)}
       />
     </>
@@ -76,15 +76,15 @@ export function AcceptTerms({
 
 function SanitizedTerms({
   terms,
-  returnEmpty,
+  shouldReturnEmpty,
 }: Readonly<{
   terms: Maybe<TermsOfUseTextFieldsFragment> | undefined;
-  returnEmpty?: boolean;
+  shouldReturnEmpty?: boolean;
 }>): React.ReactElement | null {
   const { i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
 
-  if (terms == null && returnEmpty) {
+  if (terms == null && shouldReturnEmpty) {
     return <span />;
   } else if (terms == null) {
     return null;

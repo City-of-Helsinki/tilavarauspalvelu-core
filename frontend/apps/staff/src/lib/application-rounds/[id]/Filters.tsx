@@ -21,10 +21,10 @@ import type { TagOptionsList } from "@/modules/search";
 type FiltersProps = Readonly<{
   options: TagOptionsList;
   statusOption?: "application" | "section";
-  enableApplicant?: boolean;
-  enableWeekday?: boolean;
-  enableReservationUnit?: boolean;
-  enableAccessCodeState?: boolean;
+  isApplicantEnabled?: boolean;
+  isWeekdayEnabled?: boolean;
+  isReservationUnitEnabled?: boolean;
+  isAccessCodeStateEnabled?: boolean;
 }>;
 
 type SearchFormValues = {
@@ -67,10 +67,10 @@ function mapParamsToForm(params: ReadonlyURLSearchParams): SearchFormValues {
 export function Filters({
   options,
   statusOption = "application",
-  enableApplicant = false,
-  enableWeekday = false,
-  enableReservationUnit = false,
-  enableAccessCodeState = false,
+  isApplicantEnabled = false,
+  isWeekdayEnabled = false,
+  isReservationUnitEnabled = false,
+  isAccessCodeStateEnabled = false,
 }: FiltersProps): React.ReactElement {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
@@ -118,34 +118,36 @@ export function Filters({
     "tab",
     "orderBy",
     ...(statusOption !== "application" ? ["status"] : ["sectionStatus"]),
-    ...(!enableWeekday ? ["weekday"] : []),
-    ...(!enableReservationUnit ? ["reservationUnit"] : []),
+    ...(!isWeekdayEnabled ? ["weekday"] : []),
+    ...(!isReservationUnitEnabled ? ["reservationUnit"] : []),
   ];
 
   return (
     <Flex as="form" noValidate onSubmit={handleSubmit(onSubmit)}>
       <AutoGrid>
         <ControlledMultiSelectFilter control={control} name="unitGroup" options={options.unitGroups} />
-        <ControlledMultiSelectFilter control={control} name="unit" options={options.units} enableSearch />
+        <ControlledMultiSelectFilter control={control} name="unit" options={options.units} isSearchEnabled />
         {statusOption === "section" ? (
           <ControlledMultiSelectFilter control={control} name="sectionStatus" options={sectionStatusOptionList} />
         ) : statusOption === "application" ? (
           <ControlledMultiSelectFilter control={control} name="status" options={statusOptionList} />
         ) : null}
 
-        {enableReservationUnit && (
+        {isReservationUnitEnabled && (
           <ControlledMultiSelectFilter
             control={control}
             name="reservationUnit"
             options={options.reservationUnits}
-            enableSearch
+            isSearchEnabled
           />
         )}
-        {enableApplicant && (
+        {isApplicantEnabled && (
           <ControlledMultiSelectFilter control={control} name="applicant" options={applicantOptionList} />
         )}
-        {enableWeekday && <ControlledMultiSelectFilter control={control} name="weekday" options={weekdayOptionList} />}
-        {enableAccessCodeState && (
+        {isWeekdayEnabled && (
+          <ControlledMultiSelectFilter control={control} name="weekday" options={weekdayOptionList} />
+        )}
+        {isAccessCodeStateEnabled && (
           <ControlledMultiSelectFilter control={control} name="accessCodeState" options={accessCodeOptionList} />
         )}
         <ControlledSearchFilter control={control} name="search" />

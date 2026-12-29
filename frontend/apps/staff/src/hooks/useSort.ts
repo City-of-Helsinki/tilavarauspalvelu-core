@@ -1,7 +1,7 @@
 import { useSearchParams } from "next/navigation";
 import { useSetSearchParams } from "./useSetSearchParams";
 
-function validSort(keyList: string[], sort: string | null): boolean {
+function isValidSort(keyList: string[], sort: string | null): boolean {
   if (!sort) {
     return false;
   }
@@ -16,7 +16,7 @@ export function useSort(validSortKeyList: string[]): [string | null, (field: str
   const setParams = useSetSearchParams();
 
   const sort = searchParams.get("orderBy");
-  const orderBy = validSort(validSortKeyList, sort) ? sort : null;
+  const orderBy = isValidSort(validSortKeyList, sort) ? sort : null;
 
   const handleSortChanged: (field: string) => Promise<void> = async (field) => {
     const params = new URLSearchParams(searchParams);

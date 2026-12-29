@@ -50,13 +50,13 @@ function RoundsAccordion({
   rounds: roundList,
   name,
   hideIfEmpty = false,
-  initiallyOpen,
+  isInitiallyOpen,
   emptyContent,
 }: Readonly<{
   rounds: ApplicationRoundListElementFragment[];
   hideIfEmpty?: boolean;
   name: string;
-  initiallyOpen?: boolean;
+  isInitiallyOpen?: boolean;
   emptyContent?: React.ReactElement;
 }>): React.ReactElement | null {
   if (roundList.length === 0 && hideIfEmpty) {
@@ -64,7 +64,7 @@ function RoundsAccordion({
   }
 
   return (
-    <AccordionWithoutTopPadding heading={name} initiallyOpen={initiallyOpen}>
+    <AccordionWithoutTopPadding heading={name} initiallyOpen={isInitiallyOpen}>
       <Flex $gap="l">
         {roundList.length === 0
           ? emptyContent
@@ -149,7 +149,7 @@ function AllApplicationRounds(): React.ReactElement | null {
         <p>{t("applicationRound:description")}</p>
       </div>
       <RoundsAccordion
-        initiallyOpen
+        isInitiallyOpen
         hideIfEmpty
         name={t("applicationRound:groupLabel.handling")}
         rounds={orderBy(currentApplicationRoundList, ["status", "applicationPeriodEndsAt"], ["asc", "asc"])}
@@ -158,13 +158,13 @@ function AllApplicationRounds(): React.ReactElement | null {
         name={t("applicationRound:groupLabel.notSent")}
         rounds={handledApplicationRoundList}
         hideIfEmpty
-        initiallyOpen
+        isInitiallyOpen
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.open")}
         rounds={orderBy(openApplicationRoundList, ["applicationPeriodEndsAt", "asc"], [])}
         hideIfEmpty
-        initiallyOpen
+        isInitiallyOpen
       />
       <RoundsAccordion
         name={t("applicationRound:groupLabel.opening")}
@@ -177,7 +177,7 @@ function AllApplicationRounds(): React.ReactElement | null {
       />
       <StyledAccordion heading={t("applicationRound:groupLabel.previousRounds")} className="previous-rounds">
         <CustomTable
-          enableFrontendSorting
+          isFrontendSortingEnabled
           initialSortingColumnKey="applicantSort"
           initialSortingOrder="asc"
           cols={columnList}

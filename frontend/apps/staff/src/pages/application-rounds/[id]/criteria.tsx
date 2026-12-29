@@ -75,7 +75,7 @@ function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number 
           </span>
         </Flex>
       </TitleSection>
-      <Accordion heading={t("applicationRound:searchAndUsageTimeRanges")} initiallyOpen>
+      <Accordion heading={t("applicationRound:searchAndUsageTimeRanges")} isInitiallyOpen>
         <div>
           <H3>{t("applicationRound:applicationPeriodTitle")}</H3>
           <div>
@@ -95,7 +95,7 @@ function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number 
           </div>
         </div>
       </Accordion>
-      <Accordion heading={t("applicationRound:usedReservationUnits")} initiallyOpen>
+      <Accordion heading={t("applicationRound:usedReservationUnits")} isInitiallyOpen>
         <ReservationUnits>
           {reservationUnitList?.map((reservationUnit) => (
             <ReservationUnit key={reservationUnit.pk}>

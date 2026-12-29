@@ -68,8 +68,8 @@ vi.mock("../calendar/ReservationCalendarControls", () => ({
 }));
 
 type MockCalendarProps = {
-  reservable?: boolean;
-  resizable?: boolean;
+  isReservable?: boolean;
+  isResizable?: boolean;
   viewType?: string;
   events?: unknown[];
   onSelectSlot?: (props: { start: Date; end: Date; action: string; slots: Date[] }) => boolean;
@@ -81,7 +81,7 @@ type MockCalendarProps = {
 
 vi.mock("ui/src/components/calendar/Calendar", () => ({
   Calendar: (props: MockCalendarProps) => (
-    <div data-testid="mock-calendar" data-reservable={String(props.reservable)} data-view-type={props.viewType}>
+    <div data-testid="mock-calendar" data-reservable={String(props.isReservable)} data-view-type={props.viewType}>
       <button
         type="button"
         data-testid="rtp-select-slot"

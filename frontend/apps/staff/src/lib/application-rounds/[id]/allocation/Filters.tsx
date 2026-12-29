@@ -97,7 +97,7 @@ export function Filters({
         showAllLabel={t("filters:moreFilters")}
         showLessLabel={t("filters:lessFilters")}
         maximumNumber={4}
-        initiallyOpen={initiallyOpen}
+        isInitiallyOpen={initiallyOpen}
       >
         <ControlledSelectFilter control={control} name="unit" options={options.units} />
         <ControlledMultiSelectFilter control={control} name="priority" options={options.priorityChoices} />

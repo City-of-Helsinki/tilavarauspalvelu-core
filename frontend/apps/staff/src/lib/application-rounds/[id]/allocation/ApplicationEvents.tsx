@@ -77,8 +77,8 @@ const StickySpinner = styled(LoadingSpinner)`
   margin-top: var(--spacing-2-xl);
 `;
 
-const StyledAccordion = styled(Accordion)<{ $fontLarge?: boolean }>`
-  --header-font-size: ${({ $fontLarge }) => ($fontLarge ? "var(--fontsize-heading-m)" : "var(--fontsize-heading-xs)")};
+const StyledAccordion = styled(Accordion)<{ $hasLargeFont?: boolean }>`
+  --header-font-size: ${({ $hasLargeFont }) => ($hasLargeFont ? "var(--fontsize-heading-m)" : "var(--fontsize-heading-xs)")};
   > div {
     padding: 0 0 var(--spacing-s) 0;
     > h2,
@@ -281,7 +281,7 @@ function ApplicationSectionColumn({
 
   return (
     <Flex $gap="s">
-      <StyledAccordion initiallyOpen $fontLarge headingLevel="h2" heading={t("allocation:inAllocationHeader")}>
+      <StyledAccordion isInitiallyOpen $hasLargeFont headingLevel="h2" heading={t("allocation:inAllocationHeader")}>
         <p>{t("allocation:selectApplicant")}</p>
         <EventGroupList
           applicationSections={unallocatedApplicationEventList}
@@ -297,7 +297,7 @@ function ApplicationSectionColumn({
         headingLevel="h3"
         heading={t("allocation:partiallyAllocatedHeader")}
         disabled={partiallyAllocated.length === 0}
-        initiallyOpen
+        isInitiallyOpen
       >
         <EventGroupList
           applicationSections={partiallyAllocated}
@@ -310,7 +310,7 @@ function ApplicationSectionColumn({
         headingLevel="h3"
         heading={t("allocation:allocatedApplicants")}
         disabled={allocated.length === 0}
-        initiallyOpen
+        isInitiallyOpen
       >
         <EventGroupList
           applicationSections={allocated}
@@ -323,7 +323,7 @@ function ApplicationSectionColumn({
         headingLevel="h3"
         heading={t("allocation:declinedApplicants")}
         disabled={locked.length === 0}
-        initiallyOpen
+        isInitiallyOpen
       >
         <EventGroupList
           applicationSections={locked}

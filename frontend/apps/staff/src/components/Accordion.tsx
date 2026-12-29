@@ -83,8 +83,8 @@ const StyledH2 = styled(H2)`
 export function Accordion({
   heading,
   headingLevel = "h2",
-  initiallyOpen = false,
-  forceOpen = false,
+  isInitiallyOpen = false,
+  isForcedOpen = false,
   children,
   disabled = false,
   className,
@@ -92,19 +92,19 @@ export function Accordion({
   ...rest
 }: Readonly<{
   heading: string;
-  initiallyOpen?: boolean;
-  forceOpen?: boolean;
+  isInitiallyOpen?: boolean;
+  isForcedOpen?: boolean;
   children: ReactNode;
   headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }>): React.ReactElement {
-  const [accordionOpenState, toggleOpenState] = useState(initiallyOpen);
+  const [isToggledOpen, setIsToggledOpen] = useState(isInitiallyOpen);
 
   const { t } = useTranslation();
 
-  const isAccordionOpen = forceOpen || accordionOpenState;
+  const isAccordionOpen = isForcedOpen || isToggledOpen;
   const buttonAriaLabel = isAccordionOpen
     ? `${t("common:close")} ${t("common:accordion")} "${heading}"`
     : `${t("common:open")} ${t("common:accordion")} "${heading}"`;
@@ -112,7 +112,7 @@ export function Accordion({
   return (
     <Wrapper style={style} className={className} $open={isAccordionOpen} {...rest}>
       <Heading
-        onClick={() => !disabled && toggleOpenState(!isAccordionOpen)}
+        onClick={() => !disabled && setIsToggledOpen(!isAccordionOpen)}
         data-testid="accordion__header"
         $disabled={disabled}
       >
@@ -123,7 +123,7 @@ export function Accordion({
           type="button"
           aria-label={buttonAriaLabel}
           disabled={disabled}
-          onClick={() => !disabled && toggleOpenState(!isAccordionOpen)}
+          onClick={() => !disabled && setIsToggledOpen(!isAccordionOpen)}
         >
           {isAccordionOpen ? <ToggleIconOpen aria-hidden /> : <ToggleIconClosed aria-hidden />}
         </ToggleButton>

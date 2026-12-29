@@ -149,7 +149,7 @@ export function CreateReservationModal({
     >
       <Dialog.Header id="modal-header" title={t("myUnits:ReservationDialog.title")} />
       <Dialog.Content style={{ paddingTop: "var(--spacing-m)" }}>
-        <SelectFilter name="reservationUnit" sort options={reservationUnitOptionList} />
+        <SelectFilter name="reservationUnit" shouldSort options={reservationUnitOptionList} />
         {reservationUnit != null && (
           <ErrorBoundary fallback={<div>{t("errors:unexpectedError")}</div>}>
             <Flex>

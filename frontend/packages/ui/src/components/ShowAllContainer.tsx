@@ -13,8 +13,8 @@ export type ShowAllContainerProps = Readonly<
     maximumNumber?: number;
     minWidth?: string;
     alignButton?: "left" | "right";
-    renderAsUl?: boolean;
-    initiallyOpen?: boolean;
+    shouldRenderAsUl?: boolean;
+    isInitiallyOpen?: boolean;
     // Give isOpen and onIsOpenChange to control the open state from the parent.
     isOpen?: boolean;
     onIsOpenChange?: (isOpen: boolean) => void;
@@ -33,18 +33,18 @@ export function ShowAllContainer({
   maximumNumber = 0,
   minWidth = "18rem",
   alignButton = "left",
-  renderAsUl = false,
-  initiallyOpen = false,
+  shouldRenderAsUl = false,
+  isInitiallyOpen = false,
   isOpen,
   onIsOpenChange,
   extraShowMoreContent,
   children,
   ...rest
 }: ShowAllContainerProps) {
-  const [showAllState, setShowAllState] = useState<boolean>(initiallyOpen);
-  const showAll = isOpen ?? showAllState;
+  const [isAllShown, setIsAllShown] = useState<boolean>(isInitiallyOpen);
+  const showAll = isOpen ?? isAllShown;
   const handleToggle = () => {
-    setShowAllState(!showAll);
+    setIsAllShown(!showAll);
     onIsOpenChange?.(!showAll);
   };
 
@@ -56,7 +56,7 @@ export function ShowAllContainer({
       {count > 1 ? (
         <AutoGrid
           $minWidth={minWidth}
-          as={renderAsUl ? "ul" : "div"}
+          as={shouldRenderAsUl ? "ul" : "div"}
           data-testid="show-all__content"
           className="ShowAllContainer__Content"
           aria-live="polite"
@@ -66,7 +66,7 @@ export function ShowAllContainer({
         </AutoGrid>
       ) : (
         <Div
-          as={renderAsUl ? "ul" : "div"}
+          as={shouldRenderAsUl ? "ul" : "div"}
           data-testid="show-all__content"
           className="ShowAllContainer__Content"
           aria-live="polite"

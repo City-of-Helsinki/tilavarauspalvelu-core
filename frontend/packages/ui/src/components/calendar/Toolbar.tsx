@@ -35,7 +35,7 @@ const Label = styled(NoWrap)`
 `;
 
 export const ToolbarButton = styled.button.attrs({ type: "button" })<{
-  $borderless?: boolean;
+  $isBorderless?: boolean;
   $active?: boolean;
 }>`
   /* rbc-toolbar button overrides these */
@@ -54,7 +54,7 @@ export const ToolbarButton = styled.button.attrs({ type: "button" })<{
 
     ${fontMedium}
     ${(props) =>
-      props.$borderless &&
+      props.$isBorderless &&
       `
       border: none;
       color: var(--color-gray-dark);
@@ -120,11 +120,11 @@ export function Toolbar({ onNavigate, onView, view, date, children }: ToolbarPro
         {children}
       </Flex>
       <DateNavigationWrapper>
-        <ToolbarButton $borderless aria-label={t("common:prev")} onClick={() => onNavigate("PREV")}>
+        <ToolbarButton $isBorderless aria-label={t("common:prev")} onClick={() => onNavigate("PREV")}>
           <IconAngleLeft />
         </ToolbarButton>
         <Label>{title}</Label>
-        <ToolbarButton $borderless aria-label={t("common:next")} onClick={() => onNavigate("NEXT")}>
+        <ToolbarButton $isBorderless aria-label={t("common:next")} onClick={() => onNavigate("NEXT")}>
           <IconAngleRight />
         </ToolbarButton>
       </DateNavigationWrapper>

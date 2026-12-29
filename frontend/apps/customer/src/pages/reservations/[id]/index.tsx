@@ -290,7 +290,7 @@ export default function Reservation({
           <SecondaryActions>
             {reservation.state === ReservationStateChoice.Confirmed && (
               <ButtonLikeLink
-                external
+                isExternal
                 size="large"
                 disabled={!reservation.calendarUrl}
                 data-testid="reservation__button--calendar-link"
@@ -302,7 +302,7 @@ export default function Reservation({
             )}
             {hasReceipt && (
               <ButtonLikeLink
-                external
+                isExternal
                 size="large"
                 data-testid="reservation__confirmation--button__receipt-link"
                 href={`${reservation.paymentOrder?.receiptUrl}&lang=${lang}`}
@@ -318,7 +318,7 @@ export default function Reservation({
           <Actions>
             {isWaitingForPayment && (
               <ButtonLikeLink
-                external
+                isExternal
                 size="large"
                 disabled={!hasCheckoutUrl}
                 href={paymentUrl ?? ""}

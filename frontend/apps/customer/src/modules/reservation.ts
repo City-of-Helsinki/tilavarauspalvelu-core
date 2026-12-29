@@ -113,7 +113,7 @@ export const CAN_USER_CANCEL_RESERVATION_FRAGMENT = gql`
 `;
 
 export function isReservationCancellable(reservation: CanUserCancelReservationFragment): boolean {
-  return isReservationCancellableReason(reservation) === "";
+  return getReservationCancellableReason(reservation) === "";
 }
 
 export type ReservationCancellableReason =
@@ -123,7 +123,7 @@ export type ReservationCancellableReason =
   | "CANCELLATION_NOT_ALLOWED"
   | "";
 
-export function isReservationCancellableReason(
+export function getReservationCancellableReason(
   reservation: CanUserCancelReservationFragment
 ): ReservationCancellableReason {
   const reservationUnit = reservation.reservationUnit;

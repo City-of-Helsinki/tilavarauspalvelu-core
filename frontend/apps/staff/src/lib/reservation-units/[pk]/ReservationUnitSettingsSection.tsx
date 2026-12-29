@@ -134,7 +134,7 @@ export function ReservationUnitSettingsSection({
   ];
 
   return (
-    <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:settings")}>
+    <EditAccordion isForcedOpen={hasErrors} heading={t("reservationUnitEditor:settings")}>
       <AutoGrid $minWidth="18rem">
         {isDirect && (
           <FieldGroup

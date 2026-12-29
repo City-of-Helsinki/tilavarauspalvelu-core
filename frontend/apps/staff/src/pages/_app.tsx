@@ -79,7 +79,7 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
             <PageWrapper>
               <Component {...pageProps} />
             </PageWrapper>
-            <ErrorTrigger enabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
+            <ErrorTrigger isEnabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
           </Layout>
         </ModalContextProvider>
       </EnvContextProvider>

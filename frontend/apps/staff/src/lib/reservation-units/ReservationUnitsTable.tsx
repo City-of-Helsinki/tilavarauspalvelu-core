@@ -78,14 +78,14 @@ const getColumnConfig = (t: TFunction) => [
     headerName: t("reservationUnit:headings.state"),
     key: "state",
     transform: ({ publishingState }: ReservationUnitTableElementFragment) => (
-      <ReservationUnitPublishingStatusLabel state={publishingState} slim />
+      <ReservationUnitPublishingStatusLabel state={publishingState} isSlim />
     ),
   },
   {
     headerName: t("reservationUnit:headings.reservationState"),
     key: "reservationState",
     transform: ({ reservationState }: ReservationUnitTableElementFragment) => (
-      <ReservationUnitReservationStatusLabel state={reservationState} slim />
+      <ReservationUnitReservationStatusLabel state={reservationState} isSlim />
     ),
   },
 ];
@@ -138,12 +138,12 @@ function ActionButtons({ selectedRows: selectedRowList }: ActionButtonsProps): R
   const openingHoursUrl = getOpeningHoursUrl(selectedPkList, redirectOnErrorUrl);
   const editLink = openingHoursUrl !== "" ? openingHoursUrl : undefined;
   return (
-    <Flex $gap="s" $direction="row" $wrap="wrap" $justifyContent="space-between" $grow>
+    <Flex $gap="s" $direction="row" $wrap="wrap" $justifyContent="space-between" $canGrow>
       <Flex $gap="2-xs" $direction="row" $alignItems="center">
         <IconInfoCircle size={IconSize.Medium} />
         <span>{t("reservationUnit:editInfoText")}</span>
       </Flex>
-      <ButtonLikeLink external disabled={!editLink} href={editLink ?? ""} target="_blank">
+      <ButtonLikeLink isExternal disabled={!editLink} href={editLink ?? ""} target="_blank">
         {t("reservationUnit:goToMassEdit")}
         <IconLinkExternal />
       </ButtonLikeLink>

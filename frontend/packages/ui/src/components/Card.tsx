@@ -162,20 +162,20 @@ type Path = {
 function WrapWithLink({
   content,
   link,
-  focusable = true,
+  isFocusable = true,
   LinkComponent,
 }: Readonly<{
   content: React.ReactElement;
   link?: string;
-  focusable?: boolean;
+  isFocusable?: boolean;
   LinkComponent?: LinkComponent;
 }>): React.ReactElement {
   if (!link) {
     return content;
   }
   // The image link goes to the same page as the heading link, so it stays out of the tab order and the accessibility tree.
-  const tabIndex = focusable ? undefined : -1;
-  const isHidden = focusable ? undefined : true;
+  const tabIndex = isFocusable ? undefined : -1;
+  const isHidden = isFocusable ? undefined : true;
   if (LinkComponent) {
     return (
       <LinkComponent tabIndex={tabIndex} aria-hidden={isHidden} to={link}>
@@ -234,7 +234,7 @@ export function Card({
           <WrapWithLink
             content={<Image src={imageSrc} alt={imageAlt} aria-hidden="true" />}
             link={link}
-            focusable={false}
+            isFocusable={false}
             LinkComponent={LinkComponent}
           />
         </ImageWrapper>

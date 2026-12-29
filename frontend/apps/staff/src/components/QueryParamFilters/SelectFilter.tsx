@@ -11,9 +11,9 @@ import { useSetSearchParams } from "@/hooks/useSetSearchParams";
 type SelectFilterProps = Readonly<{
   name: string;
   options: Readonly<Array<{ label: string; value: string | number }>>;
-  sort?: boolean;
-  clearable?: boolean;
-  enableSearch?: boolean;
+  shouldSort?: boolean;
+  isClearable?: boolean;
+  isSearchEnabled?: boolean;
   style?: React.CSSProperties;
 }>;
 
@@ -49,9 +49,9 @@ function BaseSelectFilter({
   options,
   value,
   onChange,
-  sort = false,
-  clearable = false,
-  enableSearch = false,
+  shouldSort = false,
+  isClearable = false,
+  isSearchEnabled = false,
   style,
 }: BaseSelectFilterProps): React.ReactElement {
   const { t } = useTranslation();
@@ -61,11 +61,11 @@ function BaseSelectFilter({
 
   const sortedOptionList = useMemo(() => {
     const optionList = [...options];
-    if (sort) {
+    if (shouldSort) {
       optionList.sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase()));
     }
     return optionList;
-  }, [options, sort]);
+  }, [options, shouldSort]);
 
   const handleChange = (selected: Option[]) => {
     const selectedValue = selected.find(() => true);
@@ -86,8 +86,8 @@ function BaseSelectFilter({
       options={sortedOptionList.map((option) => convertOptionToHDS(option))}
       onChange={(sel) => handleChange(sel)}
       value={options.find((x) => x.value.toString() === value?.toString())?.value?.toString()}
-      clearable={clearable ?? false}
-      filter={enableSearch ? defaultFilter : undefined}
+      clearable={isClearable ?? false}
+      filter={isSearchEnabled ? defaultFilter : undefined}
       style={style}
     />
   );
@@ -98,7 +98,7 @@ type ControlledSelectFilterProps<T extends FieldValues> = Readonly<
     Omit<SelectFilterProps, "name"> & {
       name: Path<T>;
       control: Control<T>;
-      enableSearch?: boolean;
+      isSearchEnabled?: boolean;
     }
 >;
 
@@ -106,10 +106,12 @@ export function ControlledSelectFilter<T extends FieldValues>({
   control,
   ...props
 }: ControlledSelectFilterProps<T>): React.ReactElement {
-  const { name, enableSearch } = props;
+  const { name, isSearchEnabled } = props;
   const {
     field: { value, onChange },
   } = useController({ name, control });
 
-  return <BaseSelectFilter {...props} value={value} onChange={(val) => onChange(val)} enableSearch={enableSearch} />;
+  return (
+    <BaseSelectFilter {...props} value={value} onChange={(val) => onChange(val)} isSearchEnabled={isSearchEnabled} />
+  );
 }

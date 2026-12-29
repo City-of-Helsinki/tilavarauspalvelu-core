@@ -169,7 +169,7 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
           />
         )}
         {step === 1 && (
-          <ReservationStep1 reservation={reservation} options={props.options} requiresPayment={stepList.length > 2} />
+          <ReservationStep1 reservation={reservation} options={props.options} isPaymentRequired={stepList.length > 2} />
         )}
       </ReservationPageWrapper>
     </>

@@ -45,14 +45,14 @@ function hasUserAcceptedStatistics(): boolean {
 
 // A hook, so the cookie can be checked again as a side effect.
 function useHasUserAcceptedStatistics() {
-  const [analyticsAccepted, setAnalyticsAccepted] = useState(false);
+  const [isAnalyticsAccepted, setIsAnalyticsAccepted] = useState(false);
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- hydration issues unless we add cookie check on SSR
-    setAnalyticsAccepted(hasUserAcceptedStatistics());
-  }, [setAnalyticsAccepted]);
+    setIsAnalyticsAccepted(hasUserAcceptedStatistics());
+  }, [setIsAnalyticsAccepted]);
   return {
-    hasUserAcceptedStatistics: analyticsAccepted,
-    recheck: () => setAnalyticsAccepted(hasUserAcceptedStatistics()),
+    hasUserAcceptedStatistics: isAnalyticsAccepted,
+    recheck: () => setIsAnalyticsAccepted(hasUserAcceptedStatistics()),
   };
 }
 
@@ -80,7 +80,7 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
         <title>{t("common:applicationName")}</title>
         <meta name="version" content={envConfig.version} />
       </Head>
-      <TrackingWrapper matomoEnabled={enableMatomo}>
+      <TrackingWrapper isMatomoEnabled={enableMatomo}>
         <EnvContextProvider env={envConfig}>
           <ApolloProvider client={client}>
             <PageWrapper profileLink={envConfig.profileLink} feedbackUrl={envConfig.feedbackUrl}>
@@ -95,13 +95,13 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
               >
                 <CookieBanner />
               </CookieConsentContextProvider>
-              <ErrorTrigger enabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
+              <ErrorTrigger isEnabled={envConfig.isErrorTriggerEnabled} isErrorPage={props.err != null} />
             </PageWrapper>
             <ToastContainer />
           </ApolloProvider>
         </EnvContextProvider>
       </TrackingWrapper>
-      <ExternalScripts enableMatomo={enableMatomo} enableHotjar={enableHotjar} />
+      <ExternalScripts isMatomoEnabled={enableMatomo} isHotjarEnabled={enableHotjar} />
     </>
   );
 }

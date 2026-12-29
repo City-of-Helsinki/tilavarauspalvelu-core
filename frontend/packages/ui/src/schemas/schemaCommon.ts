@@ -79,7 +79,7 @@ export function checkTimeStringFormat(
   }
 }
 
-export function lessThanMaybeDate(a?: string | null, b?: string | null): boolean {
+export function isLessThanMaybeDate(a?: string | null, b?: string | null): boolean {
   if (a == null || b == null) {
     return false;
   }

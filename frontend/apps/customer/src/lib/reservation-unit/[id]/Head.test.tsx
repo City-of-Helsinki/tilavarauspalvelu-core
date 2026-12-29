@@ -72,19 +72,19 @@ describe("Head", () => {
   });
 
   test("renders the reservation unit name and unit name", () => {
-    render(<ReservationUnitHead reservationUnit={createReservationUnit()} reservationUnitIsReservable />);
+    render(<ReservationUnitHead reservationUnit={createReservationUnit()} isReservationUnitReservable />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Test Reservation Unit" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Test Unit" })).toBeInTheDocument();
   });
 
   test("hides the non-reservable notification when the unit is reservable", () => {
-    render(<ReservationUnitHead reservationUnit={createReservationUnit()} reservationUnitIsReservable />);
+    render(<ReservationUnitHead reservationUnit={createReservationUnit()} isReservationUnitReservable />);
     expect(screen.queryByTestId("reservation-unit--notification__reservation-start")).not.toBeInTheDocument();
   });
 
   test("shows the default not-reservable message", () => {
-    render(<ReservationUnitHead reservationUnit={createReservationUnit()} reservationUnitIsReservable={false} />);
+    render(<ReservationUnitHead reservationUnit={createReservationUnit()} isReservationUnitReservable={false} />);
     expect(screen.getByTestId("reservation-unit--notification__reservation-start")).toHaveTextContent(
       "reservationUnit:notifications.notReservable"
     );
@@ -94,7 +94,7 @@ describe("Head", () => {
     render(
       <ReservationUnitHead
         reservationUnit={createReservationUnit({ reservationKind: ReservationKind.Season })}
-        reservationUnitIsReservable={false}
+        isReservationUnitReservable={false}
       />
     );
     expect(screen.getByTestId("reservation-unit--notification__reservation-start")).toHaveTextContent(
@@ -107,7 +107,7 @@ describe("Head", () => {
     render(
       <ReservationUnitHead
         reservationUnit={createReservationUnit({ reservationBeginsAt: future.toISOString() })}
-        reservationUnitIsReservable={false}
+        isReservationUnitReservable={false}
       />
     );
     expect(screen.getByTestId("reservation-unit--notification__reservation-start")).toHaveTextContent(
@@ -116,7 +116,7 @@ describe("Head", () => {
   });
 
   test("omits optional icon list items when data is absent", () => {
-    render(<ReservationUnitHead reservationUnit={createReservationUnit()} reservationUnitIsReservable />);
+    render(<ReservationUnitHead reservationUnit={createReservationUnit()} isReservationUnitReservable />);
 
     expect(screen.queryByLabelText("reservationUnit:maxPersons")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("prices:reservationUnitPriceLabel")).not.toBeInTheDocument();
@@ -140,7 +140,7 @@ describe("Head", () => {
           maxReservationDuration: 7200,
           priceSummary: createPriceSummary({ canApplyForDiscount: true }),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
         subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
@@ -155,7 +155,7 @@ describe("Head", () => {
     render(
       <ReservationUnitHead
         reservationUnit={createReservationUnit({ priceSummary: createPriceSummary() })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
         subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
@@ -170,7 +170,7 @@ describe("Head", () => {
         reservationUnit={createReservationUnit({
           priceSummary: createPriceSummary({ isFree: true, lowestAmount: "0" }),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
         subventionSuffix={<span>{"Subvention"}</span>}
       />
     );
@@ -192,7 +192,7 @@ describe("Head", () => {
             { id: "at-1", pk: 1, accessType: AccessType.AccessCode, beginDate: formatApiDate(new Date()) ?? "" },
           ],
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByLabelText("reservationUnit:accessType")).toBeInTheDocument();
@@ -215,7 +215,7 @@ describe("Head", () => {
             { id: "at-2", pk: 2, accessType: AccessType.Unrestricted, beginDate: "2024-06-02" },
           ],
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
 
@@ -232,7 +232,7 @@ describe("Head", () => {
         reservationUnit={createReservationUnit({
           priceSummary: createPriceSummary({ materialPriceDescriptionFi: "<p>Extra fee applies</p>" }),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
 
@@ -257,7 +257,7 @@ describe("Head", () => {
             materialPriceDescriptionFi: "<p>Extra fee applies</p>",
           }),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
 
@@ -274,7 +274,7 @@ describe("Head", () => {
             materialPriceDescriptionFi: "<p>Extra fee applies</p>",
           }),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
         subventionSuffix={<span>{"Subvention"}</span>}
       />
     );

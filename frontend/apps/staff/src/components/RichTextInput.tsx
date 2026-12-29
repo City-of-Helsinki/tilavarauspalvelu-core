@@ -51,10 +51,10 @@ const ErrorText = styled.span`
 `;
 
 const EditorContainer = styled.div<{
-  $error?: boolean;
+  $hasError?: boolean;
 }>`
   background: var(--color-white);
-  border: 2px solid ${({ $error }) => ($error ? "var(--color-error)" : "var(--color-black-50)")};
+  border: 2px solid ${({ $hasError }) => ($hasError ? "var(--color-error)" : "var(--color-black-50)")};
   > div {
     font-size: var(--fontsize-body-l);
     font-family: var(--font-regular);
@@ -185,7 +185,7 @@ export function RichTextInput({
         </Label>
         {tooltipText && <Tooltip>{tooltipText}</Tooltip>}
       </Flex>
-      <EditorContainer $error={errorText !== undefined}>
+      <EditorContainer $hasError={errorText !== undefined}>
         <QuillEditor value={removeLineFeeds(value)} defaultValue={removeLineFeeds(value)} onTextChange={onChange} />
       </EditorContainer>
       {errorText ? (

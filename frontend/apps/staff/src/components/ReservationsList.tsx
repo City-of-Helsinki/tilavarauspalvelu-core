@@ -53,12 +53,12 @@ const StyledListItem = styled.li`
   white-space: nowrap;
 `;
 
-const TextWrapper = styled.div<{ $failed: boolean }>`
+const TextWrapper = styled.div<{ $hasFailed: boolean }>`
   display: flex;
   padding: var(--spacing-xs) 0;
   flex-grow: 1;
   gap: 0.5rem 2rem;
-  ${({ $failed }) => ($failed ? "color: var(--color-black-60)" : "")};
+  ${({ $hasFailed }) => ($hasFailed ? "color: var(--color-black-60)" : "")};
 `;
 
 // Dates have different widths. 19ch fits the long dates without too much white space on mobile.
@@ -135,7 +135,7 @@ function StatusElement({ item }: Readonly<{ item: NewReservationListItem }>) {
   const { isError, msg, icon } = status;
 
   return (
-    <ErrorLabel icon={icon} type={isError ? "error" : "neutral"} slim>
+    <ErrorLabel icon={icon} type={isError ? "error" : "neutral"} isSlim>
       {t(msg)}
     </ErrorLabel>
   );
@@ -228,7 +228,7 @@ export function ReservationList(props: Readonly<Props | ExtendedProps>) {
       <StyledList $hasPadding={hasPadding ?? false}>
         {itemList.map((item) => (
           <StyledListItem key={`${item.date.toString()}-${item.startTime}-${item.endTime}`}>
-            <TextWrapper $failed={!!item.error}>
+            <TextWrapper $hasFailed={!!item.error}>
               <DateElement $isRemoved={(item.isRemoved || item.isOverlapping || item.isCancelled) ?? false}>
                 {formatReservationSlot(item)}
               </DateElement>

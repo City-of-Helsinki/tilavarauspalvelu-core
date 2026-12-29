@@ -38,14 +38,14 @@ type ApplicationSectionStatusLabelProps = Readonly<{
   status: ApplicationSectionStatusChoice;
   testId?: string;
   user: UserTypeChoice;
-  slim?: boolean;
+  isSlim?: boolean;
 }>;
 
 export function ApplicationSectionStatusLabel({
   status,
   testId,
   user,
-  slim,
+  isSlim,
 }: ApplicationSectionStatusLabelProps): React.ReactElement {
   const { t } = useTranslation();
 
@@ -55,7 +55,7 @@ export function ApplicationSectionStatusLabel({
       ? t(`application:applicationSectionStatus.${status}`)
       : t(`translation:ApplicationSectionStatusChoice.${status}`);
   return (
-    <StatusLabel type={type} icon={icon} slim={slim} data-testId={testId}>
+    <StatusLabel type={type} icon={icon} isSlim={isSlim} data-testId={testId}>
       {label}
     </StatusLabel>
   );

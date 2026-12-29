@@ -7,11 +7,11 @@ type ShowWhenTargetInvisibleProps = Readonly<{
 }>;
 
 export function ShowWhenTargetInvisible({ target, children }: ShowWhenTargetInvisibleProps): React.ReactElement {
-  const [visible, setVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   const onScroll = () => {
     const element = target?.current;
-    setVisible(!!(element && element.getBoundingClientRect().bottom < 0));
+    setIsVisible(!!(element && element.getBoundingClientRect().bottom < 0));
   };
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function ShowWhenTargetInvisible({ target, children }: ShowWhenTargetInvi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!visible) return <> </>;
+  if (!isVisible) return <> </>;
 
   return <> {children} </>;
 }

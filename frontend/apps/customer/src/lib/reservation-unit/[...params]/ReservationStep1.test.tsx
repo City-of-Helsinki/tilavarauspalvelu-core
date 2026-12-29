@@ -75,15 +75,15 @@ function nthElement(elementList: ReadonlyArray<HTMLElement>, index: number): HTM
 function customRender({
   reservation = buildReservation(),
   mocks = [],
-  requiresPayment = false,
+  isPaymentRequired = false,
 }: {
   reservation?: ReservationT;
   mocks?: ReadonlyArray<MockedResponse>;
-  requiresPayment?: boolean;
+  isPaymentRequired?: boolean;
 } = {}): ReturnType<typeof render> {
   return render(
     <MockedProvider mocks={mocks}>
-      <ReservationStep1 reservation={reservation} options={createOptionsMock()} requiresPayment={requiresPayment} />
+      <ReservationStep1 reservation={reservation} options={createOptionsMock()} isPaymentRequired={isPaymentRequired} />
     </MockedProvider>
   );
 }
@@ -162,7 +162,7 @@ describe("ReservationStep1", () => {
         },
       }),
     ];
-    customRender({ reservation, mocks, requiresPayment: true });
+    customRender({ reservation, mocks, isPaymentRequired: true });
 
     await acceptAllTerms();
     await userEvent.click(screen.getByTestId("reservation__button--continue"));
@@ -204,7 +204,7 @@ describe("ReservationStep1", () => {
   });
 
   it("shows the waiting-for-payment label when payment is required", () => {
-    customRender({ requiresPayment: true });
+    customRender({ isPaymentRequired: true });
     expect(screen.getByTestId("reservation__button--continue")).toHaveTextContent(
       "notification:waitingForPayment.continueButton"
     );

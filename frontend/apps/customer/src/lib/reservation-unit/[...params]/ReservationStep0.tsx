@@ -172,7 +172,7 @@ export function ReservationStep0({
       <Flex>
         <ReservationForm
           reservation={reservation}
-          enableSubvention={canApplyForDiscount}
+          isSubventionEnabled={canApplyForDiscount}
           options={options}
           form={form}
           onSubventionButtonClick={() => setIsDialogOpen(true)}
@@ -253,7 +253,7 @@ const MandatoryFieldsInfoText = styled.p`
 
 type ReservationFormProps<T extends FieldValues> = Readonly<{
   reservation: ReservationStep0Fragment;
-  enableSubvention: boolean;
+  isSubventionEnabled: boolean;
   options: OptionsRecord;
   form: UseFormReturn<T>;
   onSubventionButtonClick: () => void;
@@ -261,7 +261,7 @@ type ReservationFormProps<T extends FieldValues> = Readonly<{
 
 function ReservationForm<T extends FieldValues>({
   reservation,
-  enableSubvention,
+  isSubventionEnabled,
   options,
   onSubventionButtonClick,
   form,
@@ -277,7 +277,7 @@ function ReservationForm<T extends FieldValues>({
         reservationUnit={reservationUnit}
         options={options}
         data={{
-          enableSubvention,
+          isSubventionEnabled,
           termsForDiscount: (
             <Trans
               i18nKey="reservationApplication:label.common.applyingForFreeOfChargeButton"

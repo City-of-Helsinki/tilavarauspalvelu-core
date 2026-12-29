@@ -41,7 +41,7 @@ type WrapTimeSelectorProps = Readonly<{
   /** Defaults to the shown unit's opening hours, as if the section listed only that unit. */
   sectionOpeningHours?: TimeSelectorFormProps["sectionOpeningHours"];
   /** Validates with the page's schema, and adds a "validate" button that runs it. */
-  validate?: boolean;
+  shouldValidate?: boolean;
   /** Overrides the mock's applied reservations per week. */
   appliedReservationsPerWeek?: number;
   /** Defaults to `sectionOpeningHours` for every section. */
@@ -60,7 +60,7 @@ function WrapTimeSelector({
   reservationUnitOpeningHours: reservationUnitOpeningHourList = OPEN_ALL_WEEK,
   sectionOpeningHours: sectionOpeningHourList = reservationUnitOpeningHourList,
   allSectionsOpeningHours: allSectionsOpeningHourList,
-  validate = false,
+  shouldValidate = false,
   appliedReservationsPerWeek,
   onShowSection = vi.fn(),
   application = applicationFilledUpTo({ page: "page1" }),
@@ -76,7 +76,7 @@ function WrapTimeSelector({
   const form = useForm<ApplicationPage2FormValues>({
     mode: "onChange",
     defaultValues,
-    resolver: validate ? zodResolver(ApplicationPage2SchemaRefined(sectionsOpeningHourList)) : undefined,
+    resolver: shouldValidate ? zodResolver(ApplicationPage2SchemaRefined(sectionsOpeningHourList)) : undefined,
   });
 
   const onSubmitHandler = async (data: ApplicationPage2FormValues) => {
@@ -103,7 +103,7 @@ function WrapTimeSelector({
         />
         <button type="submit">{"submit"}</button>
         <ToastContainer />
-        {validate && (
+        {shouldValidate && (
           <>
             <TimesErrorSummary
               allSectionsOpeningHours={sectionsOpeningHourList}
@@ -819,7 +819,7 @@ describe("TimeSelector error summary", () => {
     // The mock's Wednesday 08:00-16:00 fits four reservations of 2 h, not the five applied for.
     const view = customRender({
       application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
-      validate: true,
+      shouldValidate: true,
       appliedReservationsPerWeek: 5,
     });
 
@@ -835,7 +835,7 @@ describe("TimeSelector error summary", () => {
 
   test("is not shown while every section is valid", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), validate: true });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), shouldValidate: true });
     await user.click(view.getByRole("button", { name: "validate" }));
 
     expect(view.queryByTestId("application__page2--error-summary")).not.toBeInTheDocument();
@@ -846,7 +846,7 @@ describe("TimeSelector error summary", () => {
     const onShowSection = vi.fn();
     const view = customRender({
       application: applicationFilledUpTo({ page: "page2", sectionCount: 2 }),
-      validate: true,
+      shouldValidate: true,
       appliedReservationsPerWeek: 5,
       onShowSection,
     });
@@ -873,7 +873,7 @@ describe("TimeSelector error summary", () => {
     // The mock's Wednesday 08:00-16:00 fits four reservations of 2 h.
     const view = customRender({
       application: applicationFilledUpTo({ page: "page2" }),
-      validate: true,
+      shouldValidate: true,
       appliedReservationsPerWeek: 5,
     });
     await user.click(view.getByRole("button", { name: "validate" }));
@@ -887,7 +887,7 @@ describe("TimeSelector error summary", () => {
 
   test("lists the too short times", async () => {
     const user = userEvent.setup();
-    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), validate: true });
+    const view = customRender({ application: applicationFilledUpTo({ page: "page2" }), shouldValidate: true });
     await user.click(within(getGrid(view)).getByLabelText(cellName("open", Weekday.Tuesday, 14 * 60)));
 
     const list = within(await findError(view)).getByRole("list", {
@@ -905,7 +905,7 @@ describe("TimeSelector error summary", () => {
     const mondayOnly = OPEN_ALL_WEEK.filter(({ weekday }) => weekday === Weekday.Monday);
     const view = customRender({
       application: applicationFilledUpTo({ page: "page2" }),
-      validate: true,
+      shouldValidate: true,
       reservationUnitOpeningHours: mondayOnly,
     });
     await user.click(view.getByRole("button", { name: "validate" }));

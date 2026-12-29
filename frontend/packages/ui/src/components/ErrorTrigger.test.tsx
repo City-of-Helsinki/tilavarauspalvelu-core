@@ -60,7 +60,7 @@ describe("triggerServerError", () => {
     mockQuery.current = { throw: "render" };
     const { container } = render(
       <TestErrorBoundary>
-        <ErrorTrigger enabled isErrorPage />
+        <ErrorTrigger isEnabled isErrorPage />
       </TestErrorBoundary>
     );
     expect(container).toBeEmptyDOMElement();
@@ -91,7 +91,7 @@ describe("ErrorTrigger", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <TestErrorBoundary>
-        <ErrorTrigger enabled isErrorPage={false} />
+        <ErrorTrigger isEnabled isErrorPage={false} />
       </TestErrorBoundary>
     );
     expect(await screen.findByText("Test error from ?throw=render")).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe("ErrorTrigger", () => {
     mockQuery.current = { throw: "render" };
     const { container } = render(
       <TestErrorBoundary>
-        <ErrorTrigger enabled isErrorPage />
+        <ErrorTrigger isEnabled isErrorPage />
       </TestErrorBoundary>
     );
     expect(container).toBeEmptyDOMElement();
@@ -111,7 +111,7 @@ describe("ErrorTrigger", () => {
     mockQuery.current = { throw: "render" };
     const { container } = render(
       <TestErrorBoundary>
-        <ErrorTrigger enabled={false} isErrorPage={false} />
+        <ErrorTrigger isEnabled={false} isErrorPage={false} />
       </TestErrorBoundary>
     );
     expect(container).toBeEmptyDOMElement();

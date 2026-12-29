@@ -47,11 +47,11 @@ function createPriceMock({
 
 function QuickReservationWrapper({
   focusSlot,
-  showSubmit = true,
+  shouldShowSubmit = true,
   slotStart = SLOT_START,
 }: Readonly<{
   focusSlot?: { isReservable: boolean };
-  showSubmit?: boolean;
+  shouldShowSubmit?: boolean;
   slotStart?: Date;
 }>) {
   const form = useForm<PendingReservationFormType>({
@@ -74,7 +74,7 @@ function QuickReservationWrapper({
       reservationForm={form}
       durationOptions={[{ label: "60 min", value: 60 }]}
       startingTimeOptions={
-        showSubmit
+        shouldShowSubmit
           ? [
               { label: "09:00", value: "09:00" },
               { label: "10:00", value: "10:00" },
@@ -91,16 +91,16 @@ function QuickReservationWrapper({
 
 function customRender({
   focusSlot,
-  showSubmit,
+  shouldShowSubmit,
   mocks = [createPriceMock()],
 }: {
   focusSlot?: { isReservable: boolean };
-  showSubmit?: boolean;
+  shouldShowSubmit?: boolean;
   mocks?: ReadonlyArray<MockedResponse>;
 }): ReturnType<typeof render> {
   return render(
     <MockedProvider mocks={mocks}>
-      <QuickReservationWrapper focusSlot={focusSlot} showSubmit={showSubmit} />
+      <QuickReservationWrapper focusSlot={focusSlot} shouldShowSubmit={shouldShowSubmit} />
     </MockedProvider>
   );
 }
@@ -130,7 +130,7 @@ describe("QuickReservation", () => {
   });
 
   test("hides the submit button but keeps its place when slot is not reservable", () => {
-    customRender({ focusSlot: { isReservable: false }, showSubmit: false });
+    customRender({ focusSlot: { isReservable: false }, shouldShowSubmit: false });
 
     expect(screen.queryByRole("button", { name: "Submit" })).not.toBeInTheDocument();
     expect(screen.getByText("Submit")).not.toBeVisible();
@@ -141,7 +141,7 @@ describe("QuickReservation", () => {
     expect(screen.getByText(/reservationCalendar:quickReservation.noTimes/)).not.toBeVisible();
     unmount();
 
-    customRender({ focusSlot: { isReservable: false }, showSubmit: false });
+    customRender({ focusSlot: { isReservable: false }, shouldShowSubmit: false });
     expect(screen.getByText(/reservationCalendar:quickReservation.noTimes/)).toBeVisible();
   });
 

@@ -5,11 +5,11 @@ import type { UserPermissionChoice } from "@gql/gql-types";
 export function useCheckPermission({
   units: unitList,
   permission,
-  requireAll = false,
+  isAllRequired = false,
 }: Readonly<{
   units: number[];
   permission: UserPermissionChoice;
-  requireAll?: boolean;
+  isAllRequired?: boolean;
 }>) {
   const {
     data: permissionsData,
@@ -19,7 +19,7 @@ export function useCheckPermission({
     variables: {
       permission,
       units: unitList,
-      requireAll,
+      requireAll: isAllRequired,
     },
   });
 

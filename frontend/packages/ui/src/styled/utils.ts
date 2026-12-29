@@ -16,7 +16,7 @@ export const HR = styled.hr<{
 
 export type AutoGridProps = {
   $minWidth?: string;
-  $alignCenter?: boolean;
+  $isCenterAligned?: boolean;
   $gap?: SpacingSize;
 };
 
@@ -26,7 +26,7 @@ export const AutoGrid = styled.div<AutoGridProps>`
     auto-fill,
     minmax(${({ $minWidth }) => ($minWidth && $minWidth?.length > 0 ? $minWidth : "16rem")}, 1fr)
   );
-  align-items: ${({ $alignCenter }) => ($alignCenter ? "center" : "baseline")};
+  align-items: ${({ $isCenterAligned }) => ($isCenterAligned ? "center" : "baseline")};
   gap: ${({ $gap }) => ($gap ? `var(--spacing-${$gap})` : "var(--spacing-m)")} var(--spacing-m);
 
   & > :not(img):not(hr):empty {
@@ -48,7 +48,7 @@ export type SpacingSize = "none" | "3-xs" | "2-xs" | "xs" | "s" | "m" | "l" | "x
 
 export const Flex = styled.div<{
   $direction?: "row" | "column" | "row-reverse" | "column-reverse";
-  $grow?: boolean;
+  $canGrow?: boolean;
   $gap?: SpacingSize;
   $marginTop?: SpacingSize;
   $marginBottom?: SpacingSize;
@@ -61,7 +61,7 @@ export const Flex = styled.div<{
   flex-wrap: ${({ $wrap }) => $wrap ?? "nowrap"};
   gap: ${({ $gap }) => ($gap != null ? `var(--spacing-${$gap})` : "var(--spacing-m)")};
   flex-direction: ${({ $direction }) => $direction ?? "column"};
-  flex-grow: ${({ $grow }) => ($grow ? "1" : undefined)};
+  flex-grow: ${({ $canGrow }) => ($canGrow ? "1" : undefined)};
   justify-content: ${({ $justifyContent }) => $justifyContent ?? "initial"};
   align-items: ${({ $alignItems }) => $alignItems ?? "initial"};
   margin-top: ${({ $marginTop }) => ($marginTop ? `var(--spacing-${$marginTop})` : "0")};

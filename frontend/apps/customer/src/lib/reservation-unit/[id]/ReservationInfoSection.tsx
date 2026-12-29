@@ -30,7 +30,7 @@ export const RESERVATION_INFO_CONTAINER_FRAGMENT = gql`
 type NodeT = ReservationInfoSectionFragment;
 type ReservationInfoSectionProps = Readonly<{
   reservationUnit: NodeT;
-  reservationUnitIsReservable: boolean;
+  isReservationUnitReservable: boolean;
 }>;
 
 type RervationStatus = "willOpen" | "isOpen" | "hasClosed";
@@ -55,11 +55,11 @@ function getStatus(reservationUnit: Pick<NodeT, "reservationBeginsAt" | "reserva
 
 export function ReservationInfoSection({
   reservationUnit,
-  reservationUnitIsReservable,
+  isReservationUnitReservable,
 }: ReservationInfoSectionProps): React.ReactElement | null {
   const { t } = useTranslation();
 
-  if (!reservationUnitIsReservable) {
+  if (!isReservationUnitReservable) {
     return null;
   }
 

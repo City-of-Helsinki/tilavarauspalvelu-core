@@ -57,7 +57,7 @@ type BirthDateProps = Readonly<
 /// Shows or hides the birth date of the user.
 /// It queries through the reservation or the application, because most users have no permission to query users.
 export function BirthDate(props: BirthDateProps): React.ReactElement {
-  const [visible, setVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   const reservationPk = "reservationPk" in props ? props.reservationPk : null;
   const applicationPk = "applicationPk" in props ? props.applicationPk : null;
@@ -71,7 +71,7 @@ export function BirthDate(props: BirthDateProps): React.ReactElement {
       id: createNodeId("ReservationNode", reservationPk ?? 0),
     },
     fetchPolicy: "no-cache",
-    skip: !reservationPk || !visible,
+    skip: !reservationPk || !isVisible,
   });
 
   const {
@@ -83,7 +83,7 @@ export function BirthDate(props: BirthDateProps): React.ReactElement {
       id: createNodeId("ApplicationNode", applicationPk ?? 0),
     },
     fetchPolicy: "no-cache",
-    skip: !applicationPk || !visible,
+    skip: !applicationPk || !isVisible,
   });
 
   const { t } = useTranslation();
@@ -106,9 +106,13 @@ export function BirthDate(props: BirthDateProps): React.ReactElement {
         <span>{t("common:error")}</span>
       ) : (
         <>
-          {visible ? <span>{dateOfBirth ? formatDate(parseApiDate(dateOfBirth)) : "-"}</span> : <span>XX.XX.XXXX</span>}
-          <Button type="button" onClick={() => setVisible(!visible)}>
-            {visible ? hideLabel : showLabel}
+          {isVisible ? (
+            <span>{dateOfBirth ? formatDate(parseApiDate(dateOfBirth)) : "-"}</span>
+          ) : (
+            <span>XX.XX.XXXX</span>
+          )}
+          <Button type="button" onClick={() => setIsVisible(!isVisible)}>
+            {isVisible ? hideLabel : showLabel}
           </Button>
         </>
       )}

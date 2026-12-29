@@ -30,7 +30,7 @@ type ControlledCheckboxProps<T extends FieldValues> = Readonly<
     tooltip?: string;
     required?: boolean;
     defaultValue?: PathValue<T, Path<T>>;
-    inverted?: boolean;
+    isInverted?: boolean;
     error?: string;
     style?: React.CSSProperties;
     className?: string;
@@ -44,7 +44,7 @@ export function ControlledCheckbox<T extends FieldValues>({
   required,
   defaultValue,
   label,
-  inverted,
+  isInverted,
   error,
   tooltip,
   ...props
@@ -54,7 +54,7 @@ export function ControlledCheckbox<T extends FieldValues>({
   } = useController({ control, name, defaultValue, rules: { required } });
 
   const handleChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(inverted ? !evt.target.checked : evt.target.checked);
+    onChange(isInverted ? !evt.target.checked : evt.target.checked);
   };
 
   return (
@@ -62,7 +62,7 @@ export function ControlledCheckbox<T extends FieldValues>({
       {...props}
       id={id ?? name}
       onChange={handleChange}
-      checked={inverted ? !value : value}
+      checked={isInverted ? !value : value}
       defaultChecked={typeof defaultValue === "boolean" ? defaultValue : undefined}
       label={label}
       errorText={filterEmpty(error) ?? undefined}

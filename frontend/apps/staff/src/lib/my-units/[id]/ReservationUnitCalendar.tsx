@@ -189,7 +189,7 @@ export function ReservationUnitCalendar({
             window.open(getReservationUrl(e.event?.pk, { includePrefix: true }), "_blank");
           }
         }}
-        underlineEvents
+        shouldUnderlineEvents
       />
       <LegendsWrapper>
         {legend

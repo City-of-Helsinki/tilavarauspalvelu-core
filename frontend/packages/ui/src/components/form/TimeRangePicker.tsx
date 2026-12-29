@@ -99,7 +99,7 @@ export function TimeRangePicker<T extends FieldValues>({
         placeholder={placeholders?.begin}
         options={populatedTimeOptionList}
         required={required?.begin}
-        clearable={clearable?.begin}
+        isClearable={clearable?.begin}
         data-testid="search-form__filter--fields--timeBegin"
       />
       <ControlledSelect
@@ -109,7 +109,7 @@ export function TimeRangePicker<T extends FieldValues>({
         placeholder={placeholders?.end}
         options={populatedTimeOptionList}
         required={required?.end}
-        clearable={clearable?.end}
+        isClearable={clearable?.end}
         data-testid="search-form__filter--fields--timeEnd"
       />
       {endTimeIsBeforeStartTime && (

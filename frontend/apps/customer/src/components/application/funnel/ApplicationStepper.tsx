@@ -28,17 +28,17 @@ function calculateAvailableStep(
   if (isSent(application?.status)) {
     return StepState.completed;
   }
-  const isValid = validateApplication(application, { offeredPriceOptionPkList });
-  if (isValid.valid) {
+  const validationResult = validateApplication(application, { offeredPriceOptionPkList });
+  if (validationResult.valid) {
     // Last step depends only on the application being Sent (any saves will set it back to Draft)
     if (step === PAGES_WITH_STEPPER.length - 1) {
       return StepState.available;
     }
     return StepState.completed;
   }
-  if (step === isValid.page - 1) {
+  if (step === validationResult.page - 1) {
     return StepState.available;
-  } else if (step < isValid.page - 1) {
+  } else if (step < validationResult.page - 1) {
     return StepState.completed;
   }
   return StepState.disabled;

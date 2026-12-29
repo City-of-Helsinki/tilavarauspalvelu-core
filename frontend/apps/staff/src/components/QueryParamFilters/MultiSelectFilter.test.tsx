@@ -126,7 +126,7 @@ describe("MultiSelectFilter", () => {
     mockUseSearchParams.mockReturnValue(mockSearchParams);
     mockUseSetSearchParams.mockReturnValue(vi.fn());
 
-    render(<MultiSelectFilter name="status" options={[{ label: "Active", value: "active" }]} enableSearch />);
+    render(<MultiSelectFilter name="status" options={[{ label: "Active", value: "active" }]} isSearchEnabled />);
 
     expect(screen.getByRole("button")).toBeInTheDocument();
   });

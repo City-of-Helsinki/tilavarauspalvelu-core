@@ -75,8 +75,8 @@ function ReservationSeriesFormWrapper({
   return (
     <>
       <AutoGrid>
-        <Element $start>
-          <SelectFilter name="reservationUnit" sort options={reservationUnitOptionList} />
+        <Element $isAtStart>
+          <SelectFilter name="reservationUnit" shouldSort options={reservationUnitOptionList} />
         </Element>
       </AutoGrid>
       <ReservationSeriesForm reservationUnit={reservationUnit} unitPk={unitPk} />
@@ -240,7 +240,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <AutoGrid $gap="xl">
-          <Element $start>
+          <Element $isAtStart>
             <ControlledDateInput
               name="startingDate"
               control={form.control}
@@ -275,7 +275,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
             />
           </Element>
 
-          <Element $start>
+          <Element $isAtStart>
             <ControlledTimeInput
               name="startTime"
               control={form.control}
@@ -296,7 +296,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
             />
           </Element>
 
-          <Element $start>
+          <Element $isAtStart>
             <Controller
               name="repeatOnDays"
               control={control}
@@ -313,7 +313,7 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
           </Element>
 
           {reservationUnit?.pk != null && (
-            <Element $wide id="create-recurring__reservations-list">
+            <Element $isWide id="create-recurring__reservations-list">
               <Strong>
                 {t(`${TRANS_PREFIX}.reservationsList`, {
                   count: newReservationsToMake.length,

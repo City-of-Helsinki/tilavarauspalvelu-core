@@ -48,14 +48,14 @@ type CustomTableProps = Readonly<
   Omit<TableProps, "onSort"> & {
     setSort?: (column: string) => void;
     isLoading?: boolean;
-    enableFrontendSorting?: boolean;
+    isFrontendSortingEnabled?: boolean;
   }
 >;
 
 export function CustomTable({
   isLoading,
   setSort,
-  enableFrontendSorting,
+  isFrontendSortingEnabled,
   ...props
 }: CustomTableProps): React.ReactElement {
   const [keyOverride, setKeyOverride] = useState<number>(0);
@@ -73,7 +73,7 @@ export function CustomTable({
         key={`custom-table-${keyOverride}`}
         {...props}
         variant="light"
-        onSort={!enableFrontendSorting ? onSort : undefined}
+        onSort={!isFrontendSortingEnabled ? onSort : undefined}
         // A backend sort changes the key to remount the table, otherwise the header does not update.
         // A remount on other data changes causes bugs such as automatic scrolling.
         $tableBackground={isLoading ? "var(--color-black-10)" : "transparent"}

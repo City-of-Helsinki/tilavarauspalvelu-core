@@ -311,7 +311,7 @@ export function SeasonalSection({
   };
 
   return (
-    <Accordion forceOpen={errors.seasons != null} heading={t("reservationUnitEditor:seasonalTimesTitle")}>
+    <Accordion isForcedOpen={errors.seasons != null} heading={t("reservationUnitEditor:seasonalTimesTitle")}>
       <SeasonalInnerWrapper>
         <p>{t("reservationUnitEditor:seasonalTimesDescription")}</p>
 

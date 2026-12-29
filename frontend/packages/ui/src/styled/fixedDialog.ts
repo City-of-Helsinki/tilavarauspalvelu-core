@@ -2,7 +2,7 @@ import { css } from "styled-components";
 
 export type FixedDialogProps = {
   $maxWidth?: "m" | "l" | "xl";
-  $fixedHeight?: boolean;
+  $hasFixedHeight?: boolean;
 };
 
 /// Export only the CSS. Exporting styled(Dialog) from common breaks Dialog.Title, the close button and the focus.
@@ -15,6 +15,6 @@ export const fixedDialogCss = css<FixedDialogProps>`
   }
   & > div:nth-child(2) {
     /* don't layout shift when the modal content changes */
-    height: ${(props) => (props.$fixedHeight ? "min(80vh, 1024px)" : "auto")};
+    height: ${(props) => (props.$hasFixedHeight ? "min(80vh, 1024px)" : "auto")};
   }
 `;

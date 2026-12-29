@@ -24,9 +24,9 @@ export function ReservationUnitCalendarView({
         <SelectFilter
           name="reservationUnit"
           style={{ zIndex: "var(--tilavaraus-admin-stack-select-over-calendar)" }}
-          clearable={false}
+          isClearable={false}
           options={reservationUnitOptionList}
-          enableSearch
+          isSearchEnabled
         />
       </AutoGrid>
       <Flex $justifyContent="center" $direction="row">

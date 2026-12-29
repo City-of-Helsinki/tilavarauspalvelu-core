@@ -172,7 +172,7 @@ function ApplicationSectionInner({
             options={sportsFormOptions.participantGenders}
             name={`applicationSections.${index}.participantGender`}
             label={t("application:Page1.participantGender")}
-            clearable
+            isClearable
           />
         )}
       </AutoGrid>
@@ -186,7 +186,7 @@ function ApplicationSectionInner({
               name={`applicationSections.${index}.sport`}
               label={t("application:Page1.sport")}
               required
-              enableSearch
+              isSearchEnabled
               error={getTranslatedError("sport")}
             />
             {isOtherSport && (

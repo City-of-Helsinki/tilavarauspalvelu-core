@@ -172,7 +172,7 @@ function getFilteredMenu({
   return menuItemList;
 }
 
-function checkActive(
+function isActivePath(
   pathname: string | undefined,
   routeList: string[],
   { exact = false, exclude }: Readonly<{ exact?: boolean | undefined; exclude?: string[] }> = {}
@@ -189,13 +189,13 @@ function checkActive(
 function NavigationLink({
   title,
   routes: routeList,
-  exact,
+  isExactMatch,
   exclude,
   count,
 }: Readonly<{
   title: string;
   routes: string[];
-  exact?: boolean;
+  isExactMatch?: boolean;
   exclude?: string[];
   count?: number;
 }>) {
@@ -221,7 +221,7 @@ function NavigationLink({
 
   const routesWithPrefix = routeList.map((route) => `${PUBLIC_URL}${route}`);
   const excludesWithPrefix = exclude?.map((route) => `${PUBLIC_URL}${route}`);
-  const isActive = checkActive(pathname, routesWithPrefix, { exact, exclude: excludesWithPrefix });
+  const isActive = isActivePath(pathname, routesWithPrefix, { exact: isExactMatch, exclude: excludesWithPrefix });
 
   // Use Header.Link here. HDS wraps each menu child in an <li>.
   // Header.ActionBarSubItem renders its own <li>, which causes a hydration error.
@@ -325,7 +325,7 @@ export function Navigation() {
                 key={item.routes && item.routes[0]}
                 title={item.title}
                 routes={item.routes ?? []}
-                exact={item.exact}
+                isExactMatch={item.exact}
                 exclude={item.excludeRoutes}
                 count={handlingCount}
               />

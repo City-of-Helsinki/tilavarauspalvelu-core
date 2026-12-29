@@ -17,7 +17,7 @@ const defaultProps = {
   ],
   acceptLabel:
     "Esse mollit reprehenderit officia cillum. Sit voluptate aliquip veniam sit labore sit proident proident velit dolore dolor velit. Minim in et esse sint esse minim est qui dolore.",
-  accepted: false,
+  isAccepted: false,
   setAccepted: vi.fn(),
 };
 
@@ -82,15 +82,15 @@ describe("TermsBox", () => {
     expect(checkbox).not.toBeInTheDocument();
   });
 
-  test.for([[true], [false]] as const)("should toggle acceptance callback", async ([accepted]) => {
+  test.for([[true], [false]] as const)("should toggle acceptance callback", async ([isAccepted]) => {
     const user = userEvent.setup();
     const setAccepted = vi.fn();
-    const view = renderComponent({ ...defaultProps, setAccepted, accepted });
+    const view = renderComponent({ ...defaultProps, setAccepted, isAccepted });
     const checkbox = view.getByRole("checkbox", {
       name: defaultProps.acceptLabel,
     });
     expect(checkbox).toBeInTheDocument();
     await user.click(checkbox);
-    expect(setAccepted).toHaveBeenCalledExactlyOnceWith(!accepted);
+    expect(setAccepted).toHaveBeenCalledExactlyOnceWith(!isAccepted);
   });
 });

@@ -88,7 +88,7 @@ afterEach(() => {
 describe("Modal render", () => {
   test("sanity", async () => {
     const view = customRender();
-    await isReady(view);
+    await waitUntilReady(view);
 
     const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
     expect(cardList).toHaveLength(10);
@@ -99,7 +99,7 @@ describe("Modal render", () => {
 
   test("should render buttons to all cards", async () => {
     const view = customRender();
-    await isReady(view);
+    await waitUntilReady(view);
     const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
     expect(cardList).toHaveLength(10);
     for (const card of cardList) {
@@ -113,7 +113,7 @@ describe("Modal render", () => {
 
   test("should have an external link in all cards", async () => {
     const view = customRender();
-    await isReady(view);
+    await waitUntilReady(view);
     const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
     expect(cardList).toHaveLength(10);
     for (const card of cardList) {
@@ -128,7 +128,7 @@ describe("Modal render", () => {
   test("should render remove button for all", async () => {
     const currentReservationUnitList = Array.from({ length: 10 }, (_, i) => i + 1).map((i) => ({ pk: i }));
     const view = customRender({ currentReservationUnits: currentReservationUnitList });
-    await isReady(view);
+    await waitUntilReady(view);
     const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
     expect(cardList).toHaveLength(10);
     for (const card of cardList) {
@@ -144,7 +144,7 @@ describe("Modal render", () => {
 describe("Modal search", () => {
   test("should show an error if query fails", async () => {
     const view = customRender({ isSearchError: true });
-    await isReady(view);
+    await waitUntilReady(view);
     expect(view.getByText("errors:search")).toBeInTheDocument();
   });
 });
@@ -153,7 +153,7 @@ describe("modal card actions", () => {
   test.for(Array.from({ length: 10 }).map((_, i) => i))("should add correct %s reservation units", async (index) => {
     const addCallback = vi.fn();
     const view = customRender({ handleAdd: addCallback });
-    await isReady(view);
+    await waitUntilReady(view);
     const user = userEvent.setup();
 
     const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
@@ -197,7 +197,7 @@ describe("modal card actions", () => {
         .map((_, i) => i + 1)
         .map((pk) => ({ pk })),
     });
-    await isReady(view);
+    await waitUntilReady(view);
     const user = userEvent.setup();
 
     const cardList = view.getAllByTestId("ModalContent__reservationUnitCard");
@@ -228,7 +228,7 @@ describe("modal card actions", () => {
 
 // Client side query will return loading on first render
 // submit button in this case works as a proxy for the query loading state
-async function isReady(view: ReturnType<typeof customRender>): Promise<HTMLElement> {
+async function waitUntilReady(view: ReturnType<typeof customRender>): Promise<HTMLElement> {
   const submitButton = view.getByRole("button", {
     name: "searchForm:searchButton",
   });

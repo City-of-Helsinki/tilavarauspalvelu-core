@@ -283,7 +283,7 @@ export function BottomButtonsStripe({
       </WhiteButton>
 
       <ButtonLikeLink
-        external
+        isExternal
         target="_blank"
         rel="noopener noreferrer"
         className="preview-link"

@@ -56,7 +56,7 @@ export function ReservationUnitMoreDetails({
 
   return (
     <>
-      <ReservationInfoSection reservationUnit={reservationUnit} reservationUnitIsReservable={isReservable} />
+      <ReservationInfoSection reservationUnit={reservationUnit} isReservationUnitReservable={isReservable} />
       <NoticeWhenReservingSection reservationUnit={reservationUnit} />
       {showApplicationRoundTimeSlots && (
         <Accordion headingLevel={2} heading={t("reservationUnit:recurringHeading")} closeButton={false}>

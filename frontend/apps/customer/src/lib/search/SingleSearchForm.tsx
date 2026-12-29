@@ -74,7 +74,7 @@ type SingleSearchFormProps = Readonly<{
 }>;
 
 // The option value can be a number or a string.
-const compareFunction = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
+const isValueEqual = (a: { value: unknown }, b: string) => a != null && String(a.value) === b;
 
 export function SingleSearchForm({
   options: {
@@ -127,17 +127,17 @@ export function SingleSearchForm({
   const translateTag = (key: string, value: string): string | undefined => {
     switch (key) {
       case "units":
-        return unitList.find((n) => compareFunction(n, value))?.label;
+        return unitList.find((n) => isValueEqual(n, value))?.label;
       case "reservationUnitTypes":
-        return reservationUnitTypeList.find((n) => compareFunction(n, value))?.label;
+        return reservationUnitTypeList.find((n) => isValueEqual(n, value))?.label;
       case "intendedUses":
-        return intendedUseList.find((n) => compareFunction(n, value))?.label;
+        return intendedUseList.find((n) => isValueEqual(n, value))?.label;
       case "equipments":
-        return equipmentList.find((n) => compareFunction(n, value))?.label;
+        return equipmentList.find((n) => isValueEqual(n, value))?.label;
       case "duration":
-        return durationOptionList.find((n) => compareFunction(n, value))?.label;
+        return durationOptionList.find((n) => isValueEqual(n, value))?.label;
       case "accessTypes":
-        return accessTypeOptionList.find((n) => compareFunction(n, value))?.label;
+        return accessTypeOptionList.find((n) => isValueEqual(n, value))?.label;
       case "startDate":
       case "endDate":
       case "timeBegin":
@@ -172,7 +172,7 @@ export function SingleSearchForm({
         showLessLabel={t("searchForm:showLessFilters")}
         maximumNumber={3}
         data-testid="search-form__filters--optional"
-        initiallyOpen={showOptionalFilters}
+        isInitiallyOpen={showOptionalFilters}
         extraShowMoreContent={
           <Controller
             name="showOnlyReservable"
@@ -205,9 +205,9 @@ export function SingleSearchForm({
           label={t("searchForm:labels.reservationUnitTypes")}
           control={control}
           options={reservationUnitTypeList}
-          multiselect
-          clearable
-          enableSearch
+          isMultiselect
+          isClearable
+          isSearchEnabled
         />
         <SingleLabelInputGroup label={t("common:dateLabel")}>
           <DateRangePicker
@@ -256,16 +256,16 @@ export function SingleSearchForm({
           label={t("searchForm:labels.duration", { duration: "" })}
           control={control}
           options={durationOptionList}
-          clearable
+          isClearable
         />
         <ControlledSelect
           name="units"
           label={t("searchForm:labels.units")}
           control={control}
           options={unitList}
-          multiselect
-          clearable
-          enableSearch
+          isMultiselect
+          isClearable
+          isSearchEnabled
         />
 
         <ControlledNumberInput
@@ -283,18 +283,18 @@ export function SingleSearchForm({
           label={t("searchForm:labels.intendedUses")}
           options={intendedUseList}
           control={control}
-          multiselect
-          clearable
-          enableSearch
+          isMultiselect
+          isClearable
+          isSearchEnabled
         />
         <ControlledSelect
           name="equipments"
           label={t("searchForm:labels.equipments")}
           control={control}
           options={equipmentList}
-          multiselect
-          clearable
-          enableSearch
+          isMultiselect
+          isClearable
+          isSearchEnabled
         />
 
         <ControlledSelect
@@ -302,8 +302,8 @@ export function SingleSearchForm({
           label={t("searchForm:labels.accessTypes")}
           control={control}
           options={accessTypeOptionList}
-          multiselect
-          clearable
+          isMultiselect
+          isClearable
         />
       </ShowAllContainer>
       <SearchButtonContainer>

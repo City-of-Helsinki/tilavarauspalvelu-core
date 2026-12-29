@@ -49,9 +49,9 @@ const ErrorText = styled.div`
   }
 `;
 
-const Label = styled.p<{ $bold?: boolean }>`
+const Label = styled.p<{ $isBold?: boolean }>`
   font-family: var(--fontsize-body-m);
-  font-weight: ${({ $bold }) => ($bold ? "700" : "500")};
+  font-weight: ${({ $isBold }) => ($isBold ? "700" : "500")};
 `;
 
 const WarningIcon = () => (
