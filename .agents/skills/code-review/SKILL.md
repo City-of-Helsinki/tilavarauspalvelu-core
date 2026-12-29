@@ -25,6 +25,7 @@ If nothing matches, stop and ask the user what to review.
 Split the changed files by area. Do each step that has files.
 
 - **All files.** Look for correctness bugs. See `Correctness`.
+  Then look for missing deploy steps. See `Deploy steps`.
 - **`backend/`.** Invoke the `backend-review` skill with the same target.
   It also invokes `backend-orm-review`. For a pull request, give it the `merge_base` and `head_ref`
   from `github-pr-fetch`. Do not write throwaway tests for a pull request,
@@ -47,8 +48,24 @@ Correctness matters more than performance in this project. Look hardest at these
 - Dates and times. The service uses Helsinki time. See `.agents/docs/backend-datetime.md` for the backend.
 - The GraphQL schema `tilavaraus.graphql` and the frontend queries must match.
 
+When the change makes a value editable or changes a rule, follow it outside the diff:
+
+- Find every place that reads the value or depends on the rule. Check that each one is still correct for existing data,
+  such as reservations that are already sold.
+- Find every other way to make the same change, such as another mutation, the Django admin or a background task.
+  Check that each one follows the same rule.
+
 Flag only real problems. For each bug, give the input or state that causes it and the wrong result.
 Do not repeat a problem that a review comment on the pull request already found.
+
+## Deploy steps
+
+Check if production needs something for the change to work after the deploy.
+Examples are new data, a new setting or environment variable, a manual step, or a fixed order of steps.
+Test data does not reach production, so a new flag or table can be empty there.
+
+The pull request description must name each such step. Report each missing step as a finding.
+If there is no pull request yet, report the steps that its description must name.
 
 ## 3. Report
 

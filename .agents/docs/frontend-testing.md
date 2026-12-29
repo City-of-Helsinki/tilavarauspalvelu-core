@@ -7,6 +7,8 @@ The test scripts set `TZ=Europe/Helsinki`. Run tests through them, so dates matc
 
 ## General rules
 
+Follow `Tests for a change` in the [shared code style](./code-style.md).
+
 Tests verify behavior through public interfaces, not implementation details. A good test survives when the code
 underneath changes and breaks when the user behavior changes.
 

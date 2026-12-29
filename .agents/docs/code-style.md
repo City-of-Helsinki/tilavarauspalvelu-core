@@ -27,5 +27,16 @@ These rules are strict. They cover every comment you write, including comments i
 - Keep a comment to one or two plain sentences. If it needs a paragraph, change the code instead.
 - State a thing once. Two copies of one note drift apart, and then one of them is a lie.
 - A comment that implies something the code no longer does is worse than no comment at all.
+- Compare each new comment and docstring with the code. It must be correct for every case, not only the usual one.
+  Name the scope of a limit, such as "one active component per price option" and not "one active component".
+- When you change code, also correct the comments and docstrings that describe it.
 
 Before you call the work done, read every comment you added again and delete the ones these rules do not allow.
+
+## Tests for a change
+
+A test for a change must fail without the change. Undo the change for a moment and run the test to check this.
+Use input that gives a different result with and without the change.
+For example, a test for escaping needs input that is unsafe without the escaping.
+
+Test each field that the change adds or edits, and each side of each new branch.
