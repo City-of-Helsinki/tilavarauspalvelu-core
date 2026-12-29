@@ -41,7 +41,7 @@ end of the file.
 The section comment and the test name carry the description.
 Rename the test if it does not say what it checks.
 Do not add comments inside a test body, unless the code is complex enough to need one.
-The comment rules in [backend code style](./backend-code-style.md) apply to tests too.
+The comment rules in the [shared code style](./code-style.md) apply to tests too.
 
 Before adding a test, check whether an existing test already covers the
 same behavior. Remove or merge true duplicates.

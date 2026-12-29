@@ -13,6 +13,7 @@ If nothing matches, stop and ask the user what they want to review.
 
 Code should follow the conventions as described in these docs:
 
+- `.agents/docs/code-style.md`
 - `.agents/docs/backend-code-style.md`
 - `.agents/docs/backend-architecture.md`
 - `.agents/docs/backend-testing.md`
