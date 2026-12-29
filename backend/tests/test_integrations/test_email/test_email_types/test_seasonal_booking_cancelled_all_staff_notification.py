@@ -258,7 +258,7 @@ def test_seasonal_booking_cancelled_all_staff_notification__send_email(
 ) -> None:
     settings.SEND_EMAILS = True
     application = ApplicationFactory.create_in_status_results_sent(user__email="user@email.com")
-    application_section = application.application_sections.first()
+    application_section = application.application_sections.get()
 
     reservation_unit_1 = ReservationUnitFactory.create()
     reservation_unit_2 = ReservationUnitFactory.create()

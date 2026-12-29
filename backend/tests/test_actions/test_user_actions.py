@@ -171,7 +171,7 @@ def test_user_actions__update_unit_roles_from_ad_groups__add_new_role() -> None:
 
     assert len(unit_roles) == 1
     assert unit_roles[0].role == UserRoleChoice.HANDLER
-    assert unit_roles[0].units.first() == unit
+    assert unit_roles[0].units.get() == unit
 
 
 def test_user_actions__update_unit_roles_from_ad_groups__remove_old_role() -> None:
@@ -199,7 +199,7 @@ def test_user_actions__update_unit_roles_from_ad_groups__add_new_and_remove_old_
     unit_roles = list(user.unit_roles.all())
     assert len(unit_roles) == 1
     assert unit_roles[0].role == UserRoleChoice.HANDLER
-    assert unit_roles[0].units.first() == unit_1
+    assert unit_roles[0].units.get() == unit_1
 
 
 def test_user_actions__update_unit_roles_from_ad_groups__add_new_unit() -> None:
@@ -247,11 +247,11 @@ def test_user_actions__update_unit_roles_from_ad_groups__dont_remove_role_if_not
 
     role = UnitRoleFactory.create(user=user, role=UserRoleChoice.HANDLER, units=[unit])
 
-    assert user.unit_roles.first() == role
+    assert user.unit_roles.get() == role
 
     user.actions.update_unit_roles_from_ad_groups()
 
-    assert user.unit_roles.first() == role
+    assert user.unit_roles.get() == role
 
 
 def test_user_actions__update_unit_roles_from_ad_groups__roles_remain_as_is() -> None:

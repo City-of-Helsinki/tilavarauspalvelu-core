@@ -257,8 +257,7 @@ def test_reservation__query__reservee_date_of_birth_is_show_but_logged__general_
         },
     }
 
-    view_log: PersonalInfoViewLog | None = PersonalInfoViewLog.objects.first()
-    assert view_log is not None
+    view_log = PersonalInfoViewLog.objects.get()
     assert view_log.user == reservation.user
     assert view_log.viewer_user == admin
     assert view_log.viewer_username == admin.username
@@ -285,8 +284,7 @@ def test_reservation__query__reservee_date_of_birth_is_show_but_logged__unit_adm
         },
     }
 
-    view_log: PersonalInfoViewLog | None = PersonalInfoViewLog.objects.first()
-    assert view_log is not None
+    view_log = PersonalInfoViewLog.objects.get()
     assert view_log.user == reservation.user
     assert view_log.viewer_user == admin
     assert view_log.viewer_username == admin.username
@@ -316,8 +314,7 @@ def test_reservation__query__reservee_date_of_birth_is_show_but_logged__unit_gro
         },
     }
 
-    view_log: PersonalInfoViewLog | None = PersonalInfoViewLog.objects.first()
-    assert view_log is not None
+    view_log = PersonalInfoViewLog.objects.get()
     assert view_log.user == reservation.user
     assert view_log.viewer_user == admin
     assert view_log.viewer_username == admin.username

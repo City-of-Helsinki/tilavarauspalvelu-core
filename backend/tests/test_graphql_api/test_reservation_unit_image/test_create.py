@@ -37,8 +37,7 @@ def test_reservation_unit_image__create(graphql: GraphQLClient, mock_png: File) 
 
     assert response.has_errors is False
 
-    reservation_unit_image: ReservationUnitImage | None = reservation_unit.images.first()
-    assert reservation_unit_image is not None
+    reservation_unit_image = reservation_unit.images.get()
     assert reservation_unit_image.image.name.startswith("reservation_unit_images/image")
     assert reservation_unit_image.image_type == ReservationUnitImageType.MAIN
 

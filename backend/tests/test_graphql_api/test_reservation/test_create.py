@@ -1471,8 +1471,7 @@ def test_reservation__create__require_adult_reservee__is_adult(graphql: GraphQLC
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 @freeze_time(local_datetime(2024, 1, 1))
@@ -1504,8 +1503,7 @@ def test_reservation__create__require_adult_reservee__is_under_age__reservation_
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 @freeze_time(local_datetime(2024, 1, 1))
@@ -1523,8 +1521,7 @@ def test_reservation__create__require_adult_reservee__no_id_token(graphql: Graph
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 def test_reservation__create__require_adult_reservee__is_ad_user__internal(graphql: GraphQLClient) -> None:
@@ -1539,8 +1536,7 @@ def test_reservation__create__require_adult_reservee__is_ad_user__internal(graph
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 def test_reservation__create__require_adult_reservee__is_ad_user__not_internal(graphql: GraphQLClient) -> None:
@@ -1699,4 +1695,4 @@ def test_reservation__create__two_overlapping_reservation_created_at_the_same_ti
     assert response.field_error_messages() == ["Overlapping reservations were created at the same time."]
 
     # The other reservation is retained, but might be deleted during its own endpoint
-    assert Reservation.objects.first() == reservation
+    assert Reservation.objects.get() == reservation

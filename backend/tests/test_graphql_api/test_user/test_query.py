@@ -116,8 +116,7 @@ def test_user__query__through_reservation__date_of_birth_read_is_logged(graphql:
     }
 
     assert PersonalInfoViewLog.objects.count() == 1
-    view_log = PersonalInfoViewLog.objects.first()
-    assert view_log is not None
+    view_log = PersonalInfoViewLog.objects.get()
 
     assert view_log.user == user
     assert view_log.viewer_user == admin

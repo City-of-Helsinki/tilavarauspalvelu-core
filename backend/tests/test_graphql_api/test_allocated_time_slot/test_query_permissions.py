@@ -135,9 +135,7 @@ def test_allocated_time_slot__query__perms__application_owner__through_applicati
     application = ApplicationFactory.create_in_status_handled()
     section = application.application_sections.get()
     option = section.reservation_unit_options.get()
-    allocation = option.allocated_time_slots.first()
-
-    assert allocation is not None
+    assert option.allocated_time_slots.exists()
 
     graphql.force_login(application.user)
 

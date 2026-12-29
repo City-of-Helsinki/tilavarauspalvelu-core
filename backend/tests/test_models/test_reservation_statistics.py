@@ -70,8 +70,7 @@ def test_statistics__create__reservation_creation_creates_statistics(
 
     assert ReservationStatistic.objects.count() == 1
 
-    stat: ReservationStatistic | None = ReservationStatistic.objects.first()
-    assert stat is not None
+    stat = ReservationStatistic.objects.get()
     assert reservation.age_group is not None
     assert stat.age_group == reservation.age_group.id
     assert stat.age_group_name == str(reservation.age_group)

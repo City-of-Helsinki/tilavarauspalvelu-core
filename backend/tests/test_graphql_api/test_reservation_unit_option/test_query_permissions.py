@@ -19,9 +19,7 @@ pytestmark = [
 def test_reservation_unit_option__query__perms__superuser(graphql: GraphQLClient) -> None:
     application = ApplicationFactory.create_in_status_handled()
     section = application.application_sections.get()
-    option = section.reservation_unit_options.first()
-
-    assert option is not None
+    option = section.reservation_unit_options.get()
 
     graphql.login_with_superuser()
 
@@ -37,9 +35,7 @@ def test_reservation_unit_option__query__perms__superuser(graphql: GraphQLClient
 def test_reservation_unit_option__query__perms__general_admin(graphql: GraphQLClient) -> None:
     application = ApplicationFactory.create_in_status_handled()
     section = application.application_sections.get()
-    option = section.reservation_unit_options.first()
-
-    assert option is not None
+    option = section.reservation_unit_options.get()
 
     graphql.login_user_with_role(role=UserRoleChoice.ADMIN)
 
@@ -55,9 +51,7 @@ def test_reservation_unit_option__query__perms__general_admin(graphql: GraphQLCl
 def test_reservation_unit_option__query__perms__application_owner(graphql: GraphQLClient) -> None:
     application = ApplicationFactory.create_in_status_handled()
     section = application.application_sections.get()
-    option = section.reservation_unit_options.first()
-
-    assert option is not None
+    option = section.reservation_unit_options.get()
 
     graphql.force_login(application.user)
 
@@ -76,9 +70,7 @@ def test_reservation_unit_option__query__perms__application_owner__cant_see_rest
 ) -> None:
     application = ApplicationFactory.create_in_status_handled()
     section = application.application_sections.get()
-    option = section.reservation_unit_options.first()
-
-    assert option is not None
+    assert section.reservation_unit_options.exists()
 
     graphql.force_login(application.user)
 
@@ -98,9 +90,7 @@ def test_reservation_unit_option__query__perms__application_owner__cant_see_rest
 def test_reservation_unit_option__query__perms__regular_user(graphql: GraphQLClient) -> None:
     application = ApplicationFactory.create_in_status_handled()
     section = application.application_sections.get()
-    option = section.reservation_unit_options.first()
-
-    assert option is not None
+    assert section.reservation_unit_options.exists()
 
     graphql.login_with_regular_user()
 

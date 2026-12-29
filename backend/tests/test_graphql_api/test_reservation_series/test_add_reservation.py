@@ -15,8 +15,6 @@ from tests.helpers import as_mock, patch_method
 from .helpers import ADD_RESERVATION_TO_SERIES_MUTATION, create_reservation_series, get_minimal_add_data
 
 if TYPE_CHECKING:
-    from tilavarauspalvelu.models import Reservation
-
     from tests.helpers import GraphQLClient
 
 pytestmark = [
@@ -136,9 +134,7 @@ def test_reservation_series__add_reservation__access_code(graphql: GraphQLClient
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.ACCESS_CODE
 
@@ -171,9 +167,7 @@ def test_reservation_series__add_reservation__access_code__create_if_not_found(g
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.ACCESS_CODE
 
@@ -209,9 +203,7 @@ def test_reservation_series__add_reservation__access_code__failed_pindora_call(g
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.ACCESS_CODE
 
@@ -259,9 +251,7 @@ def test_reservation_series__add_reservation__new_one_is_not_access_code(graphql
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.PHYSICAL_KEY
     assert new_reservation.access_code_is_active is False

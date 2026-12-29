@@ -78,8 +78,7 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
     response = graphql(CREATE_STAFF_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
-    reservation: Reservation | None = Reservation.objects.filter(name="foo").first()
-    assert reservation is not None
+    reservation = Reservation.objects.filter(name="foo").get()
     assert reservation.begins_at == local_datetime(2023, 1, 1, hour=12)
     assert reservation.ends_at == local_datetime(2023, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
@@ -117,8 +116,7 @@ def test_reservation__staff_create__reservation_block_whole_day__ignore_given_bu
     response = graphql(CREATE_STAFF_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
-    reservation: Reservation | None = Reservation.objects.filter(name="foo").first()
-    assert reservation is not None
+    reservation = Reservation.objects.filter(name="foo").get()
     assert reservation.begins_at == local_datetime(2023, 1, 1, hour=12)
     assert reservation.ends_at == local_datetime(2023, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
@@ -684,8 +682,7 @@ def test_reservation__staff_create__access_type__access_code__pindora_failure(gr
 
     assert as_mock(SentryLogger.log_exception).called is True
 
-    reservation: Reservation | None = Reservation.objects.first()
-    assert reservation is not None
+    reservation = Reservation.objects.get()
 
     assert reservation.access_type == AccessType.ACCESS_CODE
     assert reservation.access_code_is_active is False
@@ -719,4 +716,4 @@ def test_reservation__staff_create__two_overlapping_reservation_created_at_the_s
     assert response.field_error_messages() == ["Overlapping reservations were created at the same time."]
 
     # The other reservation is retained, but might be deleted during its own endpoint
-    assert Reservation.objects.first() == reservation
+    assert Reservation.objects.get() == reservation

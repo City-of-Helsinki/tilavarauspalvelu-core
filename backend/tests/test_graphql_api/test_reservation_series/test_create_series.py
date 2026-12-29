@@ -740,8 +740,7 @@ def test_reservation_series__create_series__access_type_access_code__pindora_cal
 
     assert as_mock(SentryLogger.log_exception).called is True
 
-    reservation_series: ReservationSeries | None = ReservationSeries.objects.first()
-    assert reservation_series is not None
+    reservation_series = ReservationSeries.objects.get()
 
     reservations: list[Reservation] = list(reservation_series.reservations.all())
     assert len(reservations) == 1

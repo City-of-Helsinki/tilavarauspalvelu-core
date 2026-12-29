@@ -26,19 +26,19 @@ def res_unit_parent() -> ReservationUnit:
 
 @pytest.fixture
 def res_unit_child_1(res_unit_parent: ReservationUnit) -> ReservationUnit:
-    space_child_1 = SpaceFactory.create(parent=res_unit_parent.spaces.first())
+    space_child_1 = SpaceFactory.create(parent=res_unit_parent.spaces.get())
     return ReservationUnitFactory.create(spaces=[space_child_1])
 
 
 @pytest.fixture
 def res_unit_child_2(res_unit_parent: ReservationUnit) -> ReservationUnit:
-    space_child_2 = SpaceFactory.create(parent=res_unit_parent.spaces.first())
+    space_child_2 = SpaceFactory.create(parent=res_unit_parent.spaces.get())
     return ReservationUnitFactory.create(spaces=[space_child_2])
 
 
 @pytest.fixture
 def res_unit_child_2_child(res_unit_child_2: ReservationUnit) -> ReservationUnit:
-    space_child_2_child = SpaceFactory.create(parent=res_unit_child_2.spaces.first())
+    space_child_2_child = SpaceFactory.create(parent=res_unit_child_2.spaces.get())
     return ReservationUnitFactory.create(spaces=[space_child_2_child])
 
 
