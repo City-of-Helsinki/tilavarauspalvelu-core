@@ -17,7 +17,7 @@ from tilavarauspalvelu.enums import (
     ReserveeType,
     Weekday,
 )
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import DataCreationError, MissingValueError
 from tilavarauspalvelu.models import (
     PaymentOrder,
     PriceComponent,
@@ -402,7 +402,7 @@ def _cancel_reservations(qs: ReservationQuerySet) -> None:
 
                 case _:
                     msg = f"Cannot cancel payment order in status '{payment_order.status}'"
-                    raise ValueError(msg)
+                    raise DataCreationError(msg)
 
             payment_orders.append(payment_order)
 
@@ -440,7 +440,7 @@ def _deny_reservations(qs: ReservationQuerySet, deny_reasons: list[ReservationDe
 
                 case _:
                     msg = f"Cannot deny payment order in status '{payment_order.status}'"
-                    raise ValueError(msg)
+                    raise DataCreationError(msg)
 
             payment_orders.append(payment_order)
 

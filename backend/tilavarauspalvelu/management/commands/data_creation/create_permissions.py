@@ -1,6 +1,7 @@
 from django.contrib.auth.models import Group, Permission
 
 from tilavarauspalvelu.enums import UserRoleChoice
+from tilavarauspalvelu.exceptions import DataCreationError
 from tilavarauspalvelu.models import Unit, UnitGroup, User
 
 from tests.factories import GeneralRoleFactory, UnitGroupFactory, UnitRoleFactory
@@ -45,7 +46,7 @@ def _set_user_roles() -> None:
 
         else:
             msg = f"Unknown role kind: {kind}"
-            raise RuntimeError(msg)
+            raise DataCreationError(msg)
 
 
 @with_logs

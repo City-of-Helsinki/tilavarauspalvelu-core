@@ -29,12 +29,20 @@ class ApplicationSubscriptionOrderCancellationError(Exception):
     """Error when the webshop order for an application subscription cannot be cancelled"""
 
 
+class DataCreationError(Exception):
+    """Error when creating test data"""
+
+
 class EmailTypeNotFoundError(Exception):
     """Error when an email type with the given value does not exist"""
 
 
 class FirstReservableTimeError(Exception):
     """Error when calculating first reservable time"""
+
+
+class FrontendQueryError(Exception):
+    """Error when a frontend query cannot be defragmented"""
 
 
 class HaukiAPIError(ExternalServiceError):

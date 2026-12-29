@@ -20,6 +20,7 @@ from graphql import (
     print_ast,
 )
 
+from tilavarauspalvelu.exceptions import FrontendQueryError
 from utils.utils import check_path
 
 if TYPE_CHECKING:
@@ -99,26 +100,26 @@ def separate_fragments_and_nodes(node: DocumentNode) -> FragmentsAndOperations:
             case OperationDefinitionNode():
                 if not isinstance(definition.name, NameNode):
                     msg = "Operations must have a name"
-                    raise TypeError(msg)
+                    raise FrontendQueryError(msg)
 
                 name = definition.name.value
 
                 if name in data.operations:
                     msg = f"Operation '{name}' already defined"
-                    raise KeyError(msg)
+                    raise FrontendQueryError(msg)
 
                 data.operations[name] = definition
 
             case FragmentDefinitionNode():
                 if not isinstance(definition.name, NameNode):
                     msg = "Fragments must have a name"
-                    raise TypeError(msg)
+                    raise FrontendQueryError(msg)
 
                 name = definition.name.value
 
                 if name in data.fragments:
                     msg = f"Fragment '{name}' already defined"
-                    raise KeyError(msg)
+                    raise FrontendQueryError(msg)
 
                 data.fragments[name] = definition
 
@@ -143,19 +144,19 @@ def replace_fragments(node: Node, *, fragments: dict[str, FragmentDefinitionNode
             fragment = fragments.get(node.name.value)
             if fragment is None:
                 msg = f"Fragment '{node.name.value}' not found"
-                raise KeyError(msg)
+                raise FrontendQueryError(msg)
 
             for selection in fragment.selection_set.selections:
                 replace_fragments(selection, fragments=fragments, parent=fragment)
 
             if parent is None:
                 msg = "Parent node is required"
-                raise ValueError(msg)
+                raise FrontendQueryError(msg)
 
             selection_set = getattr(parent, "selection_set", None)
             if not isinstance(selection_set, SelectionSetNode):
                 msg = "Parent node does not have a selection set"
-                raise TypeError(msg)
+                raise FrontendQueryError(msg)
 
             selections = (selection for selection in selection_set.selections if selection != node)
             selection_set.selections = tuple(chain(selections, fragment.selection_set.selections))

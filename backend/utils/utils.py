@@ -308,17 +308,21 @@ def only_django_validation_errors() -> Generator[None]:
         raise DjangoValidationError(message=str(error)) from error
 
 
+class InvalidPathError(Exception):
+    """The path does not exist, or it is not a file or a directory as expected."""
+
+
 def check_path(path: Path, *, should_be_file: bool = False, should_be_dir: bool = False) -> Path:
     if not path.exists():
         msg = f"{path} does not exist"
-        raise FileNotFoundError(msg)
+        raise InvalidPathError(msg)
 
     if should_be_file and not path.is_file():
         msg = f"{path} is not a file"
-        raise FileNotFoundError(msg)
+        raise InvalidPathError(msg)
 
     if should_be_dir and not path.is_dir():
         msg = f"{path} is not a directory"
-        raise FileNotFoundError(msg)
+        raise InvalidPathError(msg)
 
     return path
