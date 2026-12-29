@@ -304,10 +304,10 @@ const ReservationUnitOptionRow = styled.tr`
   border-top: 1px solid var(--color-black-20);
 `;
 
-const ReservationUnitOptionElement = styled.td<{ $hideOnMobile?: boolean }>`
+const ReservationUnitOptionElement = styled.td<{ $isHiddenOnMobile?: boolean }>`
   box-sizing: border-box;
   padding: var(--spacing-2-xs);
-  display: ${({ $hideOnMobile }) => ($hideOnMobile ? "none" : "table-cell")};
+  display: ${({ $isHiddenOnMobile }) => ($isHiddenOnMobile ? "none" : "table-cell")};
   @media (min-width: ${breakpoints.m}) {
     display: table-cell;
   }
@@ -383,7 +383,7 @@ function ReservationUnitOptionsSection({
           {rowList.map((row) => (
             <ReservationUnitOptionRow key={row.pk}>
               {columnList.map((col) => (
-                <ReservationUnitOptionElement key={`${col.key}-${row.pk}`} $hideOnMobile={col.key === "status"}>
+                <ReservationUnitOptionElement key={`${col.key}-${row.pk}`} $isHiddenOnMobile={col.key === "status"}>
                   {col.transform(row)}
                 </ReservationUnitOptionElement>
               ))}
@@ -619,7 +619,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
       </ShowWhenTargetInvisible>
       <>
         <TitleSection>
-          <H1 ref={ref} $noMargin>
+          <H1 ref={ref} $hasNoMargin>
             {customerName}
           </H1>
           {application.status != null && <ApplicationStatusLabel status={application.status} user="admin" />}
@@ -656,7 +656,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
           <ApplicationSectionDetails section={section} application={application} key={section.pk} refetch={refetch} />
         ))}
 
-        <H3 as="h2" $noMargin style={{ marginTop: "var(--spacing-xl)" }}>
+        <H3 as="h2" $hasNoMargin style={{ marginTop: "var(--spacing-xl)" }}>
           {t("application:customerBasicInfo")}
         </H3>
         <ApplicationDatas>
@@ -682,7 +682,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
             value={<BirthDate applicationPk={application.pk ?? 0} />}
           />
         </ApplicationDatas>
-        <H3 as="h2" $noMargin>
+        <H3 as="h2" $hasNoMargin>
           {t("application:contactPersonInformation")}
         </H3>
         <ApplicationDatas>
@@ -694,7 +694,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
 
         {isOrganisation ? (
           <>
-            <H3 as="h2" $noMargin>
+            <H3 as="h2" $hasNoMargin>
               {t("application:contactInformation")}
             </H3>
             <ApplicationDatas>
@@ -707,7 +707,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
 
         {hasBillingAddress ? (
           <>
-            <H3 as="h2" $noMargin>
+            <H3 as="h2" $hasNoMargin>
               {application.applicantType === ReserveeType.Individual
                 ? t("application:contactInformation")
                 : t("common:billingAddress")}

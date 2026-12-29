@@ -88,7 +88,7 @@ function SpacesResources({ unitPk }: Readonly<{ unitPk: number }>): React.ReactE
       <LinkPrevious />
       <SubPageHead title={t("spaces:spacesAndResources")} unit={unit} />
       <Flex $direction="row" $justifyContent="space-between" $alignItems="center">
-        <H2 $noMargin>{t("spaces:spaces")}</H2>
+        <H2 $hasNoMargin>{t("spaces:spaces")}</H2>
         <ActionButton
           ref={newSpacesButtonRef}
           variant={ButtonVariant.Supplementary}
@@ -100,7 +100,7 @@ function SpacesResources({ unitPk }: Readonly<{ unitPk: number }>): React.ReactE
       </Flex>
       <SpacesTable unit={unit} refetch={refetch} />
       <Flex $direction="row" $justifyContent="space-between" $alignItems="center">
-        <H2 $noMargin>{t("spaces:resources")}</H2>
+        <H2 $hasNoMargin>{t("spaces:resources")}</H2>
         <ActionButton
           variant={ButtonVariant.Supplementary}
           iconStart={<IconPlusCircleFill />}

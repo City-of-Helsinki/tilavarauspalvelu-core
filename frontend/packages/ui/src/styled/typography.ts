@@ -34,19 +34,19 @@ export const Regular = styled.span`
 `;
 
 /// @param $isLarge - Use on hero headings.
-/// @param $noMargin - Use on pages with breadcrumbs.
+/// @param $hasNoMargin - Use on pages with breadcrumbs.
 /// Use $marginTop and $marginBottom only on pages without breadcrumbs.
 export const H1 = styled.h1<{
   $isLarge?: boolean;
-  $noMargin?: boolean;
+  $hasNoMargin?: boolean;
   $marginTop?: SpacingSize;
   $marginBottom?: SpacingSize;
 }>`
   font-size: ${({ $isLarge }) => (!$isLarge ? "var(--fontsize-heading-l)" : " var(--fontsize-heading-xl-mobile)")};
   ${fontRegular};
   line-height: var(--lineheight-s);
-  margin: ${({ $noMargin, $marginTop, $marginBottom }) =>
-    $noMargin ? "0" : `var(--spacing-${$marginTop ?? "s"}) 0 var(--spacing-${$marginBottom ?? "m"})`};
+  margin: ${({ $hasNoMargin, $marginTop, $marginBottom }) =>
+    $hasNoMargin ? "0" : `var(--spacing-${$marginTop ?? "s"}) 0 var(--spacing-${$marginBottom ?? "m"})`};
   word-break: break-word;
 
   @media (min-width: ${breakpoints.s}) {
@@ -56,15 +56,15 @@ export const H1 = styled.h1<{
 `;
 
 export const H2 = styled.h2<{
-  $noMargin?: boolean;
+  $hasNoMargin?: boolean;
   $marginTop?: SpacingSize;
   $marginBottom?: SpacingSize;
 }>`
   font-size: var(--fontsize-heading-m);
   ${fontRegular};
   line-height: var(--lineheight-s);
-  margin-bottom: ${({ $noMargin, $marginBottom }) => ($noMargin ? `0` : `var(--spacing-${$marginBottom ?? "m"})`)};
-  margin-top: ${({ $noMargin, $marginTop }) => ($noMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
+  margin-bottom: ${({ $hasNoMargin, $marginBottom }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginBottom ?? "m"})`)};
+  margin-top: ${({ $hasNoMargin, $marginTop }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
 
   @media (min-width: ${breakpoints.s}) {
     font-size: var(--fontsize-heading-l);
@@ -72,12 +72,12 @@ export const H2 = styled.h2<{
   }
 `;
 
-export const H3 = styled.h3<{ $noMargin?: boolean; $marginTop?: SpacingSize }>`
+export const H3 = styled.h3<{ $hasNoMargin?: boolean; $marginTop?: SpacingSize }>`
   font-size: var(--fontsize-heading-s);
   ${fontRegular};
   line-height: 2rem;
-  margin-bottom: ${({ $noMargin }) => ($noMargin ? `0` : `var(--spacing-m)`)};
-  margin-top: ${({ $noMargin, $marginTop }) => ($noMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
+  margin-bottom: ${({ $hasNoMargin }) => ($hasNoMargin ? `0` : `var(--spacing-m)`)};
+  margin-top: ${({ $hasNoMargin, $marginTop }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
 
   @media (min-width: ${breakpoints.s}) {
     font-size: var(--fontsize-heading-m);
@@ -85,15 +85,15 @@ export const H3 = styled.h3<{ $noMargin?: boolean; $marginTop?: SpacingSize }>`
 `;
 
 export const H4 = styled.h4<{
-  $noMargin?: boolean;
+  $hasNoMargin?: boolean;
   $marginTop?: SpacingSize;
   $marginBottom?: SpacingSize;
 }>`
   font-size: var(--fontsize-heading-s);
   ${fontMedium};
   line-height: var(--lineheight-m);
-  margin-bottom: ${({ $noMargin, $marginBottom }) => ($noMargin ? `0` : `var(--spacing-${$marginBottom ?? "s"})`)};
-  margin-top: ${({ $noMargin, $marginTop }) => ($noMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
+  margin-bottom: ${({ $hasNoMargin, $marginBottom }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginBottom ?? "s"})`)};
+  margin-top: ${({ $hasNoMargin, $marginTop }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
 
   @media (min-width: ${breakpoints.s}) {
     font-size: var(--fontsize-heading-m);
@@ -101,15 +101,15 @@ export const H4 = styled.h4<{
 `;
 
 export const H5 = styled.h5<{
-  $noMargin?: boolean;
+  $hasNoMargin?: boolean;
   $marginTop?: SpacingSize;
   $marginBottom?: SpacingSize;
 }>`
   font-size: var(--fontsize-heading-xs);
   ${fontBold};
   line-height: 1.625;
-  margin-bottom: ${({ $noMargin, $marginBottom }) => ($noMargin ? `0` : `var(--spacing-${$marginBottom ?? "s"})`)};
-  margin-top: ${({ $noMargin, $marginTop }) => ($noMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
+  margin-bottom: ${({ $hasNoMargin, $marginBottom }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginBottom ?? "s"})`)};
+  margin-top: ${({ $hasNoMargin, $marginTop }) => ($hasNoMargin ? `0` : `var(--spacing-${$marginTop ?? "s"})`)};
 
   @media (min-width: ${breakpoints.s}) {
     font-size: var(--fontsize-heading-s);

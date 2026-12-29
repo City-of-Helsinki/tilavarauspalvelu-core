@@ -17,7 +17,7 @@ type ReservationTitleSectionProps = Readonly<{
   reservation: ReservationTitleSectionFieldsFragment;
   tagline: string;
   overrideTitle?: string;
-  noMargin?: boolean;
+  hasNoMargin?: boolean;
 }>;
 
 function useApplicationLink({ reservation }: Readonly<{ reservation: ReservationTitleSectionFieldsFragment }>) {
@@ -50,15 +50,15 @@ function useApplicationLink({ reservation }: Readonly<{ reservation: Reservation
 }
 
 export const ReservationTitleSection = forwardRef<HTMLDivElement, ReservationTitleSectionProps>(
-  ({ reservation, tagline, overrideTitle, noMargin }: ReservationTitleSectionProps, ref) => {
+  ({ reservation, tagline, overrideTitle, hasNoMargin }: ReservationTitleSectionProps, ref) => {
     const { t } = useTranslation();
 
     const { applicationLink, applicationLinkLabel } = useApplicationLink({ reservation });
 
     return (
       <div>
-        <TitleSection $noMargin={noMargin} ref={ref}>
-          <H1 $noMargin>{overrideTitle ?? getName(reservation, t)}</H1>
+        <TitleSection $hasNoMargin={hasNoMargin} ref={ref}>
+          <H1 $hasNoMargin>{overrideTitle ?? getName(reservation, t)}</H1>
           <Flex $direction="row" $alignItems="center">
             {reservation.paymentOrder?.status != null && (
               <OrderStatusLabel

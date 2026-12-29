@@ -30,7 +30,7 @@ function Cancel({ state }: CancelProps): React.ReactElement {
   return (
     <>
       <Breadcrumb routes={routeList} />
-      <H1 $noMargin>
+      <H1 $hasNoMargin>
         {state === "cancelled"
           ? t("reservation:reservationCancelledTitle")
           : state === "not-found"

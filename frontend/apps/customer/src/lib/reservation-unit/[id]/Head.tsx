@@ -92,8 +92,8 @@ export function Head({
   return (
     <Wrapper>
       <Flex>
-        <H1 $noMargin>{reservationUnitName}</H1>
-        <H3 as="h2" $noMargin>
+        <H1 $hasNoMargin>{reservationUnitName}</H1>
+        <H3 as="h2" $hasNoMargin>
           {unitName}
         </H3>
         <IconList reservationUnit={reservationUnit} subventionSuffix={subventionSuffix} />

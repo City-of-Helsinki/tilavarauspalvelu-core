@@ -290,7 +290,7 @@ function ApplicationSectionColumn({
           refetch={refetchApplicationEvents}
         />
       </StyledAccordion>
-      <H4 as="h2" $noMargin>
+      <H4 as="h2" $hasNoMargin>
         {t("allocation:allocatedHeader")}
       </H4>
       <StyledAccordion

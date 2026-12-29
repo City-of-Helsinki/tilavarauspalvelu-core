@@ -13,7 +13,7 @@ type ApprovalButtonsRecurringProps = Readonly<{
   reservationSeries: Pick<ReservationSeriesNode, "pk">;
   handleClose: () => void;
   handleAccept: () => void;
-  disableNonEssentialButtons?: boolean;
+  areNonEssentialButtonsDisabled?: boolean;
 }>;
 
 // Parts of this are copied from ApprovalButtons.
@@ -21,7 +21,7 @@ export function ApprovalButtonsRecurring({
   reservationSeries,
   handleClose,
   handleAccept,
-  disableNonEssentialButtons,
+  areNonEssentialButtonsDisabled,
 }: ApprovalButtonsRecurringProps): React.ReactElement | null {
   const { setModalContent } = useModal();
   const denyRecurringButtonRef = useRef<HTMLButtonElement>(null);
@@ -69,7 +69,7 @@ export function ApprovalButtonsRecurring({
       >
         {t("reservation:ApprovalButtons.recurring.rejectAllButton")}
       </Button>
-      {!disableNonEssentialButtons && (
+      {!areNonEssentialButtonsDisabled && (
         <>
           <ButtonLikeLink
             href={`${getReservationUrl(reservation?.pk)}/edit`}

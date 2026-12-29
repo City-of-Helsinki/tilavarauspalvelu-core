@@ -66,7 +66,7 @@ export function CancellationForm(
   return (
     <FormWrapper>
       {cancellationTerms != null && (
-        <AccordionWithState heading={t("reservationUnit:cancellationTerms")} disableBottomMargin>
+        <AccordionWithState heading={t("reservationUnit:cancellationTerms")} hasNoBottomMargin>
           <TermsBox body={<Sanitize html={cancellationTerms} />} />
         </AccordionWithState>
       )}

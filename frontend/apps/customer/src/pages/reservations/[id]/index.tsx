@@ -70,7 +70,7 @@ type PropsNarrowed = Exclude<ServerSideProps, { notFound: boolean }>;
 
 const SubHeading = styled(H4).attrs({
   as: "p",
-  $noMargin: true,
+  $hasNoMargin: true,
 })`
   && {
     ${fontRegular}
@@ -263,7 +263,7 @@ export default function Reservation({
       <ReservationPageWrapper data-testid="reservation__content" $nRows={3}>
         <Flex style={{ gridColumn: "1 / span 1", gridRow: "1 / span 1" }}>
           <Flex $direction="row" $alignItems="center" $justifyContent="space-between" $wrap="wrap">
-            <H1 $noMargin>{t("reservation:reservationName", { id: reservation.pk })}</H1>
+            <H1 $hasNoMargin>{t("reservation:reservationName", { id: reservation.pk })}</H1>
             <Flex $gap="s" $direction="row">
               <ReservationStatusLabel
                 testId="reservation__status"

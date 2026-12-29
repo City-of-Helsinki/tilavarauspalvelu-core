@@ -39,9 +39,9 @@ export const FullRow = styled.div`
 `;
 
 export const P = styled.p<{
-  $noMargin?: boolean;
+  $hasNoMargin?: boolean;
 }>`
-  ${({ $noMargin }) => ($noMargin ? "margin: 0" : "")}
+  ${({ $hasNoMargin }) => ($hasNoMargin ? "margin: 0" : "")}
 `;
 
 export type SpacingSize = "none" | "3-xs" | "2-xs" | "xs" | "s" | "m" | "l" | "xl" | "2-xl";
@@ -105,15 +105,15 @@ export const TabWrapper = styled.div`
 
 /// Container for a heading with a label or buttons.
 /// The children must have no outer margins, and the parent must be a flex container with gaps.
-/// With breadcrumbs, use $noMargin.
+/// With breadcrumbs, use $hasNoMargin.
 export const TitleSection = styled(Flex).attrs({
   $direction: "row",
   $justifyContent: "space-between",
   $wrap: "wrap",
   $alignItems: "flex-start",
   $gap: "xs",
-})<{ $noMargin?: boolean }>`
-  margin-top: ${({ $noMargin }) => ($noMargin ? "0" : "var(--spacing-l)")};
+})<{ $hasNoMargin?: boolean }>`
+  margin-top: ${({ $hasNoMargin }) => ($hasNoMargin ? "0" : "var(--spacing-l)")};
 `;
 
 // Inverted button colors for a dark background.

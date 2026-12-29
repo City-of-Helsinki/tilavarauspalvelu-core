@@ -42,7 +42,7 @@ export function DisplayUnit({
   return (
     <>
       <TitleSection>
-        <H1 $noMargin>{heading}</H1>
+        <H1 $hasNoMargin>{heading}</H1>
         <Flex $direction="row" $gap="xs">
           <ReservationStateTag state={reservationState} />
           {unitState && <ReservationUnitPublishingStatusLabel state={unitState} />}

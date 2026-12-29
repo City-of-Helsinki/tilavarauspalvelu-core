@@ -50,12 +50,12 @@ function ApprovalButtonsWithPermChecks({
   reservation,
   isFree,
   onReservationUpdated,
-  disableNonEssentialButtons,
+  areNonEssentialButtonsDisabled,
 }: Readonly<{
   reservation: ReservationType;
   isFree: boolean;
   onReservationUpdated: () => void;
-  disableNonEssentialButtons?: boolean;
+  areNonEssentialButtonsDisabled?: boolean;
 }>) {
   const { setModalContent } = useModal();
 
@@ -73,7 +73,7 @@ function ApprovalButtonsWithPermChecks({
             onReservationUpdated();
             closeDialog();
           }}
-          disableNonEssentialButtons={disableNonEssentialButtons}
+          areNonEssentialButtonsDisabled={areNonEssentialButtonsDisabled}
         />
       ) : (
         <ApprovalButtons
@@ -84,7 +84,7 @@ function ApprovalButtonsWithPermChecks({
             onReservationUpdated();
             closeDialog();
           }}
-          disableNonEssentialButtons={disableNonEssentialButtons}
+          areNonEssentialButtonsDisabled={areNonEssentialButtonsDisabled}
         />
       )}
     </VisibleIfPermission>
@@ -291,7 +291,7 @@ function RequestedReservation({
               reservation={reservation}
               isFree={!isNonFree}
               onReservationUpdated={refetch}
-              disableNonEssentialButtons
+              areNonEssentialButtonsDisabled
             />
           }
         />

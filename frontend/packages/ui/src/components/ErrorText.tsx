@@ -11,7 +11,7 @@ const StyledNotification = styled(Notification)`
 type ErrorTextProps = Readonly<{
   children: React.ReactNode;
   size?: NotificationSize;
-  noTitle?: boolean;
+  hasNoTitle?: boolean;
   title?: string;
   className?: string;
   style?: React.CSSProperties;
@@ -22,8 +22,8 @@ type ErrorTextProps = Readonly<{
 
 /// An HDS Notification that looks like an input error. The HDS default needs a label to show the icon,
 /// shows the label as a large title above size small, and has a font size that does not match the input error text.
-export function ErrorText({ children, size, noTitle, title, ...rest }: ErrorTextProps) {
-  const label = noTitle ? undefined : (title ?? children);
+export function ErrorText({ children, size, hasNoTitle, title, ...rest }: ErrorTextProps) {
+  const label = hasNoTitle ? undefined : (title ?? children);
   return (
     <StyledNotification {...rest} size={size ?? NotificationSize.Small} type="error" label={label}>
       {children}

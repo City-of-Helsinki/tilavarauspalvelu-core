@@ -108,9 +108,9 @@ function EditReservation({
       <Flex as="form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <ReservationTypeForm
           reservationUnit={reservationUnit}
-          disableBufferToggle
+          isBufferToggleDisabled
           // The backend allows a type change for a single reservation but not for a series.
-          disableTypeSelect={reservation.reservationSeries?.pk != null}
+          isTypeSelectDisabled={reservation.reservationSeries?.pk != null}
         >
           {reservation.reservationSeries?.pk && (
             <InnerTextInput
@@ -223,7 +223,7 @@ function Wrapper({
     <>
       <LinkPrevious />
       {reservation && (
-        <ReservationTitleSection reservation={reservation} tagline={tagline} overrideTitle={title} noMargin />
+        <ReservationTitleSection reservation={reservation} tagline={tagline} overrideTitle={title} hasNoMargin />
       )}
       {children}
     </>

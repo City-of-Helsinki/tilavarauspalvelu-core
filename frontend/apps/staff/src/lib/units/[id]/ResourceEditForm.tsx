@@ -30,7 +30,7 @@ export function ResourceEditorFields({
             unitPk={unitPk}
             value={value}
             errorText={getTranslatedError(t, errors.space?.message)}
-            noParentless
+            hasNoParentless
           />
         )}
       />

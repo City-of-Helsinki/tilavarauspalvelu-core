@@ -113,7 +113,7 @@ export default function MyUnitsPage({
     <>
       <TimeZoneNotification />
       <TitleSection>
-        <H1 $noMargin>{title}</H1>
+        <H1 $hasNoMargin>{title}</H1>
         {address !== "" && <LocationOnlyOnDesktop>{address}</LocationOnlyOnDesktop>}
       </TitleSection>
       <Flex $direction="row" $gap="m">

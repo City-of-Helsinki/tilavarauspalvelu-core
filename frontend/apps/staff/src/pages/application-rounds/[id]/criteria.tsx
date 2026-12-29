@@ -63,7 +63,7 @@ function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number 
   return (
     <>
       <TitleSection>
-        <H1 $noMargin>{applicationRound.nameFi}</H1>
+        <H1 $hasNoMargin>{applicationRound.nameFi}</H1>
         <Flex $direction="row" $justifyContent="space-between" $wrap="wrap">
           <TimeframeStatus
             applicationPeriodBeginsAt={applicationRound.applicationPeriodBeginsAt}

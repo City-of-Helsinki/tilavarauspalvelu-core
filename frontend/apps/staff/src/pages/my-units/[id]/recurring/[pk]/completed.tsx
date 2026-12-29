@@ -30,7 +30,7 @@ function ReservationSeriesDoneInner({ recurringPk }: Readonly<{ recurringPk: num
       <H1 $marginTop="l" $marginBottom="none">
         {title}
       </H1>
-      <P $noMargin>{t(`myUnits:ReservationSeries.Confirmation.successInfo`)}</P>
+      <P $hasNoMargin>{t(`myUnits:ReservationSeries.Confirmation.successInfo`)}</P>
       <ReservationSeriesView reservationSeriesPk={recurringPk} />
       <Flex $direction="row" $justifyContent="flex-end" $wrap="wrap">
         <ButtonLikeLink href={backUrl}>{t(`myUnits:ReservationSeries.Confirmation.buttonToUnit`)}</ButtonLikeLink>

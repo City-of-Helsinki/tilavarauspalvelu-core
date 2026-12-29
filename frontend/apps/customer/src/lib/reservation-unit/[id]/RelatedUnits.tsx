@@ -61,7 +61,7 @@ export function RelatedUnits({
         slidesToShow={isMobile ? 1 : isWideMobile ? 2 : 3}
         slidesToScroll={isMobile ? 1 : isWideMobile ? 2 : 3}
         shouldWrapAround={false}
-        hideCenterControls
+        shouldHideCenterControls
         cellSpacing={24}
         frameAriaLabel={t("reservationUnit:relatedReservationUnits")}
       >

@@ -63,7 +63,7 @@ type ReservationInfoCardProps = Readonly<{
   /// Show the price as a range from 0, because the customer applies for a discount
   isDiscountRange?: boolean;
   bgColor?: "gold" | "silver";
-  disableImage?: boolean;
+  isImageDisabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }>;
@@ -73,7 +73,7 @@ export function ReservationInfoCard({
   bgColor = "silver",
   reservationPrice,
   isDiscountRange,
-  disableImage = false,
+  isImageDisabled = false,
   className,
   style,
 }: ReservationInfoCardProps): React.ReactElement | null {
@@ -134,8 +134,8 @@ export function ReservationInfoCard({
       backgroundColor={bgColor === "gold" ? "var(--color-gold-light)" : "var(--color-silver-light)"}
       className={className}
       style={{ ...style, height: "auto" }}
-      imageSrc={!disableImage ? imageSrc : undefined}
-      imageAlt={!disableImage ? name : undefined}
+      imageSrc={!isImageDisabled ? imageSrc : undefined}
+      imageAlt={!isImageDisabled ? name : undefined}
       heading={name}
       headingLevel={2}
       link={getReservationUnitPath(reservationUnit.pk)}

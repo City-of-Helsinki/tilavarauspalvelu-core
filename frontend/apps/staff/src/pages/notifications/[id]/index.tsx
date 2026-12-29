@@ -434,7 +434,7 @@ function LoadedContent({
   return (
     <>
       <TitleSection>
-        <H1 $noMargin>{name}</H1>
+        <H1 $hasNoMargin>{name}</H1>
         {notification?.state && <BannerNotificationStatusLabel state={notification.state} />}
       </TitleSection>
       {(notification || isNew) && <NotificationForm notification={notification ?? undefined} />}

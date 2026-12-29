@@ -35,7 +35,7 @@ type ApprovalButtonsProps = Readonly<{
   isFree: boolean;
   handleClose: () => void;
   handleAccept: () => void;
-  disableNonEssentialButtons?: boolean;
+  areNonEssentialButtonsDisabled?: boolean;
 }>;
 
 export function ApprovalButtons({
@@ -43,7 +43,7 @@ export function ApprovalButtons({
   reservation,
   handleClose,
   handleAccept,
-  disableNonEssentialButtons,
+  areNonEssentialButtonsDisabled,
 }: ApprovalButtonsProps) {
   const { setModalContent } = useModal();
   const approvalButtonRef = useRef<HTMLButtonElement>(null);
@@ -128,7 +128,7 @@ export function ApprovalButtons({
           {t("reservation:returnToHandling")}
         </Button>
       )}
-      {!disableNonEssentialButtons && isAllowedToModify && (
+      {!areNonEssentialButtonsDisabled && isAllowedToModify && (
         <ButtonLikeLink href={`${getReservationUrl(reservation.pk)}/edit`} data-testid="approval-buttons__edit-link">
           {t("reservation:ApprovalButtons.edit")}
         </ButtonLikeLink>

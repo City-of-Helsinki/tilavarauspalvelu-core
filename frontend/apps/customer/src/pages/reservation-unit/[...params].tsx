@@ -149,7 +149,7 @@ function NewReservation(props: NewReservationWrapperProps): React.ReactElement |
           </PinkBox>
         )}
         <ReservationTitleSection>
-          <H1 $noMargin>{pageTitle}</H1>
+          <H1 $hasNoMargin>{pageTitle}</H1>
           {shouldShowStepper && (
             <StyledStepper
               language={i18n.language}

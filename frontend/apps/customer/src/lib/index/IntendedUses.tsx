@@ -92,7 +92,7 @@ export function IntendedUses({ intendedUses: intendedUseList }: IntendedUsesProp
   return (
     <>
       <Top>
-        <H3 as="h2" $noMargin>
+        <H3 as="h2" $hasNoMargin>
           {t("home:intendedUsesHeading")}
         </H3>
         <ReservationUnitSearch />

@@ -78,7 +78,7 @@ function SearchSingle({ options }: SearchSingleProps): React.ReactElement {
   return (
     <>
       <Breadcrumb routes={routeList} />
-      <H1 $noMargin>{t("search:single.heading")}</H1>
+      <H1 $hasNoMargin>{t("search:single.heading")}</H1>
       <SingleSearchForm options={options} isLoading={isLoading} />
       {error ? (
         <Notification size={NotificationSize.Small} type="alert">

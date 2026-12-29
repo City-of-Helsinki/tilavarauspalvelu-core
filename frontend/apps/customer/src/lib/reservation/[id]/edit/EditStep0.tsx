@@ -199,7 +199,7 @@ function EditStep0({
 
   return (
     <>
-      <StyledReservationInfoCard reservation={reservation} bgColor="gold" disableImage />
+      <StyledReservationInfoCard reservation={reservation} bgColor="gold" isImageDisabled />
       {notesWhenReserving !== "" && (
         <PinkBox>
           <H4 as="h2" $marginTop="none">

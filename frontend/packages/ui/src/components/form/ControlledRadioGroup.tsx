@@ -15,7 +15,7 @@ type ControlledRadioGroupProps<T extends FieldValues> = Readonly<
     required?: boolean;
     tooltip?: string;
     label?: string;
-    noTranslation?: boolean; // Prevent translation of labels
+    hasNoTranslation?: boolean; // Prevent translation of labels
     error?: string;
   }
 >;
@@ -27,7 +27,7 @@ export function ControlledRadioGroup<T extends FieldValues>({
   direction,
   required,
   label,
-  noTranslation,
+  hasNoTranslation,
   tooltip,
   error,
 }: ControlledRadioGroupProps<T>): ReactElement {
@@ -48,7 +48,7 @@ export function ControlledRadioGroup<T extends FieldValues>({
           id={`${name}.${opt.label}`}
           key={opt.label}
           style={{ margin: 0 }}
-          label={noTranslation ? opt.label : t(opt.label)}
+          label={hasNoTranslation ? opt.label : t(opt.label)}
           onChange={() => field.onChange(opt.value)}
           checked={field.value === opt.value}
         />

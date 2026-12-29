@@ -61,7 +61,7 @@ export function Units({ units: unitList }: UnitsProps): React.ReactElement | nul
 
   return (
     <>
-      <H3 as="h2" $noMargin>
+      <H3 as="h2" $hasNoMargin>
         {t("home:unitsHeading")}
       </H3>
       <Flex $gap="none">

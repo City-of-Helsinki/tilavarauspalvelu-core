@@ -76,15 +76,15 @@ function TypeSelect({ isDisabled }: Readonly<{ isDisabled?: boolean }>) {
 type ReservationTypeFormProps = Readonly<{
   reservationUnit: ReservationTypeFormFieldsFragment;
   children?: React.ReactNode;
-  disableBufferToggle?: boolean;
-  disableTypeSelect?: boolean;
+  isBufferToggleDisabled?: boolean;
+  isTypeSelectDisabled?: boolean;
 }>;
 
 export function ReservationTypeForm({
   reservationUnit,
   children,
-  disableBufferToggle,
-  disableTypeSelect,
+  isBufferToggleDisabled,
+  isTypeSelectDisabled,
 }: ReservationTypeFormProps): ReactElement | null {
   const { t } = useTranslation();
 
@@ -108,7 +108,7 @@ export function ReservationTypeForm({
   return (
     <>
       <Element $isWide>
-        <TypeSelect isDisabled={disableTypeSelect} />
+        <TypeSelect isDisabled={isTypeSelectDisabled} />
       </Element>
       {type === ReservationTypeChoice.Blocked ? (
         <CommentsTextArea
@@ -126,7 +126,7 @@ export function ReservationTypeForm({
               </Notification>
             </Element>
           )}
-          {!disableBufferToggle && (
+          {!isBufferToggleDisabled && (
             <BufferToggles before={reservationUnit.bufferTimeBefore} after={reservationUnit.bufferTimeAfter} />
           )}
           {children}

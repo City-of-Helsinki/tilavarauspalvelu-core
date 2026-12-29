@@ -22,7 +22,7 @@ export function SubPageHead({ title, unit }: SubPageHeadProps): React.ReactEleme
 
   return (
     <>
-      <H1 $noMargin>{title}</H1>
+      <H1 $hasNoMargin>{title}</H1>
       <Flex $gap="xs" $alignItems="center" $direction="row">
         <IconLocation />
         <div>

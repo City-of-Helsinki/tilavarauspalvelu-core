@@ -53,7 +53,7 @@ export function SpaceHead({ title, space, surfaceArea, maxPersons }: SpaceHeadPr
 
   return (
     <div>
-      <H1 $noMargin>{title}</H1>
+      <H1 $hasNoMargin>{title}</H1>
       <Address>{address}</Address>
       <Props>
         <Value $disabled={!unit}>
