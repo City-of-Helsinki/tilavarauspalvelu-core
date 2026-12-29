@@ -18,7 +18,6 @@ from .filtersets import ApplicationSectionFilterSet
 from .permissions import ApplicationSectionPermission
 
 if TYPE_CHECKING:
-    from tilavarauspalvelu.models.application.queryset import ApplicationQuerySet
     from tilavarauspalvelu.models.application_section.queryset import ApplicationSectionQuerySet
     from tilavarauspalvelu.typing import GQLInfo, PindoraSectionInfoData
 
@@ -168,10 +167,7 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
                 parent=optimizer,
             ),
         )
-        # The optimizer passes the default queryset of the model, which has the custom queryset methods.
-        application_optimizer.manual_optimizers["units_for_permissions"] = cls._add_units_for_permissions  # type: ignore[assignment]
-
-        # A join skips the manual optimizer above, so the sections load the units of their applications instead.
+        # A join skips the manual optimizers of 'ApplicationNode', so load the units of the applications here.
         optimizer.manual_optimizers["application_units_for_permissions"] = cls._add_application_units_for_permissions  # type: ignore[assignment]
 
         # Add user id for permission checks
@@ -198,15 +194,6 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
         )
         application_round_optimizer.only_fields.append("sent_at")
         return queryset
-
-    @classmethod
-    def _add_units_for_permissions(
-        cls,
-        queryset: ApplicationQuerySet,
-        optimizer: QueryOptimizer,  # noqa: ARG003
-        **kwargs: Any,
-    ) -> models.QuerySet:
-        return queryset.with_permissions()
 
     @classmethod
     def _add_application_units_for_permissions(

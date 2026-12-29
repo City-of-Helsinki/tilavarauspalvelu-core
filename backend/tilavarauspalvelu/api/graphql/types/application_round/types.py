@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import graphene
 from django.db import models
@@ -15,8 +15,10 @@ from .filtersets import ApplicationRoundFilterSet
 from .permissions import ApplicationRoundPermission
 
 if TYPE_CHECKING:
+    from query_optimizer.optimizer import QueryOptimizer
+
     from tilavarauspalvelu.models.application_round.queryset import ApplicationRoundQuerySet
-    from tilavarauspalvelu.typing import Any, GQLInfo
+    from tilavarauspalvelu.typing import GQLInfo
 
 
 class ApplicationRoundNode(DjangoNode[ApplicationRound, AnyUser]):
@@ -98,6 +100,16 @@ class ApplicationRoundNode(DjangoNode[ApplicationRound, AnyUser]):
         return root.is_setting_handled_allowed
 
     @classmethod
-    def pre_optimization_hook(cls, queryset: ApplicationRoundQuerySet, *args: Any) -> models.QuerySet:  # type: ignore[override]
+    def pre_optimization_hook(cls, queryset: ApplicationRoundQuerySet, optimizer: QueryOptimizer) -> models.QuerySet:  # type: ignore[override]
         # The optimizer passes the default queryset of the model, which has the custom queryset methods.
+        optimizer.manual_optimizers["units_for_permissions"] = cls._add_units_for_permissions  # type: ignore[assignment]
+        return queryset
+
+    @classmethod
+    def _add_units_for_permissions(
+        cls,
+        queryset: ApplicationRoundQuerySet,
+        optimizer: QueryOptimizer,  # noqa: ARG003
+        **kwargs: Any,
+    ) -> models.QuerySet:
         return queryset.with_permissions()

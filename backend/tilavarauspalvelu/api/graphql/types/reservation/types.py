@@ -1,5 +1,5 @@
 import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import graphene
 from django.conf import settings
@@ -255,7 +255,7 @@ class ReservationNode(DjangoNode[Reservation, AnyUser]):
     @classmethod
     def pre_optimization_hook(cls, queryset: ReservationQuerySet, optimizer: QueryOptimizer) -> models.QuerySet:  # type: ignore[override]
         # The optimizer passes the default queryset of the model, which has the custom queryset methods.
-        queryset = queryset.with_permissions()
+        optimizer.manual_optimizers["units_for_permissions"] = cls._add_units_for_permissions  # type: ignore[assignment]
 
         # Add user id for permission checks
         user_optimizer = optimizer.get_or_set_child_optimizer(
@@ -269,6 +269,15 @@ class ReservationNode(DjangoNode[Reservation, AnyUser]):
         )
         user_optimizer.only_fields.append("id")
         return queryset
+
+    @classmethod
+    def _add_units_for_permissions(
+        cls,
+        queryset: ReservationQuerySet,
+        optimizer: QueryOptimizer,  # noqa: ARG003
+        **kwargs: Any,
+    ) -> models.QuerySet:
+        return queryset.with_permissions()
 
     def resolve_price_lines(root: Reservation, info: GQLInfo) -> models.QuerySet[ReservationPriceLine]:
         return root.price_lines.all()
