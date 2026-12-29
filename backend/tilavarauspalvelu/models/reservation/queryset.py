@@ -20,6 +20,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation, ReservationStatistic, ReservationUnit, Unit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
+from tilavarauspalvelu.models.application.queryset import add_units_for_joined_applications
 from tilavarauspalvelu.models.reservation_statistic.queryset import statistics_retention_cutoff
 from tilavarauspalvelu.tasks import delete_pindora_reservation_task
 from utils.date_utils import DEFAULT_TIMEZONE, local_datetime, utc_datetime
@@ -49,6 +50,9 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
         if "FETCH_UNITS_FOR_PERMISSIONS_FLAG" in self._hints:
             self._hints.pop("FETCH_UNITS_FOR_PERMISSIONS_FLAG", None)
             self._add_units_for_permissions()
+        if "FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG" in self._hints:
+            self._hints.pop("FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG", None)
+            self._add_application_units_for_permissions()
 
     def with_permissions(self) -> Self:
         """Indicates that we need to fetch units for permissions checks when the queryset is evaluated."""
@@ -87,6 +91,23 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
         for item in items:
             item.units_for_permissions = [unit for unit in units if item.pk in unit.reservation_ids]
+
+    def with_application_permissions(self) -> Self:
+        """Indicates that we need to fetch the units of the applications for permission checks."""
+        self._hints["FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG"] = True
+        return self
+
+    def _add_application_units_for_permissions(self) -> None:
+        # Only `with_application_permissions` sets the flag that runs this, and it is used on model querysets.
+        reservations: list[Reservation] = list(self._result_cache or [])  # type: ignore[arg-type]
+        path = [
+            "reservation_series",
+            "allocated_time_slot",
+            "reservation_unit_option",
+            "application_section",
+            "application",
+        ]
+        add_units_for_joined_applications(reservations, path=path)
 
     def with_buffered_begin_and_end(self) -> Self:
         """Annotate the queryset with buffered begin and end times."""

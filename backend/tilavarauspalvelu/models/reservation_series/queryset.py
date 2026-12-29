@@ -6,6 +6,7 @@ from lookup_property import L
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.models import Reservation, ReservationSeries
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
+from tilavarauspalvelu.models.application.queryset import add_units_for_joined_applications
 from utils.date_utils import local_datetime
 from utils.db import Now
 
@@ -23,6 +24,23 @@ _TRow_co = TypeVar("_TRow_co", covariant=True, default=ReservationSeries)
 
 
 class ReservationSeriesQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
+    def _fetch_all(self) -> None:
+        super()._fetch_all()
+        if "FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG" in self._hints:
+            self._hints.pop("FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG", None)
+            self._add_application_units_for_permissions()
+
+    def with_application_permissions(self) -> Self:
+        """Indicates that we need to fetch the units of the applications for permission checks."""
+        self._hints["FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG"] = True
+        return self
+
+    def _add_application_units_for_permissions(self) -> None:
+        # Only `with_application_permissions` sets the flag that runs this, and it is used on model querysets.
+        all_series: list[ReservationSeries] = list(self._result_cache or [])  # type: ignore[arg-type]
+        path = ["allocated_time_slot", "reservation_unit_option", "application_section", "application"]
+        add_units_for_joined_applications(all_series, path=path)
+
     def requiring_access_code(self) -> Self:
         """Return all reservation series that should have an access code but don't."""
         return self.alias(

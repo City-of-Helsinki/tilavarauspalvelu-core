@@ -1,5 +1,5 @@
 import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import graphene
 from graphene_django_extensions import DjangoNode
@@ -15,7 +15,11 @@ from tilavarauspalvelu.models import (
     ApplicationSection,
     PriceOption,
     ReservationSeries,
+    ReservationUnit,
     ReservationUnitOption,
+    Unit,
+    UnitGroup,
+    User,
 )
 from tilavarauspalvelu.typing import AnyUser
 from utils.date_utils import local_date
@@ -26,6 +30,7 @@ from .permissions import ReservationSeriesPermission
 if TYPE_CHECKING:
     from django.db import models
 
+    from tilavarauspalvelu.models.reservation_series.queryset import ReservationSeriesQuerySet
     from tilavarauspalvelu.typing import GQLInfo, PindoraSeriesInfoData
 
 __all__ = [
@@ -146,6 +151,52 @@ class ReservationSeriesNode(DjangoNode[ReservationSeries, AnyUser]):
         if not user.permissions.has_any_role():
             return queryset.filter(user=user)
         return queryset
+
+    @classmethod
+    def pre_optimization_hook(cls, queryset: models.QuerySet, optimizer: QueryOptimizer) -> models.QuerySet:
+        # A join skips the manual optimizers of 'ApplicationNode', so load the units of the applications here.
+        optimizer.manual_optimizers["application_units_for_permissions"] = cls._add_application_units_for_permissions  # type: ignore[assignment]
+
+        # The permission checks read the user, and the unit of the reservation unit with its unit groups.
+        optimizer.only_fields.append("user")
+        user_optimizer = optimizer.get_or_set_child_optimizer(
+            name="user",
+            optimizer=QueryOptimizer(User, optimizer.info, name="user", parent=optimizer),
+        )
+        user_optimizer.only_fields.append("id")
+
+        optimizer.only_fields.append("reservation_unit")
+        reservation_unit_optimizer = optimizer.get_or_set_child_optimizer(
+            name="reservation_unit",
+            optimizer=QueryOptimizer(ReservationUnit, optimizer.info, name="reservation_unit", parent=optimizer),
+        )
+
+        reservation_unit_optimizer.only_fields.append("unit")
+        unit_optimizer = reservation_unit_optimizer.get_or_set_child_optimizer(
+            name="unit",
+            optimizer=QueryOptimizer(Unit, optimizer.info, name="unit", parent=reservation_unit_optimizer),
+        )
+        unit_optimizer.only_fields.append("id")
+
+        unit_groups_optimizer = unit_optimizer.get_or_set_child_optimizer(
+            name="unit_groups",
+            optimizer=QueryOptimizer(UnitGroup, optimizer.info, name="unit_groups", parent=unit_optimizer),
+            set_as="prefetch_related",
+        )
+        unit_groups_optimizer.only_fields.append("id")
+
+        # 'AllocatedTimeSlotNode' matches a prefetched series to its allocation with this column.
+        optimizer.only_fields.append("allocated_time_slot")
+        return queryset
+
+    @classmethod
+    def _add_application_units_for_permissions(
+        cls,
+        queryset: ReservationSeriesQuerySet,
+        optimizer: QueryOptimizer,  # noqa: ARG003
+        **kwargs: Any,
+    ) -> models.QuerySet:
+        return queryset.with_application_permissions()
 
     @staticmethod
     def optimize_price_option(queryset: models.QuerySet, optimizer: QueryOptimizer) -> models.QuerySet:
