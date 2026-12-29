@@ -393,6 +393,87 @@ class RuleParams(NamedTuple):
         ),
         "module-docstring": RuleParams(API, '"""Example."""\n', ["1 module-docstring"]),
         "module-docstring string that is not first": RuleParams(API, 'x = 1\n"""Example."""\n', []),
+        "has-errors-only alone": RuleParams(
+            TEST, "def test_example():\n    assert response.has_errors\n", ["2 has-errors-only"]
+        ),
+        "has-errors-only with the error": RuleParams(
+            TEST,
+            'def test_example():\n    assert response.has_errors\n    assert response.error_message() == "x"\n',
+            [],
+        ),
+        "has-errors-only is true": RuleParams(
+            TEST, "def test_example():\n    assert response.has_errors is True\n", ["2 has-errors-only"]
+        ),
+        "has-errors-only is false": RuleParams(
+            TEST, "def test_example():\n    assert response.has_errors is False\n", []
+        ),
+        "has-errors-only with the json errors": RuleParams(
+            TEST, 'def test_example():\n    assert response.has_errors\n    assert response.json["errors"] == []\n', []
+        ),
+        "has-errors-only with the error in a variable": RuleParams(
+            TEST,
+            (
+                "def test_example():\n"
+                "    assert response.has_errors\n"
+                "    message = response.error_message()\n"
+                '    assert message == "x"\n'
+            ),
+            [],
+        ),
+        "has-errors-only with a loop over the errors": RuleParams(
+            TEST,
+            (
+                "def test_example():\n"
+                "    assert response.has_errors\n"
+                "    for error in response.errors:\n"
+                '        assert error["message"] == "x"\n'
+            ),
+            [],
+        ),
+        "has-errors-only with the error in an annotated variable": RuleParams(
+            TEST,
+            (
+                "def test_example():\n"
+                "    assert response.has_errors\n"
+                "    message: str = response.error_message()\n"
+                '    assert message == "x"\n'
+            ),
+            [],
+        ),
+        "has-errors-only with the errors in a comprehension": RuleParams(
+            TEST,
+            (
+                "def test_example():\n"
+                "    assert response.has_errors\n"
+                '    assert [error["message"] for error in response.errors] == ["x"]\n'
+            ),
+            [],
+        ),
+        "has-errors-only with a loop over other items": RuleParams(
+            TEST,
+            (
+                "def test_example():\n"
+                "    assert response.has_errors\n"
+                "    for item in response.items:\n"
+                '        assert item["message"] == "x"\n'
+            ),
+            ["2 has-errors-only"],
+        ),
+        "has-errors-only in an async test": RuleParams(
+            TEST,
+            ("async def test_example():\n    assert response.has_errors\n"),
+            ["2 has-errors-only"],
+        ),
+        "has-errors-only with the error of another response": RuleParams(
+            TEST,
+            'def test_example():\n    assert response.has_errors\n    assert other.error_message() == "x"\n',
+            ["2 has-errors-only"],
+        ),
+        "has-errors-only with another assert": RuleParams(
+            TEST,
+            "def test_example():\n    assert response.has_errors\n    assert response.queries == []\n",
+            ["2 has-errors-only"],
+        ),
         "drf-validation-error in a service": RuleParams(
             SERVICE,
             "from rest_framework.exceptions import ValidationError\n\nraise ValidationError(message)\n",
@@ -627,6 +708,31 @@ class RuleParams(NamedTuple):
         "internals-banner in the test data commands": RuleParams(
             "backend/tilavarauspalvelu/management/commands/data_creation/example.py", "def _run(): ...\n", []
         ),
+        "raises-match plain text": RuleParams(TEST, 'raises(Example, match="oo")\n', ["1 raises-match"]),
+        "raises-match only the end": RuleParams(TEST, 'raises(Example, match="oo$")\n', ["1 raises-match"]),
+        "raises-match only the start": RuleParams(TEST, 'raises(Example, match="^oo")\n', ["1 raises-match"]),
+        "raises-match dollar sign in the message": RuleParams(
+            TEST, 'raises(Example, match=r"^oo\\$")\n', ["1 raises-match"]
+        ),
+        "raises-match escape": RuleParams(TEST, 'raises(Example, match=re.escape("oo"))\n', ["1 raises-match"]),
+        "raises-match full pattern": RuleParams(TEST, 'raises(Example, match=r"^oo \\d+$")\n', []),
+        "raises-match full f-string": RuleParams(TEST, 'raises(Example, match=f"^oo {name}$")\n', []),
+        "raises-match exact": RuleParams(TEST, 'raises(Example, match=exact("oo"))\n', []),
+        "raises-match integrity error": RuleParams(TEST, 'raises(IntegrityError, match="oo")\n', []),
+        "raises-match variable": RuleParams(
+            TEST, 'message = "oo"\nraises(Example, match=message)\n', ["2 raises-match"]
+        ),
+        "raises-match variable of a function": RuleParams(
+            TEST, 'def test_example():\n    message = "oo"\n    raises(Example, match=message)\n', ["3 raises-match"]
+        ),
+        "raises-match variable with exact": RuleParams(
+            TEST, 'message = exact("oo")\nraises(Example, match=message)\n', []
+        ),
+        "raises-match partial f-string": RuleParams(TEST, 'raises(Example, match=f"{name} oo")\n', ["1 raises-match"]),
+        "raises-match other argument": RuleParams(TEST, 'raises(Example, reason="oo")\n', []),
+        "raises-match other variable": RuleParams(
+            TEST, 'name = "oo"\nmessage = exact(name)\nraises(Example, match=message)\n', []
+        ),
     })
 )
 def test_review_lint__rules(
@@ -689,6 +795,45 @@ def test_review_lint__exception_message__trusted_package(
 ) -> None:
     source = f"from {module} import Error\n\ntry:\n    run()\nexcept Error as error:\n    x = str(error)\n"
     result = lint_source(path=API, source=source)
+
+    assert result.stdout == ""
+
+
+def test_review_lint__test_section__new_file(repository: Repository) -> None:
+    repository.write(path=TEST, source="def test_a(): ...\n\n\ndef test_b(): ...\n")
+
+    result = repository.lint()
+
+    assert reported(result.stdout) == ["1 test-section"]
+
+
+def test_review_lint__test_section__new_file_with_section(repository: Repository) -> None:
+    repository.write(path=TEST, source="# ── Example ──\n\n\ndef test_a(): ...\n\n\ndef test_b(): ...\n")
+
+    result = repository.lint()
+
+    assert result.stdout == ""
+
+
+def test_review_lint__test_section__moved_file(repository: Repository) -> None:
+    source = "def test_a():\n    first()\n\n\ndef test_b():\n    second()\n"
+    repository.write(path=TEST, source=source)
+    repository.commit()
+    repository.write(path="backend/tests/test_moved.py", source=source.replace("first", "third"))
+    (repository.root / TEST).unlink()
+    repository.git("add", "--all")
+
+    result = repository.lint()
+
+    assert result.stdout == ""
+
+
+def test_review_lint__test_section__old_file(repository: Repository) -> None:
+    repository.write(path=TEST, source="def test_a(): ...\n")
+    repository.commit()
+    repository.write(path=TEST, source="def test_a(): ...\n\n\ndef test_b(): ...\n")
+
+    result = repository.lint()
 
     assert result.stdout == ""
 

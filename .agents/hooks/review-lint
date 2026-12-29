@@ -29,6 +29,10 @@ Rules:
     raise-builtin  A built-in exception is raised. See "Error handling" in .agents/docs/backend-code-style.md.
                   Not checked in backend/tests/.
     module-docstring  A module has a docstring. See "Code comments" in .agents/docs/backend-code-style.md.
+    test-section  A new test file with two or more tests has no `# ── Section name ──` comment.
+                  See .agents/docs/backend-testing.md.
+    has-errors-only  A test asserts that a response has errors, but not which error.
+                  See "Assertions" in .agents/docs/backend-testing.md.
     drf-validation-error  DRF `ValidationError` is raised outside `api/` and the `validators.py` modules.
                   See "Framework exceptions" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
     exception-message  The API uses the text of a built-in, a database or a third-party exception
@@ -47,6 +51,8 @@ Rules:
                   Private functions with a decorator, and private functions that the module uses when it loads,
                   are not checked. The test data commands are not checked.
                   See "Module structure" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    raises-match  `pytest.raises` matches a part of the message. Use `exact(...)`. An `IntegrityError` is not checked,
+                  since its message has the values of the row. See "Assertions" in .agents/docs/backend-testing.md.
 
 To allow a match, add the comment `# review-lint: ignore[<rule>] <reason>` to the line that the script prints.
 The comment does nothing without the rule and the reason.
@@ -411,6 +417,8 @@ class Match(NamedTuple):
 DRF_MODULES = {"rest_framework.exceptions", "rest_framework.serializers"}
 # The serializers call the model validators, so they raise the DRF error on purpose.
 DRF_ERROR_ALLOWED_RE = re.compile(r"^backend/tilavarauspalvelu/(api/|.*validators\.py$)")
+# A file with one test does not need a section comment.
+MIN_TESTS_FOR_SECTIONS = 2
 
 
 def last_line_of(node: ast.expr | ast.stmt | ast.arg) -> int:
@@ -420,6 +428,120 @@ def last_line_of(node: ast.expr | ast.stmt | ast.arg) -> int:
 def match_of(node: ast.expr | ast.stmt, *, rule: str, message: str) -> Match:
     """Return a match for all lines of `node`."""
     return Match(line=node.lineno, last_line=last_line_of(node), rule=rule, message=message)
+
+
+def find_test_section_matches(source: str, *, is_new_file: bool) -> list[Match]:
+    if not is_new_file or re.search(r"^# ── .+ ──$", source, re.MULTILINE):
+        return []
+
+    if len(re.findall(r"^(?:async )?def test_", source, re.MULTILINE)) < MIN_TESTS_FOR_SECTIONS:
+        return []
+
+    message = "Group the tests with `# ── Section name ──` comments."
+    return [Match(line=1, last_line=1, rule="test-section", message=message)]
+
+
+def find_has_errors_only_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for function in ast.walk(tree):
+        is_function = isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+        if not is_function or not function.name.startswith("test"):
+            continue
+
+        asserts = [node for node in ast.walk(function) if isinstance(node, ast.Assert)]
+        for node in asserts:
+            name = has_errors_name(node.test)
+            if name is None:
+                continue
+
+            error_names = names_of_errors(function, name)
+            others = [
+                other
+                for other in asserts
+                if other is not node and (reads_error(other.test, name) or reads_name(other.test, error_names))
+            ]
+            if not others:
+                message = f"Assert the exact error of `{name}`, not only `has_errors`."
+                matches.append(match_of(node, rule="has-errors-only", message=message))
+
+    return matches
+
+
+def names_of_errors(function: ast.AST, name: str) -> set[str]:
+    """
+    Return the variables that hold an error of `name`, such as `message` in `message = response.error_message()`
+    and `error` in `for error in response.errors`.
+    """
+    names: set[str] = set()
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign):
+            value, targets = node.value, node.targets
+        elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+            value, targets = node.value, [node.target]
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            value, targets = node.iter, [node.target]
+        else:
+            continue
+
+        if reads_error(value, name):
+            names |= {item.id for target in targets for item in ast.walk(target) if is_set_name(item)}
+
+    return names
+
+
+def is_set_name(node: ast.AST) -> bool:
+    return isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+
+
+def has_errors_name(test: ast.expr) -> str | None:
+    """Return the variable name in `assert x.has_errors` or `assert x.has_errors is True`."""
+    if isinstance(test, ast.Compare):
+        is_true = (
+            len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Is)
+            and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value is True
+        )
+        if not is_true:
+            return None
+
+        test = test.left
+
+    if isinstance(test, ast.Attribute) and test.attr == "has_errors" and isinstance(test.value, ast.Name):
+        return test.value.id
+
+    return None
+
+
+def reads_error(test: ast.expr, name: str) -> bool:
+    """
+    Return True if the assert reads the error content of `name`,
+    such as `x.error_message(0)`, `x.errors` or `x.json["errors"]`.
+    """
+    for node in ast.walk(test):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == name
+            and "error" in node.attr
+            and node.attr != "has_errors"
+        ):
+            return True
+
+        if (
+            isinstance(node, ast.Subscript)
+            and isinstance(node.slice, ast.Constant)
+            and isinstance(node.slice.value, str)
+            and "error" in node.slice.value
+            and chain_start(node.value) == name
+        ):
+            return True
+
+    return False
+
+
+def reads_name(test: ast.expr, names: set[str]) -> bool:
+    return any(isinstance(node, ast.Name) and node.id in names for node in ast.walk(test))
 
 
 def chain_start(node: ast.AST) -> str | None:
@@ -993,7 +1115,60 @@ def find_internals_banner_matches(tree: ast.Module, source: str) -> list[Match]:
     return matches
 
 
-def find_matches(*, path: str, source: str) -> list[Match]:
+def find_raises_match_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) != "raises" or not node.args:
+            continue
+
+        if "IntegrityError" in ast.unparse(node.args[0]):
+            continue
+
+        for keyword in node.keywords:
+            if keyword.arg != "match":
+                continue
+
+            patterns = [keyword.value]
+            if isinstance(keyword.value, ast.Name):
+                scope = enclosing_scope(node, parents)
+                patterns = values_of(keyword.value.id, scope) or values_of(keyword.value.id, tree)
+
+            if any(is_partial_pattern(pattern) for pattern in patterns):
+                message = "Match the full message with `exact(...)`, or start the pattern with `^` and end it with `$`."
+                matches.append(match_of(node, rule="raises-match", message=message))
+
+    return matches
+
+
+def values_of(name: str, scope: ast.AST) -> list[ast.expr]:
+    """Return the values that `scope` assigns to the variable `name`."""
+    return [
+        node.value
+        for node in ast.walk(scope)
+        if isinstance(node, ast.Assign) and any(isinstance(item, ast.Name) and item.id == name for item in node.targets)
+    ]
+
+
+def is_partial_pattern(node: ast.expr) -> bool:
+    """Return True for `re.escape(...)`, and for a string or an f-string without `^` at the start or `$` at the end."""
+    if isinstance(node, ast.Call):
+        return ast.unparse(node.func) == "re.escape"
+
+    if isinstance(node, ast.JoinedStr):
+        parts = node.values
+    elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+        parts = [node]
+    else:
+        return False
+
+    # A part of an f-string that is not a constant has no known text.
+    texts = [str(part.value) if isinstance(part, ast.Constant) else "" for part in parts]
+    # `\$` at the end is a dollar sign in the message, not the end of the pattern.
+    return not texts or not texts[0].startswith("^") or re.search(r"(?<!\\)\$$", texts[-1]) is None
+
+
+def find_matches(*, path: str, source: str, is_new_file: bool) -> list[Match]:
     tree = ast.parse(source, filename=path)
     if "/migrations/" in path:
         return []
@@ -1007,7 +1182,12 @@ def find_matches(*, path: str, source: str) -> list[Match]:
     matches += find_abbreviated_name_matches(tree)
 
     if path.startswith("backend/tests/"):
+        matches += find_has_errors_only_matches(tree)
         matches += find_freeze_time_matches(tree)
+        matches += find_raises_match_matches(tree)
+        if Path(path).name.startswith("test_"):
+            matches += find_test_section_matches(source, is_new_file=is_new_file)
+
         return matches
 
     matches += find_inline_call_matches(tree)
@@ -1046,6 +1226,14 @@ def read_source(path: str, head: str | None) -> str | None:
     return file_path.read_text(encoding="utf-8")
 
 
+def old_files(base: str, head: str | None) -> set[str]:
+    """Return the files that `base` has, and the new paths of the files that moved after it."""
+    refs = [base, head] if head else [base]
+    files = git("ls-tree", "-r", "-z", "--name-only", base, "--", "backend")
+    moved = git("diff", "-z", "--name-only", "--diff-filter=R", "--find-renames", *refs, "--", "backend")
+    return {*files.split("\0"), *moved.split("\0")}
+
+
 @dataclass
 class CheckResult:
     errors: list[str] = field(default_factory=list)
@@ -1053,8 +1241,9 @@ class CheckResult:
     skipped: list[str] = field(default_factory=list)
 
 
-def check(files: dict[str, set[int] | None], head: str | None) -> CheckResult:
+def check(files: dict[str, set[int] | None], base: str, head: str | None) -> CheckResult:
     result = CheckResult()
+    known_files = old_files(base, head)
     for path, lines in sorted(files.items()):
         source = read_source(path, head)
         if source is None:
@@ -1062,7 +1251,7 @@ def check(files: dict[str, set[int] | None], head: str | None) -> CheckResult:
 
         source_lines = source.splitlines()
         try:
-            matches = find_matches(path=path, source=source)
+            matches = find_matches(path=path, source=source, is_new_file=path not in known_files)
         except SyntaxError as error:
             result.skipped.append(f"{path}:{error.lineno} {error.msg}")
             continue
@@ -1142,7 +1331,7 @@ def main() -> int:
         return 1
 
     files = added_lines(base, args.head, paths)
-    result = check(files, args.head)
+    result = check(files, base, args.head)
 
     if result.skipped:
         skipped = "\n".join(result.skipped)
