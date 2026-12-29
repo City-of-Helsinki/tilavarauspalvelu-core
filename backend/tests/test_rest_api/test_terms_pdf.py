@@ -1,5 +1,6 @@
 import io
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from django.http import FileResponse
@@ -7,8 +8,11 @@ from pypdf import PdfReader
 from rest_framework.reverse import reverse
 
 from tilavarauspalvelu.enums import TermsOfUseTypeChoices
+from tilavarauspalvelu.exceptions import PDFRenderingError
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 
 from tests.factories import TermsOfUseFactory
+from tests.helpers import as_mock, patch_method
 
 if TYPE_CHECKING:
     from rest_framework.test import APIClient
@@ -88,3 +92,17 @@ def test_terms_pdf__missing_terms(api_client: APIClient) -> None:
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Terms of use with ID 'booking' not found"}
+
+
+@patch_method(SentryLogger.log_exception)
+def test_terms_pdf__render_error_is_not_shown(api_client: APIClient) -> None:
+    TermsOfUseFactory.create(id="booking", terms_type=TermsOfUseTypeChoices.GENERIC)
+
+    url = reverse("terms_of_use_pdf")
+
+    with patch("tilavarauspalvelu.api.rest.views.render_to_pdf", side_effect=PDFRenderingError("Internal details")):
+        response = api_client.get(url)
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "PDF could not be rendered"}
+    assert as_mock(SentryLogger.log_exception).call_count == 1
