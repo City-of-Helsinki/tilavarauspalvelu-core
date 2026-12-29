@@ -39,7 +39,7 @@ const STAFF = LOCAL ? "http://127.0.0.1:3001" : stack.staff;
 
 // Keep the list in sync with docker/Caddyfile.
 const BACKEND_PREFIXES = [
-  "/graphql/", "/admin/", "/v1/", "/helauth/", "/pysocial/", "/gdpr/", "/tinymce/",
+  "/graphql/", "/admin/", "/v1/", "/helauth/", "/pysocial/", "/gdpr/",
   "/csrf/", "/monitoring/", "/mock_verkkokauppa/", "/static/", "/media/",
 ];
 

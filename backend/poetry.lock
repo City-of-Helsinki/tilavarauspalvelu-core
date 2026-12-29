@@ -1248,7 +1248,7 @@ version = "5.0.0"
 description = "script tag with additional attributes for django.forms.Media"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["main", "admin"]
 files = [
     {file = "django_js_asset-5.0.0-py3-none-any.whl", hash = "sha256:d8de7e074dc8fa87e9354e642c0d78238f8967752a4617c2a2b9df752a86f5bf"},
     {file = "django_js_asset-5.0.0.tar.gz", hash = "sha256:06ce0ab4746575ac62e3b91f1a6a5457e8bec8adbce44eb831074bf80d67ab40"},
@@ -1355,6 +1355,27 @@ files = [
 django = ">=3.2"
 nh3 = "*"
 typing-extensions = "*"
+
+[[package]]
+name = "django-prose-editor"
+version = "0.32.0"
+description = "Prose editor for the Django admin based on ProseMirror"
+optional = false
+python-versions = ">=3.10"
+groups = ["admin"]
+files = [
+    {file = "django_prose_editor-0.32.0-py3-none-any.whl", hash = "sha256:b7379c7f288c9761c422a0e96c25d3974c390baad3378303645d87b5809cf0fb"},
+    {file = "django_prose_editor-0.32.0.tar.gz", hash = "sha256:6f648c2025800aa12737fda5f24b7230a8c40d03f5a9389149c1c77ba55381c5"},
+]
+
+[package.dependencies]
+django = ">=4.2"
+django-js-asset = ">=5.0a1"
+
+[package.extras]
+cabinet = ["django-cabinet (>=0.22)"]
+sanitize = ["nh3 (>=0.3)"]
+tests = ["asgiref", "coverage", "nh3 (>=0.3)", "pytest", "pytest-asyncio", "pytest-cov", "pytest-django", "pytest-playwright"]
 
 [[package]]
 name = "django-redis"
@@ -1484,21 +1505,6 @@ files = [
 
 [package.dependencies]
 Django = ">=4.2,<6.2"
-
-[[package]]
-name = "django-tinymce"
-version = "5.0.0"
-description = "A Django application that contains a widget to render a"
-optional = false
-python-versions = ">=3.9"
-groups = ["admin"]
-files = [
-    {file = "django_tinymce-5.0.0-py3-none-any.whl", hash = "sha256:c2e9c5efd2cc6c036f4c57e602b133180433e2bd1513b897089d3c4fb4e20579"},
-    {file = "django_tinymce-5.0.0.tar.gz", hash = "sha256:6257669ed596accf5fa967ff3061276b2c5352baac1bbc658fcd8252b12ca38a"},
-]
-
-[package.dependencies]
-django = ">=4.2"
 
 [[package]]
 name = "djangorestframework"
@@ -4112,4 +4118,4 @@ test = ["coverage (>=5.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "tox"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "09e0f4b251662ded597a047e1def9cb38be99d454c8e5d0cfd4a019b1f84d440"
+content-hash = "d56c7db464ec7b0b263ce810e00eae1d3d3b20522de4cc8bd0ce9d20301cbb1c"

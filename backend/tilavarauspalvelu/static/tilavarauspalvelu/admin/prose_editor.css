@@ -1,0 +1,18 @@
+.form-row .prose-editor {
+    width: 67em;
+    max-width: 100%;
+    flex-grow: 0;
+    display: flex;
+    flex-direction: column;
+    height: 350px;
+}
+
+.form-row .prose-editor .prose-menubar {
+    flex: 0 0 auto;
+}
+
+.form-row .prose-editor .ProseMirror {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}

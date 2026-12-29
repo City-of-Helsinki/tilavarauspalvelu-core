@@ -12,8 +12,8 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from subforms.fields import DynamicArrayField
-from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import prose_editor_widget
 from tilavarauspalvelu.enums import AccessType, ReservationKind
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.models import (
@@ -182,11 +182,11 @@ class ReservationUnitAdminForm(forms.ModelForm):
         model = ReservationUnit
         fields: list[str] = []  # Use fields from ModelAdmin
         widgets = {
-            "description": TinyMCE(),
-            "notes_when_applying": TinyMCE(),
-            "reservation_pending_instructions": TinyMCE(),
-            "reservation_confirmed_instructions": TinyMCE(),
-            "reservation_cancelled_instructions": TinyMCE(),
+            "description": prose_editor_widget(),
+            "notes_when_applying": prose_editor_widget(),
+            "reservation_pending_instructions": prose_editor_widget(),
+            "reservation_confirmed_instructions": prose_editor_widget(),
+            "reservation_cancelled_instructions": prose_editor_widget(),
         }
         labels = {
             "ext_uuid": _("External UUID"),

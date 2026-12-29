@@ -96,6 +96,7 @@ def test_pricing_group_admin__create_with_component_and_reservation_unit(api_cli
     data = {
         **group_form_data(),
         **component_form_data(0, valid_from="2026-01-01", tax_level=tax_level),
+        "components-0-material_price_description_fi": "<p>ProseEditor content</p>",
         "reservation_unit_pricing_groups-0-reservation_unit": reservation_unit.pk,
         "reservation_unit_pricing_groups-0-begins": "2026-01-01",
         **management_form_data("components", total_forms=1),
@@ -110,6 +111,7 @@ def test_pricing_group_admin__create_with_component_and_reservation_unit(api_cli
     assert len(components) == 1
     assert components[0].amount == Decimal(10)
     assert components[0].tax_level == tax_level
+    assert components[0].material_price_description_fi == "<p>ProseEditor content</p>"
     rows = list(ReservationUnitPricingGroup.objects.filter(pricing_group=pricing_group))
     assert len(rows) == 1
     assert rows[0].reservation_unit == reservation_unit

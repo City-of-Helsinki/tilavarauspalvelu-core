@@ -65,8 +65,8 @@ django-admin-sortable2 = "2.4"
 django-extensions = "4.1"
 django-import-export = "4.4.8"
 django-more-admin-filters = "1.15"
+django-prose-editor = "0.32.0"
 django-subforms = "0.4.2"
-django-tinymce = "5.0.0"
 
 [tool.poetry.group.celery.dependencies]
 # Dependencies related to Celery tasks.
@@ -126,6 +126,7 @@ module = [
     "django_celery_results.*",
     "django_filters.*",
     "django_jinja.*",
+    "django_prose_editor.*",
     "django_redis.*",
     "easy_thumbnails.*",
     "graphene.*",
@@ -133,12 +134,12 @@ module = [
     "health_check.*",
     "helsinki_gdpr.*",
     "import_export.*",
+    "js_asset.*",
     "kombu.*",
     "more_admin_filters.*",
     "polib.*",
     "rangefilter.*",
     "resilient_logger.*",
-    "tinymce.*",
     "xhtml2pdf.*",
 ]
 ignore_missing_imports = true
