@@ -16,9 +16,9 @@ x-backend: &backend
     dockerfile: docker/Dockerfile
     args:
       DEPS: main,admin,celery,test,lint
-      # Keep the virtualenv out of /tvp, because the source code mount hides /tvp.
-      VENV_ROOT: /venv
   image: varaamo-dev-backend
+  # The Platta UBI GDAL image currently provides only amd64.
+  platform: linux/amd64
   profiles: [backend]
   user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
   # The image gives the root group access to the virtualenv and the static files, as OpenShift needs.

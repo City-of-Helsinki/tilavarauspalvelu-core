@@ -1,6 +1,6 @@
-# Copy the Docker base images from AWS Public ECR to the GitHub Container Registry.
-# Builds pull the base images from GHCR, so they don't hit the ECR rate limits for anonymous pulls.
-# To update a base image, change the tags here and the "FROM" line in the Dockerfile.
+# Copy the frontend Node base image from AWS Public ECR to the GitHub Container Registry.
+# Frontend builds pull the image from GHCR, so they don't hit the ECR rate limits for anonymous pulls.
+# To update the image, change the tag here and the "FROM" line in "frontend/Dockerfile".
 # Then run this workflow manually on the pull request branch, so that its builds find the new image:
 #   gh workflow run mirror-base-images.yml --ref <branch>
 # Pull requests don't run this workflow, so they can't overwrite the base images used on main.
@@ -38,8 +38,6 @@ jobs:
         include:
           - source: "public.ecr.aws/docker/library/node:24-slim"
             tag: "node-24-slim"
-          - source: "public.ecr.aws/docker/library/python:3.14-slim-trixie"
-            tag: "python-3.14-slim-trixie"
 
     steps:
     - name: "Set up Docker Buildx"
