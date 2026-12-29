@@ -70,7 +70,7 @@ function ReservationNotification({
   const { t } = useTranslation();
   const isCreated = reservation.state === ReservationStateChoice.Created;
 
-  const translateKey = isCreated ? "notification:createdReservation" : "notification:waitingForPayment";
+  const translateKey = isCreated ? "createdReservation" : "waitingForPayment";
   const title = t(`notification:${translateKey}.title`);
   const submitButtonText = t(`notification:${translateKey}.continueButton`);
   const text = t(`notification:${translateKey}.body`, {

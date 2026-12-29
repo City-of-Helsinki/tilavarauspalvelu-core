@@ -158,8 +158,10 @@ describe("InProgressReservationNotification", () => {
 
     const titleList = screen.getAllByTestId("unpaid-reservation-notification__title");
     expect(titleList).toHaveLength(2);
-    expect(screen.getByText(/notification:waitingForPayment\.continueButton/)).toBeInTheDocument();
-    expect(screen.getByText(/notification:createdReservation\.continueButton/)).toBeInTheDocument();
+    expect(screen.getByText("notification:waitingForPayment.title")).toBeInTheDocument();
+    expect(screen.getByText("notification:createdReservation.title")).toBeInTheDocument();
+    expect(screen.getByText("notification:waitingForPayment.continueButton")).toBeInTheDocument();
+    expect(screen.getByText("notification:createdReservation.continueButton")).toBeInTheDocument();
   });
 
   it("deletes, shows a success toast, and refreshes the cache when not viewing the deleted reservation's page", async () => {
