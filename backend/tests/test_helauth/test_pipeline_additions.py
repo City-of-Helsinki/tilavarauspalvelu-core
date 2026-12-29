@@ -1,6 +1,10 @@
 import datetime
+from typing import TYPE_CHECKING
 
 import pytest
+from auditlog.models import LogEntry
+from auditlog.registry import auditlog
+from django.db import DataError
 
 from tilavarauspalvelu.enums import MunicipalityChoice, ReservationNotification
 from tilavarauspalvelu.integrations.helauth.pipeline import (
@@ -10,6 +14,7 @@ from tilavarauspalvelu.integrations.helauth.pipeline import (
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
 from tilavarauspalvelu.integrations.helsinki_profile.parsers import ssn_to_date
 from tilavarauspalvelu.integrations.sentry import SentryLogger
+from tilavarauspalvelu.models import Application, GeneralRole, Reservation, ReservationSeries, UnitRole
 from utils.date_utils import local_datetime
 from utils.external_service.errors import ExternalServiceError
 
@@ -26,9 +31,29 @@ from tests.helpers import ResponseMock, anonymous_user, as_mock, exact, patch_me
 
 from .helpers import mock_request
 
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from pytest_django import Settings
+
 pytestmark = [
     pytest.mark.django_db(),
 ]
+
+
+@pytest.fixture
+def user_audit_logging(settings: Settings) -> Generator[None]:
+    """Register the models that a user owns for audit logging, and unregister them after the test."""
+    settings.AUDIT_LOGGING_ENABLED = True
+    models = [GeneralRole, UnitRole, Application, Reservation, ReservationSeries]
+    for model in models:
+        auditlog.register(model, include_fields=["user"])
+
+    try:
+        yield
+    finally:
+        for model in models:
+            auditlog.unregister(model)
 
 
 # ── Update user from profile ──
@@ -314,6 +339,51 @@ def test_migrate_from_tunnistamo_to_keycloak() -> None:
 
     assert oldest_user.is_active is False
     assert oldest_user.last_name == "Oldest EXPIRED"
+
+
+@pytest.mark.usefixtures("user_audit_logging")
+def test_migrate_from_tunnistamo_to_keycloak__writes_audit_log() -> None:
+    old_user = UserFactory.create(email="foo@example.com", profile_id="", date_joined=local_datetime(2021, 1, 1))
+    owned = [
+        GeneralRoleFactory.create(user=old_user),
+        UnitRoleFactory.create(user=old_user),
+        ApplicationFactory.create(user=old_user),
+        ReservationFactory.create(user=old_user),
+        ReservationSeriesFactory.create(user=old_user),
+    ]
+    new_user = UserFactory.create(email="foo@example.com", profile_id="", date_joined=local_datetime(2022, 1, 1))
+
+    migrate_from_tunnistamo_to_keycloak(user=new_user, email=new_user.email)
+
+    for instance in owned:
+        entry = LogEntry.objects.get_for_object(instance).get(action=LogEntry.Action.UPDATE)
+        assert set(entry.changes_dict) == {"user"}
+
+
+def test_migrate_from_tunnistamo_to_keycloak__error_changes_nothing() -> None:
+    old_user = UserFactory.create(
+        email="foo@example.com",
+        profile_id="",
+        is_superuser=True,
+        username="old",
+        last_name="x" * 150,  # The maximum length, so the " EXPIRED" suffix does not fit.
+        date_joined=local_datetime(2021, 1, 1),
+    )
+    reservation = ReservationFactory.create(user=old_user)
+    new_user = UserFactory.create(email="foo@example.com", profile_id="", date_joined=local_datetime(2022, 1, 1))
+
+    msg = "value too long for type character varying(150)"
+    with pytest.raises(DataError, match=exact(msg)):
+        migrate_from_tunnistamo_to_keycloak(user=new_user, email=new_user.email)
+
+    reservation.refresh_from_db()
+    assert reservation.user == old_user
+
+    old_user.refresh_from_db()
+    assert old_user.is_active is True
+
+    new_user.refresh_from_db()
+    assert new_user.is_superuser is False
 
 
 def test_migrate_from_tunnistamo_to_keycloak__newer_account_is_not_the_logged_in_user() -> None:

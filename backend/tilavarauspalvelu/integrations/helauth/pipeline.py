@@ -1,7 +1,7 @@
 import contextlib
 from typing import TYPE_CHECKING, Any, Unpack
 
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Concat
 
 from tilavarauspalvelu.dataclasses import IDToken
@@ -113,6 +113,7 @@ def migrate_user_from_tunnistamo_to_keycloak(**kwargs: Unpack[PipelineArgs]) -> 
 
 
 @SentryLogger.log_if_raises("Login: Failed to migrate user from tunnistamo to keycloak")
+@transaction.atomic
 def migrate_from_tunnistamo_to_keycloak(*, user: User, email: str) -> None:
     # The user logging in with Keycloak AD is the new user. The most recent older AD user with the same
     # email address (no profile ID) is the old Tunnistamo user after the auth-migration (when auth moved
@@ -135,16 +136,26 @@ def migrate_from_tunnistamo_to_keycloak(*, user: User, email: str) -> None:
     new_user.reservation_notification = old_user.reservation_notification
     new_user.save()
 
-    # Migrate general roles.
-    GeneralRole.objects.filter(user=old_user).update(user=new_user)
-    # Migrate unit roles.
-    UnitRole.objects.filter(user=old_user).update(user=new_user)
-    # Migrate applications.
-    Application.objects.filter(user=old_user).update(user=new_user)
-    # Migrate reservations.
-    Reservation.objects.filter(user=old_user).update(user=new_user)
-    # Migrate reservation series.
-    ReservationSeries.objects.filter(user=old_user).update(user=new_user)
+    # Save each object separately, so that the new owner is in the audit log.
+    for general_role in GeneralRole.objects.filter(user=old_user):
+        general_role.user = new_user
+        general_role.save(update_fields=["user", "updated_at"])
+
+    for unit_role in UnitRole.objects.filter(user=old_user):
+        unit_role.user = new_user
+        unit_role.save(update_fields=["user", "updated_at"])
+
+    for application in Application.objects.filter(user=old_user):
+        application.user = new_user
+        application.save(update_fields=["user", "updated_at"])
+
+    for reservation in Reservation.objects.filter(user=old_user):
+        reservation.user = new_user
+        reservation.save(update_fields=["user"])
+
+    for reservation_series in ReservationSeries.objects.filter(user=old_user):
+        reservation_series.user = new_user
+        reservation_series.save(update_fields=["user"])
 
     # Mark the old user as inactive.
     old_user.is_active = False
