@@ -148,9 +148,9 @@ class ReservationActions:
         reservation_unit_name = get_attr_by_language(reservation_unit, "name", language)
         unit_name = get_attr_by_language(unit, "name", language)
         address = unit.address
-        start_date = begin.date().strftime("%d.%m.%Y")
+        start_date = local_date_of(begin).strftime("%d.%m.%Y")
         start_time = begin.time().strftime("%H:%M")
-        end_date = end.date().strftime("%d.%m.%Y")
+        end_date = local_date_of(end).strftime("%d.%m.%Y")
         end_time = end.time().strftime("%H:%M")
         time_delimiter = pgettext("ICAL", "at")
 

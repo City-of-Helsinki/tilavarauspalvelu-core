@@ -199,7 +199,7 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
             if local_reservation_end == start_of_day:
                 return datetime.timedelta()
 
-            next_date = start_of_day.date() + datetime.timedelta(days=1)
+            next_date = local_date_of(start_of_day) + datetime.timedelta(days=1)
             start_of_next_day = local_start_of_day(next_date)
             return datetime_difference(start_datetime=reservation_end, end_datetime=start_of_next_day)
 
@@ -274,14 +274,14 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
             start_datetime = time_span["start_datetime"].astimezone(DEFAULT_TIMEZONE)
             end_datetime = time_span["end_datetime"].astimezone(DEFAULT_TIMEZONE)
 
-            if end_datetime.date() < on_date or on_date < start_datetime.date():
+            if local_date_of(end_datetime) < on_date or on_date < local_date_of(start_datetime):
                 continue
 
-            if start_datetime.date() < on_date:
+            if local_date_of(start_datetime) < on_date:
                 start_datetime = local_start_of_day(on_date)
 
             # A reservation can end at midnight at the end of the day.
-            if end_datetime.date() > on_date:
+            if local_date_of(end_datetime) > on_date:
                 next_date = on_date + datetime.timedelta(days=1)
                 end_datetime = local_start_of_day(next_date)
 
@@ -444,7 +444,7 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         now = local_datetime()
 
         access_types = list(
-            self.reservation_unit.access_types.filter(L(end_date__gt=now.date())).order_by("-begin_date")
+            self.reservation_unit.access_types.filter(L(end_date__gt=local_date_of(now))).order_by("-begin_date")
         )
         # If there are no access types, we don't know that to update the reservation to
         if not access_types:

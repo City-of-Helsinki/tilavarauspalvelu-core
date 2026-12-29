@@ -10,7 +10,14 @@ from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 from tilavarauspalvelu.models import ApplicationSection, RejectedOccurrence, Reservation
 from tilavarauspalvelu.typing import ReservationPeriod
-from utils.date_utils import DEFAULT_TIMEZONE, end_time_as_timedelta, get_periods_between, local_combine, local_datetime
+from utils.date_utils import (
+    DEFAULT_TIMEZONE,
+    end_time_as_timedelta,
+    get_periods_between,
+    local_combine,
+    local_date_of,
+    local_datetime,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable
@@ -110,7 +117,7 @@ class ReservationSeriesActions:
                 tzinfo=DEFAULT_TIMEZONE,
             )
             for period in periods:
-                if period.begin.date() in skip_dates:
+                if local_date_of(period.begin) in skip_dates:
                     continue
 
                 reservation_timespan = TimeSpanElement(
@@ -205,8 +212,8 @@ class ReservationSeriesActions:
 
         reservation_unit = self.reservation_series.reservation_unit
 
-        begin_date = min(period["begin"].date() for period in periods)
-        end_date = max(period["begin"].date() for period in periods)
+        begin_date = min(local_date_of(period["begin"]) for period in periods)
+        end_date = max(local_date_of(period["begin"]) for period in periods)
         access_type_map = reservation_unit.actions.get_access_types_on_period(begin_date=begin_date, end_date=end_date)
 
         reservations: list[Reservation] = []
@@ -221,7 +228,7 @@ class ReservationSeriesActions:
                     period["end"]
                 )
 
-            access_type = access_type_map.get(period["begin"].date(), AccessType.UNRESTRICTED)
+            access_type = access_type_map.get(local_date_of(period["begin"]), AccessType.UNRESTRICTED)
 
             reservation = Reservation(
                 begins_at=period["begin"],

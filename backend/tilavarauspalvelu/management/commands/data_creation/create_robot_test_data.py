@@ -4808,7 +4808,7 @@ def create_application_rounds() -> None:
 
     # Relative dates keep the round open for applications when the e2e tests run.
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     _kausivaraus_round = ApplicationRound.objects.create(
         name="Kausivaraus (AUTOMAATIO TESTI ÄLÄ POISTA)",

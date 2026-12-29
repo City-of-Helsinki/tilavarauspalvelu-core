@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
 
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import DEFAULT_TIMEZONE, local_date_of
 
 if TYPE_CHECKING:
     from lazy_managers import LazyAttribute
@@ -62,7 +62,7 @@ class ReservableTimeSpan(models.Model):
         start = self.start_datetime.astimezone(DEFAULT_TIMEZONE)
         end = self.end_datetime.astimezone(DEFAULT_TIMEZONE)
 
-        if start.date() == end.date():
+        if local_date_of(start) == local_date_of(end):
             return f"{start.strftime(strformat)}-{end.strftime('%H:%M')}"
         return f"{start.strftime(strformat)}-{end.strftime(strformat)}"
 

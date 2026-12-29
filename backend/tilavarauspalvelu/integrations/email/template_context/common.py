@@ -10,7 +10,7 @@ from django.utils.translation import pgettext
 from tilavarauspalvelu.enums import AccessType, Weekday
 from tilavarauspalvelu.models import ReservationUnitAccessType
 from tilavarauspalvelu.translation import get_attr_by_language
-from utils.date_utils import DEFAULT_TIMEZONE, local_date_string, local_datetime, local_time_string
+from utils.date_utils import DEFAULT_TIMEZONE, local_date_of, local_date_string, local_datetime, local_time_string
 from utils.utils import update_query_params
 
 if TYPE_CHECKING:
@@ -115,10 +115,10 @@ def get_contex_for_reservation_basic_info(
         "unit_name": unit_name,
         "unit_location": unit_location,
         "begins_label": pgettext("Email", "From"),
-        "begin_date": begin_datetime.date().strftime("%-d.%-m.%Y"),
+        "begin_date": local_date_of(begin_datetime).strftime("%-d.%-m.%Y"),
         "begin_time": begin_datetime.timetz().strftime("%H:%M"),
         "ends_label": pgettext("Email", "To"),
-        "end_date": end_datetime.date().strftime("%-d.%-m.%Y"),
+        "end_date": local_date_of(end_datetime).strftime("%-d.%-m.%Y"),
         "end_time": end_datetime.timetz().strftime("%H:%M"),
         "o_clock_label": pgettext("Email", "at"),
     }

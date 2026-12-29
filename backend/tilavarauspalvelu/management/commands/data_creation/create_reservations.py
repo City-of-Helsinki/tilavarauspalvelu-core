@@ -33,6 +33,7 @@ from utils.date_utils import (
     get_periods_between,
     local_combine,
     local_date,
+    local_date_of,
     local_datetime,
     next_date_matching_weekday,
 )
@@ -187,7 +188,7 @@ def _create_normal_reservations(
             begin_time = datetime.time(hour=random.randint(6, 10))
             begin_datetime = local_combine(reservation_date, begin_time)
 
-            while reservation_date == begin_datetime.date():
+            while reservation_date == local_date_of(begin_datetime):
                 customer_type = weighted_choice(reservee_type_choice, weights=[5, 1, 1])
                 reservation_type = weighted_choice(reservation_type_choices, weights=[5, 1, 1])
                 handled_payment_due_by: datetime.datetime | None = None

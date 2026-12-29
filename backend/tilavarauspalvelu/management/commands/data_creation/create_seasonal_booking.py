@@ -32,7 +32,7 @@ from tilavarauspalvelu.models import (
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
 from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_add_days, local_date, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_add_days, local_date, local_date_of, local_datetime
 
 from tests.factories import (
     AllocatedTimeSlotFactory,
@@ -189,7 +189,7 @@ def _create_handled_application_rounds(
     users: list[User],
 ) -> None:
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     handled_round = ApplicationRoundBuilder().create(
         name="Käsitelty kausivarauskierros",
@@ -548,7 +548,7 @@ def _create_application_round_in_allocations(
     - Applications with different billing addresses and organisation addresses
     """
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     in_allocation_round = ApplicationRoundBuilder().create(
         name="Jaettava kausivarauskierros",
@@ -724,7 +724,7 @@ def _create_open_application_rounds(
     - Applications with different billing addresses and organisation addresses
     """
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     open_round = ApplicationRoundBuilder().create(
         name="Avoin kausivarauskierros",
@@ -860,7 +860,7 @@ def _create_upcoming_application_rounds(
     reservation_purposes: list[ReservationPurpose],
 ) -> None:
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     upcoming_round = ApplicationRoundBuilder().create(
         name="Tulossa oleva kausivarauskierros",
@@ -896,7 +896,7 @@ def _create_open_sports_application_round(
     reservation_purposes: list[ReservationPurpose],
 ) -> None:
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     sports_round = ApplicationRoundBuilder().create(
         name="Liikunnan kausivarauskierros",

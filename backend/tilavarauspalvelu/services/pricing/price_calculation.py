@@ -287,7 +287,7 @@ def _count_quantities(
     moment = begin
 
     while moment < end:
-        moment_date = moment.astimezone(DEFAULT_TIMEZONE).date()
+        moment_date = local_date_of(moment)
         next_midnight = local_start_of_day(moment_date + datetime.timedelta(days=1)).astimezone(datetime.UTC)
 
         component = _component_for_date(components=components, date=moment_date)
