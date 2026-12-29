@@ -6,7 +6,7 @@ import { useRouter } from "next/router";
 import styled from "styled-components";
 import { Logo } from "ui/src/components/Logo";
 import { signIn, signOut } from "ui/src/modules/browserHelpers";
-import { getLocalizationLang } from "ui/src/modules/helpers";
+import { filterNonNullable, getLocalizationLang } from "ui/src/modules/helpers";
 import { UserPermissionChoice } from "@gql/gql-types";
 import { env } from "@/env.mjs";
 import { useSession, useHandling } from "@/hooks";
@@ -267,7 +267,7 @@ export function Navigation() {
   const hasPerms = (perm: UserPermissionChoice, { onlyGeneral }: Readonly<{ onlyGeneral?: boolean }> = {}) => {
     return hasSomePermission(user, perm, { onlyGeneral });
   };
-  const menuItemList = getFilteredMenu({ hasOwnUnits, hasPermission: hasPerms }).filter((item) => item != null);
+  const menuItemList = filterNonNullable(getFilteredMenu({ hasOwnUnits, hasPermission: hasPerms }));
 
   return (
     <BackgroundHeader>

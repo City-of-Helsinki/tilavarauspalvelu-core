@@ -25,7 +25,7 @@ import {
   parseApiDateAsHelsinkiEndOfDay,
   parseApiDateAsHelsinkiStartOfDay,
 } from "ui/src/modules/date-utils";
-import { dayMax, dayMin } from "ui/src/modules/helpers";
+import { dayMax, dayMin, filterNonNullable } from "ui/src/modules/helpers";
 import { ReservationStartInterval, ReservationStateChoice } from "@gql/gql-types";
 import type {
   ReservationNode,
@@ -56,8 +56,8 @@ export function dateToKey(date: Date): ReservableMapKey {
 /// Converts time spans into a map of days with their time spans.
 /// A day can have many time spans, and a time span can cover many days.
 export function generateReservableMap(reservableTimeSpanList: ReadonlyArray<ReservableTimeSpanType>): ReservableMap {
-  const converted = reservableTimeSpanList
-    .map((n) => {
+  const converted = filterNonNullable(
+    reservableTimeSpanList.map((n) => {
       if (n.startDatetime == null || n.endDatetime == null) {
         return null;
       }
@@ -82,7 +82,7 @@ export function generateReservableMap(reservableTimeSpanList: ReadonlyArray<Rese
       }
       return { start, end };
     })
-    .filter((n): n is NonNullable<typeof n> => n != null);
+  );
 
   const map: ReservableMap = new Map();
   for (const timeRange of converted) {
