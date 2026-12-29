@@ -148,7 +148,9 @@ def set_price_line_taxes(*, reservation: Reservation, on_date: datetime.date) ->
 
     :raises ValidationError: If a tax level has no rate on the given date.
     """
-    price_lines: list[ReservationPriceLine] = list(reservation.price_lines.select_related("tax_level"))
+    price_lines: list[ReservationPriceLine] = list(
+        reservation.price_lines.select_related("tax_level").prefetch_related("tax_level__rates")
+    )
     if not price_lines:
         return
 
