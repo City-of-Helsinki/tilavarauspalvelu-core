@@ -9,6 +9,12 @@ Rules:
     inline-call   The result of a nested call is passed as an argument or used in a comparison.
                   One database query is allowed. See "Readability" in .agents/docs/backend-code-style.md.
                   Not checked in backend/tests/.
+    local-datetime  A local datetime is built with `datetime(..., tzinfo=DEFAULT_TIMEZONE)`
+                  or `datetime.combine(..., tzinfo=DEFAULT_TIMEZONE)`.
+                  Use `local_datetime(...)` or `local_combine(...)`. See .agents/docs/backend-datetime.md.
+                  Not checked in `date_utils.py` and its tests.
+    freeze-time-offset  A test freezes time with a string that has no UTC offset.
+                  See "Tests" in .agents/docs/backend-datetime.md.
     keyword-only  A function with a positional argument has more than 3 arguments, or two of the same type.
                   See "Function structure" in .agents/docs/backend-code-style.md. Not checked in backend/tests/,
                   in decorated functions, or in classes with a base class, which can override a framework method.
@@ -28,6 +34,13 @@ Rules:
     exception-message  The API uses the text of a built-in, a database or a third-party exception
                   outside a logging call.
                   See "Error handling" in .agents/docs/backend-code-style.md. Checked only in tilavarauspalvelu/api/.
+    datetime-date  The date of a datetime is read with `.date()`. Use `local_date_of(...)`.
+                  A direct `strptime(...).date()` with no `%z` in the format is allowed,
+                  since `local_date_of` does not accept a naive datetime.
+                  See "Local date" in .agents/docs/backend-datetime.md. Not checked in backend/tests/
+                  and in `date_utils.py`.
+    timedelta-seconds  `.seconds` of a timedelta is read. Use `total_seconds()`.
+                  See "Elapsed time and calendar time" in .agents/docs/backend-datetime.md.
     abbreviated-name  A variable, an argument or a caught exception has a short name, such as `err` or `res`.
                   See "Readability" in .agents/docs/backend-code-style.md.
     internals-banner  A private function has no `# Internals` banner above it, or a public function or class has one.
@@ -108,6 +121,9 @@ QUERY_NAMES = {
     "values_list",
 }
 
+# The date helpers, and their tests, which must not build the expected values with the same helpers.
+DATE_HELPER_FILES = {"backend/utils/date_utils.py", "backend/tests/test_utils/test_date_util.py"}
+
 MAX_ARGUMENTS_WITH_POSITIONAL = 3
 
 BUILTIN_EXCEPTIONS = {
@@ -152,6 +168,9 @@ TRUSTED_PACKAGES = {
 
 # The text of a Django database exception comes from the database, such as the constraint and the values of a row.
 DATABASE_MODULE_RE = re.compile(r"^django\.db(\.|$)")
+
+# A UTC offset at the end of an ISO string, such as `Z`, `+02:00` or `-0500`.
+UTC_OFFSET_RE = re.compile(r"\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$")
 
 # The name of a query parameter before its value, such as `?name=` or `&name=`.
 QUERY_PARAMETER_RE = re.compile(r"[?&][\w-]+=$")
@@ -488,6 +507,50 @@ def find_inline_call_matches(tree: ast.Module) -> list[Match]:
     return matches
 
 
+def find_local_datetime_matches(tree: ast.Module) -> list[Match]:
+    helpers = {"datetime": "local_datetime", "combine": "local_combine"}
+    timezone_positions = {"datetime": 7, "combine": 2}
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) not in helpers:
+            continue
+
+        # `local_datetime` has no `fold` argument.
+        if any(keyword.arg == "fold" for keyword in node.keywords):
+            continue
+
+        name = call_name(node)
+        position = timezone_positions[name]
+        timezones = [keyword.value for keyword in node.keywords if keyword.arg == "tzinfo"]
+        timezones += node.args[position : position + 1]
+        if any(is_default_timezone(timezone) for timezone in timezones):
+            message = f"Use `{helpers[name]}(...)` instead of `{name}(...)` with `DEFAULT_TIMEZONE`."
+            matches.append(match_of(node, rule="local-datetime", message=message))
+
+    return matches
+
+
+def is_default_timezone(node: ast.expr) -> bool:
+    return ast.unparse(node).split(".")[-1] == "DEFAULT_TIMEZONE"
+
+
+def find_freeze_time_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) not in {"freeze_time", "move_to"} or not node.args:
+            continue
+
+        value = node.args[0]
+        if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+            continue
+
+        if not UTC_OFFSET_RE.search(value.value):
+            message = "Give the UTC offset, or use `local_datetime(...)`. A time without an offset is UTC."
+            matches.append(match_of(node, rule="freeze-time-offset", message=message))
+
+    return matches
+
+
 def find_signature_matches(tree: ast.Module) -> list[Match]:
     # A method of a class with a base class can override a framework method, so its signature is not free.
     framework_methods = {
@@ -810,6 +873,37 @@ def is_used_as_text(name: ast.Name, parents: dict[ast.AST, ast.AST]) -> bool:
     return is_format or isinstance(parents[parent], ast.Raise)
 
 
+def find_datetime_date_matches(tree: ast.Module) -> list[Match]:
+    message = "Use `local_date_of(...)`. `.date()` gives the wrong date for a UTC datetime near midnight."
+    return [
+        match_of(node, rule="datetime-date", message=message)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "date"
+        and not is_naive_strptime(node.func.value)
+        and not node.args
+        and not node.keywords
+    ]
+
+
+def is_naive_strptime(node: ast.expr) -> bool:
+    """Return True for `strptime(text, "%Y-%m-%d")`. With `%z` in the format, the result has a UTC offset."""
+    if not isinstance(node, ast.Call) or call_name(node) != "strptime":
+        return False
+
+    return all("%z" not in ast.unparse(argument) for argument in node.args[1:])
+
+
+def find_timedelta_seconds_matches(tree: ast.Module) -> list[Match]:
+    message = "Use `total_seconds()`. `.seconds` is only the remainder after whole days."
+    return [
+        match_of(node, rule="timedelta-seconds", message=message)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute) and node.attr == "seconds" and isinstance(node.ctx, ast.Load)
+    ]
+
+
 def find_abbreviated_name_matches(tree: ast.Module) -> list[Match]:
     # A method of a class with a base class can override a framework method, so its argument names are not free.
     framework_arguments = {
@@ -906,9 +1000,14 @@ def find_matches(*, path: str, source: str) -> list[Match]:
 
     matches = find_module_docstring_matches(tree)
     matches += find_blank_line_matches(tree, source)
+    if path not in DATE_HELPER_FILES:
+        matches += find_local_datetime_matches(tree)
+
+    matches += find_timedelta_seconds_matches(tree)
     matches += find_abbreviated_name_matches(tree)
 
     if path.startswith("backend/tests/"):
+        matches += find_freeze_time_matches(tree)
         return matches
 
     matches += find_inline_call_matches(tree)
@@ -916,6 +1015,9 @@ def find_matches(*, path: str, source: str) -> list[Match]:
     matches += find_dynamic_name_matches(tree)
     matches += find_query_string_matches(tree)
     matches += find_raise_builtin_matches(tree)
+    if path not in DATE_HELPER_FILES:
+        matches += find_datetime_date_matches(tree)
+
     # The helpers of the test data are next to the functions that use them.
     if "/data_creation/" not in path:
         matches += find_internals_banner_matches(tree, source)

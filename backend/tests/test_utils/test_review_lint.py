@@ -148,6 +148,32 @@ class RuleParams(NamedTuple):
             API, "run(Unit.objects.filter(pk__in=Space.objects.filter(pk=1)))\n", ["1 inline-call"]
         ),
         "inline-call in a test": RuleParams(TEST, "run(first(second()))\n", []),
+        "local-datetime keyword": RuleParams(
+            API, "datetime(2024, 1, 1, tzinfo=DEFAULT_TIMEZONE)\n", ["1 local-datetime"]
+        ),
+        "local-datetime positional": RuleParams(
+            API, "datetime(2024, 1, 1, 0, 0, 0, 0, DEFAULT_TIMEZONE)\n", ["1 local-datetime"]
+        ),
+        "local-datetime combine keyword": RuleParams(
+            API, "datetime.combine(day, time, tzinfo=DEFAULT_TIMEZONE)\n", ["1 local-datetime"]
+        ),
+        "local-datetime combine positional": RuleParams(
+            API, "datetime.combine(day, time, DEFAULT_TIMEZONE)\n", ["1 local-datetime"]
+        ),
+        "local-datetime utc": RuleParams(API, "datetime.combine(day, time, UTC)\n", []),
+        "local-datetime fold": RuleParams(API, "datetime(2024, 1, 1, tzinfo=DEFAULT_TIMEZONE, fold=1)\n", []),
+        "local-datetime in the date helpers": RuleParams(
+            DATE_UTILS, "datetime(2024, 1, 1, tzinfo=DEFAULT_TIMEZONE)\n", []
+        ),
+        "freeze-time-offset missing": RuleParams(TEST, 'freeze_time("2024-01-01")\n', ["1 freeze-time-offset"]),
+        "freeze-time-offset given": RuleParams(TEST, 'freeze_time("2024-01-01T12:00:00+02:00")\n', []),
+        "freeze-time-offset date without an offset in move_to": RuleParams(
+            TEST, 'frozen_time.move_to("2024-01-01")\n', ["1 freeze-time-offset"]
+        ),
+        "freeze-time-offset move_to with an offset": RuleParams(
+            TEST, 'frozen_time.move_to("2024-01-01T12:00:00Z")\n', []
+        ),
+        "freeze-time-offset variable": RuleParams(TEST, "freeze_time(NOW)\n", []),
         "keyword-only same type": RuleParams(API, "def run(a: int, b: int) -> None: ...\n", ["1 keyword-only"]),
         "keyword-only four arguments": RuleParams(API, "def run(a, b, c, d): ...\n", ["1 keyword-only"]),
         "keyword-only different types": RuleParams(API, "def run(a: int, b: str) -> None: ...\n", []),
@@ -532,6 +558,16 @@ class RuleParams(NamedTuple):
         "exception-message given to a function": RuleParams(
             API, "try:\n    run()\nexcept Exception as error:\n    log(error)\n", []
         ),
+        "datetime-date method": RuleParams(API, "x = begins_at.date()\n", ["1 datetime-date"]),
+        "datetime-date parsed string": RuleParams(API, 'x = datetime.strptime(text, "%Y").date()\n', []),
+        "datetime-date parsed string with an offset": RuleParams(
+            API, 'x = datetime.strptime(text, "%Y%z").date()\n', ["1 datetime-date"]
+        ),
+        "datetime-date result of another call": RuleParams(API, "x = local_datetime().date()\n", ["1 datetime-date"]),
+        "datetime-date constructor": RuleParams(API, "x = datetime.date(2024, 1, 1)\n", []),
+        "timedelta-seconds remainder": RuleParams(API, "x = duration.seconds\n", ["1 timedelta-seconds"]),
+        "timedelta-seconds total": RuleParams(API, "x = duration.total_seconds()\n", []),
+        "timedelta-seconds assigned": RuleParams(API, "duration.seconds = 1\n", []),
         "abbreviated-name variable": RuleParams(API, "idx = 1\n", ["1 abbreviated-name"]),
         "abbreviated-name exception": RuleParams(
             API, "try:\n    run()\nexcept ExampleError as e:\n    raise\n", ["3 abbreviated-name"]
