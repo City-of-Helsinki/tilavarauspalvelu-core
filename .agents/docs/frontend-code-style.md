@@ -35,8 +35,10 @@
   The exception is a translation key that the type is checked for, such as an enum value.
 - Use `== null` and `!= null` to check for `null`.
 - Use `isVariableName`, `hasVariableName`, or `canVariableName` for boolean props and state, and functions which return
-  a boolean unless they map directly to standard html attributes or React conventions. Use `variableName` for other
-  types.
+  a boolean unless they map directly to standard html attributes or React conventions. `should`, `does` and `are` are
+  fine where they read better. Prefer positive names, unless that makes the code less readable. A negative name still
+  starts with a verb, such as `noMargin` to `hasNoMargin`. A prop that a component passes on to a library prop can keep
+  the library name. Use `variableName` for other types.
 - Don't use variable names in plural. Use a postfix to signify that it's a container e.g. `variableNameList` for an
   array.
 - When declaring a props type, append `Props` to the component or hook name.
