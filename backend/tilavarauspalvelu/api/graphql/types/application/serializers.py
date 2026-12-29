@@ -509,7 +509,7 @@ class ApplicationSendSerializer(NestingModelSerializer[Application]):
 
     def save(self, **kwargs: Any) -> Application:
         self.instance.sent_at = local_datetime()
-        self.instance.save()
+        self.instance.save(update_fields=["sent_at", "updated_at"])
         EmailService.send_seasonal_booking_application_received_email(application=self.instance)
         return self.instance
 
@@ -538,7 +538,7 @@ class ApplicationCancelSerializer(NestingModelSerializer[Application]):
 
     def save(self, **kwargs: Any) -> Application:
         self.instance.cancelled_at = local_datetime()
-        self.instance.save()
+        self.instance.save(update_fields=["cancelled_at", "updated_at"])
         return self.instance
 
 
