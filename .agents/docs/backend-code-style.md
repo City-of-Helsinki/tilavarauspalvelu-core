@@ -78,4 +78,4 @@ Django, DRF, and graphene make us deviate from some rules. Deviate only in these
 - Keep the framework's signature when you override a framework method, e.g. `ModelAdmin.save_model`.
   The framework calls these methods with positional arguments.
 - Raise the framework's own exception where the framework expects one.
-  Examples: DRF `ValidationError` in serializers and Django `ValidationError` in model or form validation.
+  Examples: DRF `ValidationError` in serializers and model validators, and Django `ValidationError` in model or form validation.

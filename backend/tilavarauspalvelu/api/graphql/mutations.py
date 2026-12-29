@@ -1,17 +1,4 @@
-"""
-Import all mutation classes to this file.
-
-This is done to avoid issues where the mutation class's model serializer has other
-model serializers as fields. In this case, `graphene-django` requires that a matching
-ObjectType for the sub-serializer's model is created before the mutation class is created.
-If the import order in `schema.py` is such that the mutation class is imported first,
-the mutation class creation fails.
-
-Importing all queries to this file from `queries.py` before importing any mutations,
-and then importing both to `schema.py` from these respective files solves the import order issue.
-"""
-
-# Import all queries before importing any mutations! See explanation above.
+# Import the nodes first. `graphene-django` needs the nodes of nested serializers to create the mutation classes.
 from .extensions import converters  # noqa: F401  # isort:skip
 from .queries import *  # noqa: F403  # isort:skip
 

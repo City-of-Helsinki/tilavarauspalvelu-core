@@ -15,7 +15,9 @@ if TYPE_CHECKING:
 SCRIPT = Path(settings.BASE_DIR).parent / ".agents" / "hooks" / "review-lint"
 
 API = "backend/tilavarauspalvelu/api/example.py"
+SERVICE = "backend/tilavarauspalvelu/services/example.py"
 TEST = "backend/tests/test_example.py"
+DATE_UTILS = "backend/utils/date_utils.py"
 
 
 # ── Helpers ──
@@ -146,6 +148,390 @@ class RuleParams(NamedTuple):
             API, "run(Unit.objects.filter(pk__in=Space.objects.filter(pk=1)))\n", ["1 inline-call"]
         ),
         "inline-call in a test": RuleParams(TEST, "run(first(second()))\n", []),
+        "keyword-only same type": RuleParams(API, "def run(a: int, b: int) -> None: ...\n", ["1 keyword-only"]),
+        "keyword-only four arguments": RuleParams(API, "def run(a, b, c, d): ...\n", ["1 keyword-only"]),
+        "keyword-only different types": RuleParams(API, "def run(a: int, b: str) -> None: ...\n", []),
+        "keyword-only one positional argument of the same type": RuleParams(
+            API, "def run(a: int, *, b: int) -> None: ...\n", ["1 keyword-only"]
+        ),
+        "keyword-only one positional argument of four": RuleParams(
+            API, "def run(a, *, b, c, d): ...\n", ["1 keyword-only"]
+        ),
+        "keyword-only one positional argument of another type": RuleParams(
+            API, "def run(a: int, *, b: str) -> None: ...\n", []
+        ),
+        "keyword-only framework method": RuleParams(
+            API, "class Example(Base):\n    def run(self, a: int, b: int) -> None: ...\n", []
+        ),
+        "keyword-only in the date helpers": RuleParams(
+            DATE_UTILS, "def run(a: int, b: int) -> None: ...\n", ["1 keyword-only"]
+        ),
+        "keyword-only decorated function": RuleParams(API, "@decorator\ndef run(a: int, b: int) -> None: ...\n", []),
+        "keyword-only static method": RuleParams(
+            API, "class Example:\n    @staticmethod\n    def run(a: int, b: int) -> None: ...\n", ["3 keyword-only"]
+        ),
+        "keyword-only init method": RuleParams(
+            API, "class Example:\n    def __init__(self, a: int, b: int) -> None: ...\n", ["2 keyword-only"]
+        ),
+        "keyword-only class method": RuleParams(
+            API,
+            ("class Example:\n    @classmethod\n    def run(cls, a: int, b: int) -> None: ...\n"),
+            ["3 keyword-only"],
+        ),
+        "keyword-only self does not count": RuleParams(
+            API,
+            ("class Example:\n    def run(self, a, b, c): ...\n"),
+            [],
+        ),
+        "keyword-only cls does not count": RuleParams(
+            API,
+            ("class Example:\n    @classmethod\n    def run(cls, a, b, c): ...\n"),
+            [],
+        ),
+        "keyword-only async function": RuleParams(
+            API,
+            ("async def run(a: int, b: int) -> None: ...\n"),
+            ["1 keyword-only"],
+        ),
+        "keyword-only special method": RuleParams(
+            API, "class Example:\n    def __exit__(self, a: int, b: int) -> None: ...\n", []
+        ),
+        "keyword-only method of a class without a base class": RuleParams(
+            API, "class Example:\n    def run(self, a: int, b: int) -> None: ...\n", ["2 keyword-only"]
+        ),
+        "keyword-only given": RuleParams(API, "def run(*, a: int, b: int) -> None: ...\n", []),
+        "returns-tuple fixed": RuleParams(API, "def run() -> tuple[int, str]: ...\n", ["1 returns-tuple"]),
+        "returns-tuple optional": RuleParams(API, "def run() -> tuple[int, str] | None: ...\n", ["1 returns-tuple"]),
+        "returns-tuple optional any length": RuleParams(API, "def run() -> tuple[int, ...] | None: ...\n", []),
+        "returns-tuple any length": RuleParams(API, "def run() -> tuple[int, ...]: ...\n", []),
+        "returns-tuple list of tuples": RuleParams(API, "def run() -> list[tuple[int, str]]: ...\n", []),
+        "dynamic-name getattr": RuleParams(API, 'getattr(item, f"name_{language}")\n', ["1 dynamic-name"]),
+        "dynamic-name variable": RuleParams(API, "getattr(item, name)\n", []),
+        "dynamic-name dict variable": RuleParams(
+            API, 'def send():\n    context = {"name": 1}\n    run(**context)\n', ["3 dynamic-name"]
+        ),
+        "dynamic-name dict variable of another function": RuleParams(
+            API, 'def create():\n    context = {"name": 1}\n\n\ndef send(context):\n    run(**context)\n', []
+        ),
+        "dynamic-name dict with built keys": RuleParams(
+            API, 'def send():\n    context = {f"name_{language}": 1}\n    run(**context)\n', []
+        ),
+        "dynamic-name setattr": RuleParams(
+            API,
+            ('setattr(item, f"name_{language}", 1)\n'),
+            ["1 dynamic-name"],
+        ),
+        "dynamic-name joined strings": RuleParams(
+            API,
+            ('getattr(item, "name_" + language)\n'),
+            ["1 dynamic-name"],
+        ),
+        "dynamic-name annotated dict variable": RuleParams(
+            API,
+            ('context: dict[str, int] = {"name": 1}\nrun(**context)\n'),
+            ["2 dynamic-name"],
+        ),
+        "dynamic-name dict call": RuleParams(
+            API,
+            ("context = dict(name=1)\nrun(**context)\n"),
+            ["2 dynamic-name"],
+        ),
+        "dynamic-name dict of the module": RuleParams(
+            API,
+            ('CONTEXT = {"name": 1}\n\n\ndef send():\n    run(**CONTEXT)\n'),
+            ["5 dynamic-name"],
+        ),
+        "dynamic-name argument with the name of a dict of the module": RuleParams(
+            API,
+            ('context = {"name": 1}\n\n\ndef send(context):\n    run(**context)\n'),
+            [],
+        ),
+        "dynamic-name filled dict": RuleParams(
+            API,
+            ('def send():\n    context = {}\n    context["name"] = 1\n    run(**context)\n'),
+            ["4 dynamic-name"],
+        ),
+        "dynamic-name filled dict with built keys": RuleParams(
+            API,
+            ('def send():\n    context = {}\n    context[f"name_{language}"] = 1\n    run(**context)\n'),
+            [],
+        ),
+        "dynamic-name new key in an argument": RuleParams(
+            API,
+            ('def send(**kwargs):\n    kwargs["name"] = 1\n    run(**kwargs)\n'),
+            [],
+        ),
+        "dynamic-name dict variable of an async function": RuleParams(
+            API,
+            ('async def send():\n    context = {"name": 1}\n    run(**context)\n'),
+            ["3 dynamic-name"],
+        ),
+        "dynamic-name other function": RuleParams(API, 'run(item, f"name_{language}")\n', []),
+        "query-string first parameter": RuleParams(API, 'url = f"{base}?name={name}"\n', ["1 query-string"]),
+        "query-string next parameter": RuleParams(API, 'url = f"{base}&name={name}"\n', ["1 query-string"]),
+        "query-string encoded": RuleParams(API, 'url = f"{base}?{urlencode(parameters)}"\n', []),
+        "query-string fixed": RuleParams(API, 'url = f"{base}?name=1"\n', []),
+        "query-string in a test": RuleParams(TEST, 'url = f"{base}?name={name}"\n', []),
+        "blank-line-after-block missing": RuleParams(API, "if x:\n    run()\nstop()\n", ["2 blank-line-after-block"]),
+        "blank-line-after-block before a comment": RuleParams(
+            API, "if x:\n    run()\n# Example\nstop()\n", ["2 blank-line-after-block"]
+        ),
+        "blank-line-after-block nested": RuleParams(
+            API, "for x in y:\n    if x:\n        run()\n    stop()\n", ["3 blank-line-after-block"]
+        ),
+        "blank-line-after-block in a test": RuleParams(
+            TEST, "with x:\n    run()\nstop()\n", ["2 blank-line-after-block"]
+        ),
+        "blank-line-after-block for": RuleParams(
+            API,
+            ("for x in y:\n    run()\nstop()\n"),
+            ["2 blank-line-after-block"],
+        ),
+        "blank-line-after-block while": RuleParams(
+            API,
+            ("while x:\n    run()\nstop()\n"),
+            ["2 blank-line-after-block"],
+        ),
+        "blank-line-after-block try": RuleParams(
+            API,
+            ("try:\n    run()\nexcept ExampleError:\n    pass\nstop()\n"),
+            ["4 blank-line-after-block"],
+        ),
+        "blank-line-after-block try with exception groups": RuleParams(
+            API,
+            ("try:\n    run()\nexcept* ExampleError:\n    pass\nstop()\n"),
+            ["4 blank-line-after-block"],
+        ),
+        "blank-line-after-block match": RuleParams(
+            API,
+            ("match x:\n    case 1:\n        run()\nstop()\n"),
+            ["3 blank-line-after-block"],
+        ),
+        "blank-line-after-block async for": RuleParams(
+            API,
+            ("async def run():\n    async for x in y:\n        first()\n    stop()\n"),
+            ["3 blank-line-after-block"],
+        ),
+        "blank-line-after-block async with": RuleParams(
+            API,
+            ("async def run():\n    async with x:\n        first()\n    stop()\n"),
+            ["3 blank-line-after-block"],
+        ),
+        "blank-line-after-block inside else": RuleParams(
+            API,
+            ("if x:\n    run()\nelse:\n    if y:\n        run()\n    stop()\n"),
+            ["5 blank-line-after-block"],
+        ),
+        "blank-line-after-block inside finally": RuleParams(
+            API,
+            ("try:\n    run()\nfinally:\n    if y:\n        run()\n    stop()\n"),
+            ["5 blank-line-after-block"],
+        ),
+        "blank-line-after-block after a comment in the block": RuleParams(
+            API,
+            ("if x:\n    run()\n    # Example\nstop()\n"),
+            ["3 blank-line-after-block"],
+        ),
+        "blank-line-after-block given after a comment in the block": RuleParams(
+            API,
+            ("if x:\n    run()\n    # Example\n\nstop()\n"),
+            [],
+        ),
+        "blank-line-after-block given": RuleParams(API, "if x:\n    run()\n\nstop()\n", []),
+        "blank-line-after-block else": RuleParams(API, "if x:\n    run()\nelse:\n    stop()\n", []),
+        "blank-line-after-block end of the outer block": RuleParams(
+            API, "for x in y:\n    if x:\n        run()\n\nstop()\n", []
+        ),
+        "raise-builtin built-in": RuleParams(API, "raise ValueError(message)\n", ["1 raise-builtin"]),
+        "raise-builtin custom": RuleParams(API, "raise ExampleError(message)\n", []),
+        "raise-builtin abstract method": RuleParams(API, "raise NotImplementedError\n", []),
+        "raise-builtin special method": RuleParams(
+            API, "class Example:\n    def __getattr__(self, name):\n        raise AttributeError(name)\n", []
+        ),
+        "raise-builtin wrong error in a special method": RuleParams(
+            API,
+            "class Example:\n    def __getattr__(self, name):\n        raise ValueError(name)\n",
+            ["3 raise-builtin"],
+        ),
+        "raise-builtin init method": RuleParams(
+            API, "class Example:\n    def __init__(self):\n        raise KeyError(name)\n", ["3 raise-builtin"]
+        ),
+        "raise-builtin async special method": RuleParams(
+            API,
+            ("class Example:\n    async def __anext__(self):\n        raise StopAsyncIteration\n"),
+            [],
+        ),
+        "raise-builtin raise again": RuleParams(API, "try:\n    run()\nexcept ExampleError:\n    raise\n", []),
+        "raise-builtin protocol error in a normal function": RuleParams(
+            API, "def run():\n    raise KeyError(name)\n", ["2 raise-builtin"]
+        ),
+        "module-docstring": RuleParams(API, '"""Example."""\n', ["1 module-docstring"]),
+        "module-docstring string that is not first": RuleParams(API, 'x = 1\n"""Example."""\n', []),
+        "drf-validation-error in a service": RuleParams(
+            SERVICE,
+            "from rest_framework.exceptions import ValidationError\n\nraise ValidationError(message)\n",
+            ["3 drf-validation-error"],
+        ),
+        "drf-validation-error in the api": RuleParams(
+            API, "from rest_framework.exceptions import ValidationError\n\nraise ValidationError(message)\n", []
+        ),
+        "drf-validation-error through the module": RuleParams(
+            SERVICE,
+            "from rest_framework import serializers\n\nraise serializers.ValidationError(message)\n",
+            ["3 drf-validation-error"],
+        ),
+        "drf-validation-error with another name": RuleParams(
+            SERVICE,
+            "from rest_framework.exceptions import ValidationError as DRFError\n\nraise DRFError(message)\n",
+            ["3 drf-validation-error"],
+        ),
+        "drf-validation-error django error": RuleParams(
+            SERVICE, "from django.core.exceptions import ValidationError\n\nraise ValidationError(message)\n", []
+        ),
+        "drf-validation-error other error of the module": RuleParams(
+            SERVICE, "from rest_framework import exceptions\n\nraise exceptions.NotFound(message)\n", []
+        ),
+        "exception-message returned": RuleParams(
+            API, "try:\n    run()\nexcept Exception as error:\n    x = str(error)\n", ["4 exception-message"]
+        ),
+        "exception-message logged with a logger": RuleParams(
+            API, 'try:\n    run()\nexcept Exception as error:\n    logger.exception(f"Failed: {error}")\n', []
+        ),
+        "exception-message logged to Sentry": RuleParams(
+            API,
+            "try:\n    run()\nexcept Exception as error:\n    SentryLogger.log_message(message, details=str(error))\n",
+            [],
+        ),
+        "exception-message custom exception": RuleParams(
+            API, "try:\n    run()\nexcept ExampleError as error:\n    x = str(error)\n", []
+        ),
+        "exception-message formatted": RuleParams(
+            API, 'try:\n    run()\nexcept Exception as error:\n    x = f"Failed: {error}"\n', ["4 exception-message"]
+        ),
+        "exception-message arguments": RuleParams(
+            API, "try:\n    run()\nexcept Exception as error:\n    x = error.args[0]\n", ["4 exception-message"]
+        ),
+        "exception-message in another exception": RuleParams(
+            API, "try:\n    run()\nexcept Exception as error:\n    raise ExampleError(error)\n", ["4 exception-message"]
+        ),
+        "exception-message as the cause of another exception": RuleParams(
+            API, "try:\n    run()\nexcept Exception as error:\n    raise ExampleError(message) from error\n", []
+        ),
+        "exception-message one of many exceptions": RuleParams(
+            API,
+            "try:\n    run()\nexcept (ExampleError, ValueError) as error:\n    x = str(error)\n",
+            ["4 exception-message"],
+        ),
+        "exception-message third-party exception": RuleParams(
+            API,
+            ("import requests\n\ntry:\n    run()\nexcept requests.RequestException as error:\n    x = str(error)\n"),
+            ["6 exception-message"],
+        ),
+        "exception-message imported third-party exception": RuleParams(
+            API,
+            (
+                "from requests import RequestException\n"
+                "\n"
+                "try:\n"
+                "    run()\n"
+                "except RequestException as error:\n"
+                "    x = str(error)\n"
+            ),
+            ["6 exception-message"],
+        ),
+        "exception-message imported project exception": RuleParams(
+            API,
+            (
+                "from utils.example import ExampleError\n"
+                "\n"
+                "try:\n"
+                "    run()\n"
+                "except ExampleError as error:\n"
+                "    x = str(error)\n"
+            ),
+            [],
+        ),
+        "exception-message django exception": RuleParams(
+            API,
+            (
+                "from django.core.exceptions import ValidationError\n"
+                "\n"
+                "try:\n"
+                "    run()\n"
+                "except ValidationError as error:\n"
+                "    x = str(error)\n"
+            ),
+            [],
+        ),
+        "exception-message database exception": RuleParams(
+            API,
+            (
+                "from django.db import IntegrityError\n"
+                "\n"
+                "try:\n"
+                "    run()\n"
+                "except IntegrityError as error:\n"
+                "    x = str(error)\n"
+            ),
+            ["6 exception-message"],
+        ),
+        "exception-message database exception through the module": RuleParams(
+            API,
+            "from django import db\n\ntry:\n    run()\nexcept db.IntegrityError as error:\n    x = str(error)\n",
+            ["6 exception-message"],
+        ),
+        "exception-message other text": RuleParams(
+            API, "try:\n    run()\nexcept Exception as error:\n    x = str(name)\n", []
+        ),
+        "exception-message logged with the logger of a class": RuleParams(
+            API, 'try:\n    run()\nexcept Exception as error:\n    self.logger.info(f"Failed: {error}")\n', []
+        ),
+        "exception-message repr": RuleParams(
+            API,
+            ("try:\n    run()\nexcept Exception as error:\n    x = repr(error)\n"),
+            ["4 exception-message"],
+        ),
+        "exception-message in a keyword argument of another exception": RuleParams(
+            API,
+            ("try:\n    run()\nexcept Exception as error:\n    raise ExampleError(detail=error)\n"),
+            ["4 exception-message"],
+        ),
+        "exception-message in a dict": RuleParams(
+            API,
+            ('try:\n    run()\nexcept Exception as error:\n    x = Response({"detail": error})\n'),
+            ["4 exception-message"],
+        ),
+        "exception-message with the % operator": RuleParams(
+            API,
+            ('try:\n    run()\nexcept Exception as error:\n    x = "%s" % error\n'),
+            ["4 exception-message"],
+        ),
+        "exception-message with the % operator and a tuple": RuleParams(
+            API,
+            ('try:\n    run()\nexcept Exception as error:\n    x = "%s: %s" % (name, error)\n'),
+            ["4 exception-message"],
+        ),
+        "exception-message with format": RuleParams(
+            API,
+            ('try:\n    run()\nexcept Exception as error:\n    x = "{}".format(error)\n'),
+            ["4 exception-message"],
+        ),
+        "exception-message in a logged dict": RuleParams(
+            API,
+            ('try:\n    run()\nexcept Exception as error:\n    logger.info(message, extra={"error": error})\n'),
+            [],
+        ),
+        "exception-message on the left of the % operator": RuleParams(
+            API,
+            ("try:\n    run()\nexcept Exception as error:\n    x = error % 2\n"),
+            [],
+        ),
+        "exception-message in a service": RuleParams(
+            SERVICE, "try:\n    run()\nexcept Exception as error:\n    x = str(error)\n", []
+        ),
+        "exception-message given to a function": RuleParams(
+            API, "try:\n    run()\nexcept Exception as error:\n    log(error)\n", []
+        ),
         "abbreviated-name variable": RuleParams(API, "idx = 1\n", ["1 abbreviated-name"]),
         "abbreviated-name exception": RuleParams(
             API, "try:\n    run()\nexcept ExampleError as e:\n    raise\n", ["3 abbreviated-name"]
@@ -159,6 +545,52 @@ class RuleParams(NamedTuple):
             API, "class Example:\n    def run(self, ctx): ...\n", ["2 abbreviated-name"]
         ),
         "abbreviated-name only read": RuleParams(API, "run(idx)\n", []),
+        "internals-banner missing": RuleParams(API, "def _run(): ...\n", ["1 internals-banner"]),
+        "internals-banner public function below": RuleParams(
+            API, "# Internals\n\n\ndef run(): ...\n", ["4 internals-banner"]
+        ),
+        "internals-banner public class below": RuleParams(
+            API, "# Internals\n\n\nclass Example: ...\n", ["4 internals-banner"]
+        ),
+        "internals-banner public function above": RuleParams(API, "def run(): ...\n\n\n# Internals\n", []),
+        "internals-banner above": RuleParams(API, "# Internals\n\n\ndef _run(): ...\n", []),
+        "internals-banner private function above": RuleParams(
+            API, "def _run(): ...\n\n\n# Internals\n", ["1 internals-banner"]
+        ),
+        "internals-banner decorated private function": RuleParams(API, "@receiver(signal)\ndef _run(): ...\n", []),
+        "internals-banner private function that a class uses": RuleParams(
+            API, "def _run(): ...\n\n\nclass Example:\n    value = _run()\n", []
+        ),
+        "internals-banner private function that a decorator uses": RuleParams(
+            API, "def _run(): ...\n\n\n@decorator(_run)\ndef send(): ...\n", []
+        ),
+        "internals-banner private function that a class uses through a function": RuleParams(
+            API,
+            ("def _run(): ...\n\n\ndef _create():\n    return _run()\n\n\nclass Example:\n    value = _create()\n"),
+            [],
+        ),
+        "internals-banner private function that a decorator function uses": RuleParams(
+            API,
+            "def _run(): ...\n\n\ndef decorate(function):\n    _run()\n\n\n@decorate\ndef send(): ...\n",
+            [],
+        ),
+        "internals-banner private function of a function that is not called on load": RuleParams(
+            API, 'def _run(): ...\n\n\ndef send():\n    _run()\n\n\nHANDLERS = {"a": send}\n', ["1 internals-banner"]
+        ),
+        "internals-banner private function that a script uses": RuleParams(
+            API,
+            ('def _run(): ...\n\n\ndef main():\n    _run()\n\n\nif __name__ == "__main__":\n    main()\n'),
+            ["1 internals-banner"],
+        ),
+        "internals-banner private function that a function uses": RuleParams(
+            API, "def _run(): ...\n\n\ndef send():\n    _run()\n", ["1 internals-banner"]
+        ),
+        "internals-banner private function that a lambda uses": RuleParams(
+            API, "def _run(): ...\n\n\nsend = lambda: _run()\n", ["1 internals-banner"]
+        ),
+        "internals-banner in the test data commands": RuleParams(
+            "backend/tilavarauspalvelu/management/commands/data_creation/example.py", "def _run(): ...\n", []
+        ),
     })
 )
 def test_review_lint__rules(
@@ -178,6 +610,51 @@ def test_review_lint__abbreviated_name__each_name(
     result = lint_source(path=API, source=f"{name} = 1\n")
 
     assert reported(result.stdout) == ["1 abbreviated-name"]
+
+
+@pytest.mark.parametrize(
+    "exception", ["AttributeError", "IndexError", "KeyError", "StopAsyncIteration", "StopIteration"]
+)
+def test_review_lint__raise_builtin__special_method(
+    lint_source: Callable[..., subprocess.CompletedProcess[str]], exception: str
+) -> None:
+    source = f"class Example:\n    def __next__(self):\n        raise {exception}\n"
+    result = lint_source(path=API, source=source)
+
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize(
+    "call", ["SentryLogger.log_message", "logger.info", "logging.error", "sentry_sdk.capture_message"]
+)
+def test_review_lint__exception_message__logged(
+    lint_source: Callable[..., subprocess.CompletedProcess[str]], call: str
+) -> None:
+    source = f"try:\n    run()\nexcept Exception as error:\n    {call}(str(error))\n"
+    result = lint_source(path=API, source=source)
+
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "config.example",
+        "django.core.exceptions",
+        "graphene_django_extensions.errors",
+        "graphql",
+        "rest_framework.exceptions",
+        "tilavarauspalvelu.example",
+        "utils.example",
+    ],
+)
+def test_review_lint__exception_message__trusted_package(
+    lint_source: Callable[..., subprocess.CompletedProcess[str]], module: str
+) -> None:
+    source = f"from {module} import Error\n\ntry:\n    run()\nexcept Error as error:\n    x = str(error)\n"
+    result = lint_source(path=API, source=source)
+
+    assert result.stdout == ""
 
 
 # ── Checked lines ──
