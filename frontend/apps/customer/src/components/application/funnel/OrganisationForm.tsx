@@ -51,7 +51,7 @@ export function OrganisationForm({ isSportsForm }: OrganisationFormProps): React
           label={t("application:Page3.organisationNotRegistered")}
           id="isRegisteredAssociation"
           name="isRegisteredAssociation"
-          inverted
+          isInverted
         />
         <ApplicationFormTextInput name="organisationIdentifier" disabled={!isRegisteredAssociation} />
       </Flex>

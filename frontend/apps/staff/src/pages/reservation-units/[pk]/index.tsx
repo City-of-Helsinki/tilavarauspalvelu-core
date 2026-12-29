@@ -136,9 +136,7 @@ const getPk = (d: UpdateReservationUnitMutation | CreateReservationUnitMutation 
   return null;
 };
 
-const getIsHaukiExportFailed = (
-  d: UpdateReservationUnitMutation | CreateReservationUnitMutation | null | undefined
-) => {
+const hasHaukiExportFailed = (d: UpdateReservationUnitMutation | CreateReservationUnitMutation | null | undefined) => {
   if (d == null) {
     return false;
   }
@@ -238,7 +236,7 @@ function ReservationUnitEditor({
     }
 
     const upPk = getPk(data);
-    const isHaukiExportFailed = getIsHaukiExportFailed(data);
+    const isHaukiExportFailed = hasHaukiExportFailed(data);
 
     if (upPk) {
       if (isHaukiExportFailed) {

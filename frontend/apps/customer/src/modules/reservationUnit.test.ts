@@ -25,7 +25,7 @@ import {
   getReservationUnitAccessPeriods,
   isInTimeSpan,
   isReservationUnitPublished,
-  isReservationUnitReservable,
+  getReservationUnitReservableState,
   getLastPossibleReservationDate,
   getNextAvailableTime,
   formatNDays,
@@ -335,7 +335,7 @@ describe("isReservationUnitReservable", () => {
       reservableTimeSpans: spanList,
       reservationState: ReservationUnitReservationState.Reservable,
     });
-    const { isReservable } = isReservationUnitReservable(input);
+    const { isReservable } = getReservationUnitReservableState(input);
     expect(isReservable).toBe(false);
   });
 
@@ -366,7 +366,7 @@ describe("isReservationUnitReservable", () => {
       reservationState,
       reservationBeginsAt: addDays(new Date(), -1),
     });
-    const { isReservable } = isReservationUnitReservable(input);
+    const { isReservable } = getReservationUnitReservableState(input);
     expect(isReservable).toBe(expected);
   });
 
@@ -385,13 +385,13 @@ describe("isReservationUnitReservable", () => {
     },
   ])("returns correct value with buffer days", ({ expected, ...rest }) => {
     const input = constructReservationUnitNode(rest);
-    const { isReservable: res1 } = isReservationUnitReservable(input);
-    expect(res1).toBe(expected);
+    const { isReservable } = getReservationUnitReservableState(input);
+    expect(isReservable).toBe(expected);
   });
 
   test("returns a reason when min/max durations are missing", () => {
     expect(
-      isReservationUnitReservable(
+      getReservationUnitReservableState(
         constructReservationUnitNode({
           reservableTimeSpans: defaultTimeSpanList,
           minReservationDuration: 0,
@@ -407,7 +407,7 @@ describe("isReservationUnitReservable", () => {
 
   test("returns a reason for seasonal-only reservation units", () => {
     expect(
-      isReservationUnitReservable({
+      getReservationUnitReservableState({
         ...constructReservationUnitNode({
           reservableTimeSpans: defaultTimeSpanList,
           reservationBeginsAt: addDays(new Date(), -1),

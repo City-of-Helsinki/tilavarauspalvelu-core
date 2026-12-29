@@ -6,7 +6,7 @@ import type { StatusLabelType as HDSStatusLabelType } from "hds-react";
 type StatusLabelProps = Readonly<{
   type: StatusLabelType;
   icon?: React.ReactElement;
-  slim?: boolean;
+  isSlim?: boolean;
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
@@ -14,7 +14,7 @@ type StatusLabelProps = Readonly<{
 
 const ColoredLabel = styled(HDSStatusLabel)<{
   $type: StatusLabelType;
-  $slim?: boolean;
+  $isSlim?: boolean;
 }>`
   && {
     --status-label-background: ${(props) => getStatusBackgroundColor(props.$type)} !important;
@@ -23,7 +23,7 @@ const ColoredLabel = styled(HDSStatusLabel)<{
     border-style: solid;
     border-color: ${(props) => getStatusBorderColor(props.$type)};
     white-space: nowrap;
-    margin-block: ${(props) => (props.$slim ? "-6px" : "unset")};
+    margin-block: ${(props) => (props.$isSlim ? "-6px" : "unset")};
   }
   svg {
     scale: 0.8;
@@ -31,14 +31,14 @@ const ColoredLabel = styled(HDSStatusLabel)<{
 `;
 
 /** The HDS StatusLabel with an extra "draft" type. slim uses negative block margins for tight layouts such as tables. */
-export function StatusLabel({ type, icon, slim = false, children, ...rest }: StatusLabelProps): React.ReactElement {
+export function StatusLabel({ type, icon, isSlim = false, children, ...rest }: StatusLabelProps): React.ReactElement {
   return (
     <ColoredLabel
       {...rest}
       type={type === "draft" ? "neutral" : type} // HDS has no "draft" type, so use "neutral".
       iconStart={icon}
       $type={type}
-      $slim={slim}
+      $isSlim={isSlim}
     >
       {children}
     </ColoredLabel>

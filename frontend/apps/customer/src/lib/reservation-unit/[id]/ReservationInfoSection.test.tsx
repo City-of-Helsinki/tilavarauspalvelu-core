@@ -24,13 +24,13 @@ function createReservationUnit(
 describe("ReservationInfoSection", () => {
   test("renders nothing when the reservation unit is not reservable", () => {
     const { container } = render(
-      <ReservationInfoSection reservationUnit={createReservationUnit()} reservationUnitIsReservable={false} />
+      <ReservationInfoSection reservationUnit={createReservationUnit()} isReservationUnitReservable={false} />
     );
     expect(container).toBeEmptyDOMElement();
   });
 
   test("renders nothing extra when there is no day limit, duration, status or per-user max", () => {
-    render(<ReservationInfoSection reservationUnit={createReservationUnit()} reservationUnitIsReservable />);
+    render(<ReservationInfoSection reservationUnit={createReservationUnit()} isReservationUnitReservable />);
     expect(screen.getByTestId("reservation-unit__reservation-info")).toBeInTheDocument();
     expect(screen.queryByText(/dayLimit/)).not.toBeInTheDocument();
     expect(screen.queryByText(/duration/)).not.toBeInTheDocument();
@@ -41,7 +41,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ reservationsMaxDaysBefore: 14 })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.dayLimitMax/)).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ reservationsMinDaysBefore: 2 })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.dayLimitMin/)).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ reservationsMaxDaysBefore: 14, reservationsMinDaysBefore: 2 })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.dayLimitMax/)).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ minReservationDuration: 3600, maxReservationDuration: 7200 })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.duration/)).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ minReservationDuration: 3600, maxReservationDuration: null })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.queryByText(/reservationInfoSection.duration/)).not.toBeInTheDocument();
@@ -96,7 +96,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ maxReservationsPerUser: 3 })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getAllByText(/reservationInfoSection.maxReservationsPerUser/).length).toBeGreaterThan(0);
@@ -109,7 +109,7 @@ describe("ReservationInfoSection", () => {
           reservationBeginsAt: addDays(new Date(), 5).toISOString(),
           reservationEndsAt: addDays(new Date(), 10).toISOString(),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.willOpen/)).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("ReservationInfoSection", () => {
           reservationBeginsAt: subDays(new Date(), 1).toISOString(),
           reservationEndsAt: addDays(new Date(), 10).toISOString(),
         })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.isOpen/)).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ reservationEndsAt: subDays(new Date(), 1).toISOString() })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.getByText(/reservationInfoSection.hasClosed/)).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe("ReservationInfoSection", () => {
     render(
       <ReservationInfoSection
         reservationUnit={createReservationUnit({ reservationBeginsAt: subDays(new Date(), 1).toISOString() })}
-        reservationUnitIsReservable
+        isReservationUnitReservable
       />
     );
     expect(screen.queryByText(/reservationInfoSection.(willOpen|isOpen|hasClosed)/)).not.toBeInTheDocument();

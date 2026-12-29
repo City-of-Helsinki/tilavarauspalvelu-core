@@ -60,14 +60,14 @@ function getCustomerApplicationStatusLabelProps(status: ApplicationStatusChoice)
 type ApplicationStatusLabelProps = Readonly<{
   status: Maybe<ApplicationStatusChoice> | undefined;
   testId?: string;
-  slim?: boolean;
+  isSlim?: boolean;
   user: UserTypeChoice;
 }>;
 /** @param slim - Use the smaller label in a table. */
 export function ApplicationStatusLabel({
   status,
   testId,
-  slim,
+  isSlim,
   user,
 }: ApplicationStatusLabelProps): React.ReactElement | null {
   const { t } = useTranslation();
@@ -79,7 +79,7 @@ export function ApplicationStatusLabel({
     user === "admin" ? getAdminApplicationStatusLabelProps(status) : getCustomerApplicationStatusLabelProps(status);
 
   return (
-    <StatusLabel type={type} icon={icon} data-testid={testId} slim={slim}>
+    <StatusLabel type={type} icon={icon} data-testid={testId} isSlim={isSlim}>
       {t(`application:status.${status}`)}
     </StatusLabel>
   );

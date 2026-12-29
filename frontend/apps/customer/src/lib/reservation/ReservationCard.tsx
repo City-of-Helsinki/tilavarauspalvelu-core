@@ -109,7 +109,7 @@ export function ReservationCard({ reservation, type }: ReservationCardProps): Re
         data-testid="reservation-card__button--goto-payment"
         key="payment"
         width="full"
-        external
+        isExternal
       >
         {t("reservation:payReservation")}
         <IconArrowRight />

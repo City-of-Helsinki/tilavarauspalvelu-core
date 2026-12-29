@@ -75,7 +75,7 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
   const {
     selectReservationUnit,
     removeReservationUnit,
-    containsReservationUnit,
+    hasReservationUnit,
     // Hide other application rounds' reservation units
   } = useReservationUnitList(applicationRound);
 
@@ -121,7 +121,7 @@ function SeasonalSearch({ applicationRound, options }: SeasonalSearchProps): Rea
         items={reservationUnitList?.map((ru) => (
           <RecurringCard
             selectReservationUnit={selectReservationUnit}
-            containsReservationUnit={containsReservationUnit}
+            containsReservationUnit={hasReservationUnit}
             removeReservationUnit={removeReservationUnit}
             reservationUnit={ru}
             key={ru.pk}

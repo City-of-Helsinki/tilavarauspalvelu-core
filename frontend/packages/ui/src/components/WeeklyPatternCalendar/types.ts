@@ -140,7 +140,7 @@ export type WeeklyPatternTableProps<TData extends CalendarData> = Readonly<
     /** Defaults to a shallow comparison of the data objects. */
     isDataEqual?: (a: TData, b: TData) => boolean;
     /** Return a reason to refuse a paint. The reason is announced to screen readers. */
-    isValidPaint?: (span: WeeklyPatternSpan<TData>) => string | null;
+    getInvalidPaintReason?: (span: WeeklyPatternSpan<TData>) => string | null;
 
     /** The weekday name in the visible column header. Short is for a narrow column. Screen readers always get the long name. */
     weekdayNameStyle?: "long" | "short";

@@ -11,7 +11,7 @@ type CarouselProps = Readonly<{
   slidesToShow?: number;
   slidesToScroll?: number;
   cellSpacing?: number;
-  wrapAround?: boolean;
+  shouldWrapAround?: boolean;
   hideCenterControls?: boolean;
   controlAriaLabel?: string;
   slideIndex?: number;
@@ -88,7 +88,7 @@ export const Carousel = forwardRef(function Carousel(
     slidesToShow = 1,
     slidesToScroll = 1,
     cellSpacing = 1,
-    wrapAround = true,
+    shouldWrapAround = true,
     hideCenterControls = false,
     controlAriaLabel = "",
     ...rest
@@ -142,7 +142,7 @@ export const Carousel = forwardRef(function Carousel(
           </CustomBottomControls>
         )
       }
-      wrapAround={wrapAround}
+      wrapAround={shouldWrapAround}
       slidesToShow={slidesToShow}
       slidesToScroll={slidesToScroll}
       cellSpacing={cellSpacing}

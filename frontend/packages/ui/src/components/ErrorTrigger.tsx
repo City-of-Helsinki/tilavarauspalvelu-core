@@ -42,16 +42,16 @@ export function triggerServerError({
 }
 
 type ErrorTriggerProps = Readonly<{
-  enabled: boolean;
+  isEnabled: boolean;
   // Next renders the error page inside _app with the same URL after a browser error.
   // A second throw there makes Next show its own fallback page instead of ours.
   isErrorPage: boolean;
 }>;
 
 /// Add this to _app. It throws the browser errors.
-export function ErrorTrigger({ enabled, isErrorPage }: ErrorTriggerProps): null {
+export function ErrorTrigger({ isEnabled, isErrorPage }: ErrorTriggerProps): null {
   const router = useRouter();
-  const mode = enabled && !isErrorPage && router.isReady ? getErrorTriggerMode(router.query) : null;
+  const mode = isEnabled && !isErrorPage && router.isReady ? getErrorTriggerMode(router.query) : null;
   const [renderError, setRenderError] = useState<Error | null>(null);
 
   useEffect(() => {

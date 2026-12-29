@@ -176,8 +176,8 @@ function SingleApplicationSection({
   );
 }
 
-const filterPrimary = (n: { priority: Priority }) => n.priority === Priority.Primary;
-const filterSecondary = (n: { priority: Priority }) => n.priority === Priority.Secondary;
+const isPrimary = (n: { priority: Priority }) => n.priority === Priority.Primary;
+const isSecondary = (n: { priority: Priority }) => n.priority === Priority.Secondary;
 
 export function ApplicationSectionList({ application }: Readonly<{ application: ApplicationT }>): React.ReactElement {
   const sectionList = filterNonNullable(application.applicationSections);
@@ -187,8 +187,8 @@ export function ApplicationSectionList({ application }: Readonly<{ application: 
         <SingleApplicationSection
           key={aes.pk}
           aes={aes}
-          primaryTimes={aes.suitableTimeRanges.filter(filterPrimary)}
-          secondaryTimes={aes.suitableTimeRanges.filter(filterSecondary)}
+          primaryTimes={aes.suitableTimeRanges.filter(isPrimary)}
+          secondaryTimes={aes.suitableTimeRanges.filter(isSecondary)}
         />
       ))}
     </>

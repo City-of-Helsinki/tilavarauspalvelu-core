@@ -39,12 +39,12 @@ export const DialogActionsButtons = styled(Dialog.ActionButtons)`
 `;
 
 export const Element = styled.div<{
-  $wide?: boolean;
-  $start?: boolean;
-  $unlimitedMaxWidth?: boolean;
+  $isWide?: boolean;
+  $isAtStart?: boolean;
+  $hasUnlimitedMaxWidth?: boolean;
 }>`
-  grid-column: ${({ $wide, $start }) => ($wide ? "1 / -1" : $start ? "1 / span 1" : "auto / span 1")};
-  max-width: ${({ $unlimitedMaxWidth }) => ($unlimitedMaxWidth ? "inherit" : "var(--prose-width)")};
+  grid-column: ${({ $isWide, $isAtStart }) => ($isWide ? "1 / -1" : $isAtStart ? "1 / span 1" : "auto / span 1")};
+  max-width: ${({ $hasUnlimitedMaxWidth }) => ($hasUnlimitedMaxWidth ? "inherit" : "var(--prose-width)")};
 `;
 
 export const ApplicationDatas = styled.div`

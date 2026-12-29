@@ -15,14 +15,14 @@ const trackPageView = () => {
 
 type TrackingWrapperProps = Readonly<{
   children: React.ReactNode;
-  matomoEnabled: boolean;
+  isMatomoEnabled: boolean;
 }>;
 
-export function TrackingWrapper({ children, matomoEnabled }: TrackingWrapperProps): React.ReactElement {
+export function TrackingWrapper({ children, isMatomoEnabled }: TrackingWrapperProps): React.ReactElement {
   const router = useRouter();
 
   useEffect(() => {
-    if (matomoEnabled) {
+    if (isMatomoEnabled) {
       router.events.on("routeChangeComplete", trackPageView);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

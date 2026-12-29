@@ -73,7 +73,7 @@ export const PaymentNotification = ({ reservation, paymentOrder }: PaymentNotifi
             {t("common:deadline")}: {deadline}
           </div>
           {!isExpired && (
-            <ButtonLikeLink href={paymentUrl ?? ""} disabled={!paymentUrl} variant="primary" external>
+            <ButtonLikeLink href={paymentUrl ?? ""} disabled={!paymentUrl} variant="primary" isExternal>
               {t("reservation:payReservation")}
             </ButtonLikeLink>
           )}

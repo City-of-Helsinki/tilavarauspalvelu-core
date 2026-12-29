@@ -92,7 +92,7 @@ const Calendar = forwardRef(function Calendar(
             )}
           </Toolbar>
         )}
-        showToolbar
+        shouldShowToolbar
         begin={focusDate}
         eventStyleGetter={eventStyleGetter(reservation, selectedEvent?.event)}
         onNavigate={(d: Date) => {

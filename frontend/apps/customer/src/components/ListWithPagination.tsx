@@ -12,14 +12,14 @@ const HitCountSummary = styled.div`
 
 function Content({
   items: itemList,
-  loadingMore,
+  isLoadingMore,
   fetchMore,
-  showMore,
+  shouldShowMore,
 }: Readonly<{
   items: React.ReactElement[];
-  loadingMore: boolean;
+  isLoadingMore: boolean;
   fetchMore: () => void;
-  showMore: boolean;
+  shouldShowMore: boolean;
 }>): React.ReactElement | null {
   const { t } = useTranslation();
 
@@ -30,14 +30,14 @@ function Content({
   return (
     <Flex data-testid="list-with-pagination__list--container" $alignItems="center">
       {itemList}
-      {loadingMore ? (
+      {isLoadingMore ? (
         <div>
           <CenterSpinner data-testid="loading-spinner__pagination" />
         </div>
       ) : itemList.length > 0 ? (
         <Flex $justifyContent="center">
           <HitCountSummary data-testid="list-with-pagination__pagination--summary">{hitCountSummary}</HitCountSummary>
-          {showMore && (
+          {shouldShowMore && (
             <Button
               onClick={fetchMore}
               variant={ButtonVariant.Secondary}
@@ -91,7 +91,7 @@ export function ListWithPagination({
         {itemList.length === 0 ? <NoResults>{t("searchResultList:noResults")}</NoResults> : <div />}
       </div>
       {showSorting && sortingComponent}
-      <Content items={itemList} fetchMore={handleFetchMore} loadingMore={isInProcess} showMore={hasMoreData} />
+      <Content items={itemList} fetchMore={handleFetchMore} isLoadingMore={isInProcess} shouldShowMore={hasMoreData} />
     </>
   );
 }

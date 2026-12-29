@@ -69,7 +69,7 @@ import { getMaterialPriceDescription } from "@/modules/price";
 import { clampDuration, getMaxReservationDuration, getMinReservationDuration } from "@/modules/reservable";
 import { convertFormToFocustimeSlot, createDateTime, getDurationOptions } from "@/modules/reservation";
 import type { FocusTimeSlot } from "@/modules/reservation";
-import { isReservationUnitPublished, isReservationUnitReservable } from "@/modules/reservationUnit";
+import { isReservationUnitPublished, getReservationUnitReservableState } from "@/modules/reservationUnit";
 import { PendingReservationFormSchema } from "@/modules/schemas/reservationUnit";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
 import { JustForDesktop } from "@/modules/style/layout";
@@ -306,7 +306,7 @@ function ReservationUnit({
     }
   };
 
-  const { isReservable: reservationUnitIsReservable } = isReservationUnitReservable(reservationUnit);
+  const { isReservable: isReservationUnitReservable } = getReservationUnitReservableState(reservationUnit);
 
   const equipment = filterNonNullable(reservationUnit.equipments);
 
@@ -367,11 +367,11 @@ function ReservationUnit({
       <ReservationUnitPageWrapper>
         <Head
           reservationUnit={reservationUnit}
-          reservationUnitIsReservable={reservationUnitIsReservable}
+          isReservationUnitReservable={isReservationUnitReservable}
           subventionSuffix={subventionSuffix}
         />
         <div>
-          {reservationUnitIsReservable && (
+          {isReservationUnitReservable && (
             <QuickReservation
               reservationUnit={reservationUnit}
               reservationForm={reservationForm}
@@ -405,7 +405,7 @@ function ReservationUnit({
               <EquipmentList equipment={equipment} />
             </div>
           )}
-          {reservationUnitIsReservable && (
+          {isReservationUnitReservable && (
             <ReservationUnitCalendarSection
               reservationUnit={reservationUnit}
               reservationForm={reservationForm}
@@ -417,7 +417,7 @@ function ReservationUnit({
               refreshedQuotaReservationUnit={refreshedQuotaReservationUnit}
             />
           )}
-          <ReservationUnitMoreDetails reservationUnit={reservationUnit} isReservable={reservationUnitIsReservable} />
+          <ReservationUnitMoreDetails reservationUnit={reservationUnit} isReservable={isReservationUnitReservable} />
         </PageContentWrapper>
         <InfoDialog
           id="pricing-terms"

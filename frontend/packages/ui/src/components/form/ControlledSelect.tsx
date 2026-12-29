@@ -8,12 +8,12 @@ import type { Option } from "hds-react";
 import { convertOptionToHDS, filterNonNullable, getLocalizationLang, toNumber } from "../../modules/helpers";
 import { fontMedium } from "../../styled";
 
-const StyledControlledSelect = styled(Select)<{ $strongLabel?: boolean }>`
+const StyledControlledSelect = styled(Select)<{ $hasStrongLabel?: boolean }>`
   /* Used to override the default max-width of HDS Select component, which causes different width fields in the form */
   && {
     max-width: none;
     > label {
-      ${({ $strongLabel }) => $strongLabel && fontMedium};
+      ${({ $hasStrongLabel }) => $hasStrongLabel && fontMedium};
     }
   }
 `;
@@ -33,15 +33,15 @@ type ControlledSelectProps<T extends FieldValues> = Readonly<
     validate?: Record<string, (value: string) => boolean>;
     style?: React.CSSProperties;
     className?: string;
-    clearable?: boolean;
+    isClearable?: boolean;
     tooltip?: string;
     helper?: string;
-    multiselect?: boolean;
+    isMultiselect?: boolean;
     disabled?: boolean;
-    enableSearch?: boolean;
+    isSearchEnabled?: boolean;
     afterChange?: (value: string | number | Array<string | number> | undefined) => void;
     id?: string;
-    strongLabel?: boolean;
+    hasStrongLabel?: boolean;
   }
 >;
 
@@ -70,14 +70,14 @@ export function ControlledSelect<T extends FieldValues>({
   validate,
   style,
   className,
-  clearable,
+  isClearable,
   tooltip,
   helper: assistive,
-  multiselect,
+  isMultiselect,
   disabled,
   afterChange,
-  enableSearch,
-  strongLabel,
+  isSearchEnabled,
+  hasStrongLabel,
   id,
   ...rest
 }: ControlledSelectProps<T>): React.ReactElement {
@@ -102,10 +102,10 @@ export function ControlledSelect<T extends FieldValues>({
   });
 
   const handleChange = (selection: Option[]) => {
-    if (!clearable && selection.length === 0) {
+    if (!isClearable && selection.length === 0) {
       return;
     }
-    if (multiselect && Array.isArray(selection)) {
+    if (isMultiselect && Array.isArray(selection)) {
       const valueList = filterNonNullable(
         selection
           .map((x) => x.value)
@@ -136,11 +136,11 @@ export function ControlledSelect<T extends FieldValues>({
       id={id ?? generatedId}
       style={style}
       className={className}
-      clearable={clearable ?? false}
+      clearable={isClearable ?? false}
       required={required}
-      multiSelect={multiselect}
+      multiSelect={isMultiselect}
       noTags
-      filter={enableSearch ? defaultFilter : undefined}
+      filter={isSearchEnabled ? defaultFilter : undefined}
       texts={{
         label,
         placeholder: placeholder ?? t("common:select"),
@@ -154,7 +154,7 @@ export function ControlledSelect<T extends FieldValues>({
       onChange={handleChange}
       invalid={Boolean(error)}
       disabled={disabled ?? options.length === 0}
-      $strongLabel={strongLabel}
+      $hasStrongLabel={hasStrongLabel}
     />
   );
 }

@@ -66,7 +66,7 @@ export function BasicSection({
     errors.nameSv != null;
 
   return (
-    <EditAccordion initiallyOpen forceOpen={hasErrors} heading={t("reservationUnitEditor:basicInformation")}>
+    <EditAccordion isInitiallyOpen isForcedOpen={hasErrors} heading={t("reservationUnitEditor:basicInformation")}>
       <AutoGrid>
         <FullRow>
           <SpecializedRadioGroup
@@ -92,7 +92,7 @@ export function BasicSection({
         <ControlledSelect
           control={control}
           name="spaces"
-          multiselect
+          isMultiselect
           required
           label={t("reservationUnitEditor:label.spaces")}
           placeholder={t("reservationUnitEditor:spacesPlaceholder")}
@@ -112,21 +112,21 @@ export function BasicSection({
           }}
           error={getTranslatedError(t, errors.spaces?.message)}
           tooltip={t("reservationUnitEditor:tooltip.spaces")}
-          enableSearch
-          clearable
+          isSearchEnabled
+          isClearable
         />
         <ControlledSelect
           control={control}
           name="resources"
-          multiselect
+          isMultiselect
           label={t("reservationUnitEditor:label.resources")}
           placeholder={t("reservationUnitEditor:resourcesPlaceholder")}
           options={resourceOptionList}
           disabled={resourceOptionList.length === 0}
           error={getTranslatedError(t, errors.resources?.message)}
           tooltip={t("reservationUnitEditor:tooltip.resources")}
-          enableSearch
-          clearable
+          isSearchEnabled
+          isClearable
         />
         <CustomNumberInput name="surfaceArea" min={minSurfaceArea} max={undefined} form={form} required />
         <CustomNumberInput name="maxPersons" min={0} max={maxPersons} form={form} />

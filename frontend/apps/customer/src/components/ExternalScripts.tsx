@@ -3,22 +3,22 @@ import Script from "next/script";
 import { isBrowser } from "@/modules/const";
 
 type ExternalScriptsProps = Readonly<{
-  enableMatomo: boolean;
-  enableHotjar: boolean;
+  isMatomoEnabled: boolean;
+  isHotjarEnabled: boolean;
 }>;
 
-export function ExternalScripts({ enableMatomo, enableHotjar }: ExternalScriptsProps): React.ReactElement | null {
+export function ExternalScripts({ isMatomoEnabled, isHotjarEnabled }: ExternalScriptsProps): React.ReactElement | null {
   if (!isBrowser) {
     return null;
   }
-  if (!enableMatomo && !enableHotjar) {
+  if (!isMatomoEnabled && !isHotjarEnabled) {
     return null;
   }
 
   return (
     <>
-      {enableMatomo && <MatomoScript />}
-      {enableHotjar && <HotjarScript />}
+      {isMatomoEnabled && <MatomoScript />}
+      {isHotjarEnabled && <HotjarScript />}
     </>
   );
 }

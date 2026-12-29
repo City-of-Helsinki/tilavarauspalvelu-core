@@ -19,7 +19,7 @@ describe("AccordionWithIcons", () => {
 
   test("renders open when initiallyOpen is set", () => {
     render(
-      <AccordionWithIcons heading="My heading" initiallyOpen>
+      <AccordionWithIcons heading="My heading" isInitiallyOpen>
         <div>{"visible content"}</div>
       </AccordionWithIcons>
     );

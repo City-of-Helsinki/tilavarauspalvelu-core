@@ -12,7 +12,7 @@ type IconButtonProps = Readonly<
     // Without an href, it renders a button.
     href?: string | null;
     // Defaults to true for an href that starts with "http".
-    openInNewTab?: boolean;
+    shouldOpenInNewTab?: boolean;
     onClick?: (e?: React.MouseEvent<HTMLElement>) => void;
     disabled?: boolean;
   }
@@ -140,7 +140,7 @@ function IconButtonImpl({
   icon,
   label,
   href,
-  openInNewTab = !!href && href.startsWith("http"),
+  shouldOpenInNewTab = !!href && href.startsWith("http"),
   ...rest
 }: IconButtonProps): React.ReactElement {
   if (href == null || href === "") {
@@ -153,8 +153,8 @@ function IconButtonImpl({
 
   return (
     <LinkWrapper
-      target={openInNewTab ? "_blank" : undefined}
-      rel={openInNewTab ? "noopener noreferrer" : undefined}
+      target={shouldOpenInNewTab ? "_blank" : undefined}
+      rel={shouldOpenInNewTab ? "noopener noreferrer" : undefined}
       {...rest}
       href={href}
       label={label}

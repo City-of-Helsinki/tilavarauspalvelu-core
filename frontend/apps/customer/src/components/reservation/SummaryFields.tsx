@@ -2,7 +2,7 @@ import { useTranslation } from "next-i18next/pages";
 import type { TFunction } from "next-i18next/pages";
 import {
   getReservationFormReserveeFields,
-  formContainsField,
+  doesFormContainField,
   getExtendedGeneralFormFields,
 } from "@ui/components/reservation-form/utils";
 import type { FormField } from "@ui/components/reservation-form/utils";
@@ -23,7 +23,7 @@ export function SummaryReserveeFields({ reservation, options }: SummaryReserveeF
   const { t } = useTranslation();
   const formType = reservation.reservationUnit.reservationForm;
 
-  const includesReserveeType = formContainsField(formType, "reserveeType");
+  const includesReserveeType = doesFormContainField(formType, "reserveeType");
 
   const reserveeType = includesReserveeType ? reservation.reserveeType : null;
 

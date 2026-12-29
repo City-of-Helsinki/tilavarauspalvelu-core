@@ -19,7 +19,7 @@ import { StyledAutoGrid, StyledCheckboxWrapper, StyledTextArea, StyledTextInput 
 import {
   constructReservationFieldId,
   constructReservationFieldLabel,
-  formContainsField,
+  doesFormContainField,
   RESERVATION_FIELD_MAX_TEXT_LENGTH,
   translateReserveeFormError,
   getReservationFormFields,
@@ -35,11 +35,11 @@ type ReservationFormGeneralSectionProps = Readonly<
     options: Readonly<OptionsRecord>;
     data?:
       | {
-          enableSubvention: false;
+          isSubventionEnabled: false;
         }
       | {
           termsForDiscount: React.ReactElement | string;
-          enableSubvention: true;
+          isSubventionEnabled: true;
         };
   }
 >;
@@ -89,7 +89,7 @@ export function ReservationFormGeneralSection({
 
   const fieldList = getFilteredGeneralFields(reservationUnit.reservationForm);
 
-  if (fieldList.length === 0 && !data?.enableSubvention) {
+  if (fieldList.length === 0 && !data?.isSubventionEnabled) {
     return null;
   }
 
@@ -137,7 +137,7 @@ export function ReservationFormGeneralSection({
           options={options.purpose}
           error={getFieldError("purpose")}
           style={{ gridColumn: "1 / -1" }}
-          strongLabel
+          hasStrongLabel
         />
       )}
       {hasNumPersons && (
@@ -162,7 +162,7 @@ export function ReservationFormGeneralSection({
           required
           options={options.ageGroup}
           error={getFieldError("ageGroup")}
-          strongLabel
+          hasStrongLabel
         />
       )}
       {hasDescription && (
@@ -185,7 +185,9 @@ export function ReservationFormGeneralSection({
           />
         </DescriptionWrapper>
       )}
-      {data?.enableSubvention && <ReservationSubventionSection termsForDiscount={data.termsForDiscount} form={form} />}
+      {data?.isSubventionEnabled && (
+        <ReservationSubventionSection termsForDiscount={data.termsForDiscount} form={form} />
+      )}
     </StyledAutoGrid>
   );
 }
@@ -203,7 +205,7 @@ export function ReservationFormReserveeSection({
   } = form;
   const { t } = useTranslation();
 
-  const isTypeSelectable = formContainsField(reservationUnit.reservationForm, "reserveeType");
+  const isTypeSelectable = doesFormContainField(reservationUnit.reservationForm, "reserveeType");
 
   const reserveeType = watch("reserveeType");
 
@@ -259,7 +261,7 @@ export function ReservationFormReserveeSection({
               control={control}
               required
               options={municipalityOptionList}
-              strongLabel
+              hasStrongLabel
             />
           )}
           {organisationFieldList.map((field) => (
@@ -295,7 +297,7 @@ export function ReservationFormReserveeSection({
           control={control}
           required
           options={municipalityOptionList}
-          strongLabel
+          hasStrongLabel
         />
       )}
     </StyledAutoGrid>

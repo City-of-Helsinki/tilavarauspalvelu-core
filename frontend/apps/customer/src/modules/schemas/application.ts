@@ -4,7 +4,7 @@ import { parseUIDate } from "ui/src/modules/date-utils";
 import { formatWhitespace } from "ui/src/modules/helpers";
 import { countFittingReservations, hasTooShortTimes, isInsideOpeningHours } from "ui/src/modules/suitableTimes";
 import type { ReservableTimeSlots } from "ui/src/modules/suitableTimes";
-import { checkValidDateOnly, emailField, lessThanMaybeDate } from "ui/src/schemas/schemaCommon";
+import { checkValidDateOnly, emailField, isLessThanMaybeDate } from "ui/src/schemas/schemaCommon";
 import { MunicipalityChoice, Priority, ReserveeType, Weekday } from "@gql/gql-types";
 
 const SuitableTimeRangeFormTypeSchema = z.object({
@@ -62,7 +62,7 @@ const ApplicationSectionPage1Schema = z
     checkValidDateOnly(parseUIDate(val.end ?? ""), ctx, `end`);
   })
   .superRefine((val, ctx) => {
-    if (lessThanMaybeDate(val.end, val.begin)) {
+    if (isLessThanMaybeDate(val.end, val.begin)) {
       ctx.addIssue({
         code: "custom",
         path: ["end"],

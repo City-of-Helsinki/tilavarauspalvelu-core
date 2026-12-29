@@ -15,7 +15,7 @@ import { Accordion } from "@/components/Accordion";
 import { NotificationInline } from "@/components/NotificationInline";
 import { getApplicantName, getNormalizedInterval } from "@/modules/helpers";
 import { useAcceptSlotMutation, useRefreshApplications, useRemoveAllocation } from "./hooks";
-import { fitsSection } from "./modules/allocationPattern";
+import { doesFitSection } from "./modules/allocationPattern";
 import {
   createDurationString,
   formatSuitableTimeRange,
@@ -186,7 +186,7 @@ export function SuitableTimeCard({
   const durationIsInvalid = isTooShort || isTooLong;
 
   // The section's own ranges on this weekday are merged first, so a Selection across two touching ranges fits.
-  const isTimeMismatch = !fitsSection(selection, applicationSection);
+  const isTimeMismatch = !doesFitSection(selection, applicationSection);
 
   // The backend caps the staff start interval at 30 minutes. An end time only has to be a multiple of 15, which
   // every Selection is, so only the begin time is checked here.

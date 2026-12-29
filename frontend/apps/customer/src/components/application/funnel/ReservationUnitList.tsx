@@ -131,8 +131,8 @@ export function ReservationUnitList<T extends FieldValues>({
             onDelete={handleRemove}
             reservationUnit={ru}
             order={i}
-            first={i === 0}
-            last={i === all.length - 1}
+            isFirst={i === 0}
+            isLast={i === all.length - 1}
             onMoveDown={moveDown}
             onMoveUp={moveUp}
             data-testid={`ReservationUnitList__ordered-reservation-unit-card-${ru.pk}`}
@@ -155,7 +155,7 @@ export function ReservationUnitList<T extends FieldValues>({
         id={name}
         isOpen={showModal}
         close={() => setShowModal(false)}
-        $fixedHeight
+        $hasFixedHeight
         $maxWidth="xl"
         focusAfterCloseRef={ref as React.RefObject<HTMLElement>}
         scrollable

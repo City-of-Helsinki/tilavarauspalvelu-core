@@ -177,7 +177,7 @@ function constructInitials(firstName?: string, lastName?: string) {
   return null;
 }
 
-function checkActive(pathname: string, routeList: string[], { exact }: Readonly<{ exact: boolean }>) {
+function isActivePath(pathname: string, routeList: string[], { exact }: Readonly<{ exact: boolean }>) {
   return routeList.some((route) => (exact ? pathname === route : pathname.startsWith(route)));
 }
 
@@ -201,7 +201,7 @@ function NavigationMenu({ user }: Readonly<{ user: CurrentUserFieldsFragment | n
           return undefined;
         }
         const localisationString = i18n.language === "fi" ? "" : getLocalizationLang(i18n.language);
-        const isActive = checkActive(pathname, item.routes, { exact: item.exact ?? false });
+        const isActive = isActivePath(pathname, item.routes, { exact: item.exact ?? false });
 
         return (
           <Header.Link

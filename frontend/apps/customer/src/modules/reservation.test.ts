@@ -24,7 +24,7 @@ import {
   convertReservationFormToApi,
   createDateTime,
   isReservationCancellable,
-  isReservationCancellableReason,
+  getReservationCancellableReason,
   getCheckoutUrl,
   getNewReservation,
   getPaymentUrl,
@@ -268,7 +268,7 @@ describe("isReservationCancellable", () => {
 describe("isReservationCancellableReason", () => {
   test("returns reason codes for main failure paths", () => {
     expect(
-      isReservationCancellableReason(
+      getReservationCancellableReason(
         createMockCanUserCancelReservation({
           beginsAt: addDays(new Date(), -1),
         })
@@ -276,7 +276,7 @@ describe("isReservationCancellableReason", () => {
     ).toBe("RESERVATION_BEGIN_IN_PAST");
 
     expect(
-      isReservationCancellableReason({
+      getReservationCancellableReason({
         ...createMockCanUserCancelReservation({
           beginsAt: addDays(new Date(), 1),
         }),
@@ -287,7 +287,7 @@ describe("isReservationCancellableReason", () => {
     ).toBe("CANCELLATION_NOT_ALLOWED");
 
     expect(
-      isReservationCancellableReason(
+      getReservationCancellableReason(
         createMockCanUserCancelReservation({
           beginsAt: addDays(new Date(), 1),
           state: ReservationStateChoice.Cancelled,

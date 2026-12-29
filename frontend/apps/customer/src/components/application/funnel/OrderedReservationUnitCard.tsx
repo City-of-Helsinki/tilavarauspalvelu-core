@@ -180,8 +180,8 @@ type OrderedReservationUnitCardProps = Readonly<
     order: number;
     reservationUnit: ReservationUnitType;
     onDelete: (reservationUnit: ReservationUnitType) => void;
-    first: boolean;
-    last: boolean;
+    isFirst: boolean;
+    isLast: boolean;
     onMoveUp: (reservationUnit: ReservationUnitType) => void;
     onMoveDown: (reservationUnit: ReservationUnitType) => void;
     error?: string;
@@ -193,8 +193,8 @@ export function OrderedReservationUnitCard({
   reservationUnit,
   order,
   onDelete,
-  first,
-  last,
+  isFirst,
+  isLast,
   onMoveUp,
   onMoveDown,
   error,
@@ -239,7 +239,7 @@ export function OrderedReservationUnitCard({
               theme={ButtonPresetTheme.Black}
               size={ButtonSize.Small}
               onClick={() => onMoveUp(reservationUnit)}
-              disabled={first}
+              disabled={isFirst}
             >
               {t("reservationUnitList:buttonUp")}
             </UpButton>
@@ -249,7 +249,7 @@ export function OrderedReservationUnitCard({
               theme={ButtonPresetTheme.Black}
               size={ButtonSize.Small}
               onClick={() => onMoveDown(reservationUnit)}
-              disabled={last}
+              disabled={isLast}
             >
               {t("reservationUnitList:buttonDown")}
             </DownButton>

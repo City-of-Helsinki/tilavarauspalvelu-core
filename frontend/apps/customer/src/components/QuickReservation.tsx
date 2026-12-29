@@ -319,7 +319,7 @@ function TimeChunkSection({
         )}
       </NoTimes>
       {hasTimes && (
-        <Carousel hideCenterControls wrapAround={false} slideIndex={activeChunk}>
+        <Carousel hideCenterControls shouldWrapAround={false} slideIndex={activeChunk}>
           {timeChunkList.map((chunk: string[]) => (
             <SlotGroup key={chunk[0]}>
               {chunk.map((value: string) => (

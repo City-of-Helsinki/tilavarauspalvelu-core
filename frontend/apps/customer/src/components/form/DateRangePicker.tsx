@@ -13,7 +13,7 @@ export type DateRangePickerProps = Readonly<{
   onChangeEndDate: (date: string) => void;
   onChangeStartDate: (date: string) => void;
   errors?: { begin?: string; end?: string };
-  showHelperText?: boolean;
+  shouldShowHelperText?: boolean;
   labels?: {
     begin?: string;
     end?: string;
@@ -39,7 +39,7 @@ export function DateRangePicker({
   onChangeEndDate,
   onChangeStartDate,
   errors,
-  showHelperText,
+  shouldShowHelperText,
   labels,
   required,
   limits,
@@ -58,7 +58,7 @@ export function DateRangePicker({
         value={startDate}
         onChange={onChangeStartDate}
         // disableConfirmation is left out of both inputs, because it is not accessible
-        helperText={showHelperText ? helperText : undefined}
+        helperText={shouldShowHelperText ? helperText : undefined}
         minDate={startOfDay(limits?.startMinDate ?? new Date())}
         maxDate={limits?.startMaxDate}
         initialMonth={new Date()}
@@ -76,7 +76,7 @@ export function DateRangePicker({
         id="end-date"
         value={endDate}
         onChange={onChangeEndDate}
-        helperText={showHelperText ? helperText : undefined}
+        helperText={shouldShowHelperText ? helperText : undefined}
         minDate={startOfDay(limits?.endMinDate ?? new Date())}
         maxDate={limits?.endMaxDate}
         initialMonth={parsedStartDate ?? new Date()}

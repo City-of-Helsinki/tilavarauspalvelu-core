@@ -138,19 +138,19 @@ export function Filters({
           control={control}
           options={options.reservationUnits}
           name="reservationUnit"
-          enableSearch
+          isSearchEnabled
         />
         <ControlledSearchFilter control={control} name="search" labelKey="searchReservation" />
         <ControlledDateRangeFilter control={control} nameBegin="dateGte" nameEnd="dateLte" />
-        <ControlledMultiSelectFilter control={control} options={options.units} name="unit" enableSearch />
+        <ControlledMultiSelectFilter control={control} options={options.units} name="unit" isSearchEnabled />
         <ControlledSelect
           label={t("filters:label.reservationUnitType")}
           control={control}
           options={options.reservationUnitTypes}
           name="reservationUnitType"
-          multiselect
-          enableSearch
-          clearable
+          isMultiselect
+          isSearchEnabled
+          isClearable
         />
         <ControlledRangeNumberFilter
           control={control}
@@ -161,7 +161,7 @@ export function Filters({
         />
         <ControlledMultiSelectFilter control={control} name="orderStatus" options={options.orderStatus} />
         <ControlledDateRangeFilter control={control} nameBegin="createdAtGte" nameEnd="createdAtLte" />
-        <ControlledSelectFilter control={control} name="recurring" options={options.recurringChoices} clearable />
+        <ControlledSelectFilter control={control} name="recurring" options={options.recurringChoices} isClearable />
         <ControlledCheckboxFilter control={control} name="freeOfCharge" />
       </MoreWrapper>
       <SearchButtonContainer>

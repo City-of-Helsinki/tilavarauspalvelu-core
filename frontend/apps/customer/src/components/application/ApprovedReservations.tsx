@@ -76,7 +76,7 @@ import type {
   ReservationUnitAccessTypeNode,
 } from "@gql/gql-types";
 import { AccordionWithIcons } from "@/components/AccordionWithIcons";
-import { isReservationCancellableReason } from "@/modules/reservation";
+import { getReservationCancellableReason } from "@/modules/reservation";
 import type { ReservationCancellableReason } from "@/modules/reservation";
 import { getReservationUnitAccessPeriods } from "@/modules/reservationUnit";
 import { getApplicationReservationPath, getApplicationSectionPath, getReservationUnitPath } from "@/modules/urls";
@@ -310,7 +310,7 @@ export function ApprovedReservations({ application, applicationRound }: Approved
       {sectionList.map((aes) => (
         <AccordionWithIcons
           heading={aes.name}
-          initiallyOpen={hasOnlyOneSection || selectedSection === aes.pk}
+          isInitiallyOpen={hasOnlyOneSection || selectedSection === aes.pk}
           shouldScrollIntoView={selectedSection === aes.pk}
           headingLevel={2}
           icons={[
@@ -680,7 +680,7 @@ function createReservationUnitLink({
     <ReservationUnitLink
       href={getReservationUnitPath(pk)}
       label={name + unit}
-      openInNewTab
+      shouldOpenInNewTab
       icon={<IconLinkExternal />}
     />
   );
@@ -948,7 +948,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
         ...rest,
         reservationUnit: series.reservationUnit,
         status,
-        isCancellableReason: isReservationCancellableReason(elem),
+        isCancellableReason: getReservationCancellableReason(elem),
         pk: elem.pk ?? 0,
         accessType: elem.accessType,
         accessTypeChanged,
@@ -1058,7 +1058,7 @@ export function ApplicationSection({
             hasCancellableReservations ? getApplicationSectionPath(applicationSection.pk, application.pk, "cancel") : ""
           }
           disabled={!hasCancellableReservations}
-          external
+          isExternal
         >
           {t("application:view.reservationsTab.cancelApplication")}
           <IconCross />

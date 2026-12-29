@@ -106,7 +106,7 @@ export function UnitReservations({ tagOptions, ...props }: UnitReservationsProps
           }}
           name="reservationUnitType"
           options={tagOptions.reservationUnitTypes}
-          enableSearch
+          isSearchEnabled
         />
       </AutoGrid>
       <SearchTags hide={hideTagList} translateTag={translateTag(t, tagOptions)} />

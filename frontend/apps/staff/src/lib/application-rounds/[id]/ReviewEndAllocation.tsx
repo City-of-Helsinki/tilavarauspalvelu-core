@@ -30,7 +30,7 @@ export function ReviewEndAllocation({
   applicationRound: ApplicationRoundAdminFragment;
   refetch: () => Promise<ApolloQueryResult<ApplicationRoundQuery>>;
 }>): React.ReactElement {
-  const [waitingForHandle, setWaitingForHandle] = useState(false);
+  const [isWaitingForHandle, setIsWaitingForHandle] = useState(false);
 
   const isInProgress = isApplicationRoundInProgress(applicationRound);
 
@@ -46,7 +46,7 @@ export function ReviewEndAllocation({
         variables: { pk: applicationRound.pk ?? 0 },
       });
       if (result.data?.setApplicationRoundHandled?.pk) {
-        setWaitingForHandle(false);
+        setIsWaitingForHandle(false);
       }
     } catch (err) {
       displayError(err);
@@ -95,7 +95,7 @@ export function ReviewEndAllocation({
   const { hasPermission: canEndAllocation } = useCheckPermission({
     units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
-    requireAll: true,
+    isAllRequired: true,
   });
 
   return (
@@ -103,16 +103,16 @@ export function ReviewEndAllocation({
       <Button
         variant={isInProgress ? ButtonVariant.Clear : ButtonVariant.Primary}
         iconStart={isInProgress ? <LoadingSpinner small /> : undefined}
-        onClick={() => setWaitingForHandle(true)}
+        onClick={() => setIsWaitingForHandle(true)}
         disabled={hasFailed || isResultsSent || !canEndAllocation || isInProgress}
       >
         {infoButton}
       </Button>
-      {waitingForHandle && (
+      {isWaitingForHandle && (
         <ConfirmationDialog
-          isOpen={waitingForHandle}
+          isOpen={isWaitingForHandle}
           onAccept={showSendResults ? handleSendResults : handleEndAllocation}
-          onCancel={() => setWaitingForHandle(false)}
+          onCancel={() => setIsWaitingForHandle(false)}
           heading={modalTitle}
           content={modalContent}
           acceptLabel={modalAcceptLabel}

@@ -46,8 +46,8 @@ function Harness({
   previewUrlPrefix = "https://preview",
   onSubmit = vi.fn().mockResolvedValue(5),
   setModalContent,
-  makeDirty = false,
-  initialIsDraft,
+  shouldMakeDirty = false,
+  isInitiallyDraft,
   mocks = [],
 }: Readonly<{
   reservationUnit?: Node;
@@ -55,8 +55,8 @@ function Harness({
   previewUrlPrefix?: string;
   onSubmit?: (values: ReservationUnitEditFormValues) => Promise<number>;
   setModalContent: (content: ModalContent) => void;
-  makeDirty?: boolean;
-  initialIsDraft?: boolean;
+  shouldMakeDirty?: boolean;
+  isInitiallyDraft?: boolean;
   mocks?: ReadonlyArray<unknown>;
 }>) {
   const form = useForm<ReservationUnitEditFormValues>({
@@ -64,16 +64,16 @@ function Harness({
       ...convertReservationUnit(undefined),
       pk: reservationUnit?.pk ?? 0,
       nameFi: reservationUnit?.nameFi ?? "",
-      ...(initialIsDraft != null ? { isDraft: initialIsDraft } : {}),
+      ...(isInitiallyDraft != null ? { isDraft: isInitiallyDraft } : {}),
     },
   });
 
   useEffect(() => {
-    if (makeDirty) {
+    if (shouldMakeDirty) {
       form.setValue("nameFi", "dirty value", { shouldDirty: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [makeDirty]);
+  }, [shouldMakeDirty]);
 
   return (
     <MockedProvider mocks={mocks as never}>
@@ -124,7 +124,7 @@ describe("BottomButtonsStripe", () => {
 
   it("shows a discard-changes confirmation when going back with unsaved changes", async () => {
     const setModalContent = vi.fn();
-    render(<Harness setModalContent={setModalContent} makeDirty />);
+    render(<Harness setModalContent={setModalContent} shouldMakeDirty />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "common:prev" }));
@@ -192,7 +192,7 @@ describe("BottomButtonsStripe", () => {
 
   it("saves as draft: sets isDraft true and calls onSubmit", async () => {
     const onSubmit = vi.fn().mockResolvedValue(1);
-    render(<Harness setModalContent={vi.fn()} onSubmit={onSubmit} makeDirty initialIsDraft={false} />);
+    render(<Harness setModalContent={vi.fn()} onSubmit={onSubmit} shouldMakeDirty isInitiallyDraft={false} />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "reservationUnitEditor:saveAsDraft" }));
@@ -203,7 +203,7 @@ describe("BottomButtonsStripe", () => {
 
   it("publishes: sets isDraft false and calls onSubmit", async () => {
     const onSubmit = vi.fn().mockResolvedValue(1);
-    render(<Harness setModalContent={vi.fn()} onSubmit={onSubmit} makeDirty initialIsDraft />);
+    render(<Harness setModalContent={vi.fn()} onSubmit={onSubmit} shouldMakeDirty isInitiallyDraft />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "reservationUnitEditor:saveAndPublish" }));
@@ -214,7 +214,7 @@ describe("BottomButtonsStripe", () => {
 
   it("shows an error toast when submitting fails", async () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error("failed"));
-    render(<Harness setModalContent={vi.fn()} onSubmit={onSubmit} makeDirty initialIsDraft={false} />);
+    render(<Harness setModalContent={vi.fn()} onSubmit={onSubmit} shouldMakeDirty isInitiallyDraft={false} />);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("button", { name: "reservationUnitEditor:saveAsDraft" }));

@@ -3,7 +3,7 @@ import {
   isRangeOpen,
   mergeRanges,
   MINUTES_PER_DAY,
-  shallowEqual,
+  isShallowEqual,
 } from "@ui/components/WeeklyPatternCalendar/engine";
 import type { Range } from "@ui/components/WeeklyPatternCalendar/engine";
 import type { VisibleHours, WeekdayInterval, WeeklyPatternValue } from "@ui/components/WeeklyPatternCalendar/types";
@@ -102,11 +102,11 @@ function toRange(times: AllocationTimes): Range {
  * The one rule for "this span wants this time". A cell and a Selection both use it, so the number in a cell and
  * the number of request cards cannot drift apart.
  */
-function overlaps(a: Range, b: Range): boolean {
+function doesOverlap(a: Range, b: Range): boolean {
   return a.beginMinutes < b.endMinutes && a.endMinutes > b.beginMinutes;
 }
 
-function matchesPriority(range: AllocationRange, priorityFilter: PriorityFilter): boolean {
+function doesMatchPriority(range: AllocationRange, priorityFilter: PriorityFilter): boolean {
   return priorityFilter == null || priorityFilter.length === 0 || priorityFilter.includes(range.priority);
 }
 
@@ -132,7 +132,7 @@ function wantedRanges(section: AllocationSection): ReadonlyArray<AllocationRange
 /** The wanted Suitable Time Ranges of one section on one weekday, after the priority filter. */
 function rangesOn(section: AllocationSection, weekday: Weekday, priorityFilter?: PriorityFilter): Range[] {
   return wantedRanges(section)
-    .filter((range) => range.dayOfTheWeek === weekday && matchesPriority(range, priorityFilter))
+    .filter((range) => range.dayOfTheWeek === weekday && doesMatchPriority(range, priorityFilter))
     .map((range) => toRange(range));
 }
 
@@ -161,13 +161,13 @@ function resolveCell(
   allocated: ReadonlyArray<Range>,
   affecting: ReadonlyArray<Range>
 ): AllocationCellData | undefined {
-  if (allocated.some((range) => overlaps(range, cell))) {
+  if (allocated.some((range) => doesOverlap(range, cell))) {
     return { state: "allocated" };
   }
-  if (affecting.some((range) => overlaps(range, cell))) {
+  if (affecting.some((range) => doesOverlap(range, cell))) {
     return { state: "affecting" };
   }
-  const count = demand.filter((rangeList) => rangeList.some((range) => overlaps(range, cell))).length;
+  const count = demand.filter((rangeList) => rangeList.some((range) => doesOverlap(range, cell))).length;
   return count > 0 ? { state: "demand", count } : undefined;
 }
 
@@ -207,7 +207,7 @@ export function toAllocationPattern(args: AllocationPatternArgs): AllocationPatt
     WEEKDAYS_SORTED.map((weekday) => [weekday, dayCells(weekday, args)])
   ) as CellsByWeekday;
 
-  const pattern = gridToPattern<AllocationCellData>(grid, ALLOCATION_STEP_MINUTES, shallowEqual);
+  const pattern = gridToPattern<AllocationCellData>(grid, ALLOCATION_STEP_MINUTES, isShallowEqual);
   return { pattern, extent: toExtent(pattern, args.selection ?? null) };
 }
 
@@ -238,7 +238,7 @@ export function toHighlightRanges({
   }
   return [
     ...wantedRanges(section)
-      .filter((range) => matchesPriority(range, priorityFilter))
+      .filter((range) => doesMatchPriority(range, priorityFilter))
       .map((range) => toHighlight(range, "range")),
     ...allocationsOf(section).map((slot) => toHighlight(slot, "allocation")),
   ];
@@ -249,24 +249,24 @@ export function toHighlightRanges({
  * a Selection across two touching ranges fits. This is the backend's rule in `fits_in_time_range`. The priority
  * filter decides which cards show, not whether a time fits, so it is not read here.
  */
-export function fitsSection(selection: WeekdayInterval, section: AllocationSection): boolean {
+export function doesFitSection(selection: WeekdayInterval, section: AllocationSection): boolean {
   const merged = mergeRanges(rangesOn(section, selection.weekday));
   // isRangeOpen asks exactly this: the span lies fully inside one merged range.
   return isRangeOpen(merged, selection.beginMinutes, selection.endMinutes);
 }
 
 /** Whether the section wants the span, by the same rule a cell's number uses. */
-export function wantsInterval(
+export function doesWantInterval(
   interval: WeekdayInterval,
   section: AllocationSection,
   priorityFilter?: PriorityFilter
 ): boolean {
-  return rangesOn(section, interval.weekday, priorityFilter).some((range) => overlaps(range, interval));
+  return rangesOn(section, interval.weekday, priorityFilter).some((range) => doesOverlap(range, interval));
 }
 
 /** Every slot that takes part of the Selection's time, by the same overlap rule the cells use. */
 export function findOverlapping<T extends AllocationSlot>(selection: WeekdayInterval, slotList: ReadonlyArray<T>): T[] {
-  return onWeekday(slotList, selection.weekday).filter((slot) => overlaps(toRange(slot), selection));
+  return onWeekday(slotList, selection.weekday).filter((slot) => doesOverlap(toRange(slot), selection));
 }
 
 /**

@@ -48,19 +48,19 @@ export function TermsSection({
   ] as const;
 
   return (
-    <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:termsInstructions")}>
+    <EditAccordion isForcedOpen={hasErrors} heading={t("reservationUnitEditor:termsInstructions")}>
       <AutoGrid $minWidth="20rem">
         {(["serviceSpecificTerms", "paymentTerms", "cancellationTerms"] as const).map((name) => (
           <ControlledSelect
             control={control}
             name={name}
             key={name}
-            clearable
+            isClearable
             options={termsOptionList.find((o) => o.key === name)?.options ?? []}
             label={t(`reservationUnitEditor:label.${name}`)}
             placeholder={t(`reservationUnitEditor:termsPlaceholder`)}
             tooltip={t(`reservationUnitEditor:tooltip.${name}`)}
-            enableSearch
+            isSearchEnabled
           />
         ))}
         {(["notesWhenApplyingFi", "notesWhenApplyingEn", "notesWhenApplyingSv"] as const).map((n) => (

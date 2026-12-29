@@ -22,7 +22,7 @@ describe("TrackingWrapper", () => {
 
   test("renders its children", () => {
     render(
-      <TrackingWrapper matomoEnabled={false}>
+      <TrackingWrapper isMatomoEnabled={false}>
         <div>{"child content"}</div>
       </TrackingWrapper>
     );
@@ -31,7 +31,7 @@ describe("TrackingWrapper", () => {
 
   test("subscribes to routeChangeComplete when matomo is enabled", () => {
     render(
-      <TrackingWrapper matomoEnabled>
+      <TrackingWrapper isMatomoEnabled>
         <div>{"child content"}</div>
       </TrackingWrapper>
     );
@@ -40,7 +40,7 @@ describe("TrackingWrapper", () => {
 
   test("does not subscribe when matomo is disabled", () => {
     render(
-      <TrackingWrapper matomoEnabled={false}>
+      <TrackingWrapper isMatomoEnabled={false}>
         <div>{"child content"}</div>
       </TrackingWrapper>
     );

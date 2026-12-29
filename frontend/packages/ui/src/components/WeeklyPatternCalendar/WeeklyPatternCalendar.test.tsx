@@ -222,7 +222,7 @@ describe("WeeklyPatternCalendar", () => {
   test("a refused paint is announced with its reason and does not change the value", async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    render(<Harness onChange={onChange} isValidPaint={() => "Too short"} />);
+    render(<Harness onChange={onChange} getInvalidPaintReason={() => "Too short"} />);
 
     cell(/^common:weekdayLongEnum.MONDAY, 08:00–08:30/).focus();
     await user.keyboard("{Enter}");
@@ -231,30 +231,32 @@ describe("WeeklyPatternCalendar", () => {
   });
 
   test("a sweep over an already painted cell validates and announces each changed run alone", async () => {
-    const isValidPaint = vi.fn(() => null);
+    const getInvalidPaintReason = vi.fn(() => null);
     const user = userEvent.setup();
     render(
       <Harness
         initial={[{ weekday: Weekday.Monday, beginMinutes: 510, endMinutes: 540, data: primary }]}
-        isValidPaint={isValidPaint}
+        getInvalidPaintReason={getInvalidPaintReason}
       />
     );
 
     cell(/^common:weekdayLongEnum.MONDAY, 08:00–08:30/).focus();
     await user.keyboard("{Shift>}{ArrowDown}{ArrowDown}{/Shift}");
-    expect(isValidPaint).toHaveBeenLastCalledWith({
+    expect(getInvalidPaintReason).toHaveBeenLastCalledWith({
       weekday: Weekday.Monday,
       beginMinutes: 540,
       endMinutes: 570,
       data: primary,
     });
-    expect(isValidPaint).toHaveBeenCalledWith({
+    expect(getInvalidPaintReason).toHaveBeenCalledWith({
       weekday: Weekday.Monday,
       beginMinutes: 480,
       endMinutes: 510,
       data: primary,
     });
-    expect(isValidPaint).not.toHaveBeenCalledWith(expect.objectContaining({ beginMinutes: 480, endMinutes: 570 }));
+    expect(getInvalidPaintReason).not.toHaveBeenCalledWith(
+      expect.objectContaining({ beginMinutes: 480, endMinutes: 570 })
+    );
     expect(screen.getByRole("status").textContent?.trim()).toBe(
       "Added: common:weekdayLongEnum.MONDAY, 08:00–08:30, common:weekdayLongEnum.MONDAY, 09:00–09:30"
     );
@@ -348,9 +350,9 @@ describe("WeeklyPatternCalendar", () => {
         { weekday: Weekday.Thursday, beginMinutes: 480, endMinutes: 510 },
         { weekday: Weekday.Thursday, beginMinutes: 540, endMinutes: 570 },
       ];
-      const isValidPaint = vi.fn(() => null);
+      const getInvalidPaintReason = vi.fn(() => null);
       const user = userEvent.setup();
-      render(<Harness paintable={withGap} getStateLabel={label} isValidPaint={isValidPaint} />);
+      render(<Harness paintable={withGap} getStateLabel={label} getInvalidPaintReason={getInvalidPaintReason} />);
 
       await user.pointer([
         { keys: "[MouseLeft>]", target: cell(/^common:weekdayLongEnum.THURSDAY, 08:00–08:30/) },
@@ -358,7 +360,7 @@ describe("WeeklyPatternCalendar", () => {
         { target: cell(/^common:weekdayLongEnum.THURSDAY, 09:00–09:30/) },
         { keys: "[/MouseLeft]" },
       ]);
-      expect(isValidPaint.mock.calls).toEqual([
+      expect(getInvalidPaintReason.mock.calls).toEqual([
         [{ weekday: Weekday.Thursday, beginMinutes: 480, endMinutes: 510, data: primary }],
         [{ weekday: Weekday.Thursday, beginMinutes: 540, endMinutes: 570, data: primary }],
       ]);

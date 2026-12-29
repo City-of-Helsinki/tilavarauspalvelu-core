@@ -8,7 +8,7 @@ import { Flex, toggleButtonCss, truncatedText } from "ui/src/styled";
 type AccordionWithIconsProps = Readonly<{
   heading: string;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-  initiallyOpen?: boolean;
+  isInitiallyOpen?: boolean;
   children: React.ReactNode;
   icons?: Array<{
     text: string;
@@ -105,14 +105,14 @@ const ToggleButton = styled.button`
 export function AccordionWithIcons({
   heading,
   headingLevel = 2,
-  initiallyOpen = false,
+  isInitiallyOpen = false,
   icons: iconList = [],
   children,
   shouldScrollIntoView,
   ...rest
 }: AccordionWithIconsProps): React.ReactElement {
   const { isOpen, openAccordion, closeAccordion } = useAccordion({
-    initiallyOpen,
+    initiallyOpen: isInitiallyOpen,
   });
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);

@@ -175,21 +175,27 @@ export default function ApplicationRound({
 
           <Tabs.TabPanel>
             <TabContent>
-              <Filters options={options} enableApplicant />
+              <Filters options={options} isApplicantEnabled />
               <ApplicationDataLoader applicationRoundPk={applicationRound.pk ?? 0} />
             </TabContent>
           </Tabs.TabPanel>
 
           <Tabs.TabPanel>
             <TabContent>
-              <Filters options={options} statusOption="section" enableApplicant />
+              <Filters options={options} statusOption="section" isApplicantEnabled />
               <ApplicationSectionDataLoader applicationRoundPk={applicationRound.pk ?? 0} />
             </TabContent>
           </Tabs.TabPanel>
 
           <Tabs.TabPanel>
             <TabContent>
-              <Filters options={options} enableApplicant enableWeekday enableReservationUnit enableAccessCodeState />
+              <Filters
+                options={options}
+                isApplicantEnabled
+                isWeekdayEnabled
+                isReservationUnitEnabled
+                isAccessCodeStateEnabled
+              />
               <TimeSlotDataLoader applicationRoundPk={applicationRound.pk ?? 0} unitOptions={unitOptionList} />
             </TabContent>
           </Tabs.TabPanel>
@@ -197,7 +203,7 @@ export default function ApplicationRound({
           {isApplicationRoundEnded && (
             <Tabs.TabPanel>
               <TabContent>
-                <Filters options={options} enableReservationUnit />
+                <Filters options={options} isReservationUnitEnabled />
                 <RejectedOccurrencesDataLoader
                   applicationRoundPk={applicationRound.pk ?? 0}
                   unitOptions={unitOptionList}

@@ -72,7 +72,7 @@ export function getEquipmentCategories(
   return uniq(categoryList);
 }
 
-function equipmentFilterFunction(equipment: EquipmentFieldsFragment, category: string): boolean {
+function isEquipmentInCategory(equipment: EquipmentFieldsFragment, category: string): boolean {
   if (equipment.category.nameFi == null) {
     return false;
   }
@@ -95,7 +95,7 @@ export function getEquipmentList(
 
   const sortedEquipment = categoryList.flatMap((category) =>
     equipmentList
-      .filter((n) => equipmentFilterFunction(n, category))
+      .filter((n) => isEquipmentInCategory(n, category))
       .sort((a, b) => (a.nameFi && b.nameFi ? a.nameFi.localeCompare(b.nameFi) : 0))
   );
 
@@ -258,7 +258,7 @@ export type AvailableTimesProps = {
   reservableTimes: ReservableMap;
   activeApplicationRounds: ReadonlyArray<RoundPeriod>;
   blockingReservations: ReadonlyArray<BlockingReservationFieldsFragment>;
-  fromStartOfDay?: boolean;
+  isFromStartOfDay?: boolean;
 };
 
 function getAvailableTimesForDay({
@@ -401,7 +401,7 @@ export function getNextAvailableTime(props: AvailableTimesProps): Date | null {
   return null;
 }
 
-export function isReservationUnitReservable(reservationUnit: NotReservableFieldsFragmentNarrow):
+export function getReservationUnitReservableState(reservationUnit: NotReservableFieldsFragmentNarrow):
   | {
       isReservable: false;
       reason: string;

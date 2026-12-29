@@ -154,7 +154,7 @@ export function AccessTypeSection({
   };
 
   return (
-    <EditAccordion heading={t("accessType:accessTypeLabel")} forceOpen={!!errors?.accessTypes}>
+    <EditAccordion heading={t("accessType:accessTypeLabel")} isForcedOpen={!!errors?.accessTypes}>
       <WidthLimitedContainer>
         <CurrentAccessType currentAccessType={accessTypeList[0]} />
 

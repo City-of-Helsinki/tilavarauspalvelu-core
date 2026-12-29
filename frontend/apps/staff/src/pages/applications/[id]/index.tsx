@@ -137,7 +137,7 @@ function RejectOptionButton({
   const { hasPermission } = useCheckPermission({
     units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
-    requireAll: true,
+    isAllRequired: true,
   });
   const { t } = useTranslation();
   const displayError = useDisplayError();
@@ -207,7 +207,7 @@ function RejectAllOptionsButton({
   const { hasPermission } = useCheckPermission({
     units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
-    requireAll: true,
+    isAllRequired: true,
   });
 
   const [rejectMutation, { loading: rejectLoading }] = useRejectAllSectionOptionsMutation();
@@ -426,7 +426,7 @@ function ApplicationSectionDetails({
     : null;
   return (
     <ScrollIntoView key={section.pk} hash={hash}>
-      <Accordion heading={heading} initiallyOpen>
+      <Accordion heading={heading} isInitiallyOpen>
         <Flex>
           <ApplicationDatas>
             {section.ageGroup && <ValueBox label={t("applicationSection:ageGroup")} value={ageGroup} />}
@@ -489,7 +489,7 @@ function RejectApplicationButton({
   const { hasPermission } = useCheckPermission({
     units: unitList,
     permission: UserPermissionChoice.CanManageApplications,
-    requireAll: true,
+    isAllRequired: true,
   });
 
   const [rejectionMutation, { loading: isRejectionLoading }] = useRejectAllApplicationOptionsMutation();
@@ -649,7 +649,7 @@ export default function ApplicationPage({ pk }: ApplicationPageProps): React.Rea
           <KeyValue k={t("application:numTurns")} v="-" />
         </Summary>
 
-        <Accordion heading={t("reservation:workingMemo")} initiallyOpen={application.workingMemo.length > 0}>
+        <Accordion heading={t("reservation:workingMemo")} isInitiallyOpen={application.workingMemo.length > 0}>
           <ApplicationWorkingMemo applicationPk={pk} refetch={refetch} initialValue={application.workingMemo} />
         </Accordion>
         {applicationSectionList.map((section) => (

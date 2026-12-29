@@ -6,7 +6,7 @@ import {
   mergeRanges,
   MINUTES_PER_DAY,
   patternToGrid,
-  shallowEqual,
+  isShallowEqual,
 } from "@ui/components/WeeklyPatternCalendar/engine";
 import type {
   VisibleHours,
@@ -78,7 +78,7 @@ export function findTooShortReasons(
   const isShort = (beginMinutes: number, endMinutes: number) => (endMinutes - beginMinutes) * 60 < minDurationSeconds;
   const isShortPrimary = (run: PriorityRun | undefined) =>
     run?.priority === Priority.Primary && isShort(run.beginMinutes, run.endMinutes);
-  const touches = (earlier: PriorityRun | undefined, later: PriorityRun | undefined) =>
+  const doesTouch = (earlier: PriorityRun | undefined, later: PriorityRun | undefined) =>
     earlier != null && later != null && earlier.endMinutes === later.beginMinutes;
 
   return runList.map((run, index) => {
@@ -90,20 +90,20 @@ export function findTooShortReasons(
     }
     const before = runList[index - 1];
     const after = runList[index + 1];
-    if ((touches(before, run) && isShortPrimary(before)) || (touches(run, after) && isShortPrimary(after))) {
+    if ((doesTouch(before, run) && isShortPrimary(before)) || (doesTouch(run, after) && isShortPrimary(after))) {
       return "nextToShortPrimary";
     }
     // The block: this run and every run touching it, outwards in both directions.
     let first = run;
     for (const candidate of runList.slice(0, index).reverse()) {
-      if (!touches(candidate, first)) {
+      if (!doesTouch(candidate, first)) {
         break;
       }
       first = candidate;
     }
     let last = run;
     for (const candidate of runList.slice(index + 1)) {
-      if (!touches(last, candidate)) {
+      if (!doesTouch(last, candidate)) {
         break;
       }
       last = candidate;
@@ -120,7 +120,7 @@ export function listSuitableTimes(
   rangeList: ReadonlyArray<SuitableTimeRangeValues>
 ): WeeklyPatternValue<SuitableTimeData> {
   const step = SUITABLE_TIME_STEP_MINUTES;
-  return gridToPattern(patternToGrid(toPattern(rangeList), step), step, shallowEqual);
+  return gridToPattern(patternToGrid(toPattern(rangeList), step), step, isShallowEqual);
 }
 
 /**

@@ -5,7 +5,7 @@ import type { NotificationProps } from "hds-react";
 
 type NotificationWrapperProps = Readonly<
   NotificationProps & {
-    centered?: boolean;
+    isCentered?: boolean;
   }
 >;
 
@@ -28,7 +28,7 @@ const StyledNotification = styled(Notification)`
 `;
 
 export function NotificationWrapper({
-  centered,
+  isCentered,
   onClose,
   ...rest
 }: NotificationWrapperProps): React.ReactElement | null {

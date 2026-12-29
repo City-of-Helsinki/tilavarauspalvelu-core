@@ -51,7 +51,7 @@ function scrollParent(element: HTMLElement): HTMLElement {
  * Touch painting. A swipe scrolls and a long press starts a paint gesture. This uses native touch listeners,
  * because only preventDefault on a non-passive touchmove stops a pan, and React touch listeners are passive.
  */
-export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }: Readonly<{ enabled: boolean }>) {
+export function useLongPressPaint(callbacks: UseLongPressPaintProps, { isEnabled }: Readonly<{ isEnabled: boolean }>) {
   const tableRef = useRef<HTMLTableElement>(null);
   /** Time (`Date.now()`) until which a click counts as the one that follows a finished paint gesture. */
   const suppressClickUntilRef = useRef(0);
@@ -64,7 +64,7 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }
 
   useEffect(() => {
     const table = tableRef.current;
-    if (!table || !enabled) {
+    if (!table || !isEnabled) {
       return;
     }
 
@@ -222,7 +222,7 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }
       }
       reset();
     };
-  }, [enabled]);
+  }, [isEnabled]);
 
   /** True once for the click that follows a finished touch paint gesture right away. That click should be ignored. */
   const consumeSuppressedClick = useCallback(() => {

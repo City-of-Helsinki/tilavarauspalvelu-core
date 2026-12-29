@@ -57,7 +57,7 @@ export function getReservationFormFields({
   reserveeType: ReserveeType | undefined;
 }>): FormFieldArray {
   const type = convertTypeToKey(reserveeType);
-  return RESERVATION_FIELDS[type].filter((field) => formContainsField(formType, field));
+  return RESERVATION_FIELDS[type].filter((field) => doesFormContainField(formType, field));
 }
 
 export type FormField = keyof Omit<ReservationFormFieldsFragment, "id" | "reservationUnit">;
@@ -69,7 +69,7 @@ export function getReservationFormReserveeFields({ reserveeType }: { reserveeTyp
 }
 
 export function getFilteredGeneralFields(formType: ReservationFormType): FormFieldArray {
-  return RESERVATION_FIELDS["general"].filter((field) => formContainsField(formType, field));
+  return RESERVATION_FIELDS["general"].filter((field) => doesFormContainField(formType, field));
 }
 
 function getFormFields(type: ReservationFormType): FormFieldArray {
@@ -79,7 +79,10 @@ function getFormFields(type: ReservationFormType): FormFieldArray {
   return keyList.filter((x) => x !== ("reserveeIsUnregisteredAssociation" as const)) satisfies FormFieldArray;
 }
 
-export function formContainsField(type: ReservationFormType, fieldName: keyof ReservationFormFieldsFragment): boolean {
+export function doesFormContainField(
+  type: ReservationFormType,
+  fieldName: keyof ReservationFormFieldsFragment
+): boolean {
   const fieldList = getFormFields(type);
   return fieldList.some((k) => k === fieldName);
 }

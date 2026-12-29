@@ -43,7 +43,7 @@ export function EquipmentList({ equipment, itemsToShow = 6 }: EquipmentListProps
       showAllLabel={t("common:showAll")}
       showLessLabel={t("common:showLess")}
       maximumNumber={itemsToShow}
-      renderAsUl
+      shouldRenderAsUl
       data-testid="reservation-unit__equipment"
     >
       {equipmentList.map((item) => (

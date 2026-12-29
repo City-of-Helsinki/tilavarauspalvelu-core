@@ -26,16 +26,16 @@ function getReservationStatusLabelProps(state: ReservationUnitReservationState):
 
 export function ReservationUnitReservationStatusLabel({
   state,
-  slim,
+  isSlim,
 }: Readonly<{
   state: ReservationUnitReservationState;
-  slim?: boolean;
+  isSlim?: boolean;
 }>): React.ReactElement {
   const { t } = useTranslation();
 
   const { type, icon } = getReservationStatusLabelProps(state);
   return (
-    <StatusLabel type={type} icon={icon} slim={slim}>
+    <StatusLabel type={type} icon={icon} isSlim={isSlim}>
       {t(`reservationUnit:reservationState.${state}`)}
     </StatusLabel>
   );
@@ -60,15 +60,15 @@ function getPublishingStateProps(state: ReservationUnitPublishingState): StatusP
 
 export function ReservationUnitPublishingStatusLabel({
   state,
-  slim,
+  isSlim,
 }: Readonly<{
   state: ReservationUnitPublishingState;
-  slim?: boolean;
+  isSlim?: boolean;
 }>): React.ReactElement {
   const { t } = useTranslation();
   const { type, icon } = getPublishingStateProps(state);
   return (
-    <StatusLabel type={type} icon={icon} slim={slim}>
+    <StatusLabel type={type} icon={icon} isSlim={isSlim}>
       <NoWrap>{t(`reservationUnit:state.${state}`)}</NoWrap>
     </StatusLabel>
   );

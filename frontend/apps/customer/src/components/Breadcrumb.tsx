@@ -42,13 +42,13 @@ const currentCss = css`
 `;
 
 const LIMIT_DEFAULT_CH = 25;
-const Anchor = styled(Link)<{ $current?: boolean; $isMobile?: boolean }>`
+const Anchor = styled(Link)<{ $isCurrent?: boolean; $isMobile?: boolean }>`
   && {
     display: inline-block;
     max-width: ${LIMIT_DEFAULT_CH}ch;
     ${truncatedText}
-    ${({ $current }) => {
-      if ($current) {
+    ${({ $isCurrent }) => {
+      if ($isCurrent) {
         return currentCss;
       }
       return `
@@ -59,8 +59,8 @@ const Anchor = styled(Link)<{ $current?: boolean; $isMobile?: boolean }>`
   }
 `;
 
-const Slug = styled.span<{ $current?: boolean }>`
-  ${({ $current }) => $current && currentCss}
+const Slug = styled.span<{ $isCurrent?: boolean }>`
+  ${({ $isCurrent }) => $isCurrent && currentCss}
   ${truncatedText}
   max-width: ${LIMIT_DEFAULT_CH}ch;
 `;
@@ -98,13 +98,13 @@ function BreadcrumbImpl({
           {item.slug ? (
             <Anchor
               href={item.slug}
-              $current={index === routeList.length - 1}
+              $isCurrent={index === routeList.length - 1}
               aria-current={index === routeList.length - 1}
             >
               {item.title}
             </Anchor>
           ) : (
-            <Slug $current={index === routeList.length - 1} aria-current={index === routeList.length - 1}>
+            <Slug $isCurrent={index === routeList.length - 1} aria-current={index === routeList.length - 1}>
               {item.title}
             </Slug>
           )}

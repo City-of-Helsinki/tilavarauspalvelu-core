@@ -78,7 +78,7 @@ export type TermsBoxProps = Readonly<
     body: string | React.ReactElement;
     links?: LinkT[];
     acceptLabel?: string;
-    accepted?: boolean;
+    isAccepted?: boolean;
     setAccepted?: (accepted: boolean) => void;
   }
 >;
@@ -89,7 +89,7 @@ export function TermsBox({
   body,
   links: linkList = [],
   acceptLabel,
-  accepted,
+  isAccepted,
   setAccepted,
   ...rest
 }: TermsBoxProps): React.ReactElement {
@@ -124,8 +124,8 @@ export function TermsBox({
             id={`${id}-terms-accepted`}
             data-testid="terms-box__checkbox--accept-terms"
             label={acceptLabel}
-            checked={accepted}
-            onChange={() => setAccepted(!accepted)}
+            checked={isAccepted}
+            onChange={() => setAccepted(!isAccepted)}
           />
         </Actions>
       )}

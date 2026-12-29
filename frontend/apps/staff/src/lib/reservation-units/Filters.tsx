@@ -102,12 +102,12 @@ export function Filters({
         maximumNumber={4}
       >
         <ControlledSearchFilter control={control} name="search" labelKey="reservationUnit" />
-        <ControlledMultiSelectFilter control={control} options={options.units} name="unit" enableSearch />
+        <ControlledMultiSelectFilter control={control} options={options.units} name="unit" isSearchEnabled />
         <ControlledMultiSelectFilter
           control={control}
           options={options.reservationUnitTypes}
           name="reservationUnitType"
-          enableSearch
+          isSearchEnabled
         />
         <ControlledMultiSelectFilter
           control={control}

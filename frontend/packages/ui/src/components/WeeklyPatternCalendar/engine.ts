@@ -28,7 +28,7 @@ export function assertValidStep(step: number): void {
   }
 }
 
-export function shallowEqual(a: CalendarData, b: CalendarData): boolean {
+export function isShallowEqual(a: CalendarData, b: CalendarData): boolean {
   if (Object.is(a, b)) {
     return true;
   }
@@ -186,7 +186,7 @@ export function paintModeFor<TData extends CalendarData>(
 }
 
 /** Erasing is allowed anywhere. Painting is allowed only on open cells. */
-export function isEditableFor<TData>(mode: PaintMode<TData>, isOpen: (index: number) => boolean) {
+export function createIsEditable<TData>(mode: PaintMode<TData>, isOpen: (index: number) => boolean) {
   return (index: number) => mode.kind === "erase" || isOpen(index);
 }
 

@@ -86,13 +86,13 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
 
   const reservationUnit = reservation.reservationUnit;
 
-  const [isTermsAccepted, setIsTermsAccepted] = useState({
+  const [acceptedTerms, setAcceptedTerms] = useState({
     space: false,
     service: false,
   });
 
   const handleTermsAcceptedChange = (key: "service" | "space", val: boolean) => {
-    setIsTermsAccepted({ ...isTermsAccepted, [key]: val });
+    setAcceptedTerms({ ...acceptedTerms, [key]: val });
   };
 
   const {
@@ -108,7 +108,7 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
   const isLoading = loading || isSubmitting;
 
   const onSubmit = async (formValues: PendingReservationFormType) => {
-    if (!termsAccepted) {
+    if (!areTermsAccepted) {
       errorToast({
         text: t("reservationCalendar:errors.termsNotAccepted"),
       });
@@ -136,7 +136,7 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
     }
   };
 
-  const termsAccepted = isTermsAccepted.space && isTermsAccepted.service;
+  const areTermsAccepted = acceptedTerms.space && acceptedTerms.service;
 
   // Show the new time of the reservation.
   const apiValues = convertReservationFormToApi(watch());
@@ -163,7 +163,7 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
         <SummaryReserveeFields reservation={reservation} options={options} />
         <AcceptTerms
           reservationUnit={reservationUnit}
-          isTermsAccepted={isTermsAccepted}
+          acceptedTerms={acceptedTerms}
           setIsTermsAccepted={handleTermsAcceptedChange}
         />
         <Actions>
@@ -187,7 +187,7 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
             type="submit"
             variant={isLoading ? ButtonVariant.Clear : ButtonVariant.Primary}
             iconStart={isLoading ? <LoadingSpinner small /> : undefined}
-            disabled={!termsAccepted || isLoading}
+            disabled={!areTermsAccepted || isLoading}
             data-testid="reservation__button--continue"
           >
             {t("reservation:saveNewTime")}

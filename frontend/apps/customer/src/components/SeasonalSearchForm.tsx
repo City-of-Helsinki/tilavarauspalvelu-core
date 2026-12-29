@@ -122,9 +122,9 @@ export function SeasonalSearchForm({
           }
         />
         <ControlledSelect
-          multiselect
-          enableSearch
-          clearable
+          isMultiselect
+          isSearchEnabled
+          isClearable
           name="reservationUnitTypes"
           control={control}
           options={options.reservationUnitTypes}
@@ -132,9 +132,9 @@ export function SeasonalSearchForm({
           label={t("searchForm:labels.reservationUnitTypes")}
         />
         <ControlledSelect
-          multiselect
-          enableSearch
-          clearable
+          isMultiselect
+          isSearchEnabled
+          isClearable
           name="units"
           control={control}
           options={options.units}
@@ -142,9 +142,9 @@ export function SeasonalSearchForm({
           label={t("searchForm:labels.units")}
         />
         <ControlledSelect
-          multiselect
-          enableSearch
-          clearable
+          isMultiselect
+          isSearchEnabled
+          isClearable
           name="intendedUses"
           control={control}
           options={options.intendedUses}
@@ -152,8 +152,8 @@ export function SeasonalSearchForm({
           label={t("searchForm:labels.intendedUses")}
         />
         <ControlledSelect
-          multiselect
-          clearable
+          isMultiselect
+          isClearable
           name="accessTypes"
           control={control}
           options={accessTypeOptionList}

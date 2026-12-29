@@ -12,7 +12,7 @@ type MultiSelectFilterProps = Readonly<{
   options: Readonly<Array<{ label: string; value: string | number }>>;
   style?: React.CSSProperties;
   className?: string;
-  enableSearch?: boolean;
+  isSearchEnabled?: boolean;
 }>;
 
 export function MultiSelectFilter(props: MultiSelectFilterProps): React.ReactElement {
@@ -37,7 +37,7 @@ type BaseMultiSelectFilterProps = Readonly<
   MultiSelectFilterProps & {
     filter: string[];
     setFilter: (value: string[]) => void;
-    enableSearch?: boolean;
+    isSearchEnabled?: boolean;
   }
 >;
 
@@ -46,7 +46,7 @@ function BaseMultiSelectFilter({
   options,
   filter,
   setFilter,
-  enableSearch,
+  isSearchEnabled,
   ...rest
 }: BaseMultiSelectFilterProps): React.ReactElement {
   const { t } = useTranslation();
@@ -59,7 +59,7 @@ function BaseMultiSelectFilter({
       id={id}
       clearable
       multiSelect
-      filter={enableSearch ? defaultFilter : undefined}
+      filter={isSearchEnabled ? defaultFilter : undefined}
       texts={{
         label,
         placeholder,
@@ -81,7 +81,7 @@ type ControlledMultiSelectFilterProps<T extends FieldValues> = Readonly<
     Omit<MultiSelectFilterProps, "name"> & {
       name: Path<T>;
       control: Control<T>;
-      enableSearch?: boolean;
+      isSearchEnabled?: boolean;
     }
 >;
 
@@ -92,7 +92,7 @@ export function ControlledMultiSelectFilter<T extends FieldValues>({
   control,
   style,
   className,
-  enableSearch = false,
+  isSearchEnabled = false,
 }: ControlledMultiSelectFilterProps<T>): React.ReactElement {
   const {
     field: { value, onChange },
@@ -118,7 +118,7 @@ export function ControlledMultiSelectFilter<T extends FieldValues>({
       className={className}
       filter={convertedValueList}
       setFilter={setFilter}
-      enableSearch={enableSearch}
+      isSearchEnabled={isSearchEnabled}
     />
   );
 }

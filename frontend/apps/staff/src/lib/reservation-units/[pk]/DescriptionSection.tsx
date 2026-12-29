@@ -58,7 +58,7 @@ export function DescriptionSection({
     errors.descriptionSv != null;
 
   return (
-    <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:typesProperties")}>
+    <EditAccordion isForcedOpen={hasErrors} heading={t("reservationUnitEditor:typesProperties")}>
       <AutoGrid $minWidth="20rem">
         <ControlledSelect
           control={control}
@@ -70,29 +70,29 @@ export function DescriptionSection({
           helper={t("reservationUnitEditor:reservationUnitTypeHelperText")}
           error={getTranslatedError(t, errors.reservationUnitType?.message)}
           tooltip={t("reservationUnitEditor:tooltip.reservationUnitType")}
-          enableSearch
+          isSearchEnabled
         />
         <ControlledSelect
           control={control}
           name="intendedUses"
-          multiselect
+          isMultiselect
           label={t("reservationUnitEditor:intendedUsesLabel")}
           placeholder={t("reservationUnitEditor:intendedUsesPlaceholder")}
           options={intendedUsesOptionList}
           tooltip={t("reservationUnitEditor:tooltip.intendedUses")}
-          enableSearch
-          clearable
+          isSearchEnabled
+          isClearable
         />
         <ControlledSelect
           control={control}
           name="equipments"
-          multiselect
+          isMultiselect
           label={t("reservationUnitEditor:equipmentsLabel")}
           placeholder={t("reservationUnitEditor:equipmentsPlaceholder")}
           options={equipmentOptionList}
           tooltip={t("reservationUnitEditor:tooltip.equipments")}
-          enableSearch
-          clearable
+          isSearchEnabled
+          isClearable
         />
         {(["descriptionFi", "descriptionEn", "descriptionSv"] as const).map((fieldName) => (
           <Controller

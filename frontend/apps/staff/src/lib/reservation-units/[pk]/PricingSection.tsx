@@ -109,7 +109,7 @@ export function PricingSection({
 
   if (isSharedPricingGroup) {
     return (
-      <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
+      <EditAccordion isForcedOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
         <Flex $gap="s">
           <Notification label={t("reservationUnitEditor:label.sharedPricingGroup")}>
             {t("reservationUnitEditor:label.sharedPricingGroupHelperText")}
@@ -147,7 +147,7 @@ export function PricingSection({
       isShownPaidPricing(currentPricing, { hasFuturePricing }) &&
       currentPricing.canApplyForDiscount;
     return (
-      <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
+      <EditAccordion isForcedOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
         <Flex $gap="m">
           <section aria-labelledby="current-pricing-heading">
             <H5 as="h3" id="current-pricing-heading" $marginTop="none">
@@ -180,7 +180,7 @@ export function PricingSection({
   }
 
   return (
-    <EditAccordion forceOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
+    <EditAccordion isForcedOpen={hasErrors} heading={t("reservationUnitEditor:label.pricings")}>
       <Flex $gap="m">
         {currentPricing != null && (
           <Fieldset heading={t("reservationUnitEditor:label.currentPricing")}>
@@ -270,7 +270,7 @@ function PricingTermsSelect({
         options={pricingTermsOptionList}
         error={getTranslatedError(t, formState.errors.pricingTerms?.message)}
         tooltip={t("reservationUnitEditor:tooltip.pricingTerms")}
-        enableSearch
+        isSearchEnabled
       />
     </AutoGrid>
   );
@@ -428,7 +428,7 @@ function PricingFields({
             name={`pricings.${index}.salesItem`}
             control={control}
             required={isSalesItemRequired}
-            clearable={!isSalesItemRequired}
+            isClearable={!isSalesItemRequired}
             label={t("reservationUnitEditor:label.salesItem")}
             tooltip={t("reservationUnitEditor:tooltip.salesItem")}
             options={salesItemOptionList

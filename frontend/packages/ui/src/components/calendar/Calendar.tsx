@@ -67,16 +67,16 @@ type CalendarProps<T> = Readonly<{
   toolbarComponent?: (props: ToolbarProps) => React.ReactElement | React.ReactNode;
   eventWrapperComponent?: (props: unknown) => React.ReactElement | React.ReactNode;
   dateCellWrapperComponent?: (props: unknown) => React.ReactElement | React.ReactNode;
-  showToolbar?: boolean;
-  reservable?: boolean;
+  shouldShowToolbar?: boolean;
+  isReservable?: boolean;
   draggable?: boolean;
-  resizable?: boolean;
+  isResizable?: boolean;
   overflowBreakpoint?: string;
   step?: number;
   timeslots?: number;
   culture?: LocalizationLanguages;
   longPressThreshold?: number;
-  underlineEvents?: boolean;
+  shouldUnderlineEvents?: boolean;
   isLoading?: boolean;
 }>;
 
@@ -85,7 +85,7 @@ type CalendarStyleProps = {
   step: number;
   timeslots: number;
   $isDraggable: boolean;
-  $underlineEvents?: boolean;
+  $shouldUnderlineEvents?: boolean;
   $isLoading?: boolean;
 };
 
@@ -499,7 +499,7 @@ const styles = css<CalendarStyleProps>`
   .rbc-event-content {
     font-size: 80%;
     margin-top: var(--spacing-3-xs);
-    text-decoration: ${({ $underlineEvents }) => ($underlineEvents ? "underline" : "none")};
+    text-decoration: ${({ $shouldUnderlineEvents }) => ($shouldUnderlineEvents ? "underline" : "none")};
   }
 
   .isSmall .rbc-event-label {
@@ -563,16 +563,16 @@ export function Calendar<T extends Record<string, unknown>>({
   onSelectSlot = () => {},
   draggableAccessor = () => false,
   resizableAccessor = () => false,
-  showToolbar = false,
-  reservable = false,
+  shouldShowToolbar = false,
+  isReservable = false,
   draggable = false,
-  resizable = false,
+  isResizable = false,
   overflowBreakpoint = "850px",
   step = 30,
   timeslots = 2,
   culture = "fi",
   longPressThreshold = 250,
-  underlineEvents = false,
+  shouldUnderlineEvents = false,
   isLoading,
 }: CalendarProps<T>): React.ReactElement {
   const Component: React.ElementType = draggable ? StyledCalendarDND : StyledCalendar;
@@ -596,7 +596,7 @@ export function Calendar<T extends Record<string, unknown>>({
       min={min || addHours(startOfDay(begin), 6)}
       max={max || endOfMonth(begin)}
       localizer={localizer(culture)}
-      toolbar={showToolbar}
+      toolbar={shouldShowToolbar}
       views={["day", "week", "month"]}
       className={`view-${viewType}`}
       components={{
@@ -605,12 +605,12 @@ export function Calendar<T extends Record<string, unknown>>({
       }}
       onSelecting={onSelecting}
       onSelectSlot={onSelectSlot}
-      selectable={reservable}
+      selectable={isReservable}
       onSelectEvent={onSelectEvent}
       onEventResize={onEventResize}
       slotPropGetter={slotPropGetter}
       onEventDrop={onEventDrop}
-      resizable={resizable}
+      resizable={isResizable}
       draggableAccessor={draggableAccessor}
       resizableAccessor={resizableAccessor}
       $overflowBreakpoint={overflowBreakpoint}
@@ -619,7 +619,7 @@ export function Calendar<T extends Record<string, unknown>>({
       longPressThreshold={longPressThreshold}
       showMultiDayTimes
       $isDraggable={draggable}
-      $underlineEvents={underlineEvents}
+      $shouldUnderlineEvents={shouldUnderlineEvents}
     />
   );
 }

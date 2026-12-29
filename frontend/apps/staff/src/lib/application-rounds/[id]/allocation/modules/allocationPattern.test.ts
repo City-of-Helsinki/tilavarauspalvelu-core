@@ -6,10 +6,10 @@ import { ApplicationSectionStatusChoice, Priority, Weekday } from "@gql/gql-type
 import {
   ALLOCATION_STEP_MINUTES,
   findBlockingAffecting,
-  fitsSection,
+  doesFitSection,
   toAllocationPattern,
   toHighlightRanges,
-  wantsInterval,
+  doesWantInterval,
 } from "./allocationPattern";
 import type { AllocationCellData, AllocationRange, AllocationSection, AllocationSlot } from "./allocationPattern";
 
@@ -289,7 +289,7 @@ describe("toAllocationPattern", () => {
     const cell = selection("10:00", "10:15");
 
     const { pattern } = toAllocationPattern({ sections: sectionList, affecting: [] });
-    const wanting = sectionList.filter((s) => wantsInterval(cell, s));
+    const wanting = sectionList.filter((s) => doesWantInterval(cell, s));
 
     expect(pattern).toContainEqual(span("10:00", "10:15", demand(wanting.length)));
     expect(wanting).toHaveLength(2);
@@ -364,8 +364,8 @@ describe("fitsSection", () => {
   it("accepts a Selection inside one range", () => {
     const target = section({ ranges: [range("10:00", "12:00")] });
 
-    expect(fitsSection(selection("10:30", "11:00"), target)).toBe(true);
-    expect(fitsSection(selection("10:00", "12:00"), target)).toBe(true);
+    expect(doesFitSection(selection("10:30", "11:00"), target)).toBe(true);
+    expect(doesFitSection(selection("10:00", "12:00"), target)).toBe(true);
   });
 
   it("accepts a Selection spanning two touching ranges", () => {
@@ -373,40 +373,40 @@ describe("fitsSection", () => {
       ranges: [range("10:00", "11:00", Priority.Primary), range("11:00", "12:00", Priority.Secondary)],
     });
 
-    expect(fitsSection(selection("10:30", "11:30"), target)).toBe(true);
+    expect(doesFitSection(selection("10:30", "11:30"), target)).toBe(true);
   });
 
   it("refuses a Selection crossing a gap between two ranges", () => {
     const target = section({ ranges: [range("10:00", "11:00"), range("11:15", "12:00")] });
 
-    expect(fitsSection(selection("10:30", "11:30"), target)).toBe(false);
+    expect(doesFitSection(selection("10:30", "11:30"), target)).toBe(false);
   });
 
   it("refuses a Selection that reaches past the end of a range", () => {
     const target = section({ ranges: [range("10:00", "11:00")] });
 
-    expect(fitsSection(selection("10:30", "11:15"), target)).toBe(false);
+    expect(doesFitSection(selection("10:30", "11:15"), target)).toBe(false);
   });
 
   it("refuses a Selection on another weekday", () => {
     const target = section({ ranges: [range("10:00", "12:00")] });
 
-    expect(fitsSection(selection("10:30", "11:00", Weekday.Tuesday), target)).toBe(false);
+    expect(doesFitSection(selection("10:30", "11:00", Weekday.Tuesday), target)).toBe(false);
   });
 
   it("accepts a Selection that ends at midnight inside a range that ends at 00:00", () => {
     const target = section({ ranges: [range("22:00", "00:00")] });
 
-    expect(fitsSection(selection("23:00", "00:00"), target)).toBe(true);
+    expect(doesFitSection(selection("23:00", "00:00"), target)).toBe(true);
   });
 
   it("accepts a second time in a range that already holds an Allocation", () => {
     const target = section({ ranges: [range("16:00", "21:00")], allocations: [slot("16:00", "17:00")] });
-    expect(fitsSection(selection("19:00", "20:00"), target)).toBe(true);
+    expect(doesFitSection(selection("19:00", "20:00"), target)).toBe(true);
   });
 
   it.each(FINISHED_STATUSES)("refuses every Selection for a section that is %s", (status) => {
-    expect(fitsSection(selection("10:00", "11:00"), section({ status, ranges: [range("10:00", "11:00")] }))).toBe(
+    expect(doesFitSection(selection("10:00", "11:00"), section({ status, ranges: [range("10:00", "11:00")] }))).toBe(
       false
     );
   });
@@ -414,7 +414,7 @@ describe("fitsSection", () => {
   it("ignores the priority of a range", () => {
     const target = section({ ranges: [range("10:00", "11:00", Priority.Secondary)] });
 
-    expect(fitsSection(selection("10:00", "11:00"), target)).toBe(true);
+    expect(doesFitSection(selection("10:00", "11:00"), target)).toBe(true);
   });
 });
 
@@ -424,25 +424,25 @@ describe("wantsInterval", () => {
   });
 
   it("is true when a range overlaps the span", () => {
-    expect(wantsInterval(selection("10:45", "11:15"), target)).toBe(true);
+    expect(doesWantInterval(selection("10:45", "11:15"), target)).toBe(true);
   });
 
   it("is false when no range overlaps the span", () => {
-    expect(wantsInterval(selection("11:00", "12:00"), target)).toBe(false);
+    expect(doesWantInterval(selection("11:00", "12:00"), target)).toBe(false);
   });
 
   it("reads the priority filter", () => {
-    expect(wantsInterval(selection("14:00", "15:00"), target, [Priority.Primary])).toBe(false);
-    expect(wantsInterval(selection("14:00", "15:00"), target, [Priority.Secondary])).toBe(true);
+    expect(doesWantInterval(selection("14:00", "15:00"), target, [Priority.Primary])).toBe(false);
+    expect(doesWantInterval(selection("14:00", "15:00"), target, [Priority.Secondary])).toBe(true);
   });
 
   it("is true for the free part of a range that already holds an Allocation", () => {
     const partly = section({ ranges: [range("16:00", "21:00")], allocations: [slot("16:00", "17:00")] });
-    expect(wantsInterval(selection("19:00", "20:00"), partly)).toBe(true);
+    expect(doesWantInterval(selection("19:00", "20:00"), partly)).toBe(true);
   });
 
   it.each(FINISHED_STATUSES)("is false for a section that is %s", (status) => {
-    expect(wantsInterval(selection("10:00", "11:00"), section({ status, ranges: [range("10:00", "11:00")] }))).toBe(
+    expect(doesWantInterval(selection("10:00", "11:00"), section({ status, ranges: [range("10:00", "11:00")] }))).toBe(
       false
     );
   });

@@ -21,7 +21,7 @@ import {
   ALLOCATION_STEP_MINUTES,
   findBlockingAffecting,
   findOverlapping,
-  wantsInterval,
+  doesWantInterval,
 } from "./modules/allocationPattern";
 import type { AllocationSlot, PriorityFilter } from "./modules/allocationPattern";
 import { getBeginTimeOptions, getEndTimeOptions } from "./modules/applicationRoundAllocation";
@@ -369,7 +369,7 @@ function toSelectionCards({
 
   // A Handled or Rejected section wants no time, so only its Allocations get a card.
   const requested = sectionList
-    .filter((section) => wantsInterval(selection, section, priorityFilter))
+    .filter((section) => doesWantInterval(selection, section, priorityFilter))
     .map((section) => ({
       key: section.pk,
       applicationSection: section,

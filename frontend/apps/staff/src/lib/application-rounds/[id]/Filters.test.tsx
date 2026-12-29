@@ -68,7 +68,15 @@ describe("application-rounds/[id] Filters", () => {
     const { rerender } = render(<Filters options={OPTIONS} />);
     expect(optionalFilterList.filter(hasFilter)).toEqual([]);
 
-    rerender(<Filters options={OPTIONS} enableApplicant enableWeekday enableReservationUnit enableAccessCodeState />);
+    rerender(
+      <Filters
+        options={OPTIONS}
+        isApplicantEnabled
+        isWeekdayEnabled
+        isReservationUnitEnabled
+        isAccessCodeStateEnabled
+      />
+    );
     expect(optionalFilterList.filter(hasFilter)).toEqual(optionalFilterList);
   });
 
@@ -94,7 +102,7 @@ describe("application-rounds/[id] Filters", () => {
     mockUseSearchParams.mockReturnValue(new URLSearchParams("weekday=0&weekday=3"));
     mockUseSetSearchParams.mockReturnValue(setSearchParams);
 
-    render(<Filters options={OPTIONS} enableWeekday />);
+    render(<Filters options={OPTIONS} isWeekdayEnabled />);
     await user.click(screen.getByTestId("searchButton"));
 
     expect(setSearchParams).toHaveBeenCalledTimes(1);

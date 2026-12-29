@@ -13,13 +13,13 @@ import {
   dayToSpans,
   groupAvailability,
   gridToPattern,
-  isEditableFor,
+  createIsEditable,
   isRangeOpen,
   paintModeFor,
   paintRange,
   patternToGrid,
   resolveVisibleHours,
-  shallowEqual,
+  isShallowEqual,
 } from "./engine";
 import type { CellGrid, PaintMode } from "./engine";
 import type {
@@ -52,7 +52,7 @@ export type UseWeeklyPatternCalendarProps<TData extends CalendarData> = Readonly
     | "visibleHours"
     | "brush"
     | "isDataEqual"
-    | "isValidPaint"
+    | "getInvalidPaintReason"
     | "disabled"
   > & {
     onChange: (value: WeeklyPatternValue<TData>) => void;
@@ -126,7 +126,7 @@ function selectionCells(selection: WeekdayInterval | null, step: number) {
   };
 }
 
-function sameInterval(a: WeekdayInterval | null, b: WeekdayInterval | null): boolean {
+function isSameInterval(a: WeekdayInterval | null, b: WeekdayInterval | null): boolean {
   if (a == null || b == null) {
     return a === b;
   }
@@ -142,8 +142,8 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   paintable,
   visibleHours,
   brush,
-  isDataEqual = shallowEqual,
-  isValidPaint,
+  isDataEqual = isShallowEqual,
+  getInvalidPaintReason,
   readOnly = false,
   disabled = false,
   announcements,
@@ -205,7 +205,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
           gesture.anchor,
           gesture.current,
           gesture.mode,
-          isEditableFor(gesture.mode, (index) => isPaintable(gesture.weekday, index)),
+          createIsEditable(gesture.mode, (index) => isPaintable(gesture.weekday, index)),
           isDataEqual
         )
       : baseGrid;
@@ -231,7 +231,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
     step,
     isDataEqual,
     isPaintable,
-    isValidPaint,
+    getInvalidPaintReason,
     announcements,
     select,
     describeSpan,
@@ -243,7 +243,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
       step,
       isDataEqual,
       isPaintable,
-      isValidPaint,
+      getInvalidPaintReason,
       announcements,
       select,
       describeSpan,
@@ -271,7 +271,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
         from,
         to,
         mode,
-        isEditableFor(mode, (index) => current.isPaintable(weekday, index)),
+        createIsEditable(mode, (index) => current.isPaintable(weekday, index)),
         current.isDataEqual
       );
       if (next === current.baseGrid) {
@@ -291,9 +291,9 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
         beginMinutes: run.first * current.step,
         endMinutes: (run.last + 1) * current.step,
       }));
-      if (mode.kind === "paint" && current.isValidPaint) {
+      if (mode.kind === "paint" && current.getInvalidPaintReason) {
         for (const span of spanList) {
-          const reason = current.isValidPaint({ weekday, ...span, data: mode.data });
+          const reason = current.getInvalidPaintReason({ weekday, ...span, data: mode.data });
           if (reason) {
             announce(reason);
             return;
@@ -317,7 +317,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
         return;
       }
       const next = intervalOf(weekday, from, to, current.step);
-      if (sameInterval(current.select.selection, next)) {
+      if (isSameInterval(current.select.selection, next)) {
         return;
       }
       current.select.onSelectionChange(next);
@@ -550,7 +550,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   // On touch, a swipe scrolls and a long press followed by a drag paints, or chooses a Selection in select mode.
   const longPress = useLongPressPaint(
     { start: (weekday, index) => gestures.press(weekday, index), extend: extendGesture, end: endGesture },
-    { enabled: interactive }
+    { isEnabled: interactive }
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableCellElement>, weekday: Weekday, index: number) => {

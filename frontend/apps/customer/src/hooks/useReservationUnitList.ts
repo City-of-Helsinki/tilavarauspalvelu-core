@@ -8,7 +8,7 @@ type Node = NonNullable<NodeList>[0];
 type ReservationUnitList = {
   getReservationUnits: () => number[];
   selectReservationUnit: (reservationUnit: Node) => void;
-  containsReservationUnit: (reservationUnit: Node) => boolean;
+  hasReservationUnit: (reservationUnit: Node) => boolean;
   removeReservationUnit: (reservationUnit: Node) => void;
   clearSelections: () => void;
   PARAM_NAME: string;
@@ -49,7 +49,7 @@ export function useReservationUnitList(round: HookVars | undefined): Reservation
     await handleRouteChange(newSearchParams);
   };
 
-  const containsReservationUnit = (ru: Node): boolean => {
+  const hasReservationUnit = (ru: Node): boolean => {
     if (ru.pk == null) {
       return false;
     }
@@ -70,7 +70,7 @@ export function useReservationUnitList(round: HookVars | undefined): Reservation
 
   return {
     selectReservationUnit,
-    containsReservationUnit,
+    hasReservationUnit,
     clearSelections,
     removeReservationUnit,
     getReservationUnits,
