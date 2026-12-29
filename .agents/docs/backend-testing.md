@@ -31,6 +31,9 @@ Use `tests/helpers.py::exact()` to pin the full message. Only fall back
 to a partial or unescaped regex when the message genuinely contains a
 non-deterministic part.
 
+When a response must have an error, assert which error it is, such as with `response.error_message()`.
+An assert on `has_errors` alone also passes when the request fails for another reason.
+
 ## Structure
 
 Follow [backend code style](./backend-code-style.md).
