@@ -18,6 +18,7 @@ from tilavarauspalvelu.enums import (
 )
 from tilavarauspalvelu.exceptions import UnhandledChoiceError
 from utils.auditlog_util import AuditLogger
+from utils.date_utils import local_date_of
 from utils.db import Now, SubquerySum
 from utils.fields.model import TextChoicesField
 from utils.mixins import SerializableModelMixin
@@ -134,7 +135,7 @@ class Application(SerializableModelMixin, models.Model):
     )
 
     def __str__(self) -> str:
-        return f"{self.user} ({self.created_at.date()})"
+        return f"{self.user} ({local_date_of(self.created_at)})"
 
     @lookup_property
     def status() -> ApplicationStatusChoice:
