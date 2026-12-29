@@ -1,7 +1,6 @@
 from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 
-from django.conf import settings
 from django.db import transaction
 from graphene_django_extensions import NestingModelSerializer
 from rest_framework import serializers
@@ -12,7 +11,6 @@ from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraNotFoundError
 from tilavarauspalvelu.models import ReservationDenyReason, ReservationSeries
-from tilavarauspalvelu.tasks import create_statistics_for_reservations_task
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_datetime
 from utils.external_service.errors import external_service_errors_as_validation_errors
@@ -59,18 +57,20 @@ class ReservationSeriesDenyInputSerializer(NestingModelSerializer[ReservationSer
             state__in=ReservationStateChoice.states_that_can_change_to_deny,
         )
 
-        has_access_code = reservations.requires_active_access_code().exists()
-
-        # Evaluate before the update, since denied reservations no longer match the filter.
-        reservation_pks = list(reservations.values_list("pk", flat=True))
-
         with transaction.atomic():
-            reservations.update(
-                state=ReservationStateChoice.DENIED,
-                deny_reason=validated_data["deny_reason"],
-                handling_details=validated_data.get("handling_details", ""),
-                handled_at=now,
-            )
+            # The reservee can cancel a reservation at the same time.
+            reservations_to_deny = list(reservations.select_for_update(of=("self",)))
+
+            # Evaluate before the denials, since denied reservations no longer match the filter.
+            has_access_code = reservations.requires_active_access_code().exists()
+
+            # Save each reservation separately, so that the denials are in the audit log.
+            for reservation in reservations_to_deny:
+                reservation.state = ReservationStateChoice.DENIED
+                reservation.deny_reason_id = validated_data["deny_reason"]
+                reservation.handling_details = validated_data.get("handling_details", "")
+                reservation.handled_at = now
+                reservation.save(update_fields=["state", "deny_reason", "handling_details", "handled_at"])
 
             # If any reservations had access codes, reschedule the series to remove all denied reservations.
             # This might leave an empty series, which is fine.
@@ -87,10 +87,7 @@ class ReservationSeriesDenyInputSerializer(NestingModelSerializer[ReservationSer
         #  if settings.UPDATE_AFFECTING_TIME_SPANS:
         #      update_affecting_time_spans_task.delay()  # noqa: ERA001
 
-        if settings.SAVE_RESERVATION_STATISTICS:
-            create_statistics_for_reservations_task.delay(reservation_pks=reservation_pks)
-
-        if instance.allocated_time_slot is not None and reservation_pks:
+        if instance.allocated_time_slot is not None and reservations_to_deny:
             EmailService.send_seasonal_booking_denied_series_email(instance)
 
         return instance

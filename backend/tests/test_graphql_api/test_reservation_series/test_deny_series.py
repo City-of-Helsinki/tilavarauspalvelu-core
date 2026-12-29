@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from auditlog.models import LogEntry
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from django.core.mail import EmailMultiAlternatives
-    from pytest_django import Settings
+    from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
 
     from tilavarauspalvelu.models import Reservation
 
@@ -69,7 +70,11 @@ def test_reservation_series__deny_series(graphql: GraphQLClient) -> None:
 
 
 @freeze_time(local_datetime(year=2024, month=1, day=1))
-def test_reservation_series__deny_series__update_statistics(graphql: GraphQLClient, settings: Settings) -> None:
+def test_reservation_series__deny_series__update_statistics(
+    graphql: GraphQLClient,
+    settings: Settings,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
     settings.SAVE_RESERVATION_STATISTICS = True
 
     reason = ReservationDenyReasonFactory.create()
@@ -83,7 +88,8 @@ def test_reservation_series__deny_series__update_statistics(graphql: GraphQLClie
     }
 
     graphql.login_with_superuser()
-    response = graphql(DENY_SERIES_MUTATION, input_data=data)
+    with django_capture_on_commit_callbacks(execute=True):
+        response = graphql(DENY_SERIES_MUTATION, input_data=data)
 
     assert response.has_errors is False, response.errors
 
@@ -94,6 +100,24 @@ def test_reservation_series__deny_series__update_statistics(graphql: GraphQLClie
     assert [statistic.deny_reason for statistic in future_statistics] == [reason.pk] * 5
 
     assert [statistic.state for statistic in past_statistics] == [ReservationStateChoice.CONFIRMED] * 4
+
+
+@pytest.mark.usefixtures("reservation_audit_logging")
+@freeze_time(local_datetime(year=2024, month=1, day=1))
+def test_reservation_series__deny_series__writes_audit_log(graphql: GraphQLClient) -> None:
+    reason = ReservationDenyReasonFactory.create()
+    reservation_series = create_reservation_series()
+    denied_pks = reservation_series.reservations.filter(begins_at__gt=local_datetime()).values_list("pk", flat=True)
+
+    graphql.login_with_superuser()
+    data = {"pk": reservation_series.pk, "denyReason": reason.pk}
+    response = graphql(DENY_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    entries = LogEntry.objects.filter(action=LogEntry.Action.UPDATE)
+    assert set(entries.values_list("object_id", flat=True)) == set(denied_pks)
+    assert [entry.changes_dict for entry in entries] == [{"state": ["CONFIRMED", "DENIED"]}] * 5
 
 
 @freeze_time(local_datetime(year=2024, month=1, day=1))
