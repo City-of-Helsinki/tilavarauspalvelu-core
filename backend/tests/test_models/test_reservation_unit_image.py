@@ -20,7 +20,7 @@ pytestmark = [
 ]
 
 
-@mock.patch("tilavarauspalvelu.signals.update_reservation_unit_image_urls_task.delay")
+@mock.patch("tilavarauspalvelu.signals.update_reservation_unit_image_urls_task.delay_on_commit")
 def test_reservation_unit_image__save__update_urls_called_on_save(
     mock_update_urls: mock.MagicMock, settings: Settings
 ) -> None:
@@ -33,7 +33,7 @@ def test_reservation_unit_image__save__update_urls_called_on_save(
     assert mock_update_urls.call_count == 1
 
 
-@mock.patch("tilavarauspalvelu.signals.purge_image_cache_task.delay")
+@mock.patch("tilavarauspalvelu.signals.purge_image_cache_task.delay_on_commit")
 def test_reservation_unit_image__purge__image_cache_is_purged_on_save(
     mock_purge_image_cache: mock.MagicMock, settings: Settings
 ) -> None:

@@ -77,7 +77,7 @@ def _intended_uses_pre_save(sender: Any, **kwargs: Unpack[PreSaveKwargs[Intended
             aliases = settings.THUMBNAIL_ALIASES[""]
             for conf_key in list(aliases.keys()):
                 image_path = get_thumbnailer(previous.image)[conf_key].url
-                purge_image_cache_task.delay(image_path)
+                purge_image_cache_task.delay_on_commit(image_path)
 
 
 @receiver(pre_save, sender=ReservationUnitImage, dispatch_uid="reservation_unit_image_pre_save")
@@ -90,7 +90,7 @@ def _reservation_unit_image_pre_save(sender: Any, **kwargs: Unpack[PreSaveKwargs
             aliases = settings.THUMBNAIL_ALIASES[""]
             for conf_key in list(aliases.keys()):
                 image_path = get_thumbnailer(previous.image)[conf_key].url
-                purge_image_cache_task.delay(image_path)
+                purge_image_cache_task.delay_on_commit(image_path)
 
 
 # --- Post save signals -------------------------------------------------------------------------------------------
@@ -134,7 +134,7 @@ def _reservation_unit_post_save(sender: Any, **kwargs: Unpack[PostSaveKwargs[Res
         update_reservation_unit_hierarchy_task.delay_on_commit(using=using)
 
     if settings.UPDATE_SEARCH_VECTORS:
-        update_reservation_unit_search_vectors_task.delay(pks=[instance.pk])
+        update_reservation_unit_search_vectors_task.delay_on_commit(pks=[instance.pk])
 
 
 @receiver(post_save, sender=ReservationUnitImage, dispatch_uid="reservation_unit_image_post_save")
@@ -142,7 +142,7 @@ def _reservation_unit_image_post_save(sender: Any, **kwargs: Unpack[PostSaveKwar
     instance = kwargs["instance"]
 
     if settings.UPDATE_RESERVATION_UNIT_THUMBNAILS:
-        update_reservation_unit_image_urls_task.delay(instance.pk)
+        update_reservation_unit_image_urls_task.delay_on_commit(instance.pk)
 
 
 @receiver(post_save, sender=Unit, dispatch_uid="unit_post_save")
@@ -151,7 +151,7 @@ def _unit_post_save(sender: Any, **kwargs: Unpack[PostSaveKwargs[Unit]]) -> None
 
     if settings.UPDATE_SEARCH_VECTORS:
         pks = list(instance.reservation_units.values_list("pk", flat=True))
-        update_reservation_unit_search_vectors_task.delay(pks=pks)
+        update_reservation_unit_search_vectors_task.delay_on_commit(pks=pks)
 
 
 @receiver(post_save, sender=PaymentAccounting, dispatch_uid="payment_accounting_post_save")
@@ -250,7 +250,7 @@ def _reservation_unit_spaces_m2m(sender: Any, **kwargs: Unpack[M2MChangedKwargs[
         update_reservation_unit_hierarchy_task.delay_on_commit(using=using)
 
     if settings.UPDATE_SEARCH_VECTORS and post_modify:
-        update_reservation_unit_search_vectors_task.delay(pks=[instance.pk])
+        update_reservation_unit_search_vectors_task.delay_on_commit(pks=[instance.pk])
 
 
 @receiver(m2m_changed, sender=ReservationUnit.resources.through, dispatch_uid="reservation_unit_resources_m2m")
@@ -265,7 +265,7 @@ def _reservation_unit_resources_m2m(sender: Any, **kwargs: Unpack[M2MChangedKwar
         update_reservation_unit_hierarchy_task.delay_on_commit(using=using)
 
     if settings.UPDATE_SEARCH_VECTORS and post_modify:
-        update_reservation_unit_search_vectors_task.delay(pks=[instance.pk])
+        update_reservation_unit_search_vectors_task.delay_on_commit(pks=[instance.pk])
 
 
 @receiver(m2m_changed, sender=ReservationUnit.intended_uses.through, dispatch_uid="reservation_unit_intended_uses_m2m")
@@ -276,7 +276,7 @@ def _reservation_unit_intended_uses_m2m(sender: Any, **kwargs: Unpack[M2MChanged
     post_modify = action in {"post_add", "post_remove", "post_clear"}
 
     if settings.UPDATE_SEARCH_VECTORS and post_modify:
-        update_reservation_unit_search_vectors_task.delay(pks=[instance.pk])
+        update_reservation_unit_search_vectors_task.delay_on_commit(pks=[instance.pk])
 
 
 @receiver(m2m_changed, sender=ReservationUnit.equipments.through, dispatch_uid="reservation_unit_equipments_m2m")
@@ -287,7 +287,7 @@ def _reservation_unit_equipments_m2m(sender: Any, **kwargs: Unpack[M2MChangedKwa
     post_modify = action in {"post_add", "post_remove", "post_clear"}
 
     if settings.UPDATE_SEARCH_VECTORS and post_modify:
-        update_reservation_unit_search_vectors_task.delay(pks=[instance.pk])
+        update_reservation_unit_search_vectors_task.delay_on_commit(pks=[instance.pk])
 
 
 # --- Misc signals ------------------------------------------------------------------------------------------------
