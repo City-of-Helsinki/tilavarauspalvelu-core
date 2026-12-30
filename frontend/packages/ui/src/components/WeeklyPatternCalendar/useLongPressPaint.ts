@@ -23,7 +23,7 @@ type UseLongPressPaintProps = Readonly<{
   /** Starts a paint gesture. Returns false when the cell cannot be painted. */
   start: (weekday: Weekday, index: number) => boolean;
   extend: (weekday: Weekday, index: number) => void;
-  end: (shouldCommit: boolean) => void;
+  end: (options: Readonly<{ shouldCommit: boolean }>) => void;
 }>;
 
 /** The painted cell under a screen point, read from the `data-weekday` and `data-index` attributes. */
@@ -123,7 +123,7 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }
 
     const onTouchStart = (event: TouchEvent) => {
       if (painting) {
-        latest.current.end(false);
+        latest.current.end({ shouldCommit: false });
       }
       reset();
       suppressClickUntilRef.current = 0;
@@ -170,7 +170,7 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }
       // A second finger during painting means pinch zoom. The gesture is cancelled and the browser gets the touch.
       if (event.touches.length > 1) {
         reset();
-        latest.current.end(false);
+        latest.current.end({ shouldCommit: false });
         return;
       }
 
@@ -194,7 +194,7 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }
         // A completed press that never moved may still produce a click, which would toggle the cell straight back.
         // A cancelled touch produces no click, so nothing is suppressed then.
         suppressClickUntilRef.current = shouldCommit ? Date.now() + CLICK_AFTER_TOUCH_MS : 0;
-        latest.current.end(shouldCommit);
+        latest.current.end({ shouldCommit });
       };
     const onTouchEnd = finish({ shouldCommit: true });
     const onTouchCancel = finish({ shouldCommit: false });
@@ -218,7 +218,7 @@ export function useLongPressPaint(callbacks: UseLongPressPaintProps, { enabled }
       table.removeEventListener("touchcancel", onTouchCancel);
       table.removeEventListener("contextmenu", onContextMenu);
       if (painting) {
-        latest.current.end(false);
+        latest.current.end({ shouldCommit: false });
       }
       reset();
     };
