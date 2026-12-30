@@ -164,7 +164,7 @@ export function EditStep1({ reservation, options, onBack, form }: EditStep1Props
         <AcceptTerms
           reservationUnit={reservationUnit}
           acceptedTerms={acceptedTerms}
-          setIsTermsAccepted={handleTermsAcceptedChange}
+          setAcceptedTerms={handleTermsAcceptedChange}
         />
         <Actions>
           <Button

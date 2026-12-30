@@ -9,14 +9,14 @@ type ApplicationTermsProps = Readonly<{
   generalTos: Maybe<TermsOfUseTextFieldsFragment>;
   serviceTos: Maybe<TermsOfUseTextFieldsFragment>;
   acceptedTerms?: { general: boolean; specific: boolean };
-  setIsTermsAccepted?: (key: "general" | "specific", value: boolean) => void;
+  setAcceptedTerms?: (key: "general" | "specific", value: boolean) => void;
 }>;
 
 export function ApplicationTerms({
   generalTos,
   serviceTos,
   acceptedTerms,
-  setIsTermsAccepted,
+  setAcceptedTerms,
 }: ApplicationTermsProps): React.ReactElement {
   const { t, i18n } = useTranslation();
   const lang = getLocalizationLang(i18n.language);
@@ -30,7 +30,7 @@ export function ApplicationTerms({
           acceptLabel={t("application:preview.userAcceptsGeneralTerms")}
           data-testid="terms-box__container--general-terms"
           isAccepted={acceptedTerms?.general}
-          setAccepted={setIsTermsAccepted ? (val) => setIsTermsAccepted("general", val) : undefined}
+          setAccepted={setAcceptedTerms ? (val) => setAcceptedTerms("general", val) : undefined}
         />
       )}
       {serviceTos && (
@@ -41,7 +41,7 @@ export function ApplicationTerms({
           acceptLabel={t("application:preview.userAcceptsSpecificTerms")}
           isAccepted={acceptedTerms?.specific}
           data-testid="terms-box__container--service-specific-terms"
-          setAccepted={setIsTermsAccepted ? (val) => setIsTermsAccepted("specific", val) : undefined}
+          setAccepted={setAcceptedTerms ? (val) => setAcceptedTerms("specific", val) : undefined}
         />
       )}
     </>
