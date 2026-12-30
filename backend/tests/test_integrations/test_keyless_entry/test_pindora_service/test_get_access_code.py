@@ -59,6 +59,68 @@ def test_get_access_code__reservation() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("begins_at", "ends_at", "access_code_begins_at", "access_code_ends_at"),
+    [
+        pytest.param(
+            "2026-03-29T04:00:00+03:00",
+            "2026-03-29T05:00:00+03:00",
+            "2026-03-29T02:30:00+02:00",
+            "2026-03-29T05:15:00+03:00",
+            id="begins before the spring change",
+        ),
+        pytest.param(
+            "2026-03-29T01:00:00+02:00",
+            "2026-03-29T02:50:00+02:00",
+            "2026-03-29T00:30:00+02:00",
+            "2026-03-29T04:05:00+03:00",
+            id="ends after the spring change",
+        ),
+        pytest.param(
+            "2026-10-25T03:15:00+02:00",
+            "2026-10-25T04:00:00+02:00",
+            "2026-10-25T03:45:00+03:00",
+            "2026-10-25T04:15:00+02:00",
+            id="begins in the first repeated autumn hour",
+        ),
+        pytest.param(
+            "2026-10-25T02:00:00+03:00",
+            "2026-10-25T03:50:00+03:00",
+            "2026-10-25T01:30:00+03:00",
+            "2026-10-25T03:05:00+02:00",
+            id="ends in the second repeated autumn hour",
+        ),
+    ],
+)
+def test_get_access_code__reservation__validity_over_daylight_saving_time_change(
+    begins_at: str,
+    ends_at: str,
+    access_code_begins_at: str,
+    access_code_ends_at: str,
+) -> None:
+    reservation = ReservationFactory.create(
+        reservation_series=None,
+        begins_at=datetime.datetime.fromisoformat(begins_at),
+        ends_at=datetime.datetime.fromisoformat(ends_at),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+
+    data = default_reservation_response(
+        begin=begins_at,
+        end=ends_at,
+        access_code_valid_minutes_before=30,
+        access_code_valid_minutes_after=15,
+    )
+
+    with patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)):
+        response = PindoraService.get_access_code(obj=reservation)
+
+    assert response.access_code_begins_at.isoformat() == access_code_begins_at
+    assert response.access_code_ends_at.isoformat() == access_code_ends_at
+
+
 def test_get_access_code__reservation__in_series() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
