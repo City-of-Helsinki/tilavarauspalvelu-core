@@ -1,4 +1,3 @@
-import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -9,6 +8,7 @@ from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, PaymentType, ReservationStateChoice
 from tilavarauspalvelu.exceptions import MissingValueError, TaxLevelHasNoRateError
@@ -19,7 +19,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation
 from tilavarauspalvelu.services.pricing.price_lines import set_price_line_taxes
 from tilavarauspalvelu.typing import ReservationApproveData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference, local_date, local_datetime
+from utils.date_utils import local_add_days, local_date, local_datetime
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -139,16 +139,17 @@ class ReservationApproveSerializer(NestingModelSerializer[Reservation, Reservati
             raise MissingValueError(msg)
         payment_type = PaymentType(reservation_unit.payment_type)
 
-        begin = self.instance.begins_at.astimezone(DEFAULT_TIMEZONE)
+        begin = Instant(self.instance.begins_at)
         now = local_datetime()
-        three_days_from_now = now + datetime.timedelta(days=3)
-        one_hour_before_begin = begin.astimezone(datetime.UTC) - datetime.timedelta(hours=1)
-        time_until_begin = datetime_difference(start_datetime=now, end_datetime=begin)
-        data["handled_payment_due_by"] = min(three_days_from_now, one_hour_before_begin)
+        three_days_from_now = Instant(local_add_days(now, days=3))
+        one_hour_before_begin = begin - TimeDelta(hours=1)
+        due_by = min(three_days_from_now, one_hour_before_begin)
+        data["handled_payment_due_by"] = due_by.to_stdlib()
 
         # Use on-site payment if the reservation is going to begin soon,
         # even if the payment type of the reservation unit is not on-site.
-        if time_until_begin < datetime.timedelta(hours=2):
+        time_until_begin = begin - Instant(now)
+        if time_until_begin < TimeDelta(hours=2):
             data["payment_type"] = PaymentType.ON_SITE
             return data
 

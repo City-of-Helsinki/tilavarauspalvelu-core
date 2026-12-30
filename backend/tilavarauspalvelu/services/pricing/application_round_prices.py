@@ -5,7 +5,7 @@ from tilavarauspalvelu.enums import Weekday
 from tilavarauspalvelu.exceptions import ApplicationRoundPricingGroupsMixedError, PriceCalculationError
 from tilavarauspalvelu.models import AllocatedTimeSlot
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, get_periods_between, local_date_of, next_date_matching_weekday
+from utils.date_utils import get_periods_between, local_date_of, next_date_matching_weekday
 
 from .price_calculation import load_pricing_data
 from .price_lines import build_price_lines_with_data
@@ -108,7 +108,6 @@ def check_application_round_prices(application_round: ApplicationRound) -> list[
             end_date=section.reservations_end_date,
             start_time=allocation.begin_time,
             end_time=allocation.end_time,
-            tzinfo=DEFAULT_TIMEZONE,
         )
 
         for period in periods:
@@ -117,13 +116,13 @@ def check_application_round_prices(application_round: ApplicationRound) -> list[
                     pricing_data=pricing_data,
                     reservation_unit=reservation_unit,
                     price_option=section.price_option,
-                    begin=period.begin,
-                    end=period.end,
+                    begin=period.begin.to_stdlib(),
+                    end=period.end.to_stdlib(),
                 )
             except PriceCalculationError as error:
                 msg = (
                     f"Application section '{section.name}' cannot be priced in reservation unit "
-                    f"'{reservation_unit.name}' on {local_date_of(period.begin).isoformat()}: {error}"
+                    f"'{reservation_unit.name}' on {local_date_of(period.begin.to_stdlib()).isoformat()}: {error}"
                 )
                 errors.append(RoundPriceError(code=error_codes.APPLICATION_ROUND_PRICE_MISSING, message=msg))
                 break

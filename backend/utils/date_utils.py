@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Literal, NamedTuple, TypedDict
 
 from django.conf import settings
 from django.utils.timezone import get_default_timezone
-from whenever import Instant, TimeDelta
+from whenever import Date, Instant, Time, TimeDelta
 
 if TYPE_CHECKING:
     import zoneinfo
@@ -17,6 +17,7 @@ __all__ = [
     "DEFAULT_TIMEZONE_ID",
     "AwareTimeError",
     "DatetimePeriod",
+    "InvalidPeriodError",
     "NaiveDatetimeError",
     "add_elapsed_time",
     "from_iso_format",
@@ -71,6 +72,10 @@ class NaiveDatetimeError(Exception):
 
 class AwareTimeError(Exception):
     """A time has a timezone. A time is a wall clock time, and only a date gives it an offset."""
+
+
+class InvalidPeriodError(Exception):
+    """The start and the end of a period are not in a valid order."""
 
 
 # LOCAL TIME ###########################################################################################
@@ -505,8 +510,8 @@ def merge_time_slots(time_slots: list[TimeSlot]) -> list[TimeSlot]:
 
 
 class DatetimePeriod(NamedTuple):
-    begin: datetime.datetime
-    end: datetime.datetime
+    begin: Instant
+    end: Instant
 
 
 def get_periods_between(
@@ -515,41 +520,40 @@ def get_periods_between(
     end_date: datetime.date,
     start_time: datetime.time,
     end_time: datetime.time,
-    tzinfo: zoneinfo.ZoneInfo | datetime.timezone,
     interval: int = 7,
 ) -> Generator[DatetimePeriod]:
     """
-    Generate datetimes based on the given start and end dates (both inclusive).
+    Generate periods based on the given start and end dates (both inclusive).
 
-    Note: This will generate the times in such a way that the time will be the same after
+    Note: This will generate the times in such a way that the local time will be the same after
           switching to daylight saving time and back.
+          A local time in the spring gap moves forward by one hour.
+          A local time in the repeated autumn hour is the first one.
 
     :param start_date: From which date to generate dates?
     :param end_date: Until which date to generate dates?
     :param start_time: Start time of a period.
     :param end_time: End time of a period.
     :param interval: Days between each period.
-    :param tzinfo: Timezone information for the datetimes.
     """
     if end_date < start_date:
         msg = "End date cannot be before start date."
-        raise ValueError(msg)
+        raise InvalidPeriodError(msg)
+
     if end_time <= start_time and end_time != datetime.time(0, 0):
         msg = "End time cannot be at or before start time."
-        raise ValueError(msg)
+        raise InvalidPeriodError(msg)
 
-    start_datetime = datetime.datetime.combine(start_date, start_time, tzinfo=tzinfo)
-    if end_time == datetime.time(0, 0):
-        # Handle cases where end time is at midnight
-        end_datetime = datetime.datetime.combine(start_date + datetime.timedelta(days=1), end_time, tzinfo=tzinfo)
-    else:
-        end_datetime = datetime.datetime.combine(start_date, end_time, tzinfo=tzinfo)
+    ends_at_midnight = end_time == datetime.time(0, 0)
 
     for delta in range(0, (end_date - start_date).days + 1, interval):
-        yield DatetimePeriod(
-            begin=start_datetime + datetime.timedelta(days=delta),
-            end=end_datetime + datetime.timedelta(days=delta),
-        )
+        period_start_date = Date(start_date).add(days=delta)
+        period_end_date = period_start_date.add(days=1) if ends_at_midnight else period_start_date
+
+        begin = period_start_date.at(Time(start_time)).assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+        end = period_end_date.at(Time(end_time)).assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
+        yield DatetimePeriod(begin=begin.to_instant(), end=end.to_instant())
 
 
 def get_date_range(

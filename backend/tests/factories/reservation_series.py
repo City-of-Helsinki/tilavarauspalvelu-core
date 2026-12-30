@@ -6,7 +6,7 @@ from factory.random import randgen
 
 from tilavarauspalvelu.enums import ReservationStartInterval, ReservationStateChoice, Weekday
 from tilavarauspalvelu.models import Reservation, ReservationSeries
-from utils.date_utils import DEFAULT_TIMEZONE, get_periods_between, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, get_periods_between, local_datetime
 
 from ._base import (
     FakerFI,
@@ -98,14 +98,13 @@ class ReservationSeriesFactory(GenericDjangoModelFactory[ReservationSeries]):
                 start_time=series.begin_time,
                 end_time=series.end_time,
                 interval=series.recurrence_in_days,
-                tzinfo=DEFAULT_TIMEZONE,
             )
             for period in periods:
                 reservation = ReservationFactory.build(
                     reservation_series=series,
                     user=series.user,
-                    begins_at=period.begin,
-                    ends_at=period.end,
+                    begins_at=period.begin.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
+                    ends_at=period.end.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
                     reservation_unit=series.reservation_unit,
                     **sub_kwargs,
                 )

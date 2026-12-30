@@ -4,11 +4,13 @@ from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
 from graphene_django_extensions.testing import parametrize_helper
+from whenever import Instant
 
 from utils.date_utils import (
     DEFAULT_TIMEZONE,
     AwareTimeError,
     DatetimePeriod,
+    InvalidPeriodError,
     NaiveDatetimeError,
     add_elapsed_time,
     datetime_difference,
@@ -425,8 +427,8 @@ class Params(NamedTuple):
                 end_time=datetime.time(14, 0, 0),
                 periods=[
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     )
                 ],
             ),
@@ -437,16 +439,16 @@ class Params(NamedTuple):
                 end_time=datetime.time(14, 0, 0),
                 periods=[
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 8, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 8, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 8, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 8, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 15, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 15, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 15, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                 ],
             ),
@@ -458,16 +460,16 @@ class Params(NamedTuple):
                 interval=4,
                 periods=[
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 5, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 5, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 5, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 5, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 9, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 9, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 9, 12, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 9, 14, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                 ],
             ),
@@ -479,16 +481,16 @@ class Params(NamedTuple):
                 interval=1,
                 periods=[
                     DatetimePeriod(
-                        begin=datetime.datetime(2026, 3, 28, 0, 0, tzinfo=datetime.UTC),
-                        end=datetime.datetime(2026, 3, 28, 3, 0, tzinfo=datetime.UTC),
+                        begin=Instant(datetime.datetime(2026, 3, 28, 0, 0, tzinfo=datetime.UTC)),
+                        end=Instant(datetime.datetime(2026, 3, 28, 3, 0, tzinfo=datetime.UTC)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2026, 3, 29, 0, 0, tzinfo=datetime.UTC),
-                        end=datetime.datetime(2026, 3, 29, 2, 0, tzinfo=datetime.UTC),
+                        begin=Instant(datetime.datetime(2026, 3, 29, 0, 0, tzinfo=datetime.UTC)),
+                        end=Instant(datetime.datetime(2026, 3, 29, 2, 0, tzinfo=datetime.UTC)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2026, 3, 29, 23, 0, tzinfo=datetime.UTC),
-                        end=datetime.datetime(2026, 3, 30, 2, 0, tzinfo=datetime.UTC),
+                        begin=Instant(datetime.datetime(2026, 3, 29, 23, 0, tzinfo=datetime.UTC)),
+                        end=Instant(datetime.datetime(2026, 3, 30, 2, 0, tzinfo=datetime.UTC)),
                     ),
                 ],
             ),
@@ -500,16 +502,16 @@ class Params(NamedTuple):
                 interval=1,
                 periods=[
                     DatetimePeriod(
-                        begin=datetime.datetime(2026, 10, 24, 0, 0, tzinfo=datetime.UTC),
-                        end=datetime.datetime(2026, 10, 24, 21, 0, tzinfo=datetime.UTC),
+                        begin=Instant(datetime.datetime(2026, 10, 24, 0, 0, tzinfo=datetime.UTC)),
+                        end=Instant(datetime.datetime(2026, 10, 24, 21, 0, tzinfo=datetime.UTC)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2026, 10, 25, 0, 0, tzinfo=datetime.UTC),
-                        end=datetime.datetime(2026, 10, 25, 22, 0, tzinfo=datetime.UTC),
+                        begin=Instant(datetime.datetime(2026, 10, 25, 0, 0, tzinfo=datetime.UTC)),
+                        end=Instant(datetime.datetime(2026, 10, 25, 22, 0, tzinfo=datetime.UTC)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2026, 10, 26, 1, 0, tzinfo=datetime.UTC),
-                        end=datetime.datetime(2026, 10, 26, 22, 0, tzinfo=datetime.UTC),
+                        begin=Instant(datetime.datetime(2026, 10, 26, 1, 0, tzinfo=datetime.UTC)),
+                        end=Instant(datetime.datetime(2026, 10, 26, 22, 0, tzinfo=datetime.UTC)),
                     ),
                 ],
             ),
@@ -520,16 +522,16 @@ class Params(NamedTuple):
                 end_time=datetime.time(0, 0, 0),
                 periods=[
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 1, 21, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 1, 21, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 2, 0, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 8, 21, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 9, 0, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 8, 21, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 9, 0, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                     DatetimePeriod(
-                        begin=datetime.datetime(2024, 1, 15, 21, 0, tzinfo=DEFAULT_TIMEZONE),
-                        end=datetime.datetime(2024, 1, 16, 0, 0, tzinfo=DEFAULT_TIMEZONE),
+                        begin=Instant(datetime.datetime(2024, 1, 15, 21, 0, tzinfo=DEFAULT_TIMEZONE)),
+                        end=Instant(datetime.datetime(2024, 1, 16, 0, 0, tzinfo=DEFAULT_TIMEZONE)),
                     ),
                 ],
             ),
@@ -549,14 +551,9 @@ def test_date_utils__get_periods_between(
         end_date=end_date,
         start_time=start_time,
         end_time=end_time,
-        tzinfo=DEFAULT_TIMEZONE,
         interval=interval,
     )
-    periods_in_utc = [
-        DatetimePeriod(begin=result.begin.astimezone(datetime.UTC), end=result.end.astimezone(datetime.UTC))
-        for result in results
-    ]
-    assert periods_in_utc == periods
+    assert list(results) == periods
 
 
 def test_date_utils__get_periods_between__end_date_before_start_date() -> None:
@@ -566,14 +563,13 @@ def test_date_utils__get_periods_between__end_date_before_start_date() -> None:
     end_time = datetime.time(14, 0, 0)
 
     msg = "End date cannot be before start date."
-    with pytest.raises(ValueError, match=exact(msg)):
+    with pytest.raises(InvalidPeriodError, match=exact(msg)):
         list(
             get_periods_between(
                 start_date=start_date,
                 end_date=end_date,
                 start_time=start_time,
                 end_time=end_time,
-                tzinfo=DEFAULT_TIMEZONE,
             )
         )
 
@@ -585,14 +581,13 @@ def test_date_utils__get_periods_between__end_time_before_start_time() -> None:
     end_time = datetime.time(14, 0, 0)
 
     msg = "End time cannot be at or before start time."
-    with pytest.raises(ValueError, match=exact(msg)):
+    with pytest.raises(InvalidPeriodError, match=exact(msg)):
         list(
             get_periods_between(
                 start_date=start_date,
                 end_date=end_date,
                 start_time=start_time,
                 end_time=end_time,
-                tzinfo=DEFAULT_TIMEZONE,
             )
         )
 
@@ -604,14 +599,13 @@ def test_date_utils__get_periods_between__end_time_before_start_time__many_days(
     end_time = datetime.time(1, 0, 0)
 
     msg = "End time cannot be at or before start time."
-    with pytest.raises(ValueError, match=exact(msg)):
+    with pytest.raises(InvalidPeriodError, match=exact(msg)):
         list(
             get_periods_between(
                 start_date=start_date,
                 end_date=end_date,
                 start_time=start_time,
                 end_time=end_time,
-                tzinfo=DEFAULT_TIMEZONE,
             )
         )
 
@@ -623,14 +617,13 @@ def test_date_utils__get_periods_between__end_time_same_as_start_time() -> None:
     end_time = datetime.time(14, 0, 0)
 
     msg = "End time cannot be at or before start time."
-    with pytest.raises(ValueError, match=exact(msg)):
+    with pytest.raises(InvalidPeriodError, match=exact(msg)):
         list(
             get_periods_between(
                 start_date=start_date,
                 end_date=end_date,
                 start_time=start_time,
                 end_time=end_time,
-                tzinfo=DEFAULT_TIMEZONE,
             )
         )
 

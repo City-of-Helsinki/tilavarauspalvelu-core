@@ -5,7 +5,6 @@ import uuid
 from typing import TYPE_CHECKING
 
 from django.db import models
-from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     MunicipalityChoice,
@@ -29,7 +28,7 @@ from tilavarauspalvelu.models import (
     User,
 )
 from utils.date_utils import (
-    DEFAULT_TIMEZONE,
+    DEFAULT_TIMEZONE_ID,
     get_date_range,
     get_periods_between,
     local_combine,
@@ -873,12 +872,11 @@ def _create_reservations_for_series(
             start_time=series.begin_time,
             end_time=series.end_time,
             interval=series.recurrence_in_days,
-            tzinfo=DEFAULT_TIMEZONE,
         )
 
         for period in periods:
-            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(Instant(period.begin))
-            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(Instant(period.end))
+            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(period.begin)
+            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(period.end)
 
             reservation = (
                 ReservationBuilder()
@@ -889,8 +887,8 @@ def _create_reservations_for_series(
                     reservation_unit=series.reservation_unit,
                     reservation_series=series,
                     #
-                    begins_at=period.begin,
-                    ends_at=period.end,
+                    begins_at=period.begin.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
+                    ends_at=period.end.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
                     buffer_time_before=buffer_time_before.to_stdlib(),
                     buffer_time_after=buffer_time_after.to_stdlib(),
                     #
