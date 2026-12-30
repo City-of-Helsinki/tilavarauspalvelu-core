@@ -2,7 +2,6 @@ import uuid
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import (
@@ -35,7 +34,7 @@ from tests.factories import (
     UnitGroupFactory,
     UserFactory,
 )
-from tests.helpers import patch_method
+from tests.helpers import freeze_time, patch_method
 
 from .helpers import reservation_query, reservations_query
 

@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 from unittest.mock import MagicMock
 
 import pytest
-from freezegun import freeze_time
 from graphene_django_extensions.testing import parametrize_helper
 
 from tilavarauspalvelu.enums import MunicipalityChoice
@@ -24,7 +23,7 @@ from tests.factories.helsinki_profile import (
     ProfileEmailFactory,
     ProfilePhoneFactory,
 )
-from tests.helpers import ResponseMock, anonymous_user, as_mock, exact, patch_method
+from tests.helpers import ResponseMock, anonymous_user, as_mock, exact, freeze_time, patch_method
 
 from .helpers import UMA_TICKET_GRANT, ErrorResponse, TokenRequest
 

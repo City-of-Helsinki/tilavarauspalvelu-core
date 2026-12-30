@@ -2,7 +2,6 @@ import datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, Weekday
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -12,7 +11,7 @@ from tilavarauspalvelu.models import ReservationStatistic
 from utils.date_utils import DEFAULT_TIMEZONE, local_combine, local_date, local_datetime, local_time
 
 from tests.factories import ReservationFactory, ReservationSeriesFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import RESCHEDULE_SERIES_MUTATION, create_reservation_series, get_minimal_reschedule_data
 

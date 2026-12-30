@@ -3,13 +3,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from utils.date_utils import local_datetime
 from utils.utils import get_query_params, update_query_params
 
 from tests.factories import OriginHaukiResourceFactory, ReservationUnitFactory, UnitFactory, UserFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import Settings

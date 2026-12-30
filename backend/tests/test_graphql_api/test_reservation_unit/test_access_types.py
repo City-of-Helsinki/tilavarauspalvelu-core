@@ -2,7 +2,6 @@ import datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
@@ -10,7 +9,7 @@ from tilavarauspalvelu.models import ReservationUnit
 from utils.date_utils import local_combine, local_date, local_datetime
 
 from tests.factories import ReservationFactory, ReservationUnitAccessTypeFactory, ReservationUnitFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import (
     CREATE_MUTATION,

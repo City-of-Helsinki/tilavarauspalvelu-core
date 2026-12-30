@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 from graphene_django_extensions.testing import build_mutation
 
 from tilavarauspalvelu.enums import (
@@ -36,7 +35,7 @@ from tests.factories import (
     TaxLevelRateFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import CONFIRM_MUTATION, get_confirm_data
 

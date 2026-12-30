@@ -1,7 +1,6 @@
 import datetime
 from typing import TYPE_CHECKING, Any
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, ReservationStartInterval, ReservationStateChoice, ReservationTypeChoice
@@ -19,7 +18,7 @@ from tests.factories import (
     SpaceFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import ADJUST_STAFF_MUTATION, get_staff_adjust_data
 
@@ -154,7 +153,7 @@ def test_reservation__staff_adjust_time__begin_date_in_the_past(graphql: GraphQL
     assert response.field_error_messages() == ["Reservation cannot begin this much in the past."]
 
 
-@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
+@freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
 def test_reservation__staff_adjust_time__begin_date_in_the_past__today(graphql: GraphQLClient) -> None:
     #
     # Allow staff members to move the reservation to earlier time today.
@@ -179,7 +178,7 @@ def test_reservation__staff_adjust_time__begin_date_in_the_past__today(graphql: 
 
 
 def test_reservation__staff_adjust_time__reservation_in_the_past(graphql: GraphQLClient) -> None:
-    with freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15)):
+    with freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15)):
         reservation = ReservationFactory.create_for_time_adjustment()
 
     begin = next_hour(plus_hours=1)
@@ -203,13 +202,13 @@ def test_reservation__staff_adjust_time__reservation_in_the_past__timezone_check
     # This causes a false negative if the reservation is for the beginning of the current day.
     #
     creation_time = local_datetime(2021, 1, 5, hour=0, minute=15)
-    with freezegun.freeze_time(creation_time):
+    with freeze_time(creation_time):
         begin = local_datetime()
         end = begin + datetime.timedelta(hours=1)
         reservation = ReservationFactory.create_for_time_adjustment(begins_at=begin, ends_at=end)
 
     modify_time = local_datetime(2021, 1, 5, hour=10, minute=15)
-    with freezegun.freeze_time(modify_time):
+    with freeze_time(modify_time):
         new_begin = next_hour(plus_hours=10)
         new_end = new_begin + datetime.timedelta(hours=1)
 
@@ -224,7 +223,7 @@ def test_reservation__staff_adjust_time__reservation_in_the_past__timezone_check
     assert reservation.ends_at == new_end.astimezone(datetime.UTC)
 
 
-@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
+@freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
 def test_reservation__staff_adjust_time__begin_date_in_the_past__move_to_yesterday_on_first_hour_of_day(
     graphql: GraphQLClient,
 ) -> None:
@@ -496,7 +495,7 @@ def test_reservation__staff_adjust_time__reservation_start_interval_over_30_trea
     assert reservation.ends_at == end.astimezone(datetime.UTC)
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         origin_hauki_resource=OriginHaukiResourceFactory.create(id=999),
@@ -535,7 +534,7 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: Gr
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_adjust_time__reservation_block_whole_day__ignore_given_buffers(
     graphql: GraphQLClient,
 ) -> None:

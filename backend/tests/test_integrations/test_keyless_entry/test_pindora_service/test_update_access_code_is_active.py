@@ -1,6 +1,5 @@
 import uuid
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
@@ -12,7 +11,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory, UserFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 pytestmark = [
     pytest.mark.django_db,
@@ -35,7 +34,7 @@ def modify_response(*, is_active: bool) -> PindoraAccessCodeModifyResponse:
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__reservation__active_when_should_be_inactive() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -65,7 +64,7 @@ def test_update_access_code_is_active__reservation__active_when_should_be_inacti
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__reservation__active_when_should_be_active() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -94,7 +93,7 @@ def test_update_access_code_is_active__reservation__active_when_should_be_active
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__reservation__inactive_when_should_be_active() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -127,7 +126,7 @@ def test_update_access_code_is_active__reservation__inactive_when_should_be_acti
 @patch_method(PindoraClient.activate_reservation_access_code)
 @patch_method(PindoraClient.deactivate_reservation_access_code)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__reservation__inactive_when_should_be_inactive() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -156,7 +155,7 @@ def test_update_access_code_is_active__reservation__inactive_when_should_be_inac
 @patch_method(PindoraClient.activate_reservation_access_code, side_effect=PindoraNotFoundError("not found"))
 @patch_method(PindoraClient.deactivate_reservation_access_code, side_effect=PindoraNotFoundError("not found"))
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__reservation__not_found() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -189,7 +188,7 @@ def test_update_access_code_is_active__reservation__not_found() -> None:
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=modify_response(is_active=True))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__active_when_should_be_inactive() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -220,7 +219,7 @@ def test_update_access_code_is_active__series__active_when_should_be_inactive() 
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=modify_response(is_active=False))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__active_when_should_be_inactive__already_inactive_in_pindora() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -250,7 +249,7 @@ def test_update_access_code_is_active__series__active_when_should_be_inactive__a
 @patch_method(PindoraClient.reschedule_reservation_series)
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__active_when_should_be_active() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -279,7 +278,7 @@ def test_update_access_code_is_active__series__active_when_should_be_active() ->
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=modify_response(is_active=False))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__inactive_when_should_be_active() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -310,7 +309,7 @@ def test_update_access_code_is_active__series__inactive_when_should_be_active() 
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=modify_response(is_active=True))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__inactive_when_should_be_active__already_active_in_pindora() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -340,7 +339,7 @@ def test_update_access_code_is_active__series__inactive_when_should_be_active__a
 @patch_method(PindoraClient.reschedule_reservation_series)
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__inactive_when_should_be_inactive() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -369,7 +368,7 @@ def test_update_access_code_is_active__series__inactive_when_should_be_inactive(
 @patch_method(PindoraClient.reschedule_reservation_series, side_effect=PindoraNotFoundError("not found"))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__series__not_found() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -403,7 +402,7 @@ def test_update_access_code_is_active__series__not_found() -> None:
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__active_when_should_be_inactive() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -444,7 +443,7 @@ def test_update_access_code_is_active__seasonal_booking__active_when_should_be_i
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__active_when_should_be_inactive__already_inactive() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -484,7 +483,7 @@ def test_update_access_code_is_active__seasonal_booking__active_when_should_be_i
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__active_when_should_be_active() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -523,7 +522,7 @@ def test_update_access_code_is_active__seasonal_booking__active_when_should_be_a
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__inactive_when_should_be_active() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -565,7 +564,7 @@ def test_update_access_code_is_active__seasonal_booking__inactive_when_should_be
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__inactive_when_should_be_active__already_active() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -605,7 +604,7 @@ def test_update_access_code_is_active__seasonal_booking__inactive_when_should_be
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__inactive_when_should_be_inactive() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -644,7 +643,7 @@ def test_update_access_code_is_active__seasonal_booking__inactive_when_should_be
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__not_found() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -685,7 +684,7 @@ def test_update_access_code_is_active__seasonal_booking__not_found() -> None:
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
 @patch_method(SentryLogger.log_exception)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_update_access_code_is_active__seasonal_booking__pindora_error() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(

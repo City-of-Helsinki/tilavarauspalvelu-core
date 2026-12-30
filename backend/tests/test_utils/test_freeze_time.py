@@ -2,11 +2,10 @@ import datetime
 
 import pytest
 from django.db import connection
-from freezegun import freeze_time
 
 from utils.date_utils import local_datetime, utc_datetime
 
-from tests.helpers import exact
+from tests.helpers import exact, freeze_time
 
 # ── Helpers ──
 

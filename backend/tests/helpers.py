@@ -13,6 +13,7 @@ from django.conf import settings
 from django.utils import translation
 from django.utils.functional import lazy
 from django.utils.translation import trans_real
+from freezegun import freeze_time
 from graphene_django_extensions.testing import GraphQLClient as BaseGraphQLClient
 from graphene_django_extensions.testing.client import GQLResponse as BaseGQLResponse
 
@@ -37,6 +38,7 @@ __all__ = [
     "create_order_validation_error_response",
     "create_subscription_order_response",
     "exact",
+    "freeze_time",
 ]
 
 

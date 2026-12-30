@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from django.utils import timezone
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice, ReservationTypeChoice, UserRoleChoice
 from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
@@ -18,6 +17,7 @@ from tests.factories import (
     UnitRoleFactory,
     UserFactory,
 )
+from tests.helpers import freeze_time
 from tests.test_graphql_api.test_reservation.helpers import reservations_query
 
 if TYPE_CHECKING:

@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.models import ReservationStatistic
@@ -11,6 +10,7 @@ from tilavarauspalvelu.tasks import notify_reservation_on_access_type_change_tas
 from utils.date_utils import local_date, local_datetime
 
 from tests.factories import ReservationFactory, ReservationUnitAccessTypeFactory, ReservationUnitFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from collections.abc import Generator

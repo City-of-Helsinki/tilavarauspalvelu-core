@@ -3,10 +3,8 @@ import uuid
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-import freezegun
 import pytest
 from django.db.models.signals import post_save
-from freezegun import freeze_time
 from graphene_django_extensions.testing import parametrize_helper
 
 from tilavarauspalvelu.enums import (
@@ -41,7 +39,7 @@ from tests.factories import (
     TaxLevelRateFactory,
     UserFactory,
 )
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, freeze_time, patch_method
 
 from .helpers import CREATE_MUTATION, get_create_data, mock_profile_reader
 
@@ -318,7 +316,7 @@ def test_reservation__create__reservation_unit_reservation_in_the_past_or_future
 
 
 # The clocks move from 04:00 back to 03:00 at 01:00 UTC on 2026-10-25, so the hour from 03:00 to 04:00 occurs twice.
-@freezegun.freeze_time("2026-10-24 12:00:00+03:00")
+@freeze_time("2026-10-24 12:00:00+03:00")
 def test_reservation__create__reservation_unit_reservation_ends_in_the_repeated_hour(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_reservable_now(
         reservation_ends_at=datetime.datetime.fromisoformat("2026-10-25T03:20:00+02:00"),
@@ -339,7 +337,7 @@ def test_reservation__create__reservation_unit_reservation_ends_in_the_repeated_
     assert reservation.ends_at == datetime.datetime.fromisoformat("2026-10-25T04:30:00+02:00")
 
 
-@freezegun.freeze_time("2026-10-25 01:10:00+00:00")
+@freeze_time("2026-10-25 01:10:00+00:00")
 def test_reservation__create__begin_in_the_past_in_the_repeated_hour(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_reservable_now()
 
@@ -1219,7 +1217,7 @@ def test_reservation__create__prefilled_with_profile_data__ad_login(
     assert reservation.municipality is None
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_filled_by_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -1246,7 +1244,7 @@ def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__start_and_end_at_midnight_has_no_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -1273,7 +1271,7 @@ def test_reservation__create__reservation_block_whole_day__start_and_end_at_midn
     assert reservation.buffer_time_after == datetime.timedelta(hours=0)
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__back_to_back_whole_days(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_reservable_now(
         reservation_block_whole_day=True,
@@ -1305,7 +1303,7 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
 
 
 # The clocks move from 03:00 to 04:00 on the night of 2026-03-29, so that day has 23 hours.
-@freezegun.freeze_time(local_datetime(2026, 3, 27, 12))
+@freeze_time(local_datetime(2026, 3, 27, 12))
 def test_reservation__create__reservation_block_whole_day__buffers_on_daylight_saving_time_change_day(
     graphql: GraphQLClient,
 ) -> None:
@@ -1330,7 +1328,7 @@ def test_reservation__create__reservation_block_whole_day__buffers_on_daylight_s
     assert reservation.buffer_time_after == datetime.timedelta(hours=12)
 
 
-@freezegun.freeze_time(local_datetime(2026, 3, 27, 12))
+@freeze_time(local_datetime(2026, 3, 27, 12))
 def test_reservation__create__reservation_block_whole_day__back_to_back__before_daylight_saving_time_change_day(
     graphql: GraphQLClient,
 ) -> None:
@@ -1364,7 +1362,7 @@ def test_reservation__create__reservation_block_whole_day__back_to_back__before_
     assert reservation.buffer_time_after == datetime.timedelta()
 
 
-@freezegun.freeze_time(local_datetime(2026, 3, 27, 12))
+@freeze_time(local_datetime(2026, 3, 27, 12))
 def test_reservation__create__reservation_block_whole_day__back_to_back__on_daylight_saving_time_change_day(
     graphql: GraphQLClient,
 ) -> None:
@@ -1398,7 +1396,7 @@ def test_reservation__create__reservation_block_whole_day__back_to_back__on_dayl
     assert reservation.buffer_time_after == datetime.timedelta(hours=12)
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 @pytest.mark.parametrize(
     ("new_reservation_begin_delta", "error_message"),
     [

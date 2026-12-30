@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from auditlog.models import LogEntry
-from freezegun import freeze_time
 from social_django.models import UserSocialAuth
 
 from tilavarauspalvelu.enums import ApplicationStatusChoice, OrderStatus, ReservationNotification
@@ -30,6 +29,7 @@ from tests.factories import (
     UserSocialAuthFactory,
 )
 from tests.factories.application import ApplicationBuilder
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import Settings

@@ -4,9 +4,10 @@ from urllib import parse
 
 import pytest
 from django.conf import settings
-from freezegun import freeze_time
 
 from tilavarauspalvelu.integrations.opening_hours.hauki_link_generator import generate_hauki_link
+
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import Settings

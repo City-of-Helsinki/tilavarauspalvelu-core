@@ -1,7 +1,6 @@
 import uuid
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
@@ -13,7 +12,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory, UserFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ApplicationSection, Reservation, ReservationSeries
@@ -44,7 +43,7 @@ def access_code_response(
 
 @patch_method(PindoraClient.create_reservation, side_effect=access_code_response)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__reservation() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -75,7 +74,7 @@ def test_create_missing_access_codes__reservation() -> None:
 
 @patch_method(PindoraClient.create_reservation, side_effect=access_code_response)
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__reservation__as_inactive() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -104,7 +103,7 @@ def test_create_missing_access_codes__reservation__as_inactive() -> None:
 
 
 @patch_method(PindoraClient.create_reservation, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__reservation__not_confirmed() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -128,7 +127,7 @@ def test_create_missing_access_codes__reservation__not_confirmed() -> None:
 
 
 @patch_method(PindoraClient.create_reservation, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__reservation__already_generated() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -170,7 +169,7 @@ def test_create_missing_access_codes__reservation__already_generated() -> None:
     },
 )
 @patch_method(EmailService.send_reservation_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__reservation__get_if_exists() -> None:
     reservation = ReservationFactory.create(
         reservation_unit__ext_uuid=uuid.uuid4(),
@@ -205,7 +204,7 @@ def test_create_missing_access_codes__reservation__get_if_exists() -> None:
 
 
 @patch_method(PindoraClient.create_reservation_series, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -231,7 +230,7 @@ def test_create_missing_access_codes__series() -> None:
 
 
 @patch_method(PindoraClient.create_reservation_series, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series__as_inactive() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -259,7 +258,7 @@ def test_create_missing_access_codes__series__as_inactive() -> None:
 
 
 @patch_method(PindoraClient.create_reservation_series, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series__not_confirmed() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -284,7 +283,7 @@ def test_create_missing_access_codes__series__not_confirmed() -> None:
 
 
 @patch_method(PindoraClient.create_reservation_series, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series__already_generated() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -312,7 +311,7 @@ def test_create_missing_access_codes__series__already_generated() -> None:
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=access_code_response(is_active=True))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series__reschedule_if_exists() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -344,7 +343,7 @@ def test_create_missing_access_codes__series__reschedule_if_exists() -> None:
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=access_code_response(is_active=False))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series__reschedule_if_exists__activate() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -377,7 +376,7 @@ def test_create_missing_access_codes__series__reschedule_if_exists__activate() -
 @patch_method(PindoraClient.reschedule_reservation_series, return_value=access_code_response(is_active=True))
 @patch_method(PindoraClient.activate_reservation_series_access_code)
 @patch_method(PindoraClient.deactivate_reservation_series_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__series__reschedule_if_exists__deactivate() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(
@@ -411,7 +410,7 @@ def test_create_missing_access_codes__series__reschedule_if_exists__deactivate()
 
 @patch_method(PindoraClient.create_seasonal_booking, side_effect=access_code_response)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -447,7 +446,7 @@ def test_create_missing_access_codes__seasonal_booking() -> None:
 
 @patch_method(PindoraClient.create_seasonal_booking, side_effect=access_code_response)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__as_inactive() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -484,7 +483,7 @@ def test_create_missing_access_codes__seasonal_booking__as_inactive() -> None:
 
 
 @patch_method(PindoraClient.create_seasonal_booking, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__not_confirmed() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -516,7 +515,7 @@ def test_create_missing_access_codes__seasonal_booking__not_confirmed() -> None:
 
 
 @patch_method(PindoraClient.create_seasonal_booking, side_effect=access_code_response)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__already_generated() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -552,7 +551,7 @@ def test_create_missing_access_codes__seasonal_booking__already_generated() -> N
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__reschedule_if_exists() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -594,7 +593,7 @@ def test_create_missing_access_codes__seasonal_booking__reschedule_if_exists() -
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__reschedule_if_exists__activate() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -637,7 +636,7 @@ def test_create_missing_access_codes__seasonal_booking__reschedule_if_exists__ac
 @patch_method(PindoraClient.activate_seasonal_booking_access_code)
 @patch_method(PindoraClient.deactivate_seasonal_booking_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__reschedule_if_exists__deactivate() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -678,7 +677,7 @@ def test_create_missing_access_codes__seasonal_booking__reschedule_if_exists__de
 @patch_method(PindoraClient.create_seasonal_booking, side_effect=PindoraAPIError("error"))
 @patch_method(EmailService.send_seasonal_booking_access_type_changed_email)
 @patch_method(SentryLogger.log_exception)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_create_missing_access_codes__seasonal_booking__pindora_error() -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(

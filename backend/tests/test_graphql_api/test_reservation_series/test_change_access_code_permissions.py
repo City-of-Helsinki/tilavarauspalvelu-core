@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
@@ -9,7 +8,7 @@ from tilavarauspalvelu.integrations.keyless_entry.typing import PindoraAccessCod
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationSeriesFactory, UserFactory
-from tests.helpers import patch_method
+from tests.helpers import freeze_time, patch_method
 
 from .helpers import CHANGE_ACCESS_CODE_SERIES_MUTATION
 
@@ -28,7 +27,7 @@ pytestmark = [
         access_code_is_active=True,
     ),
 )
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__regular_user(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(
@@ -57,7 +56,7 @@ def test_change_reservation_series_access_code__regular_user(graphql: GraphQLCli
         access_code_is_active=True,
     ),
 )
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__general_admin(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(

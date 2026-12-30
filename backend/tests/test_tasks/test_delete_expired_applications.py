@@ -2,13 +2,13 @@ import datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.models import Application
 from tilavarauspalvelu.tasks import delete_expired_applications_task
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationFactory, ApplicationRoundFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import Settings

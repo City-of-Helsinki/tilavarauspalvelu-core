@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from graphene_django_extensions.testing import build_query
 from graphql_relay import to_global_id
@@ -10,6 +9,7 @@ from tilavarauspalvelu.models import PersonalInfoViewLog
 from utils.date_utils import utc_datetime
 
 from tests.factories import GeneralRoleFactory, ReservationFactory, UnitRoleFactory, UserFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tests.helpers import GraphQLClient
@@ -93,7 +93,7 @@ def test_user__query__through_reservation__roles_of_another_user_are_hidden(grap
     }
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 def test_user__query__through_reservation__date_of_birth_read_is_logged(graphql: GraphQLClient) -> None:
     user = UserFactory.create()
     reservation = ReservationFactory.create(user=user)

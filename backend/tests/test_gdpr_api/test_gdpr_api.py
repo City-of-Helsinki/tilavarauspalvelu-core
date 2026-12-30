@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 import pytest
 from dateutil.relativedelta import relativedelta
 from django.urls import reverse
-from freezegun import freeze_time
 from rest_framework.exceptions import ErrorDetail
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
@@ -13,7 +12,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationFactory, PaymentOrderFactory, ReservationFactory, UserFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import get_gdpr_auth_header, patch_oidc_config
 

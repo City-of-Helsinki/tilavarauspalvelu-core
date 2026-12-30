@@ -1,10 +1,10 @@
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.models import PersonalInfoViewLog
 from tilavarauspalvelu.tasks import remove_old_personal_info_view_logs_task
 
 from tests.factories import UserFactory
+from tests.helpers import freeze_time
 
 pytestmark = [
     pytest.mark.django_db,

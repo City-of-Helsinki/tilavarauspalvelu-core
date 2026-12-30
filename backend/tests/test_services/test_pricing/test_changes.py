@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import pytest
-from freezegun import freeze_time
 from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PaymentType, PriceComponentKind, PriceUnit
@@ -26,6 +25,7 @@ from tests.factories import (
     TaxLevelFactory,
     UnitGroupFactory,
 )
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from collections.abc import Generator

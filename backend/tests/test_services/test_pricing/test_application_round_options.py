@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
-from freezegun import freeze_time
 
 from tilavarauspalvelu.models import PriceComponent, ReservationUnitPricingGroup
 from tilavarauspalvelu.services.pricing.application_round_options import (
@@ -16,6 +15,8 @@ from tilavarauspalvelu.services.pricing.application_round_options import (
     check_reservation_unit_schedule_keeps_round_options,
 )
 from tilavarauspalvelu.typing import error_codes
+
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ApplicationRound, PricingGroup, ReservationUnit

@@ -3,13 +3,13 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationFormType
 from tilavarauspalvelu.models import ApplicationRound
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationFactory, ApplicationRoundFactory, ReservationUnitFactory, UserFactory
+from tests.helpers import freeze_time
 from tests.test_admin.helpers import collect_admin_form_errors, round_form_data
 
 if TYPE_CHECKING:

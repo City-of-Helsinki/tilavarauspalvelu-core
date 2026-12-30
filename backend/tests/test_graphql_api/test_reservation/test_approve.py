@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 import pytest
 from auditlog.models import LogEntry
 from auditlog.registry import auditlog
-from freezegun import freeze_time
 from rest_framework.status import HTTP_204_NO_CONTENT
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, PaymentType, ReservationStateChoice
@@ -26,7 +25,7 @@ from tests.factories import (
     TaxLevelFactory,
     TaxLevelRateFactory,
 )
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, freeze_time, patch_method
 
 from .helpers import APPROVE_MUTATION, get_approve_data
 

@@ -3,12 +3,12 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 from graphene_django_extensions.testing import build_query
 
 from utils.date_utils import local_date, local_datetime
 
 from tests.factories import TaxLevelFactory, TaxLevelRateFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tests.helpers import GraphQLClient

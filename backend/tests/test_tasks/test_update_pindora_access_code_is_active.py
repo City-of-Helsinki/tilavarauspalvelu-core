@@ -1,7 +1,6 @@
 import datetime
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -11,7 +10,7 @@ from tilavarauspalvelu.tasks import update_pindora_access_code_is_active_task
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationSeriesFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 
 @pytest.mark.django_db

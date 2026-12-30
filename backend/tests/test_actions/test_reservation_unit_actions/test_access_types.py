@@ -1,6 +1,5 @@
 import datetime
 
-import freezegun
 import pytest
 from lookup_property import L
 
@@ -8,13 +7,14 @@ from tilavarauspalvelu.enums import AccessType
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationUnitAccessTypeFactory, ReservationUnitFactory
+from tests.helpers import freeze_time
 
 pytestmark = [
     pytest.mark.django_db,
 ]
 
 
-@freezegun.freeze_time("2025-01-01T00:00:00Z")
+@freeze_time("2025-01-01T00:00:00Z")
 def test_reservation_unit__access_types__end_date() -> None:
     now = local_datetime()
 
@@ -37,7 +37,7 @@ def test_reservation_unit__access_types__end_date() -> None:
     ]
 
 
-@freezegun.freeze_time("2025-01-01T00:00:00Z")
+@freeze_time("2025-01-01T00:00:00Z")
 def test_reservation_unit__access_types__end_date__not_annotated__other_reservation_units_ignored() -> None:
     now = local_datetime()
 
@@ -69,7 +69,7 @@ def test_reservation_unit__access_types__end_date__not_annotated__other_reservat
     assert last_access_type.end_date == datetime.date.max
 
 
-@freezegun.freeze_time("2025-01-01T00:00:00Z")
+@freeze_time("2025-01-01T00:00:00Z")
 def test_reservation_unit__access_types__active() -> None:
     now = local_datetime()
 
@@ -100,7 +100,7 @@ def test_reservation_unit__access_types__active() -> None:
     ]
 
 
-@freezegun.freeze_time("2025-01-01T00:00:00Z")
+@freeze_time("2025-01-01T00:00:00Z")
 @pytest.mark.parametrize(
     "access_type",
     [
@@ -126,7 +126,7 @@ def test_reservation_unit__access_type_at(access_type: AccessType) -> None:
     assert reservation_unit.current_access_type == access_type
 
 
-@freezegun.freeze_time("2025-01-01T00:00:00Z")
+@freeze_time("2025-01-01T00:00:00Z")
 @pytest.mark.parametrize(
     "access_type",
     [

@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import (
@@ -28,7 +27,7 @@ from tests.factories import (
     ReservationSeriesFactory,
     ReservationUnitFactory,
 )
-from tests.helpers import patch_method
+from tests.helpers import freeze_time, patch_method
 
 from .helpers import reservation_series_many_query, reservation_series_single_query
 

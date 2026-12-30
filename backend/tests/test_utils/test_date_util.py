@@ -2,7 +2,6 @@ import datetime
 import zoneinfo
 from typing import TYPE_CHECKING, NamedTuple
 
-import freezegun
 import pytest
 from graphene_django_extensions.testing import parametrize_helper
 
@@ -36,7 +35,7 @@ from utils.date_utils import (
     utc_time,
 )
 
-from tests.helpers import exact
+from tests.helpers import exact, freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.typing import Lang
@@ -75,23 +74,23 @@ def test_localized_short_weekday_en() -> None:
     assert localized_short_weekday(6, lang_code) == "Su"
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__local_datetime() -> None:
     assert local_datetime() == datetime.datetime(2024, 1, 1, 2, tzinfo=zoneinfo.ZoneInfo("Europe/Helsinki"))
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__local_date() -> None:
     assert local_date() == datetime.date(2024, 1, 1)
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__local_time() -> None:
     assert local_time() == datetime.time(2)
     assert local_time().tzinfo is None
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, 10, 15, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, 10, 15, tzinfo=datetime.UTC))
 def test_date_utils__local_time__midnight() -> None:
     assert local_time(0, 0) == datetime.time(0, 0)
 
@@ -206,28 +205,28 @@ def test_date_utils__local_datetime_exists(value: datetime.datetime, exists: boo
     assert local_datetime_exists(value) is exists
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_datetime() -> None:
     assert utc_datetime() == datetime.datetime.now(tz=datetime.UTC)  # noqa: TID251
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_date() -> None:
     assert utc_date() == datetime.datetime.now(tz=datetime.UTC).date()  # noqa: TID251
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, 10, 15, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, 10, 15, tzinfo=datetime.UTC))
 def test_date_utils__utc_time() -> None:
     assert utc_time() == datetime.time(10, 15)
     assert utc_time().tzinfo is None
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_datetime_min() -> None:
     assert utc_datetime_min() == datetime.datetime.min.replace(tzinfo=datetime.UTC)
 
 
-@freezegun.freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_datetime_max() -> None:
     assert utc_datetime_max() == datetime.datetime.max.replace(tzinfo=datetime.UTC)
 
@@ -257,7 +256,7 @@ def test_date_utils__add_elapsed_time__naive_datetime() -> None:
         add_elapsed_time(datetime.datetime(2026, 1, 1, 12), delta=datetime.timedelta(hours=1))  # noqa: DTZ001
 
 
-@freezegun.freeze_time(datetime.datetime(2026, 3, 29, 0, 30, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2026, 3, 29, 0, 30, tzinfo=datetime.UTC))
 def test_date_utils__next_hour__across_daylight_saving_time_change() -> None:
     result = next_hour(plus_hours=1)
 
@@ -266,14 +265,14 @@ def test_date_utils__next_hour__across_daylight_saving_time_change() -> None:
     assert result.time() == datetime.time(5, 0)
 
 
-@freezegun.freeze_time(datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC))
 def test_date_utils__next_hour__into_repeated_autumn_hour() -> None:
     result = next_hour()
 
     assert result.astimezone(datetime.UTC) == datetime.datetime(2026, 10, 25, 1, 0, tzinfo=datetime.UTC)
 
 
-@freezegun.freeze_time(datetime.datetime(2026, 3, 28, 10, 30, tzinfo=datetime.UTC))
+@freeze_time(datetime.datetime(2026, 3, 28, 10, 30, tzinfo=datetime.UTC))
 def test_date_utils__next_hour__plus_days_keeps_wall_clock_time() -> None:
     result = next_hour(plus_days=1)
 

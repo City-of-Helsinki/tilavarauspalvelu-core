@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, Language, ReservationStateChoice
 from tilavarauspalvelu.integrations.sentry import SentryLogger
@@ -28,6 +27,7 @@ from tests.helpers import (
     as_mock,
     create_order_validation_error_response,
     create_subscription_order_response,
+    freeze_time,
     patch_method,
 )
 from tests.test_rest_api.helpers import (

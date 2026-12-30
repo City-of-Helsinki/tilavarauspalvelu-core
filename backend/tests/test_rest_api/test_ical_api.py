@@ -2,7 +2,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.contrib.gis.geos import Point
-from freezegun import freeze_time
 from icalendar import Calendar
 from rest_framework.reverse import reverse
 
@@ -13,7 +12,7 @@ from utils.date_utils import local_datetime
 from utils.utils import ical_hmac_signature
 
 from tests.factories import ReservationFactory, ReservationUnitFactory, UnitFactory, UserFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from pytest_django import Settings

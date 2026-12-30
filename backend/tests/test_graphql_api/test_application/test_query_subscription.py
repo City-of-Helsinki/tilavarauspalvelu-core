@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, ReservationStateChoice, UserRoleChoice
 
@@ -15,6 +14,7 @@ from tests.factories import (
     UserFactory,
 )
 from tests.factories.application import ApplicationBuilder
+from tests.helpers import freeze_time
 
 from .helpers import applications_query
 

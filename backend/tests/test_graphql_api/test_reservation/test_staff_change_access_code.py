@@ -1,7 +1,6 @@
 import datetime
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
@@ -13,7 +12,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationSeriesFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import CHANGE_ACCESS_CODE_STAFF_MUTATION
 
@@ -34,7 +33,7 @@ pytestmark = [
 )
 @patch_method(PindoraService.activate_access_code)
 @patch_method(EmailService.send_reservation_access_code_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_staff_change_access_code(graphql: GraphQLClient) -> None:
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.CONFIRMED,
@@ -69,7 +68,7 @@ def test_staff_change_access_code(graphql: GraphQLClient) -> None:
 )
 @patch_method(PindoraService.activate_access_code)
 @patch_method(EmailService.send_reservation_access_code_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_staff_change_access_code__not_active(graphql: GraphQLClient) -> None:
     reservation = ReservationFactory.create(
         state=ReservationStateChoice.CONFIRMED,

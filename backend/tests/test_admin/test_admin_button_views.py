@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 import pytest
 from django.contrib.messages import get_messages
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import Priority
 from tilavarauspalvelu.integrations.opening_hours.hauki_api_client import HaukiAPIClient
@@ -18,7 +17,7 @@ from tests.factories import (
     OriginHaukiResourceFactory,
     UserFactory,
 )
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from rest_framework.test import APIClient

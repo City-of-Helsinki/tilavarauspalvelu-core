@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationRoundStatusChoice, ApplicationStatusChoice, Weekday
 from utils.date_utils import local_datetime
@@ -24,6 +23,7 @@ from tests.factories import (
     UserFactory,
 )
 from tests.factories.application import ApplicationBuilder
+from tests.helpers import freeze_time
 
 from .helpers import SET_HANDLED_MUTATION, disable_reservation_generation
 

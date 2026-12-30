@@ -1,11 +1,11 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from utils.date_utils import local_datetime
 
 from tests.factories import UserFactory
+from tests.helpers import freeze_time
 from tests.test_graphql_api.test_reservation_series.helpers import (
     ADD_RESERVATION_TO_SERIES_MUTATION,
     create_reservation_series,

@@ -1,12 +1,12 @@
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from django.urls import reverse
 
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationUnitFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -214,7 +214,7 @@ def test_reservation_unit_export__stop(api_client: APIClient, settings: Settings
     assert data[0]["reservation_unit_id"] == reservation_unit.pk
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_unit_export__updated_after(api_client: APIClient, settings: Settings) -> None:
     reservation_unit = ReservationUnitFactory.create()
 
@@ -228,7 +228,7 @@ def test_reservation_unit_export__updated_after(api_client: APIClient, settings:
     assert data[0]["reservation_unit_id"] == reservation_unit.pk
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_unit_export__updated_after__not_in_range(api_client: APIClient, settings: Settings) -> None:
     ReservationUnitFactory.create()
 
@@ -241,7 +241,7 @@ def test_reservation_unit_export__updated_after__not_in_range(api_client: APICli
     assert len(data) == 0
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_unit_export__updated_before(api_client: APIClient, settings: Settings) -> None:
     reservation_unit = ReservationUnitFactory.create()
 
@@ -255,7 +255,7 @@ def test_reservation_unit_export__updated_before(api_client: APIClient, settings
     assert data[0]["reservation_unit_id"] == reservation_unit.pk
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_unit_export__updated_before__not_in_range(api_client: APIClient, settings: Settings) -> None:
     ReservationUnitFactory.create()
 

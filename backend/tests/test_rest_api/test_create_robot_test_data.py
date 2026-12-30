@@ -10,7 +10,6 @@ from celery.exceptions import SoftTimeLimitExceeded
 from django.core.cache import cache
 from django.db import DEFAULT_DB_ALIAS, connections
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
     ApplicationRoundStatusChoice,
@@ -68,7 +67,7 @@ from tests.factories import (
     UnitFactory,
     UserFactory,
 )
-from tests.helpers import exact
+from tests.helpers import exact, freeze_time
 
 if TYPE_CHECKING:
     from collections.abc import Generator

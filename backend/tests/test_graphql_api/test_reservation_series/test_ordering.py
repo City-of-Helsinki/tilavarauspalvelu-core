@@ -1,9 +1,9 @@
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tests.factories import ReservationSeriesFactory
+from tests.helpers import freeze_time
 
 from .helpers import reservation_series_many_query
 
@@ -79,13 +79,13 @@ def test_reservation_series__order__by_unit_name(graphql: GraphQLClient, field: 
 
 
 def test_reservation_series__order__by_created(graphql: GraphQLClient) -> None:
-    with freezegun.freeze_time("2023-01-02T12:00:00Z"):
+    with freeze_time("2023-01-02T12:00:00Z"):
         reservation_series_1 = ReservationSeriesFactory.create()
 
-    with freezegun.freeze_time("2023-01-03T12:00:00Z"):
+    with freeze_time("2023-01-03T12:00:00Z"):
         reservation_series_2 = ReservationSeriesFactory.create()
 
-    with freezegun.freeze_time("2023-01-01T12:00:00Z"):
+    with freeze_time("2023-01-01T12:00:00Z"):
         reservation_series_3 = ReservationSeriesFactory.create()
 
     graphql.login_with_superuser()

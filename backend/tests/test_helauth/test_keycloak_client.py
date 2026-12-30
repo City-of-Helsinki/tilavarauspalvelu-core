@@ -2,14 +2,13 @@ import datetime
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.integrations.helauth.clients import KeyCloakClient
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import UserFactory
-from tests.helpers import anonymous_user, as_mock, patch_method
+from tests.helpers import anonymous_user, as_mock, freeze_time, patch_method
 
 from .helpers import ErrorResponse, TokenRequest
 

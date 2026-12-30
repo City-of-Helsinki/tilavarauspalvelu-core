@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationKind, TermsOfUseTypeChoices
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
@@ -18,7 +17,7 @@ from tests.factories import (
     UnitFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 from tests.test_admin.helpers import (
     collect_admin_form_errors,
     management_form_data,

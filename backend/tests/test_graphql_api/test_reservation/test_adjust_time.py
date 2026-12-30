@@ -2,7 +2,6 @@ import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, PriceUnit, ReservationStartInterval, ReservationStateChoice
@@ -22,7 +21,7 @@ from tests.factories import (
     SpaceFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import ADJUST_MUTATION, get_adjust_data
 
@@ -275,7 +274,7 @@ def test_reservation__adjust_time__new_time_duration_over_max_duration(graphql: 
     ]
 
 
-@freezegun.freeze_time(local_datetime(2026, 10, 24, 12))
+@freeze_time(local_datetime(2026, 10, 24, 12))
 def test_reservation__adjust_time__new_time_duration_over_max_duration__daylight_saving_time_ends(
     graphql: GraphQLClient,
 ) -> None:
@@ -526,7 +525,7 @@ def test_reservation__adjust_time__needs_handling_after_time_change(
     assert outbox[1].subject == f"New booking {reservation.id} requires handling at unit {unit_name}"
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__adjust_time__reservation_block_whole_day__ignore_given_buffers(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         origin_hauki_resource=OriginHaukiResourceFactory.create(id=999),
@@ -568,7 +567,7 @@ def test_reservation__adjust_time__reservation_block_whole_day__ignore_given_buf
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__adjust_time__update_reservation_buffer_on_adjust(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=0,
