@@ -631,7 +631,7 @@ type ReservationsTableElem = {
     "reservationCancelledInstructionsFi" | "reservationCancelledInstructionsEn" | "reservationCancelledInstructionsSv"
   >;
   accessType?: Maybe<AccessType>;
-  accessTypeChanged?: boolean;
+  hasAccessTypeChanged?: boolean;
   accessCodeTime?: string | null;
   pindoraInfo?: PindoraReservationFragment | null;
   status: ApprovedReservationStatus;
@@ -829,7 +829,7 @@ function ReservationsTable({
           <IconTextWrapper className="last-on-mobile">
             <IconLock />
             {t(`reservationUnit:accessTypes.${elem.accessType}`)}
-            {elem.accessTypeChanged && <StyledTooltip>{t("reservation:accessTypeChanged")}</StyledTooltip>}
+            {elem.hasAccessTypeChanged && <StyledTooltip>{t("reservation:accessTypeChanged")}</StyledTooltip>}
           </IconTextWrapper>
         );
       },
@@ -938,7 +938,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
         originalTime: series.allocatedTimeSlot,
       });
       const status = getReservationStatusChoice(elem.state, { isModified });
-      const accessTypeChanged = idx !== 0 && elem.accessType !== series.reservations[idx - 1]?.accessType;
+      const hasAccessTypeChanged = idx !== 0 && elem.accessType !== series.reservations[idx - 1]?.accessType;
       const accessCodeValidThru = getAccessCodeValidThru(elem.pindoraInfo);
       const accessCodeTime =
         accessCodeValidThru != null
@@ -951,7 +951,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
         cancellableReason: getReservationCancellableReason(elem),
         pk: elem.pk ?? 0,
         accessType: elem.accessType,
-        accessTypeChanged,
+        hasAccessTypeChanged,
         accessCodeTime,
       };
       return reservationTableElement;

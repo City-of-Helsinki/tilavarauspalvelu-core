@@ -154,7 +154,7 @@ export function SingleSearchForm({
   };
 
   // Show the optional filters if one of them has a value.
-  const showOptionalFilters = !!(
+  const shouldShowOptionalFilters = !!(
     formValues.timeBegin ||
     formValues.timeEnd ||
     formValues.duration ||
@@ -172,7 +172,7 @@ export function SingleSearchForm({
         showLessLabel={t("searchForm:showLessFilters")}
         maximumNumber={3}
         data-testid="search-form__filters--optional"
-        isInitiallyOpen={showOptionalFilters}
+        isInitiallyOpen={shouldShowOptionalFilters}
         extraShowMoreContent={
           <Controller
             name="showOnlyReservable"

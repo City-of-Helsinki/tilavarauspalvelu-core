@@ -103,7 +103,7 @@ export function Filters({
     await setSearchParams(mapFormToSearchParams(data));
   };
 
-  const initiallyOpen =
+  const isInitiallyOpen =
     defaultValues.dateGte != null ||
     defaultValues.dateLte != null ||
     defaultValues.unit.length > 0 ||
@@ -115,7 +115,7 @@ export function Filters({
     defaultValues.createdAtLte != null ||
     defaultValues.recurring != null ||
     defaultValues.freeOfCharge != null;
-  const [isMoreOpen, setIsMoreOpen] = useState(initiallyOpen);
+  const [isMoreOpen, setIsMoreOpen] = useState(isInitiallyOpen);
   // The error can be on a field in the closed filters, so open them to show it
   const onInvalid = () => setIsMoreOpen(true);
 

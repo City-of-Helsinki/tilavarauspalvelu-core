@@ -85,7 +85,7 @@ export function Filters({
     units: unitList.map((unit) => ({ label: unit.nameFi ?? "", value: unit.pk ?? 0 })),
   };
 
-  const initiallyOpen =
+  const isInitiallyOpen =
     defaultValues.municipality.length > 0 ||
     defaultValues.applicantType.length > 0 ||
     defaultValues.ageGroup.length > 0 ||
@@ -97,7 +97,7 @@ export function Filters({
         showAllLabel={t("filters:moreFilters")}
         showLessLabel={t("filters:lessFilters")}
         maximumNumber={4}
-        isInitiallyOpen={initiallyOpen}
+        isInitiallyOpen={isInitiallyOpen}
       >
         <ControlledSelectFilter control={control} name="unit" options={options.units} />
         <ControlledMultiSelectFilter control={control} name="priority" options={options.priorityChoices} />
