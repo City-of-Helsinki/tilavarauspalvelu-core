@@ -1,4 +1,5 @@
 import { WEEKDAYS_SORTED } from "@ui/modules/const";
+import { filterNonNullable } from "@ui/modules/helpers";
 import type { Weekday } from "../../../gql/gql-types";
 import type {
   CalendarData,
@@ -105,7 +106,7 @@ export function resolveVisibleHours(
 ): Range | null {
   const base = override ?? extentOf(WEEKDAYS_SORTED.flatMap((weekday) => byDay[weekday]));
   const paintedExtent = extentOf(painted);
-  const all = [base, paintedExtent].filter((range): range is Range => range != null);
+  const all = filterNonNullable([base, paintedExtent]);
   const union = extentOf(all);
   if (!union) {
     return null;
