@@ -313,6 +313,66 @@ def test_calculate_price_with_data__day_and_week_units_follow_the_local_calendar
     assert result.total == Decimal("100.00")
 
 
+# The clocks move from 03:00 to 04:00 on 2026-03-29, so a day unit that starts at 03:30 the day before ends at 04:30.
+@pytest.mark.parametrize(
+    ("end_minute", "expected_quantity"),
+    [
+        (30, Decimal(1)),
+        (45, Decimal(2)),
+    ],
+)
+def test_calculate_price_with_data__day_unit_ends_in_the_spring_gap(
+    end_minute: int, expected_quantity: Decimal
+) -> None:
+    row = create_pricing_group_row()
+    PriceComponentFactory.create(
+        pricing_group=row.pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.PER_DAY,
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=row.reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 3, 28, 3, 30),
+        end=local_datetime(2026, 3, 29, 4, end_minute),
+    )
+
+    assert result.lines[0].quantity == expected_quantity
+    assert result.total == Decimal(100) * expected_quantity
+
+
+# The clocks move from 04:00 back to 03:00 on 2026-10-25, so 12 real hours from midnight end at 11:00.
+@pytest.mark.parametrize(
+    ("end_minute", "expected_quantity"),
+    [
+        (0, Decimal(1)),
+        (15, Decimal(2)),
+    ],
+)
+def test_calculate_price_with_data__half_day_unit_is_12_real_hours_over_daylight_saving_change(
+    end_minute: int, expected_quantity: Decimal
+) -> None:
+    row = create_pricing_group_row()
+    PriceComponentFactory.create(
+        pricing_group=row.pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(50),
+        price_unit=PriceUnit.PER_HALF_DAY,
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=row.reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 10, 25, 0),
+        end=local_datetime(2026, 10, 25, 11, end_minute),
+    )
+
+    assert result.lines[0].quantity == expected_quantity
+    assert result.total == Decimal(50) * expected_quantity
+
+
 # ── Price change ──
 
 
