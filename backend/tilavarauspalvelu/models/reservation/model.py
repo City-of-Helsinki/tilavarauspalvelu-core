@@ -7,7 +7,6 @@ from django.db import models
 from django.db.models.functions import Coalesce, Concat, Round, Trim
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django_nh3.models import Nh3TextField
 from lazy_managers import LazyModelAttribute, LazyModelManager
 from lookup_property import L, lookup_property
 
@@ -72,11 +71,11 @@ class Reservation(SerializableModelMixin, models.Model):
         null=True,
         blank=True,
     )
-    handling_details = Nh3TextField(blank=True, default="")
-    working_memo = Nh3TextField(blank=True, default="")
+    handling_details = models.TextField(blank=True, default="")
+    working_memo = models.TextField(blank=True, default="")
 
     # Cancellation information
-    cancel_details = Nh3TextField(blank=True, default="")
+    cancel_details = models.TextField(blank=True, default="")
     cancel_reason = TextChoicesField(
         enum=ReservationCancelReasonChoice,
         null=True,
@@ -105,7 +104,7 @@ class Reservation(SerializableModelMixin, models.Model):
 
     # Free of charge information
     applying_for_free_of_charge = models.BooleanField(default=False, blank=True)
-    free_of_charge_reason = Nh3TextField(null=True, blank=True)
+    free_of_charge_reason = models.TextField(null=True, blank=True)  # noqa: DJ001
 
     # Reservee information
     reservee_identifier = models.CharField(max_length=255, blank=True, default="")

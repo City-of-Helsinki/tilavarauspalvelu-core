@@ -94,6 +94,27 @@ def test_application__query__all_fields(graphql: GraphQLClient) -> None:
     }
 
 
+def test_application__query__plain_text_fields_are_returned_as_saved(graphql: GraphQLClient) -> None:
+    text = "Tytöt & pojat <18v> <b>ei lihavoitu</b>"
+    ApplicationFactory.create_in_status_draft(
+        additional_information=text,
+        organisation_core_business=text,
+        working_memo=text,
+    )
+
+    graphql.login_with_superuser()
+    query = applications_query(fields="additionalInformation organisationCoreBusiness workingMemo")
+
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.node(0) == {
+        "additionalInformation": text,
+        "organisationCoreBusiness": text,
+        "workingMemo": text,
+    }
+
+
 def test_application__query__date_of_birth_creates_personal_info_view_log(graphql: GraphQLClient) -> None:
     # given:
     # - There is an application in the system

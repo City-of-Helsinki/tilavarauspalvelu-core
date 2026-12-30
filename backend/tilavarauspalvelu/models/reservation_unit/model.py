@@ -90,10 +90,10 @@ class ReservationUnit(models.Model):
         default="",
         max_length=8000,  # Double of the limit of 4000 chars in order to accommodate HTML tags
     )
-    contact_information = Nh3CharField(
+    contact_information = models.CharField(
         blank=True,
         default="",
-        max_length=1000,  # Double of the limit of 500 chars in order to accommodate HTML tags
+        max_length=1000,
     )
     notes_when_applying = Nh3CharField(
         null=True,

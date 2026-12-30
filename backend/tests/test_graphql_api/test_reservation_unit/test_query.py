@@ -58,6 +58,20 @@ def test_reservation_unit__single__query(graphql: GraphQLClient) -> None:
     assert response.first_query_object == {"pk": reservation_unit.pk}
 
 
+def test_reservation_unit__single__query__contact_information_is_returned_as_saved(graphql: GraphQLClient) -> None:
+    text = "Tytöt & pojat <18v> <b>ei lihavoitu</b>"
+    reservation_unit = ReservationUnitFactory.create(contact_information=text)
+
+    graphql.login_with_superuser()
+    global_id = to_global_id("ReservationUnitNode", reservation_unit.pk)
+    query = reservation_unit_query(id=global_id, fields="contactInformation")
+
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == {"contactInformation": text}
+
+
 def test_reservation_unit__single__query__authentication(graphql: GraphQLClient) -> None:
     graphql.login_with_superuser()
 

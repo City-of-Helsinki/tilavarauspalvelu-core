@@ -301,6 +301,19 @@ def test_reservation_unit_export__missing_description_translation_is_exported_as
     assert writes[1][writes[0].index("Description_sv")] == ""
 
 
+def test_reservation_unit_export__contact_information_is_exported_as_saved() -> None:
+    text = "Tytöt & pojat <18v> <b>ei lihavoitu</b>"
+    ReservationUnitFactory.create(contact_information=text)
+
+    exporter = ReservationUnitExporter()
+    with mock_csv_writer() as mock_writer:
+        exporter.write_csv()
+
+    writes = mock_writer.get_writes()
+    assert len(writes) == 2, writes
+    assert writes[1][writes[0].index("Contact information")] == text
+
+
 def test_reservation_unit_export__related_names_fall_back_to_other_languages() -> None:
     english_only_space = SpaceFactory.create()
     nameless_space = SpaceFactory.create()
