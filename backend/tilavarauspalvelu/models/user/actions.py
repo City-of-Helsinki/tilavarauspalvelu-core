@@ -5,12 +5,12 @@ from functools import reduce
 from typing import TYPE_CHECKING
 
 from auditlog.models import LogEntry
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Upper
 from lookup_property import L
 from social_django.models import UserSocialAuth
+from whenever import Date, ZonedDateTime
 
 from tilavarauspalvelu.enums import (
     ApplicationStatusChoice,
@@ -30,7 +30,7 @@ from tilavarauspalvelu.models import (
     UnitRole,
 )
 from tilavarauspalvelu.typing import UserAnonymizationInfo
-from utils.date_utils import local_date, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_date
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -154,11 +154,12 @@ class UserActions:
         LogEntry.objects.get_for_objects(applications).delete()
 
     def can_anonymize(self) -> UserAnonymizationInfo:
-        month_ago = local_datetime() - relativedelta(months=1)
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+        month_ago = now.subtract(months=1, disambiguation="compatible")
 
         has_open_reservations = (
             self.user.reservations
-            .filter(ends_at__gte=month_ago)
+            .filter(ends_at__gte=month_ago.to_stdlib())
             .exclude(state__in=ReservationStateChoice.doesnt_block_anonymization)
             .exists()
         )
@@ -194,7 +195,10 @@ class UserActions:
         birthday = self.user.date_of_birth
         if birthday is None:
             return None
-        return relativedelta(local_date(), birthday).years
+
+        today = Date(local_date())
+        age = today.since(Date(birthday), in_units=["years"])
+        return age["years"]
 
     @property
     def is_of_age(self) -> bool:

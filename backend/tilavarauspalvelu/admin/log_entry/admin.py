@@ -2,14 +2,14 @@ from typing import TYPE_CHECKING
 
 from auditlog.admin import LogEntryAdmin as OriginalLogEntryAdmin
 from auditlog.models import LogEntry
-from dateutil.relativedelta import relativedelta
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from rangefilter.filters import DateRangeFilterBuilder
+from whenever import ZonedDateTime
 
 from tilavarauspalvelu.admin.log_entry.filters import LogEntryResourceTypeFilter
 from tilavarauspalvelu.admin.log_entry.paginator import LogEntryPaginator
-from utils.date_utils import local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 
 if TYPE_CHECKING:
     import datetime
@@ -51,7 +51,9 @@ class LogEntryAdmin(OriginalLogEntryAdmin):
             "timestamp",
             DateRangeFilterBuilder(
                 title=_("Created at"),
-                default_start=local_datetime() - relativedelta(months=3),
+                default_start=(
+                    ZonedDateTime.now(DEFAULT_TIMEZONE_ID).subtract(months=3, disambiguation="compatible").to_stdlib()
+                ),
             ),
         ),
         "action",
@@ -84,8 +86,9 @@ class LogEntryAdmin(OriginalLogEntryAdmin):
 
     def get_queryset(self, request: WSGIRequest) -> models.QuerySet[LogEntry]:
         self.request = request
-        cutoff_date = local_datetime() - relativedelta(years=2)  # Don't show records older than 2 years
-        return super().get_queryset(request=request).filter(timestamp__gte=cutoff_date)
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+        cutoff = now.subtract(years=2, disambiguation="compatible")  # Don't show records older than 2 years
+        return super().get_queryset(request=request).filter(timestamp__gte=cutoff.to_stdlib())
 
     def get_search_results(
         self,

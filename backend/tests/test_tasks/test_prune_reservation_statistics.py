@@ -1,12 +1,12 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from dateutil.relativedelta import relativedelta
+from whenever import ZonedDateTime
 
 from tilavarauspalvelu.models import ReservationStatistic
 from tilavarauspalvelu.models.reservation_statistic.queryset import statistics_retention_cutoff
 from tilavarauspalvelu.tasks import prune_reservation_statistics_task
-from utils.date_utils import local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 
 from tests.factories import ReservationFactory
 from tests.helpers import freeze_time
@@ -25,8 +25,9 @@ def test_prune_reservation_statistics__deletes_in_the_given_time(
 ) -> None:
     settings.SAVE_RESERVATION_STATISTICS = True
 
-    five_years_ago = local_datetime() - relativedelta(years=5)
-    four_years_ago = local_datetime() - relativedelta(years=4)
+    now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+    five_years_ago = now.subtract(years=5, disambiguation="compatible").to_stdlib()
+    four_years_ago = now.subtract(years=4, disambiguation="compatible").to_stdlib()
 
     with django_capture_on_commit_callbacks(execute=True):
         delete = ReservationFactory.create(created_at=five_years_ago, name="DELETE ME")

@@ -1,11 +1,11 @@
 from typing import TYPE_CHECKING, Self, TypeVar
 
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
+from whenever import ZonedDateTime
 
 from tilavarauspalvelu.models import ReservationStatistic
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
-from utils.date_utils import local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 
 if TYPE_CHECKING:
     import datetime
@@ -19,8 +19,9 @@ __all__ = [
 
 def statistics_retention_cutoff() -> datetime.datetime:
     """Statistics for reservations created at or before this moment are expired."""
-    older_than_years = settings.REMOVE_RESERVATION_STATS_OLDER_THAN_YEARS
-    return local_datetime() - relativedelta(years=older_than_years)
+    now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+    cutoff = now.subtract(years=settings.REMOVE_RESERVATION_STATS_OLDER_THAN_YEARS, disambiguation="compatible")
+    return cutoff.to_stdlib()
 
 
 _TModel_co = TypeVar("_TModel_co", bound=ReservationStatistic, covariant=True, default=ReservationStatistic)
