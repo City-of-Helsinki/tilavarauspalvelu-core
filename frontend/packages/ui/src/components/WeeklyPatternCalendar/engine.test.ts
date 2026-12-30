@@ -21,7 +21,7 @@ type Data = { priority: string };
 const primary: Data = { priority: "primary" };
 const secondary: Data = { priority: "secondary" };
 
-describe("shallowEqual", () => {
+describe("isShallowEqual", () => {
   test("compares contents, not references", () => {
     expect(isShallowEqual({ priority: "a" }, { priority: "a" })).toBe(true);
     expect(isShallowEqual({ priority: "a" }, { priority: "b" })).toBe(false);
