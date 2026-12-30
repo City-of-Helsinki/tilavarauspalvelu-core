@@ -1,4 +1,3 @@
-import datetime
 import json
 from typing import TYPE_CHECKING, Any
 
@@ -9,11 +8,11 @@ from rest_framework.status import HTTP_200_OK
 from social_core.exceptions import SocialAuthBaseException
 from social_django.models import DjangoStorage
 from social_django.strategy import DjangoStrategy
+from whenever import Instant, TimeDelta
 
 from config.auth import ProxyTunnistamoOIDCAuthBackend
 from tilavarauspalvelu.integrations.helauth.clients import KeyCloakClient
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import DEFAULT_TIMEZONE, utc_datetime
 from utils.external_service.base_external_service_client import BaseExternalServiceClient
 from utils.external_service.errors import ExternalServiceRequestError
 
@@ -21,6 +20,8 @@ from .exceptions import HelsinkiProfileError
 from .parsers import ProfileDataParser
 
 if TYPE_CHECKING:
+    import datetime
+
     from requests import Response
 
     from tilavarauspalvelu.integrations.helauth.typing import RefreshResponse, TokenResponse
@@ -98,15 +99,15 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
         if session.get("keycloak_refresh_token_expired", False):
             return None
 
-        leeway = 10
-        cutoff = utc_datetime() - datetime.timedelta(seconds=leeway)
+        leeway = TimeDelta(seconds=10)
+        cutoff = Instant.now() - leeway
         profile_access_token: str | None = session.get("profile_access_token")
         profile_access_token_expires_at: datetime.datetime | None = session.get("profile_access_token_expires_at")
 
         if (
             profile_access_token is not None
             and profile_access_token_expires_at is not None
-            and profile_access_token_expires_at.astimezone(DEFAULT_TIMEZONE) >= cutoff
+            and Instant(profile_access_token_expires_at) >= cutoff
         ):
             return profile_access_token
 
@@ -123,8 +124,8 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
         if user.is_anonymous:
             return None
 
-        leeway = 10
-        cutoff = utc_datetime() - datetime.timedelta(seconds=leeway)
+        leeway = TimeDelta(seconds=10)
+        cutoff = Instant.now() - leeway
         profile_refresh_token: str | None = session.get("profile_refresh_token")
         profile_refresh_token_expires_at: datetime.datetime | None = session.get("profile_refresh_token_expires_at")
 
@@ -132,7 +133,7 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
         if (
             profile_refresh_token is None
             or profile_refresh_token_expires_at is None
-            or profile_refresh_token_expires_at.astimezone(DEFAULT_TIMEZONE) < cutoff
+            or Instant(profile_refresh_token_expires_at) < cutoff
         ):
             access_token = KeyCloakClient.get_token(user=user, session=session)
             if access_token is None:
@@ -175,11 +176,13 @@ class HelsinkiProfileClient(BaseExternalServiceClient):
             SentryLogger.log_message(msg, details=details, level="warning")
             return None
 
-        now = utc_datetime()
+        now = Instant.now()
+        expires_at = now + TimeDelta(seconds=response["expires_in"])
+        refresh_expires_at = now + TimeDelta(seconds=response["refresh_expires_in"])
         session["profile_access_token"] = response["access_token"]
-        session["profile_access_token_expires_at"] = now + datetime.timedelta(seconds=response["expires_in"])
+        session["profile_access_token_expires_at"] = expires_at.to_stdlib()
         session["profile_refresh_token"] = response["refresh_token"]
-        session["profile_refresh_token_expires_at"] = now + datetime.timedelta(seconds=response["refresh_expires_in"])
+        session["profile_refresh_token_expires_at"] = refresh_expires_at.to_stdlib()
         return response["access_token"]
 
     @classmethod

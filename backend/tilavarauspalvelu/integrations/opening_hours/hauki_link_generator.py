@@ -1,12 +1,12 @@
-import datetime
 import hashlib
 import hmac
 from typing import TYPE_CHECKING
 from urllib.parse import quote_plus, urlencode
 
 from django.conf import settings
+from whenever import TimeDelta, ZonedDateTime
 
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 
 if TYPE_CHECKING:
     import uuid
@@ -41,17 +41,15 @@ def generate_hauki_link(
     ):
         return None
 
-    now = local_datetime()
-    hauki_expire_time_minutes = 30
-    valid_until_utc = now.astimezone(datetime.UTC) + datetime.timedelta(minutes=hauki_expire_time_minutes)
-    valid_until = valid_until_utc.astimezone(DEFAULT_TIMEZONE)
+    now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+    valid_until = now + TimeDelta(minutes=30)
 
     get_parameters_dict = {
         "hsa_source": settings.HAUKI_ORIGIN_ID,
         "hsa_username": user_email,
         "hsa_organization": organization_id,
-        "hsa_created_at": now.isoformat(),
-        "hsa_valid_until": valid_until.isoformat(),
+        "hsa_created_at": now.to_stdlib().isoformat(),
+        "hsa_valid_until": valid_until.to_stdlib().isoformat(),
         "hsa_resource": f"{settings.HAUKI_ORIGIN_ID}:{reservation_unit_uuid}",
         "hsa_has_organization_rights": "true",
     }

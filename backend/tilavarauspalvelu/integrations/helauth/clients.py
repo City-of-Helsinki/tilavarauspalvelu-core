@@ -1,17 +1,18 @@
-import datetime
 import time
 from typing import TYPE_CHECKING, Any
 
 from social_core.exceptions import SocialAuthBaseException
 from social_django.models import DjangoStorage
 from social_django.strategy import DjangoStrategy
+from whenever import Instant, TimeDelta
 
 from config.auth import ProxyTunnistamoOIDCAuthBackend
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import DEFAULT_TIMEZONE, utc_datetime
 from utils.external_service.base_external_service_client import BaseExternalServiceClient
 
 if TYPE_CHECKING:
+    import datetime
+
     from tilavarauspalvelu.integrations.helauth.typing import RefreshResponse
     from tilavarauspalvelu.typing import AnyUser, ExtraData, SessionMapping
 
@@ -37,15 +38,15 @@ class KeyCloakClient(BaseExternalServiceClient):
         if user.is_anonymous:
             return None
 
-        leeway = 60
-        cutoff = utc_datetime() - datetime.timedelta(seconds=leeway)
+        leeway = TimeDelta(seconds=60)
+        cutoff = Instant.now() - leeway
         keycloak_access_token: str | None = session.get("keycloak_access_token")
         keycloak_access_token_expires_at: datetime.datetime | None = session.get("keycloak_access_token_expires_at")
 
         if (
             keycloak_access_token is not None
             and keycloak_access_token_expires_at is not None
-            and keycloak_access_token_expires_at.astimezone(DEFAULT_TIMEZONE) >= cutoff
+            and Instant(keycloak_access_token_expires_at) >= cutoff
         ):
             return keycloak_access_token
 
@@ -105,9 +106,9 @@ class KeyCloakClient(BaseExternalServiceClient):
             SentryLogger.log_message("Keycloak token refresh failed", details=details, level="error")
             return None
 
-        now = utc_datetime()
+        expires_at = Instant.now() + TimeDelta(seconds=response["expires_in"])
         session["keycloak_access_token"] = response["access_token"]
-        session["keycloak_access_token_expires_at"] = now + datetime.timedelta(seconds=response["expires_in"])
+        session["keycloak_access_token_expires_at"] = expires_at.to_stdlib()
 
         extra_data["id_token"] = response["id_token"]
         extra_data["auth_time"] = int(time.time())
