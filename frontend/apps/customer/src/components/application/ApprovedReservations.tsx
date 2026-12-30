@@ -635,7 +635,7 @@ type ReservationsTableElem = {
   accessCodeTime?: string | null;
   pindoraInfo?: PindoraReservationFragment | null;
   status: ApprovedReservationStatus;
-  isCancellableReason: ReservationCancellableReason;
+  cancellableReason: ReservationCancellableReason;
   pk: number;
 };
 
@@ -752,8 +752,8 @@ function ReservationsTable({
       key: "date",
       headerName: t("common:dateLabel"),
       isSortable: false,
-      transform: ({ pk, date, dayOfWeek, isCancellableReason }: ReservationsTableElem) => {
-        const isDisabled = isCancellableReason !== "";
+      transform: ({ pk, date, dayOfWeek, cancellableReason }: ReservationsTableElem) => {
+        const isDisabled = cancellableReason !== "";
         const itemList = [
           {
             name: t("common:cancel"),
@@ -844,15 +844,15 @@ function ReservationsTable({
       key: "cancelButton",
       headerName: "",
       isSortable: false,
-      transform: ({ pk, isCancellableReason }: ReservationsTableElem) => (
+      transform: ({ pk, cancellableReason }: ReservationsTableElem) => (
         <Button
           variant={ButtonVariant.Supplementary}
           size={ButtonSize.Small}
           iconStart={<IconCross />}
           onClick={() => handleCancel(pk)}
-          disabled={isCancellableReason !== ""}
+          disabled={cancellableReason !== ""}
           title={
-            isCancellableReason === "" ? t("common:cancel") : t(`reservation:modifyTimeReasons.${isCancellableReason}`)
+            cancellableReason === "" ? t("common:cancel") : t(`reservation:modifyTimeReasons.${cancellableReason}`)
           }
         >
           {t("common:cancel")}
@@ -924,7 +924,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
         ...rest,
         reservationUnit: series.reservationUnit,
         status: "rejected",
-        isCancellableReason: "ALREADY_CANCELLED",
+        cancellableReason: "ALREADY_CANCELLED",
         pk: 0,
       };
     });
@@ -948,7 +948,7 @@ function sectionToreservations(t: TFunction, section: ApplicationSectionReservat
         ...rest,
         reservationUnit: series.reservationUnit,
         status,
-        isCancellableReason: getReservationCancellableReason(elem),
+        cancellableReason: getReservationCancellableReason(elem),
         pk: elem.pk ?? 0,
         accessType: elem.accessType,
         accessTypeChanged,
@@ -1034,7 +1034,7 @@ export function ApplicationSection({
     // Slice also when the backend returns only 20 of each, so that the total stays at 20
     .slice(0, N_RESERVATIONS_TO_SHOW);
   const hasCancellableReservations = sectionToreservations(t, applicationSection).some(
-    (r) => r.isCancellableReason === ""
+    (r) => r.cancellableReason === ""
   );
   return (
     <Flex>
