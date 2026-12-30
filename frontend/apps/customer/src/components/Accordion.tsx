@@ -93,8 +93,8 @@ export function Accordion({
   );
 }
 
-export function AccordionWithState({ open: initiallyOpen, ...rest }: AccordionProps): React.ReactElement {
-  const [open, setOpen] = useState(initiallyOpen);
+export function AccordionWithState({ open: isInitiallyOpen, ...rest }: AccordionProps): React.ReactElement {
+  const [open, setOpen] = useState(isInitiallyOpen);
 
   return <Accordion onToggle={() => setOpen(!open)} {...rest} open={open} />;
 }

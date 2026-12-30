@@ -35,7 +35,7 @@ describe("RecurringCard", () => {
       name: "foobar",
       unitName: "Unit",
     });
-    input.containsReservationUnit.mockReturnValue(true);
+    input.hasReservationUnit.mockReturnValue(true);
     const view = renderCard(input);
     const removeButton = view.getByRole("button", {
       name: "common:removeReservationUnit",
@@ -137,7 +137,7 @@ function createInput(props: MockReservationUnitInputs) {
   return {
     reservationUnit: createReservationUnit(props),
     selectReservationUnit: vi.fn(),
-    containsReservationUnit: vi.fn(),
+    hasReservationUnit: vi.fn(),
     removeReservationUnit: vi.fn(),
   };
 }
@@ -147,7 +147,7 @@ function renderCard(input: ReturnType<typeof createInput>) {
     <RecurringCard
       reservationUnit={input.reservationUnit}
       selectReservationUnit={input.selectReservationUnit}
-      containsReservationUnit={input.containsReservationUnit}
+      hasReservationUnit={input.hasReservationUnit}
       removeReservationUnit={input.removeReservationUnit}
     />
   );

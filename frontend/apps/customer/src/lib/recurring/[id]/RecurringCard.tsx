@@ -23,14 +23,14 @@ import { getReservationUnitPath } from "@/modules/urls";
 type RecurringCardProps = Readonly<{
   reservationUnit: RecurringCardFragment;
   selectReservationUnit: (reservationUnit: RecurringCardFragment) => void;
-  containsReservationUnit: (reservationUnit: RecurringCardFragment) => boolean;
+  hasReservationUnit: (reservationUnit: RecurringCardFragment) => boolean;
   removeReservationUnit: (reservationUnit: RecurringCardFragment) => void;
 }>;
 
 export function RecurringCard({
   reservationUnit,
   selectReservationUnit,
-  containsReservationUnit,
+  hasReservationUnit,
   removeReservationUnit,
 }: RecurringCardProps): React.ReactElement {
   const { t, i18n } = useTranslation();
@@ -73,7 +73,7 @@ export function RecurringCard({
     });
   }
 
-  const isSelected = containsReservationUnit(reservationUnit);
+  const isSelected = hasReservationUnit(reservationUnit);
   const toggleSelect = () => {
     if (isSelected) {
       removeReservationUnit(reservationUnit);

@@ -82,13 +82,13 @@ export function Filters({
     reset(mapParamsToForm(searchParams));
     onChangedCriteria(); // can't have this in the dependency array, to stop infinite update loops
   }, [searchParams, reset]); // oxlint-disable-line exhaustive-deps
-  const initiallyOpen =
+  const isInitiallyOpen =
     defaultValues.unitGroup.length > 0 ||
     defaultValues.maxPersonsGte != null ||
     defaultValues.maxPersonsLte != null ||
     defaultValues.surfaceAreaGte != null ||
     defaultValues.surfaceAreaLte != null;
-  const [isMoreOpen, setIsMoreOpen] = useState(initiallyOpen);
+  const [isMoreOpen, setIsMoreOpen] = useState(isInitiallyOpen);
   // The error can be on a field in the closed filters, so open them to show it
   const onInvalid = () => setIsMoreOpen(true);
 

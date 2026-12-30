@@ -72,73 +72,73 @@ describe("SearchSingle read query params", () => {
         value: "TämäOnHakuArvo",
         tagText: 'searchForm:filters.textSearch {"label":"textSearch","value":["TämäOnHakuArvo"],"count":null}',
         formFieldText: undefined, // The text search field value can't be read
-        initiallyOpen: false,
+        isInitiallyOpen: false,
       },
       startDate: {
         value: "1.1.2025",
         tagText: 'searchForm:filters.startDate {"label":"startDate","value":["1.1.2025"],"count":null}',
         formFieldText: "1.1.2025",
-        initiallyOpen: false,
+        isInitiallyOpen: false,
       },
       endDate: {
         value: "31.12.2025",
         tagText: 'searchForm:filters.endDate {"label":"endDate","value":["31.12.2025"],"count":null}',
         formFieldText: "31.12.2025",
-        initiallyOpen: false,
+        isInitiallyOpen: false,
       },
       intendedUses: {
         value: "1",
         tagText: options.intendedUses[0]?.label,
         formFieldText: options.intendedUses[0]?.label,
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       units: {
         value: "1",
         tagText: options.units[0]?.label,
         formFieldText: options.units[0]?.label,
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       equipments: {
         value: "1",
         tagText: options.equipments[0]?.label,
         formFieldText: options.equipments[0]?.label,
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       reservationUnitTypes: {
         value: "1",
         tagText: options.reservationUnitTypes[0]?.label,
         formFieldText: options.reservationUnitTypes[0]?.label,
-        initiallyOpen: false,
+        isInitiallyOpen: false,
       },
       timeBegin: {
         value: "06:00",
         tagText: 'searchForm:filters.timeBegin {"label":"timeBegin","value":["06:00"],"count":null}',
         formFieldText: "06:00",
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       timeEnd: {
         value: "20:00",
         tagText: 'searchForm:filters.timeEnd {"label":"timeEnd","value":["20:00"],"count":null}',
         formFieldText: "20:00",
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       duration: {
         value: "30",
         tagText: 'searchForm:filters.duration {"unit":"common:abbreviations.minute {\\"count\\":30}"}',
         formFieldText: 'common:minute_other {"count":30}',
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       personsAllowed: {
         value: "15",
         tagText: 'searchForm:filters.personsAllowed {"label":"personsAllowed","value":["15"],"count":15}',
         formFieldText: "15",
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
       accessTypes: {
         value: accessTypeOptionList[0]?.value ?? "",
         tagText: `reservationUnit:accessTypes.${accessTypeOptionList[0]?.value ?? ""}`,
         formFieldText: `reservationUnit:accessTypes.${accessTypeOptionList[0]?.value}`,
-        initiallyOpen: true,
+        isInitiallyOpen: true,
       },
     };
 
@@ -181,7 +181,7 @@ describe("SearchSingle read query params", () => {
       "personsAllowed",
       "accessTypes",
     ])
-  )("Show filter tag for $key and accordian is correctly expanded", ({ key, value, tagText, initiallyOpen }) => {
+  )("Show filter tag for $key and accordian is correctly expanded", ({ key, value, tagText, isInitiallyOpen }) => {
     setUrlSearchParams(key, value);
     const view = customRender();
 
@@ -189,7 +189,7 @@ describe("SearchSingle read query params", () => {
     expect(within(tags).getByText(tagText ?? "")).toBeInTheDocument();
 
     // Extra options accordion should be expanded, check by reading button text
-    if (initiallyOpen) {
+    if (isInitiallyOpen) {
       view.getByRole("button", { name: "searchForm:showLessFilters" });
     } else {
       view.getByRole("button", { name: "searchForm:showMoreFilters" });

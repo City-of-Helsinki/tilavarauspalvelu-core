@@ -65,14 +65,14 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
   }
 
   const { t, i18n } = useTranslation();
-  const { hasUserAcceptedStatistics: statisticsAccepted, recheck } = useHasUserAcceptedStatistics();
+  const { hasUserAcceptedStatistics: hasAcceptedStatistics, recheck } = useHasUserAcceptedStatistics();
 
   // Keep one client, otherwise every render drops the cache and fetches all active queries again
   const [client] = useState(() => createApolloClient());
   const language = getLocalizationLang(i18n.language);
 
-  const enableMatomo = isMatomoEnabled && statisticsAccepted;
-  const enableHotjar = isHotjarEnabled && statisticsAccepted;
+  const shouldEnableMatomo = isMatomoEnabled && hasAcceptedStatistics;
+  const shouldEnableHotjar = isHotjarEnabled && hasAcceptedStatistics;
 
   return (
     <>
@@ -80,7 +80,7 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
         <title>{t("common:applicationName")}</title>
         <meta name="version" content={envConfig.version} />
       </Head>
-      <TrackingWrapper isMatomoEnabled={enableMatomo}>
+      <TrackingWrapper isMatomoEnabled={shouldEnableMatomo}>
         <EnvContextProvider env={envConfig}>
           <ApolloProvider client={client}>
             <PageWrapper profileLink={envConfig.profileLink} feedbackUrl={envConfig.feedbackUrl}>
@@ -101,7 +101,7 @@ function MyApp<T>(props: Readonly<AppProps<T> & AppOwnProps & ErrorPageProps>): 
           </ApolloProvider>
         </EnvContextProvider>
       </TrackingWrapper>
-      <ExternalScripts isMatomoEnabled={enableMatomo} isHotjarEnabled={enableHotjar} />
+      <ExternalScripts isMatomoEnabled={shouldEnableMatomo} isHotjarEnabled={shouldEnableHotjar} />
     </>
   );
 }
