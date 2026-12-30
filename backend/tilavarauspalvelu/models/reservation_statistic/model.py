@@ -6,9 +6,10 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import MunicipalityChoice, ReservationCancelReasonChoice, ReserveeType
-from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference
+from utils.date_utils import DEFAULT_TIMEZONE
 from utils.decimal_utils import round_decimal
 
 if TYPE_CHECKING:
@@ -143,7 +144,7 @@ class ReservationStatistic(models.Model):
         by_profile_user = bool(reservation.user.profile_id)
         begin = reservation.begins_at.astimezone(DEFAULT_TIMEZONE)
         end = reservation.ends_at.astimezone(DEFAULT_TIMEZONE)
-        duration = datetime_difference(start_datetime=begin, end_datetime=end)
+        duration = Instant(end) - Instant(begin)
 
         # Don't care about existing statistics, we can use `bulk_create` with `update_conflicts=True`
         # to upsert the statistic based on which reservation it belongs to.
@@ -160,7 +161,7 @@ class ReservationStatistic(models.Model):
         statistic.cancel_reason_text = translated(cancel_reason.label, "fi") if cancel_reason is not None else ""
         statistic.deny_reason = getattr(deny_reason, "id", None)
         statistic.deny_reason_text = getattr(deny_reason, "reason", "")
-        statistic.duration_minutes = int(duration.total_seconds() / 60)
+        statistic.duration_minutes = duration // TimeDelta(minutes=1)
         statistic.end = end
         statistic.is_applied = allocated_time_slot is not None
         statistic.is_recurring = reservation_series is not None
