@@ -1,7 +1,7 @@
 import { normalize } from "@sentry/core";
 import isObject from "lodash-es/isObject";
 import snakeCase from "lodash-es/snakeCase";
-import type { SamplingContext, TracesSamplerSamplingContext } from "@sentry/core";
+import type { Event, SamplingContext, TracesSamplerSamplingContext } from "@sentry/core";
 
 // https://github.com/getsentry/sentry-python/blob/8094c9e4462c7af4d73bfe3b6382791f9949e7f0/sentry_sdk/scrubber.py#L14
 const DEFAULT_DENYLIST = [
@@ -75,16 +75,32 @@ export const cleanSensitiveData = (data: Record<string, unknown>) => {
 const cleanSentryPayload = <T extends object>(payload: T): T =>
   cleanSensitiveData(payload as Record<string, unknown>) as T;
 
+/// The hds-react cookie consent monitor lists the keys of browser storage every 500 ms and does not catch errors.
+/// Firefox rejects `caches.keys()` with a SecurityError when the user blocks site storage, for example in private
+/// browsing. Firefox uses the same message for all SecurityErrors, so match the hds-react method in the stack.
+function isHdsCookieMonitorSecurityError(event: Event): boolean {
+  return (
+    event.exception?.values?.some(
+      (exception) =>
+        exception.type === "SecurityError" &&
+        exception.stacktrace?.frames?.some((frame) => frame.function?.includes("getCurrentKeys") ?? false)
+    ) ?? false
+  );
+}
+
 /**
  * Sentry beforeSend hook - processes events before sending to Sentry
  * Logs events in development mode for debugging
  */
-export const beforeSend = <T extends object>(event: T, hint: unknown): T => {
+export const beforeSend = <T extends object>(event: T, hint: unknown): T | null => {
   if (process.env.NODE_ENV === "development") {
     // eslint-disable-next-line no-console
     console.log("Sentry event", event);
     // eslint-disable-next-line no-console
     console.log("Sentry hint", hint);
+  }
+  if (isHdsCookieMonitorSecurityError(event)) {
+    return null;
   }
   return cleanSentryPayload(event);
 };
