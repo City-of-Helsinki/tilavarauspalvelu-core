@@ -1,7 +1,6 @@
 import uuid
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from freezegun import freeze_time
 from graphql_relay import to_global_id
@@ -363,7 +362,7 @@ def test_reservation__query__is_blocked(graphql: GraphQLClient) -> None:
     assert response.node(0) == {"pk": reservation.pk, "isBlocked": True}
 
 
-@freezegun.freeze_time()  # Freeze time for consistent 'expiresInMinutes' result
+@freeze_time(local_datetime(2022, 1, 1))  # Freeze time for consistent 'expiresInMinutes' result
 def test_reservation__query__order__all_fields(graphql: GraphQLClient) -> None:
     reservation = ReservationFactory.create()
     PaymentOrderFactory.create(
