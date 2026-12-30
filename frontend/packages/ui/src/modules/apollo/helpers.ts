@@ -10,7 +10,7 @@ import type { ServerError, ServerParseError, Operation } from "@apollo/client";
 import type { GraphQLFormattedError, DocumentNode } from "graphql";
 import { toast } from "../../components/toast";
 import { CsrfTokenNotFound } from "../errors";
-import { getLocalizationLang, isBrowser } from "../helpers";
+import { filterNonNullable, getLocalizationLang, isBrowser } from "../helpers";
 import { getClientOrigin } from "../urlBuilder";
 import type { LocalizationLanguages } from "../urlBuilder";
 
@@ -161,8 +161,8 @@ function mapOverlapError(gqlError: GraphQLFormattedError) {
       }
       return null;
     });
-    const fov = parsedOverlapList.filter((e): e is { begin: string; end: string } => e != null);
-    return { overlapping: fov, code };
+    const overlapList = filterNonNullable(parsedOverlapList);
+    return { overlapping: overlapList, code };
   }
   return [];
 }
