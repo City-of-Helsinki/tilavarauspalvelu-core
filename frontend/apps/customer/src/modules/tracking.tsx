@@ -1,32 +1,33 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/router";
 
-const trackPageView = () => {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window._paq = window._paq || [];
-    window._paq.push(["trackPageView"]);
-  } catch {
-    // ignore
-  }
-};
-
-type TrackingWrapperProps = {
+type TrackingWrapperProps = Readonly<{
   children: React.ReactNode;
-  matomoEnabled: boolean;
-};
+  isMatomoEnabled: boolean;
+}>;
 
-export function TrackingWrapper({ children, matomoEnabled }: TrackingWrapperProps): React.ReactElement {
-  const router = useRouter();
+export function TrackingWrapper({ children, isMatomoEnabled }: TrackingWrapperProps): React.ReactElement {
+  const { events } = useRouter();
 
   useEffect(() => {
-    if (matomoEnabled) {
-      router.events.on("routeChangeComplete", trackPageView);
+    if (!isMatomoEnabled) {
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // The Matomo guide for single page apps says to set the URL and the referrer before each page view
+    let previousUrl = window.location.href;
+    const trackPageView = () => {
+      const currentUrl = window.location.href;
+      window._paq = window._paq || [];
+      window._paq.push(["setReferrerUrl", previousUrl]);
+      window._paq.push(["setCustomUrl", currentUrl]);
+      window._paq.push(["trackPageView"]);
+      previousUrl = currentUrl;
+    };
+    events.on("routeChangeComplete", trackPageView);
+    return () => {
+      events.off("routeChangeComplete", trackPageView);
+    };
+  }, [isMatomoEnabled, events]);
 
   // eslint-disable-next-line react/jsx-no-useless-fragment -- return type issues
   return <>{children}</>;
