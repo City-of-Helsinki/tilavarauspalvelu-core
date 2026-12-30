@@ -12,6 +12,12 @@
     "body": "Your booking will be cancelled automatically, if it won’t be completed within {{time}} minutes.",
     "continueButton": "Continue booking"
   },
+  "draftExpiry": {
+    "title": "Complete your booking in time",
+    "body_one": "The time is held for you for {{count}} more minute. After that, the booking is cancelled automatically.",
+    "body_other": "The time is held for you for {{count}} more minutes. After that, the booking is cancelled automatically.",
+    "expired": "The time to complete the booking has run out. The booking will be cancelled automatically soon. If it is already cancelled, make a new booking."
+  },
   "timeZoneDeviation": {
     "title": "You are using this service abroad:",
     "body": "The times in the booking calendar are shown in the local timezone ({{timeZone}}). Please consider the time difference when making a booking."

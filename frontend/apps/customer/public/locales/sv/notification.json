@@ -12,6 +12,12 @@
     "body": "Din bokning är inte klar. Vänligen slutför bokningen inom {{time}} minuter.",
     "continueButton": "Fortsätt bokningen"
   },
+  "draftExpiry": {
+    "title": "Slutför bokningen i tid",
+    "body_one": "Tiden är reserverad för dig i {{count}} minut till. Därefter avbokas bokningen automatiskt.",
+    "body_other": "Tiden är reserverad för dig i {{count}} minuter till. Därefter avbokas bokningen automatiskt.",
+    "expired": "Tiden för att slutföra bokningen har gått ut. Bokningen avbokas snart automatiskt. Om den redan har avbokats, gör en ny bokning."
+  },
   "timeZoneDeviation": {
     "title": "Du använder den här tjänsten utomlands:",
     "body": "Tiderna i bokningskalendern visas i lokala tidszonen ({{timeZone}}). Vänligen ta hänsyn till tidsskillnaden när du gör en bokning."
