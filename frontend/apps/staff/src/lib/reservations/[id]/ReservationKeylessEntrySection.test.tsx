@@ -202,9 +202,8 @@ describe("ReservationKeylessEntry", () => {
   });
 
   describe("series end in New York", () => {
-    // The series ends at the end of 7 June in Helsinki, which is 20:59:59 UTC.
-    // In New York it is still 7 June until 03:59:59 UTC on 8 June.
-    // The clock and the zone stay set until the check ends, so a later render cannot change the result.
+    // The series ends at the end of 7 June in Helsinki, when it is still 7 June in New York.
+    // The check runs inside the fake clock and zone, so a later render cannot change the result.
     function checkButtonAt(now: string, check: (button: HTMLElement) => void) {
       vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
       try {
