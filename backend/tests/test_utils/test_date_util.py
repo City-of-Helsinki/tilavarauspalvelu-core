@@ -287,6 +287,17 @@ def test_date_utils__datetime_difference(
     assert difference == expected
 
 
+def test_date_utils__datetime_difference__naive_datetime() -> None:
+    aware = datetime.datetime(2026, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE)
+    naive = datetime.datetime(2026, 1, 1, 12)  # noqa: DTZ001
+
+    msg = "Cannot get the elapsed time between naive datetimes."
+    with pytest.raises(NaiveDatetimeError, match=exact(msg)):
+        datetime_difference(start_datetime=aware, end_datetime=naive)
+    with pytest.raises(NaiveDatetimeError, match=exact(msg)):
+        datetime_difference(start_datetime=naive, end_datetime=aware)
+
+
 @pytest.mark.parametrize(
     ("value", "delta", "expected"),
     [

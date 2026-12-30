@@ -1,7 +1,9 @@
 import datetime
 from typing import TYPE_CHECKING, Literal, NamedTuple, TypedDict
 
+from django.conf import settings
 from django.utils.timezone import get_default_timezone
+from whenever import Instant, TimeDelta
 
 if TYPE_CHECKING:
     import zoneinfo
@@ -12,6 +14,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "DEFAULT_TIMEZONE",
+    "DEFAULT_TIMEZONE_ID",
     "AwareTimeError",
     "DatetimePeriod",
     "NaiveDatetimeError",
@@ -57,6 +60,9 @@ __all__ = [
 # Python compares, adds and subtracts two datetimes in the same zone on the wall clock. This is wrong across
 # a daylight saving time change, so do these in UTC, e.g. with 'add_elapsed_time' or 'datetime_difference'.
 DEFAULT_TIMEZONE = get_default_timezone()
+
+# The types of the 'whenever' library take the timezone as a string.
+DEFAULT_TIMEZONE_ID: str = settings.TIME_ZONE
 
 
 class NaiveDatetimeError(Exception):
@@ -141,22 +147,22 @@ def local_add_days(_datetime: datetime.datetime, /, *, days: int) -> datetime.da
     """
     Add calendar days in the local timezone. The wall clock time stays the same across a daylight saving time change.
     A wall clock time in the spring gap moves forward by one hour.
+    A wall clock time in the repeated autumn hour is the first one.
     """
     if _datetime.tzinfo is None:
         msg = "Cannot add calendar days to a naive datetime."
         raise NaiveDatetimeError(msg)
 
-    local_value = _datetime.astimezone(DEFAULT_TIMEZONE)
+    local_value = Instant(_datetime).to_tz(DEFAULT_TIMEZONE_ID)
 
-    # Datetime arithmetic resets 'fold', which moves a time in the repeated autumn hour to its first occurrence.
+    # Without this, a time in the second repeated autumn hour would move to the first one.
     if days == 0:
-        return local_value
+        return local_value.to_stdlib()
 
-    moved = local_value + datetime.timedelta(days=days)
-
-    # The round trip through UTC gives a time in the spring gap the offset that is valid after the change.
-    moved_utc = moved.astimezone(datetime.UTC)
-    return moved_utc.astimezone(DEFAULT_TIMEZONE)
+    # 'ZonedDateTime.add' keeps the UTC offset when it can, so a winter time would move to the second repeated hour.
+    wall_clock = local_value.to_plain().add(days=days)
+    moved = wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+    return moved.to_stdlib()
 
 
 def local_start_of_day(_date: datetime.date | datetime.datetime | None = None, /) -> datetime.datetime:
@@ -362,8 +368,8 @@ def add_elapsed_time(_datetime: datetime.datetime, /, *, delta: datetime.timedel
         msg = "Cannot add elapsed time to a naive datetime."
         raise NaiveDatetimeError(msg)
 
-    moved_utc = _datetime.astimezone(datetime.UTC) + delta
-    return moved_utc.astimezone(_datetime.tzinfo)
+    moved = Instant(_datetime) + TimeDelta(delta)
+    return moved.to_stdlib().astimezone(_datetime.tzinfo)
 
 
 def from_iso_format(_string: str, /, *, timezone: zoneinfo.ZoneInfo | datetime.timezone) -> datetime.datetime:
@@ -464,7 +470,12 @@ def time_difference(_from: datetime.time, _to: datetime.time, /) -> datetime.tim
 
 def datetime_difference(*, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> datetime.timedelta:
     """Elapsed time between two datetimes. This is correct across a daylight saving time change."""
-    return end_datetime.astimezone(datetime.UTC) - start_datetime.astimezone(datetime.UTC)
+    if start_datetime.tzinfo is None or end_datetime.tzinfo is None:
+        msg = "Cannot get the elapsed time between naive datetimes."
+        raise NaiveDatetimeError(msg)
+
+    difference = Instant(end_datetime) - Instant(start_datetime)
+    return difference.to_stdlib()
 
 
 class TimeSlot(TypedDict):
