@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django_nh3.models import Nh3TextField
 from lazy_managers import LazyModelAttribute, LazyModelManager
 from lookup_property import L, lookup_property
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import (
     ApplicationFormType,
@@ -306,9 +307,6 @@ class ApplicationRound(models.Model):
     def _(self) -> ApplicationRoundReservationCreationStatusChoice:
         from tilavarauspalvelu.models import ReservationSeries
 
-        now = utc_datetime()
-        timeout = datetime.timedelta(minutes=settings.APPLICATION_ROUND_RESERVATION_CREATION_TIMEOUT_MINUTES)
-
         if self.handled_at is None:
             return ApplicationRoundReservationCreationStatusChoice.NOT_COMPLETED
 
@@ -317,7 +315,8 @@ class ApplicationRound(models.Model):
         ).exists():
             return ApplicationRoundReservationCreationStatusChoice.COMPLETED
 
-        if self.handled_at < now - timeout:
+        timeout = TimeDelta(minutes=settings.APPLICATION_ROUND_RESERVATION_CREATION_TIMEOUT_MINUTES)
+        if Instant(self.handled_at) < Instant.now() - timeout:
             return ApplicationRoundReservationCreationStatusChoice.FAILED
 
         return ApplicationRoundReservationCreationStatusChoice.NOT_COMPLETED

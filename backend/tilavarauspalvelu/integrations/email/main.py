@@ -1,4 +1,3 @@
-import datetime
 from typing import TYPE_CHECKING
 
 from django.conf import settings
@@ -8,7 +7,7 @@ from lookup_property import L
 from tilavarauspalvelu.enums import AccessType, ApplicationStatusChoice, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Application, User
-from utils.date_utils import local_datetime, local_end_of_day, utc_datetime
+from utils.date_utils import local_add_days, local_datetime, local_end_of_day, utc_datetime
 
 from .attachements import get_reservation_ical_attachment
 from .find_language import get_application_email_language, get_reservation_email_language, get_series_email_language
@@ -549,7 +548,7 @@ class EmailService:
 
         emails: list[EmailData] = []
         email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_IN_ALLOCATION
-        valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_ALLOCATION_EMAIL_VALID_DAYS)
+        valid_until = local_add_days(local_datetime(), days=settings.SEASONAL_BOOKING_ALLOCATION_EMAIL_VALID_DAYS)
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(language=language)
@@ -592,7 +591,7 @@ class EmailService:
                 )
 
             email_type = EmailType.SEASONAL_BOOKING_APPLICATION_ROUND_HANDLED
-            valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_HANDLED_EMAIL_VALID_DAYS)
+            valid_until = local_add_days(local_datetime(), days=settings.SEASONAL_BOOKING_HANDLED_EMAIL_VALID_DAYS)
 
             for language, recipients in recipients_by_language.items():
                 context = email_type.get_email_context(language=language)
@@ -671,7 +670,7 @@ class EmailService:
             language = get_application_email_language(application=application_section.application)
 
         email_type = EmailType.SEASONAL_BOOKING_CANCELLED_ALL
-        valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_CANCEL_ALL_EMAIL_VALID_DAYS)
+        valid_until = local_add_days(local_datetime(), days=settings.SEASONAL_BOOKING_CANCEL_ALL_EMAIL_VALID_DAYS)
 
         context = email_type.get_email_context(application_section, language=language)
         email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
@@ -897,7 +896,7 @@ class EmailService:
         emails: list[EmailData] = []
         email_type = EmailType.USER_PERMISSIONS_DEACTIVATION
 
-        valid_until = local_datetime() + datetime.timedelta(days=settings.PERMISSION_NOTIFICATION_BEFORE_DAYS)
+        valid_until = local_add_days(local_datetime(), days=settings.PERMISSION_NOTIFICATION_BEFORE_DAYS)
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(language=language)
@@ -926,7 +925,7 @@ class EmailService:
         emails: list[EmailData] = []
         email_type = EmailType.USER_ANONYMIZATION
 
-        valid_until = local_datetime() + datetime.timedelta(days=settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS)
+        valid_until = local_add_days(local_datetime(), days=settings.ANONYMIZATION_NOTIFICATION_BEFORE_DAYS)
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(language=language)
