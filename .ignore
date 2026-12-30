@@ -1,0 +1,2 @@
+# ripgrep reads this file. It makes ripgrep search the git-ignored context repo clone.
+!.context
