@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
 
+from tilavarauspalvelu.constants import ANONYMIZED_USER_USERNAME
 from tilavarauspalvelu.enums import MunicipalityChoice, ReservationCancelReasonChoice, ReserveeType
 from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference
 from utils.decimal_utils import round_decimal
@@ -132,7 +133,6 @@ class ReservationStatistic(models.Model):
         allocated_time_slot = getattr(reservation_series, "allocated_time_slot", None)
         age_group = getattr(reservation, "age_group", None)
         deny_reason = getattr(reservation, "deny_reason", None)
-        user = getattr(reservation, "user", None)
         purpose = getattr(reservation, "purpose", None)
 
         cancel_reason: ReservationCancelReasonChoice | None = None
@@ -141,6 +141,8 @@ class ReservationStatistic(models.Model):
 
         requires_org_data = reservation.reservee_type != ReserveeType.INDIVIDUAL
         by_profile_user = bool(reservation.user.profile_id)
+        # The UUID of the shared anonymized user does not belong to one person.
+        is_anonymized = reservation.user.username == ANONYMIZED_USER_USERNAME
         begin = reservation.begins_at.astimezone(DEFAULT_TIMEZONE)
         end = reservation.ends_at.astimezone(DEFAULT_TIMEZONE)
         duration = datetime_difference(start_datetime=begin, end_datetime=end)
@@ -190,11 +192,11 @@ class ReservationStatistic(models.Model):
         statistic.reservee_address_zip = reservation.reservee_address_zip if by_profile_user else ""
         statistic.reservee_id = reservation.reservee_identifier if requires_org_data else ""
         statistic.reservee_is_unregistered_association = not reservation.reservee_identifier
-        statistic.reservee_language = user.get_preferred_language() if user else ""
+        statistic.reservee_language = "" if is_anonymized else reservation.user.get_preferred_language()
         statistic.reservee_organisation_name = reservation.reservee_organisation_name if requires_org_data else ""
         statistic.reservee_type = str(reservation.reservee_type)
         statistic.reservee_used_ad_login = reservation.reservee_used_ad_login
-        statistic.reservee_uuid = str(getattr(user, "tvp_uuid", ""))
+        statistic.reservee_uuid = "" if is_anonymized else str(reservation.user.tvp_uuid)
         statistic.state = reservation.state
         statistic.tax_percentage_value = price_lines[0].tax_percentage if price_lines else Decimal(0)
 

@@ -19,6 +19,8 @@ Code should follow the conventions as described in these docs:
 
 Check that the test data covers the change, as described in `.agents/docs/backend-test-data.md`.
 
+Check that every new or changed model, field and relation follows the personal data rules in `.agents/docs/backend-gdpr.md`.
+
 Also invoke the `backend-orm-review` skill for the same target.
 
 Flag any inconsistency with the conventions, even if there is a precedent

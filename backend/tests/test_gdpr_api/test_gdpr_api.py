@@ -10,6 +10,7 @@ from rest_framework.exceptions import ErrorDetail
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.sentry import SentryLogger
+from tilavarauspalvelu.models import User
 from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
 
 from tests.factories import ApplicationFactory, PaymentOrderFactory, ReservationFactory, UserFactory
@@ -417,8 +418,7 @@ def test_delete_user_data__should_anonymize(api_client: APIClient, settings: Set
 
     assert response.status_code == 204, response.data
 
-    user.refresh_from_db()
-    assert user.username == f"anonymized-{user.uuid}"
+    assert User.objects.filter(pk=user.pk).exists() is False
 
 
 def test_delete_user_data__has_trailing_slash(api_client: APIClient, settings: Settings) -> None:
@@ -436,8 +436,7 @@ def test_delete_user_data__has_trailing_slash(api_client: APIClient, settings: S
 
     assert response.status_code == 204, response.data
 
-    user.refresh_from_db()
-    assert user.username == f"anonymized-{user.uuid}"
+    assert User.objects.filter(pk=user.pk).exists() is False
 
 
 def test_delete_user_data__dont_anonymize_if_open_payments(api_client: APIClient, settings: Settings) -> None:

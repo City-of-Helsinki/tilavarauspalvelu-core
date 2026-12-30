@@ -9,3 +9,4 @@ Read:
 - `.agents/docs/backend-testing.md`
 - `.agents/docs/backend-orm.md`
 - `.agents/docs/backend-test-data.md`
+- `.agents/docs/backend-gdpr.md`

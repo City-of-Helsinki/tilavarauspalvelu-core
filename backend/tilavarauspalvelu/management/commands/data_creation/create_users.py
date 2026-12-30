@@ -1,9 +1,12 @@
+import datetime
+
 from django.contrib.auth.hashers import make_password
 
-from tilavarauspalvelu.enums import ReservationNotification, UserRoleChoice
-from tilavarauspalvelu.models import User
+from tilavarauspalvelu.enums import ReservationNotification, ReservationStateChoice, UserRoleChoice
+from tilavarauspalvelu.models import ApplicationRound, ReservationUnit, User
+from utils.date_utils import local_start_of_day
 
-from tests.factories import UserFactory
+from tests.factories import ApplicationFactory, ReservationFactory, UserFactory
 
 from .utils import with_logs
 
@@ -127,3 +130,29 @@ def _create_users() -> list[User]:
     ]
 
     return User.objects.bulk_create(users)
+
+
+@with_logs
+def _create_anonymized_user_data() -> None:
+    """Rows of a user that was anonymized, so that the UI shows rows owned by the shared anonymized user."""
+    user = UserFactory.create(
+        first_name="Anonymized",
+        last_name="Customer",
+        username="anonymized_customer",
+        email="anonymized.customer@example.com",
+    )
+
+    reservation_unit = ReservationUnit.objects.order_by("pk").first()
+    application_round = ApplicationRound.objects.order_by("pk").first()
+
+    begins_at = local_start_of_day() - datetime.timedelta(days=60) + datetime.timedelta(hours=12)
+    ReservationFactory.create(
+        user=user,
+        reservation_unit=reservation_unit,
+        state=ReservationStateChoice.CONFIRMED,
+        begins_at=begins_at,
+        ends_at=begins_at + datetime.timedelta(hours=1),
+    )
+    ApplicationFactory.create(user=user, application_round=application_round)
+
+    user.actions.anonymize()
