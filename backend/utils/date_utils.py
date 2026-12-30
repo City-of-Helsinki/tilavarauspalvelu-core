@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Literal, NamedTuple, TypedDict
 
 from django.conf import settings
 from django.utils.timezone import get_default_timezone
-from whenever import Date, Instant, Time, TimeDelta
+from whenever import Date, Instant, Time
 
 if TYPE_CHECKING:
     import zoneinfo
@@ -19,7 +19,6 @@ __all__ = [
     "DatetimePeriod",
     "InvalidPeriodError",
     "NaiveDatetimeError",
-    "add_elapsed_time",
     "from_iso_format",
     "get_date_range",
     "get_periods_between",
@@ -47,19 +46,12 @@ __all__ = [
     "time_difference",
     "timedelta_as_time",
     "timedelta_to_json",
-    "utc_date",
     "utc_datetime",
-    "utc_datetime_max",
-    "utc_datetime_min",
-    "utc_end_of_day",
-    "utc_iso_format",
-    "utc_start_of_day",
-    "utc_time",
 ]
 
 
 # Python compares, adds and subtracts two datetimes in the same zone on the wall clock. This is wrong across
-# a daylight saving time change, so do these in UTC, e.g. with 'add_elapsed_time' or 'datetime_difference'.
+# a daylight saving time change, so do these with 'Instant' of the 'whenever' library.
 DEFAULT_TIMEZONE = get_default_timezone()
 
 # The types of the 'whenever' library take the timezone as a string.
@@ -316,65 +308,7 @@ def utc_datetime(
     return datetime.datetime.now(tz=datetime.UTC)
 
 
-def utc_date(
-    year: int | None = None,
-    month: int | None = None,
-    day: int | None = None,
-) -> datetime.date:
-    """Get date in UTC. Without arguments, the current date is returned."""
-    return utc_datetime(year, month, day).date()
-
-
-def utc_time() -> datetime.time:
-    """Get the current wall clock time in UTC, without a timezone."""
-    return utc_datetime().time()
-
-
-def utc_datetime_min() -> datetime.datetime:
-    """Get the minimum datetime of the day in UTC."""
-    return datetime.datetime.min.replace(tzinfo=datetime.UTC)
-
-
-def utc_datetime_max() -> datetime.datetime:
-    """Get the maximum datetime of the day in UTC."""
-    return datetime.datetime.max.replace(tzinfo=datetime.UTC)
-
-
-def utc_start_of_day(_date: datetime.date | datetime.datetime | None = None, /) -> datetime.datetime:
-    """Get the start of day (00:00:00) as datetime for the given date (of today if None) in UTC."""
-    if isinstance(_date, datetime.datetime):
-        _date = _date.astimezone(datetime.UTC).date()
-    if _date is None:
-        _date = utc_date()
-    return datetime.datetime.combine(_date, datetime.time.min, tzinfo=datetime.UTC)
-
-
-def utc_end_of_day(_date: datetime.date | datetime.datetime, /) -> datetime.datetime:
-    """Get the end of day (23:59:59) as datetime for the given date in UTC."""
-    if isinstance(_date, datetime.datetime):
-        _date = _date.astimezone(datetime.UTC).date()
-    return datetime.datetime.combine(_date, datetime.time.max, tzinfo=datetime.UTC)
-
-
-def utc_iso_format(_datetime: datetime.datetime, /) -> str:
-    """Get the datetime in UTC in ISO format."""
-    return _datetime.astimezone(datetime.UTC).isoformat(timespec="seconds")
-
-
 # COMMON UTILS #########################################################################################
-
-
-def add_elapsed_time(_datetime: datetime.datetime, /, *, delta: datetime.timedelta) -> datetime.datetime:
-    """
-    Add real elapsed time, and keep the timezone of the given datetime.
-    A plain '+' on a datetime in the local timezone adds on the wall clock. This is wrong across a DST change.
-    """
-    if _datetime.tzinfo is None:
-        msg = "Cannot add elapsed time to a naive datetime."
-        raise NaiveDatetimeError(msg)
-
-    moved = Instant(_datetime) + TimeDelta(delta)
-    return moved.to_stdlib().astimezone(_datetime.tzinfo)
 
 
 def from_iso_format(_string: str, /, *, timezone: zoneinfo.ZoneInfo | datetime.timezone) -> datetime.datetime:
@@ -471,16 +405,6 @@ def datetime_range_as_string(*, start_datetime: datetime.datetime, end_datetime:
 def time_difference(_from: datetime.time, _to: datetime.time, /) -> datetime.timedelta:
     """Difference between two times as a timedelta."""
     return end_time_as_timedelta(_to) - time_as_timedelta(_from)
-
-
-def datetime_difference(*, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> datetime.timedelta:
-    """Elapsed time between two datetimes. This is correct across a daylight saving time change."""
-    if start_datetime.tzinfo is None or end_datetime.tzinfo is None:
-        msg = "Cannot get the elapsed time between naive datetimes."
-        raise NaiveDatetimeError(msg)
-
-    difference = Instant(end_datetime) - Instant(start_datetime)
-    return difference.to_stdlib()
 
 
 class TimeSlot(TypedDict):

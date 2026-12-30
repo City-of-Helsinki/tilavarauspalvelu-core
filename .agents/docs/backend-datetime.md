@@ -15,8 +15,8 @@ and from the 2 or 3 hour difference between UTC and local time:
 
 `backend/utils/date_utils.py` has the correct way to do each of these. Use the helper, not a hand-written version.
 The table lists the helpers that prevent a known mistake. The file has more helpers.
-These helpers raise `NaiveDatetimeError` for a naive datetime: `local_date_of()`, `local_add_days()`, `add_elapsed_time()`,
-`datetime_difference()`, and `local_start_of_day()`, `local_next_start_of_day()` and `local_end_of_day()` when they get a datetime.
+These helpers raise `NaiveDatetimeError` for a naive datetime: `local_date_of()`, `local_add_days()`, and
+`local_start_of_day()`, `local_next_start_of_day()` and `local_end_of_day()` when they get a datetime.
 
 | Need                                                 | Helper                                                                                                                            |
 |------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
@@ -25,8 +25,8 @@ These helpers raise `NaiveDatetimeError` for a naive datetime: `local_date_of()`
 | The local date of a datetime                         | `local_date_of(value)`                                                                                                            |
 | A local datetime from a date and a `TimeField` value | `local_combine(date, time)`                                                                                                       |
 | The same wall clock time some days later             | `local_add_days(value, days=...)`                                                                                                 |
-| A moment some real time later                        | `add_elapsed_time(value, delta=...)`                                                                                              |
-| The real time between two datetimes                  | `datetime_difference(start_datetime=..., end_datetime=...)`                                                                       |
+| A moment some real time later                        | `Instant(value) + TimeDelta(...)`                                                                                                 |
+| The real time between two datetimes                  | `Instant(end) - Instant(begin)`                                                                                                   |
 | The start of a day, and its end in a half-open range | `local_start_of_day(value)`, `local_next_start_of_day(value)`                                                                     |
 | The last moment of a day, for `<=`                   | `local_end_of_day(value)`                                                                                                         |
 | A check for the spring gap                           | `local_datetime_exists(value)`                                                                                                    |
@@ -86,7 +86,7 @@ See `backend/tilavarauspalvelu/services/pricing/price_calculation.py` for an exa
 Python adds, subtracts and compares two datetimes with the same `tzinfo` on the wall clock.
 It does not use the real time between them.
 
-- For elapsed time, use `Instant` in calculations, and `add_elapsed_time()` and `datetime_difference()` elsewhere.
+- For elapsed time, use `Instant` and `TimeDelta`.
   This applies to durations, buffers, expiry times, deadlines, payment and cancellation times, and price per hour.
 - For calendar steps, use `local_add_days()`. Examples are "the next day at the same time" and "the next week".
   A local day is 23, 24 or 25 hours. Do not count it as 1440 minutes.
@@ -102,7 +102,7 @@ It does not use the real time between them.
 
 - A local time made from a date and a time can be in the spring gap. Check it with `local_datetime_exists()`
   when the time comes from the user or from data, such as reservable times and opening hours.
-- A plain `+` on a local datetime can give a time in the gap. `local_add_days()` and `add_elapsed_time()` do not.
+- A plain `+` on a local datetime can give a time in the gap. `local_add_days()` and `Instant` do not.
 - A time in the autumn hour is ambiguous. Python uses `fold=0` (the first one) by default, and gives no warning.
   Set `fold` when the code means the second one.
 - A `+` or `-` with a `timedelta` sets `fold=0` on the result, also for `timedelta(0)`.

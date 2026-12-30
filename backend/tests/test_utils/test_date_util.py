@@ -12,8 +12,6 @@ from utils.date_utils import (
     DatetimePeriod,
     InvalidPeriodError,
     NaiveDatetimeError,
-    add_elapsed_time,
-    datetime_difference,
     datetime_range_as_string,
     from_iso_format,
     get_periods_between,
@@ -30,11 +28,7 @@ from utils.date_utils import (
     next_hour,
     parse_naive_datetime,
     timedelta_to_json,
-    utc_date,
     utc_datetime,
-    utc_datetime_max,
-    utc_datetime_min,
-    utc_time,
 )
 
 from tests.helpers import exact, freeze_time
@@ -230,117 +224,6 @@ def test_date_utils__local_datetime_exists(value: datetime.datetime, exists: boo
 @freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
 def test_date_utils__utc_datetime() -> None:
     assert utc_datetime() == datetime.datetime.now(tz=datetime.UTC)  # noqa: TID251
-
-
-@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
-def test_date_utils__utc_date() -> None:
-    assert utc_date() == datetime.datetime.now(tz=datetime.UTC).date()  # noqa: TID251
-
-
-@freeze_time(datetime.datetime(2024, 1, 1, 10, 15, tzinfo=datetime.UTC))
-def test_date_utils__utc_time() -> None:
-    assert utc_time() == datetime.time(10, 15)
-    assert utc_time().tzinfo is None
-
-
-@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
-def test_date_utils__utc_datetime_min() -> None:
-    assert utc_datetime_min() == datetime.datetime.min.replace(tzinfo=datetime.UTC)
-
-
-@freeze_time(datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC))
-def test_date_utils__utc_datetime_max() -> None:
-    assert utc_datetime_max() == datetime.datetime.max.replace(tzinfo=datetime.UTC)
-
-
-# The clocks move from 03:00 to 04:00 on 2026-03-29, and from 04:00 back to 03:00 on 2026-10-25.
-@pytest.mark.parametrize(
-    ("start_datetime", "end_datetime", "expected"),
-    [
-        (
-            datetime.datetime(2026, 3, 29, 1, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.datetime(2026, 3, 29, 7, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.timedelta(hours=5),
-        ),
-        (
-            datetime.datetime(2026, 10, 25, 1, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.datetime(2026, 10, 25, 7, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.timedelta(hours=7),
-        ),
-        (
-            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=0),
-            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=1),
-            datetime.timedelta(hours=1),
-        ),
-        (
-            datetime.datetime(2026, 7, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.datetime(2026, 7, 1, 8, 0, 0, 1, tzinfo=datetime.UTC),
-            datetime.timedelta(hours=-1, microseconds=1),
-        ),
-    ],
-)
-def test_date_utils__datetime_difference(
-    start_datetime: datetime.datetime,
-    end_datetime: datetime.datetime,
-    expected: datetime.timedelta,
-) -> None:
-    difference = datetime_difference(start_datetime=start_datetime, end_datetime=end_datetime)
-
-    assert difference == expected
-
-
-def test_date_utils__datetime_difference__naive_datetime() -> None:
-    aware = datetime.datetime(2026, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE)
-    naive = datetime.datetime(2026, 1, 1, 12)  # noqa: DTZ001
-
-    msg = "Cannot get the elapsed time between naive datetimes."
-    with pytest.raises(NaiveDatetimeError, match=exact(msg)):
-        datetime_difference(start_datetime=aware, end_datetime=naive)
-    with pytest.raises(NaiveDatetimeError, match=exact(msg)):
-        datetime_difference(start_datetime=naive, end_datetime=aware)
-
-
-@pytest.mark.parametrize(
-    ("value", "delta", "expected"),
-    [
-        (
-            datetime.datetime(2026, 3, 28, 22, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.timedelta(hours=8),
-            "2026-03-29T07:00:00+03:00",
-        ),
-        (
-            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=0),
-            datetime.timedelta(hours=1),
-            "2026-10-25T03:30:00+02:00",
-        ),
-        (
-            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=1),
-            datetime.timedelta(0),
-            "2026-10-25T03:30:00+02:00",
-        ),
-        (
-            datetime.datetime(2026, 10, 25, 7, 0, tzinfo=DEFAULT_TIMEZONE),
-            datetime.timedelta(days=-1),
-            "2026-10-24T08:00:00+03:00",
-        ),
-        (
-            datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC),
-            datetime.timedelta(hours=1),
-            "2026-10-25T01:30:00+00:00",
-        ),
-    ],
-)
-def test_date_utils__add_elapsed_time(value: datetime.datetime, delta: datetime.timedelta, expected: str) -> None:
-    result = add_elapsed_time(value, delta=delta)
-
-    assert result.isoformat() == expected
-    assert result.tzinfo is value.tzinfo
-
-
-def test_date_utils__add_elapsed_time__naive_datetime() -> None:
-    msg = "Cannot add elapsed time to a naive datetime."
-    with pytest.raises(NaiveDatetimeError, match=exact(msg)):
-        add_elapsed_time(datetime.datetime(2026, 1, 1, 12), delta=datetime.timedelta(hours=1))  # noqa: DTZ001
 
 
 @freeze_time(datetime.datetime(2026, 3, 29, 0, 30, tzinfo=datetime.UTC))
@@ -656,6 +539,9 @@ def test_date_utils__datetime_range_as_string__ends_on_another_day() -> None:
 
 
 def test_date_utils__datetime_range_as_string__min_and_max() -> None:
-    result = datetime_range_as_string(start_datetime=utc_datetime_min(), end_datetime=utc_datetime_max())
+    start_datetime = datetime.datetime.min.replace(tzinfo=datetime.UTC)
+    end_datetime = datetime.datetime.max.replace(tzinfo=datetime.UTC)
+
+    result = datetime_range_as_string(start_datetime=start_datetime, end_datetime=end_datetime)
 
     assert result == "min-max"
