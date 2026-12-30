@@ -84,8 +84,8 @@ class ReservationAdjustTimeSerializer(NestingModelSerializer[Reservation, Reserv
             self.price_lines = build_price_lines(
                 reservation_unit=reservation_unit,
                 price_option=self.instance.price_option,
-                begin=data["begins_at"],
-                end=data["ends_at"],
+                begin=begins_at,
+                end=ends_at,
             )
         except PriceCalculationError as error:
             msg = "Reservation cannot be rescheduled since it has no price at the new time."

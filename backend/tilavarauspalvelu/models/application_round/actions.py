@@ -186,8 +186,8 @@ class ApplicationRoundActions:
                             pricing_data=pricing_data,
                             reservation_unit=series.reservation_unit,
                             price_option=price_option,
-                            begin=reservation.begins_at,
-                            end=reservation.ends_at,
+                            begin=Instant(reservation.begins_at),
+                            end=Instant(reservation.ends_at),
                         )
                         for line in reservation_price_lines.lines:
                             line.reservation = reservation

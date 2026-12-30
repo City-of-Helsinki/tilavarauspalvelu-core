@@ -1,4 +1,3 @@
-import datetime
 from typing import TYPE_CHECKING, Any
 
 import graphene
@@ -14,6 +13,7 @@ from graphene_django_extensions.errors import (
 from query_optimizer import DjangoListField, optimize_single
 from query_optimizer.compiler import optimize
 from rest_framework.exceptions import ValidationError
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import ReservationCancelReasonChoice, UserPermissionChoice
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -34,7 +34,6 @@ from tilavarauspalvelu.services.pricing.application_round_options import applica
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines
 from tilavarauspalvelu.translation import translated
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import datetime_difference
 
 from .mutations import (
     AllocatedTimeSlotCreateMutation,
@@ -159,6 +158,7 @@ from .types.pricing_group.serializers import PricingGroupPricePreviewSerializer
 from .types.reservation_cancel_reason.types import CancelReasonDict
 
 if TYPE_CHECKING:
+    import datetime
     import uuid
 
     from django.db import models
@@ -383,8 +383,9 @@ class Query(graphene.ObjectType):
         price_option: int | None = None,
     ) -> PriceLines:
         # The price calculation loops once for each day, and this query is public.
-        interval = datetime_difference(start_datetime=begins_at, end_datetime=ends_at)
-        if interval > datetime.timedelta(days=366):
+        begin = Instant(begins_at)
+        end = Instant(ends_at)
+        if end - begin > TimeDelta(hours=366 * 24):
             msg = "Reservation price can be calculated for at most 366 days."
             raise GQLCodeError(msg, code=error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG)
 
@@ -408,8 +409,8 @@ class Query(graphene.ObjectType):
             return build_price_lines(
                 reservation_unit=reservation_unit_instance,
                 price_option=price_option_instance,
-                begin=begins_at,
-                end=ends_at,
+                begin=begin,
+                end=end,
             )
         except PriceCalculationError as error:
             raise GQLCodeError(str(error), code=error_codes.PRICE_CALCULATION_FAILED) from error

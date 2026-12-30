@@ -6,6 +6,7 @@ from unittest import mock
 import pytest
 from auditlog.models import LogEntry
 from auditlog.registry import auditlog
+from whenever import Instant
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
 from tilavarauspalvelu.exceptions import MissingValueError, PriceCalculationError
@@ -100,8 +101,8 @@ def test_build_price_lines__hourly_price() -> None:
     result = build_price_lines(
         reservation_unit=reservation_unit,
         price_option=None,
-        begin=local_datetime(2026, 3, 10, 10),
-        end=local_datetime(2026, 3, 10, 11, 30),
+        begin=Instant(local_datetime(2026, 3, 10, 10)),
+        end=Instant(local_datetime(2026, 3, 10, 11, 30)),
     )
 
     assert len(result.lines) == 1
@@ -155,8 +156,8 @@ def test_build_price_lines__price_change_during_reservation_gives_two_lines() ->
     result = build_price_lines(
         reservation_unit=reservation_unit,
         price_option=None,
-        begin=local_datetime(2026, 2, 28, 22),
-        end=local_datetime(2026, 3, 1, 1),
+        begin=Instant(local_datetime(2026, 2, 28, 22)),
+        end=Instant(local_datetime(2026, 3, 1, 1)),
     )
 
     assert len(result.lines) == 2
@@ -204,8 +205,8 @@ def test_build_price_lines__surcharge_gets_its_own_line_with_its_own_tax_level_a
     result = build_price_lines(
         reservation_unit=reservation_unit,
         price_option=None,
-        begin=local_datetime(2026, 3, 10, 10),
-        end=local_datetime(2026, 3, 10, 12),
+        begin=Instant(local_datetime(2026, 3, 10, 10)),
+        end=Instant(local_datetime(2026, 3, 10, 12)),
     )
 
     assert [line.price_component for line in result.lines] == [base, surcharge]
@@ -238,8 +239,8 @@ def test_build_price_lines__description_from_price_option() -> None:
     result = build_price_lines(
         reservation_unit=reservation_unit,
         price_option=option,
-        begin=local_datetime(2026, 2, 1, 10),
-        end=local_datetime(2026, 2, 1, 11),
+        begin=Instant(local_datetime(2026, 2, 1, 10)),
+        end=Instant(local_datetime(2026, 2, 1, 11)),
     )
 
     assert len(result.lines) == 1
@@ -267,8 +268,8 @@ def test_build_price_lines__material_price_description_from_price_component() ->
     result = build_price_lines(
         reservation_unit=reservation_unit,
         price_option=None,
-        begin=local_datetime(2026, 2, 1, 10),
-        end=local_datetime(2026, 2, 1, 11),
+        begin=Instant(local_datetime(2026, 2, 1, 10)),
+        end=Instant(local_datetime(2026, 2, 1, 11)),
     )
 
     assert len(result.lines) == 1
@@ -290,8 +291,8 @@ def test_build_price_lines__discount_flag_from_price_component() -> None:
     result = build_price_lines(
         reservation_unit=reservation_unit,
         price_option=None,
-        begin=local_datetime(2026, 2, 1, 10),
-        end=local_datetime(2026, 2, 1, 11),
+        begin=Instant(local_datetime(2026, 2, 1, 10)),
+        end=Instant(local_datetime(2026, 2, 1, 11)),
     )
 
     assert len(result.lines) == 1
@@ -306,8 +307,8 @@ def test_build_price_lines__no_pricing_group() -> None:
         build_price_lines(
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 2, 1, 10),
-            end=local_datetime(2026, 2, 1, 11),
+            begin=Instant(local_datetime(2026, 2, 1, 10)),
+            end=Instant(local_datetime(2026, 2, 1, 11)),
         )
 
 
@@ -329,8 +330,8 @@ def test_build_price_lines__tax_level_without_rate_today() -> None:
         build_price_lines(
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 3, 10, 10),
-            end=local_datetime(2026, 3, 10, 11),
+            begin=Instant(local_datetime(2026, 3, 10, 10)),
+            end=Instant(local_datetime(2026, 3, 10, 11)),
         )
 
 
@@ -360,8 +361,8 @@ def test_build_price_lines_with_data__makes_no_queries(django_assert_num_queries
             pricing_data=pricing_data,
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 3, 10, 10),
-            end=local_datetime(2026, 3, 10, 11),
+            begin=Instant(local_datetime(2026, 3, 10, 10)),
+            end=Instant(local_datetime(2026, 3, 10, 11)),
         )
         line = result.lines[0]
         assert line.sales_item == sales_item

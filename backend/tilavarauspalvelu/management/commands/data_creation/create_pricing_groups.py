@@ -5,6 +5,8 @@ from collections import defaultdict
 from decimal import Decimal
 from typing import TYPE_CHECKING, NamedTuple
 
+from whenever import Instant
+
 from tilavarauspalvelu.enums import (
     ApplicationFormType,
     PaymentType,
@@ -241,8 +243,8 @@ def _create_reservation_price_lines() -> None:
             pricing_data=pricing_data,
             reservation_unit=reservation.reservation_unit,
             price_option=price_option,
-            begin=reservation.begins_at,
-            end=reservation.ends_at,
+            begin=Instant(reservation.begins_at),
+            end=Instant(reservation.ends_at),
         )
 
         is_free = reservation.type in ReservationTypeChoice.types_that_staff_can_create

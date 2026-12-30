@@ -148,8 +148,8 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
             self.price_lines = build_price_lines(
                 reservation_unit=reservation_unit,
                 price_option=None,
-                begin=data["begins_at"],
-                end=data["ends_at"],
+                begin=begins_at,
+                end=ends_at,
             )
         except PriceCalculationError as error:
             raise ValidationError(str(error), code=error_codes.PRICE_CALCULATION_FAILED) from error

@@ -116,13 +116,14 @@ def check_application_round_prices(application_round: ApplicationRound) -> list[
                     pricing_data=pricing_data,
                     reservation_unit=reservation_unit,
                     price_option=section.price_option,
-                    begin=period.begin.to_stdlib(),
-                    end=period.end.to_stdlib(),
+                    begin=period.begin,
+                    end=period.end,
                 )
             except PriceCalculationError as error:
+                begin_date = local_date_of(period.begin.to_stdlib())
                 msg = (
                     f"Application section '{section.name}' cannot be priced in reservation unit "
-                    f"'{reservation_unit.name}' on {local_date_of(period.begin.to_stdlib()).isoformat()}: {error}"
+                    f"'{reservation_unit.name}' on {begin_date}: {error}"
                 )
                 errors.append(RoundPriceError(code=error_codes.APPLICATION_ROUND_PRICE_MISSING, message=msg))
                 break
