@@ -103,7 +103,7 @@ export function ReservationStep1({
         <AcceptTerms
           reservationUnit={reservation.reservationUnit}
           acceptedTerms={acceptedTerms}
-          setIsTermsAccepted={handleTermsAcceptedChange}
+          setAcceptedTerms={handleTermsAcceptedChange}
         />
         <ActionContainer>
           <Button

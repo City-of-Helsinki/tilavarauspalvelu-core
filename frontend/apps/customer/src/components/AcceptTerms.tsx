@@ -8,11 +8,11 @@ import type { TermsOfUseTextFieldsFragment, Maybe, TermsOfUseFragment } from "@g
 export function AcceptTerms({
   reservationUnit,
   acceptedTerms,
-  setIsTermsAccepted,
+  setAcceptedTerms,
 }: Readonly<{
   reservationUnit: Pick<TermsOfUseFragment, "cancellationTerms" | "paymentTerms" | "serviceSpecificTerms">;
   acceptedTerms: { space: boolean; service: boolean };
-  setIsTermsAccepted: (key: "space" | "service", value: boolean) => void;
+  setAcceptedTerms: (key: "space" | "service", value: boolean) => void;
 }>): React.ReactElement {
   const { t } = useTranslation();
 
@@ -54,7 +54,7 @@ export function AcceptTerms({
         }
         acceptLabel={paymentTermsAcceptLabel}
         isAccepted={acceptedTerms.service}
-        setAccepted={(val) => setIsTermsAccepted("service", val)}
+        setAccepted={(val) => setAcceptedTerms("service", val)}
       />
       <TermsBox
         id="generic-and-service-specific-terms"
@@ -68,7 +68,7 @@ export function AcceptTerms({
         ]}
         acceptLabel={serviceSpecificAcceptLabel}
         isAccepted={acceptedTerms.space}
-        setAccepted={(val) => setIsTermsAccepted("space", val)}
+        setAccepted={(val) => setAcceptedTerms("space", val)}
       />
     </>
   );

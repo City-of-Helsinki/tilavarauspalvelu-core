@@ -88,7 +88,7 @@ function Page4({
             generalTos={tos}
             serviceTos={application.applicationRound?.termsOfUse}
             acceptedTerms={acceptedTerms}
-            setIsTermsAccepted={handleTermsAcceptedChange}
+            setAcceptedTerms={handleTermsAcceptedChange}
           />
         </ViewApplication>
         {!validationResult.valid && (
