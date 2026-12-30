@@ -256,6 +256,11 @@ class ReservableTimeSpanFirstReservableTimeHelper:
             naive_arithmetic_ok=True,
         )
         next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
+        # "compatible" uses the first repeated autumn hour. It is too early if the time span starts in the second one.
+        if next_start < local_start:
+            next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="later")
+
         time_span.start_datetime = next_start.to_instant()
 
     def _can_reservation_fit_inside_time_span(self, time_span: TimeSpanElement) -> bool:

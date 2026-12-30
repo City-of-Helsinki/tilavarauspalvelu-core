@@ -3149,6 +3149,32 @@ def test__reservation_unit__first_reservable_time__start_interval_over_daylight_
     assert frt(response) == expected
 
 
+# The hour from 03:00 to 04:00 occurs twice on 2026-10-25. The reservation ends at 03:10 in the second one.
+@freeze_time(local_datetime(2026, 10, 1, 12))
+def test__reservation_unit__first_reservable_time__next_start_interval_in_the_second_repeated_autumn_hour(
+    graphql: GraphQLClient,
+    reservation_unit: ReservationUnit,
+) -> None:
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=local_datetime(2026, 10, 25, 0),
+        end_datetime=local_datetime(2026, 10, 25, 12),
+    )
+    ReservationFactory.create_for_reservation_unit(
+        reservation_unit=reservation_unit,
+        begins_at=local_datetime(2026, 10, 25, 0),
+        ends_at=datetime.datetime(2026, 10, 25, 1, 10, tzinfo=datetime.UTC),
+    )
+
+    ReservationUnitHierarchy.refresh()
+    AffectingTimeSpan.refresh()
+
+    response = graphql(reservation_units_reservable_query())
+
+    assert response.has_errors is False, response
+    assert frt(response) == "2026-10-25T03:15:00+02:00"
+
+
 # ── Pagination and cache ──
 
 
