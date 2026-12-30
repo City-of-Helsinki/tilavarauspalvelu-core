@@ -77,7 +77,7 @@ class ReservationAdjustTimeSerializer(NestingModelSerializer[Reservation, Reserv
         )
         reservation_unit.validators.validate_reservation_begin_time(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(
-            begins_at=data["begins_at"], ends_at=data["ends_at"], ignore_ids=[self.instance.pk]
+            begins_at=begins_at, ends_at=ends_at, ignore_ids=[self.instance.pk]
         )
 
         try:
@@ -98,11 +98,9 @@ class ReservationAdjustTimeSerializer(NestingModelSerializer[Reservation, Reserv
         if self.instance.requires_handling:
             data["state"] = ReservationStateChoice.REQUIRES_HANDLING
 
-        data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
-        data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
-        data["access_type"] = reservation_unit.actions.get_access_type_at(
-            data["begins_at"], default=AccessType.UNRESTRICTED
-        )
+        data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at).to_stdlib()
+        data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at).to_stdlib()
+        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
 
         return data
 

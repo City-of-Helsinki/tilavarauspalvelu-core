@@ -4,6 +4,7 @@ from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -11,7 +12,6 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import DEFAULT_TIMEZONE
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -49,8 +49,8 @@ class ReservationRequiresHandlingSerializer(NestingModelSerializer[Reservation])
         ]
 
     def validate(self, data: ReservationHandlingData) -> ReservationHandlingData:
-        begin = self.instance.begins_at.astimezone(DEFAULT_TIMEZONE)
-        end = self.instance.ends_at.astimezone(DEFAULT_TIMEZONE)
+        begin = Instant(self.instance.begins_at)
+        end = Instant(self.instance.ends_at)
 
         if self.instance.state == ReservationStateChoice.DENIED:
             reservation_unit = self.instance.reservation_unit

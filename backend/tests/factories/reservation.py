@@ -6,6 +6,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Self
 
 from factory import LazyAttribute, LazyFunction, fuzzy
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -106,8 +107,10 @@ class ReservationFactory(GenericDjangoModelFactory[Reservation]):
 
         # Whole-day buffers depend on the reservation times, like when a reservation is created through the API.
         if reservation_unit.reservation_block_whole_day and "begins_at" in kwargs and "ends_at" in kwargs:
-            buffer_time_before = reservation_unit.actions.get_actual_before_buffer(kwargs["begins_at"])
-            buffer_time_after = reservation_unit.actions.get_actual_after_buffer(kwargs["ends_at"])
+            buffer_time_before = reservation_unit.actions.get_actual_before_buffer(
+                Instant(kwargs["begins_at"])
+            ).to_stdlib()
+            buffer_time_after = reservation_unit.actions.get_actual_after_buffer(Instant(kwargs["ends_at"])).to_stdlib()
 
         return cls.create(
             buffer_time_before=buffer_time_before,
@@ -372,8 +375,12 @@ class ReservationBuilder(ModelFactoryBuilder[Reservation]):
 
         if self.kwargs.get("begins_at") and self.kwargs.get("ends_at"):
             self.set(
-                buffer_time_before=reservation_unit.actions.get_actual_before_buffer(self.kwargs["begins_at"]),
-                buffer_time_after=reservation_unit.actions.get_actual_after_buffer(self.kwargs["ends_at"]),
+                buffer_time_before=reservation_unit.actions.get_actual_before_buffer(
+                    Instant(self.kwargs["begins_at"])
+                ).to_stdlib(),
+                buffer_time_after=reservation_unit.actions.get_actual_after_buffer(
+                    Instant(self.kwargs["ends_at"])
+                ).to_stdlib(),
             )
 
         return self
@@ -461,8 +468,8 @@ class ReservationBuilder(ModelFactoryBuilder[Reservation]):
         self.set(
             begins_at=begins_at,
             ends_at=ends_at,
-            buffer_time_before=reservation_unit.actions.get_actual_before_buffer(begins_at),
-            buffer_time_after=reservation_unit.actions.get_actual_after_buffer(ends_at),
+            buffer_time_before=reservation_unit.actions.get_actual_before_buffer(Instant(begins_at)).to_stdlib(),
+            buffer_time_after=reservation_unit.actions.get_actual_after_buffer(Instant(ends_at)).to_stdlib(),
         )
 
         return self

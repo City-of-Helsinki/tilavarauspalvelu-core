@@ -7,6 +7,7 @@ from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import IntegrityError, models, transaction
 from django.db.models.functions import Coalesce
 from lookup_property import L
+from whenever import TimeDelta
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -23,12 +24,14 @@ from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
 from tilavarauspalvelu.models.application.queryset import add_units_for_joined_applications
 from tilavarauspalvelu.models.reservation_statistic.queryset import statistics_retention_cutoff
 from tilavarauspalvelu.tasks import delete_pindora_reservation_task
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime, utc_datetime
+from utils.date_utils import local_datetime, utc_datetime
 from utils.db import Now
 from utils.mixins import SerializableModelManagerMixin
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from whenever import Instant
 
     from tilavarauspalvelu.models import ApplicationRound, ApplicationSection
     from tilavarauspalvelu.typing import AnyUser
@@ -131,8 +134,8 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
         self,
         *,
         reservation_unit: ReservationUnit,
-        begin: datetime.datetime,
-        end: datetime.datetime,
+        begin: Instant,
+        end: Instant,
         buffer_time_before: datetime.timedelta | None = None,
         buffer_time_after: datetime.timedelta | None = None,
     ) -> Self:
@@ -142,12 +145,17 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
         """
         # Whole-day buffers depend on the local time of day.
         if buffer_time_before is None:
-            buffer_time_before = reservation_unit.actions.get_actual_before_buffer(begin.astimezone(DEFAULT_TIMEZONE))
-        if buffer_time_after is None:
-            buffer_time_after = reservation_unit.actions.get_actual_after_buffer(end.astimezone(DEFAULT_TIMEZONE))
+            actual_buffer_before = reservation_unit.actions.get_actual_before_buffer(begin)
+        else:
+            actual_buffer_before = TimeDelta(buffer_time_before)
 
-        begin = begin.astimezone(datetime.UTC)
-        end = end.astimezone(datetime.UTC)
+        if buffer_time_after is None:
+            actual_buffer_after = reservation_unit.actions.get_actual_after_buffer(end)
+        else:
+            actual_buffer_after = TimeDelta(buffer_time_after)
+
+        begin_with_buffer = begin - actual_buffer_before
+        end_with_buffer = end + actual_buffer_after
 
         qs = (
             self
@@ -164,15 +172,18 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
                 # Don't account for buffers on blocked reservations
                 models.When(
                     type=ReservationTypeChoice.BLOCKED,
-                    then=models.Q(ends_at__gt=begin, begins_at__lt=end),
+                    then=models.Q(ends_at__gt=begin.to_stdlib(), begins_at__lt=end.to_stdlib()),
                 ),
                 default=(
                     # Existing reservations (with buffers) overlap the given period (without buffers)
-                    (models.Q(buffered_ends_at__gt=begin) & models.Q(buffered_begins_at__lt=end))
+                    (
+                        models.Q(buffered_ends_at__gt=begin.to_stdlib())
+                        & models.Q(buffered_begins_at__lt=end.to_stdlib())
+                    )
                     # The given period (with buffers) overlap the existing reservations (without buffers)
                     | (
-                        models.Q(ends_at__gt=begin - buffer_time_before)
-                        & models.Q(begins_at__lt=end + buffer_time_after)
+                        models.Q(ends_at__gt=begin_with_buffer.to_stdlib())
+                        & models.Q(begins_at__lt=end_with_buffer.to_stdlib())
                     )
                 ),
                 output_field=models.BooleanField(),

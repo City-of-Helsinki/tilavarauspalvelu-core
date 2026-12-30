@@ -121,8 +121,8 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         reservation_unit: ReservationUnit = data["reservation_unit"]
 
         if reservation_unit.reservation_block_whole_day:
-            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
-            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
+            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at).to_stdlib()
+            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at).to_stdlib()
 
         reservation_type = data["type"]
         reservation_unit.validators.validate_can_create_reservation_type(reservation_type=reservation_type)
@@ -138,8 +138,8 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         reservation_unit.validators.validate_begin_before_end(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_reservation_begin_time_staff(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(
-            begins_at=data["begins_at"],
-            ends_at=data["ends_at"],
+            begins_at=begins_at,
+            ends_at=ends_at,
             new_buffer_time_before=buffer_time_before,
             new_buffer_time_after=buffer_time_after,
         )
@@ -166,9 +166,7 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         data["state"] = ReservationStateChoice.CONFIRMED
         data["user"] = user
         data["reservee_used_ad_login"] = False if id_token is None else id_token.is_ad_login
-        data["access_type"] = reservation_unit.actions.get_access_type_at(
-            data["begins_at"], default=AccessType.UNRESTRICTED
-        )
+        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
 
         return data
 

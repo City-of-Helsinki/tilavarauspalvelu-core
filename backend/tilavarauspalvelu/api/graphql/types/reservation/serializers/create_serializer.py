@@ -73,9 +73,7 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
             begin=local_date_of(data["begins_at"]), end=local_date_of(data["ends_at"])
         )
         reservation_unit.validators.validate_reservation_begin_time(begin=begins_at)
-        reservation_unit.validators.validate_no_overlapping_reservations(
-            begins_at=data["begins_at"], ends_at=data["ends_at"]
-        )
+        reservation_unit.validators.validate_no_overlapping_reservations(begins_at=begins_at, ends_at=ends_at)
 
         try:
             self.price_lines = build_price_lines(
@@ -93,13 +91,11 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
             if reservation_unit.payment_type != PaymentType.ON_SITE:
                 reservation_unit.validators.validate_has_payment_products(price_lines=self.price_lines.lines)
 
-        data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
-        data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
+        data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at).to_stdlib()
+        data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at).to_stdlib()
         data["user"] = user
         data["reservee_used_ad_login"] = getattr(user.id_token, "is_ad_login", False)
-        data["access_type"] = reservation_unit.actions.get_access_type_at(
-            data["begins_at"], default=AccessType.UNRESTRICTED
-        )
+        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
 
         if settings.PREFILL_RESERVATION_WITH_PROFILE_DATA:
             self.prefill_reservation_from_profile(data)

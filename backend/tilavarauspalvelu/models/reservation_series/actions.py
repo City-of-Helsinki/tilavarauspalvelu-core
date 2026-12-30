@@ -3,7 +3,7 @@ import datetime
 from typing import TYPE_CHECKING, Literal
 
 from lookup_property import L
-from whenever import Instant, TimeDelta
+from whenever import Instant
 
 from tilavarauspalvelu.dataclasses import ReservationSeriesCalculationResults
 from tilavarauspalvelu.enums import AccessType, RejectionReadinessChoice, Weekday
@@ -75,8 +75,8 @@ class ReservationSeriesActions:
 
         reservations = Reservation.objects.all().overlapping_reservations(
             reservation_unit=reservation_unit,
-            begin=begin_datetime,
-            end=end_datetime,
+            begin=Instant(begin_datetime),
+            end=Instant(end_datetime),
             buffer_time_before=buffer_time_before,
             buffer_time_after=buffer_time_after,
         )
@@ -121,17 +121,20 @@ class ReservationSeriesActions:
                 if local_date_of(period.begin) in skip_dates:
                     continue
 
+                begins_at = Instant(period.begin)
+                ends_at = Instant(period.end)
+
                 reservation_timespan = TimeSpanElement(
-                    start_datetime=Instant(period.begin),
-                    end_datetime=Instant(period.end),
+                    start_datetime=begins_at,
+                    end_datetime=ends_at,
                     is_reservable=True,
                     buffer_time_before=(
-                        TimeDelta(reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before))
+                        reservation_unit.actions.get_actual_before_buffer(begins_at, buffer_time_before)
                         if check_buffers
                         else None
                     ),
                     buffer_time_after=(
-                        TimeDelta(reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after))
+                        reservation_unit.actions.get_actual_after_buffer(ends_at, buffer_time_after)
                         if check_buffers
                         else None
                     ),
@@ -222,12 +225,12 @@ class ReservationSeriesActions:
         for period in periods:
             # Whole-day buffers depend on the date, since a daylight saving time change makes a day shorter or longer.
             if reservation_unit.reservation_block_whole_day:
-                reservation_details["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(
-                    period["begin"]
-                )
-                reservation_details["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(
-                    period["end"]
-                )
+                begin = Instant(period["begin"])
+                end = Instant(period["end"])
+                buffer_time_before = reservation_unit.actions.get_actual_before_buffer(begin)
+                buffer_time_after = reservation_unit.actions.get_actual_after_buffer(end)
+                reservation_details["buffer_time_before"] = buffer_time_before.to_stdlib()
+                reservation_details["buffer_time_after"] = buffer_time_after.to_stdlib()
 
             access_type = access_type_map.get(local_date_of(period["begin"]), AccessType.UNRESTRICTED)
 

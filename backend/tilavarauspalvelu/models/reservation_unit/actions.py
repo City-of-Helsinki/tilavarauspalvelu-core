@@ -26,9 +26,7 @@ from tilavarauspalvelu.tasks import (
     notify_reservation_on_access_type_change_task,
 )
 from utils.date_utils import (
-    DEFAULT_TIMEZONE,
     DEFAULT_TIMEZONE_ID,
-    datetime_difference,
     local_date,
     local_date_of,
     local_datetime,
@@ -157,9 +155,9 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
 
     def get_actual_before_buffer(
         self,
-        reservation_begin: datetime.datetime,
+        reservation_begin: Instant,
         override: datetime.timedelta | None = None,
-    ) -> datetime.timedelta:
+    ) -> TimeDelta:
         """
         Helper for finding actual buffer time before for a reservation unit to be used for its reservation.
 
@@ -170,18 +168,18 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         but the override can not be used for reservation units that block the whole day.
         """
         if self.reservation_unit.reservation_block_whole_day:
-            start_of_day = local_start_of_day(reservation_begin)
-            return datetime_difference(start_datetime=start_of_day, end_datetime=reservation_begin)
+            start_of_day = reservation_begin.to_tz(DEFAULT_TIMEZONE_ID).start_of("day")
+            return reservation_begin - start_of_day
 
         if override is not None:
-            return override
-        return self.reservation_unit.buffer_time_before
+            return TimeDelta(override)
+        return TimeDelta(self.reservation_unit.buffer_time_before)
 
     def get_actual_after_buffer(
         self,
-        reservation_end: datetime.datetime,
+        reservation_end: Instant,
         override: datetime.timedelta | None = None,
-    ) -> datetime.timedelta:
+    ) -> TimeDelta:
         """
         Helper for finding actual buffer time after for a reservation unit to be used for its reservation.
 
@@ -193,24 +191,22 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         but the override can not be used for reservation units that block the whole day.
         """
         if self.reservation_unit.reservation_block_whole_day:
-            start_of_day = local_start_of_day(reservation_end)
-            local_reservation_end = reservation_end.astimezone(DEFAULT_TIMEZONE)
-            if local_reservation_end == start_of_day:
-                return datetime.timedelta()
+            start_of_day = reservation_end.to_tz(DEFAULT_TIMEZONE_ID).start_of("day")
+            if reservation_end == start_of_day.to_instant():
+                return TimeDelta.ZERO
 
-            next_date = local_date_of(start_of_day) + datetime.timedelta(days=1)
-            start_of_next_day = local_start_of_day(next_date)
-            return datetime_difference(start_datetime=reservation_end, end_datetime=start_of_next_day)
+            start_of_next_day = start_of_day.add(days=1, disambiguation="compatible")
+            return start_of_next_day - reservation_end
 
         if override is not None:
-            return override
-        return self.reservation_unit.buffer_time_after
+            return TimeDelta(override)
+        return TimeDelta(self.reservation_unit.buffer_time_after)
 
     def has_overlapping_reservations(
         self,
         *,
-        start_datetime: datetime.datetime,
-        end_datetime: datetime.datetime,
+        start_datetime: Instant,
+        end_datetime: Instant,
         buffer_time_before: datetime.timedelta | None = None,
         buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
@@ -362,13 +358,13 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         return None
 
     @overload
-    def get_access_type_at(self, moment: datetime.datetime, *, default: AccessType) -> AccessType: ...
+    def get_access_type_at(self, moment: Instant, *, default: AccessType) -> AccessType: ...
 
     @overload
-    def get_access_type_at(self, moment: datetime.datetime, *, default: None = None) -> AccessType | None: ...
+    def get_access_type_at(self, moment: Instant, *, default: None = None) -> AccessType | None: ...
 
-    def get_access_type_at(self, moment: datetime.datetime, *, default: AccessType | None = None) -> AccessType | None:
-        on_date = local_date_of(moment)
+    def get_access_type_at(self, moment: Instant, *, default: AccessType | None = None) -> AccessType | None:
+        on_date = local_date_of(moment.to_stdlib())
         qs = self.reservation_unit.access_types.active(on_date=on_date)
         return qs.values_list("access_type", flat=True).first() or default
 

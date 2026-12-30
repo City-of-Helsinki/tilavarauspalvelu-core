@@ -5,6 +5,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from django.db import models
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     MunicipalityChoice,
@@ -876,8 +877,8 @@ def _create_reservations_for_series(
         )
 
         for period in periods:
-            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(period.begin)
-            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(period.end)
+            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(Instant(period.begin))
+            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(Instant(period.end))
 
             reservation = (
                 ReservationBuilder()
@@ -890,8 +891,8 @@ def _create_reservations_for_series(
                     #
                     begins_at=period.begin,
                     ends_at=period.end,
-                    buffer_time_before=buffer_time_before,
-                    buffer_time_after=buffer_time_after,
+                    buffer_time_before=buffer_time_before.to_stdlib(),
+                    buffer_time_after=buffer_time_after.to_stdlib(),
                     #
                     type=ReservationTypeChoice.BEHALF,
                     state=ReservationStateChoice.CONFIRMED,

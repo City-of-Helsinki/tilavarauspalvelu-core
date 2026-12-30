@@ -57,8 +57,8 @@ class ReservationSeriesAddReservationSerializer(NestingModelSerializer[Reservati
         ends_at = Instant(data["ends_at"])
 
         if reservation_unit.reservation_block_whole_day:
-            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
-            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
+            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at).to_stdlib()
+            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at).to_stdlib()
 
         # Buffers should not be used for blocking reservations
         elif reservation_type == ReservationTypeChoice.BLOCKED:
@@ -71,15 +71,13 @@ class ReservationSeriesAddReservationSerializer(NestingModelSerializer[Reservati
         reservation_unit.validators.validate_begin_before_end(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_reservation_begin_time_staff(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(
-            begins_at=data["begins_at"],
-            ends_at=data["ends_at"],
+            begins_at=begins_at,
+            ends_at=ends_at,
             new_buffer_time_before=buffer_time_before,
             new_buffer_time_after=buffer_time_after,
         )
 
-        data["access_type"] = reservation_unit.actions.get_access_type_at(
-            data["begins_at"], default=AccessType.UNRESTRICTED
-        )
+        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
 
         return data
 

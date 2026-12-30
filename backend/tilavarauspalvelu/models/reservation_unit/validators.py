@@ -150,8 +150,8 @@ class ReservationUnitValidator:
     def validate_no_overlapping_reservations(
         self,
         *,
-        begins_at: datetime.datetime,
-        ends_at: datetime.datetime,
+        begins_at: Instant,
+        ends_at: Instant,
         new_buffer_time_before: datetime.timedelta | None = None,
         new_buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
