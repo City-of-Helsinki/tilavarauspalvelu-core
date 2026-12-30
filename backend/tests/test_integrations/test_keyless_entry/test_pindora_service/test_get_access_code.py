@@ -213,6 +213,53 @@ def test_get_access_code__reservation__in_series__pick_correct_reservation() -> 
     )
 
 
+def test_get_access_code__reservation__in_series__pick_correct_reservation_in_repeated_autumn_hour() -> None:
+    series = ReservationSeriesFactory.create()
+    reservation_1 = ReservationFactory.create(
+        reservation_series=series,
+        begins_at=datetime.datetime(2026, 10, 25, 0, 0, tzinfo=datetime.UTC),
+        ends_at=datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+    reservation_2 = ReservationFactory.create(
+        reservation_series=series,
+        begins_at=datetime.datetime(2026, 10, 25, 1, 0, tzinfo=datetime.UTC),
+        ends_at=datetime.datetime(2026, 10, 25, 1, 30, tzinfo=datetime.UTC),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+
+    data = default_reservation_series_response(
+        reservation_unit_id=str(series.reservation_unit.ext_uuid),
+        reservation_unit_code_validity=[
+            {
+                "begin": "2026-10-25T03:00:00+03:00",
+                "end": "2026-10-25T03:30:00+03:00",
+                "access_code_valid_minutes_before": 0,
+                "access_code_valid_minutes_after": 0,
+            },
+            {
+                "begin": "2026-10-25T03:00:00+02:00",
+                "end": "2026-10-25T03:30:00+02:00",
+                "access_code_valid_minutes_before": 0,
+                "access_code_valid_minutes_after": 0,
+            },
+        ],
+    )
+
+    with patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)):
+        response_1 = PindoraService.get_access_code(obj=reservation_1)
+        response_2 = PindoraService.get_access_code(obj=reservation_2)
+
+    assert response_1.access_code_begins_at.isoformat() == "2026-10-25T03:00:00+03:00"
+    assert response_1.access_code_ends_at.isoformat() == "2026-10-25T03:30:00+03:00"
+    assert response_2.access_code_begins_at.isoformat() == "2026-10-25T03:00:00+02:00"
+    assert response_2.access_code_ends_at.isoformat() == "2026-10-25T03:30:00+02:00"
+
+
 def test_get_access_code__reservation__in_series__not_valid_for_reservation() -> None:
     series = ReservationSeriesFactory.create()
     reservation = ReservationFactory.create(

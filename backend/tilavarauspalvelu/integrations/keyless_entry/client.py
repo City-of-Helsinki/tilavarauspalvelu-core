@@ -15,6 +15,7 @@ from rest_framework.status import (
     HTTP_404_NOT_FOUND,
     HTTP_409_CONFLICT,
 )
+from whenever import Instant
 
 from utils.date_utils import local_datetime, local_from_iso_format, local_iso_format
 from utils.external_service.base_external_service_client import BaseExternalServiceClient
@@ -429,8 +430,8 @@ class PindoraReservationClient(BasePindoraClient):
             access_code_valid_minutes_after=0,
             access_code_generated_at=local_datetime(),
             access_code_is_active=data.get("is_active", False),
-            begin=local_from_iso_format(data["begin"]),
-            end=local_from_iso_format(data["end"]),
+            begin=Instant(local_from_iso_format(data["begin"])),
+            end=Instant(local_from_iso_format(data["end"])),
         )
 
         cls._cache_reservation_response(data=response, ext_uuid=reservation_uuid)
@@ -446,8 +447,8 @@ class PindoraReservationClient(BasePindoraClient):
         if existing is None:
             raise PindoraNotFoundError(entity="Reservation", uuid=reservation_uuid)
 
-        existing["begin"] = local_from_iso_format(data["begin"])
-        existing["end"] = local_from_iso_format(data["end"])
+        existing["begin"] = Instant(local_from_iso_format(data["begin"]))
+        existing["end"] = Instant(local_from_iso_format(data["end"]))
         if "is_active" in data:
             existing["access_code_is_active"] = data["is_active"]
 
@@ -533,8 +534,8 @@ class PindoraReservationClient(BasePindoraClient):
                 access_code_valid_minutes_after=int(data["access_code_valid_minutes_after"]),
                 access_code_generated_at=local_from_iso_format(data["access_code_generated_at"]),
                 access_code_is_active=bool(data["access_code_is_active"]),
-                begin=local_from_iso_format(data["begin"]),
-                end=local_from_iso_format(data["end"]),
+                begin=Instant(local_from_iso_format(data["begin"])),
+                end=Instant(local_from_iso_format(data["end"])),
             )
 
         except KeyError as error:
@@ -792,8 +793,8 @@ class PindoraSeasonalBookingClient(BasePindoraClient):
                     reservation_unit_id=uuid.UUID(reservation["reservation_unit_id"]),
                     access_code_valid_minutes_before=0,
                     access_code_valid_minutes_after=0,
-                    begin=local_from_iso_format(reservation["begin"]),
-                    end=local_from_iso_format(reservation["end"]),
+                    begin=Instant(local_from_iso_format(reservation["begin"])),
+                    end=Instant(local_from_iso_format(reservation["end"])),
                 )
                 for reservation in data["series"]
             ],
@@ -817,8 +818,8 @@ class PindoraSeasonalBookingClient(BasePindoraClient):
                 reservation_unit_id=uuid.UUID(validity["reservation_unit_id"]),
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_from_iso_format(validity["begin"]),
-                end=local_from_iso_format(validity["end"]),
+                begin=Instant(local_from_iso_format(validity["begin"])),
+                end=Instant(local_from_iso_format(validity["end"])),
             )
             for validity in reschedule_data["series"]
         ]
@@ -907,8 +908,8 @@ class PindoraSeasonalBookingClient(BasePindoraClient):
                         reservation_unit_id=uuid.UUID(validity["reservation_unit_id"]),
                         access_code_valid_minutes_before=int(validity["access_code_valid_minutes_before"]),
                         access_code_valid_minutes_after=int(validity["access_code_valid_minutes_after"]),
-                        begin=local_from_iso_format(validity["begin"]),
-                        end=local_from_iso_format(validity["end"]),
+                        begin=Instant(local_from_iso_format(validity["begin"])),
+                        end=Instant(local_from_iso_format(validity["end"])),
                     )
                     for validity in data["reservation_unit_code_validity"]
                 ],
@@ -1161,8 +1162,8 @@ class PindoraReservationSeriesClient(BasePindoraClient):
                 PindoraReservationSeriesAccessCodeValidity(
                     access_code_valid_minutes_before=0,
                     access_code_valid_minutes_after=0,
-                    begin=local_from_iso_format(reservation["begin"]),
-                    end=local_from_iso_format(reservation["end"]),
+                    begin=Instant(local_from_iso_format(reservation["begin"])),
+                    end=Instant(local_from_iso_format(reservation["end"])),
                 )
                 for reservation in data["series"]
             ],
@@ -1185,8 +1186,8 @@ class PindoraReservationSeriesClient(BasePindoraClient):
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_from_iso_format(validity["begin"]),
-                end=local_from_iso_format(validity["end"]),
+                begin=Instant(local_from_iso_format(validity["begin"])),
+                end=Instant(local_from_iso_format(validity["end"])),
             )
             for validity in data["series"]
         ]
@@ -1275,8 +1276,8 @@ class PindoraReservationSeriesClient(BasePindoraClient):
                     PindoraReservationSeriesAccessCodeValidity(
                         access_code_valid_minutes_before=int(validity["access_code_valid_minutes_before"]),
                         access_code_valid_minutes_after=int(validity["access_code_valid_minutes_after"]),
-                        begin=local_from_iso_format(validity["begin"]),
-                        end=local_from_iso_format(validity["end"]),
+                        begin=Instant(local_from_iso_format(validity["begin"])),
+                        end=Instant(local_from_iso_format(validity["end"])),
                     )
                     for validity in data["reservation_unit_code_validity"]
                 ],

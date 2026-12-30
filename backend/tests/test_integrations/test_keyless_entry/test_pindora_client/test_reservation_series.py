@@ -13,6 +13,7 @@ from rest_framework.status import (
     HTTP_418_IM_A_TEAPOT,
     HTTP_500_INTERNAL_SERVER_ERROR,
 )
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
@@ -65,8 +66,8 @@ def test_pindora_client__get_reservation_series(settings: Settings) -> None:
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 14),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 14)),
             ),
         ],
     )
@@ -648,8 +649,8 @@ def test_pindora_client__get_reservation_series__pindora_mock(settings: Settings
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -720,8 +721,8 @@ def test_pindora_client__create_reservation_series__pindora_mock(settings: Setti
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -759,8 +760,8 @@ def test_pindora_client__create_reservation_series__pindora_mock__already_exists
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -810,8 +811,8 @@ def test_pindora_client__reschedule_reservation_series__pindora_mock(settings: S
         PindoraReservationSeriesAccessCodeValidity(
             access_code_valid_minutes_before=0,
             access_code_valid_minutes_after=0,
-            begin=local_datetime(2024, 1, 1, 12),
-            end=local_datetime(2024, 1, 1, 13),
+            begin=Instant(local_datetime(2024, 1, 1, 12)),
+            end=Instant(local_datetime(2024, 1, 1, 13)),
         )
     ]
 
@@ -873,8 +874,8 @@ def test_pindora_client__change_reservation_series_access_code__pindora_mock(set
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -951,8 +952,8 @@ def test_pindora_client__activate_reservation_series_access_code__pindora_mock(s
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -1023,8 +1024,8 @@ def test_pindora_client__deactivate_reservation_series_access_code__pindora_mock
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -1095,8 +1096,8 @@ def test_pindora_client__delete_reservation_series__pindora_mock(settings: Setti
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )

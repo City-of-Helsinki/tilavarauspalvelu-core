@@ -4,6 +4,8 @@ if TYPE_CHECKING:
     import datetime
     import uuid
 
+    from whenever import Instant
+
 __all__ = [
     "PindoraAccessCodeModifyResponse",
     "PindoraAccessCodePeriod",
@@ -51,15 +53,15 @@ class PindoraReservationResponse(TypedDict):
     access_code_valid_minutes_after: int
     access_code_generated_at: datetime.datetime
     access_code_is_active: bool
-    begin: datetime.datetime
-    end: datetime.datetime
+    begin: Instant
+    end: Instant
 
 
 class PindoraAccessCodeValidity(TypedDict):
     access_code_valid_minutes_before: int
     access_code_valid_minutes_after: int
-    begin: datetime.datetime
-    end: datetime.datetime
+    begin: Instant
+    end: Instant
 
 
 class PindoraAccessCodePeriod(TypedDict):

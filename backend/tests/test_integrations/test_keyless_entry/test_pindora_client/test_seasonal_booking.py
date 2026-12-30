@@ -13,6 +13,7 @@ from rest_framework.status import (
     HTTP_418_IM_A_TEAPOT,
     HTTP_500_INTERNAL_SERVER_ERROR,
 )
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
@@ -71,8 +72,8 @@ def test_pindora_client__get_seasonal_booking(settings: Settings) -> None:
                 reservation_unit_id=uuid.UUID(data["reservation_unit_code_validity"][0]["reservation_unit_id"]),
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 14),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 14)),
             ),
         ],
     )
@@ -695,8 +696,8 @@ def test_pindora_client__get_seasonal_booking__pindora_mock(settings: Settings) 
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -768,8 +769,8 @@ def test_pindora_client__create_seasonal_booking__pindora_mock(settings: Setting
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -808,8 +809,8 @@ def test_pindora_client__create_seasonal_booking__pindora_mock__already_exists(s
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -854,8 +855,8 @@ def test_pindora_client__reschedule_seasonal_booking__pindora_mock(settings: Set
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 10),
-                end=local_datetime(2024, 1, 1, 11),
+                begin=Instant(local_datetime(2024, 1, 1, 10)),
+                end=Instant(local_datetime(2024, 1, 1, 11)),
             )
         ],
     )
@@ -877,8 +878,8 @@ def test_pindora_client__reschedule_seasonal_booking__pindora_mock(settings: Set
             reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
             access_code_valid_minutes_before=0,
             access_code_valid_minutes_after=0,
-            begin=local_datetime(2024, 1, 1, 12),
-            end=local_datetime(2024, 1, 1, 13),
+            begin=Instant(local_datetime(2024, 1, 1, 12)),
+            end=Instant(local_datetime(2024, 1, 1, 13)),
         )
     ]
 
@@ -941,8 +942,8 @@ def test_pindora_client__change_seasonal_booking_access_code__pindora_mock(setti
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -1020,8 +1021,8 @@ def test_pindora_client__activate_seasonal_booking_access_code__pindora_mock(set
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -1093,8 +1094,8 @@ def test_pindora_client__deactivate_seasonal_booking_access_code__pindora_mock(s
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )
@@ -1166,8 +1167,8 @@ def test_pindora_client__delete_seasonal_booking__pindora_mock(settings: Setting
                 reservation_unit_id=reservation.reservation_series.reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=0,
                 access_code_valid_minutes_after=0,
-                begin=local_datetime(2024, 1, 1, 12),
-                end=local_datetime(2024, 1, 1, 13),
+                begin=Instant(local_datetime(2024, 1, 1, 12)),
+                end=Instant(local_datetime(2024, 1, 1, 13)),
             )
         ],
     )

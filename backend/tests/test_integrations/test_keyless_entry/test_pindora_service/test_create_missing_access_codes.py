@@ -2,6 +2,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 import pytest
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -164,8 +165,8 @@ def test_create_missing_access_codes__reservation__already_generated() -> None:
         "access_code_valid_minutes_after": 0,
         "access_code_generated_at": local_datetime(2023, 12, 31),
         "access_code_is_active": True,
-        "begin": local_datetime(2024, 1, 1, 12),
-        "end": local_datetime(2024, 1, 1, 13),
+        "begin": Instant(local_datetime(2024, 1, 1, 12)),
+        "end": Instant(local_datetime(2024, 1, 1, 13)),
     },
 )
 @patch_method(EmailService.send_reservation_access_type_changed_email)
