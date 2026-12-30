@@ -202,6 +202,9 @@ Change the status in the Jira UI instead.
 | `--assignee <user>`         | no     | Assign the new issue. See below for the values.             |
 | `--dry-run`                 | no     | Print the write requests. Change nothing in Jira.           |
 
+The user can name an epic by its role. "Technical improvements epic" is TILA-4513. "Bug fix epic" is TILA-4272 ("Bugifiksejä").
+Put an issue under one of these epics only when the user says so.
+
 The script always creates the issue in TILA. It checks the type against the types of TILA. An error lists the allowed types.
 `--assignee` takes the same values as in `jira-update`, but not `none`. Leave it out for an issue without an assignee.
 It creates the issue first, then the links, then the assignee. In a dry run, `NEW-ISSUE` stands for the new key.

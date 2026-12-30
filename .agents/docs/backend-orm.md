@@ -130,6 +130,10 @@ The API uses `graphene-django-query-optimizer`. It builds one queryset from the 
 
 ## Migrations
 
+Keep the number of migrations low. If the current branch made the migration that created the model or field,
+and `origin/main` does not have it yet, edit that migration. Do not add a new one.
+Check with `git log origin/main..HEAD -- <migrations directory>` before you run `makemigrations`.
+
 Fit a data migration to the production data size. See the scale in `AGENTS.md`.
 If you do not know the size of a table, ask the user.
 

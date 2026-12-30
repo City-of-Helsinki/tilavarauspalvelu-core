@@ -56,3 +56,9 @@ that a new maintainer can read. When a pattern exists to survive a scale this se
 - [`Frontend architecture`](.agents/docs/frontend-architecture.md). Read if you need to understand the code under `frontend/`.
 - [`Frontend code style`](.agents/docs/frontend-code-style.md). Read before writing or editing code under `frontend/`.
 - [`Frontend testing`](.agents/docs/frontend-testing.md). Read before writing or editing tests under `frontend/`.
+- [`Agent identity`](.agents/docs/agent-identity.md). Read before you commit, or post anything on GitHub.
+- [`Stacked branches`](.agents/docs/stacked-branches.md). Read before you rebase a branch with stacked branches on it,
+  or open a pull request on top of another one.
+- [`Staging and production`](.agents/docs/staging-and-production.md). Read before any action on staging or production,
+  and before you write a script or snippet for a server.
+- [`Infra`](.agents/docs/infra.md). Read for questions about deploys, pipelines, routes, env vars or volumes.

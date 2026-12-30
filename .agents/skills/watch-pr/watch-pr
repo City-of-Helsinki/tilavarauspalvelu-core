@@ -4,8 +4,12 @@
 #
 # Usage: watch-pr start|wait|stop <number or URL>
 #   start  Start a watch from now. Only news after this wakes the agent.
+#          An old watch of the same pull request is replaced, and its wait process is stopped.
 #   wait   Poll until there is news. Exit 0 with the news, or exit 3 when the watch ended.
 #   stop   Stop the watch.
+#
+# Set WATCH_PR_EVENTS=1 to wake on GitHub events instead of a pass every SWEEP_SECONDS.
+# Events are a preview feature of gh. See .agents/docs/github-api-budget.md for their limits.
 set -euo pipefail
 
 usage() {
@@ -30,6 +34,14 @@ fi
 
 # Seconds between passes. Checks take minutes, so a faster pass mostly spends the rate limit.
 SWEEP_SECONDS=120
+# With WATCH_PR_EVENTS=1, a pass runs this often without an event.
+# Plain comments and a base branch that moves send no event, so this pass finds them.
+EVENT_SWEEP_SECONDS=600
+# Seconds to wait after an event, so that a burst of events, such as many check suites, makes one pass.
+EVENT_SETTLE_SECONDS=15
+EVENT_TYPES="com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1,\
+com.github.pull_request.head.changed.v1,com.github.pull_request.merge_conflict.v1,\
+com.github.pull_request.check_suite.status.changed.v1"
 # Reads in a row that failed for a reason other than a rate limit before the watch ends.
 READ_FAILURE_LIMIT=8
 # Wakes in a row that bring only comments. This stops a bot and the agent from replying forever.
@@ -43,6 +55,15 @@ MARKER="<!-- watch-pr:agent -->"
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/watch-pr"
 state_file="$state_dir/$owner-$name-$number.json"
+# The process ID of the wait that runs for this pull request.
+pid_file="$state_file.pid"
+# The event subscription, the event types that arrived, and the status lines of the listener.
+subscription_file="$state_file.subscription"
+events_file="$state_file.events"
+listener_log="$state_file.listener"
+listener_pid=""
+# The number of event lines before the last pass. Events after it wake the next wait.
+events_seen=0
 
 now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 log() { echo "$(now_iso) $*" >&2; }
@@ -178,6 +199,12 @@ read_detail() {
     '.behindBy = $behind | .requiredNames = $required' <<< "$detail"
 }
 
+# Runs "gh api" and drops the hint that gh prints on stderr when it sees a pull request read in a loop.
+# The hint suggests "gh event listen", which WATCH_PR_EVENTS=1 uses. Other stderr lines stay.
+gh_rest() {
+  gh api "$@" 2> >(awk '/^hint:/ { hint = 1; next } hint && /^ / { next } { hint = 0; print }' >&2)
+}
+
 # Every comment, review comment, and review, through REST. REST has its own quota,
 # so this read does not spend GraphQL points. "at" is the last edit, so an edit is news.
 read_remarks() {
@@ -185,12 +212,12 @@ read_remarks() {
   issue_comments="$(gh api "repos/$repo/issues/$number/comments?per_page=100" --paginate \
     --jq '.[] | {id: "ic\(.id)", author: (.user.login // "ghost"), path: null, body: (.body // ""),
       at: .updated_at, url: .html_url, state: null}')" || return 1
-  review_comments="$(gh api "repos/$repo/pulls/$number/comments?per_page=100" --paginate \
+  review_comments="$(gh_rest "repos/$repo/pulls/$number/comments?per_page=100" --paginate \
     --jq '.[] | {id: "rc\(.id)", author: (.user.login // "ghost"),
       path: "\(.path):\(.line // .original_line // "")", body: (.body // ""),
       at: .updated_at, url: .html_url, state: null}')" || return 1
   # A review with no body and state COMMENTED only holds review comments, which are listed above.
-  reviews="$(gh api "repos/$repo/pulls/$number/reviews?per_page=100" --paginate \
+  reviews="$(gh_rest "repos/$repo/pulls/$number/reviews?per_page=100" --paginate \
     --jq '.[] | select(.state != "PENDING") | select((.body // "") != "" or .state != "COMMENTED")
       | {id: "rv\(.id)", author: (.user.login // "ghost"), path: null, body: (.body // ""),
       at: .submitted_at, url: .html_url, state: .state}')" || return 1
@@ -210,12 +237,16 @@ evaluate() {
     | (if $moved then [] else $watch.failedChecks end) as $failedBefore
     | (if $moved then false else $watch.passed end) as $passedBefore
     | (if $moved then [] else $watch.passedChecks end) as $passedChecksBefore
+    # UNKNOWN means GitHub is still computing after a push. Only a clean answer clears a conflict.
+    | (if $detail.mergeable == "UNKNOWN" then $watch.conflicting else $detail.mergeable == "CONFLICTING" end) as $conflicting
     # An empty list keeps the last state. GitHub can answer with one while checks are created.
     | (if ($detail.checks | length) == 0 then
         {failedChecks: $failedBefore, passed: $passedBefore, passedChecks: $passedChecksBefore, changes: []}
       else
         ($detail.checks | map(select(.status == "failed"))) as $failed
-        | ($failed | map(select(has($failedBefore; .name) | not))) as $newlyFailed
+        # A conflict stops the checks that need a merge commit, such as Azure Pipelines and pre-commit.ci.
+        # They show as failed with no log. The conflict wake covers them, so failures are not reported during a conflict.
+        | (if $conflicting then [] else $failed | map(select(has($failedBefore; .name) | not)) end) as $newlyFailed
         | ($detail.checks | map(select(.required))) as $required
         | (if ($required | length) > 0 then $required else $detail.checks end) as $gate
         # A required check that is not on the commit yet is still to come.
@@ -227,7 +258,7 @@ evaluate() {
         | (($required | length) > 0 and ($gateNames | any(has($passedChecksBefore; .) | not))) as $gateGrew
         | {
             # A check that runs again leaves the list, so a rerun that fails again is reported.
-            failedChecks: ($failed | map(.name)),
+            failedChecks: (if $conflicting then $failedBefore else $failed | map(.name) end),
             passed: $passedNow,
             passedChecks: (if $passedNow then $gateNames else [] end),
             changes: (
@@ -248,8 +279,6 @@ evaluate() {
     | (if $latest == $watch.remarksThrough then $watch.remarkIds else [] end
       + ($fresh | map(select(.at == $latest) | .id))) as $remarkIds
     | (if $detail.mergeable == "CONFLICTING" and ($watch.conflicting | not) then [{kind: "conflicting"}] else [] end) as $conflict
-    # UNKNOWN means GitHub is still computing after a push. Only a clean answer clears a conflict.
-    | (if $detail.mergeable == "UNKNOWN" then $watch.conflicting else $detail.mergeable == "CONFLICTING" end) as $conflicting
     # Linear history is required, so a branch behind its base cannot merge. Report it once
     # for each new base tip. A failed compare keeps the last state.
     | ($detail.behindBy != null) as $compared
@@ -305,7 +334,7 @@ message() {
           elif .kind == "behind" then
             "- The branch is \(.count) commit\(if .count == 1 then "" else "s" end) behind \($detail.baseRef)."
           else
-            "- The branch now conflicts with \($detail.baseRef)."
+            "- The branch now conflicts with \($detail.baseRef). Checks that need a merge commit do not run until you rebase."
           end),
         "",
         if $report.exhausted then
@@ -317,6 +346,8 @@ message() {
 }
 
 end_watch() {
+  stop_listener
+  delete_subscription
   rm -f "$state_file"
   echo "$1"
   exit 3
@@ -333,7 +364,12 @@ sleep_until() {
 # One pass: exits the script when there is news or the watch ended, and returns otherwise.
 pass() {
   local watch fingerprint="null" detail remarks="null" now status
-  [[ -f "$state_file" ]] || { echo "The watch on pull request #$number was stopped."; exit 3; }
+  if [[ ! -f "$state_file" ]]; then
+    stop_listener
+    delete_subscription
+    echo "The watch on pull request #$number was stopped."
+    exit 3
+  fi
   watch="$(cat "$state_file")"
   now="$(date +%s)"
 
@@ -424,12 +460,99 @@ pass() {
   exit 0
 }
 
+# Stops the wait process of an earlier watch. The user never watches one pull request in two sessions,
+# so such a process belongs to a session that ended or to an agent that lost track of it.
+stop_old_wait() {
+  local pid
+  [[ -f "$pid_file" ]] || return 0
+  pid="$(cat "$pid_file")"
+  rm -f "$pid_file"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 0
+  # The ID can belong to another process after a reboot, so check the command first.
+  [[ "$(ps -p "$pid" -o command= 2>/dev/null)" == *"watch-pr wait"* ]] || return 0
+  # Stop the children first. A running sleep keeps the lock open after its parent ends.
+  pkill -P "$pid" 2>/dev/null || true
+  kill "$pid" 2>/dev/null || true
+  for _ in 1 2 3 4 5; do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 1
+  done
+  echo "Stopped an old watch-pr wait (process $pid) for pull request #$number."
+}
+
+# Starts a listener for the events of the pull request. Returns 1 if it does not attach.
+start_listener() {
+  local id
+  if ! id="$(gh event subscription create --resource "https://github.com/$repo/pull/$number" --event "$EVENT_TYPES" 2>&1)"; then
+    log "Could not create an event subscription: $id"
+    return 1
+  fi
+  echo "$id" > "$subscription_file"
+  : > "$events_file"
+  : > "$listener_log"
+  # The listener must not hold the lock of this wait open.
+  gh event listen --subscription "$id" --follow --jq .type >> "$events_file" 2>> "$listener_log" 9>&- &
+  listener_pid=$!
+  # Events that happen before the listener attaches are lost, so the first pass runs after it attaches.
+  local _
+  for _ in $(seq 1 30); do
+    if grep -q "Listening for events" "$listener_log"; then
+      return 0
+    fi
+    kill -0 "$listener_pid" 2>/dev/null || break
+    sleep 1
+  done
+  log "The event listener did not attach: $(tr '\n' ' ' < "$listener_log")"
+  stop_listener
+  return 1
+}
+
+stop_listener() {
+  if [[ -n "$listener_pid" ]]; then
+    kill "$listener_pid" 2>/dev/null || true
+    listener_pid=""
+  fi
+}
+
+# A subscription counts toward the limit of the account until it expires, so delete it when the watch ends.
+delete_subscription() {
+  if [[ -f "$subscription_file" ]]; then
+    gh event subscription delete "$(cat "$subscription_file")" >/dev/null 2>&1 || true
+  fi
+  rm -f "$subscription_file" "$events_file" "$listener_log"
+}
+
+# Waits for an event, or for EVENT_SWEEP_SECONDS. Returns 1 when the listener stopped and could not start again.
+wait_for_event() {
+  local seen="$events_seen" deadline
+  # "stop" removes the files. The next pass then ends the watch.
+  [[ -f "$state_file" && -f "$events_file" ]] || return 0
+  deadline=$(( $(date +%s) + EVENT_SWEEP_SECONDS ))
+  while (( $(date +%s) < deadline )); do
+    [[ -f "$state_file" && -f "$events_file" ]] || return 0
+    if (( $(wc -l < "$events_file") > seen )); then
+      sleep "$EVENT_SETTLE_SECONDS"
+      log "Events: $(tail -n "+$(( seen + 1 ))" "$events_file" | sort | uniq -c | tr -s ' \n' ' ')"
+      return 0
+    fi
+    if ! kill -0 "$listener_pid" 2>/dev/null; then
+      # A subscription expires after 24 hours. A new one is created, and a pass covers the gap.
+      [[ -f "$state_file" ]] || return 0
+      log "The event listener stopped: $(tr '\n' ' ' < "$listener_log" 2>/dev/null)"
+      start_listener || return 1
+      return 0
+    fi
+    sleep 5
+  done
+}
+
 case "$command" in
   start)
     mkdir -p "$state_dir"
+    stop_old_wait
     if [[ -f "$state_file" ]]; then
-      echo "Already watching pull request #$number as $(jq -r .viewer "$state_file")."
-      exit 0
+      rm -f "$state_file"
+      echo "Replaced the old watch of pull request #$number."
     fi
     fingerprint="$(read_fingerprint)" || { echo "Could not read pull request #$number." >&2; exit 1; }
     state="$(jq -r .state <<< "$fingerprint")"
@@ -451,13 +574,37 @@ case "$command" in
     [[ -f "$state_file" ]] || { echo "Not watching pull request #$number. Run watch-pr start first." >&2; exit 2; }
     # One wait per pull request, so two processes do not report the same news.
     exec 9> "$state_file.lock"
-    flock -n 9 || { echo "Another watch-pr wait already runs for pull request #$number." >&2; exit 2; }
+    flock -n 9 || { echo "Another watch-pr wait already runs for pull request #$number. Run watch-pr start to replace it." >&2; exit 2; }
+    echo "$$" > "$pid_file"
+    events="${WATCH_PR_EVENTS:-0}"
+    if [[ "$events" == "1" ]]; then
+      trap stop_listener EXIT
+      trap 'exit 143' TERM
+      if ! start_listener; then
+        log "Polling every $SWEEP_SECONDS seconds instead of events."
+        events=0
+      fi
+    fi
     while true; do
+      # Count before the pass, so that an event during the pass wakes the next wait.
+      events_seen=0
+      if [[ -f "$events_file" ]]; then
+        events_seen="$(wc -l < "$events_file")"
+      fi
       pass
-      sleep "$SWEEP_SECONDS"
+      if [[ "$events" == "1" ]]; then
+        if ! wait_for_event; then
+          log "Polling every $SWEEP_SECONDS seconds instead of events."
+          events=0
+        fi
+      else
+        sleep "$SWEEP_SECONDS"
+      fi
     done
     ;;
   stop)
+    stop_old_wait
+    delete_subscription
     rm -f "$state_file" "$state_file.lock"
     echo "Stopped watching pull request #$number."
     ;;
