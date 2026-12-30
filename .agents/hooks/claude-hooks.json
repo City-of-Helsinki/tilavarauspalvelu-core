@@ -5,7 +5,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "\"$(git rev-parse --show-toplevel)\"/.agents/hooks/skill-script-guard",
+          "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -x \"$root/.agents/hooks/skill-script-guard\" ] || root=\"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --show-toplevel)\"; cd \"$root\" && .agents/hooks/skill-script-guard",
           "onFailure": "block"
         }
       ]
