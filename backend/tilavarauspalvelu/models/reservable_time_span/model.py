@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, ClassVar
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
+from whenever import Instant
 
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 from utils.date_utils import DEFAULT_TIMEZONE, local_date_of
@@ -68,7 +69,7 @@ class ReservableTimeSpan(models.Model):
 
     def as_time_span_element(self) -> TimeSpanElement:
         return TimeSpanElement(
-            start_datetime=self.start_datetime.astimezone(DEFAULT_TIMEZONE),
-            end_datetime=self.end_datetime.astimezone(DEFAULT_TIMEZONE),
+            start_datetime=Instant(self.start_datetime),
+            end_datetime=Instant(self.end_datetime),
             is_reservable=True,
         )

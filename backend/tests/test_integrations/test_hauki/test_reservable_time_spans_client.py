@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.conf import settings
+from whenever import Instant
 
 from tilavarauspalvelu.enums import HaukiResourceState
 from tilavarauspalvelu.exceptions import ReservableTimeSpanClientNothingToDoError
@@ -130,28 +131,28 @@ def _get_resource_opening_hours() -> HaukiAPIOpeningHoursResponseItem:
 def _get_parsed_time_spans() -> list[TimeSpanElement]:
     return [
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=16),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=16)),
             is_reservable=True,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=12),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=12)),
             is_reservable=True,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=14),
-            end_datetime=_get_date(day=1, hour=16),
+            start_datetime=Instant(_get_date(day=1, hour=14)),
+            end_datetime=Instant(_get_date(day=1, hour=16)),
             is_reservable=False,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=10),
-            end_datetime=_get_date(day=2, hour=20),
+            start_datetime=Instant(_get_date(day=2, hour=10)),
+            end_datetime=Instant(_get_date(day=2, hour=20)),
             is_reservable=False,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=18),
-            end_datetime=_get_date(day=3, hour=6),
+            start_datetime=Instant(_get_date(day=2, hour=18)),
+            end_datetime=Instant(_get_date(day=3, hour=6)),
             is_reservable=True,
         ),
     ]
@@ -160,26 +161,26 @@ def _get_parsed_time_spans() -> list[TimeSpanElement]:
 def _get_reservable_and_closed_time_spans() -> tuple[list[TimeSpanElement], list[TimeSpanElement]]:
     reservable = [
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=16),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=16)),
             is_reservable=True,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=18),
-            end_datetime=_get_date(day=3, hour=6),
+            start_datetime=Instant(_get_date(day=2, hour=18)),
+            end_datetime=Instant(_get_date(day=3, hour=6)),
             is_reservable=True,
         ),
     ]
 
     closed = [
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=14),
-            end_datetime=_get_date(day=1, hour=16),
+            start_datetime=Instant(_get_date(day=1, hour=14)),
+            end_datetime=Instant(_get_date(day=1, hour=16)),
             is_reservable=False,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=10),
-            end_datetime=_get_date(day=2, hour=20),
+            start_datetime=Instant(_get_date(day=2, hour=10)),
+            end_datetime=Instant(_get_date(day=2, hour=20)),
             is_reservable=False,
         ),
     ]
@@ -190,13 +191,13 @@ def _get_reservable_and_closed_time_spans() -> tuple[list[TimeSpanElement], list
 def _get_normalised_time_spans() -> list[TimeSpanElement]:
     return [
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=14),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=14)),
             is_reservable=True,
         ),
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=20),
-            end_datetime=_get_date(day=3, hour=6),
+            start_datetime=Instant(_get_date(day=2, hour=20)),
+            end_datetime=Instant(_get_date(day=3, hour=6)),
             is_reservable=True,
         ),
     ]
@@ -311,26 +312,26 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
     parsed_time_spans = [
         # Day 1
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=12),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=12)),
             is_reservable=True,
         ),
         # Extends to the future
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=12),
-            end_datetime=_get_date(day=1, hour=14),
+            start_datetime=Instant(_get_date(day=1, hour=12)),
+            end_datetime=Instant(_get_date(day=1, hour=14)),
             is_reservable=True,
         ),
         # Extends to the future
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=15),
-            end_datetime=_get_date(day=1, hour=20),
+            start_datetime=Instant(_get_date(day=1, hour=15)),
+            end_datetime=Instant(_get_date(day=1, hour=20)),
             is_reservable=True,
         ),
         # Day 2, kept as is
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=10),
-            end_datetime=_get_date(day=3, hour=20),
+            start_datetime=Instant(_get_date(day=2, hour=10)),
+            end_datetime=Instant(_get_date(day=3, hour=20)),
             is_reservable=True,
         ),
     ]
@@ -340,20 +341,20 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
     assert split_time_spans.reservable == [
         # First two time spans are combined
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=14),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=14)),
             is_reservable=True,
         ),
         # Third time span is kept as is
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=15),
-            end_datetime=_get_date(day=1, hour=20),
+            start_datetime=Instant(_get_date(day=1, hour=15)),
+            end_datetime=Instant(_get_date(day=1, hour=20)),
             is_reservable=True,
         ),
         # Fourth time span is kept as is
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=10),
-            end_datetime=_get_date(day=3, hour=20),
+            start_datetime=Instant(_get_date(day=2, hour=10)),
+            end_datetime=Instant(_get_date(day=3, hour=20)),
             is_reservable=True,
         ),
     ]
@@ -369,38 +370,38 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
     parsed_time_spans = [
         # Day 1
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=12),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=12)),
             is_reservable=True,
         ),
         # Duplicate time span
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=12),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=12)),
             is_reservable=True,
         ),
         # Day 2
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=15),
-            end_datetime=_get_date(day=2, hour=20),
+            start_datetime=Instant(_get_date(day=2, hour=15)),
+            end_datetime=Instant(_get_date(day=2, hour=20)),
             is_reservable=True,
         ),
         # Fully inside
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=16),
-            end_datetime=_get_date(day=2, hour=19),
+            start_datetime=Instant(_get_date(day=2, hour=16)),
+            end_datetime=Instant(_get_date(day=2, hour=19)),
             is_reservable=True,
         ),
         # Extends to the past
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=14),
-            end_datetime=_get_date(day=2, hour=18),
+            start_datetime=Instant(_get_date(day=2, hour=14)),
+            end_datetime=Instant(_get_date(day=2, hour=18)),
             is_reservable=True,
         ),
         # Extends to the future
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=19),
-            end_datetime=_get_date(day=2, hour=21),
+            start_datetime=Instant(_get_date(day=2, hour=19)),
+            end_datetime=Instant(_get_date(day=2, hour=21)),
             is_reservable=True,
         ),
     ]
@@ -410,16 +411,16 @@ def test__ReservableTimeSpanClient__split_to_reservable_and_closed_time_spans__r
     assert split_time_spans.reservable == [
         # First two time spans are "combined", as they are the same
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=12),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=12)),
             is_reservable=True,
         ),
         # Fourth time span is fully inside the third time span, so they are merged
         # Fifth time span extends to the past, so it is merged with the fourth time span
         # Sixth time span extends to the future, so it is merged with the fourth time span
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=14),
-            end_datetime=_get_date(day=2, hour=21),
+            start_datetime=Instant(_get_date(day=2, hour=14)),
+            end_datetime=Instant(_get_date(day=2, hour=21)),
             is_reservable=True,
         ),
     ]
@@ -462,14 +463,14 @@ def test__ReservableTimeSpanClient__create_reservable_time_spans__overlapping_wi
     client._create_reservable_time_spans([
         # Overlaps with the last already existing time span, so it should be extended
         TimeSpanElement(
-            start_datetime=_get_date(day=1, hour=10),
-            end_datetime=_get_date(day=1, hour=14),
+            start_datetime=Instant(_get_date(day=1, hour=10)),
+            end_datetime=Instant(_get_date(day=1, hour=14)),
             is_reservable=True,
         ),
         # Does not overlap
         TimeSpanElement(
-            start_datetime=_get_date(day=2, hour=12),
-            end_datetime=_get_date(day=2, hour=16),
+            start_datetime=Instant(_get_date(day=2, hour=12)),
+            end_datetime=Instant(_get_date(day=2, hour=16)),
             is_reservable=True,
         ),
     ])

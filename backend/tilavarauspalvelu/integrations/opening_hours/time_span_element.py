@@ -1,14 +1,16 @@
 import datetime
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import HaukiResourceState
 from tilavarauspalvelu.exceptions import TimeSpanElementError
 from utils.date_utils import (
-    DEFAULT_TIMEZONE,
     datetime_range_as_string,
     local_combine,
     local_date_of,
+    local_next_start_of_day,
     local_start_of_day,
 )
 
@@ -20,27 +22,24 @@ if TYPE_CHECKING:
 
 @dataclass(order=True, frozen=False)
 class TimeSpanElement:
-    start_datetime: datetime.datetime
-    end_datetime: datetime.datetime
+    start_datetime: Instant
+    end_datetime: Instant
     is_reservable: bool
-    buffer_time_after: datetime.timedelta | None = field(default_factory=datetime.timedelta)
-    buffer_time_before: datetime.timedelta | None = field(default_factory=datetime.timedelta)
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        # Store the times in UTC. Python compares and subtracts two times in the Helsinki zone on the wall clock,
-        # which is wrong across a daylight saving time change and in the repeated hour after it.
-        if name in {"start_datetime", "end_datetime"}:
-            value = value.astimezone(datetime.UTC)
-        super().__setattr__(name, value)
+    buffer_time_after: TimeDelta | None = TimeDelta.ZERO
+    buffer_time_before: TimeDelta | None = TimeDelta.ZERO
 
     def __repr__(self) -> str:
         reservable_str = "Reservable" if self.is_reservable else "Closed"
-        duration_str = datetime_range_as_string(start_datetime=self.start_datetime, end_datetime=self.end_datetime)
+        duration_str = datetime_range_as_string(
+            start_datetime=self.start_datetime.to_stdlib(),
+            end_datetime=self.end_datetime.to_stdlib(),
+        )
 
         if self.buffer_time_before:
-            duration_str += f", -{str(self.buffer_time_before).zfill(8)[:5]}"
+            duration_str += f", -{str(self.buffer_time_before.to_stdlib()).zfill(8)[:5]}"
+
         if self.buffer_time_after:
-            duration_str += f", +{str(self.buffer_time_after).zfill(8)[:5]}"
+            duration_str += f", +{str(self.buffer_time_after.to_stdlib()).zfill(8)[:5]}"
 
         return f"<{self.__class__.__name__}({duration_str}, {reservable_str})>"
 
@@ -85,7 +84,7 @@ class TimeSpanElement:
             else datetime.time.fromisoformat(time_element["start_time"])
         )
 
-        start_datetime = datetime.datetime.combine(date, start_time, tzinfo=timezone)
+        start_datetime = Instant(datetime.datetime.combine(date, start_time, tzinfo=timezone))
 
         if time_element["end_time_on_next_day"] or full_day:
             date += datetime.timedelta(days=1)
@@ -96,27 +95,27 @@ class TimeSpanElement:
             else datetime.time.fromisoformat(time_element["end_time"])
         )
 
-        end_datetime = datetime.datetime.combine(date, end_time, tzinfo=timezone)
+        end_datetime = Instant(datetime.datetime.combine(date, end_time, tzinfo=timezone))
 
         # If the time span duration would be zero or negative, return None.
         if start_datetime >= end_datetime:
             return None
 
         return TimeSpanElement(
-            start_datetime=start_datetime.astimezone(DEFAULT_TIMEZONE),
-            end_datetime=end_datetime.astimezone(DEFAULT_TIMEZONE),
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
             is_reservable=time_element_state.is_reservable,
         )
 
     @property
-    def buffered_start_datetime(self) -> datetime.datetime:
+    def buffered_start_datetime(self) -> Instant:
         """Start time of the time span, including buffer time  before the start."""
         if not self.buffer_time_before:
             return self.start_datetime
         return self.start_datetime - self.buffer_time_before
 
     @property
-    def buffered_end_datetime(self) -> datetime.datetime:
+    def buffered_end_datetime(self) -> Instant:
         """End time of the time span, including buffer time after the end."""
         if not self.buffer_time_after:
             return self.end_datetime
@@ -125,31 +124,32 @@ class TimeSpanElement:
     @property
     def duration_minutes(self) -> float:
         """Duration of the time span, NOT including buffer times."""
-        return (self.end_datetime - self.start_datetime).total_seconds() / 60
+        return (self.end_datetime - self.start_datetime).total("minutes")
 
     @property
     def buffered_duration_minutes(self) -> float:
         """Duration of the time span, including buffer times."""
-        return (self.buffered_end_datetime - self.buffered_start_datetime).total_seconds() / 60
+        return (self.buffered_end_datetime - self.buffered_start_datetime).total("minutes")
 
     @property
     def front_buffered_duration_minutes(self) -> float:
         """Duration of the time span, including only buffer time before the start."""
         if not self.buffer_time_before:
             return self.duration_minutes
-        return self.duration_minutes + (self.buffer_time_before.total_seconds() / 60)
+
+        return self.duration_minutes + self.buffer_time_before.total("minutes")
 
     @property
     def back_buffered_duration_minutes(self) -> float:
         """Duration of the time span, including only buffer times after the end."""
         if not self.buffer_time_after:
             return self.duration_minutes
-        return self.duration_minutes + (self.buffer_time_after.total_seconds() / 60)
+
+        return self.duration_minutes + self.buffer_time_after.total("minutes")
 
     def round_start_time_to_next_minute(self) -> None:
         """Round the start time to the next valid minute, if the start time contains seconds or microseconds."""
-        if self.start_datetime.microsecond > 0 or self.start_datetime.second > 0:
-            self.start_datetime = self.start_datetime.replace(second=0, microsecond=0) + datetime.timedelta(minutes=1)
+        self.start_datetime = self.start_datetime.round("minute", mode="ceil")
 
     def overlaps_with(self, other: TimeSpanElement) -> bool:
         """
@@ -254,8 +254,8 @@ class TimeSpanElement:
 
         Example:
         >>> time_span = TimeSpanElement(
-        ...     start_datetime=datetime.datetime(2024, 1, 1, 10, 0),
-        ...     end_datetime=datetime.datetime(2024, 1, 2, 10, 0),
+        ...     start_datetime=Instant(local_datetime(2024, 1, 1, 10, 0)),
+        ...     end_datetime=Instant(local_datetime(2024, 1, 2, 10, 0)),
         ...     is_reservable=True,
         ... )
         >>> time_span.generate_closed_time_spans_outside_filter(
@@ -289,16 +289,16 @@ class TimeSpanElement:
             if filter_time_start and filter_time_start != datetime.time.min:
                 closed_time_spans.append(
                     TimeSpanElement(
-                        start_datetime=local_start_of_day(day),
-                        end_datetime=local_combine(day, filter_time_start),
+                        start_datetime=Instant(local_start_of_day(day)),
+                        end_datetime=Instant(local_combine(day, filter_time_start)),
                         is_reservable=False,
                     )
                 )
             if filter_time_end and filter_time_end != datetime.time.min:
                 closed_time_spans.append(
                     TimeSpanElement(
-                        start_datetime=local_combine(day, filter_time_end),
-                        end_datetime=local_start_of_day(day) + datetime.timedelta(days=1),
+                        start_datetime=Instant(local_combine(day, filter_time_end)),
+                        end_datetime=Instant(local_next_start_of_day(day)),
                         is_reservable=False,
                     )
                 )
@@ -310,13 +310,13 @@ class TimeSpanElement:
         Return a list of dates that are covered by this time span.
 
         >>> time_span = TimeSpanElement(
-        ...     start_datetime=datetime.datetime(2021, 1, 1, 10, 0),
-        ...     end_datetime=datetime.datetime(2021, 1, 3, 10, 0),
+        ...     start_datetime=Instant(local_datetime(2021, 1, 1, 10, 0)),
+        ...     end_datetime=Instant(local_datetime(2021, 1, 3, 10, 0)),
         ...     is_reservable=True,
         ... )
         >>> time_span.get_dates_range()
         [datetime.date(2021, 1, 1), datetime.date(2021, 1, 2), datetime.date(2021, 1, 3)]
         """
-        start_date = local_date_of(self.buffered_start_datetime)
-        end_date = local_date_of(self.buffered_end_datetime)
+        start_date = local_date_of(self.buffered_start_datetime.to_stdlib())
+        end_date = local_date_of(self.buffered_end_datetime.to_stdlib())
         return [start_date + datetime.timedelta(i) for i in range(int((end_date - start_date).days) + 1)]

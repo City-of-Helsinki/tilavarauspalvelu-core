@@ -3,6 +3,7 @@ import datetime
 from typing import TYPE_CHECKING, Literal
 
 from lookup_property import L
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.dataclasses import ReservationSeriesCalculationResults
 from tilavarauspalvelu.enums import AccessType, RejectionReadinessChoice, Weekday
@@ -121,16 +122,16 @@ class ReservationSeriesActions:
                     continue
 
                 reservation_timespan = TimeSpanElement(
-                    start_datetime=period.begin,
-                    end_datetime=period.end,
+                    start_datetime=Instant(period.begin),
+                    end_datetime=Instant(period.end),
                     is_reservable=True,
                     buffer_time_before=(
-                        reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before)
+                        TimeDelta(reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before))
                         if check_buffers
                         else None
                     ),
                     buffer_time_after=(
-                        reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after)
+                        TimeDelta(reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after))
                         if check_buffers
                         else None
                     ),

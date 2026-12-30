@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from dateutil.relativedelta import relativedelta
+from whenever import Instant
 
 from tilavarauspalvelu.enums import ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
@@ -67,8 +68,8 @@ def _validate_time_spans(
     """
     closed_time_spans: set[TimeSpanElement] = {
         TimeSpanElement(
-            start_datetime=reservation.begins_at - reservation.buffer_time_before,
-            end_datetime=reservation.ends_at + reservation.buffer_time_after,
+            start_datetime=Instant(reservation.begins_at - reservation.buffer_time_before),
+            end_datetime=Instant(reservation.ends_at + reservation.buffer_time_after),
             is_reservable=False,
         )
         for reservation in Reservation.objects.filter(
