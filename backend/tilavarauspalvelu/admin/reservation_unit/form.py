@@ -309,8 +309,8 @@ class ReservationUnitAdminForm(forms.ModelForm):
                 "For example an interval of 15 minutes means a reservation can "
                 "begin at minutes 15, 30, 60, or 90."
             ),
-            "reservations_max_days_before": _("Minimum days before reservations can be made"),
-            "reservations_min_days_before": _("Maximum number of days before reservations can be made"),
+            "reservations_min_days_before": _("Minimum days before reservations can be made"),
+            "reservations_max_days_before": _("Maximum number of days before reservations can be made"),
             "reservation_begins_at": _("Time when making reservations become possible for this reservation unit."),
             "reservation_ends_at": _("Time when making reservations become not possible for this reservation unit"),
             "publish_begins_at": _("Time after this reservation unit should be publicly visible in UI."),
