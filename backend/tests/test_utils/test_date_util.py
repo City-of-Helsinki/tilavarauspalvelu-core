@@ -167,6 +167,26 @@ def test_date_utils__local_next_start_of_day() -> None:
             0,
             datetime.datetime(2026, 10, 25, 1, 30, tzinfo=datetime.UTC),
         ),
+        (
+            datetime.datetime(2026, 10, 24, 3, 30, tzinfo=DEFAULT_TIMEZONE),
+            1,
+            datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC),
+        ),
+        (
+            datetime.datetime(2026, 1, 1, 3, 30, tzinfo=DEFAULT_TIMEZONE),
+            297,
+            datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC),
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 1, 30, tzinfo=datetime.UTC),
+            1,
+            datetime.datetime(2026, 10, 26, 1, 30, tzinfo=datetime.UTC),
+        ),
+        (
+            datetime.datetime(2026, 3, 30, 3, 30, tzinfo=DEFAULT_TIMEZONE),
+            -1,
+            datetime.datetime(2026, 3, 29, 1, 30, tzinfo=datetime.UTC),
+        ),
     ],
 )
 def test_date_utils__local_add_days(value: datetime.datetime, days: int, expected: datetime.datetime) -> None:
@@ -231,23 +251,77 @@ def test_date_utils__utc_datetime_max() -> None:
     assert utc_datetime_max() == datetime.datetime.max.replace(tzinfo=datetime.UTC)
 
 
-def test_date_utils__datetime_difference__across_daylight_saving_time_change() -> None:
-    start_datetime = datetime.datetime(2026, 10, 25, 1, 0, tzinfo=DEFAULT_TIMEZONE)
-    end_datetime = datetime.datetime(2026, 10, 25, 7, 0, tzinfo=DEFAULT_TIMEZONE)
-
+# The clocks move from 03:00 to 04:00 on 2026-03-29, and from 04:00 back to 03:00 on 2026-10-25.
+@pytest.mark.parametrize(
+    ("start_datetime", "end_datetime", "expected"),
+    [
+        (
+            datetime.datetime(2026, 3, 29, 1, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.datetime(2026, 3, 29, 7, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.timedelta(hours=5),
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 1, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.datetime(2026, 10, 25, 7, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.timedelta(hours=7),
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=0),
+            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=1),
+            datetime.timedelta(hours=1),
+        ),
+        (
+            datetime.datetime(2026, 7, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.datetime(2026, 7, 1, 8, 0, 0, 1, tzinfo=datetime.UTC),
+            datetime.timedelta(hours=-1, microseconds=1),
+        ),
+    ],
+)
+def test_date_utils__datetime_difference(
+    start_datetime: datetime.datetime,
+    end_datetime: datetime.datetime,
+    expected: datetime.timedelta,
+) -> None:
     difference = datetime_difference(start_datetime=start_datetime, end_datetime=end_datetime)
 
-    assert difference == datetime.timedelta(hours=7)
+    assert difference == expected
 
 
-def test_date_utils__add_elapsed_time__across_daylight_saving_time_change() -> None:
-    value = datetime.datetime(2026, 3, 28, 22, 0, tzinfo=DEFAULT_TIMEZONE)
+@pytest.mark.parametrize(
+    ("value", "delta", "expected"),
+    [
+        (
+            datetime.datetime(2026, 3, 28, 22, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.timedelta(hours=8),
+            "2026-03-29T07:00:00+03:00",
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=0),
+            datetime.timedelta(hours=1),
+            "2026-10-25T03:30:00+02:00",
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 3, 30, tzinfo=DEFAULT_TIMEZONE, fold=1),
+            datetime.timedelta(0),
+            "2026-10-25T03:30:00+02:00",
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 7, 0, tzinfo=DEFAULT_TIMEZONE),
+            datetime.timedelta(days=-1),
+            "2026-10-24T08:00:00+03:00",
+        ),
+        (
+            datetime.datetime(2026, 10, 25, 0, 30, tzinfo=datetime.UTC),
+            datetime.timedelta(hours=1),
+            "2026-10-25T01:30:00+00:00",
+        ),
+    ],
+)
+def test_date_utils__add_elapsed_time(value: datetime.datetime, delta: datetime.timedelta, expected: str) -> None:
+    result = add_elapsed_time(value, delta=delta)
 
-    result = add_elapsed_time(value, delta=datetime.timedelta(hours=8))
-
-    assert result.astimezone(datetime.UTC) == datetime.datetime(2026, 3, 29, 4, 0, tzinfo=datetime.UTC)
-    assert result.date() == datetime.date(2026, 3, 29)
-    assert result.time() == datetime.time(7, 0)
+    assert result.isoformat() == expected
+    assert result.tzinfo is value.tzinfo
 
 
 def test_date_utils__add_elapsed_time__naive_datetime() -> None:
