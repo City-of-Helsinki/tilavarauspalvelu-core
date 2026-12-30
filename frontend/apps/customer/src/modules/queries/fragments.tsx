@@ -43,7 +43,6 @@ export const BLOCKING_RESERVATION_FRAGMENT = gql`
     numPersons
     bufferTimeBefore
     bufferTimeAfter
-    affectedReservationUnits
   }
 `;
 
