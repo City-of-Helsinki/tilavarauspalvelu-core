@@ -174,16 +174,17 @@ function WrapWithLink({
     return content;
   }
   // The image link goes to the same page as the heading link, so it stays out of the tab order and the accessibility tree.
-  const hiddenProps = focusable ? {} : { tabIndex: -1, "aria-hidden": true };
+  const tabIndex = focusable ? undefined : -1;
+  const isHidden = focusable ? undefined : true;
   if (LinkComponent) {
     return (
-      <LinkComponent {...hiddenProps} to={link}>
+      <LinkComponent tabIndex={tabIndex} aria-hidden={isHidden} to={link}>
         {content}
       </LinkComponent>
     );
   }
   return (
-    <Link {...hiddenProps} href={link}>
+    <Link tabIndex={tabIndex} aria-hidden={isHidden} href={link}>
       {content}
     </Link>
   );
