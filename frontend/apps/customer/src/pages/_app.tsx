@@ -34,8 +34,8 @@ function hasUserAcceptedStatistics(): boolean {
     if (value == null) {
       return false;
     }
-    const des = decodeURIComponent(value);
-    const parsed = JSON.parse(des);
+    const decodedValue = decodeURIComponent(value);
+    const parsed = JSON.parse(decodedValue);
     if (parsed) {
       return parsed.groups[ANALYTICS_COOKIE_GROUP_NAME] != null;
     }
