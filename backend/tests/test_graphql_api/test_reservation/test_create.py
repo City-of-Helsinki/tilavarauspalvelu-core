@@ -671,6 +671,89 @@ def test_reservation__create__reservation_unit_reservations_min_and_max_days_bef
         assert reservation.state == ReservationStateChoice.CREATED
 
 
+class BookingWindowParams(NamedTuple):
+    now: datetime.datetime
+    begins_at: datetime.datetime
+    reservations_max_days_before: int | None = None
+    reservations_min_days_before: int | None = None
+    error_message: str | None = None
+
+
+@pytest.mark.parametrize(
+    **parametrize_helper({
+        "Min days before in limits, spring": BookingWindowParams(
+            now=local_datetime(2026, 3, 28, 12),
+            begins_at=local_datetime(2026, 3, 30),
+            reservations_min_days_before=2,
+        ),
+        "Min days before subceeded, spring": BookingWindowParams(
+            now=local_datetime(2026, 3, 28, 12),
+            begins_at=local_datetime(2026, 3, 29, 23, 45),
+            reservations_min_days_before=2,
+            error_message="Reservation start time is later than 2 days before.",
+        ),
+        "Min days before in limits, autumn": BookingWindowParams(
+            now=local_datetime(2026, 10, 24, 12),
+            begins_at=local_datetime(2026, 10, 26),
+            reservations_min_days_before=2,
+        ),
+        "Min days before subceeded, autumn": BookingWindowParams(
+            now=local_datetime(2026, 10, 24, 12),
+            begins_at=local_datetime(2026, 10, 25, 23, 45),
+            reservations_min_days_before=2,
+            error_message="Reservation start time is later than 2 days before.",
+        ),
+        "Max days before in limits, spring": BookingWindowParams(
+            now=local_datetime(2026, 3, 28, 12),
+            begins_at=local_datetime(2026, 3, 30, 12),
+            reservations_max_days_before=2,
+        ),
+        "Max days before exceeded, spring": BookingWindowParams(
+            now=local_datetime(2026, 3, 28, 12),
+            begins_at=local_datetime(2026, 3, 30, 12, 15),
+            reservations_max_days_before=2,
+            error_message="Reservation start time is earlier than 2 days before.",
+        ),
+        "Max days before in limits, autumn": BookingWindowParams(
+            now=local_datetime(2026, 10, 24, 12),
+            begins_at=local_datetime(2026, 10, 26, 12),
+            reservations_max_days_before=2,
+        ),
+        "Max days before exceeded, autumn": BookingWindowParams(
+            now=local_datetime(2026, 10, 24, 12),
+            begins_at=local_datetime(2026, 10, 26, 12, 15),
+            reservations_max_days_before=2,
+            error_message="Reservation start time is earlier than 2 days before.",
+        ),
+    })
+)
+def test_reservation__create__reservation_unit_reservations_min_and_max_days_before__daylight_saving_time_change(
+    graphql: GraphQLClient,
+    now: datetime.datetime,
+    begins_at: datetime.datetime,
+    reservations_max_days_before: int | None,
+    reservations_min_days_before: int | None,
+    error_message: str | None,
+) -> None:
+    with freeze_time(now):
+        reservation_unit = ReservationUnitFactory.create_reservable_now(
+            reservations_max_days_before=reservations_max_days_before,
+            reservations_min_days_before=reservations_min_days_before,
+        )
+
+        graphql.login_with_superuser()
+        data = get_create_data(reservation_unit, begins_at=begins_at)
+        response = graphql(CREATE_MUTATION, input_data=data)
+
+    if error_message:
+        assert response.has_errors is True, response
+        assert response.field_error_messages() == [error_message]
+    else:
+        assert response.has_errors is False, response.errors
+        reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
+        assert reservation.begins_at == begins_at
+
+
 def test_reservation__create__reservation_unit_reservation_kind_is_season(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_reservable_now(reservation_kind=ReservationKind.SEASON)
 
