@@ -1036,9 +1036,7 @@ describe("getNextAvailableTime", () => {
     });
 
     test("finds the first Helsinki day after the round in New York", () => {
-      // The round ends on 7 June in Helsinki. The unit opens at 02:00 in Helsinki,
-      // which is 19:00 on the day before in New York.
-      // The first free slot is 02:00 on 8 June in Helsinki, which is 7 June in New York.
+      // The first free slot after the round is 02:00 on 8 June in Helsinki, which is still 7 June in New York.
       const originalNow = new Date();
       vi.setSystemTime(new Date("2026-06-01T09:00:00Z"));
       try {
