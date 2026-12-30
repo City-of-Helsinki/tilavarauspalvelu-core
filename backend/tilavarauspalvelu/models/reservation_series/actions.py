@@ -92,6 +92,11 @@ class ReservationSeriesActions:
 
             reservation_period = ReservationPeriod(begin=local_begin.to_stdlib(), end=local_end.to_stdlib())
 
+            # The spring gap moved the period to a time that the user did not ask for.
+            if not period.exists:
+                results.not_reservable.append(reservation_period)
+                continue
+
             reservation_timespan = TimeSpanElement(
                 start_datetime=period.begin,
                 end_datetime=period.end,

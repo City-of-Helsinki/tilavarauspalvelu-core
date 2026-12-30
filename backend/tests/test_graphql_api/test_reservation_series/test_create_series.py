@@ -372,6 +372,103 @@ def test_reservation_series__create_series__daylight_savings(graphql: GraphQLCli
     assert begin_1.utcoffset() != begin_2.utcoffset()
 
 
+# The clocks move from 03:00 to 04:00 on 2026-03-29, so a time between them does not exist on that day.
+@pytest.mark.parametrize(
+    ("begin_time", "end_time", "expected_begin", "expected_end"),
+    [
+        ("03:00:00", "04:00:00", "2026-03-29T04:00:00+03:00", "2026-03-29T04:00:00+03:00"),
+        ("03:30:00", "04:00:00", "2026-03-29T04:30:00+03:00", "2026-03-29T04:00:00+03:00"),
+        ("03:00:00", "03:30:00", "2026-03-29T04:00:00+03:00", "2026-03-29T04:30:00+03:00"),
+        ("03:00:00", "05:00:00", "2026-03-29T04:00:00+03:00", "2026-03-29T05:00:00+03:00"),
+        ("03:30:00", "05:00:00", "2026-03-29T04:30:00+03:00", "2026-03-29T05:00:00+03:00"),
+        ("02:00:00", "03:30:00", "2026-03-29T02:00:00+02:00", "2026-03-29T04:30:00+03:00"),
+    ],
+)
+def test_reservation_series__create_series__times_in_the_spring_gap(
+    graphql: GraphQLClient, begin_time: str, end_time: str, expected_begin: str, expected_end: str
+) -> None:
+    reservation_unit = ReservationUnitFactory.create()
+    user = graphql.login_with_superuser()
+
+    data = get_minimal_series_data(
+        reservation_unit,
+        user,
+        weekdays=[Weekday.SUNDAY.value],
+        beginDate="2026-03-22",
+        endDate="2026-03-29",
+        beginTime=begin_time,
+        endTime=end_time,
+    )
+    response = graphql(CREATE_SERIES_MUTATION, input_data=data)
+
+    assert response.error_message() == "Not all reservations can be made due to falling outside reservable times."
+    assert response.errors[0]["extensions"]["not_reservable"] == [
+        {
+            "begin": expected_begin,
+            "end": expected_end,
+        },
+    ]
+
+    assert ReservationSeries.objects.count() == 0
+    assert Reservation.objects.count() == 0
+
+
+# The clocks move from 03:00 to 04:00 on 2026-03-29.
+@pytest.mark.parametrize(
+    ("end_time", "expected_end"),
+    [
+        ("03:00:00", datetime.datetime(2026, 3, 29, 1, 0, tzinfo=datetime.UTC)),
+        ("04:00:00", datetime.datetime(2026, 3, 29, 1, 0, tzinfo=datetime.UTC)),
+        ("05:00:00", datetime.datetime(2026, 3, 29, 2, 0, tzinfo=datetime.UTC)),
+    ],
+)
+def test_reservation_series__create_series__times_around_the_spring_gap(
+    graphql: GraphQLClient, end_time: str, expected_end: datetime.datetime
+) -> None:
+    reservation_unit = ReservationUnitFactory.create()
+    user = graphql.login_with_superuser()
+
+    data = get_minimal_series_data(
+        reservation_unit,
+        user,
+        weekdays=[Weekday.SUNDAY.value],
+        beginDate="2026-03-29",
+        endDate="2026-03-29",
+        beginTime="02:00:00",
+        endTime=end_time,
+    )
+    response = graphql(CREATE_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    reservation = Reservation.objects.get()
+    assert reservation.begins_at == datetime.datetime(2026, 3, 29, 0, 0, tzinfo=datetime.UTC)
+    assert reservation.ends_at == expected_end
+
+
+def test_reservation_series__create_series__times_in_the_spring_gap__skip_date(graphql: GraphQLClient) -> None:
+    reservation_unit = ReservationUnitFactory.create()
+    user = graphql.login_with_superuser()
+
+    data = get_minimal_series_data(
+        reservation_unit,
+        user,
+        weekdays=[Weekday.SUNDAY.value],
+        beginDate="2026-03-22",
+        endDate="2026-03-29",
+        beginTime="03:00:00",
+        endTime="04:00:00",
+        skipDates=["2026-03-29"],
+    )
+    response = graphql(CREATE_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    reservation = Reservation.objects.get()
+    assert reservation.begins_at == local_datetime(2026, 3, 22, 3)
+    assert reservation.ends_at == local_datetime(2026, 3, 22, 4)
+
+
 @pytest.mark.parametrize(
     "missing",
     [

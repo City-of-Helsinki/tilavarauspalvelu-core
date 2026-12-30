@@ -366,6 +366,40 @@ def test_application_round__set_handled__price_missing_on_a_date(graphql: GraphQ
     assert application_round.status == ApplicationRoundStatusChoice.IN_ALLOCATION
 
 
+# The clocks move from 03:00 to 04:00 on 2027-03-28, so these times do not fully exist on that day.
+@pytest.mark.parametrize("end_time", [datetime.time(4), datetime.time(5)])
+def test_application_round__set_handled__times_in_the_spring_gap_need_no_price(
+    graphql: GraphQLClient, end_time: datetime.time
+) -> None:
+    application_round = ApplicationRoundFactory.create_in_status_in_allocation()
+    application = ApplicationFactory.create_in_status_handled_no_sections(application_round=application_round)
+    section = ApplicationSectionFactory.create(
+        application=application,
+        applied_reservations_per_week=1,
+        reservations_begin_date=datetime.date(2027, 3, 21),
+        reservations_end_date=datetime.date(2027, 3, 28),
+    )
+    reservation_unit = create_unit_with_price(name="Halli", valid_until=datetime.date(2027, 3, 27))
+    option = ReservationUnitOptionFactory.create(application_section=section, reservation_unit=reservation_unit)
+    AllocatedTimeSlotFactory.create(
+        reservation_unit_option=option,
+        day_of_the_week=Weekday.SUNDAY,
+        begin_time=datetime.time(3),
+        end_time=end_time,
+    )
+
+    graphql.login_with_superuser()
+
+    with disable_reservation_generation() as mock:
+        response = graphql(SET_HANDLED_MUTATION, input_data={"pk": application_round.pk})
+
+    assert response.has_errors is False, response.errors
+    assert mock.call_count == 1
+
+    application_round.refresh_from_db()
+    assert application_round.status == ApplicationRoundStatusChoice.HANDLED
+
+
 @freeze_time(local_datetime(2026, 10, 12, 12))
 def test_application_round__set_handled__tax_level_has_no_rate_today(graphql: GraphQLClient) -> None:
     application_round = ApplicationRoundFactory.create_in_status_in_allocation()

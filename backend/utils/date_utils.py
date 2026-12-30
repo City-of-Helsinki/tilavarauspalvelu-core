@@ -437,6 +437,9 @@ class DatetimePeriod(NamedTuple):
     begin: Instant
     end: Instant
 
+    exists: bool = True
+    """False when the spring gap moved the begin or the end, so the period is not at its wall clock times."""
+
 
 def get_periods_between(
     *,
@@ -451,7 +454,8 @@ def get_periods_between(
 
     Note: This will generate the times in such a way that the local time will be the same after
           switching to daylight saving time and back.
-          A local time in the spring gap moves forward by one hour.
+          A local time in the spring gap moves forward by one hour. Such a period has 'exists=False'.
+          Do not use it as is, since it can end at its begin or before it.
           A local time in the repeated autumn hour is the first one.
 
     :param start_date: From which date to generate dates?
@@ -474,10 +478,22 @@ def get_periods_between(
         period_start_date = Date(start_date).add(days=delta)
         period_end_date = period_start_date.add(days=1) if ends_at_midnight else period_start_date
 
-        begin = period_start_date.at(Time(start_time)).assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
-        end = period_end_date.at(Time(end_time)).assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+        begin_wall_clock = period_start_date.at(Time(start_time))
+        end_wall_clock = period_end_date.at(Time(end_time))
 
-        yield DatetimePeriod(begin=begin.to_instant(), end=end.to_instant())
+        begin = begin_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+        end = end_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
+        begin_exists = begin.to_plain() == begin_wall_clock
+        end_exists = end.to_plain() == end_wall_clock
+
+        # A period that ends when the gap starts has no part in the gap.
+        if not end_exists:
+            before_end_wall_clock = end_wall_clock.subtract(microseconds=1, naive_arithmetic_ok=True)
+            before_end = before_end_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+            end_exists = before_end.to_plain() == before_end_wall_clock
+
+        yield DatetimePeriod(begin=begin.to_instant(), end=end.to_instant(), exists=begin_exists and end_exists)
 
 
 def get_date_range(

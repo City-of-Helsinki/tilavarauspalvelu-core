@@ -223,6 +223,14 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
             }
             raise GraphQLError(msg, extensions=extensions)
 
+        if slots.not_reservable:
+            msg = "Not all reservations can be made due to falling outside reservable times."
+            extensions = {
+                "code": error_codes.RESERVATION_SERIES_NOT_OPEN,
+                "not_reservable": slots.not_reservable_json,
+            }
+            raise GraphQLError(msg, extensions=extensions)
+
         # Remove CONFIRMED reservations that have not yet begun.
         # Also remove any statistics for these reservations, since they are being replaced by the new ones.
         old_reservations = instance.reservations.filter(

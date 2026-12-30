@@ -439,6 +439,34 @@ def test_date_utils__get_periods_between(
     assert list(results) == periods
 
 
+# The clocks move from 03:00 to 04:00 on 2026-03-29.
+@pytest.mark.parametrize(
+    ("start_time", "end_time", "exists"),
+    [
+        (datetime.time(2, 0), datetime.time(3, 0), True),
+        (datetime.time(2, 0), datetime.time(3, 15), False),
+        (datetime.time(2, 0), datetime.time(4, 0), True),
+        (datetime.time(3, 0), datetime.time(3, 30), False),
+        (datetime.time(3, 0), datetime.time(4, 0), False),
+        (datetime.time(3, 45), datetime.time(5, 0), False),
+        (datetime.time(4, 0), datetime.time(5, 0), True),
+        (datetime.time(2, 0), datetime.time(0, 0), True),
+    ],
+)
+def test_date_utils__get_periods_between__spring_gap(
+    start_time: datetime.time, end_time: datetime.time, exists: bool
+) -> None:
+    periods = get_periods_between(
+        start_date=datetime.date(2026, 3, 28),
+        end_date=datetime.date(2026, 3, 30),
+        start_time=start_time,
+        end_time=end_time,
+        interval=1,
+    )
+
+    assert [period.exists for period in periods] == [True, exists, True]
+
+
 def test_date_utils__get_periods_between__end_date_before_start_date() -> None:
     start_date = datetime.date(2024, 1, 2)
     end_date = datetime.date(2024, 1, 1)

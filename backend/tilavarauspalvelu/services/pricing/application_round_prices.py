@@ -111,6 +111,10 @@ def check_application_round_prices(application_round: ApplicationRound) -> list[
         )
 
         for period in periods:
+            # The round makes no reservation for a time in the spring gap.
+            if not period.exists:
+                continue
+
             try:
                 build_price_lines_with_data(
                     pricing_data=pricing_data,

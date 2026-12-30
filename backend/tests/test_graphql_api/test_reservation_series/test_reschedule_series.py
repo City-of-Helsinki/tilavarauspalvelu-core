@@ -678,6 +678,39 @@ def test_reservation_series__reschedule_series__overlapping_reservations__only_b
     assert response.has_errors is False
 
 
+# The clocks move from 03:00 to 04:00 on 2026-03-29, so the time from 03:00 to 04:00 does not exist on that day.
+@freeze_time(local_datetime(year=2026, month=3, day=16))  # Monday
+def test_reservation_series__reschedule_series__times_in_the_spring_gap(graphql: GraphQLClient) -> None:
+    reservation_series = ReservationSeriesFactory.create_with_matching_reservations(
+        begin_date=local_date(year=2026, month=3, day=22),
+        begin_time=local_time(hour=10),
+        end_date=local_date(year=2026, month=3, day=29),
+        end_time=local_time(hour=12),
+        weekdays=[Weekday.SUNDAY.value],
+    )
+
+    data = get_minimal_reschedule_data(reservation_series, beginTime="03:00:00", endTime="04:00:00")
+
+    graphql.login_with_superuser()
+    response = graphql(RESCHEDULE_SERIES_MUTATION, input_data=data)
+
+    assert response.error_message() == "Not all reservations can be made due to falling outside reservable times."
+    assert response.errors[0]["extensions"] == {
+        "code": "RESERVATION_SERIES_NOT_OPEN",
+        "not_reservable": [
+            {
+                "begin": "2026-03-29T04:00:00+03:00",
+                "end": "2026-03-29T04:00:00+03:00",
+            },
+        ],
+    }
+
+    reservations = list(reservation_series.reservations.order_by("begins_at"))
+    assert len(reservations) == 2
+    assert reservations[0].begins_at == local_datetime(2026, 3, 22, 10)
+    assert reservations[1].begins_at == local_datetime(2026, 3, 29, 10)
+
+
 @freeze_time(local_datetime(year=2023, month=12, day=1))  # Friday
 def test_reservation_series__reschedule_series__skip_dates(graphql: GraphQLClient) -> None:
     reservation_series = create_reservation_series()
