@@ -587,6 +587,45 @@ The package has integrations in all the relevant parts of the project
 
 [django-modeltranslation]: https://django-modeltranslation.readthedocs.io/en/latest/
 
+### Anonymized database copy
+
+The `scrub_database_copy` management command removes the personal data from a restored copy of the production database.
+Never run it on the production database. Run it only on a copy that nobody uses yet.
+
+Steps:
+
+1. Restore a dump of the production database into a separate database.
+2. Run the command against that database with `DATABASE_COPY_SCRUB_ENABLED=true`.
+   Give the name of the database with `--database-name`. The command stops if it does not match the database of the settings.
+   Use `--dry-run` first. It prints the row counts and rolls back.
+3. Dump the scrubbed database. Share only this dump.
+
+What the command does:
+
+- It deletes all rows of the audit logs, the personal info view logs, the social auth rows, the logout events, the emails and the Celery task results.
+- It keeps every user and their roles, so that the data keeps the shape of production.
+  It replaces the names, emails, usernames and passwords, keeps only the year of the birth date,
+  and gives new values to the external user IDs.
+- Staff users, superusers and users with a role keep their login ID (`User.uuid`). They can log in to the copy with their roles.
+- It replaces the personal fields of reservations, reservation series, applications, application sections,
+  payment orders and reservation statistics. It also does this for staff and blocked reservations.
+- It gives new values to the IDs that link rows to Verkkokauppa and to other external systems.
+  The new IDs match between tables, so that the statistics still point to the same users, reservations and series.
+
+Limits:
+
+- The copy is **pseudonymous**, not anonymous. It is still personal data under the GDPR.
+  The rows of one person stay linked through their user. The primary keys are the same as in production,
+  so anyone with access to production can link a row in the copy to the real person.
+- So use the copy only where processing personal data is allowed: in City-controlled environments with limited access,
+  for example staging, local development, performance testing and bug investigation.
+- Do not give the copy to AI tools or to other external services. A dataset for these uses needs a separate anonymous version.
+- Exact times, units and reservation series can still single out a person with outside knowledge.
+  Times are not rounded.
+- A person who is erased from production stays in the copy until the copy is made again. Make it again regularly.
+- The copy keeps the production rows that point to external systems, such as Verkkokauppa products,
+  Hauki resources and image files. They do not work against the test services of other environments.
+
 ### Debugging
 
 The `local_settings.py` file added during setup can be used to change settings

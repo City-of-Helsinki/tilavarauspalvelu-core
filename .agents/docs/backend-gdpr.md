@@ -36,6 +36,7 @@ The test cannot tell whether the group is correct. The review must check that.
   external IDs that another system links to a person, and free text.
 - Free text is always personal. Users and staff write names and contact details into any text field.
 - Put a personal field in `personal_fields`, and change `UserActions.anonymize` to replace or clear it.
+- A new personal field must also be handled in `scrub_database_copy` in `backend/tilavarauspalvelu/services/database_copy.py`.
 - Clear an email field. A placeholder address can receive the emails that the service sends to the field.
   A model with personal data cannot be in `MODELS_WITHOUT_PERSONAL_DATA`.
 - An identifier that stays the same for one person is personal, even when it is random.
