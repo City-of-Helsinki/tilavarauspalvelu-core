@@ -282,16 +282,22 @@ def _count_quantities(
 
     moment = begin
 
+    # Differs from the local time of the moment only when a day or week unit starts in the spring gap.
+    # The later units are counted from this time, so they do not stay one hour late.
+    wall_clock_time = begin.to_tz(DEFAULT_TIMEZONE_ID).to_plain()
+
     while moment < end:
         local_moment = moment.to_tz(DEFAULT_TIMEZONE_ID)
         moment_date = local_moment.date().to_stdlib()
-        next_midnight = local_moment.start_of("day").add(days=1).to_instant()
+        local_next_midnight = local_moment.start_of("day").add(days=1)
+        next_midnight = local_next_midnight.to_instant()
 
         component = _component_for_date(components=components, date=moment_date)
         if component is None:
             if first_date_without_component is None:
                 first_date_without_component = moment_date
             moment = next_midnight
+            wall_clock_time = local_next_midnight.to_plain()
             continue
 
         key = id(component)
@@ -303,16 +309,25 @@ def _count_quantities(
             quantities[key] = quantity + 1
             break
 
-        if price_unit in {PriceUnit.PER_HALF_DAY, PriceUnit.PER_DAY, PriceUnit.PER_WEEK}:
+        if price_unit in {PriceUnit.PER_DAY, PriceUnit.PER_WEEK}:
             quantities[key] = quantity + 1
-            moment = _start_of_next_unit(moment=moment, price_unit=price_unit)
+            days = 7 if price_unit == PriceUnit.PER_WEEK else 1
+            wall_clock_time = wall_clock_time.add(days=days)
+            local_unit_end = wall_clock_time.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+            moment = local_unit_end.to_instant()
             continue
 
-        step_end = min(next_midnight, end)
-        step_length = step_end - moment
-        step_minutes = step_length.in_units(["minutes"])["minutes"]
-        quantities[key] = quantity + Decimal(step_minutes) / price_unit.in_minutes
+        if price_unit == PriceUnit.PER_HALF_DAY:
+            quantities[key] = quantity + 1
+            step_end = moment + TimeDelta(minutes=price_unit.in_minutes)
+        else:
+            step_end = min(next_midnight, end)
+            step_length = step_end - moment
+            step_minutes = step_length.in_units(["minutes"])["minutes"]
+            quantities[key] = quantity + Decimal(step_minutes) / price_unit.in_minutes
+
         moment = step_end
+        wall_clock_time = step_end.to_tz(DEFAULT_TIMEZONE_ID).to_plain()
 
     return _Quantities(
         quantities=quantities,
@@ -351,13 +366,3 @@ def _component_for_date(*, components: list[PriceComponent], date: datetime.date
             return component
 
     return None
-
-
-def _start_of_next_unit(*, moment: Instant, price_unit: PriceUnit) -> Instant:
-    if price_unit == PriceUnit.PER_HALF_DAY:
-        return moment + TimeDelta(minutes=price_unit.in_minutes)
-
-    days = 7 if price_unit == PriceUnit.PER_WEEK else 1
-    local_moment = moment.to_tz(DEFAULT_TIMEZONE_ID)
-    next_local_moment = local_moment.add(days=days, disambiguation="compatible")
-    return next_local_moment.to_instant()

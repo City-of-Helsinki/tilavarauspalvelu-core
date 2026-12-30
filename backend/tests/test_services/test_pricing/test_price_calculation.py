@@ -344,6 +344,38 @@ def test_calculate_price_with_data__day_unit_ends_in_the_spring_gap(
     assert result.total == Decimal(100) * expected_quantity
 
 
+# Only the unit boundary on 2026-03-29 moves to 04:30. The later units start at 03:30 again.
+@pytest.mark.parametrize(
+    ("price_unit", "begin", "end", "expected_quantity"),
+    [
+        (PriceUnit.PER_DAY, local_datetime(2026, 3, 28, 3, 30), local_datetime(2026, 3, 31, 3, 30), Decimal(3)),
+        (PriceUnit.PER_DAY, local_datetime(2026, 3, 28, 3, 30), local_datetime(2026, 3, 31, 4, 0), Decimal(4)),
+        (PriceUnit.PER_WEEK, local_datetime(2026, 3, 22, 3, 30), local_datetime(2026, 4, 5, 3, 30), Decimal(2)),
+        (PriceUnit.PER_WEEK, local_datetime(2026, 3, 22, 3, 30), local_datetime(2026, 4, 5, 4, 0), Decimal(3)),
+    ],
+)
+def test_calculate_price_with_data__units_after_the_spring_gap_keep_the_wall_clock_time(
+    price_unit: PriceUnit, begin: datetime.datetime, end: datetime.datetime, expected_quantity: Decimal
+) -> None:
+    row = create_pricing_group_row()
+    PriceComponentFactory.create(
+        pricing_group=row.pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=price_unit,
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=row.reservation_unit,
+        price_option=None,
+        begin=begin,
+        end=end,
+    )
+
+    assert result.lines[0].quantity == expected_quantity
+    assert result.total == Decimal(100) * expected_quantity
+
+
 # The clocks move from 04:00 back to 03:00 on 2026-10-25, so 12 real hours from midnight end at 11:00.
 @pytest.mark.parametrize(
     ("end_minute", "expected_quantity"),
