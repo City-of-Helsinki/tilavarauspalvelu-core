@@ -52,6 +52,7 @@ social-auth-core = "7.4.0"
 stamina = "26.2.0"
 # Skip installation on Windows as uWSGI does not support it without Cygwin.
 uWSGI = { version = "2.0.31", markers = "sys_platform != 'win32'" }
+whenever = "0.11.1"
 whitenoise = "6.12.0"
 xhtml2pdf = "0.2.29"
 django-csp = "4.0"
