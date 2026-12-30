@@ -1,3 +1,4 @@
+import datetime
 import uuid
 from typing import TYPE_CHECKING
 
@@ -444,7 +445,7 @@ def pindora_response() -> PindoraReservationResponse:
         access_code_generated_at=local_datetime(2022, 1, 1),
         access_code_is_active=True,
         begin=local_datetime(2022, 1, 1, 12),
-        end=local_datetime(2022, 1, 1, 13),
+        end=local_datetime(2022, 1, 1, 13, 5),
     )
 
 
@@ -685,7 +686,7 @@ def test_reservation__query__pindora_info__in_reservation_series(graphql: GraphQ
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
                 begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                end=local_datetime(2022, 1, 1, 13, 5),
             ),
         ],
     )
@@ -747,7 +748,7 @@ def test_reservation__query__pindora_info__in_application_section(graphql: Graph
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
                 begin=reservation.begins_at,
-                end=reservation.ends_at,
+                end=reservation.ends_at + datetime.timedelta(minutes=5),
             ),
         ],
     )
@@ -808,7 +809,7 @@ def test_reservation__query__pindora_info__in_application_section__not_sent(grap
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
                 begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                end=local_datetime(2022, 1, 1, 13, 5),
             ),
         ],
     )
