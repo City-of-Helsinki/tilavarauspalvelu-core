@@ -35,16 +35,10 @@ export function createOptionMock(
   return {
     units: filterNonNullable(opts.unitsAll).map((n) => translateOption(n, lang)),
     equipments: filterNonNullable(opts.equipmentsAll).map((n) => translateOption(n, lang)),
-    intendedUses: filterNonNullable(opts.intendedUses?.edges.map((edge) => edge?.node)).map((n) =>
-      translateOption(n, lang)
-    ),
-    reservationUnitTypes: filterNonNullable(opts.reservationUnitTypes?.edges.map((edge) => edge?.node)).map((n) =>
-      translateOption(n, lang)
-    ),
-    reservationPurposes: filterNonNullable(opts.reservationPurposes?.edges.map((edge) => edge?.node)).map((n) =>
-      translateOption(n, lang)
-    ),
-    ageGroups: filterNonNullable(opts.ageGroups?.edges.map((edge) => edge?.node)).map((op) => ({
+    intendedUses: filterNonNullable(opts.intendedUsesAll).map((n) => translateOption(n, lang)),
+    reservationUnitTypes: filterNonNullable(opts.reservationUnitTypesAll).map((n) => translateOption(n, lang)),
+    reservationPurposes: filterNonNullable(opts.reservationPurposesAll).map((n) => translateOption(n, lang)),
+    ageGroups: filterNonNullable(opts.ageGroupsAll).map((op) => ({
       value: op.pk ?? 0,
       label: `${op.minimum ?? ""}-${op.maximum ?? ""}`,
     })),
@@ -112,18 +106,10 @@ export function createOptionQueryMock({
   }));
 
   return {
-    reservationPurposes: {
-      edges: reservationPurposes.map((node) => ({ node })),
-    },
-    ageGroups: {
-      edges: ageGroups.map((node) => ({ node })),
-    },
-    reservationUnitTypes: {
-      edges: reservationUnitTypes.map((node) => ({ node })),
-    },
-    intendedUses: {
-      edges: intendedUses.map((node) => ({ node })),
-    },
+    reservationPurposesAll: reservationPurposes,
+    ageGroupsAll: ageGroups,
+    reservationUnitTypesAll: reservationUnitTypes,
+    intendedUsesAll: intendedUses,
     equipmentsAll: equipments,
     unitsAll: units,
   };

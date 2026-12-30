@@ -121,7 +121,7 @@ export function IntendedUses({ intendedUses }: Props): React.ReactElement {
 }
 
 export const INTENDED_USE_CARD_FRAGMENT = gql`
-  fragment IntendedUseCard on IntendedUseNode {
+  fragment IntendedUseCard on IntendedUseAllNode {
     id
     pk
     nameFi

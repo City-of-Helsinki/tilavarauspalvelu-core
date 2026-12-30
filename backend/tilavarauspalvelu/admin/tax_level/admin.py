@@ -44,11 +44,14 @@ class TaxLevelAdmin(TVPAuditlogHistoryAdminMixin, TranslationAdmin):
         "current_percentage",
         "next_percentage",
         "next_percentage_begins",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]
 
     # Form
     fields = [
         "name",
+        "is_archived",
     ]
     inlines = [TaxLevelRateInline]
 

@@ -138,3 +138,28 @@ def test_reservation_admin__deny_without_refund__updates_statistics(
     statistic = ReservationStatistic.objects.get(reservation=reservation)
     assert statistic.state == ReservationStateChoice.DENIED
     assert statistic.deny_reason == deny_reason.pk
+
+
+# ── Deny reasons ──
+
+
+def test_reservation_admin__deny__confirmation_page__archived_deny_reasons_are_not_options(
+    api_client: APIClient,
+) -> None:
+    user = UserFactory.create_superuser()
+    api_client.force_login(user)
+
+    reservation = ReservationFactory.create(state=ReservationStateChoice.CONFIRMED)
+    deny_reason = ReservationDenyReasonFactory.create()
+    ReservationDenyReasonFactory.create(is_archived=True)
+
+    url = reverse("admin:tilavarauspalvelu_reservation_changelist")
+    data = {
+        "action": "deny_reservations_with_refund",
+        helpers.ACTION_CHECKBOX_NAME: [reservation.pk],
+    }
+    response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 200
+    assert response.context_data is not None
+    assert list(response.context_data["deny_reasons"]) == [deny_reason]

@@ -26,13 +26,16 @@ class UnitGroupAdmin(TranslationAdmin):
     list_display = [
         "name",
         "number_of_units",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]
     ordering = ["name"]
 
     # Form
     fields = [
         "name",
         "units",
+        "is_archived",
     ]
     filter_horizontal = ["units"]
 

@@ -15,8 +15,8 @@ export function useDenyReasonOptions() {
       errorToast({ text: t("errors:errorFetchingData") });
     },
   });
-  const { reservationDenyReasons } = data ?? {};
-  const denyReasonOptions = filterNonNullable(reservationDenyReasons?.edges.map((x) => x?.node)).map((dr) => ({
+  const { reservationDenyReasonsAll } = data ?? {};
+  const denyReasonOptions = filterNonNullable(reservationDenyReasonsAll).map((dr) => ({
     value: dr?.pk ?? 0,
     label: dr?.reasonFi ?? "",
   }));
@@ -26,14 +26,10 @@ export function useDenyReasonOptions() {
 
 export const RESERVATION_DENY_REASONS_QUERY = gql`
   query ReservationDenyReasons($orderBy: [ReservationDenyReasonOrderingChoices]) {
-    reservationDenyReasons(orderBy: $orderBy) {
-      edges {
-        node {
-          id
-          pk
-          reasonFi
-        }
-      }
+    reservationDenyReasonsAll(orderBy: $orderBy) {
+      id
+      pk
+      reasonFi
     }
   }
 `;

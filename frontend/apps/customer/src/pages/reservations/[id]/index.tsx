@@ -454,7 +454,10 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
     };
   }
 
-  const options = await queryOptions(apolloClient, locale ?? "");
+  const options = await queryOptions(apolloClient, locale ?? "", {
+    purpose: reservation.purpose,
+    ageGroup: reservation.ageGroup,
+  });
   return {
     props: {
       ...(await serverSideTranslations(locale ?? "fi")),

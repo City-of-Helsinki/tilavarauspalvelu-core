@@ -128,6 +128,18 @@ The API uses `graphene-django-query-optimizer`. It builds one queryset from the 
   A plain select loads every row.
 - Check `search_fields` and `list_filter` that span joins, and inlines that make a query per row.
 
+## Dropdown options
+
+Staff manage some models in the Django admin, and users pick their rows from a list in a form. `AgeGroup` is an example.
+Staff archive old rows instead of deleting them. Give such a model these parts:
+
+- An `is_archived = models.BooleanField(default=False)` field, with `is_archived` in the admin `list_display` and `list_filter`.
+- A `<Model>AllNode` with `skip_registry = True` and a `get_queryset` that filters on `is_archived=False`.
+  The optimizer runs `filter_queryset` only for the registered node of a model, so a `skip_registry` node filters in `get_queryset`.
+  Expose it in `schema.py` as `<models>_all = <Model>AllNode.ListField()`. The frontends read the options from this list only.
+- Keep the registered `<Model>Node` unfiltered. Old rows still point to archived values, and a prefetch runs `filter_queryset`.
+- Call `hide_archived_options` from `admin/helpers.py` in each admin form that selects the model.
+
 ## Migrations
 
 Fit a data migration to the production data size. See the scale in `AGENTS.md`.

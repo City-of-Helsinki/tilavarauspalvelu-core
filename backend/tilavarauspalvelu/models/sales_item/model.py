@@ -49,6 +49,8 @@ class SalesItem(models.Model):
         on_delete=models.PROTECT,
     )
 
+    is_archived = models.BooleanField(default=False)
+
     objects: ClassVar[SalesItemManager] = LazyModelManager.new()
     actions: LazyAttribute[SalesItemActions] = LazyModelAttribute.new()
     validators: LazyAttribute[SalesItemValidator] = LazyModelAttribute.new()

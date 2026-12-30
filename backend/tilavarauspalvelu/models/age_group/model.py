@@ -26,6 +26,8 @@ class AgeGroup(models.Model):
     minimum = models.PositiveIntegerField()
     maximum = models.PositiveIntegerField(null=True, blank=True)
 
+    is_archived = models.BooleanField(default=False)
+
     objects: ClassVar[AgeGroupManager] = LazyModelManager.new()
     actions: LazyAttribute[AgeGroupActions] = LazyModelAttribute.new()
     validators: LazyAttribute[AgeGroupValidator] = LazyModelAttribute.new()

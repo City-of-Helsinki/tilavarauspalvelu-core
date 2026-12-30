@@ -7,7 +7,7 @@ from modeltranslation.admin import TabbedTranslationAdmin
 from tilavarauspalvelu.admin.log_entry.mixins import TVPAuditlogHistoryAdminMixin
 from tilavarauspalvelu.models import PricingGroup
 
-from .form import PriceComponentInline, ReservationUnitPricingGroupInline
+from .form import PriceComponentInline, PricingGroupAdminForm, ReservationUnitPricingGroupInline
 
 if TYPE_CHECKING:
     from django.forms import ModelForm
@@ -35,6 +35,7 @@ class PricingGroupAdmin(TVPAuditlogHistoryAdminMixin, TabbedTranslationAdmin):
     ordering = ["name"]
 
     # Form
+    form = PricingGroupAdminForm
     fields = [
         "name",
         "unit_group",

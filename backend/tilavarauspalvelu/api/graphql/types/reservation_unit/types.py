@@ -546,11 +546,6 @@ class ReservationUnitAllNode(DjangoNode[ReservationUnit, AnyUser]):
         permission_classes = [ReservationUnitAllPermission]
         skip_registry = True
 
-    @classmethod
-    def filter_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
-        # Always hide archived reservation units
-        return queryset.filter(is_archived=False)
-
 
 # Internals
 

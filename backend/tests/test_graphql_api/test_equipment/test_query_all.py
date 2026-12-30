@@ -48,3 +48,14 @@ def test_equipment_all__order_by__category_rank(graphql: GraphQLClient) -> None:
     assert response.first_query_object[0] == {"nameFi": "2"}
     assert response.first_query_object[1] == {"nameFi": "1"}
     assert response.first_query_object[2] == {"nameFi": "3"}
+
+
+def test_equipment_all__archived_equipments_are_excluded(graphql: GraphQLClient) -> None:
+    equipment = EquipmentFactory.create()
+    EquipmentFactory.create(is_archived=True)
+
+    query = equipments_all_query()
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == [{"pk": equipment.pk}]

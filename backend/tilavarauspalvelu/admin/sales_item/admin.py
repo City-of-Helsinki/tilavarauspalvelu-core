@@ -1,6 +1,9 @@
+from typing import Any
+
 from django import forms
 from django.contrib import admin
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.admin.log_entry.mixins import TVPAuditlogHistoryAdminMixin
 from tilavarauspalvelu.models import SalesItem
 
@@ -19,6 +22,7 @@ class SalesItemForm(forms.ModelForm):
             "material": "Material",
             "main_ledger_account": "Main ledger account",
             "tax_level": "Tax level",
+            "is_archived": "Archived",
         }
         help_texts = {
             "name": "Name in Varaamo. Staff select the sales item by this name in pricings. It is not sent to SAP.",
@@ -31,7 +35,12 @@ class SalesItemForm(forms.ModelForm):
                 "Revenue account where the income is booked. Varaamo usually uses 340025 (Tilojen muut vuokratuotot)."
             ),
             "tax_level": "Tax level of the product. The VAT percentage of the price comes from the rate of this level.",
+            "is_archived": "Archived sales items are not shown as options in pricings.",
         }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["tax_level"])
 
 
 @admin.register(SalesItem)
@@ -42,7 +51,9 @@ class SalesItemAdmin(TVPAuditlogHistoryAdminMixin, admin.ModelAdmin):
         "tax_level",
         "main_ledger_account",
         "material",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]
     list_select_related = ["tax_level"]
     search_fields = ["name", "material"]
 
@@ -53,4 +64,5 @@ class SalesItemAdmin(TVPAuditlogHistoryAdminMixin, admin.ModelAdmin):
         "tax_level",
         "main_ledger_account",
         "material",
+        "is_archived",
     ]

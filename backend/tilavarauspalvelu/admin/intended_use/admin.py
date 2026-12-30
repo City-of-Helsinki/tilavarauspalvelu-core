@@ -12,5 +12,7 @@ class IntendedUseAdmin(SortableAdminMixin, TranslationAdmin):
         "rank",
         "name",
         "image",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]
     ordering = ["rank"]

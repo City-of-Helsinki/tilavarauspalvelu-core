@@ -37,7 +37,7 @@ def test_unit_groups__filter__only_with_permission__general_admin(graphql: Graph
     response = graphql(query)
 
     assert response.has_errors is False
-    assert len(response.edges) == 1
+    assert len(response.first_query_object) == 1
 
 
 def test_unit_groups__filter__only_with_permission__unit_group_admin(graphql: GraphQLClient) -> None:
@@ -52,8 +52,8 @@ def test_unit_groups__filter__only_with_permission__unit_group_admin(graphql: Gr
     response = graphql(query)
 
     assert response.has_errors is False
-    assert len(response.edges) == 1
-    assert response.node(0) == {"pk": unit_group.pk}
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {"pk": unit_group.pk}
 
 
 def test_unit_groups__filter__only_with_permission__unit_admin(graphql: GraphQLClient) -> None:
@@ -68,8 +68,8 @@ def test_unit_groups__filter__only_with_permission__unit_admin(graphql: GraphQLC
     response = graphql(query)
 
     assert response.has_errors is False
-    assert len(response.edges) == 1
-    assert response.node(0) == {"pk": unit_group.pk}
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {"pk": unit_group.pk}
 
 
 def test_unit_groups__filter__application_round(graphql: GraphQLClient) -> None:
@@ -86,5 +86,5 @@ def test_unit_groups__filter__application_round(graphql: GraphQLClient) -> None:
     response = graphql(query)
 
     assert response.has_errors is False
-    assert len(response.edges) == 1
-    assert response.node(0) == {"pk": unit_group.pk}
+    assert len(response.first_query_object) == 1
+    assert response.first_query_object[0] == {"pk": unit_group.pk}

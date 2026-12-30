@@ -71,10 +71,17 @@ export const OWN_PRICING_FRAGMENT = gql`
           taxLevel {
             id
             pk
+            nameFi
+            currentPercentage
           }
           salesItem {
             id
             pk
+            name
+            taxLevel {
+              id
+              pk
+            }
           }
         }
       }

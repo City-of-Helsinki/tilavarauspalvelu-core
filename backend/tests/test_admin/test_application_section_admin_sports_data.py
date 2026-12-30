@@ -125,3 +125,69 @@ def test_application_section_admin__default_form__empty_sports_data(api_client: 
     assert response.status_code == 302, response.content
     section.refresh_from_db()
     assert section.name == "Uusi nimi"
+
+
+# ── Archived options ──
+
+
+def test_application_section_admin__archived_sports_are_not_options(api_client: APIClient) -> None:
+    current_sport = SportFactory.create(is_archived=True)
+    other_sport = SportFactory.create()
+    SportFactory.create(is_archived=True)
+    section = ApplicationSectionFactory.create_in_status_unallocated(
+        application__application_round__application_form=ApplicationFormType.SPORTS_FORM,
+        sport=current_sport,
+    )
+    api_client.force_login(UserFactory.create_superuser())
+
+    url = reverse("admin:tilavarauspalvelu_applicationsection_change", args=[section.pk])
+    response = api_client.get(path=url)
+
+    assert response.status_code == 200
+    sport_field = response.context["adminform"].form.fields["sport"]
+    assert sorted(sport.pk for sport in sport_field.queryset) == sorted([current_sport.pk, other_sport.pk])
+
+
+def test_application_section_admin__keep_archived_sport(api_client: APIClient) -> None:
+    sport = SportFactory.create(is_archived=True)
+    section = ApplicationSectionFactory.create_in_status_unallocated(
+        application__application_round__application_form=ApplicationFormType.SPORTS_FORM,
+        sport=sport,
+    )
+    api_client.force_login(UserFactory.create_superuser())
+
+    url = reverse("admin:tilavarauspalvelu_applicationsection_change", args=[section.pk])
+    data = section_form_data(section, name="Uusi nimi")
+    response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 302, response.content
+    section.refresh_from_db()
+    assert section.name == "Uusi nimi"
+    assert section.sport == sport
+
+
+def test_application_section_admin__select_archived_sport(api_client: APIClient) -> None:
+    sport = SportFactory.create()
+    archived_sport = SportFactory.create(is_archived=True)
+    section = ApplicationSectionFactory.create_in_status_unallocated(
+        application__application_round__application_form=ApplicationFormType.SPORTS_FORM,
+        sport=sport,
+    )
+    api_client.force_login(UserFactory.create_superuser())
+
+    url = reverse("admin:tilavarauspalvelu_applicationsection_change", args=[section.pk])
+    data = section_form_data(section, sport=archived_sport.pk)
+
+    errors: list[dict[str, Any]] = []
+    with collect_admin_form_errors(errors):
+        response = api_client.post(path=url, data=data)
+
+    assert response.status_code == 200
+    assert errors == [
+        {
+            "code": "",
+            "message": "Select a valid choice. That choice is not one of the available choices.",
+        },
+    ]
+    section.refresh_from_db()
+    assert section.sport == sport

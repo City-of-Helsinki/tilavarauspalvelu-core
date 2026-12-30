@@ -11,5 +11,7 @@ class ReservationPurposeAdmin(SortableAdminMixin, TranslationAdmin):
     list_display = [
         "rank",
         "name",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]
     ordering = ["rank"]

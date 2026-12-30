@@ -30,6 +30,7 @@ class TermsOfUseAdminForm(ModelForm):
             "name",
             "text",
             "terms_type",
+            "is_archived",
         ]
         widgets = {"text": TinyMCE()}
 
@@ -41,8 +42,9 @@ class TermsOfUseAdmin(TVPAuditlogHistoryAdminMixin, ExtraButtonsMixin, Translati
         "id",
         "name",
         "terms_type",
+        "is_archived",
     ]
-    list_filter = ["terms_type"]
+    list_filter = ["terms_type", "is_archived"]
 
     # Form
     form = TermsOfUseAdminForm

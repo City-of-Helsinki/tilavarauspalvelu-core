@@ -261,7 +261,7 @@ class ReservationAdmin(TVPAuditlogHistoryAdminMixin, admin.ModelAdmin):
             begins_at__date__gte=local_date(),
         ).count()
 
-        deny_reasons = ReservationDenyReason.objects.all().order_by("reason")
+        deny_reasons = ReservationDenyReason.objects.filter(is_archived=False).order_by("reason")
 
         context = {
             **self.admin_site.each_context(request),

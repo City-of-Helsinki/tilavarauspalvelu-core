@@ -11,5 +11,7 @@ class ReservationDenyReasonAdmin(SortableAdminMixin, TranslationAdmin):
     list_display = [
         "rank",
         "reason",
+        "is_archived",
     ]
+    list_filter = ["is_archived"]
     ordering = ["rank"]

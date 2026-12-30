@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
 from tilavarauspalvelu.models import ApplicationRound, ReservationUnit
 from tilavarauspalvelu.services.pricing.application_round_options import check_application_round_change
@@ -44,6 +45,7 @@ class ApplicationRoundAdminForm(forms.ModelForm):
         reservation_units_field.queryset = ReservationUnit.objects.select_related("unit").all()
         self.base_fields["terms_of_use"].required = True
         super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["purposes", "terms_of_use"])
 
     def clean(self) -> dict[str, Any]:
         super().clean()

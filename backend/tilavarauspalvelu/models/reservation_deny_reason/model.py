@@ -26,6 +26,8 @@ class ReservationDenyReason(models.Model):
 
     reason = models.CharField(max_length=255)
 
+    is_archived = models.BooleanField(default=False)
+
     # Translated field hints
     reason_fi: str | None
     reason_sv: str | None

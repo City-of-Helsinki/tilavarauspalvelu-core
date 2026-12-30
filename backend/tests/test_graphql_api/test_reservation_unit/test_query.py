@@ -25,6 +25,7 @@ from tests.factories import (
     ReservationUnitCancellationRuleFactory,
     ReservationUnitFactory,
     ReservationUnitImageFactory,
+    ReservationUnitTypeFactory,
     ResourceFactory,
     SpaceFactory,
     TermsOfUseFactory,
@@ -489,6 +490,29 @@ def test_reservation_unit__query__all_many_to_many_relations(graphql: GraphQLCli
                 "nameFi": reservation_unit.application_rounds.get().name_fi,
             },
         ],
+    }
+
+
+def test_reservation_unit__query__relations_show_archived_options(graphql: GraphQLClient) -> None:
+    reservation_unit = ReservationUnitFactory.create(
+        reservation_unit_type=ReservationUnitTypeFactory.create(is_archived=True),
+        intended_uses=[IntendedUseFactory.create(is_archived=True)],
+        equipments=[EquipmentFactory.create(is_archived=True)],
+    )
+
+    fields = """
+        reservationUnitType { pk }
+        intendedUses { pk }
+        equipments { pk }
+    """
+    query = reservation_units_query(fields=fields)
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.node(0) == {
+        "reservationUnitType": {"pk": reservation_unit.reservation_unit_type_id},
+        "intendedUses": [{"pk": reservation_unit.intended_uses.get().pk}],
+        "equipments": [{"pk": reservation_unit.equipments.get().pk}],
     }
 
 

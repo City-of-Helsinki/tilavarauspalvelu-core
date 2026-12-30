@@ -1,5 +1,8 @@
+from typing import Any
+
 from django import forms
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.enums import UserRoleChoice
 from tilavarauspalvelu.models import UnitRole
 
@@ -18,3 +21,7 @@ class UnitRoleAdminForm(forms.ModelForm):
         choices=[role for role in UserRoleChoice.choices if role[0] != UserRoleChoice.NOTIFICATION_MANAGER],
         widget=forms.Select,
     )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["unit_groups"])

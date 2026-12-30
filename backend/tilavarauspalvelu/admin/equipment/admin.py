@@ -10,5 +10,6 @@ class EquipmentAdmin(TranslationAdmin):
     list_display = [
         "name",
         "category",
+        "is_archived",
     ]
-    list_filter = ["category"]
+    list_filter = ["is_archived", "category"]

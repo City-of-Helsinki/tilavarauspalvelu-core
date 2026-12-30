@@ -35,7 +35,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
       orderUnitsBy: [UnitOrderingChoices.RankAsc],
     },
   });
-  const intendedUses = filterNonNullable(data?.intendedUses?.edges.map((edge) => edge?.node));
+  const intendedUses = filterNonNullable(data?.intendedUsesAll);
   const units = filterNonNullable(data?.units?.edges.map((edge) => edge?.node));
 
   return {
@@ -51,12 +51,8 @@ export default Home;
 
 export const FRONT_PAGE_QUERY = gql`
   query FrontPage($orderBy: [IntendedUseOrderingChoices], $orderUnitsBy: [UnitOrderingChoices]) {
-    intendedUses(orderBy: $orderBy) {
-      edges {
-        node {
-          ...IntendedUseCard
-        }
-      }
+    intendedUsesAll(orderBy: $orderBy) {
+      ...IntendedUseCard
     }
     units(publishedReservationUnits: true, orderBy: $orderUnitsBy) {
       edges {

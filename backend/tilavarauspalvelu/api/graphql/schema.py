@@ -97,7 +97,7 @@ from .mutations import (
     UserStaffUpdateMutation,
 )
 from .queries import (
-    AgeGroupNode,
+    AgeGroupAllNode,
     AllocatedTimeSlotNode,
     ApplicationNode,
     ApplicationRoundNode,
@@ -107,31 +107,32 @@ from .queries import (
     EquipmentCategoryNode,
     EquipmentNode,
     HelsinkiProfileDataNode,
-    IntendedUseNode,
-    ParticipantGenderNode,
+    IntendedUseAllNode,
+    ParticipantGenderAllNode,
     PaymentOrderNode,
     PermissionCheckerType,
     PriceOptionNode,
     PricingGroupNode,
     RejectedOccurrenceNode,
     ReservationCancelReasonType,
-    ReservationDenyReasonNode,
+    ReservationDenyReasonAllNode,
     ReservationNode,
     ReservationPriceType,
-    ReservationPurposeNode,
+    ReservationPurposeAllNode,
     ReservationSeriesNode,
     ReservationUnitAllNode,
-    ReservationUnitCancellationRuleNode,
+    ReservationUnitCancellationRuleAllNode,
     ReservationUnitNode,
-    ReservationUnitTypeNode,
+    ReservationUnitTypeAllNode,
     ResourceNode,
-    SalesItemNode,
+    SalesItemAllNode,
     SpaceNode,
-    SportNode,
-    TaxLevelNode,
+    SportAllNode,
+    TaxLevelAllNode,
+    TermsOfUseAllNode,
     TermsOfUseNode,
     UnitAllNode,
-    UnitGroupNode,
+    UnitGroupAllNode,
     UnitNode,
     UserNode,
 )
@@ -161,8 +162,8 @@ class Query(graphene.ObjectType):
     applications = ApplicationNode.Connection()
     application_section = ApplicationSectionNode.Node()
     application_sections = ApplicationSectionNode.Connection()
-    sports = SportNode.ListField()
-    participant_genders = ParticipantGenderNode.ListField()
+    sports_all = SportAllNode.ListField()
+    participant_genders_all = ParticipantGenderAllNode.ListField()
     allocated_time_slots = AllocatedTimeSlotNode.Connection()
     affecting_allocated_time_slots = DjangoListField(
         AllocatedTimeSlotNode,
@@ -194,13 +195,13 @@ class Query(graphene.ObjectType):
     reservation_unit = ReservationUnitNode.Node()
     reservation_units = ReservationUnitNode.Connection()
     reservation_units_all = ReservationUnitAllNode.ListField()
-    reservation_unit_types = ReservationUnitTypeNode.Connection()
-    reservation_unit_cancellation_rules = ReservationUnitCancellationRuleNode.Connection()
-    tax_levels = TaxLevelNode.Connection()
-    sales_items = SalesItemNode.Connection()
+    reservation_unit_types_all = ReservationUnitTypeAllNode.ListField()
+    reservation_unit_cancellation_rules_all = ReservationUnitCancellationRuleAllNode.ListField()
+    tax_levels_all = TaxLevelAllNode.ListField()
+    sales_items_all = SalesItemAllNode.ListField()
     pricing_group = PricingGroupNode.Node()
     price_option = PriceOptionNode.Node()
-    intended_uses = IntendedUseNode.Connection()
+    intended_uses_all = IntendedUseAllNode.ListField()
     #
     # Reservations
     reservation = ReservationNode.Node()
@@ -234,9 +235,9 @@ class Query(graphene.ObjectType):
     rejected_occurrence = RejectedOccurrenceNode.Node()
     rejected_occurrences = RejectedOccurrenceNode.Connection()
     reservation_cancel_reasons = Field(graphene.List(graphene.NonNull(ReservationCancelReasonType)), required=True)
-    reservation_deny_reasons = ReservationDenyReasonNode.Connection()
-    reservation_purposes = ReservationPurposeNode.Connection()
-    age_groups = AgeGroupNode.Connection()
+    reservation_deny_reasons_all = ReservationDenyReasonAllNode.ListField()
+    reservation_purposes_all = ReservationPurposeAllNode.ListField()
+    age_groups_all = AgeGroupAllNode.ListField()
     order = Field(PaymentOrderNode, order_uuid=graphene.String(required=True))
     #
     # User
@@ -261,9 +262,10 @@ class Query(graphene.ObjectType):
     #
     # Misc.
     terms_of_use = TermsOfUseNode.Connection()
+    terms_of_use_all = TermsOfUseAllNode.ListField()
     banner_notification = BannerNotificationNode.Node()
     banner_notifications = BannerNotificationNode.Connection()
-    unit_groups = UnitGroupNode.Connection()
+    unit_groups_all = UnitGroupAllNode.ListField()
 
     def resolve_current_user(root: object, info: GQLInfo, **kwargs: Any) -> User | None:
         if not info.context.user.is_active:

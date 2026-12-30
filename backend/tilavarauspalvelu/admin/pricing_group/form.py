@@ -1,4 +1,5 @@
 import copy
+from typing import Any
 
 from django import forms
 from django.contrib import admin
@@ -7,6 +8,7 @@ from django.forms.models import BaseInlineFormSet, inlineformset_factory
 from modeltranslation.admin import TranslationStackedInline
 from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import hide_archived_options
 from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.models import PriceComponent, PricingGroup, ReservationUnitPricingGroup
 from tilavarauspalvelu.services.pricing.application_round_options import check_pricing_change_keeps_round_options
@@ -16,11 +18,24 @@ from utils.utils import only_django_validation_errors
 
 __all__ = [
     "PriceComponentInline",
+    "PricingGroupAdminForm",
     "ReservationUnitPricingGroupInline",
 ]
 
 
 RESERVATION_UNITS_PREFIX = "reservation_unit_pricing_groups"
+
+
+class PricingGroupAdminForm(forms.ModelForm):
+    instance: PricingGroup
+
+    class Meta:
+        model = PricingGroup
+        fields: list[str] = []  # Use fields from ModelAdmin
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["unit_group"])
 
 
 class PriceComponentForm(forms.ModelForm):
@@ -32,6 +47,10 @@ class PriceComponentForm(forms.ModelForm):
         widgets = {
             "material_price_description": TinyMCE(mce_attrs={"height": "150px"}),
         }
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        hide_archived_options(self, field_names=["tax_level", "sales_item"])
 
 
 class PriceComponentFormSet(BaseInlineFormSet):
