@@ -1,10 +1,10 @@
 import dataclasses
-import datetime
 import uuid
 from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -73,11 +73,9 @@ class PaymentOrderActions:
         is_handled_payment = self.payment_order.is_handled_payment
         is_handled_payment_overdue = self.payment_order.is_overdue_handled_payment
         is_invoiced = webshop_payment.payment_gateway == WebShopPaymentGateway.INVOICE
-        webshop_payment_expiration_minutes = datetime.timedelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
-        webshop_payment_expires_at = (
-            webshop_payment.timestamp.astimezone(datetime.UTC) + webshop_payment_expiration_minutes
-        )
-        webshop_payment_expired = webshop_payment_expires_at <= local_datetime()
+        payment_validity = TimeDelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
+        webshop_payment_expires_at = Instant(webshop_payment.timestamp) + payment_validity
+        webshop_payment_expired = webshop_payment_expires_at <= Instant.now()
 
         if webshop_payment.status == WebShopPaymentStatus.PAID_ONLINE:
             if is_invoiced:
@@ -105,7 +103,7 @@ class PaymentOrderActions:
     def get_order_status_if_no_webshop_payment(self) -> OrderStatus:
         is_handled_payment = self.payment_order.is_handled_payment
         is_handled_payment_overdue = self.payment_order.is_overdue_handled_payment
-        payment_expired = self.payment_order.expires_at <= local_datetime()
+        payment_expired = self.payment_order.expires_at <= Instant.now()
 
         if is_handled_payment_overdue:
             return OrderStatus.EXPIRED

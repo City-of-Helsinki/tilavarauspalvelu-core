@@ -1,4 +1,3 @@
-import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -7,10 +6,10 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import Language, OrderStatus, PaymentType
 from utils.auditlog_util import AuditLogger
-from utils.date_utils import utc_datetime
 from utils.fields.model import TextChoicesField
 
 if TYPE_CHECKING:
@@ -101,9 +100,8 @@ class PaymentOrder(models.Model):
             raise ValidationError(validation_errors)
 
     @property
-    def expires_at(self) -> datetime.datetime:
-        expiry_time = datetime.timedelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
-        return self.created_at.astimezone(datetime.UTC) + expiry_time
+    def expires_at(self) -> Instant:
+        return Instant(self.created_at) + TimeDelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
 
     @property
     def is_handled_payment(self) -> bool:
@@ -114,9 +112,7 @@ class PaymentOrder(models.Model):
         if self.handled_payment_due_by is None:
             return False
 
-        due_by = self.handled_payment_due_by.astimezone(datetime.UTC)
-        now = utc_datetime()
-        return due_by < now
+        return Instant(self.handled_payment_due_by) < Instant.now()
 
 
 AuditLogger.register(PaymentOrder)
