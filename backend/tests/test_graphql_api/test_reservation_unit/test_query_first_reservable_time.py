@@ -3111,6 +3111,44 @@ def test__reservation_unit__first_reservable_time__duration_over_autumn_daylight
     assert frt(response) == dt(year=2026, month=10, day=25)
 
 
+# The start intervals follow the wall clock, so the change does not move them by an hour.
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    [
+        (local_datetime(2026, 3, 29), "2026-03-29T06:00:00+03:00"),
+        (local_datetime(2026, 10, 25), "2026-10-25T06:00:00+02:00"),
+    ],
+)
+def test__reservation_unit__first_reservable_time__start_interval_over_daylight_saving_time_change(
+    graphql: GraphQLClient,
+    reservation_unit: ReservationUnit,
+    day: datetime.datetime,
+    expected: str,
+) -> None:
+    reservation_unit.reservation_start_interval = ReservationStartInterval.INTERVAL_90_MINUTES.value
+    reservation_unit.save()
+
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=day,
+        end_datetime=day.replace(hour=12),
+    )
+    ReservationFactory.create_for_reservation_unit(
+        reservation_unit=reservation_unit,
+        begins_at=day,
+        ends_at=day.replace(hour=5),
+    )
+
+    with freeze_time(local_datetime(2026, day.month, 1, 12)):
+        ReservationUnitHierarchy.refresh()
+        AffectingTimeSpan.refresh()
+
+        response = graphql(reservation_units_reservable_query())
+
+    assert response.has_errors is False, response
+    assert frt(response) == expected
+
+
 # ── Pagination and cache ──
 
 
