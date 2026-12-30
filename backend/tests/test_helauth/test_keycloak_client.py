@@ -5,7 +5,7 @@ import pytest
 
 from tilavarauspalvelu.integrations.helauth.clients import KeyCloakClient
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 
 from tests.factories import UserFactory
 from tests.helpers import anonymous_user, as_mock, freeze_time, patch_method
@@ -44,6 +44,27 @@ def test_keycloak_client__get_token__valid_token_in_session(keycloak: FakeKeyclo
 
     assert token == "session-access-token"
     assert keycloak.token_requests == []
+
+
+# The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
+@freeze_time("2026-10-25T01:10:00Z")
+def test_keycloak_client__get_token__expired_token_is_refreshed__over_daylight_saving_time_change(
+    keycloak: FakeKeycloak,
+) -> None:
+    user = UserFactory.create_profile_user()
+    # The local time is 03:30, which is later on the clock than the current local time 03:10.
+    session = {
+        "keycloak_access_token": "session-access-token",
+        "keycloak_access_token_expires_at": utc_datetime(2026, 10, 25, 0, 30),
+    }
+
+    token = KeyCloakClient.get_token(user=user, session=session)
+
+    assert token == "refreshed-access-token"
+    assert session == {
+        "keycloak_access_token": "refreshed-access-token",
+        "keycloak_access_token_expires_at": utc_datetime(2026, 10, 25, 1, 15),
+    }
 
 
 @freeze_time("2024-01-01T12:00:00+02:00")

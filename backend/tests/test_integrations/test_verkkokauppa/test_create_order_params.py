@@ -1,8 +1,9 @@
 import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 import pytest
-from django.conf import settings
+from django.conf import settings as django_settings
 
 from tilavarauspalvelu.enums import ReserveeType
 from tilavarauspalvelu.integrations.verkkokauppa.helpers import get_verkkokauppa_order_params
@@ -16,6 +17,9 @@ from tests.factories import (
     UserFactory,
 )
 from tests.helpers import freeze_time
+
+if TYPE_CHECKING:
+    from pytest_django import Settings
 
 # Applied to all tests
 pytestmark = [
@@ -50,7 +54,7 @@ def test_get_verkkokauppa_order_params__to_json() -> None:
     order_params = get_verkkokauppa_order_params(reservation)
     json = order_params.to_json()
 
-    assert json["namespace"] == settings.VERKKOKAUPPA_NAMESPACE
+    assert json["namespace"] == django_settings.VERKKOKAUPPA_NAMESPACE
     assert json["user"] == str(reservation.user.uuid)
     assert json["language"] == reservation.user.get_preferred_language()
     assert json["priceNet"] == "10.12"
@@ -61,7 +65,7 @@ def test_get_verkkokauppa_order_params__to_json() -> None:
     assert json["customer"]["email"] == "test@localhost"
     assert json["customer"]["phone"] == ""
     assert json["lastValidPurchaseDateTime"] == (
-        local_datetime() + datetime.timedelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
+        local_datetime() + datetime.timedelta(minutes=django_settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
     ).strftime("%Y-%m-%dT%H:%M:%S")
 
     assert len(json["items"]) == 1
@@ -90,6 +94,30 @@ def test_get_verkkokauppa_order_params__to_json() -> None:
     assert json["items"][0]["meta"][2]["key"] == "reservationNumber"
     assert json["items"][0]["meta"][2]["label"] == "Varausnumero"
     assert json["items"][0]["meta"][2]["value"] == str(reservation.pk)
+
+
+# The clocks move from 03:00 forward to 04:00 local time at 01:00 UTC on the spring night,
+# and from 04:00 back to 03:00 local time at 01:00 UTC on the autumn night.
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        ("2026-03-29T00:58:00Z", "2026-03-29T04:03:00"),
+        ("2026-10-25T00:58:00Z", "2026-10-25T03:03:00"),
+        ("2026-10-25T01:05:00Z", "2026-10-25T03:10:00"),
+    ],
+)
+def test_get_verkkokauppa_order_params__last_valid_purchase_datetime__over_daylight_saving_time_change(
+    settings: Settings,
+    now: str,
+    expected: str,
+) -> None:
+    settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES = 5
+
+    with freeze_time(now):
+        reservation = ReservationFactory.create()
+        json = get_verkkokauppa_order_params(reservation).to_json()
+
+    assert json["lastValidPurchaseDateTime"] == expected
 
 
 @freeze_time("2023-01-01T00:00:00Z")
