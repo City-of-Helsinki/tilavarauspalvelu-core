@@ -576,6 +576,8 @@ testpaths = [
 ]
 filterwarnings = [
     "ignore:.*No directory at.*:UserWarning:whitenoise",
+    # Code must say what to do with a local time that does not exist or occurs twice.
+    "error::whenever.ImplicitDisambiguationWarning",
 ]
 
 [tool.coverage.run]
