@@ -29,7 +29,7 @@ function useGenerateReservations({ values, reservationUnit }: UseGenerateReserva
     ...item,
     buffers: {
       before: getBufferTime(reservationUnit?.bufferTimeBefore, type, { enabled: values.enableBufferTimeBefore }),
-      after: getBufferTime(reservationUnit?.bufferTimeBefore, type, { enabled: values.enableBufferTimeAfter }),
+      after: getBufferTime(reservationUnit?.bufferTimeAfter, type, { enabled: values.enableBufferTimeAfter }),
     },
   }));
 }
