@@ -5,6 +5,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from django.test import override_settings  # noqa: TID251  # The command is not a test, so it has no settings fixture.
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import (
     ApplicationFormType,
@@ -197,8 +198,8 @@ def _create_handled_application_rounds(
         name_en="Handled application round",
         name_sv="Hanterad ansökningsomgång",
         #
-        application_period_begins_at=now - datetime.timedelta(days=30),
-        application_period_ends_at=now - datetime.timedelta(days=1),
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-1),
         #
         reservation_period_begin_date=today,
         reservation_period_end_date=today + datetime.timedelta(days=100),
@@ -206,8 +207,8 @@ def _create_handled_application_rounds(
         handled_at=None,  # Don't set this to allow ending handling and generating reservations
         sent_at=None,
         #
-        public_display_begins_at=now - datetime.timedelta(days=31),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-31),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )
@@ -281,7 +282,7 @@ def _create_handled_application_rounds(
     ):
         results = _create_application_for_round(
             application_round=handled_round,
-            sent_at=handled_round.application_period_ends_at - datetime.timedelta(days=1),
+            sent_at=local_add_days(handled_round.application_period_ends_at, days=-1),
             age_groups=age_groups,
             purposes=selected_purposes,
             reservation_units=reservation_units,
@@ -556,8 +557,8 @@ def _create_application_round_in_allocations(
         name_en="Application round in allocation",
         name_sv="Ansökningsomgång i tilldelning",
         #
-        application_period_begins_at=now - datetime.timedelta(days=30),
-        application_period_ends_at=now - datetime.timedelta(days=1),
+        application_period_begins_at=local_add_days(now, days=-30),
+        application_period_ends_at=local_add_days(now, days=-1),
         #
         reservation_period_begin_date=today + datetime.timedelta(days=50),
         reservation_period_end_date=today + datetime.timedelta(days=100),
@@ -565,8 +566,8 @@ def _create_application_round_in_allocations(
         handled_at=None,
         sent_at=None,
         #
-        public_display_begins_at=now - datetime.timedelta(days=31),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-31),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )
@@ -643,7 +644,7 @@ def _create_application_round_in_allocations(
         ],
         output_type=ApplicationRoundData,
     ):
-        sent_at: datetime.datetime | None = in_allocation_round.application_period_ends_at - datetime.timedelta(days=1)
+        sent_at: datetime.datetime | None = local_add_days(in_allocation_round.application_period_ends_at, days=-1)
         if weighted_choice([True, False], weights=[1, 9]):
             # 1/10 of applications have not been sent (=expired)
             sent_at = None
@@ -667,12 +668,12 @@ def _create_application_round_in_allocations(
 
     # Cancel 3 random applications
     for application in random.sample(applications, k=3):
-        application.cancelled_at = in_allocation_round.application_period_ends_at - datetime.timedelta(days=1)
+        application.cancelled_at = local_add_days(in_allocation_round.application_period_ends_at, days=-1)
 
     # Create an extra application with a lot of sections
     results = _create_application_for_round(
         application_round=in_allocation_round,
-        sent_at=in_allocation_round.application_period_ends_at - datetime.timedelta(days=1),
+        sent_at=local_add_days(in_allocation_round.application_period_ends_at, days=-1),
         age_groups=age_groups,
         purposes=selected_purposes,
         reservation_units=reservation_units,
@@ -732,8 +733,8 @@ def _create_open_application_rounds(
         name_en="Open application round",
         name_sv="Öppen ansökningsomgång",
         #
-        application_period_begins_at=now - datetime.timedelta(days=1),
-        application_period_ends_at=now + datetime.timedelta(days=30),
+        application_period_begins_at=local_add_days(now, days=-1),
+        application_period_ends_at=local_add_days(now, days=30),
         #
         reservation_period_begin_date=today + datetime.timedelta(days=100),
         reservation_period_end_date=today + datetime.timedelta(days=150),
@@ -741,8 +742,8 @@ def _create_open_application_rounds(
         handled_at=None,
         sent_at=None,
         #
-        public_display_begins_at=now - datetime.timedelta(days=1),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-1),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )
@@ -817,10 +818,10 @@ def _create_open_application_rounds(
         sent_at: datetime.datetime | None = None
         if random.choice([True, False]):
             # Applications in an open round can only be sent between the start of the period and now.
-            time_since_period_began = now - open_round.application_period_begins_at
-            seconds_since_period_began = int(time_since_period_began.total_seconds())
+            period_begin = Instant(open_round.application_period_begins_at)
+            seconds_since_period_began = (Instant(now) - period_begin) // TimeDelta(seconds=1)
             offset_seconds = random.randint(0, seconds_since_period_began)
-            sent_at = open_round.application_period_begins_at + datetime.timedelta(seconds=offset_seconds)
+            sent_at = (period_begin + TimeDelta(seconds=offset_seconds)).to_stdlib()
 
         results = _create_application_for_round(
             application_round=open_round,
@@ -868,8 +869,8 @@ def _create_upcoming_application_rounds(
         name_en="Upcoming application round",
         name_sv="Kommande ansökningsomgång",
         #
-        application_period_begins_at=now + datetime.timedelta(days=30),
-        application_period_ends_at=now + datetime.timedelta(days=60),
+        application_period_begins_at=local_add_days(now, days=30),
+        application_period_ends_at=local_add_days(now, days=60),
         #
         reservation_period_begin_date=today + datetime.timedelta(days=150),
         reservation_period_end_date=today + datetime.timedelta(days=200),
@@ -877,8 +878,8 @@ def _create_upcoming_application_rounds(
         handled_at=None,
         sent_at=None,
         #
-        public_display_begins_at=now - datetime.timedelta(days=1),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-1),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )
@@ -906,8 +907,8 @@ def _create_open_sports_application_round(
         #
         application_form=ApplicationFormType.SPORTS_FORM,
         #
-        application_period_begins_at=now - datetime.timedelta(days=1),
-        application_period_ends_at=now + datetime.timedelta(days=30),
+        application_period_begins_at=local_add_days(now, days=-1),
+        application_period_ends_at=local_add_days(now, days=30),
         #
         reservation_period_begin_date=today + datetime.timedelta(days=100),
         reservation_period_end_date=today + datetime.timedelta(days=150),
@@ -916,8 +917,8 @@ def _create_open_sports_application_round(
         sent_at=None,
         confirmation_deadline=local_add_days(now, days=60),
         #
-        public_display_begins_at=now - datetime.timedelta(days=1),
-        public_display_ends_at=now + datetime.timedelta(days=720),
+        public_display_begins_at=local_add_days(now, days=-1),
+        public_display_ends_at=local_add_days(now, days=720),
         #
         terms_of_use=terms_of_use,
     )

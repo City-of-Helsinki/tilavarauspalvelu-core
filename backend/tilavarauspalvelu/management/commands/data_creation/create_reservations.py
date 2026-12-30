@@ -5,6 +5,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from django.db import models
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import (
     MunicipalityChoice,
@@ -31,6 +32,7 @@ from utils.date_utils import (
     DEFAULT_TIMEZONE_ID,
     get_date_range,
     get_periods_between,
+    local_add_days,
     local_combine,
     local_date,
     local_date_of,
@@ -203,7 +205,8 @@ def _create_normal_reservations(
                         reservation_unit.require_reservation_handling
                         and reservation_state == ReservationStateChoice.CONFIRMED
                     ):
-                        handled_payment_due_by = begin_datetime - datetime.timedelta(minutes=50)
+                        due_by = Instant(begin_datetime) - TimeDelta(minutes=50)
+                        handled_payment_due_by = due_by.to_stdlib()
 
                 try:
                     reservation = (
@@ -241,8 +244,8 @@ def _create_normal_reservations(
                 handled_payment_due_by_values.append(handled_payment_due_by)
 
                 gap_hours = random.randint(min_gap_hours, max_gap_hours)
-                gap = datetime.timedelta(hours=gap_hours)
-                begin_datetime = reservation.ends_at + gap
+                next_begin = Instant(reservation.ends_at) + TimeDelta(hours=gap_hours)
+                begin_datetime = next_begin.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib()
 
     ReservationUnit.objects.bulk_update(reservation_units, fields=["name", "name_fi", "name_en", "name_sv"])
     Reservation.objects.bulk_create(reservations)
@@ -388,18 +391,18 @@ def _cancel_reservations(qs: ReservationQuerySet) -> None:
 
                 case OrderStatus.PAID_BY_INVOICE:
                     payment_order.status = OrderStatus.CANCELLED
-                    payment_order.processed_at = reservation.begins_at - datetime.timedelta(days=3)
+                    payment_order.processed_at = local_add_days(reservation.begins_at, days=-3)
 
                 case OrderStatus.PENDING if overdue:
                     reservation.cancel_reason = ReservationCancelReasonChoice.NOT_PAID
                     reservation.cancel_details = "Cancelled due to no payment"
                     payment_order.status = OrderStatus.EXPIRED
-                    payment_order.processed_at = reservation.begins_at - datetime.timedelta(days=3)
+                    payment_order.processed_at = local_add_days(reservation.begins_at, days=-3)
 
                 case OrderStatus.PENDING:
                     reservation.cancel_details = "Cancelled by the reservee"
                     payment_order.status = OrderStatus.CANCELLED
-                    payment_order.processed_at = reservation.begins_at - datetime.timedelta(days=3)
+                    payment_order.processed_at = local_add_days(reservation.begins_at, days=-3)
 
                 case _:
                     msg = f"Cannot cancel payment order in status '{payment_order.status}'"
@@ -437,7 +440,7 @@ def _deny_reservations(qs: ReservationQuerySet, deny_reasons: list[ReservationDe
                 # Invoices are always cancelled, since no payment has been made
                 case OrderStatus.PAID | OrderStatus.PAID_BY_INVOICE | OrderStatus.PENDING:
                     payment_order.status = OrderStatus.CANCELLED
-                    payment_order.processed_at = reservation.begins_at - datetime.timedelta(days=3)
+                    payment_order.processed_at = local_add_days(reservation.begins_at, days=-3)
 
                 case _:
                     msg = f"Cannot deny payment order in status '{payment_order.status}'"
