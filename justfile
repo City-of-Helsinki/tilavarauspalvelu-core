@@ -34,7 +34,7 @@ claude-setup: claude-hooks
 claude-hooks:
     @mkdir -p .claude
     @[ -f .claude/settings.local.json ] || echo '{}' > .claude/settings.local.json
-    @jq --slurpfile new .agents/hooks/claude-hooks.json '.hooks |= reduce ($new[0] | to_entries[]) as $event ((. // {}) | map_values(map(select(any(.hooks[]?; (.command // "") | contains("/.agents/hooks/")) | not))); .[$event.key] += $event.value)' .claude/settings.local.json > .claude/settings.local.json.tmp
+    @jq --slurpfile new .agents/hooks/claude-hooks.json '.hooks |= reduce ($new[0] | to_entries[]) as $event ((. // {}) | map_values(map(.hooks |= map(select((.command // "") | contains(".agents/hooks/") | not)) | select(.hooks != []))); .[$event.key] += $event.value)' .claude/settings.local.json > .claude/settings.local.json.tmp
     @mv .claude/settings.local.json.tmp .claude/settings.local.json
 
 # Open bash in the backend container
