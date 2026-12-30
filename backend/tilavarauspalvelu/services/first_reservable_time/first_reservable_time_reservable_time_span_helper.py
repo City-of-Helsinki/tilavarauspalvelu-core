@@ -257,6 +257,11 @@ class ReservableTimeSpanFirstReservableTimeHelper:
         )
         next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
 
+        # A start time in the spring gap does not exist, so use the first interval after the gap.
+        while next_start.to_plain() != next_wall_clock_start:
+            next_wall_clock_start = next_wall_clock_start.add(minutes=interval_minutes, naive_arithmetic_ok=True)
+            next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
         # "compatible" uses the first repeated autumn hour. It is too early if the time span starts in the second one.
         if next_start < local_start:
             next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="later")

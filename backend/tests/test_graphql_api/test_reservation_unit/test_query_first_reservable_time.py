@@ -3149,6 +3149,46 @@ def test__reservation_unit__first_reservable_time__start_interval_over_daylight_
     assert frt(response) == expected
 
 
+# The clocks move from 03:00 to 04:00 on 2026-03-29. The next interval after 02:45 is at 03:00, which does not exist.
+@pytest.mark.parametrize(
+    ("interval", "expected"),
+    [
+        (ReservationStartInterval.INTERVAL_30_MINUTES, "2026-03-29T04:00:00+03:00"),
+        (ReservationStartInterval.INTERVAL_60_MINUTES, "2026-03-29T04:00:00+03:00"),
+        (ReservationStartInterval.INTERVAL_90_MINUTES, "2026-03-29T04:30:00+03:00"),
+        (ReservationStartInterval.INTERVAL_180_MINUTES, "2026-03-29T06:00:00+03:00"),
+    ],
+)
+@freeze_time(local_datetime(2026, 3, 1, 12))
+def test__reservation_unit__first_reservable_time__next_start_interval_in_the_spring_gap(
+    graphql: GraphQLClient,
+    reservation_unit: ReservationUnit,
+    interval: ReservationStartInterval,
+    expected: str,
+) -> None:
+    reservation_unit.reservation_start_interval = interval.value
+    reservation_unit.save()
+
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=local_datetime(2026, 3, 29, 0),
+        end_datetime=local_datetime(2026, 3, 29, 12),
+    )
+    ReservationFactory.create_for_reservation_unit(
+        reservation_unit=reservation_unit,
+        begins_at=local_datetime(2026, 3, 29, 0),
+        ends_at=local_datetime(2026, 3, 29, 2, 45),
+    )
+
+    ReservationUnitHierarchy.refresh()
+    AffectingTimeSpan.refresh()
+
+    response = graphql(reservation_units_reservable_query())
+
+    assert response.has_errors is False, response
+    assert frt(response) == expected
+
+
 # The hour from 03:00 to 04:00 occurs twice on 2026-10-25. The reservation ends at 03:10 in the second one.
 @freeze_time(local_datetime(2026, 10, 1, 12))
 def test__reservation_unit__first_reservable_time__next_start_interval_in_the_second_repeated_autumn_hour(
