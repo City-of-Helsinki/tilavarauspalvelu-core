@@ -2,6 +2,8 @@ import operator
 from typing import TYPE_CHECKING
 
 import pytest
+from requests import Timeout
+from requests.sessions import Session
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
@@ -71,6 +73,20 @@ def test_query_current_user__all_fields(graphql: GraphQLClient) -> None:
     }
 
     assert as_mock(HelsinkiProfileClient.ensure_token_valid).call_count == 1
+
+
+# ── Token refresh timeout ──
+
+
+@patch_method(Session.request, side_effect=Timeout())
+def test_query_current_user__tunnistamo_timeout__returns_current_user(graphql: GraphQLClient) -> None:
+    user = UserFactory.create_profile_user()
+    graphql.force_login(user)
+
+    response = graphql(current_user_query(fields="pk"))
+
+    assert response.has_errors is False, response
+    assert response.first_query_object == {"pk": user.pk}
 
 
 @patch_method(HelsinkiProfileClient.ensure_token_valid)

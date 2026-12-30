@@ -376,6 +376,7 @@ class Common(Environment):
     SOCIAL_AUTH_TUNNISTAMO_KEY = values.StringValue(env_name="TUNNISTAMO_ADMIN_KEY")
     SOCIAL_AUTH_TUNNISTAMO_SECRET = values.StringValue(env_name="TUNNISTAMO_ADMIN_SECRET")
     SOCIAL_AUTH_TUNNISTAMO_SCOPE = values.ListValue(env_name="TUNNISTAMO_SCOPE", default=[])
+    SOCIAL_AUTH_REQUESTS_TIMEOUT = 5
 
     SOCIAL_AUTH_TUNNISTAMO_LOGIN_ERROR_URL = "/admin/"
     SOCIAL_AUTH_TUNNISTAMO_INACTIVE_USER_URL = values.StringValue(
