@@ -275,6 +275,34 @@ def test_reservation__approve__paid__in_webshop__close_to_begin_date__over_dayli
     assert handled_payment_due_by == local_datetime(2026, 3, 29, 2)
 
 
+@freeze_time(local_datetime(2026, 3, 27, 12))
+def test_reservation__approve__paid__in_webshop__due_in_three_calendar_days__over_daylight_saving_time_change(
+    graphql: GraphQLClient,
+) -> None:
+    reservation_unit = ReservationUnitFactory.create_paid_in_webshop()
+
+    reservation = ReservationFactory.create(
+        state=ReservationStateChoice.REQUIRES_HANDLING,
+        reservation_unit=reservation_unit,
+        begins_at=local_datetime(2026, 4, 10, 12),
+        ends_at=local_datetime(2026, 4, 10, 13),
+        price_lines__tax_level__rates__percentage=Decimal("25.5"),
+        price_lines__sales_item=reservation_unit.payment_products.get().sales_item,
+    )
+
+    graphql.login_with_superuser()
+    data = get_approve_data(reservation, price="10.59")
+    response = graphql(APPROVE_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    reservation.refresh_from_db()
+    payment_order = reservation.payment_order
+    assert payment_order.handled_payment_due_by is not None
+    handled_payment_due_by = payment_order.handled_payment_due_by.astimezone(DEFAULT_TIMEZONE)
+    assert handled_payment_due_by == local_datetime(2026, 3, 30, 12)
+
+
 @patch_method(EmailService.send_reservation_confirmed_email)
 @patch_method(EmailService.send_reservation_created_staff_notification_email)
 @freeze_time(local_datetime(2024, 1, 1, 12))

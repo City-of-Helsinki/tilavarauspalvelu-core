@@ -471,6 +471,48 @@ class Params(NamedTuple):
                     ),
                 ],
             ),
+            "over spring daylight saving time change": Params(
+                start_date=datetime.date(2026, 3, 28),
+                end_date=datetime.date(2026, 3, 30),
+                start_time=datetime.time(2, 0, 0),
+                end_time=datetime.time(5, 0, 0),
+                interval=1,
+                periods=[
+                    DatetimePeriod(
+                        begin=datetime.datetime(2026, 3, 28, 0, 0, tzinfo=datetime.UTC),
+                        end=datetime.datetime(2026, 3, 28, 3, 0, tzinfo=datetime.UTC),
+                    ),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2026, 3, 29, 0, 0, tzinfo=datetime.UTC),
+                        end=datetime.datetime(2026, 3, 29, 2, 0, tzinfo=datetime.UTC),
+                    ),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2026, 3, 29, 23, 0, tzinfo=datetime.UTC),
+                        end=datetime.datetime(2026, 3, 30, 2, 0, tzinfo=datetime.UTC),
+                    ),
+                ],
+            ),
+            "over autumn daylight saving time change": Params(
+                start_date=datetime.date(2026, 10, 24),
+                end_date=datetime.date(2026, 10, 26),
+                start_time=datetime.time(3, 0, 0),
+                end_time=datetime.time(0, 0, 0),
+                interval=1,
+                periods=[
+                    DatetimePeriod(
+                        begin=datetime.datetime(2026, 10, 24, 0, 0, tzinfo=datetime.UTC),
+                        end=datetime.datetime(2026, 10, 24, 21, 0, tzinfo=datetime.UTC),
+                    ),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2026, 10, 25, 0, 0, tzinfo=datetime.UTC),
+                        end=datetime.datetime(2026, 10, 25, 22, 0, tzinfo=datetime.UTC),
+                    ),
+                    DatetimePeriod(
+                        begin=datetime.datetime(2026, 10, 26, 1, 0, tzinfo=datetime.UTC),
+                        end=datetime.datetime(2026, 10, 26, 22, 0, tzinfo=datetime.UTC),
+                    ),
+                ],
+            ),
             "end_time is at midnight": Params(
                 start_date=datetime.date(2024, 1, 1),
                 end_date=datetime.date(2024, 1, 15),
@@ -510,7 +552,11 @@ def test_date_utils__get_periods_between(
         tzinfo=DEFAULT_TIMEZONE,
         interval=interval,
     )
-    assert list(results) == periods
+    periods_in_utc = [
+        DatetimePeriod(begin=result.begin.astimezone(datetime.UTC), end=result.end.astimezone(datetime.UTC))
+        for result in results
+    ]
+    assert periods_in_utc == periods
 
 
 def test_date_utils__get_periods_between__end_date_before_start_date() -> None:
