@@ -490,6 +490,8 @@ exempt-modules = [
 "django.test.override_settings".msg = "Use the `settings` fixture of pytest-django instead."
 "django.test.utils.override_settings".msg = "Use the `settings` fixture of pytest-django instead."
 
+"time_machine".msg = "Use `tests.helpers.freeze_time` instead. It also sets the time of the database."
+
 [tool.ruff.lint.flake8-import-conventions]
 banned-from = [
     # Python standard libraries
@@ -553,9 +555,17 @@ max-bool-expr = 6
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 DJANGO_SETTINGS_ENVIRONMENT = "AutomatedTests"
+addopts = [
+    # The marker and the fixture of time-machine do not set the time of the database.
+    # Use `tests.helpers.freeze_time` instead.
+    "-p",
+    "no:time_machine",
+]
+strict_markers = true
 markers = [
     "slow: Marks a test that takes a long time to run.",
-    "frontend_query: Marks a frontend query test."
+    "frontend_query: Marks a frontend query test.",
+    "patch_method: Patches a method with `tests.helpers.patch_method` for the duration of a test.",
 ]
 python_files = [
     "test_*.py",

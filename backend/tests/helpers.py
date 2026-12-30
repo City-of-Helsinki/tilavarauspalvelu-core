@@ -10,7 +10,7 @@ from unittest.mock import patch
 import polib
 import pytest
 import stamina
-import time_machine
+import time_machine  # noqa: TID251  # Only `freeze_time` and its helpers in this file can use it.
 from django.conf import settings
 from django.db import connection
 from django.utils import translation
