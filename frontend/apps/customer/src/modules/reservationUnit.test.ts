@@ -298,7 +298,7 @@ describe("getEquipmentList", () => {
   });
 });
 
-describe("isReservationUnitReservable", () => {
+describe("getReservationUnitReservableState", () => {
   function constructReservationUnitNode({
     minReservationDuration = 3600,
     maxReservationDuration = 3600,

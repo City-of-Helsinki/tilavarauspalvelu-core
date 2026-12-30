@@ -265,7 +265,7 @@ describe("isReservationCancellable", () => {
   });
 });
 
-describe("isReservationCancellableReason", () => {
+describe("getReservationCancellableReason", () => {
   test("returns reason codes for main failure paths", () => {
     expect(
       getReservationCancellableReason(

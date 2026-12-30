@@ -360,7 +360,7 @@ describe("toHighlightRanges", () => {
   });
 });
 
-describe("fitsSection", () => {
+describe("doesFitSection", () => {
   it("accepts a Selection inside one range", () => {
     const target = section({ ranges: [range("10:00", "12:00")] });
 
@@ -418,7 +418,7 @@ describe("fitsSection", () => {
   });
 });
 
-describe("wantsInterval", () => {
+describe("doesWantInterval", () => {
   const target = section({
     ranges: [range("10:00", "11:00", Priority.Primary), range("14:00", "15:00", Priority.Secondary)],
   });

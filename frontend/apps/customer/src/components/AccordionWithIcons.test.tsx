@@ -17,7 +17,7 @@ describe("AccordionWithIcons", () => {
     expect(screen.getByText("hidden content")).not.toBeVisible();
   });
 
-  test("renders open when initiallyOpen is set", () => {
+  test("renders open when isInitiallyOpen is set", () => {
     render(
       <AccordionWithIcons heading="My heading" isInitiallyOpen>
         <div>{"visible content"}</div>

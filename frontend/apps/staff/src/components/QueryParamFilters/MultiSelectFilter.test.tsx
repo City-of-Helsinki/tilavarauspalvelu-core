@@ -121,7 +121,7 @@ describe("MultiSelectFilter", () => {
     expect(selectElement).toBeInTheDocument();
   });
 
-  it("enables search filter when enableSearch is true", () => {
+  it("enables search filter when isSearchEnabled is true", () => {
     const mockSearchParams = new URLSearchParams("");
     mockUseSearchParams.mockReturnValue(mockSearchParams);
     mockUseSetSearchParams.mockReturnValue(vi.fn());
