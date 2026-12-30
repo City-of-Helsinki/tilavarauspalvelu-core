@@ -243,7 +243,6 @@ def test_reservation__staff_create__end_before_begin(graphql: GraphQLClient) -> 
 
 
 # The clocks move from 04:00 back to 03:00 at 01:00 UTC on 2030-10-27, so the hour from 03:00 to 04:00 occurs twice.
-# Not frozen with freezegun, since its datetimes lose `fold` when converted between time zones.
 def test_reservation__staff_create__end_in_the_repeated_hour(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
 

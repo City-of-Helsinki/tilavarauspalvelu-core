@@ -79,7 +79,6 @@ kombu = "5.7.0"
 # Dependencies only required for running tests.
 factory-boy = "3.3.3"
 faker = "40.83.0"
-freezegun = "1.5.5"
 polib = "1.2.0"
 pyinstrument = "5.1.4"
 pyjwt = "2.15.1"
@@ -90,6 +89,7 @@ pytest-django = "4.14.0"
 pytest-split = "0.11.0"
 pytest-xdist = "3.9.0"
 responses = "0.26.3"
+time-machine = "3.6.0"
 
 [tool.poetry.group.lint.dependencies]
 # Dependencies only required for linting.
@@ -136,6 +136,7 @@ module = [
     "kombu.*",
     "more_admin_filters.*",
     "polib.*",
+    "psycopg2.*",
     "rangefilter.*",
     "resilient_logger.*",
     "tinymce.*",
