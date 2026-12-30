@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
+from whenever import Instant
 
 from tilavarauspalvelu.enums import PaymentType, PriceComponentKind, PriceUnit
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -66,8 +67,8 @@ def calculate_price_for_one_unit(
         pricing_data=pricing_data,
         reservation_unit=reservation_unit,
         price_option=price_option,
-        begin=begin,
-        end=end,
+        begin=Instant(begin),
+        end=Instant(end),
     )
 
 
@@ -827,15 +828,15 @@ def test_calculate_price_with_data__pricing_group_changes_inside_the_loaded_peri
             pricing_data=pricing_data,
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 2, 28, 10),
-            end=local_datetime(2026, 2, 28, 11),
+            begin=Instant(local_datetime(2026, 2, 28, 10)),
+            end=Instant(local_datetime(2026, 2, 28, 11)),
         )
         after = calculate_price_with_data(
             pricing_data=pricing_data,
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 3, 1, 10),
-            end=local_datetime(2026, 3, 1, 11),
+            begin=Instant(local_datetime(2026, 3, 1, 10)),
+            end=Instant(local_datetime(2026, 3, 1, 11)),
         )
 
     assert before.total == Decimal("10.00")
@@ -854,8 +855,8 @@ def test_calculate_price_with_data__reservation_unit_not_in_the_loaded_data() ->
             pricing_data=pricing_data,
             reservation_unit=other_unit,
             price_option=None,
-            begin=local_datetime(2026, 3, 1, 10),
-            end=local_datetime(2026, 3, 1, 11),
+            begin=Instant(local_datetime(2026, 3, 1, 10)),
+            end=Instant(local_datetime(2026, 3, 1, 11)),
         )
 
 

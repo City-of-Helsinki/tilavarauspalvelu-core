@@ -1,17 +1,20 @@
 import dataclasses
-import datetime
-import math
 from decimal import Decimal
 from typing import TYPE_CHECKING
+
+from whenever import TimeDelta
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
 from tilavarauspalvelu.exceptions import PriceCalculationError
 from tilavarauspalvelu.models import PriceComponent, ReservationUnitPricingGroup, TaxLevelRate
-from utils.date_utils import DEFAULT_TIMEZONE, local_date_of, local_start_of_day
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_date_of
 from utils.decimal_utils import round_decimal
 
 if TYPE_CHECKING:
+    import datetime
     from collections.abc import Collection
+
+    from whenever import Instant
 
     from tilavarauspalvelu.enums import PaymentType
     from tilavarauspalvelu.models import PriceOption, PricingGroup, ReservationUnit, TaxLevel
@@ -135,8 +138,8 @@ def calculate_price_with_data(
     pricing_data: PricingData,
     reservation_unit: ReservationUnit,
     price_option: PriceOption | None,
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> PriceCalculation:
     """
     Calculate the price of a reservation from the pricing group that the reservation unit uses on its start date.
@@ -149,7 +152,7 @@ def calculate_price_with_data(
     """
     _validate_reservation_ends_after_it_begins(begin=begin, end=end)
 
-    begin_date = local_date_of(begin)
+    begin_date = local_date_of(begin.to_stdlib())
     reservation_unit_pricing_group = pricing_data.pricing_group_row(
         reservation_unit_pk=reservation_unit.pk,
         on_date=begin_date,
@@ -173,8 +176,8 @@ def calculate_pricing_group_price(
     components: list[PriceComponent],
     price_option: PriceOption | None,
     payment_type: PaymentType | None,
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> PriceCalculation:
     """
     Calculate the price of a reservation from the given components of a pricing group. This makes no queries.
@@ -202,10 +205,6 @@ def calculate_pricing_group_price(
     """
     _validate_reservation_ends_after_it_begins(begin=begin, end=end)
 
-    # Python counts the difference of two datetimes with the same timezone in wall time, so count in UTC.
-    begin = begin.astimezone(datetime.UTC)
-    end = end.astimezone(datetime.UTC)
-
     if price_option is not None and price_option.unit_group_id != pricing_group.unit_group_id:
         msg = "Price option does not belong to the unit group of the pricing group."
         raise PriceCalculationError(msg)
@@ -217,8 +216,9 @@ def calculate_pricing_group_price(
         if component.price_option_id is None or component.price_option_id == price_option_pk
     ]
 
-    duration_minutes = math.ceil((end - begin).total_seconds() / 60 / 15) * 15
-    end = begin + datetime.timedelta(minutes=duration_minutes)
+    duration = end - begin
+    total_duration = duration.round("minute", increment=15, mode="ceil")
+    end = begin + total_duration
 
     base_components = [component for component in components if component.kind == PriceComponentKind.BASE]
     base_quantities = _count_quantities(components=base_components, begin=begin, end=end)
@@ -228,7 +228,6 @@ def calculate_pricing_group_price(
 
     lines = _build_calculation_lines(base_quantities)
 
-    total_duration = datetime.timedelta(minutes=duration_minutes)
     surcharge_components = [
         component
         for component in components
@@ -253,11 +252,8 @@ def calculate_pricing_group_price(
 # Internals
 
 
-def _validate_reservation_ends_after_it_begins(*, begin: datetime.datetime, end: datetime.datetime) -> None:
-    # Python compares two datetimes with the same timezone in wall time, so compare in UTC.
-    begin_utc = begin.astimezone(datetime.UTC)
-    end_utc = end.astimezone(datetime.UTC)
-    if begin_utc >= end_utc:
+def _validate_reservation_ends_after_it_begins(*, begin: Instant, end: Instant) -> None:
+    if begin >= end:
         msg = "Reservation must end after it begins."
         raise PriceCalculationError(msg)
 
@@ -273,8 +269,8 @@ class _Quantities:
 def _count_quantities(
     *,
     components: list[PriceComponent],
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> _Quantities:
     """
     Walk through the reservation and count the quantity of each component.
@@ -287,8 +283,9 @@ def _count_quantities(
     moment = begin
 
     while moment < end:
-        moment_date = local_date_of(moment)
-        next_midnight = local_start_of_day(moment_date + datetime.timedelta(days=1)).astimezone(datetime.UTC)
+        local_moment = moment.to_tz(DEFAULT_TIMEZONE_ID)
+        moment_date = local_moment.date().to_stdlib()
+        next_midnight = local_moment.start_of("day").add(days=1).to_instant()
 
         component = _component_for_date(components=components, date=moment_date)
         if component is None:
@@ -312,8 +309,9 @@ def _count_quantities(
             continue
 
         step_end = min(next_midnight, end)
-        step_minutes = Decimal(int((step_end - moment).total_seconds()) // 60)
-        quantities[key] = quantity + step_minutes / price_unit.in_minutes
+        step_length = step_end - moment
+        step_minutes = step_length.in_units(["minutes"])["minutes"]
+        quantities[key] = quantity + Decimal(step_minutes) / price_unit.in_minutes
         moment = step_end
 
     return _Quantities(
@@ -339,12 +337,12 @@ def _build_calculation_lines(quantities: _Quantities) -> list[PriceCalculationLi
     return lines
 
 
-def _conditions_match(*, component: PriceComponent, total_duration: datetime.timedelta) -> bool:
+def _conditions_match(*, component: PriceComponent, total_duration: TimeDelta) -> bool:
     """A condition that is not set always matches."""
-    if component.min_total_duration is not None and total_duration < component.min_total_duration:
+    if component.min_total_duration is not None and total_duration < TimeDelta(component.min_total_duration):
         return False
 
-    return component.max_total_duration is None or total_duration < component.max_total_duration
+    return component.max_total_duration is None or total_duration < TimeDelta(component.max_total_duration)
 
 
 def _component_for_date(*, components: list[PriceComponent], date: datetime.date) -> PriceComponent | None:
@@ -355,12 +353,11 @@ def _component_for_date(*, components: list[PriceComponent], date: datetime.date
     return None
 
 
-def _start_of_next_unit(*, moment: datetime.datetime, price_unit: PriceUnit) -> datetime.datetime:
-    unit_length = datetime.timedelta(minutes=price_unit.in_minutes)
+def _start_of_next_unit(*, moment: Instant, price_unit: PriceUnit) -> Instant:
     if price_unit == PriceUnit.PER_HALF_DAY:
-        return moment + unit_length
+        return moment + TimeDelta(minutes=price_unit.in_minutes)
 
-    # Python adds to a datetime with a zoneinfo timezone in wall time, so a day stays a calendar day.
-    local_moment = moment.astimezone(DEFAULT_TIMEZONE)
-    next_local_moment = local_moment + unit_length
-    return next_local_moment.astimezone(datetime.UTC)
+    days = 7 if price_unit == PriceUnit.PER_WEEK else 1
+    local_moment = moment.to_tz(DEFAULT_TIMEZONE_ID)
+    next_local_moment = local_moment.add(days=days, disambiguation="compatible")
+    return next_local_moment.to_instant()

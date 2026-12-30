@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from django.db import transaction
+from whenever import Instant
 
 from tilavarauspalvelu.models import ReservationPriceLine
 from utils.date_utils import local_date
@@ -79,8 +80,8 @@ def build_price_lines_with_data(
         pricing_data=pricing_data,
         reservation_unit=reservation_unit,
         price_option=price_option,
-        begin=begin,
-        end=end,
+        begin=Instant(begin),
+        end=Instant(end),
     )
     lines = _build_lines(calculation=calculation, price_option=price_option, tax_rates=pricing_data.tax_rates)
     return PriceLines(lines=lines, calculation=calculation)
@@ -108,8 +109,8 @@ def build_pricing_group_price_lines(
         components=components,
         price_option=price_option,
         payment_type=None,
-        begin=begin,
-        end=end,
+        begin=Instant(begin),
+        end=Instant(end),
     )
     lines = _build_lines(calculation=calculation, price_option=price_option, tax_rates=tax_rates)
     return PriceLines(lines=lines, calculation=calculation)
