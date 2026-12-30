@@ -1,4 +1,5 @@
 import dataclasses
+import datetime
 import operator
 import uuid
 from functools import reduce
@@ -12,6 +13,7 @@ from django.db.models.functions import Upper
 from lookup_property import L
 from social_django.models import UserSocialAuth
 
+from tilavarauspalvelu.constants import SESSION_EXPIRY_TIME
 from tilavarauspalvelu.enums import (
     ApplicationStatusChoice,
     OrderStatus,
@@ -30,7 +32,7 @@ from tilavarauspalvelu.models import (
     UnitRole,
 )
 from tilavarauspalvelu.typing import UserAnonymizationInfo
-from utils.date_utils import local_date, local_datetime
+from utils.date_utils import add_elapsed_time, local_add_days, local_combine, local_date, local_date_of, local_datetime
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -206,6 +208,23 @@ class UserActions:
     @property
     def is_internal_user(self) -> bool:
         return self.user.email.endswith("@edu.hel.fi") or self.user.email.endswith("@hel.fi")
+
+    def get_session_expiry(self) -> datetime.datetime:
+        now = local_datetime()
+
+        if self.user.permissions.has_any_role():
+            expiry = local_combine(local_date_of(now), SESSION_EXPIRY_TIME)
+            if expiry <= now:
+                expiry = local_add_days(expiry, days=1)
+            return expiry
+
+        cookie_age = datetime.timedelta(seconds=settings.SESSION_COOKIE_AGE)
+        latest_expiry = add_elapsed_time(now, delta=cookie_age)
+
+        expiry = local_combine(local_date_of(latest_expiry), SESSION_EXPIRY_TIME)
+        if expiry > latest_expiry:
+            expiry = local_add_days(expiry, days=-1)
+        return expiry
 
     def get_ad_group_roles(self) -> dict[UserRoleChoice, set[int]]:
         """
