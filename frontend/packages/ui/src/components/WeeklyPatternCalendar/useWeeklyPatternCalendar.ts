@@ -339,7 +339,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
   }, [announce]);
 
   const endGesture = useCallback(
-    (shouldCommit: boolean) => {
+    ({ shouldCommit }: Readonly<{ shouldCommit: boolean }>) => {
       const finished = gestureRef.current;
       if (!finished) {
         return;
@@ -369,12 +369,12 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
     }
     const finish = (event: globalThis.PointerEvent) => {
       if (event.pointerType !== "touch") {
-        endGesture(true);
+        endGesture({ shouldCommit: true });
       }
     };
     const cancel = (event: globalThis.PointerEvent) => {
       if (event.pointerType !== "touch") {
-        endGesture(false);
+        endGesture({ shouldCommit: false });
       }
     };
     window.addEventListener("pointerup", finish);
@@ -522,7 +522,7 @@ export function useWeeklyPatternCalendar<TData extends CalendarData>({
       if (event.key === "Escape") {
         endSweep();
         // Escape also cancels a drag, so the release after it does not choose the dragged span again.
-        endGesture(false);
+        endGesture({ shouldCommit: false });
         if (interactive) {
           clearSelection();
         }
