@@ -3,6 +3,7 @@ import uuid
 
 from graphene_django_extensions import NestingModelSerializer
 from rest_framework import serializers
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.exceptions import MissingValueError
@@ -11,7 +12,7 @@ from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraNotFo
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import ReservationSeries
 from tilavarauspalvelu.typing import ReservationSeriesAddData
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 from utils.external_service.errors import ExternalServiceError
 
 __all__ = [
@@ -52,12 +53,12 @@ class ReservationSeriesAddReservationSerializer(NestingModelSerializer[Reservati
             raise MissingValueError(msg)
         reservation_type = first_reservation.type
 
-        begins_at: datetime.datetime = data["begins_at"].astimezone(DEFAULT_TIMEZONE)
-        ends_at: datetime.datetime = data["ends_at"].astimezone(DEFAULT_TIMEZONE)
+        begins_at = Instant(data["begins_at"])
+        ends_at = Instant(data["ends_at"])
 
         if reservation_unit.reservation_block_whole_day:
-            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at)
-            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at)
+            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
+            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
 
         # Buffers should not be used for blocking reservations
         elif reservation_type == ReservationTypeChoice.BLOCKED:
@@ -70,13 +71,15 @@ class ReservationSeriesAddReservationSerializer(NestingModelSerializer[Reservati
         reservation_unit.validators.validate_begin_before_end(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_reservation_begin_time_staff(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(
-            begins_at=begins_at,
-            ends_at=ends_at,
+            begins_at=data["begins_at"],
+            ends_at=data["ends_at"],
             new_buffer_time_before=buffer_time_before,
             new_buffer_time_after=buffer_time_after,
         )
 
-        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
+        data["access_type"] = reservation_unit.actions.get_access_type_at(
+            data["begins_at"], default=AccessType.UNRESTRICTED
+        )
 
         return data
 

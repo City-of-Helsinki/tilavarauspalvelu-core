@@ -6,6 +6,7 @@ from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField, IntegerPrimaryKeyField
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -20,7 +21,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import AgeGroup, Reservation, ReservationPurpose, ReservationUnit
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines, save_reservation_price_lines
 from tilavarauspalvelu.typing import StaffCreateReservationData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -112,16 +113,16 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         }
 
     def validate(self, data: StaffCreateReservationData) -> StaffCreateReservationData:
-        begins_at = data["begins_at"].astimezone(DEFAULT_TIMEZONE)
-        ends_at = data["ends_at"].astimezone(DEFAULT_TIMEZONE)
+        begins_at = Instant(data["begins_at"])
+        ends_at = Instant(data["ends_at"])
 
         # Endpoint requires user to be logged in
         user: User = self.context["request"].user
         reservation_unit: ReservationUnit = data["reservation_unit"]
 
         if reservation_unit.reservation_block_whole_day:
-            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at)
-            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at)
+            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
+            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
 
         reservation_type = data["type"]
         reservation_unit.validators.validate_can_create_reservation_type(reservation_type=reservation_type)
@@ -137,8 +138,8 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         reservation_unit.validators.validate_begin_before_end(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_reservation_begin_time_staff(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(
-            begins_at=begins_at,
-            ends_at=ends_at,
+            begins_at=data["begins_at"],
+            ends_at=data["ends_at"],
             new_buffer_time_before=buffer_time_before,
             new_buffer_time_after=buffer_time_after,
         )
@@ -147,8 +148,8 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
             self.price_lines = build_price_lines(
                 reservation_unit=reservation_unit,
                 price_option=None,
-                begin=begins_at,
-                end=ends_at,
+                begin=data["begins_at"],
+                end=data["ends_at"],
             )
         except PriceCalculationError as error:
             raise ValidationError(str(error), code=error_codes.PRICE_CALCULATION_FAILED) from error
@@ -165,7 +166,9 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         data["state"] = ReservationStateChoice.CONFIRMED
         data["user"] = user
         data["reservee_used_ad_login"] = False if id_token is None else id_token.is_ad_login
-        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
+        data["access_type"] = reservation_unit.actions.get_access_type_at(
+            data["begins_at"], default=AccessType.UNRESTRICTED
+        )
 
         return data
 

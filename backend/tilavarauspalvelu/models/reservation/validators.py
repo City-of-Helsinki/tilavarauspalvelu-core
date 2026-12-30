@@ -3,10 +3,11 @@ import datetime
 from typing import TYPE_CHECKING, Any
 
 from rest_framework.exceptions import ValidationError
+from whenever import ZonedDateTime
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime, local_start_of_day, utc_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_date_of, utc_datetime
 from utils.utils import comma_sep_str
 
 if TYPE_CHECKING:
@@ -80,16 +81,16 @@ class ReservationValidator:
             raise ValidationError(msg, code=error_codes.RESERVATION_MODIFICATION_NOT_ALLOWED)
 
     def validate_reservation_can_be_modified_by_staff(self) -> None:
-        now = local_datetime()
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
 
         # Staff can modify reservations for today onwards,
         # or yesterday if it's the first hour of the day.
-        min_allowed_datetime = local_start_of_day(now)
+        min_allowed_date = now.date().to_stdlib()
         if now.hour == 0:
-            min_allowed_datetime -= datetime.timedelta(days=1)
+            min_allowed_date -= datetime.timedelta(days=1)
 
-        end = self.reservation.ends_at.astimezone(DEFAULT_TIMEZONE)
-        if end < min_allowed_datetime:
+        end_date = local_date_of(self.reservation.ends_at)
+        if end_date < min_allowed_date:
             msg = "Reservation cannot be changed anymore."
             raise ValidationError(msg, code=error_codes.RESERVATION_MODIFICATION_NOT_ALLOWED)
 

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tilavarauspalvelu.enums import ReservationStartInterval, ReservationStateChoice
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 
 from tests.factories import (
     ApplicationRoundFactory,
@@ -230,6 +230,26 @@ def test__reservation_unit_reservation_scheduler__get_reservation_unit_possible_
     possible_start_times = reservation_unit.actions.get_possible_start_times(on_date=datetime.date(2026, 10, 25))
 
     assert possible_start_times == {datetime.time(1, 0), datetime.time(2, 0), datetime.time(3, 0)}
+
+
+@pytest.mark.django_db
+def test__reservation_unit_reservation_scheduler__get_reservation_unit_possible_start_times__second_hour() -> None:
+    reservation_unit = ReservationUnitFactory.create(
+        origin_hauki_resource=OriginHaukiResourceFactory.create(),
+        reservation_start_interval=ReservationStartInterval.INTERVAL_15_MINUTES,
+        min_reservation_duration=datetime.timedelta(minutes=75),
+    )
+    # The clocks move from 04:00 back to 03:00 on this night. The span starts at the second 03:15,
+    # so it is 90 minutes long, and 03:45 is too late for the minimum duration.
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=utc_datetime(2026, 10, 25, 1, 15),
+        end_datetime=local_datetime(2026, 10, 25, 4, 45),
+    )
+
+    possible_start_times = reservation_unit.actions.get_possible_start_times(on_date=datetime.date(2026, 10, 25))
+
+    assert possible_start_times == {datetime.time(3, 15), datetime.time(3, 30)}
 
 
 @pytest.mark.django_db

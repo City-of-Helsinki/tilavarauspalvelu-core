@@ -5,6 +5,7 @@ from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import IntegerPrimaryKeyField
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import DateTimeField, IntegerField
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, PaymentType
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -14,7 +15,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation, ReservationUnit
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines, save_reservation_price_lines
 from tilavarauspalvelu.typing import ReservationCreateData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference, local_date_of
+from utils.date_utils import local_date_of
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -50,9 +51,9 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
 
     def validate(self, data: ReservationCreateData) -> ReservationCreateData:
         reservation_unit = data["reservation_unit"]
-        begins_at = data["begins_at"].astimezone(DEFAULT_TIMEZONE)
-        ends_at = data["ends_at"].astimezone(DEFAULT_TIMEZONE)
-        duration = datetime_difference(start_datetime=begins_at, end_datetime=ends_at)
+        begins_at = Instant(data["begins_at"])
+        ends_at = Instant(data["ends_at"])
+        duration = ends_at - begins_at
 
         # Endpoint requires users to be logged in
         user: User = self.context["request"].user
@@ -69,17 +70,19 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
         reservation_unit.validators.validate_reservation_days_before(begin=begins_at)
         reservation_unit.validators.validate_reservation_unit_is_open(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_not_in_open_application_round(
-            begin=local_date_of(begins_at), end=local_date_of(ends_at)
+            begin=local_date_of(data["begins_at"]), end=local_date_of(data["ends_at"])
         )
         reservation_unit.validators.validate_reservation_begin_time(begin=begins_at)
-        reservation_unit.validators.validate_no_overlapping_reservations(begins_at=begins_at, ends_at=ends_at)
+        reservation_unit.validators.validate_no_overlapping_reservations(
+            begins_at=data["begins_at"], ends_at=data["ends_at"]
+        )
 
         try:
             self.price_lines = build_price_lines(
                 reservation_unit=reservation_unit,
                 price_option=None,
-                begin=begins_at,
-                end=ends_at,
+                begin=data["begins_at"],
+                end=data["ends_at"],
             )
         except PriceCalculationError as error:
             raise ValidationError(str(error), code=error_codes.PRICE_CALCULATION_FAILED) from error
@@ -90,11 +93,13 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
             if reservation_unit.payment_type != PaymentType.ON_SITE:
                 reservation_unit.validators.validate_has_payment_products(price_lines=self.price_lines.lines)
 
-        data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at)
-        data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at)
+        data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(data["begins_at"])
+        data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(data["ends_at"])
         data["user"] = user
         data["reservee_used_ad_login"] = getattr(user.id_token, "is_ad_login", False)
-        data["access_type"] = reservation_unit.actions.get_access_type_at(begins_at, default=AccessType.UNRESTRICTED)
+        data["access_type"] = reservation_unit.actions.get_access_type_at(
+            data["begins_at"], default=AccessType.UNRESTRICTED
+        )
 
         if settings.PREFILL_RESERVATION_WITH_PROFILE_DATA:
             self.prefill_reservation_from_profile(data)
