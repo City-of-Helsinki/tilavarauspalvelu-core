@@ -1,3 +1,4 @@
+import datetime
 import uuid
 from typing import TYPE_CHECKING
 
@@ -22,7 +23,7 @@ from tilavarauspalvelu.integrations.keyless_entry.typing import (
     PindoraSeasonalBookingResponse,
 )
 from tilavarauspalvelu.models import PersonalInfoViewLog
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 
 from tests.factories import (
     ApplicationRoundFactory,
@@ -40,6 +41,8 @@ from tests.helpers import freeze_time, patch_method
 from .helpers import reservation_query, reservations_query
 
 if TYPE_CHECKING:
+    from pytest_django import Settings
+
     from tilavarauspalvelu.models import Reservation
 
     from tests.helpers import GraphQLClient
@@ -170,6 +173,36 @@ def test_reservation__query__single(graphql: GraphQLClient) -> None:
 
     assert response.has_errors is False, response.errors
     assert response.first_query_object["pk"] == reservation.pk
+
+
+# The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
+def test_reservation__query__draft_expires_at__over_daylight_saving_time_change(
+    graphql: GraphQLClient, settings: Settings
+) -> None:
+    settings.PRUNE_RESERVATIONS_OLDER_THAN_MINUTES = 10
+    reservation = ReservationFactory.create(
+        state=ReservationStateChoice.CREATED,
+        created_at=utc_datetime(2026, 10, 25, 0, 55),
+    )
+
+    graphql.login_with_superuser()
+    query = reservation_query(id=to_global_id("ReservationNode", reservation.pk), fields="draftExpiresAt")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    draft_expires_at = datetime.datetime.fromisoformat(response.first_query_object["draftExpiresAt"])
+    assert draft_expires_at == utc_datetime(2026, 10, 25, 1, 5)
+
+
+def test_reservation__query__draft_expires_at__not_a_draft(graphql: GraphQLClient) -> None:
+    reservation = ReservationFactory.create(state=ReservationStateChoice.CONFIRMED)
+
+    graphql.login_with_superuser()
+    query = reservation_query(id=to_global_id("ReservationNode", reservation.pk), fields="draftExpiresAt")
+    response = graphql(query)
+
+    assert response.has_errors is False, response.errors
+    assert response.first_query_object == {"draftExpiresAt": None}
 
 
 def test_reservation__query__reservee_name_for_individual_reservee(graphql: GraphQLClient) -> None:
