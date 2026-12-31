@@ -27,7 +27,11 @@ from .create_reservations import (
     _create_reservations,
     _deny_and_cancel_normal_reservations,
 )
-from .create_seasonal_booking import _create_application_rounds, _create_paid_sports_application_round_with_results_sent
+from .create_seasonal_booking import (
+    _cancel_unconfirmed_applications,
+    _create_application_rounds,
+    _create_paid_sports_application_round_with_results_sent,
+)
 from .create_users import _create_users
 from .utils import defer_reservation_unit_create_operations, with_logs
 
@@ -108,6 +112,7 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
         reservation_pks=list(handled_payment_due_by_by_pk),
         deny_reasons=deny_reasons,
     )
+    _cancel_unconfirmed_applications()
 
     # One merchant for every unit, so that one merchant in Verkkokauppa is enough for all paid reservation units.
     Unit.objects.update(payment_merchant=payment_merchant)

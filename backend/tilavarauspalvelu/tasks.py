@@ -20,6 +20,7 @@ from tilavarauspalvelu.models import (
     Application,
     ApplicationRound,
     ApplicationSection,
+    ApplicationSubscription,
     EmailMessage,
     PaymentOrder,
     PersonalInfoViewLog,
@@ -45,6 +46,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "anonymize_old_users_task",
+    "cancel_unconfirmed_applications_task",
     "create_missing_pindora_reservations_task",
     "create_robot_test_data_task",
     "deactivate_old_permissions_task",
@@ -248,6 +250,21 @@ def send_application_handled_email_task() -> None:
 )
 def refresh_expired_payments_in_verkkokauppa_task() -> None:
     PaymentOrder.objects.refresh_expired_payments_from_verkkokauppa()
+
+
+@app.task(
+    name="cancel_unconfirmed_applications",
+    tvp_auto_create_name="Peru vahvistamattomat maksulliset hakemukset",
+    tvp_auto_create_description=(
+        "Perii vahvistamattomien maksullisten hakemusten verkkokaupan tilaukset ja tulevat varaukset, "
+        "kun hakukierroksen vahvistuksen määräaika on mennyt. Lähettää hakijalle sähköpostin."
+    ),
+    tvp_auto_create_schedule=CeleryAutoCreateTaskSchedule(hour="*", minute="10"),
+)
+def cancel_unconfirmed_applications_task() -> None:
+    # Cancel the subscriptions first, since only applications without a draft subscription are cancelled.
+    ApplicationSubscription.objects.cancel_drafts_after_confirmation_deadline()
+    Application.objects.cancel_reservations_of_unconfirmed_applications()
 
 
 @app.task(
