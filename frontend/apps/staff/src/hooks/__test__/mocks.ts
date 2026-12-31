@@ -280,6 +280,17 @@ export function createMocks() {
       },
       error: new Error("Error"),
     })),
+    // reservation that does not exist
+    {
+      request: {
+        query: UpdateStaffReservationDocument,
+        variables: {
+          input: { ...MUTATION_DATA.input, pk: 666 },
+          workingMemo: { ...MUTATION_DATA.workingMemo, pk: 666 },
+        },
+      },
+      error: new Error("Error"),
+    },
     // graphQLError
     {
       request: {

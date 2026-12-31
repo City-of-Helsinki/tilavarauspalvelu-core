@@ -26,20 +26,13 @@ vi.mock("ui/src/components/toast", () => ({
 
 function createUnit(overrides: Partial<UnitTableElementFragment> = {}): UnitTableElementFragment {
   return {
-    __typename: "UnitNode",
     id: "unit-1",
     pk: 1,
     nameFi: "Unit Name",
-    nameSv: "Enhet",
-    nameEn: "Unit",
-    reservationunitsCount: 5,
-    unitGroup: {
-      __typename: "UnitGroupNode",
-      id: "ug-1",
-      nameFi: "Group Name",
-    },
+    unitGroups: [{ id: "ug-1", nameFi: "Group Name" }],
+    reservationUnits: [],
     ...overrides,
-  } as UnitTableElementFragment;
+  };
 }
 
 function listMock(
@@ -54,7 +47,7 @@ function listMock(
       data: {
         units: {
           __typename: "UnitNodeConnection",
-          edges: unitList.map((node) => ({ __typename: "UnitNodeEdge", node })),
+          edges: unitList.map((unit) => ({ __typename: "UnitNodeEdge", node: { __typename: "UnitNode", ...unit } })),
           pageInfo: { __typename: "PageInfo", endCursor: "cursor-1", hasNextPage },
           totalCount,
         },
