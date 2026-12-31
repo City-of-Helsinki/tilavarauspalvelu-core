@@ -1,4 +1,4 @@
-FROM ghcr.io/city-of-helsinki/tilavarauspalvelu-core-base:python-3.14-slim-trixie AS base
+FROM helsinki.azurecr.io/ubi10/python-314-minimal-gdal:latest AS base
 
 # Make sure we build as the root user.
 USER root
@@ -17,16 +17,12 @@ ARG MEDIA_ROOT=/media
 
 # Setup common dependencies and create required directories.
 RUN echo "Install common dependencies" \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-      gdal-bin \
+    && microdnf install -y --setopt=install_weak_deps=0 \
       gettext \
-      libcurl4 \
-      libpq5 \
-      postgresql-client \
-      just \
-      rsync \
-    && apt-get clean \
+      libcurl-minimal \
+      libpq \
+    && microdnf clean all \
+    && rm -rf /var/cache/dnf \
     && echo "Create project directory" \
     && mkdir -p "$PROJECT_ROOT" \
     && chmod g=u "$PROJECT_ROOT" \
@@ -50,27 +46,35 @@ FROM base AS builder
 # Setup build time variables.
 # Old variables need to be redeclared after "from" statements so that defaults can be used.
 ARG PROJECT_ROOT=/tvp
-ARG VENV_ROOT=$PROJECT_ROOT/venv
+ARG VENV_ROOT=/opt/app-root
 ARG DEPS=main,admin,celery
 
 # Install build dependencies
-# - build-essential: for building uWSGI
-# - curl: for installing poetry
-# - libpcre2-dev: for uWSGI internal routing support
-# - libpq-dev: for building psycopg2
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      build-essential \
-      curl \
+# - gcc, gcc-c++, and make: for building uWSGI
+# - python3.14-devel: for Python extension headers
+# - curl-minimal: for installing poetry
+# - pcre2-devel: for uWSGI internal routing support
+# - libpq-devel: for building psycopg2
+RUN microdnf install -y --setopt=install_weak_deps=0 \
+      gcc \
+      gcc-c++ \
+      python3.14-devel \
+      curl-minimal \
       git \
-      libcurl4-openssl-dev \
-      libpcre2-dev \
-      libpq-dev \
-    && apt-get clean
+      libcurl-devel \
+      pcre2-devel \
+      libpq-devel \
+      make \
+    && microdnf clean all \
+    && rm -rf /var/cache/dnf
 
 # Setup environment variables for poetry.
 ENV POETRY_HOME=/usr/pypoetry
+ENV POETRY_CACHE_DIR=/tmp/poetry-cache
 ENV PATH=$POETRY_HOME/bin:$PATH
-ENV POETRY_VIRTUALENVS_IN_PROJECT=true
+ENV VIRTUAL_ENV=$VENV_ROOT
+ENV PATH=$VENV_ROOT/bin:$PATH
+ENV POETRY_VIRTUALENVS_CREATE=false
 # Disable parallel installer to avoid out-of-memory errors in Azure Pipelines.
 ENV POETRY_INSTALLER_PARALLEL=false
 
@@ -80,14 +84,7 @@ RUN curl -sSL https://install.python-poetry.org | POETRY_VERSION=2.5.1 python -
 # Copy poetry files.
 COPY poetry.lock pyproject.toml /
 
-# Create virtualenv.
-RUN python -m venv "$VENV_ROOT"
-
-# Activate virtualenv by setting some environment variables.
-ENV PATH=$VENV_ROOT/bin:$PATH \
-    VIRTUAL_ENV=$VENV_ROOT
-
-# Install production dependencies (to previously created virtualenv).
+# Install production dependencies into the UBI Python environment.
 RUN poetry install --no-root --only "$DEPS"
 
 # Build the uWSGI Sentry alarm plugin against the installed uWSGI binary.
@@ -99,7 +96,7 @@ FROM base AS build-static
 # Setup build time variables.
 # Old variables need to be redeclared after "from" statements so that defaults can be used.
 ARG PROJECT_ROOT=/tvp
-ARG VENV_ROOT=$PROJECT_ROOT/venv
+ARG VENV_ROOT=/opt/app-root
 
 # Change working directory to project directory.
 WORKDIR $PROJECT_ROOT
@@ -108,7 +105,7 @@ WORKDIR $PROJECT_ROOT
 COPY . .
 COPY --from=builder $VENV_ROOT $VENV_ROOT
 
-# Activate virtualenv by setting some environment variables.
+# Use the UBI Python environment.
 ENV PATH=$VENV_ROOT/bin:$PATH \
     VIRTUAL_ENV=$VENV_ROOT
 
@@ -123,7 +120,7 @@ FROM base AS production
 # Setup build time variables.
 # Old variables need to be redeclared after "from" statements so that defaults can be used.
 ARG PROJECT_ROOT=/tvp
-ARG VENV_ROOT=$PROJECT_ROOT/venv
+ARG VENV_ROOT=/opt/app-root
 ARG STATIC_ROOT=/srv/static
 
 # Change working directory to project directory.
@@ -137,7 +134,7 @@ COPY --chown=root:root --chmod=774 --from=builder $VENV_ROOT $VENV_ROOT
 COPY --chown=root:root --chmod=774 --from=build-static $STATIC_ROOT $STATIC_ROOT
 COPY --from=builder /tmp/sentry_plugin.so /tvp/sentry_plugin.so
 
-# Activate virtualenv by setting some environment variables.
+# Use the UBI Python environment.
 ENV PATH=$VENV_ROOT/bin:$PATH \
     VIRTUAL_ENV=$VENV_ROOT
 
@@ -145,6 +142,9 @@ ENV PATH=$VENV_ROOT/bin:$PATH \
 RUN \
     DJANGO_SETTINGS_ENVIRONMENT="Build" \
     python manage.py compilemessages -l fi -l sv -x "$VENV_ROOT"
+
+# Run as a non-root user by default. OpenShift can replace this UID with an arbitrary UID.
+USER 1001:0
 
 # Expose port for uWSGI.
 EXPOSE 8000

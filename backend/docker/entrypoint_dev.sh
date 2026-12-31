@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+export PATH="/venv/bin:$PATH"
+
 echo "Applying database migrations..."
 python manage.py migrate
 
