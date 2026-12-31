@@ -1,16 +1,22 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import transaction
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, ReservationCancelReasonChoice, ReservationStateChoice
-from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError
+from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraNotFoundError
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from tilavarauspalvelu.integrations.verkkokauppa.helpers import create_mock_verkkokauppa_subscription_order
+from tilavarauspalvelu.integrations.verkkokauppa.helpers import (
+    create_mock_verkkokauppa_subscription_order,
+    get_verkkokauppa_subscription_order_params,
+)
+from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CreateOrderError
+from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import (
     AllocatedTimeSlot,
     Application,
@@ -19,10 +25,12 @@ from tilavarauspalvelu.models import (
     Reservation,
     ReservationUnitOption,
 )
-from utils.date_utils import local_datetime, utc_datetime
+from utils.date_utils import local_date_of, local_datetime, utc_datetime
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
+    import datetime
+
     from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order
     from tilavarauspalvelu.typing import AnyUser
 
@@ -67,8 +75,20 @@ class ApplicationActions:
         if settings.MOCK_VERKKOKAUPPA_API_ENABLED:
             return create_mock_verkkokauppa_subscription_order(self.application)
 
-        msg = "Paid applications can be confirmed only with the mock webshop."
-        raise ApplicationSubscriptionOrderCreationError(msg)
+        if not settings.VERKKOKAUPPA_SUBSCRIPTION_ORDERS_ENABLED:
+            msg = "Subscription orders are not enabled in the webshop."
+            raise ApplicationSubscriptionOrderCreationError(msg)
+
+        invoicing_date = self._get_first_invoicing_date()
+        order_params = get_verkkokauppa_subscription_order_params(self.application, invoicing_date=invoicing_date)
+
+        try:
+            return VerkkokauppaAPIClient.create_subscription_order(order_params=order_params)
+        except CreateOrderError as error:
+            sentry_msg = "Creating subscription order in Verkkokauppa failed"
+            SentryLogger.log_exception(error, details=sentry_msg, application_id=self.application.pk)
+            msg = "Could not create the subscription order in the webshop."
+            raise ApplicationSubscriptionOrderCreationError(msg) from error
 
     def cancel_reservations_if_not_confirmed(self) -> None:
         """
@@ -134,3 +154,21 @@ class ApplicationActions:
                 )
 
         EmailService.send_seasonal_booking_application_not_confirmed_email(application=application)
+
+    def _get_first_invoicing_date(self) -> datetime.date:
+        """The last local date of the first local calendar month that has reservations going to occur."""
+        reservations = Reservation.objects.filter(
+            reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=self.application,
+            state__in=ReservationStateChoice.states_going_to_occur,
+        )
+
+        first_begins_at = reservations.order_by("begins_at").values_list("begins_at", flat=True).first()
+
+        if first_begins_at is None:
+            msg = "The application is validated to have a paid reservation that is going to occur."
+            raise MissingValueError(msg)
+
+        first_date = local_date_of(first_begins_at)
+
+        # 'relativedelta' moves day 31 to the last day of a shorter month.
+        return first_date + relativedelta(day=31)

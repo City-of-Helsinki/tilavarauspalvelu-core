@@ -16,14 +16,23 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import (
 )
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     CreateOrderParams,
+    CreateSubscriptionOrderParams,
     Order,
     OrderCustomer,
     OrderItemMetaParams,
     OrderItemParams,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
+from utils.date_utils import local_datetime
 
-from tests.helpers import ResponseMock, as_mock, exact, patch_method
+from tests.helpers import (
+    ResponseMock,
+    as_mock,
+    create_order_validation_error_response,
+    create_subscription_order_response,
+    exact,
+    patch_method,
+)
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -132,6 +141,20 @@ create_order_response = {
     "priceTotal": "124",
 }
 
+
+create_subscription_order_params = CreateSubscriptionOrderParams(
+    namespace="tilanvaraus",
+    user=uuid.UUID("736a63a0-9644-4d47-8ae3-cdf0535e45ec"),
+    language="fi",
+    customer=OrderCustomer(
+        first_name="Testi",
+        last_name="Testaaja",
+        email="testi.testaaja@example.com",
+        phone="",
+    ),
+    invoicing_date=datetime.date(2027, 5, 31),
+    last_valid_purchase_datetime=local_datetime(2027, 3, 15, 23, 59),
+)
 
 get_order_response: dict[str, Any] = {
     "orderId": "79ccf2c7-afcf-3e49-80bd-38867c586f8f",
@@ -381,6 +404,69 @@ def test_verkkokauppa__create_order__raises_exception_if_status_is_500() -> None
 def test_verkkokauppa__create_order__raises_exception_if_status_code_is_not_201() -> None:
     with pytest.raises(CreateOrderError, match=exact("Order creation failed: None")):
         VerkkokauppaAPIClient.create_order(order_params=create_order_params)
+
+
+@patch_method(
+    VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=201, json_data=create_subscription_order_response),
+)
+def test_verkkokauppa__create_subscription_order__makes_valid_request(settings: Settings) -> None:
+    returned_value = VerkkokauppaAPIClient.create_subscription_order(order_params=create_subscription_order_params)
+
+    as_mock(VerkkokauppaAPIClient.request).assert_called_with(
+        method="post",
+        url=settings.VERKKOKAUPPA_ORDER_API_URL + "/",
+        json={
+            "namespace": "tilanvaraus",
+            "user": "736a63a0-9644-4d47-8ae3-cdf0535e45ec",
+            "language": "fi",
+            "type": "subscription",
+            "invoicingDate": "2027-05-31",
+            "lastValidPurchaseDateTime": "2027-03-15T23:59:00",
+            "items": [],
+            "customer": {
+                "firstName": "Testi",
+                "lastName": "Testaaja",
+                "email": "testi.testaaja@example.com",
+                "phone": "",
+            },
+        },
+        headers={"api-key": settings.VERKKOKAUPPA_API_KEY},
+    )
+
+    assert returned_value.order_id == uuid.UUID("57869a32-4243-3c78-8289-3427d7cf3abb")
+    assert returned_value.type == "subscription"
+    assert returned_value.items == []
+    assert returned_value.price_total is None
+    assert returned_value.customer is None
+
+
+@patch_method(
+    VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=400, json_data=create_order_validation_error_response),
+)
+def test_verkkokauppa__create_subscription_order__raises_exception_on_validation_error() -> None:
+    msg = (
+        "Subscription order creation failed: "
+        "[{'code': 'request-validation-failed', 'message': 'body.user is a required field'}]"
+    )
+    with pytest.raises(CreateOrderError, match=exact(msg)):
+        VerkkokauppaAPIClient.create_subscription_order(order_params=create_subscription_order_params)
+
+
+@patch_method(
+    VerkkokauppaAPIClient.request,
+    return_value=ResponseMock(status_code=500, json_data={}),
+)
+@patch_method(SentryLogger.log_message)
+@patch_method(SentryLogger.log_exception)
+def test_verkkokauppa__create_subscription_order__raises_exception_if_status_is_500() -> None:
+    msg = "Subscription order creation failed: GET request to VERKKOKAUPPA (http://example.com) failed with status 500."
+    with pytest.raises(CreateOrderError, match=exact(msg)):
+        VerkkokauppaAPIClient.create_subscription_order(order_params=create_subscription_order_params)
+
+    assert as_mock(SentryLogger.log_message).call_count == 1
+    assert as_mock(SentryLogger.log_exception).call_count == 0
 
 
 @patch_method(

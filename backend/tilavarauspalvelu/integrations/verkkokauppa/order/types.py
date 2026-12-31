@@ -252,11 +252,42 @@ class CreateOrderParams:
             "namespace": self.namespace,
             "user": str(self.user),
             "language": self.language,
-            # Order Experience API does not support standard ISO 8601 format with UTC offset
-            "lastValidPurchaseDateTime": self.last_valid_purchase_datetime.strftime("%Y-%m-%dT%H:%M:%S"),
+            "lastValidPurchaseDateTime": _format_last_valid_purchase_datetime(self.last_valid_purchase_datetime),
             "items": [item.to_json() for item in self.items],
             "priceNet": str(self.price_net),
             "priceVat": str(self.price_vat),
             "priceTotal": str(self.price_total),
             "customer": self.customer.to_json(),
         }
+
+
+@dataclass(frozen=True)
+class CreateSubscriptionOrderParams:
+    """An order without items, with which the applicant confirms a paid application."""
+
+    namespace: str
+    user: uuid.UUID
+    language: str
+    customer: OrderCustomer
+    invoicing_date: datetime.date
+    last_valid_purchase_datetime: datetime.datetime
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "namespace": self.namespace,
+            "user": str(self.user),
+            "language": self.language,
+            "type": "subscription",
+            "invoicingDate": self.invoicing_date.isoformat(),
+            "lastValidPurchaseDateTime": _format_last_valid_purchase_datetime(self.last_valid_purchase_datetime),
+            "items": [],
+            "customer": self.customer.to_json(),
+        }
+
+
+# Internals
+
+
+def _format_last_valid_purchase_datetime(last_valid_purchase_datetime: datetime.datetime) -> str:
+    # Order Experience API does not support standard ISO 8601 format with UTC offset
+    return last_valid_purchase_datetime.strftime("%Y-%m-%dT%H:%M:%S")
