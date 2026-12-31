@@ -42,6 +42,7 @@ export function createMockApplicationRound({
     reservationUnits: Array.from({ length: 10 }, (_, i) => createMockReservationUnit({ pk: i + 1 })),
     reservationUnitCount: 10,
     applicationsCount: 0,
+    confirmationDeadline: null,
     criteriaFi: null,
     criteriaEn: null,
     criteriaSv: null,

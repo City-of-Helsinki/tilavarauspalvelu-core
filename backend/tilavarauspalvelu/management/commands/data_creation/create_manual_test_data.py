@@ -3186,6 +3186,7 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         public_display_ends_at=local_add_days(now, days=1827),
         handled_at=None,
         sent_at=None,
+        confirmation_deadline=local_add_days(now, days=760),
         application_form=ApplicationFormType.DEFAULT_FORM,
         terms_of_use=nupa_kausivarausehto,
     )
@@ -4518,6 +4519,7 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         public_display_ends_at=local_add_days(now, days=1827),
         handled_at=None,
         sent_at=None,
+        confirmation_deadline=local_add_days(now, days=30),
         application_form=ApplicationFormType.DEFAULT_FORM,
         terms_of_use=nupa_kausivarausehto,
     )

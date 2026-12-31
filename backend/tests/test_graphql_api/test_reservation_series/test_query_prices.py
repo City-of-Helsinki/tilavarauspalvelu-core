@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 import pytest
 from graphql_relay import to_global_id
 
-from tilavarauspalvelu.enums import ReservationStateChoice
+from tilavarauspalvelu.enums import ReservationStateChoice, UserRoleChoice
 
 from tests.factories import (
     ApplicationSectionFactory,
@@ -157,3 +157,18 @@ def test_reservation_series__query__prices_for_staff_without_permission_to_the_s
     assert response.error_message("totalPrice") == "No permission to access field."
     assert response.error_message("priceOption") == "No permission to access field."
     assert response.first_query_object == {"pk": series.pk, "totalPrice": None, "priceOption": None}
+
+
+def test_reservation_series__query__application_of_section_for_unit_viewer(graphql: GraphQLClient) -> None:
+    series = create_series_with_price_option(name="Aikuiset")
+    user = UserFactory.create_with_unit_role(units=[series.reservation_unit.unit], role=UserRoleChoice.VIEWER)
+
+    graphql.force_login(user)
+    query = reservation_series_single_query(
+        fields="allocatedTimeSlot { reservationUnitOption { applicationSection { pk application { pk } } } }",
+        id=to_global_id("ReservationSeriesNode", series.pk),
+    )
+    response = graphql(query)
+
+    assert response.error_message("application") == "No permission to access node."
+    assert response.first_query_object == {"allocatedTimeSlot": None}
