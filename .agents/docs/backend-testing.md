@@ -95,6 +95,17 @@ Mock at system boundaries only: external APIs, time, randomness, file system or 
 when a real instance isn't practical. Never mock internal implementation details.
 If something is hard to test without mocking internals, redesign the interface.
 
+## Freezing time
+
+Freeze time only with `freeze_time` from `tests/helpers.py`, as a decorator or in a `with` block. It can be nested.
+It uses `time-machine` for the Python clock, and sets the offset of the database clock that `utils.db.Now` reads.
+
+- Do not use `time_machine.travel`, `@pytest.mark.time_machine` or the `time_machine` fixture.
+  They do not set the offset, so the database keeps the real time and queries with `Now` give wrong results.
+  Ruff bans the import. The pytest options turn off the plugin, so the marker and the fixture give an error.
+- Do not use `move_to()` or `shift()`. They change the Python clock, but not the offset.
+  `freeze_time` yields nothing, so mypy rejects them. Use a new `with freeze_time(...)` block for each time.
+
 ## Types
 
 mypy checks test functions like the rest of the code. Annotate every parameter and the return type.

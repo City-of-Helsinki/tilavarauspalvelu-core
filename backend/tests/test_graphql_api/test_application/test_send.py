@@ -2,7 +2,6 @@ import datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.api.graphql.types.application.serializers import ApplicationSendSerializer
 from tilavarauspalvelu.enums import ApplicationFormType, Priority, ReserveeType, Weekday
@@ -21,7 +20,7 @@ from tests.factories import (
     SuitableTimeRangeFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import SEND_MUTATION
 

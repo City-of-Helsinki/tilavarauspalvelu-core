@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationStartInterval, TermsOfUseTypeChoices
 from utils.date_utils import local_date, local_datetime
@@ -12,6 +11,7 @@ from tests.factories import (
     ReservationUnitFactory,
     TermsOfUseFactory,
 )
+from tests.helpers import freeze_time
 
 from .helpers import UPDATE_MUTATION, get_non_draft_update_input_data
 

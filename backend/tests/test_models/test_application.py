@@ -1,7 +1,6 @@
 import datetime
 
 import pytest
-from freezegun import freeze_time
 from lookup_property import L
 
 from tilavarauspalvelu.enums import ApplicationStatusChoice
@@ -15,6 +14,7 @@ from tests.factories import (
     ApplicationSectionFactory,
     ReservationUnitOptionFactory,
 )
+from tests.helpers import freeze_time
 
 # Applied to all tests
 pytestmark = [

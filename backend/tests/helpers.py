@@ -1,5 +1,6 @@
+import datetime
 import re
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from functools import wraps
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Self
@@ -9,12 +10,18 @@ from unittest.mock import patch
 import polib
 import pytest
 import stamina
+import time_machine  # noqa: TID251  # Only `freeze_time` and its helpers in this file can use it.
 from django.conf import settings
+from django.db import connection
 from django.utils import translation
 from django.utils.functional import lazy
 from django.utils.translation import trans_real
 from graphene_django_extensions.testing import GraphQLClient as BaseGraphQLClient
 from graphene_django_extensions.testing.client import GQLResponse as BaseGQLResponse
+from psycopg2.extensions import TRANSACTION_STATUS_INERROR
+
+from utils.date_utils import DEFAULT_TIMEZONE, utc_datetime
+from utils.db import NowTT  # noqa: TID251
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -37,6 +44,7 @@ __all__ = [
     "create_order_validation_error_response",
     "create_subscription_order_response",
     "exact",
+    "freeze_time",
 ]
 
 
@@ -330,6 +338,39 @@ def exact(msg: str) -> str:
 
 
 @contextmanager
+def freeze_time(destination: datetime.datetime | str) -> Generator[None]:
+    """
+    Freeze the time in Python and in the database, where `utils.db.Now` follows the frozen time.
+    Always use this to freeze time, since 'time_machine' does not change the time of the database.
+
+    >>> @freeze_time(local_datetime(2024, 1, 1, 12))
+    >>> def test_something() -> None:
+    >>>     ...
+
+    or
+
+    >>> def test_something() -> None:
+    >>>     with freeze_time("2024-01-01T12:00:00+02:00"):
+    >>>         ...
+    """
+    # 'time_machine' sets the system time zone from the time zone of a datetime, but not from a string.
+    if isinstance(destination, datetime.datetime):
+        destination = destination.astimezone(DEFAULT_TIMEZONE)
+
+    previous_offset = get_frozen_time_offset()
+
+    with time_machine.travel(destination, tick=False):
+        frozen_time_offset = get_frozen_time_offset()
+        set_database_offset(frozen_time_offset)
+        try:
+            yield
+        finally:
+            # The rollback of a broken transaction also restores the offset.
+            if not transaction_is_broken():
+                set_database_offset(previous_offset)
+
+
+@contextmanager
 def use_retries(attempts: int = 1) -> Generator[None]:
     """Enable given amount of retries for the duration of a test bu using the this manager."""
     is_active = stamina.is_active()
@@ -384,3 +425,34 @@ create_order_validation_error_response: dict[str, Any] = {
         },
     ],
 }
+
+
+# Internals
+
+
+def get_frozen_time_offset() -> datetime.timedelta:
+    """Return the difference between the frozen time and the real time. It is zero when time is not frozen."""
+    if not time_machine.escape_hatch.is_travelling():
+        return datetime.timedelta(0)
+
+    real_time = time_machine.escape_hatch.datetime.datetime.now(tz=datetime.UTC)
+    return utc_datetime() - real_time
+
+
+def set_database_offset(offset: datetime.timedelta) -> None:
+    # Pytest-django raises a RuntimeError in a test that has no database access.
+    with suppress(RuntimeError):
+        NowTT.set_offset(seconds=int(offset.total_seconds()))
+
+
+def transaction_is_broken() -> bool:
+    """Postgres rejects every query after a database error, until the transaction is rolled back."""
+    if connection.needs_rollback:
+        return True
+
+    # The connection is None before the first query.
+    if connection.connection is None:
+        return False
+
+    transaction_status = connection.connection.info.transaction_status
+    return transaction_status == TRANSACTION_STATUS_INERROR

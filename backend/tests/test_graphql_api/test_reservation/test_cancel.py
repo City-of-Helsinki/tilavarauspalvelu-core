@@ -4,7 +4,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -22,7 +21,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import 
 from utils.date_utils import local_datetime
 
 from tests.factories import OrderFactory, PaymentOrderFactory, RefundFactory, ReservationFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import CANCEL_MUTATION, get_cancel_data
 

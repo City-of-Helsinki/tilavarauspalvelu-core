@@ -4,7 +4,6 @@ from copy import deepcopy
 from inspect import isfunction
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from graphql import OperationType
 from graphql_relay import to_global_id
@@ -26,7 +25,7 @@ from tests.factories import (
     ReservationUnitFactory,
     ReservationUnitPricingGroupFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import assert_no_undefined_variables, get_customer_query_info
 
@@ -533,7 +532,7 @@ def test_frontend_queries__customer_ui__TermsOfUse__regular(graphql: GraphQLClie
 
 
 @patch_method(PindoraService.get_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12, 0))
+@freeze_time(local_datetime(2024, 1, 1, 12, 0))
 def test_frontend_queries__customer_ui__AccessCode__regular(graphql: GraphQLClient) -> None:
     customer_factories = get_customer_query_info()
     factories = customer_factories["AccessCode"]

@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 import pytest
 from auditlog.models import LogEntry
 from auditlog.registry import auditlog
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from tilavarauspalvelu.models import GeneralRole, UnitRole
@@ -12,6 +11,7 @@ from tilavarauspalvelu.services.permission_service import deactivate_old_permiss
 from utils.date_utils import local_start_of_day
 
 from tests.factories import GeneralRoleFactory, UnitRoleFactory, UserFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from collections.abc import Generator

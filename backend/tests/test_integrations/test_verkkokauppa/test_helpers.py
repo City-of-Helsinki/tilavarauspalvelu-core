@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import include, path
-from freezegun import freeze_time
 
 from config.urls import urlpatterns as config_urlpatterns
 from tilavarauspalvelu.enums import ReserveeType
@@ -19,7 +18,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order, Order
 from utils.date_utils import local_datetime
 
 from tests.factories import PaymentProductFactory, ReservationFactory, ReservationUnitFactory
-from tests.helpers import exact
+from tests.helpers import exact, freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.typing import Lang

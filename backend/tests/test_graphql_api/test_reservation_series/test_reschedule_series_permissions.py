@@ -1,12 +1,12 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from utils.date_utils import local_datetime, local_time
 
 from tests.factories import GeneralRoleFactory, UnitRoleFactory, UserFactory
+from tests.helpers import freeze_time
 
 from .helpers import RESCHEDULE_SERIES_MUTATION, create_reservation_series, get_minimal_reschedule_data
 

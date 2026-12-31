@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 from django.utils import timezone
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice, ReservationTypeChoice, UserRoleChoice
 from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
@@ -18,6 +17,7 @@ from tests.factories import (
     UnitRoleFactory,
     UserFactory,
 )
+from tests.helpers import freeze_time
 from tests.test_graphql_api.test_reservation.helpers import reservations_query
 
 if TYPE_CHECKING:
@@ -710,7 +710,7 @@ def test_reservation__filter__by_text_search__email_pattern(graphql: GraphQLClie
     assert response.node(1) == {"pk": reservation_2.pk}
 
 
-@freeze_time("2021-01-01T00:00:00Z", tz_offset=2)  # UTC+2
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__filter__by_begin_and_end_dates_is_timezone_aware(graphql: GraphQLClient) -> None:
     assert str(DEFAULT_TIMEZONE) == "Europe/Helsinki"
 

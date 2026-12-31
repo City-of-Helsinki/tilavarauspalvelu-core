@@ -1,10 +1,11 @@
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import OrderStatus
 from tilavarauspalvelu.models import PaymentOrder
+
+from tests.helpers import freeze_time
 
 from .helpers import get_order, order_query
 
@@ -17,7 +18,7 @@ pytestmark = [
 ]
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 def test_order__query(graphql: GraphQLClient) -> None:
     order = get_order()
 
@@ -40,7 +41,7 @@ def test_order__query(graphql: GraphQLClient) -> None:
     }
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 def test_order__query__checkout_url_not_visible_when_expired(graphql: GraphQLClient) -> None:
     order = get_order()
 
@@ -52,7 +53,7 @@ def test_order__query__checkout_url_not_visible_when_expired(graphql: GraphQLCli
     assert response_1.first_query_object["checkoutUrl"] == order.checkout_url
     assert response_1.first_query_object["expiresInMinutes"] == 5
 
-    with freezegun.freeze_time("2021-01-01T12:11:00Z"):
+    with freeze_time("2021-01-01T12:11:00Z"):
         response_2 = graphql(query)
 
     assert response_2.has_errors is False
@@ -60,7 +61,7 @@ def test_order__query__checkout_url_not_visible_when_expired(graphql: GraphQLCli
     assert response_2.first_query_object["expiresInMinutes"] is None
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 def test_order__query__checkout_url_not_visible_when_not_draft(graphql: GraphQLClient) -> None:
     order = get_order()
 
@@ -79,7 +80,7 @@ def test_order__query__checkout_url_not_visible_when_not_draft(graphql: GraphQLC
     assert response_2.first_query_object["checkoutUrl"] is None
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 def test_order__query__expires_in_minutes_keeps_updating_based_on_current_time(graphql: GraphQLClient) -> None:
     order = get_order()
 
@@ -90,19 +91,19 @@ def test_order__query__expires_in_minutes_keeps_updating_based_on_current_time(g
     assert response_1.has_errors is False
     assert response_1.first_query_object["expiresInMinutes"] == 5
 
-    with freezegun.freeze_time("2021-01-01T12:04:00Z"):
+    with freeze_time("2021-01-01T12:04:00Z"):
         response_2 = graphql(query)
 
     assert response_2.has_errors is False
     assert response_2.first_query_object["expiresInMinutes"] == 1
 
-    with freezegun.freeze_time("2021-01-01T12:04:59Z"):
+    with freeze_time("2021-01-01T12:04:59Z"):
         response_3 = graphql(query)
 
     assert response_3.has_errors is False
     assert response_3.first_query_object["expiresInMinutes"] == 0
 
-    with freezegun.freeze_time("2021-01-01T12:05:00Z"):
+    with freeze_time("2021-01-01T12:05:00Z"):
         response_4 = graphql(query)
 
     assert response_4.has_errors is False
@@ -112,7 +113,7 @@ def test_order__query__expires_in_minutes_keeps_updating_based_on_current_time(g
 # The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
 @pytest.mark.parametrize("now", ["2026-10-25T00:58:00Z", "2026-10-25T01:05:00Z"])
 def test_order__query__expires_in_minutes__over_daylight_saving_time_change(graphql: GraphQLClient, now: str) -> None:
-    with freezegun.freeze_time(now):
+    with freeze_time(now):
         order = get_order()
 
         graphql.login_with_superuser()
@@ -124,7 +125,7 @@ def test_order__query__expires_in_minutes__over_daylight_saving_time_change(grap
     assert response.first_query_object["expiresInMinutes"] == 5
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 def test_order__query__reservation_is_deleted__nothing_returned(graphql: GraphQLClient) -> None:
     order = get_order()
     assert order.reservation is not None

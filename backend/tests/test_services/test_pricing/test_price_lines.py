@@ -6,7 +6,6 @@ from unittest import mock
 import pytest
 from auditlog.models import LogEntry
 from auditlog.registry import auditlog
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
 from tilavarauspalvelu.exceptions import MissingValueError, PriceCalculationError
@@ -33,7 +32,7 @@ from tests.factories import (
     TaxLevelRateFactory,
     UnitGroupFactory,
 )
-from tests.helpers import exact
+from tests.helpers import exact, freeze_time
 
 if TYPE_CHECKING:
     from collections.abc import Generator

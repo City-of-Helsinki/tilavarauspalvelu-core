@@ -127,7 +127,9 @@ It does not use the real time between them.
 
 Most tests freeze time in January. These tests do not find DST bugs or bugs near midnight.
 
-- Freeze time with an explicit offset, or with `local_datetime(...)`. `freeze_time("2024-01-01")` without an offset is UTC.
+- Freeze time only with `freeze_time` from `tests/helpers.py`. See "Freezing time" in [backend testing](./backend-testing.md).
+- Freeze time with an explicit offset, or with `local_datetime(...)`.
+  `freeze_time("2024-01-01")` without an offset is `Europe/Helsinki`, not UTC.
 - Add tests for code that does time math. Cover these cases:
   - A range that crosses the spring change, the last Sunday of March.
   - A range that crosses the autumn change, the last Sunday of October.
@@ -135,7 +137,7 @@ Most tests freeze time in January. These tests do not find DST bugs or bugs near
   - A range that ends at 00:00 the next day.
   - For calendar units, a period that contains a DST change.
 - Check durations in real time. A reservation from 00:00 to 00:00 on the autumn change day is 25 hours.
-- `tests/plugins.py` patches freezegun to keep `fold`. `FakeDatetime.now(tz)` can still lose `fold` in the repeated hour.
-  Freeze time in UTC when a test needs the second occurrence of that hour.
+- `freeze_time` keeps `fold` in the repeated autumn hour. Freeze time in UTC when a test needs the second occurrence
+  of that hour, or set `fold=1` on the local datetime.
 - Write the expected value as a literal, not with the same helper that the code uses.
   A shared helper gives the same wrong answer in the code and in the test.

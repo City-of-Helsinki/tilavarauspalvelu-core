@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.conf import settings
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import HaukiResourceState
 from tilavarauspalvelu.exceptions import ReservableTimeSpanClientNothingToDoError
@@ -21,7 +20,7 @@ from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeS
 from tilavarauspalvelu.models import ReservableTimeSpan
 from utils.date_utils import DEFAULT_TIMEZONE, local_date
 
-from tests.helpers import ResponseMock, as_mock, exact, patch_method
+from tests.helpers import ResponseMock, as_mock, exact, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ReservationUnit

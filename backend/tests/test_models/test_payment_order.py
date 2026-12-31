@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.core.exceptions import ValidationError
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -15,7 +14,7 @@ from tilavarauspalvelu.models import PaymentOrder, Reservation
 from utils.date_utils import local_datetime
 
 from tests.factories import PaymentOrderFactory, ReservationFactory
-from tests.helpers import as_mock, exact, patch_method
+from tests.helpers import as_mock, exact, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from pytest_django import Settings

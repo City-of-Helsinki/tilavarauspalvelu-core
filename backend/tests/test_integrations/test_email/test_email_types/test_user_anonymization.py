@@ -5,7 +5,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
 from tilavarauspalvelu.enums import Language
@@ -17,7 +16,7 @@ from tilavarauspalvelu.models.user.actions import ANONYMIZED_FIRST_NAME, ANONYMI
 from utils.date_utils import local_datetime
 
 from tests.factories import UserFactory
-from tests.helpers import TranslationsFromPOFiles
+from tests.helpers import TranslationsFromPOFiles, freeze_time
 from tests.test_integrations.test_email.helpers import (
     BASE_TEMPLATE_CONTEXT_EN,
     BASE_TEMPLATE_CONTEXT_FI,

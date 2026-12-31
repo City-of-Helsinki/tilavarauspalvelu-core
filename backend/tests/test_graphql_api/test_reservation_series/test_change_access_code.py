@@ -1,7 +1,6 @@
 import datetime
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
@@ -13,7 +12,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory, UserFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import CHANGE_ACCESS_CODE_SERIES_MUTATION
 
@@ -33,7 +32,7 @@ pytestmark = [
     ),
 )
 @patch_method(PindoraService.activate_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(
@@ -71,7 +70,7 @@ def test_change_reservation_series_access_code(graphql: GraphQLClient) -> None:
 )
 @patch_method(PindoraService.activate_access_code)
 @patch_method(EmailService.send_seasonal_booking_access_code_changed_email)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__in_seasonal_booking(graphql: GraphQLClient) -> None:
     user = UserFactory.create()
     section = ApplicationSectionFactory.create(
@@ -116,7 +115,7 @@ def test_change_reservation_series_access_code__in_seasonal_booking(graphql: Gra
     ),
 )
 @patch_method(PindoraService.activate_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__activate_if_inactive(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(
@@ -149,7 +148,7 @@ def test_change_reservation_series_access_code__activate_if_inactive(graphql: Gr
 )
 @patch_method(PindoraService.activate_access_code, side_effect=PindoraAPIError("Pindora Error"))
 @patch_method(SentryLogger.log_exception)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__activate_if_inactive__pindora_call_fails(
     graphql: GraphQLClient,
 ) -> None:
@@ -185,7 +184,7 @@ def test_change_reservation_series_access_code__activate_if_inactive__pindora_ca
     ),
 )
 @patch_method(PindoraService.activate_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 2))
+@freeze_time(local_datetime(2024, 1, 2))
 def test_change_reservation_series_access_code__no_future_reservations(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(
@@ -215,7 +214,7 @@ def test_change_reservation_series_access_code__no_future_reservations(graphql: 
     ),
 )
 @patch_method(PindoraService.activate_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__no_reservations(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
 
@@ -234,7 +233,7 @@ def test_change_reservation_series_access_code__no_reservations(graphql: GraphQL
     ),
 )
 @patch_method(PindoraService.activate_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__not_using_access_codes(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(
@@ -266,7 +265,7 @@ def test_change_reservation_series_access_code__not_using_access_codes(graphql: 
     ),
 )
 @patch_method(PindoraService.activate_access_code)
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__not_requiring_active_access_codes(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(
@@ -289,7 +288,7 @@ def test_change_reservation_series_access_code__not_requiring_active_access_code
 
 
 @patch_method(PindoraService.change_access_code, side_effect=PindoraAPIError("Pindora Error"))
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_change_reservation_series_access_code__pindora_call_fails(graphql: GraphQLClient) -> None:
     series = ReservationSeriesFactory.create()
     ReservationFactory.create(

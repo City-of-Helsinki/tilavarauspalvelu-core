@@ -2,7 +2,6 @@ import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -44,7 +43,7 @@ from tests.factories import (
 from tests.factories.application_round import ApplicationRoundFactory
 from tests.factories.reservation_unit import ReservationUnitBuilder
 from tests.factories.unit import UnitBuilder
-from tests.helpers import as_mock, exact
+from tests.helpers import as_mock, exact, freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import Application, ApplicationRound, PriceOption, ReservationUnit
@@ -126,7 +125,7 @@ def create_priced_reservation_unit(*, price_option: PriceOption | None = None) -
 # ── Reservation series ──
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -200,7 +199,7 @@ def test_generate_reservation_series_from_allocations() -> None:
     assert RejectedOccurrence.objects.count() == 0
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__individual() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -236,7 +235,7 @@ def test_generate_reservation_series_from_allocations__individual() -> None:
     assert reservations[0].reservee_type == ReserveeType.INDIVIDUAL
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 @pytest.mark.parametrize("reservee_type", [ReserveeType.COMPANY, ReserveeType.NONPROFIT])
 def test_generate_reservation_series_from_allocations__organisation_reservee(reservee_type: ReserveeType) -> None:
     user = UserFactory.create()
@@ -275,7 +274,7 @@ def test_generate_reservation_series_from_allocations__organisation_reservee(res
     assert reservations[0].reservee_address_zip == application.organisation_post_code
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__multiple_allocations() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -318,7 +317,7 @@ def test_generate_reservation_series_from_allocations__multiple_allocations() ->
     assert as_mock(HaukiAPIClient.get_date_periods).call_count == 1
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__invalid_start_interval() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -353,7 +352,7 @@ def test_generate_reservation_series_from_allocations__invalid_start_interval() 
     assert rejected[0].end_datetime.astimezone(DEFAULT_TIMEZONE) == local_datetime(2024, 1, 1, hour=14)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__overlapping_reservation() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -399,7 +398,7 @@ def test_generate_reservation_series_from_allocations__overlapping_reservation()
     assert rejected[0].end_datetime.astimezone(DEFAULT_TIMEZONE) == local_datetime(2024, 1, 1, 14, 0)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__explicitly_closed_opening_hours() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -445,7 +444,7 @@ def test_generate_reservation_series_from_allocations__explicitly_closed_opening
     assert as_mock(HaukiAPIClient.get_date_periods).call_count == 1
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__explicitly_closed_opening_hours__no_end_date() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -490,7 +489,7 @@ def test_generate_reservation_series_from_allocations__explicitly_closed_opening
     assert rejected[0].begin_datetime.astimezone(DEFAULT_TIMEZONE) == local_datetime(2024, 1, 8, 12)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__explicitly_closed_opening_hours__no_start_date() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -535,7 +534,7 @@ def test_generate_reservation_series_from_allocations__explicitly_closed_opening
     assert rejected[0].begin_datetime.astimezone(DEFAULT_TIMEZONE) == local_datetime(2024, 1, 1, 12)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__explicitly_closed_opening_hours__not_affecting() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -592,7 +591,7 @@ def test_generate_reservation_series_from_allocations__explicitly_closed_opening
     assert as_mock(HaukiAPIClient.get_date_periods).call_count == 1
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__access_code() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -622,7 +621,7 @@ def test_generate_reservation_series_from_allocations__access_code() -> None:
     assert reservations[0].access_type == AccessType.ACCESS_CODE
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__access_code__changes_during_reservation_period() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -665,7 +664,7 @@ def test_generate_reservation_series_from_allocations__access_code__changes_duri
     assert reservations[2].access_type == AccessType.ACCESS_CODE
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))  # Monday
+@freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__two_reservation_units_with_different_access_type() -> None:
     user = UserFactory.create()
     unit = UnitBuilder().with_hauki_resource().create()
@@ -716,7 +715,7 @@ def test_generate_reservation_series_from_allocations__two_reservation_units_wit
 # ── Prices ──
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_generate_reservation_series_from_allocations__prices_from_price_option() -> None:
     adults = PriceOptionFactory.create(unit_group=UnitGroupFactory.create(), name="Aikuiset")
     reservation_unit = create_priced_reservation_unit(price_option=adults)
@@ -739,7 +738,7 @@ def test_generate_reservation_series_from_allocations__prices_from_price_option(
         assert lines[0].amount == Decimal("20.00")
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_generate_reservation_series_from_allocations__component_with_and_without_price_option() -> None:
     adults = PriceOptionFactory.create(unit_group=UnitGroupFactory.create(), name="Aikuiset")
     pricing_group = PricingGroupFactory.create(unit_group=adults.unit_group)
@@ -774,7 +773,7 @@ def test_generate_reservation_series_from_allocations__component_with_and_withou
     assert [reservation.price_lines.get().description_fi for reservation in reservations] == ["", "Aikuiset"]
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_generate_reservation_series_from_allocations__pricing_group_changes_during_reservation_period() -> None:
     reservation_unit = create_priced_reservation_unit()
     second_group = PricingGroupFactory.create()
@@ -802,7 +801,7 @@ def test_generate_reservation_series_from_allocations__pricing_group_changes_dur
     assert all(reservation.price_option is None for reservation in reservations)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_generate_reservation_series_from_allocations__no_pricing_groups() -> None:
     adults = PriceOptionFactory.create(unit_group=UnitGroupFactory.create())
     reservation_unit = ReservationUnitBuilder().with_unrestricted_access().create()
@@ -819,7 +818,7 @@ def test_generate_reservation_series_from_allocations__no_pricing_groups() -> No
     assert ReservationPriceLine.objects.count() == 0
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_generate_reservation_series_from_allocations__mixed_pricing_groups() -> None:
     priced_unit = create_priced_reservation_unit()
     unpriced_unit = ReservationUnitBuilder().with_unrestricted_access().create()
@@ -837,7 +836,7 @@ def test_generate_reservation_series_from_allocations__mixed_pricing_groups() ->
     assert Reservation.objects.count() == 0
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_generate_reservation_series_from_allocations__price_query_count_does_not_grow_with_reservations() -> None:
     def count_queries(weeks: int) -> int:
         reservation_unit = create_priced_reservation_unit()

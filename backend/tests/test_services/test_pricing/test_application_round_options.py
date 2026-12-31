@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
-from freezegun import freeze_time
 
 from tilavarauspalvelu.models import PriceComponent, ReservationUnitPricingGroup
 from tilavarauspalvelu.services.pricing.application_round_options import (
@@ -16,6 +15,8 @@ from tilavarauspalvelu.services.pricing.application_round_options import (
     check_reservation_unit_schedule_keeps_round_options,
 )
 from tilavarauspalvelu.typing import error_codes
+
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ApplicationRound, PricingGroup, ReservationUnit
@@ -567,7 +568,9 @@ def test_pricing_change__round_with_ended_reservation_period_is_not_checked() ->
     application_round.handled_at = local_datetime()
     application_round.save()
 
-    with freeze_time(PERIOD_END + datetime.timedelta(days=1)):
+    day_after_period = PERIOD_END + datetime.timedelta(days=1)
+    start_of_day_after_period = local_start_of_day(day_after_period)
+    with freeze_time(start_of_day_after_period):
         errors = check_pricing_change_keeps_round_options(
             pricing_group=pricing_group,
             components=[],
@@ -708,7 +711,9 @@ def test_price_option_change__round_with_ended_reservation_period_is_not_checked
 
     adults.is_active = False
 
-    with freeze_time(PERIOD_END + datetime.timedelta(days=1)):
+    day_after_period = PERIOD_END + datetime.timedelta(days=1)
+    start_of_day_after_period = local_start_of_day(day_after_period)
+    with freeze_time(start_of_day_after_period):
         errors = check_price_option_change_keeps_round_options(adults)
 
     assert errors == []
@@ -888,7 +893,8 @@ def test_schedule_change__round_with_ended_reservation_period_is_not_checked() -
     create_round([reservation_unit])
 
     day_after_period = PERIOD_END + datetime.timedelta(days=1)
-    with freeze_time(local_start_of_day(day_after_period)):
+    start_of_day_after_period = local_start_of_day(day_after_period)
+    with freeze_time(start_of_day_after_period):
         errors = check_reservation_unit_schedule_keeps_round_options(
             reservation_unit_pk=reservation_unit.pk,
             rows=schedule_with_new_row(reservation_unit, own_group, PERIOD_END + datetime.timedelta(days=2)),

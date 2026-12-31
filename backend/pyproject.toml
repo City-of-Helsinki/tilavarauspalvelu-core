@@ -79,7 +79,6 @@ kombu = "5.7.0"
 # Dependencies only required for running tests.
 factory-boy = "3.3.3"
 faker = "40.83.0"
-freezegun = "1.5.5"
 polib = "1.2.0"
 pyinstrument = "5.1.4"
 pyjwt = "2.15.1"
@@ -90,6 +89,7 @@ pytest-django = "4.14.0"
 pytest-split = "0.11.0"
 pytest-xdist = "3.9.0"
 responses = "0.26.3"
+time-machine = "3.6.0"
 
 [tool.poetry.group.lint.dependencies]
 # Dependencies only required for linting.
@@ -136,6 +136,7 @@ module = [
     "kombu.*",
     "more_admin_filters.*",
     "polib.*",
+    "psycopg2.*",
     "rangefilter.*",
     "resilient_logger.*",
     "tinymce.*",
@@ -489,6 +490,8 @@ exempt-modules = [
 "django.test.override_settings".msg = "Use the `settings` fixture of pytest-django instead."
 "django.test.utils.override_settings".msg = "Use the `settings` fixture of pytest-django instead."
 
+"time_machine".msg = "Use `tests.helpers.freeze_time` instead. It also sets the time of the database."
+
 [tool.ruff.lint.flake8-import-conventions]
 banned-from = [
     # Python standard libraries
@@ -552,9 +555,17 @@ max-bool-expr = 6
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 DJANGO_SETTINGS_ENVIRONMENT = "AutomatedTests"
+addopts = [
+    # The marker and the fixture of time-machine do not set the time of the database.
+    # Use `tests.helpers.freeze_time` instead.
+    "-p",
+    "no:time_machine",
+]
+strict_markers = true
 markers = [
     "slow: Marks a test that takes a long time to run.",
-    "frontend_query: Marks a frontend query test."
+    "frontend_query: Marks a frontend query test.",
+    "patch_method: Patches a method with `tests.helpers.patch_method` for the duration of a test.",
 ]
 python_files = [
     "test_*.py",

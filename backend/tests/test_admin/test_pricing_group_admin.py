@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 import pytest
 from django.urls import reverse
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
 from tilavarauspalvelu.models import PriceComponent, PricingGroup, ReservationUnitPricingGroup
@@ -23,6 +22,7 @@ from tests.factories import (
     UnitGroupFactory,
     UserFactory,
 )
+from tests.helpers import freeze_time
 from tests.test_admin.helpers import collect_admin_form_errors, management_form_data
 
 if TYPE_CHECKING:

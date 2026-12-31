@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from django.core.mail import EmailMultiAlternatives
-from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
 from tilavarauspalvelu.enums import ReservationStateChoice
@@ -24,7 +23,7 @@ from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationSeriesFactory
 from tests.factories.application import ApplicationBuilder
-from tests.helpers import TranslationsFromPOFiles, as_mock, exact, patch_method
+from tests.helpers import TranslationsFromPOFiles, as_mock, exact, freeze_time, patch_method
 from tests.test_integrations.test_email.helpers import (
     BASE_TEMPLATE_CONTEXT_EN,
     BASE_TEMPLATE_CONTEXT_FI,

@@ -4,7 +4,6 @@ from dataclasses import asdict, dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-import freezegun
 import pytest
 from django.core.cache import cache
 from graphene_django_extensions.testing.utils import parametrize_helper
@@ -30,6 +29,7 @@ from tests.factories import (
     ResourceFactory,
     SpaceFactory,
 )
+from tests.helpers import freeze_time
 
 from .helpers import reservation_units_query
 
@@ -256,7 +256,7 @@ def apply_reservation_unit_override_settings(
 # ── Filters ──
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__no_results_time_spans_dont_exist(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -322,7 +322,7 @@ def test__reservation_unit__first_reservable_time__no_results_time_spans_dont_ex
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__invalid_values(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -390,7 +390,7 @@ def test__reservation_unit__first_reservable_time__filters__invalid_values(
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__too_strict_causes_no_first_reservable_time_exists(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -510,7 +510,7 @@ def test__reservation_unit__first_reservable_time__filters__too_strict_causes_no
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__should_not_exclude_time_span(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -651,7 +651,7 @@ def test__reservation_unit__first_reservable_time__filters__should_not_exclude_t
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__simple(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -750,7 +750,7 @@ def test__reservation_unit__first_reservable_time__filters__simple(
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__multiple_time_spans_on_the_same_day(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -834,7 +834,7 @@ def test__reservation_unit__first_reservable_time__filters__multiple_time_spans_
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__multiple_days_long_time_span(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -979,7 +979,7 @@ def test__reservation_unit__first_reservable_time__filters__multiple_days_long_t
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservation_unit_settings(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -1024,7 +1024,7 @@ def test__reservation_unit__first_reservable_time__reservation_unit_settings(
     assert is_closed(response) is result.is_closed
 
 
-@freezegun.freeze_time(_datetime(hour=10))
+@freeze_time(_datetime(hour=10))
 def test__reservation_unit__first_reservable_time__reservations_min_days_before_counts_from_start_of_day(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1056,7 +1056,7 @@ def test__reservation_unit__first_reservable_time__reservations_min_days_before_
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(_datetime(hour=10))
+@freeze_time(_datetime(hour=10))
 def test__reservation_unit__first_reservable_time__reservations_max_days_before_counts_from_now(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1179,7 +1179,7 @@ def test__reservation_unit__first_reservable_time__reservations_max_days_before_
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters_and_reservation_unit_settings_combined(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -1232,7 +1232,7 @@ def test__reservation_unit__first_reservable_time__filters_and_reservation_unit_
         (datetime.timedelta(minutes=240), dt(hour=10)),
     ],
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__max_duration_is_rounded_down_to_the_interval(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -1404,7 +1404,7 @@ def test__reservation_unit__first_reservable_time__max_duration_is_rounded_down_
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__application_rounds(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -1447,7 +1447,7 @@ def test__reservation_unit__first_reservable_time__application_rounds(
     assert is_closed(response) is result.is_closed
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__filters__application_rounds__start_date_at_round_last_day(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1506,7 +1506,7 @@ def test__reservation_unit__first_reservable_time__filters__application_rounds__
 # ── Reservations ──
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__own_reservation_block_reservable_time(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1546,7 +1546,7 @@ def test__reservation_unit__first_reservable_time__reservations__own_reservation
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__unrelated_reservation_should_not_affect(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1610,7 +1610,7 @@ def test__reservation_unit__first_reservable_time__reservations__unrelated_reser
         (ReservationStateChoice.DENIED, dt(hour=10)),
     ],
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__only_reservations_going_to_occur_block_time(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -1662,7 +1662,7 @@ def test__reservation_unit__first_reservable_time__reservations__only_reservatio
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__date_filters_on_same_day_as_reservation(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1712,7 +1712,7 @@ def test__reservation_unit__first_reservable_time__reservations__date_filters_on
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__filter_start_time_at_reservation_start(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -1764,7 +1764,7 @@ def test__reservation_unit__first_reservable_time__reservations__filter_start_ti
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__in_common_hierarchy__by_space(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1824,7 +1824,7 @@ def test__reservation_unit__first_reservable_time__reservations__in_common_hiera
     assert is_closed(response, node=1) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__in_common_hierarchy__by_resource(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1884,7 +1884,7 @@ def test__reservation_unit__first_reservable_time__reservations__in_common_hiera
     assert is_closed(response, node=1) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__in_common_hierarchy__by_resource__and_filters(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -1950,7 +1950,7 @@ def test__reservation_unit__first_reservable_time__reservations__in_common_hiera
     assert is_closed(response, node=1) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__in_common_hierarchy__block_whole_day(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2019,7 +2019,7 @@ def test__reservation_unit__first_reservable_time__reservations__in_common_hiera
     assert is_closed(response, node=1) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__reservations__in_common_hierarchy__block_whole_day__blocked_type(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2081,7 +2081,7 @@ def test__reservation_unit__first_reservable_time__reservations__in_common_hiera
 # ── Buffers ──
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__goes_over_closed_time(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2120,7 +2120,7 @@ def test__reservation_unit__first_reservable_time__buffers__goes_over_closed_tim
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__goes_over_closed_time_to_reservation(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2299,7 +2299,7 @@ def test__reservation_unit__first_reservable_time__buffers__goes_over_closed_tim
         }
     )
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__reservation_unit_and_reservation_buffers(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -2379,7 +2379,7 @@ def test__reservation_unit__first_reservable_time__buffers__reservation_unit_and
         ),
     })
 )
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__different_length_buffers_are_overlapping(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -2460,7 +2460,7 @@ def test__reservation_unit__first_reservable_time__buffers__different_length_buf
     assert is_closed(response, node=1) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__start_and_end_same_time_different_after_buffers(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2544,7 +2544,7 @@ def test__reservation_unit__first_reservable_time__buffers__start_and_end_same_t
     assert is_closed(response, node=2) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__different_before_buffers__before_reservation(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2634,7 +2634,7 @@ def test__reservation_unit__first_reservable_time__buffers__different_before_buf
     assert is_closed(response, node=2) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__buffers__different_before_buffers__before_closed_time(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2719,7 +2719,7 @@ def test__reservation_unit__first_reservable_time__buffers__different_before_buf
     assert is_closed(response, node=2) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__blocked_type_reservation_can_overlap_with_buffer(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2789,7 +2789,7 @@ def test__reservation_unit__first_reservable_time__blocked_type_reservation_can_
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(local_datetime(NEXT_YEAR, 1, 1, hour=8))
+@freeze_time(local_datetime(NEXT_YEAR, 1, 1, hour=8))
 def test__reservation_unit__first_reservable_time__duration_exactly_min_but_buffers_overlap(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2874,7 +2874,7 @@ def test__reservation_unit__first_reservable_time__duration_exactly_min_but_buff
 # ── Start intervals ──
 
 
-@freezegun.freeze_time(datetime.datetime(NEXT_YEAR, 1, 1, 10, microsecond=1).astimezone(DEFAULT_TIMEZONE))
+@freeze_time(local_datetime(NEXT_YEAR, 1, 1, hour=10, microsecond=1))
 def test__reservation_unit__first_reservable_time__round_current_time_to_the_next_minute(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2905,7 +2905,7 @@ def test__reservation_unit__first_reservable_time__round_current_time_to_the_nex
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__extra_long_interval(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -2970,7 +2970,7 @@ def test__reservation_unit__first_reservable_time__extra_long_interval(
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__extra_long_interval__after_midnight(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3017,7 +3017,7 @@ def test__reservation_unit__first_reservable_time__extra_long_interval__after_mi
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__interval_longer_than_min_duration_is_the_min_duration(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3070,7 +3070,7 @@ def test__reservation_unit__first_reservable_time__interval_longer_than_min_dura
 
 
 # The clocks move from 03:00 to 04:00 on the night of 2026-03-29.
-@freezegun.freeze_time(local_datetime(2026, 3, 1, 12))
+@freeze_time(local_datetime(2026, 3, 1, 12))
 def test__reservation_unit__first_reservable_time__duration_over_spring_daylight_saving_time_change(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -3091,7 +3091,7 @@ def test__reservation_unit__first_reservable_time__duration_over_spring_daylight
 
 
 # The clocks move from 04:00 back to 03:00 on the night of 2026-10-25.
-@freezegun.freeze_time(local_datetime(2026, 10, 1, 12))
+@freeze_time(local_datetime(2026, 10, 1, 12))
 def test__reservation_unit__first_reservable_time__duration_over_autumn_daylight_saving_time_change(
     graphql: GraphQLClient,
     reservation_unit: ReservationUnit,
@@ -3114,7 +3114,7 @@ def test__reservation_unit__first_reservable_time__duration_over_autumn_daylight
 # ── Pagination and cache ──
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__no_bug_in_pagination_from_hauki_resource(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3161,7 +3161,7 @@ def test__reservation_unit__first_reservable_time__no_bug_in_pagination_from_hau
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__remove_not_reservable(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3201,7 +3201,7 @@ def test__reservation_unit__first_reservable_time__remove_not_reservable(
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__previous_page_cached(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3262,7 +3262,7 @@ def test__reservation_unit__first_reservable_time__previous_page_cached(
     assert "OFFSET 1" in response_2.queries[1]
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__previous_page_not_cached(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3312,7 +3312,7 @@ def test__reservation_unit__first_reservable_time__previous_page_not_cached(
     assert "OFFSET 1" not in response.queries[1]
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__different_filters_dont_share_cache(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3371,7 +3371,7 @@ def test__reservation_unit__first_reservable_time__different_filters_dont_share_
     response_2.assert_query_count(9)
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__different_text_search_languages_dont_share_cache(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3420,7 +3420,7 @@ def test__reservation_unit__first_reservable_time__different_text_search_languag
     assert is_closed(response_2) is False
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__use_cached_results(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3472,7 +3472,7 @@ def test__reservation_unit__first_reservable_time__use_cached_results(
     response_2.assert_query_count(3)
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__use_cached_results__not_first_page(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3529,7 +3529,7 @@ def test__reservation_unit__first_reservable_time__use_cached_results__not_first
     response_3.assert_query_count(3)
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__cached_results_not_valid_anymore(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3616,7 +3616,7 @@ def test__reservation_unit__first_reservable_time__cached_results_not_valid_anym
 # ── Access type ──
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__access_type(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3667,7 +3667,7 @@ def test__reservation_unit__first_reservable_time__access_type(
     assert frt_access_type(response) == AccessType.OPENED_BY_STAFF
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__access_type__frt_after_filter_start(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:
@@ -3694,7 +3694,7 @@ def test__reservation_unit__first_reservable_time__access_type__frt_after_filter
     assert frt_access_type(response) == AccessType.PHYSICAL_KEY
 
 
-@freezegun.freeze_time(NOW)
+@freeze_time(NOW)
 def test__reservation_unit__first_reservable_time__access_type__frt_at_local_midnight(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:

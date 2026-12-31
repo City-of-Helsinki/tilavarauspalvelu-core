@@ -2,12 +2,12 @@ import datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ReservationCancelReasonChoice, ReservationTypeChoice, UserRoleChoice
 from utils.date_utils import local_datetime
 
 from tests.factories import AllocatedTimeSlotFactory, ApplicationRoundFactory, UserFactory
+from tests.helpers import freeze_time
 
 from .helpers import CANCEL_SECTION_SERIES_MUTATION, create_reservation_series
 

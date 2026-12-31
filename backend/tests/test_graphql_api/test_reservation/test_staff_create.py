@@ -2,7 +2,6 @@ import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.enums import (
@@ -34,7 +33,7 @@ from tests.factories import (
     SpaceFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import CREATE_STAFF_MUTATION, get_staff_create_data
 
@@ -49,7 +48,7 @@ pytestmark = [
 ]
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=Decimal(10),
@@ -85,7 +84,7 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01T00:00:00Z")
+@freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_create__reservation_block_whole_day__ignore_given_buffers(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=Decimal(10),
@@ -244,7 +243,6 @@ def test_reservation__staff_create__end_before_begin(graphql: GraphQLClient) -> 
 
 
 # The clocks move from 04:00 back to 03:00 at 01:00 UTC on 2030-10-27, so the hour from 03:00 to 04:00 occurs twice.
-# Not frozen with freezegun, since its datetimes lose `fold` when converted between time zones.
 def test_reservation__staff_create__end_in_the_repeated_hour(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
 
@@ -292,7 +290,7 @@ def test_reservation__staff_create__begin_date_in_the_past(graphql: GraphQLClien
     assert response.field_error_messages() == ["Reservation cannot begin this much in the past."]
 
 
-@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
+@freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
 def test_reservation__staff_create__begin_date_in_the_past__today(graphql: GraphQLClient) -> None:
     #
     # Allow staff members to create reservations to an earlier time today.
@@ -316,7 +314,7 @@ def test_reservation__staff_create__begin_date_in_the_past__today(graphql: Graph
     assert reservation.ends_at == end
 
 
-@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
+@freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
 def test_reservation__staff_create__begin_date_in_the_past__move_to_yesterday_on_first_hour_of_day(
     graphql: GraphQLClient,
 ) -> None:

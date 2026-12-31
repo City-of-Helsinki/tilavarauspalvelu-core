@@ -5,14 +5,13 @@ from typing import TYPE_CHECKING
 import pytest
 from django.urls import reverse
 from django.utils.html import escape
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSubscriptionFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 from tests.test_rest_api.helpers import confirm_url, create_application
 
 if TYPE_CHECKING:

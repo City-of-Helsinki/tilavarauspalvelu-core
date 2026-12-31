@@ -1,7 +1,6 @@
 import datetime
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from django.conf import settings
 
@@ -15,7 +14,7 @@ from tilavarauspalvelu.models import ReservableTimeSpan
 from utils.date_utils import local_date, local_datetime
 
 from tests.factories import OriginHaukiResourceFactory, ReservableTimeSpanFactory
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import OriginHaukiResource, ReservationUnit
@@ -67,7 +66,7 @@ def test__HaukiResourceHashUpdater__no_initial_hash() -> None:
     assert as_mock(ReservableTimeSpanClient.run).call_count == 1
 
 
-@freezegun.freeze_time("2020-01-01T08:00:00Z")
+@freeze_time("2020-01-01T08:00:00Z")
 @patch_method(HaukiAPIClient._get_resources)
 @patch_method(ReservableTimeSpanClient.run, return_value=[])
 def test__HaukiResourceHashUpdater__handle_existing_reservable_time_spans() -> None:
@@ -123,7 +122,7 @@ def test__HaukiResourceHashUpdater__handle_existing_reservable_time_spans() -> N
     )  # Tried to create time spans for the resource from Hauki API
 
 
-@freezegun.freeze_time("2020-01-01T00:00:00Z")
+@freeze_time("2020-01-01T00:00:00Z")
 @patch_method(HaukiAPIClient._get_resources)
 @patch_method(ReservableTimeSpanClient.run, return_value=[])
 def test__HaukiResourceHashUpdater__process_single_hauki_resource__hash_unchanged__no_latest_fetched_date() -> None:
@@ -139,7 +138,7 @@ def test__HaukiResourceHashUpdater__process_single_hauki_resource__hash_unchange
     assert as_mock(ReservableTimeSpanClient.run).call_count == 1
 
 
-@freezegun.freeze_time("2020-01-01T00:00:00Z")
+@freeze_time("2020-01-01T00:00:00Z")
 @patch_method(HaukiAPIClient._get_resources)
 @patch_method(ReservableTimeSpanClient.run, return_value=[])
 def test__HaukiResourceHashUpdater__process_single_hauki_resource__hash_unchanged__latest_fetched_date_is_stale() -> (
@@ -159,7 +158,7 @@ def test__HaukiResourceHashUpdater__process_single_hauki_resource__hash_unchange
     assert as_mock(ReservableTimeSpanClient.run).call_count == 1
 
 
-@freezegun.freeze_time("2020-01-01T00:00:00Z")
+@freeze_time("2020-01-01T00:00:00Z")
 @patch_method(HaukiAPIClient._get_resources)
 @patch_method(ReservableTimeSpanClient.run, return_value=[])
 def test__HaukiResourceHashUpdater__process_single_resource__hash_unchanged__latest_fetched_date_is_up_to_date() -> (
@@ -179,7 +178,7 @@ def test__HaukiResourceHashUpdater__process_single_resource__hash_unchanged__lat
     assert as_mock(ReservableTimeSpanClient.run).call_count == 0
 
 
-@freezegun.freeze_time("2020-01-01T00:00:00Z")
+@freeze_time("2020-01-01T00:00:00Z")
 @patch_method(HaukiAPIClient._get_resources)
 @patch_method(ReservableTimeSpanClient.run, return_value=[])
 def test__HaukiResourceHashUpdater__process_single_hauki_resource__hash_updated__never_any_opening_hours_hash() -> None:
@@ -199,7 +198,7 @@ def test__HaukiResourceHashUpdater__process_single_hauki_resource__hash_updated_
     )  # Not called, due to hash being known to not have hours
 
 
-@freezegun.freeze_time("2020-01-01T00:00:00Z")
+@freeze_time("2020-01-01T00:00:00Z")
 @patch_method(HaukiAPIClient.get)
 @patch_method(SentryLogger.log_exception)
 def test__HaukiResourceHashUpdater__failing_resource_does_not_stop_other_resources() -> None:

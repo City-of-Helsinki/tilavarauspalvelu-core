@@ -2,7 +2,6 @@ import datetime
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ReservationStartInterval, ReservationStateChoice
 from utils.date_utils import local_datetime
@@ -15,6 +14,7 @@ from tests.factories import (
     ReservationUnitFactory,
     SpaceFactory,
 )
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ReservationUnit

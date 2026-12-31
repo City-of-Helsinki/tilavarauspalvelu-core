@@ -1,13 +1,13 @@
 import datetime
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from django.urls import reverse
 
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
@@ -271,7 +271,7 @@ def test_reservation_statistics_export__stop(
     assert data[0]["reservation_uuid"] == str(reservation.ext_uuid)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_statistics_export__updated_after(
     api_client: APIClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:
@@ -290,7 +290,7 @@ def test_reservation_statistics_export__updated_after(
     assert data[0]["reservation_uuid"] == str(reservation.ext_uuid)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_statistics_export__updated_after__not_in_range(
     api_client: APIClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:
@@ -308,7 +308,7 @@ def test_reservation_statistics_export__updated_after__not_in_range(
     assert len(data) == 0
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_statistics_export__updated_before(
     api_client: APIClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:
@@ -327,7 +327,7 @@ def test_reservation_statistics_export__updated_before(
     assert data[0]["reservation_uuid"] == str(reservation.ext_uuid)
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1, 12))
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation_statistics_export__updated_before__not_in_range(
     api_client: APIClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:

@@ -5,7 +5,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data, get_mock_params
 from tilavarauspalvelu.enums import (
@@ -25,7 +24,7 @@ from tilavarauspalvelu.models import Reservation
 from utils.date_utils import local_time
 
 from tests.factories import ApplicationFactory, ReservationSeriesFactory, ReservationUnitFactory, UserFactory
-from tests.helpers import TranslationsFromPOFiles, as_mock, patch_method
+from tests.helpers import TranslationsFromPOFiles, as_mock, freeze_time, patch_method
 from tests.test_graphql_api.test_reservation_series.helpers import create_reservation_series
 from tests.test_integrations.test_email.helpers import (
     BASE_TEMPLATE_CONTEXT_EN,

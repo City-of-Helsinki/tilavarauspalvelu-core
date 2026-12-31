@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from freezegun import freeze_time
 from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
@@ -20,7 +19,7 @@ from tests.factories import (
     SuitableTimeRangeFactory,
     UserFactory,
 )
-from tests.helpers import patch_method
+from tests.helpers import freeze_time, patch_method
 
 from .helpers import section_query, sections_query
 

@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from freezegun import freeze_time
 from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
@@ -19,6 +18,7 @@ from tests.factories import (
     TaxLevelFactory,
     UnitGroupFactory,
 )
+from tests.helpers import freeze_time
 from tests.test_graphql_api.test_reservation.helpers import reservations_query
 
 from .helpers import reservation_unit_query, reservation_units_query

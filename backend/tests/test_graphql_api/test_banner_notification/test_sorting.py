@@ -2,7 +2,6 @@ import datetime
 from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
-from freezegun import freeze_time
 from graphene_django_extensions.testing.utils import parametrize_helper
 
 from tilavarauspalvelu.enums import BannerNotificationLevel, BannerNotificationTarget
@@ -10,6 +9,7 @@ from utils.date_utils import local_datetime
 
 from tests.factories import BannerNotificationFactory, UserFactory
 from tests.factories.banner_notification import BannerNotificationBuilder
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tests.helpers import GraphQLClient
@@ -180,7 +180,7 @@ def test_sort_banner_notifications_by_name(
         },
     )
 )
-@freeze_time("2023-02-01T00:00:00Z", tz_offset=0)
+@freeze_time("2023-02-01T00:00:00Z")
 def test_sort_banner_notifications_by_start_date(
     graphql: GraphQLClient, order_by: str, expected: list[dict[str, dict[str, str | None]]]
 ) -> None:
@@ -250,7 +250,7 @@ def test_sort_banner_notifications_by_start_date(
         },
     )
 )
-@freeze_time("2023-02-01T00:00:00Z", tz_offset=0)
+@freeze_time("2023-02-01T00:00:00Z")
 def test_sort_banner_notifications_by_end_date(
     graphql: GraphQLClient, order_by: str, expected: list[dict[str, dict[str, str | None]]]
 ) -> None:

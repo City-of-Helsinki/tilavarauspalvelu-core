@@ -1,7 +1,6 @@
 import urllib.parse
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from graphql_relay import to_global_id
 
@@ -12,7 +11,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models.reservation_unit.actions import ReservationUnitHaukiExporter
 
 from tests.factories import OriginHaukiResourceFactory, ReservationUnitFactory
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, freeze_time, patch_method
 
 from .helpers import (
     UPDATE_MUTATION,
@@ -157,7 +156,7 @@ def test_reservation_unit__update__send_resource_to_hauki_error_does_not_fail_mu
     }
 
 
-@freezegun.freeze_time("2023-01-01T12:00:00+02:00")
+@freeze_time("2023-01-01T12:00:00+02:00")
 def test_reservation_unit__query__hauki_url__regular_user(graphql: GraphQLClient) -> None:
     graphql.login_with_regular_user()
 
@@ -173,7 +172,7 @@ def test_reservation_unit__query__hauki_url__regular_user(graphql: GraphQLClient
     assert response.error_message("haukiUrl") == "No permission to access field."
 
 
-@freezegun.freeze_time("2023-01-01T12:00:00+02:00")
+@freeze_time("2023-01-01T12:00:00+02:00")
 def test_reservation_unit__query__hauki_url__superuser(graphql: GraphQLClient, settings: Settings) -> None:
     user = graphql.login_with_superuser()
 

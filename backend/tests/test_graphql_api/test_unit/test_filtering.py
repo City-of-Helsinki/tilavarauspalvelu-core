@@ -1,7 +1,6 @@
 import datetime
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 from graphene_django.settings import graphene_settings
 
@@ -9,6 +8,7 @@ from tilavarauspalvelu.enums import ReservationKind
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationUnitFactory, UnitFactory, UnitGroupFactory, UserFactory
+from tests.helpers import freeze_time
 
 from .helpers import units_all_query, units_query
 
@@ -80,7 +80,7 @@ def test_units__filter__by_unit_group(graphql: GraphQLClient, gql_query: Callabl
         assert response.first_query_object[0] == {"pk": unit.pk}
 
 
-@freezegun.freeze_time("2021-01-01T12:00:00Z")
+@freeze_time("2021-01-01T12:00:00Z")
 @pytest.mark.parametrize("gql_query", [units_query, units_all_query])
 def test_units__filter__by_published_reservation_units(graphql: GraphQLClient, gql_query: Callable[..., str]) -> None:
     unit_1 = UnitFactory.create(name="1")

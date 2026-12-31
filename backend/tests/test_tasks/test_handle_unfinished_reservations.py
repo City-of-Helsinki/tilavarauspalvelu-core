@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 from unittest import mock
 
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -21,7 +20,7 @@ from tilavarauspalvelu.tasks import delete_pindora_reservation_task, handle_unfi
 from utils.date_utils import local_datetime
 
 from tests.factories import PaymentOrderFactory, ReservationFactory, ReservationUnitFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 if TYPE_CHECKING:
     from collections.abc import Generator

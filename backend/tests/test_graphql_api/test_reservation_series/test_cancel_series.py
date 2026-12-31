@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 from auditlog.models import LogEntry
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -24,7 +23,7 @@ from tests.factories import (
     TaxLevelFactory,
     UserFactory,
 )
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 from .helpers import CANCEL_SECTION_SERIES_MUTATION, create_reservation_series
 

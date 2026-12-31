@@ -1,12 +1,12 @@
 from typing import TYPE_CHECKING
 
-import freezegun
 import pytest
 
 from tilavarauspalvelu.models import Application, ApplicationSection, ReservationUnitOption, SuitableTimeRange
 from utils.date_utils import local_date, local_datetime
 
 from tests.factories import ApplicationRoundFactory, UserFactory
+from tests.helpers import freeze_time
 from tests.test_graphql_api.test_application.helpers import get_application_create_data
 
 from .helpers import CREATE_MUTATION
@@ -96,7 +96,7 @@ def test_application__create__with_application_sections__too_many(graphql: Graph
     assert Application.objects.count() == 0
 
 
-@freezegun.freeze_time(local_datetime(2024, 1, 1))
+@freeze_time(local_datetime(2024, 1, 1))
 def test_application__create__is_under_age(graphql: GraphQLClient) -> None:
     application_round = ApplicationRoundFactory.create_in_status_open()
     graphql.login_with_superuser(date_of_birth=local_datetime(2006, 1, 2))

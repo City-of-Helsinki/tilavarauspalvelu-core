@@ -1,5 +1,4 @@
 import pytest
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -7,7 +6,7 @@ from tilavarauspalvelu.tasks import notify_reservation_on_access_type_change_tas
 from utils.date_utils import local_datetime
 
 from tests.factories import ApplicationSectionFactory, ReservationFactory, ReservationUnitFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, freeze_time, patch_method
 
 
 @pytest.mark.django_db

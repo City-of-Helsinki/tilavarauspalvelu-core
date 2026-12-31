@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 import pytest
 from django.core.management import CommandError, call_command
 from django.db.models import Q, Sum
-from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
     ApplicationFormType,
@@ -71,7 +70,7 @@ from tests.factories import (
     ReservationSeriesFactory,
     UnitFactory,
 )
-from tests.helpers import exact
+from tests.helpers import exact, freeze_time
 from tests.test_graphql_api.test_allocated_time_slot.helpers import CREATE_ALLOCATION, allocation_create_data
 from tests.test_graphql_api.test_application_round.helpers import SET_HANDLED_MUTATION, SET_RESULTS_SENT_MUTATION
 
