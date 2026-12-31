@@ -28,16 +28,14 @@ claude-setup: claude-hooks
     @mkdir -p .claude
     @ln -sf ../.agents/skills .claude/skills
 
-# Claude Code reads .claude/settings.json only from the directory where the session starts.
+# Run this in the main checkout. Claude Code reads its .claude/settings.local.json in subdirectories and worktrees too.
+# The jq filter keeps your other hooks and replaces the hooks that run from .agents/hooks.
 # Create Claude Code hooks from .agents/hooks. Run again after claude-hooks.json changes.
-claude-hooks: (_claude-hooks-in ".") (_claude-hooks-in "backend") (_claude-hooks-in "frontend")
-    @ln -sfn ../.agents/hooks .claude/hooks
-
-_claude-hooks-in dir:
-    @mkdir -p {{ dir }}/.claude
-    @[ -f {{ dir }}/.claude/settings.json ] || echo '{}' > {{ dir }}/.claude/settings.json
-    @jq --slurpfile hooks .agents/hooks/claude-hooks.json '.hooks = $hooks[0]' {{ dir }}/.claude/settings.json > {{ dir }}/.claude/settings.json.tmp
-    @mv {{ dir }}/.claude/settings.json.tmp {{ dir }}/.claude/settings.json
+claude-hooks:
+    @mkdir -p .claude
+    @[ -f .claude/settings.local.json ] || echo '{}' > .claude/settings.local.json
+    @jq --slurpfile new .agents/hooks/claude-hooks.json '.hooks |= reduce ($new[0] | to_entries[]) as $event ((. // {}) | map_values(map(.hooks |= map(select((.command // "") | contains(".agents/hooks/") | not)) | select(.hooks != []))); .[$event.key] += $event.value)' .claude/settings.local.json > .claude/settings.local.json.tmp
+    @mv .claude/settings.local.json.tmp .claude/settings.local.json
 
 # Open bash in the backend container
 bash: stack::bash
