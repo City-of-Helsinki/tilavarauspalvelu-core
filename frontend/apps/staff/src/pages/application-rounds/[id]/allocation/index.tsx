@@ -182,11 +182,13 @@ function ApplicationRoundAllocation({
     // Always fetch, because other staff users allocate at the same time
     fetchPolicy: "network-only",
     variables: queryVariables,
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
-  const { data: refreshedData, loading, refetch, previousData, fetchMore, stopPolling, startPolling } = query;
+  const { data: refreshedData, loading, refetch, previousData, fetchMore, stopPolling, startPolling, error } = query;
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   useVisibilityChange({
     onHidden: stopPolling,

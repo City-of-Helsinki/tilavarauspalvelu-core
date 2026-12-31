@@ -41,7 +41,11 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
   const [tab, setTab] = useState<"upcoming" | "past" | "cancelled">("upcoming");
 
   const today = useMemo(() => new Date(), []);
-  const { data, loading: isLoading } = useListReservationsQuery({
+  const {
+    data,
+    loading: isLoading,
+    error,
+  } = useListReservationsQuery({
     skip: !currentUser?.pk,
     variables: {
       state:
@@ -61,10 +65,12 @@ function Reservations(_props: Readonly<InferGetServerSidePropsType<typeof getSer
       endDate: tab === "past" ? formatApiDate(addDays(today, -1)) : undefined,
       reservationType: ReservationTypeChoice.Normal,
     },
-    onError: () => {
-      errorToast({ text: t("common:error.dataError") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("common:error.dataError") });
+  }, [error, t]);
 
   useEffect(() => {
     if (routerError === "order1") {

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
@@ -44,7 +45,7 @@ export function useUnitResources({
 }: UseUnitResourcesProps) {
   const { t } = useTranslation();
 
-  const { data, previousData, loading } = useReservationUnitsByUnitQuery({
+  const { data, previousData, loading, error } = useReservationUnitsByUnitQuery({
     skip: Number(unitPk) <= 0,
     variables: {
       id: createNodeId("UnitNode", unitPk),
@@ -53,10 +54,12 @@ export function useUnitResources({
       endDate: formatApiDate(begin) ?? "",
       state: RELATED_RESERVATION_STATES,
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const { affectingReservations: affectingReservationList, unit } = data ?? previousData ?? {};
 

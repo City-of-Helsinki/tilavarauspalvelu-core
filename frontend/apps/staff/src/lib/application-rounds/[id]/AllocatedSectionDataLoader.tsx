@@ -1,7 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
-import type { ApolloError } from "@apollo/client";
 import { getPermissionErrors } from "@ui/modules/apollo/helpers";
 import { errorToast } from "ui/src/components/toast";
 import { filterEmptyArray, filterNonNullable } from "ui/src/modules/helpers";
@@ -55,19 +54,21 @@ export function TimeSlotDataLoader({
       accessCodeState: accessCodeStateFilter,
       dayOfTheWeek: weekDayFilter,
     },
-    onError: (err: ApolloError) => {
-      const permErrorList = getPermissionErrors(err);
-      if (permErrorList.length > 0) {
-        errorToast({ text: t("errors:noPermission") });
-      } else {
-        errorToast({ text: t("errors:errorFetchingData") });
-      }
-    },
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
   });
 
-  const { fetchMore, previousData, loading, data } = query;
+  const { fetchMore, previousData, loading, data, error } = query;
+
+  useEffect(() => {
+    if (error == null) return;
+    const permErrorList = getPermissionErrors(error);
+    if (permErrorList.length > 0) {
+      errorToast({ text: t("errors:noPermission") });
+    } else {
+      errorToast({ text: t("errors:errorFetchingData") });
+    }
+  }, [error, t]);
 
   const dataToUse = data ?? previousData;
   if (loading && !dataToUse) {

@@ -171,14 +171,16 @@ function ReservationUnitEditor({
   const [updateMutation] = useUpdateReservationUnitMutation();
   const [createMutation] = useCreateReservationUnitMutation();
 
-  const { data: parametersData } = useReservationUnitEditorParametersQuery({
-    onError: (_) => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
+  const { data: parametersData, error: parametersError } = useReservationUnitEditorParametersQuery({
     variables: {
       equipmentsOrderBy: EquipmentOrderingChoices.CategoryRankAsc,
     },
   });
+
+  useEffect(() => {
+    if (parametersError == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [parametersError, t]);
 
   // A new reservation unit gets its unit from this query.
   const { data: unitData } = useReservationUnitCreateUnitQuery({

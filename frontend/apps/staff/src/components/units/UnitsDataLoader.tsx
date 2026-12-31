@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
@@ -31,18 +31,20 @@ export function UnitsDataLoader({ isMyUnits }: UnitsDataLoaderProps): React.Reac
   const unitGroupFilter = filterEmptyArray(mapParamToInteger(searchParams.getAll("unitGroup"), 1));
   const nameFilter = searchParams.get("search") ?? undefined;
 
-  const { fetchMore, loading, data, previousData } = useUnitListQuery({
+  const { fetchMore, loading, data, previousData, error } = useUnitListQuery({
     variables: {
       orderBy,
       first: LARGE_LIST_PAGE_SIZE,
       nameFi: nameFilter,
       unitGroup: unitGroupFilter,
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
     fetchPolicy: "cache-and-network",
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const { units } = data ?? previousData ?? {};
   const unitList = filterNonNullable(units?.edges?.map((e) => e?.node));

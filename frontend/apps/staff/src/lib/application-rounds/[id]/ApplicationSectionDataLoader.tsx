@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
@@ -39,14 +39,16 @@ export function ApplicationSectionDataLoader({
       status: sectionStatusFilter,
       applicantType: applicantTypeFilter,
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
   });
 
-  const { fetchMore, previousData, loading, data } = query;
+  const { fetchMore, previousData, loading, data, error } = query;
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const dataToUse = data ?? previousData;
   if (loading && !dataToUse) {

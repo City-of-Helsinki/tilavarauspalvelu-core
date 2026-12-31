@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
@@ -28,7 +29,7 @@ export function useCheckCollisions({
   const { t } = useTranslation();
   const today = new Date();
 
-  const { data, loading } = useReservationsByReservationUnitQuery({
+  const { data, loading, error } = useReservationsByReservationUnitQuery({
     fetchPolicy: "no-cache",
     skip: !reservationUnitPk || !start || !end,
     variables: {
@@ -38,10 +39,12 @@ export function useCheckCollisions({
       endDate: formatApiDate(end ?? today) ?? "",
       state: RELATED_RESERVATION_STATES,
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const reservationList = combineAffectingReservations(data, reservationUnitPk);
 

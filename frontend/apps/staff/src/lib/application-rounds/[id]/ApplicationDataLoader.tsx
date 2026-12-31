@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
@@ -22,7 +22,7 @@ export function ApplicationDataLoader({ applicationRoundPk }: ApplicationDataLoa
   const { textFilter, unitFilter, unitGroupFilter, applicationStatusFilter, applicantTypeFilter } =
     useGetFilterSearchParams();
 
-  const { fetchMore, previousData, loading, data } = useApplicationsQuery({
+  const { fetchMore, previousData, loading, data, error } = useApplicationsQuery({
     skip: !applicationRoundPk,
     variables: {
       first: LIST_PAGE_SIZE,
@@ -34,12 +34,14 @@ export function ApplicationDataLoader({ applicationRoundPk }: ApplicationDataLoa
       status: applicationStatusFilter ?? [],
       applicantType: applicantTypeFilter,
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const dataToUse = data ?? previousData;
   if (loading && !dataToUse) {

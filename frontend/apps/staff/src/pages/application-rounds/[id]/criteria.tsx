@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
@@ -43,13 +43,16 @@ const ReservationUnit = styled.div`
 function Criteria({ applicationRoundPk }: Readonly<{ applicationRoundPk: number }>): React.ReactElement {
   const { t } = useTranslation();
 
-  const { data, loading } = useApplicationRoundCriteriaQuery({
+  const { data, loading, error } = useApplicationRoundCriteriaQuery({
     variables: { id: createNodeId("ApplicationRoundNode", applicationRoundPk) },
     skip: !applicationRoundPk,
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
+
   const { applicationRound } = data ?? {};
   const reservationUnitList = filterNonNullable(applicationRound?.reservationUnits);
 

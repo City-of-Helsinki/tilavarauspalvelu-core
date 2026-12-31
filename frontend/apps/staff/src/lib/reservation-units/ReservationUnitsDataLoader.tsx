@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
@@ -95,13 +95,15 @@ export function ReservationUnitsDataReader({
       publishingState: reservationUnitStateFilter,
       reservationUnitType: reservationUnitTypeFilter,
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
   });
-  const { fetchMore, loading, data, previousData } = query;
+  const { fetchMore, loading, data, previousData, error } = query;
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const { reservationUnits } = data ?? previousData ?? {};
   const reservationUnitList = filterNonNullable(reservationUnits?.edges.map((edge) => edge?.node));

@@ -43,12 +43,15 @@ export function SpaceEditor({ space, unit }: SpaceEditorProps): React.ReactEleme
     data,
     refetch,
     loading: isQueryLoading,
+    error,
   } = useSpaceQuery({
     variables: { id: createNodeId("SpaceNode", space) },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const form = useForm<SpaceUpdateForm>({
     resolver: zodResolver(SpaceUpdateSchema),

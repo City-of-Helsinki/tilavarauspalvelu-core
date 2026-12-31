@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
 import { formatApiDate } from "ui/src/modules/date-utils";
@@ -22,7 +23,7 @@ export function useReservationCalendarData({
 
   const today = new Date();
 
-  const { data, ...rest } = useReservationsByReservationUnitQuery({
+  const { data, error, ...rest } = useReservationsByReservationUnitQuery({
     fetchPolicy: "no-cache",
     skip: !reservationUnitPk,
     variables: {
@@ -38,10 +39,12 @@ export function useReservationCalendarData({
         ReservationStateChoice.WaitingForPayment,
       ],
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const blockedName = t("reservationUnit:reservationState.RESERVATION_CLOSED");
 
@@ -52,7 +55,7 @@ export function useReservationCalendarData({
       .filter((r) => shouldBeShownInTheCalendar(r, reservationPk))
       .map((r) => convertReservationToCalendarEvent(r, blockedName)) ?? [];
 
-  return { ...rest, events: eventList };
+  return { ...rest, error, events: eventList };
 }
 
 function shouldBeShownInTheCalendar(reservation: CalendarReservationFragment, ownPk: Maybe<number> | undefined) {

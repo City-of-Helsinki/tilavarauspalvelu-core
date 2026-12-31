@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
@@ -89,7 +89,7 @@ export function ReservationsDataLoader(): React.ReactElement {
 
   const orderBy = filterEmptyArray(transformSortString(sort));
   const searchParams = useSearchParams();
-  const { fetchMore, loading, data, previousData } = useReservationListQuery({
+  const { fetchMore, loading, data, previousData, error } = useReservationListQuery({
     fetchPolicy: "cache-and-network",
     nextFetchPolicy: "cache-first",
     errorPolicy: "all",
@@ -98,10 +98,12 @@ export function ReservationsDataLoader(): React.ReactElement {
       first: LIST_PAGE_SIZE,
       ...mapFilterParams(searchParams),
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const currentData = data ?? previousData;
 

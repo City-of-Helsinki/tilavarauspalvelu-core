@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
 import { errorToast } from "ui/src/components/toast";
@@ -7,14 +8,17 @@ import { useReservationDenyReasonsQuery, ReservationDenyReasonOrderingChoices } 
 export function useDenyReasonOptions() {
   const { t } = useTranslation();
 
-  const { data, loading } = useReservationDenyReasonsQuery({
+  const { data, loading, error } = useReservationDenyReasonsQuery({
     variables: {
       orderBy: [ReservationDenyReasonOrderingChoices.RankAsc],
     },
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
+
   const { reservationDenyReasons } = data ?? {};
   const denyReasonOptionList = filterNonNullable(reservationDenyReasons?.edges.map((x) => x?.node)).map((dr) => ({
     value: dr?.pk ?? 0,
