@@ -78,6 +78,7 @@ ADMIN_APP_GROUPS: list[AdminAppGroup] = [
         name=_("Payments"),
         models=[
             "tilavarauspalvelu.PaymentOrder",
+            "tilavarauspalvelu.ApplicationSubscription",
             "tilavarauspalvelu.PaymentMerchant",
             "tilavarauspalvelu.PaymentAccounting",
             "tilavarauspalvelu.SalesItem",
