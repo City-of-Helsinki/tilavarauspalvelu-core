@@ -4243,10 +4243,10 @@ input OwnPricingInputSerializerInput {
   priceUnit: PriceUnit!
   taxLevel: Int!
   salesItem: Int
-  canApplyForDiscount: Boolean
-  materialPriceDescriptionFi: String
-  materialPriceDescriptionEn: String
-  materialPriceDescriptionSv: String
+  canApplyForDiscount: Boolean!
+  materialPriceDescriptionFi: String!
+  materialPriceDescriptionEn: String!
+  materialPriceDescriptionSv: String!
 }
 
 type ReservationUnitUpdateMutationPayload {
