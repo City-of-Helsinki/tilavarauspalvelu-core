@@ -90,7 +90,7 @@ schema:
     @python manage.py update_graphql_schema
 
 # Use pyproject.toml so that the git-ignored pytest.ini does not add its own options.
-pytest := "pytest -c pyproject.toml --disable-warnings"
+pytest := "pytest -c pyproject.toml"
 pytest_workers := env("PYTEST_WORKERS", "8")
 
 # Run tests. Skips slow tests, migrations and migration tests. Reuses the test database.
