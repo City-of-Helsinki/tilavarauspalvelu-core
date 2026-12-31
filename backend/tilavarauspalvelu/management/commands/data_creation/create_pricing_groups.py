@@ -254,6 +254,8 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
     """
     Make a shared pricing group with two price options, a price change in the future and a surcharge for both options,
     and move two paid reservation units of the first unit group from their own pricing groups to it.
+    Reservations of 6 hours or more get one more surcharge.
+    The moved reservation units allow reservations of up to 8 hours, so that a customer can book one.
     """
     unit_group = UnitGroup.objects.order_by("pk").first()
     if unit_group is None:
@@ -275,7 +277,8 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
 
     for reservation_unit in reservation_units:
         reservation_unit.payment_type = PaymentType.ONLINE
-    ReservationUnit.objects.bulk_update(reservation_units, fields=["payment_type"])
+        reservation_unit.max_reservation_duration = datetime.timedelta(hours=8)
+    ReservationUnit.objects.bulk_update(reservation_units, fields=["payment_type", "max_reservation_duration"])
 
     own_rows = ReservationUnitPricingGroup.objects.filter(reservation_unit__in=reservation_units)
     own_pricing_group_pks = list(own_rows.values_list("pricing_group", flat=True))
@@ -340,6 +343,18 @@ def _move_to_shared_pricing_group(*, tax_level: TaxLevel, sales_item: SalesItem)
             price_option=None,
             amount=Decimal(5),
             price_unit=PriceUnit.PER_HOUR,
+            tax_level=tax_level,
+            sales_item=sales_item,
+        ),
+        PriceComponent(
+            pricing_group=pricing_group,
+            kind=PriceComponentKind.SURCHARGE,
+            valid_from=begins,
+            valid_until=None,
+            price_option=None,
+            amount=Decimal(20),
+            price_unit=PriceUnit.FIXED,
+            min_total_duration=datetime.timedelta(hours=6),
             tax_level=tax_level,
             sales_item=sales_item,
         ),

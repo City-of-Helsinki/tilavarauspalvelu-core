@@ -1,4 +1,5 @@
 import dataclasses
+import datetime
 from typing import TYPE_CHECKING
 
 from rest_framework.exceptions import ValidationError
@@ -44,6 +45,35 @@ class PriceComponentValidator:
         if component.kind == PriceComponentKind.BASE and not component.is_adjustable:
             msg = "A base component must be adjustable."
             raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_BASE_NOT_ADJUSTABLE)
+
+    def validate_total_duration_positive(self) -> None:
+        min_total_duration = self.price_component.min_total_duration
+        max_total_duration = self.price_component.max_total_duration
+        zero = datetime.timedelta()
+        if (min_total_duration is not None and min_total_duration <= zero) or (
+            max_total_duration is not None and max_total_duration <= zero
+        ):
+            msg = "Total duration conditions must be greater than zero."
+            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_TOTAL_DURATION_NOT_POSITIVE)
+
+    def validate_min_total_duration_before_max(self) -> None:
+        min_total_duration = self.price_component.min_total_duration
+        max_total_duration = self.price_component.max_total_duration
+        if min_total_duration is None or max_total_duration is None:
+            return
+
+        if min_total_duration >= max_total_duration:
+            msg = "Minimum total duration must be less than maximum total duration."
+            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_MIN_TOTAL_DURATION_NOT_BEFORE_MAX)
+
+    def validate_base_has_no_conditions(self) -> None:
+        component = self.price_component
+        if component.kind != PriceComponentKind.BASE:
+            return
+
+        if component.min_total_duration is not None or component.max_total_duration is not None:
+            msg = "A base component cannot have conditions."
+            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_BASE_HAS_CONDITIONS)
 
     def validate_valid_from_before_valid_until(self) -> None:
         valid_until = self.price_component.valid_until

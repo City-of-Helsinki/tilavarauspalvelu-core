@@ -2495,6 +2495,8 @@ type PriceComponentNode implements Node {
   priceUnit: PriceUnit!
   canApplyForDiscount: Boolean!
   isAdjustable: Boolean!
+  minTotalDuration: Duration
+  maxTotalDuration: Duration
   materialPriceDescriptionFi: String
   materialPriceDescriptionEn: String
   materialPriceDescriptionSv: String
@@ -4459,6 +4461,8 @@ input UpdatePriceComponentInputSerializerInput {
   priceUnit: PriceUnit
   canApplyForDiscount: Boolean
   isAdjustable: Boolean
+  minTotalDuration: Duration
+  maxTotalDuration: Duration
   materialPriceDescription: String
   materialPriceDescriptionFi: String
   materialPriceDescriptionEn: String
