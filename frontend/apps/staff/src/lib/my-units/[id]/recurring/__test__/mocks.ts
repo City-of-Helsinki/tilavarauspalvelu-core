@@ -1,3 +1,4 @@
+import { InMemoryCache } from "@apollo/client";
 import { addDays, addHours, nextMonday, set } from "date-fns";
 import { RELATED_RESERVATION_STATES } from "ui/src/modules/const";
 import { formatApiDateUnsafe } from "ui/src/modules/date-utils";
@@ -254,6 +255,33 @@ export function createGraphQLMocks({ begin, end }: { begin: Date; end: Date }) {
     createInIntervalQueryMock({ begin, end: addDays(end, 1) }),
     ...otherMockList,
   ];
+}
+
+export function createNotReservableSeriesMock() {
+  return {
+    request: {
+      query: CreateReservationSeriesDocument,
+    },
+    variableMatcher: () => true,
+    result: {
+      errors: [
+        {
+          message: "Not all reservations can be made due to falling outside reservable times.",
+          extensions: {
+            code: "RESERVATION_SERIES_NOT_OPEN",
+            not_reservable: [{ begin: "2024-06-04T10:00:00+03:00", end: "2024-06-04T11:00:00+03:00" }],
+          },
+        },
+      ],
+    },
+  };
+}
+
+/// The session hook reads the current user only from the cache.
+export function createCacheWithCurrentUser(): InMemoryCache {
+  const cache = new InMemoryCache({ addTypename: false });
+  cache.writeQuery({ query: CurrentUserDocument, data: AdminUserMock });
+  return cache;
 }
 
 function createReservationUnitResponse(): ReservationUnitQuery {

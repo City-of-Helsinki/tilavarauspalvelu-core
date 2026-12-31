@@ -4,9 +4,18 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { addDays } from "date-fns";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { InMemoryCache } from "@apollo/client";
+import type { MockedResponse } from "@apollo/client/testing";
 import { formatDate } from "ui/src/modules/date-utils";
 import { Weekday } from "@gql/gql-types";
-import { createGraphQLMocks, createReservationUnits, mondayMorningReservationList, YEAR } from "./__test__/mocks";
+import {
+  createCacheWithCurrentUser,
+  createGraphQLMocks,
+  createNotReservableSeriesMock,
+  createReservationUnits,
+  mondayMorningReservationList,
+  YEAR,
+} from "./__test__/mocks";
 import { ReservationSeriesForm } from "./ReservationSeriesForm";
 
 const { mockedSearchParams, useSearchParams } = vi.hoisted(() => {
@@ -48,9 +57,10 @@ function customRender(
   props: {
     begin: Date;
     end: Date;
-  } = DEFAULT_DATES
+  } = DEFAULT_DATES,
+  { extraMockList = [], cache }: { extraMockList?: MockedResponse[]; cache?: InMemoryCache } = {}
 ) {
-  const mocks = createGraphQLMocks(props);
+  const mocks = [...createGraphQLMocks(props), ...extraMockList];
   const reservationUnitOptionList = createReservationUnits().map((unit) => ({
     label: unit.nameFi ?? "",
     value: unit.pk ?? 0,
@@ -58,6 +68,7 @@ function customRender(
   return render(
     <MockedProvider
       mocks={mocks}
+      cache={cache}
       // Bypass the cache. Setting the cache to InMemoryCache is not enough.
       // A fetchPolicy in a query overrides this default.
       defaultOptions={{
@@ -335,6 +346,28 @@ describe("Filling the form", () => {
     await user.click(submit);
 
     expect(view.queryByText(/required/)).not.toBeInTheDocument();
+  }, 20_000);
+
+  test("Shows an error when the time is not reservable on some of the days", async () => {
+    const user = userEvent.setup({
+      advanceTimers: vi.advanceTimersByTime.bind(vi),
+    });
+    const begin = new Date(YEAR, 5, 1);
+    const end = addDays(begin, 30);
+    customRender(
+      { begin, end },
+      { extraMockList: [createNotReservableSeriesMock()], cache: createCacheWithCurrentUser() }
+    );
+    await fillForm({
+      begin: formatDate(begin),
+      end: formatDate(end),
+      weekday: Weekday.Tuesday,
+    });
+    await user.click(screen.getByLabelText(/BLOCKED/));
+
+    await user.click(screen.getByRole("button", { name: "common:reserve" }));
+
+    expect(await screen.findByText("myUnits:ReservationSeriesForm.notReservableError")).toBeInTheDocument();
   }, 20_000);
 
   test("Form submission with a lot of blocking reservations", async () => {
