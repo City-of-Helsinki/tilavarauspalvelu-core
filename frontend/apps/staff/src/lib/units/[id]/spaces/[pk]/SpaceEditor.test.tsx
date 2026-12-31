@@ -105,6 +105,12 @@ describe("SpaceEditor", () => {
     expect(screen.queryByRole("heading", { name: "spaces:SpaceEditor.details" })).not.toBeInTheDocument();
   });
 
+  it("shows an error toast when the space query fails", async () => {
+    const failingSpaceMock = { request: spaceQueryMock().request, result: { errors: [new GraphQLError("Error")] } };
+    renderEditor([failingSpaceMock, unitSpacesMock()]);
+    await waitFor(() => expect(mockErrorToast).toHaveBeenCalledWith({ text: "errors:errorFetchingData" }));
+  });
+
   it("renders the editor once the query resolves", async () => {
     renderEditor([spaceQueryMock(), unitSpacesMock()]);
     expect(await screen.findByRole("heading", { name: "spaces:SpaceEditor.details" })).toBeInTheDocument();

@@ -124,6 +124,11 @@ describe("ResourceEditor", () => {
     expect(await screen.findByTestId("error__404--title")).toBeInTheDocument();
   });
 
+  it("shows an error toast when the resource query fails", async () => {
+    renderEditor([{ request: resourceQueryMock().request, result: { errors: [new GraphQLError("Error")] } }]);
+    await waitFor(() => expect(mockErrorToast).toHaveBeenCalledWith({ text: "errors:errorFetchingData" }));
+  });
+
   it("renders the editor once the query resolves", async () => {
     renderEditor([resourceQueryMock(), unitSpacesMock()]);
     expect(await screen.findByRole("heading", { name: "Resource A" })).toBeInTheDocument();
