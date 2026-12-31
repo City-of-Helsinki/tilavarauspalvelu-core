@@ -8,11 +8,18 @@
 <div>
     <h1>Mock Verkkokauppa Checkout</h1>
     <p>Order UUID: {{ order_uuid }}</p>
+    {% if application_subscription %}
+    <p>Subscription Status: {{ application_subscription.status }}</p>
+    <p>Application ID: {{ application.id }}</p>
+    <p>Application Applicant: {{ application.applicant }}</p>
+    <p>Application Price: {{ application.total_price }}€</p>
+    {% else %}
     <p>Order Status: {{ payment_order.status }}</p>
     <p>Reservation ID: {{ reservation.id }}</p>
     <p>Reservation Name: {{ reservation.name }}</p>
     <p>Reservation Reservee: {{ reservation.reservee_name }}</p>
     <p>Reservation Price: {{ reservation.price }}€</p>
+    {% endif %}
 </div>
 <div>
     <form method='POST'>
