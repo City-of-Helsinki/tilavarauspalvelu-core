@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from collections.abc import Collection
     from decimal import Decimal
 
+    from whenever import Instant
+
     from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
     from tilavarauspalvelu.models import PriceOption, SalesItem, TaxLevel
 
@@ -172,8 +174,8 @@ def preview_price_component_changes(
     component_inputs: list[NewPriceComponentInput | PriceComponentUpdateInput],
     deleted_component_pks: Collection[int],
     price_option: PriceOption | None,
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> PricePreview:
     """
     Calculate the price lines that a reservation would get from the pricing group with a batch of unsaved changes.

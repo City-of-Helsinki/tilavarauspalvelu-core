@@ -2,13 +2,21 @@ import datetime
 from itertools import chain
 from typing import TYPE_CHECKING
 
+from whenever import Instant, TimeDelta
+
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 from tilavarauspalvelu.integrations.opening_hours.time_span_element_utils import merge_overlapping_time_span_elements
 from tilavarauspalvelu.services.first_reservable_time.first_reservable_time_reservable_time_span_helper import (
     ReservableTimeSpanFirstReservableTimeHelper,
 )
 from tilavarauspalvelu.services.first_reservable_time.utils import ReservableTimeOutput
-from utils.date_utils import local_date_of, local_start_of_day, utc_datetime_max, utc_datetime_min
+from utils.date_utils import (
+    DEFAULT_TIMEZONE_ID,
+    local_add_days,
+    local_date_of,
+    local_next_start_of_day,
+    local_start_of_day,
+)
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.enums import AccessType
@@ -47,7 +55,10 @@ class ReservationUnitFirstReservableTimeHelper:
     reservation_closed_time_spans: list[TimeSpanElement]
 
     # Closed time spans further than this from a reservable time span cannot affect it
-    longest_buffer: datetime.timedelta
+    longest_buffer: TimeDelta
+
+    buffer_time_before: TimeDelta
+    buffer_time_after: TimeDelta
 
     # Minimum duration in minutes for the ReservationUnit
     minimum_duration_minutes: int
@@ -88,9 +99,11 @@ class ReservationUnitFirstReservableTimeHelper:
             for buffer in (time_span.buffer_time_before, time_span.buffer_time_after)
             if buffer is not None
         )
+        self.buffer_time_before = TimeDelta(reservation_unit.buffer_time_before)
+        self.buffer_time_after = TimeDelta(reservation_unit.buffer_time_after)
         self.longest_buffer = max(
-            reservation_unit.buffer_time_before,
-            reservation_unit.buffer_time_after,
+            self.buffer_time_before,
+            self.buffer_time_after,
             *closed_time_span_buffers,
         )
 
@@ -183,16 +196,16 @@ class ReservationUnitFirstReservableTimeHelper:
         if self.reservation_unit.reservation_begins_at:
             reservation_unit_closed_time_spans.append(
                 TimeSpanElement(
-                    start_datetime=utc_datetime_min(),
-                    end_datetime=self.reservation_unit.reservation_begins_at,
+                    start_datetime=Instant.MIN,
+                    end_datetime=Instant(self.reservation_unit.reservation_begins_at),
                     is_reservable=False,
                 )
             )
         if self.reservation_unit.reservation_ends_at:
             reservation_unit_closed_time_spans.append(
                 TimeSpanElement(
-                    start_datetime=self.reservation_unit.reservation_ends_at,
-                    end_datetime=utc_datetime_max(),
+                    start_datetime=Instant(self.reservation_unit.reservation_ends_at),
+                    end_datetime=Instant.MAX,
                     is_reservable=False,
                 )
             )
@@ -200,8 +213,8 @@ class ReservationUnitFirstReservableTimeHelper:
         if self.reservation_unit.publish_ends_at:
             reservation_unit_closed_time_spans.append(
                 TimeSpanElement(
-                    start_datetime=self.reservation_unit.publish_ends_at,
-                    end_datetime=utc_datetime_max(),
+                    start_datetime=Instant(self.reservation_unit.publish_ends_at),
+                    end_datetime=Instant.MAX,
                     is_reservable=False,
                 )
             )
@@ -210,10 +223,8 @@ class ReservationUnitFirstReservableTimeHelper:
         # so we don't need to filter those away here.
         reservation_unit_closed_time_spans.extend(
             TimeSpanElement(
-                start_datetime=local_start_of_day(application_round.reservation_period_begin_date),
-                end_datetime=(
-                    local_start_of_day(application_round.reservation_period_end_date) + datetime.timedelta(days=1)
-                ),
+                start_datetime=Instant(local_start_of_day(application_round.reservation_period_begin_date)),
+                end_datetime=Instant(local_next_start_of_day(application_round.reservation_period_end_date)),
                 is_reservable=False,
             )
             for application_round in self.reservation_unit.application_rounds.all()
@@ -234,21 +245,24 @@ class ReservationUnitFirstReservableTimeHelper:
 
         if self.reservation_unit.reservations_min_days_before:
             # Minimum days before is calculated from the start of the day
+            start_of_today = local_start_of_day(now)
+            first_reservable_day = local_add_days(
+                start_of_today,
+                days=self.reservation_unit.reservations_min_days_before,
+            )
             reservation_unit_closed_time_spans.append(
                 TimeSpanElement(
-                    start_datetime=utc_datetime_min(),
-                    end_datetime=(
-                        local_start_of_day(now)
-                        + datetime.timedelta(days=self.reservation_unit.reservations_min_days_before)
-                    ),
+                    start_datetime=Instant.MIN,
+                    end_datetime=Instant(first_reservable_day),
                     is_reservable=False,
                 )
             )
         if self.reservation_unit.reservations_max_days_before:
+            last_reservable_moment = local_add_days(now, days=self.reservation_unit.reservations_max_days_before)
             reservation_unit_closed_time_spans.append(
                 TimeSpanElement(
-                    start_datetime=now + datetime.timedelta(days=self.reservation_unit.reservations_max_days_before),
-                    end_datetime=utc_datetime_max(),
+                    start_datetime=Instant(last_reservable_moment),
+                    end_datetime=Instant.MAX,
                     is_reservable=False,
                 )
             )
@@ -268,15 +282,17 @@ class ReservationUnitFirstReservableTimeHelper:
         whole_day_closed_time_spans: list[TimeSpanElement] = []
 
         for time_span in self.reservation_closed_time_spans:
-            end_datetime = local_start_of_day(time_span.end_datetime)
-            if end_datetime < time_span.end_datetime:
-                next_date = local_date_of(end_datetime) + datetime.timedelta(days=1)
-                end_datetime = local_start_of_day(next_date)
+            local_start = time_span.start_datetime.to_tz(DEFAULT_TIMEZONE_ID)
+            local_end = time_span.end_datetime.to_tz(DEFAULT_TIMEZONE_ID)
+
+            end_of_last_day = local_end.start_of("day")
+            if end_of_last_day < local_end:
+                end_of_last_day = end_of_last_day.add(days=1)
 
             whole_day_closed_time_spans.append(
                 TimeSpanElement(
-                    start_datetime=local_start_of_day(time_span.start_datetime),
-                    end_datetime=end_datetime,
+                    start_datetime=local_start.start_of("day").to_instant(),
+                    end_datetime=end_of_last_day.to_instant(),
                     is_reservable=False,
                 )
             )

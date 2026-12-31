@@ -1,6 +1,7 @@
-import datetime
 import math
 from typing import TYPE_CHECKING
+
+from whenever import Instant
 
 from tilavarauspalvelu.exceptions import FirstReservableTimeError
 from tilavarauspalvelu.integrations.opening_hours.time_span_element_utils import (
@@ -8,9 +9,11 @@ from tilavarauspalvelu.integrations.opening_hours.time_span_element_utils import
     override_reservable_with_closed_time_spans,
 )
 from tilavarauspalvelu.services.first_reservable_time.utils import ReservableTimeOutput
-from utils.date_utils import DEFAULT_TIMEZONE, local_start_of_day
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 
 if TYPE_CHECKING:
+    import datetime
+
     from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
     from tilavarauspalvelu.models import ReservableTimeSpan
     from tilavarauspalvelu.services.first_reservable_time.first_reservable_time_reservation_unit_helper import (
@@ -28,6 +31,9 @@ class ReservableTimeSpanFirstReservableTimeHelper:
     parent: ReservationUnitFirstReservableTimeHelper
     reservable_time_span: ReservableTimeSpan
 
+    start_datetime: Instant
+    end_datetime: Instant
+
     def __init__(
         self,
         parent: ReservationUnitFirstReservableTimeHelper,
@@ -35,6 +41,8 @@ class ReservableTimeSpanFirstReservableTimeHelper:
     ) -> None:
         self.parent = parent
         self.reservable_time_span = reservable_time_span
+        self.start_datetime = Instant(reservable_time_span.start_datetime)
+        self.end_datetime = Instant(reservable_time_span.end_datetime)
 
     def calculate_first_reservable_time(self) -> ReservableTimeOutput:
         current_time_span = self.reservable_time_span.as_time_span_element()
@@ -106,9 +114,9 @@ class ReservableTimeSpanFirstReservableTimeHelper:
         A busy reservation unit can have thousands of closed time spans, but only a few are near each day.
         """
         return find_time_spans_near_period(
-            closed_time_spans,
-            start_datetime=self.reservable_time_span.start_datetime,
-            end_datetime=self.reservable_time_span.end_datetime,
+            time_spans=closed_time_spans,
+            start_datetime=self.start_datetime,
+            end_datetime=self.end_datetime,
             longest_buffer=self.parent.longest_buffer,
         )
 
@@ -133,7 +141,6 @@ class ReservableTimeSpanFirstReservableTimeHelper:
 
         After processing, we can check if the reservable_time_span is still long enough to fit the minimum duration.
         """
-        reservation_unit = self.parent.reservation_unit
         minimum_duration_minutes = self.parent.minimum_duration_minutes
 
         for reservable_time_span in normalised_reservable_time_spans:
@@ -141,8 +148,8 @@ class ReservableTimeSpanFirstReservableTimeHelper:
                 continue
 
             # The reservable time span inherits the buffer times from the ReservationUnit
-            reservable_time_span.buffer_time_before = reservation_unit.buffer_time_before
-            reservable_time_span.buffer_time_after = reservation_unit.buffer_time_after
+            reservable_time_span.buffer_time_before = self.parent.buffer_time_before
+            reservable_time_span.buffer_time_after = self.parent.buffer_time_after
 
             for reservation in reservation_time_spans:
                 # Reservation (with buffers) can not overlap with the reservable time span (without buffers).
@@ -198,7 +205,7 @@ class ReservableTimeSpanFirstReservableTimeHelper:
             self._move_time_span_to_next_valid_start_time(reservable_time_span)
 
             if self._can_reservation_fit_inside_time_span(reservable_time_span):
-                return reservable_time_span.start_datetime.astimezone(DEFAULT_TIMEZONE)
+                return reservable_time_span.start_datetime.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib()
 
         return None
 
@@ -228,14 +235,14 @@ class ReservableTimeSpanFirstReservableTimeHelper:
 
         time_span.round_start_time_to_next_minute()
 
-        start_datetime = time_span.start_datetime.astimezone(DEFAULT_TIMEZONE)
-        start_of_day = local_start_of_day(start_datetime)
-        intervals_begin_at = max(self.reservable_time_span.start_datetime, start_of_day)
-        local_intervals_begin_at = intervals_begin_at.astimezone(DEFAULT_TIMEZONE)
+        local_start = time_span.start_datetime.to_tz(DEFAULT_TIMEZONE_ID)
+        local_opening = self.start_datetime.to_tz(DEFAULT_TIMEZONE_ID)
+        intervals_begin_at = max(local_opening, local_start.start_of("day"))
 
-        # Both times are local, so the difference is on the wall clock, like the intervals of the start time check.
-        difference: datetime.timedelta = start_datetime - local_intervals_begin_at
-        difference_minutes = difference.total_seconds() / 60
+        # The intervals follow the wall clock, like in the start time check of a new reservation.
+        wall_clock_start = local_start.to_plain()
+        difference = wall_clock_start.difference(intervals_begin_at.to_plain(), naive_arithmetic_ok=True)
+        difference_minutes = difference.total("minutes")
 
         minutes_past_interval = math.ceil(difference_minutes % interval_minutes)
         if minutes_past_interval == 0:
@@ -244,8 +251,22 @@ class ReservableTimeSpanFirstReservableTimeHelper:
         # Move the start time to the next valid interval by adding the difference between
         # interval_minutes and minutes_past_interval to the start time.
         # e.g. interval=30, overflow_minutes=15, start_time += (30-15 = 15) minutes
-        minutes_to_next_interval = datetime.timedelta(minutes=interval_minutes - minutes_past_interval)
-        time_span.start_datetime = start_datetime + minutes_to_next_interval
+        next_wall_clock_start = wall_clock_start.add(
+            minutes=interval_minutes - minutes_past_interval,
+            naive_arithmetic_ok=True,
+        )
+        next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
+        # A start time in the spring gap does not exist, so use the first interval after the gap.
+        while next_start.to_plain() != next_wall_clock_start:
+            next_wall_clock_start = next_wall_clock_start.add(minutes=interval_minutes, naive_arithmetic_ok=True)
+            next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
+        # "compatible" uses the first repeated autumn hour. It is too early if the time span starts in the second one.
+        if next_start < local_start:
+            next_start = next_wall_clock_start.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="later")
+
+        time_span.start_datetime = next_start.to_instant()
 
     def _can_reservation_fit_inside_time_span(self, time_span: TimeSpanElement) -> bool:
         """
@@ -253,7 +274,6 @@ class ReservableTimeSpanFirstReservableTimeHelper:
 
         We need to validate front, back and total duration separately because the buffers can be of different lengths.
         """
-        reservation_unit = self.parent.reservation_unit
         minimum_duration_minutes = self.parent.minimum_duration_minutes
 
         # If this time span's duration is less than the minimum duration, it obviously can't fit.
@@ -262,15 +282,15 @@ class ReservableTimeSpanFirstReservableTimeHelper:
 
         # Validate duration with front buffers
         buffer_front_minutes = 0.0
-        if reservation_unit.buffer_time_before:
-            buffer_front_minutes = reservation_unit.buffer_time_before.total_seconds() / 60
+        if self.parent.buffer_time_before:
+            buffer_front_minutes = self.parent.buffer_time_before.total("minutes")
             if time_span.front_buffered_duration_minutes < (buffer_front_minutes + minimum_duration_minutes):
                 return False
 
         # Validate duration with back buffers
         buffer_back_minutes = 0.0
-        if reservation_unit.buffer_time_after:
-            buffer_back_minutes = reservation_unit.buffer_time_after.total_seconds() / 60
+        if self.parent.buffer_time_after:
+            buffer_back_minutes = self.parent.buffer_time_after.total("minutes")
             if time_span.back_buffered_duration_minutes < (minimum_duration_minutes + buffer_back_minutes):
                 return False
 

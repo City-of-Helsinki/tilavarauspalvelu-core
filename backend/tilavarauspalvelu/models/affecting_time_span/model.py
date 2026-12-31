@@ -6,6 +6,7 @@ from django.db import models
 from django.db.transaction import get_connection
 from django.utils.translation import gettext_lazy as _
 from lazy_managers import LazyModelAttribute, LazyModelManager
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from utils.date_utils import DEFAULT_TIMEZONE, timedelta_to_json
@@ -108,10 +109,10 @@ class AffectingTimeSpan(models.Model):
         from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 
         return TimeSpanElement(
-            start_datetime=self.buffered_start_datetime + self.buffer_time_before,
-            end_datetime=self.buffered_end_datetime - self.buffer_time_after,
+            start_datetime=Instant(self.buffered_start_datetime) + TimeDelta(self.buffer_time_before),
+            end_datetime=Instant(self.buffered_end_datetime) - TimeDelta(self.buffer_time_after),
             is_reservable=False,
             # Buffers are ignored for blocking reservation even if set.
-            buffer_time_before=None if self.is_blocking else self.buffer_time_before,
-            buffer_time_after=None if self.is_blocking else self.buffer_time_after,
+            buffer_time_before=None if self.is_blocking else TimeDelta(self.buffer_time_before),
+            buffer_time_after=None if self.is_blocking else TimeDelta(self.buffer_time_after),
         )

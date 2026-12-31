@@ -1,4 +1,3 @@
-import datetime
 from typing import TYPE_CHECKING, Any
 
 import graphene
@@ -10,6 +9,7 @@ from lookup_property import L
 from query_optimizer import AnnotatedField, MultiField
 from query_optimizer.optimizer import QueryOptimizer
 from rest_framework.reverse import reverse
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.api.graphql.types.reservation_price_line.types import ReservationPriceLineNode
 from tilavarauspalvelu.api.graphql.types.user.types import UserNode
@@ -23,7 +23,6 @@ from tilavarauspalvelu.enums import (
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import Reservation, ReservationUnit, User
 from tilavarauspalvelu.typing import AnyUser
-from utils.date_utils import utc_datetime
 from utils.db import SubqueryArray
 from utils.utils import ical_hmac_signature
 
@@ -31,6 +30,8 @@ from .filtersets import ReservationFilterSet
 from .permissions import ReservationPermission
 
 if TYPE_CHECKING:
+    import datetime
+
     from tilavarauspalvelu.models import ReservationPriceLine
     from tilavarauspalvelu.models.reservation.queryset import ReservationQuerySet
     from tilavarauspalvelu.typing import GQLInfo, PindoraReservationInfoData
@@ -307,9 +308,8 @@ class ReservationNode(DjangoNode[Reservation, AnyUser]):
             return None
 
         # No need to show Pindora info after 24 hours have passed since it ended
-        cutoff = root.ends_at.astimezone(datetime.UTC) + datetime.timedelta(hours=24)
-        now = utc_datetime()
-        if now > cutoff:
+        cutoff = Instant(root.ends_at) + TimeDelta(hours=24)
+        if Instant.now() > cutoff:
             return None
 
         has_perms = info.context.user.permissions.can_view_reservation(root, reserver_needs_role=True)
@@ -340,4 +340,6 @@ class ReservationNode(DjangoNode[Reservation, AnyUser]):
     def resolve_draft_expires_at(root: Reservation, info: GQLInfo) -> datetime.datetime | None:
         if root.state != ReservationStateChoice.CREATED or root.created_at is None:
             return None
-        return root.created_at + datetime.timedelta(minutes=settings.PRUNE_RESERVATIONS_OLDER_THAN_MINUTES)
+
+        expires_at = Instant(root.created_at) + TimeDelta(minutes=settings.PRUNE_RESERVATIONS_OLDER_THAN_MINUTES)
+        return expires_at.to_stdlib()

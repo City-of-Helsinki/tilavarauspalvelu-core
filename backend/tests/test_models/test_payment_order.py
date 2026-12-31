@@ -9,11 +9,12 @@ from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CancelOrderError
+from tilavarauspalvelu.integrations.verkkokauppa.payment.types import WebShopPaymentStatus
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
 from tilavarauspalvelu.models import PaymentOrder, Reservation
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 
-from tests.factories import PaymentOrderFactory, ReservationFactory
+from tests.factories import PaymentFactory, PaymentOrderFactory, ReservationFactory
 from tests.helpers import as_mock, exact, freeze_time, patch_method
 
 if TYPE_CHECKING:
@@ -75,6 +76,65 @@ def test_refresh_order_status_from_webshop__keeps_draft_if_no_payment_and_order_
     payment_order = PaymentOrder.objects.get(pk=payment_order.pk)
     assert payment_order.status == OrderStatus.DRAFT
     assert payment_order.processed_at is None
+
+
+# The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
+@pytest.mark.parametrize(
+    ("now", "status"),
+    [
+        ("2026-10-25T01:02:59Z", OrderStatus.DRAFT),
+        ("2026-10-25T01:03:00Z", OrderStatus.EXPIRED),
+    ],
+)
+@patch_method(VerkkokauppaAPIClient.get_payment, return_value=None)
+def test_refresh_order_status_from_webshop__order_expires_over_daylight_saving_time_change(
+    settings: Settings,
+    now: str,
+    status: OrderStatus,
+) -> None:
+    settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES = 5
+    payment_order = PaymentOrderFactory.create_at(
+        status=OrderStatus.DRAFT,
+        remote_id=uuid.uuid4(),
+        created_at=utc_datetime(2026, 10, 25, 0, 58),
+    )
+
+    with freeze_time(now):
+        payment_order.actions.refresh_order_status_from_webshop()
+
+    payment_order = PaymentOrder.objects.get(pk=payment_order.pk)
+    assert payment_order.status == status
+
+
+@pytest.mark.parametrize(
+    ("now", "status"),
+    [
+        ("2026-10-25T01:02:59Z", OrderStatus.DRAFT),
+        ("2026-10-25T01:03:00Z", OrderStatus.EXPIRED),
+    ],
+)
+@patch_method(VerkkokauppaAPIClient.get_payment)
+def test_refresh_order_status_from_webshop__webshop_payment_expires_over_daylight_saving_time_change(
+    settings: Settings,
+    now: str,
+    status: OrderStatus,
+) -> None:
+    settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES = 5
+    as_mock(VerkkokauppaAPIClient.get_payment).return_value = PaymentFactory.create(
+        status=WebShopPaymentStatus.CREATED,
+        timestamp=utc_datetime(2026, 10, 25, 0, 58),
+    )
+    payment_order = PaymentOrderFactory.create_at(
+        status=OrderStatus.DRAFT,
+        remote_id=uuid.uuid4(),
+        created_at=utc_datetime(2026, 10, 25, 0, 50),
+    )
+
+    with freeze_time(now):
+        payment_order.actions.refresh_order_status_from_webshop()
+
+    payment_order = PaymentOrder.objects.get(pk=payment_order.pk)
+    assert payment_order.status == status
 
 
 # ── Complete payment ──

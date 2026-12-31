@@ -12,6 +12,7 @@ from graphene_django_extensions.errors import GQLCodeError
 from lookup_property import L
 from query_optimizer import AnnotatedField, DjangoListField, ManuallyOptimizedField
 from query_optimizer.optimizer import QueryOptimizer
+from whenever import Instant
 
 from tilavarauspalvelu.api.graphql.types.reservation.types import ReservationNode
 from tilavarauspalvelu.enums import (
@@ -531,9 +532,10 @@ class ReservationUnitNode(DjangoNode[ReservationUnit, AnyUser]):
             )
             pricing_groups.append(scheduled_pricing_group)
 
+        reservation_ends_at = Instant(root.reservation_ends_at) if root.reservation_ends_at is not None else None
         return find_next_price_change(
             pricing_groups=pricing_groups,
-            reservation_ends_at=root.reservation_ends_at,
+            reservation_ends_at=reservation_ends_at,
             reservations_max_days_before=root.reservations_max_days_before,
         )
 

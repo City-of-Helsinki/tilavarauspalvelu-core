@@ -8,6 +8,7 @@ from django.db import models
 from graphene_django.settings import graphene_settings
 from lookup_property import L
 from query_optimizer.utils import calculate_queryset_slice
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import AccessType, ApplicationRoundStatusChoice
 from tilavarauspalvelu.exceptions import FirstReservableTimeError
@@ -22,10 +23,9 @@ from utils.date_utils import (
     end_time_as_timedelta,
     local_date_of,
     local_datetime,
+    local_next_start_of_day,
     local_start_of_day,
     time_as_timedelta,
-    utc_datetime_max,
-    utc_datetime_min,
 )
 
 if TYPE_CHECKING:
@@ -498,17 +498,18 @@ class FirstReservableTimeHelper:
         2. From: The filter date end or now (whichever is earlier)
            To: The end of the universe
         """
-        filter_start_or_now = max(local_start_of_day(self.filter_date_start), self.now)
+        filter_start = Instant(local_start_of_day(self.filter_date_start))
+        filter_start_or_now = max(filter_start, Instant(self.now))
 
         return [
             TimeSpanElement(
-                start_datetime=utc_datetime_min(),
+                start_datetime=Instant.MIN,
                 end_datetime=filter_start_or_now,
                 is_reservable=False,
             ),
             TimeSpanElement(
-                start_datetime=local_start_of_day(self.filter_date_end) + datetime.timedelta(days=1),
-                end_datetime=utc_datetime_max(),
+                start_datetime=Instant(local_next_start_of_day(self.filter_date_end)),
+                end_datetime=Instant.MAX,
                 is_reservable=False,
             ),
         ]
@@ -564,11 +565,11 @@ class FirstReservableTimeHelper:
 
         for result in results:
             time_span_element = TimeSpanElement(
-                start_datetime=result["start_datetime"],
-                end_datetime=result["end_datetime"],
+                start_datetime=Instant(result["start_datetime"]),
+                end_datetime=Instant(result["end_datetime"]),
                 is_reservable=False,
-                buffer_time_before=result["buffer_before"],
-                buffer_time_after=result["buffer_after"],
+                buffer_time_before=TimeDelta(result["buffer_before"]),
+                buffer_time_after=TimeDelta(result["buffer_after"]),
             )
             time_spans_map = blocking if result["is_blocking"] else closed
             for pk in result["affected_reservation_unit_ids"]:

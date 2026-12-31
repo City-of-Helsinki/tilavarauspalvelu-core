@@ -1,4 +1,3 @@
-import datetime
 import hmac
 import io
 import json
@@ -20,6 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 from import_export.formats.base_formats import JSON
 from rest_framework.exceptions import ValidationError as DRFValidationError
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import (
     ApplicationSubscriptionStatus,
@@ -48,7 +48,7 @@ from tilavarauspalvelu.models import (
 from tilavarauspalvelu.services.export import ReservationUnitExporter
 from tilavarauspalvelu.services.pdf import render_to_pdf
 from tilavarauspalvelu.tasks import create_robot_test_data_task
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, utc_datetime
+from utils.date_utils import local_date, local_datetime, utc_datetime
 from utils.db import advisory_lock_is_held
 from utils.utils import comma_sep_str, ical_hmac_signature, update_query_params
 
@@ -462,11 +462,10 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
         msg = "A pending order has a due date."
         raise MissingValueError(msg)
 
-    due_by = payment_order.handled_payment_due_by.astimezone(DEFAULT_TIMEZONE)
-    leeway = datetime.timedelta(seconds=3)
-    cutoff = utc_datetime() - leeway
+    leeway = TimeDelta(seconds=3)
+    cutoff = Instant.now() - leeway
 
-    if due_by <= cutoff:
+    if Instant(payment_order.handled_payment_due_by) <= cutoff:
         msg = "Reservation can no longer be paid since its due by date has passed"
         raise ValidationError(msg, code="RESERVATION_PAYMENT_ORDER_PAST_DUE_BY")
 

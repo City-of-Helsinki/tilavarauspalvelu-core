@@ -1,6 +1,8 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
+from whenever import Instant
+
 from utils.date_utils import local_add_days, local_date, local_datetime, local_start_of_day
 
 from .price_summary import summarize_prices
@@ -49,7 +51,7 @@ class PriceChange:
 def find_next_price_change(
     *,
     pricing_groups: list[ScheduledPricingGroup],
-    reservation_ends_at: datetime.datetime | None,
+    reservation_ends_at: Instant | None,
     reservations_max_days_before: int | None,
 ) -> PriceChange | None:
     """
@@ -77,16 +79,17 @@ def find_next_price_change(
             if surcharge.valid_until is not None:
                 change_dates.add(surcharge.valid_until)
 
-    latest_reservation_start: datetime.datetime | None = None
+    latest_reservation_start: Instant | None = None
     if reservations_max_days_before:
         now = local_datetime()
-        latest_reservation_start = local_add_days(now, days=reservations_max_days_before)
+        last_begin = local_add_days(now, days=reservations_max_days_before)
+        latest_reservation_start = Instant(last_begin)
 
     for change_date in sorted(change_dates):
         if change_date <= today:
             continue
 
-        start_of_change_date = local_start_of_day(change_date)
+        start_of_change_date = Instant(local_start_of_day(change_date))
         if reservation_ends_at is not None and start_of_change_date >= reservation_ends_at:
             break
         if latest_reservation_start is not None and start_of_change_date > latest_reservation_start:

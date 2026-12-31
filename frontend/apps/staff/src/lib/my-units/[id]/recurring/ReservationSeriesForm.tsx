@@ -6,7 +6,6 @@ import { useTranslation } from "next-i18next/pages";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/router";
 import styled from "styled-components";
-import { getSeriesOverlapErrors } from "@ui/modules/apollo/helpers";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { ControlledDateInput } from "ui/src/components/form";
 import { ControlledSelect } from "ui/src/components/form/ControlledSelect";
@@ -27,6 +26,7 @@ import { ReservationTypeForm } from "@/components/ReservationTypeForm";
 import { WeekdaysSelector } from "@/components/WeekdaysSelector";
 import { useCreateReservationSeries, useFilteredReservationList, useMultipleReservation } from "@/hooks";
 import { getBufferTime, getNormalizedInterval } from "@/modules/helpers";
+import { getReservationSeriesErrorMessage } from "@/modules/reservationSeriesError";
 import { getMyUnitUrl, getReservationSeriesUrl } from "@/modules/urls";
 import { getReservationSeriesSchema } from "@/schemas";
 import type { ReservationSeriesFormValues } from "@/schemas";
@@ -213,11 +213,9 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
 
       await router.push(getReservationSeriesUrl(unitPk, recurringPk, "completed"));
     } catch (err) {
-      const errorList = getSeriesOverlapErrors(err);
-      if (errorList.length > 0) {
-        const overlapList = errorList.flatMap((x) => x.overlapping);
-        const count = overlapList.length;
-        setLocalError(t("myUnits:ReservationSeriesForm.newOverlapError", { count }));
+      const errorMessage = getReservationSeriesErrorMessage(t, err);
+      if (errorMessage != null) {
+        setLocalError(errorMessage);
         document.querySelector("#create-recurring__reservations-list")?.scrollIntoView();
       } else {
         displayError(err);

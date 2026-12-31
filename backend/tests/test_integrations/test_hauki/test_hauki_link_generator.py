@@ -32,6 +32,16 @@ def test__hauki__link_generation__signature_with_incorrect_datetime() -> None:
     assert hmac.compare_digest(VALID_SIGNATURE, params["hsa_signature"]) is False
 
 
+# The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
+@freeze_time("2026-10-25T00:45:00Z")
+def test__hauki__link_generation__valid_until__over_daylight_saving_time_change() -> None:
+    link = generate_hauki_link(reservation_unit_uuid="123", user_email="foo@bar.com", organization_id=ORGANIZATION)
+    params = dict(parse.parse_qsl(link))
+
+    assert params["hsa_created_at"] == "2026-10-25T03:45:00+03:00"
+    assert params["hsa_valid_until"] == "2026-10-25T03:15:00+02:00"
+
+
 def test__hauki__link_generation__params() -> None:
     link = generate_hauki_link(reservation_unit_uuid="123", user_email="foo@bar.com", organization_id=ORGANIZATION)
     params = dict(parse.parse_qsl(link))

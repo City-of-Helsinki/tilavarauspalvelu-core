@@ -5,6 +5,7 @@ from django.db import transaction
 from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from rest_framework.fields import CharField, IntegerField
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationCancelReasonChoice, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -17,7 +18,6 @@ from tilavarauspalvelu.tasks import (
     refund_payment_order_for_webshop_task,
 )
 from tilavarauspalvelu.typing import ReservationCancellationData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE
 from utils.external_service.errors import external_service_errors_as_validation_errors
 
 if TYPE_CHECKING:
@@ -64,7 +64,7 @@ class ReservationCancellationSerializer(NestingModelSerializer[Reservation, Rese
 
         reservation_unit = self.instance.reservation_unit
 
-        begin = self.instance.begins_at.astimezone(DEFAULT_TIMEZONE)
+        begin = Instant(self.instance.begins_at)
 
         reservation_unit.validators.validate_cancellation_rule(begin=begin)
 

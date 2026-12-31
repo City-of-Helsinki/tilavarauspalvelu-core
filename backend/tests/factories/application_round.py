@@ -14,7 +14,7 @@ from tilavarauspalvelu.models import (
     ReservationUnitOption,
 )
 from utils.date_utils import (
-    DEFAULT_TIMEZONE,
+    DEFAULT_TIMEZONE_ID,
     get_periods_between,
     local_datetime,
     local_start_of_day,
@@ -231,13 +231,12 @@ class ApplicationRoundFactory(GenericDjangoModelFactory[ApplicationRound]):
                     end_date=reservation_period_end_date,
                     start_time=allocation["begin_time"],
                     end_time=allocation["end_time"],
-                    tzinfo=DEFAULT_TIMEZONE,
                 )
 
                 for period in reservation_times:
                     reservation = ReservationFactory.build(
-                        begins_at=period.begin,
-                        ends_at=period.end,
+                        begins_at=period.begin.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
+                        ends_at=period.end.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
                         user=user,
                         purpose=purpose,
                         age_group=age_group,

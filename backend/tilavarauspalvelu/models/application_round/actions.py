@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from lookup_property import L
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     ApplicationRoundStatusChoice,
@@ -35,7 +36,7 @@ from tilavarauspalvelu.services.pricing.price_lines import build_price_lines_wit
 from tilavarauspalvelu.tasks import create_statistics_for_reservations_task
 from tilavarauspalvelu.translation import translate_for_user
 from tilavarauspalvelu.typing import ReservationDetails
-from utils.date_utils import local_end_of_day, local_start_of_day
+from utils.date_utils import local_next_start_of_day, local_start_of_day
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -185,8 +186,8 @@ class ApplicationRoundActions:
                             pricing_data=pricing_data,
                             reservation_unit=series.reservation_unit,
                             price_option=price_option,
-                            begin=reservation.begins_at,
-                            end=reservation.ends_at,
+                            begin=Instant(reservation.begins_at),
+                            end=Instant(reservation.ends_at),
                         )
                         for line in reservation_price_lines.lines:
                             line.reservation = reservation
@@ -252,9 +253,11 @@ class ApplicationRoundActions:
                 if period["end_date"] is not None:
                     end_date = datetime.date.fromisoformat(period["end_date"])
 
+                closed_from = local_start_of_day(start_date)
+                closed_until = local_next_start_of_day(end_date)
                 time_span = TimeSpanElement(
-                    start_datetime=local_start_of_day(start_date),
-                    end_datetime=local_end_of_day(end_date),
+                    start_datetime=Instant(closed_from),
+                    end_datetime=Instant(closed_until),
                     is_reservable=False,
                 )
                 closed_time_spans[resource.id].append(time_span)

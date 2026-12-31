@@ -1,3 +1,4 @@
+import datetime
 from typing import TYPE_CHECKING
 
 import pytest
@@ -5,6 +6,7 @@ import pytest
 from tilavarauspalvelu.enums import UserRoleChoice
 
 from tests.factories import ADGroupFactory, UnitFactory, UnitRoleFactory, UserFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from pytest_django import DjangoAssertNumQueries, Settings
@@ -323,3 +325,22 @@ def test_user_actions__update_unit_roles_from_ad_groups__ad_roles_no_longer_allo
 
     unit_roles = list(user.unit_roles.all())
     assert len(unit_roles) == 0
+
+
+# ── Age ──
+
+
+@pytest.mark.parametrize(
+    ("date_of_birth", "today", "expected"),
+    [
+        (datetime.date(2008, 6, 15), "2026-06-14", 17),
+        (datetime.date(2008, 6, 15), "2026-06-15", 18),
+        (datetime.date(2008, 2, 29), "2026-02-27", 17),
+        (datetime.date(2008, 2, 29), "2026-02-28", 18),
+    ],
+)
+def test_user_actions__user_age(date_of_birth: datetime.date, today: str, expected: int) -> None:
+    user = UserFactory.build(date_of_birth=date_of_birth)
+
+    with freeze_time(f"{today}T12:00:00+03:00"):
+        assert user.actions.user_age == expected

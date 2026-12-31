@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, overload
 from django.conf import settings
 from django.db import models
 from lookup_property import L
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import AccessType, ApplicationRoundStatusChoice, ReservationStartInterval
 from tilavarauspalvelu.exceptions import HaukiAPIError, MissingValueError
@@ -25,16 +26,12 @@ from tilavarauspalvelu.tasks import (
     notify_reservation_on_access_type_change_task,
 )
 from utils.date_utils import (
-    DEFAULT_TIMEZONE,
-    datetime_difference,
+    DEFAULT_TIMEZONE_ID,
     local_date,
     local_date_of,
     local_datetime,
-    local_datetime_exists,
-    local_end_of_day,
+    local_next_start_of_day,
     local_start_of_day,
-    utc_datetime_max,
-    utc_datetime_min,
 )
 
 if TYPE_CHECKING:
@@ -158,9 +155,9 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
 
     def get_actual_before_buffer(
         self,
-        reservation_begin: datetime.datetime,
+        reservation_begin: Instant,
         override: datetime.timedelta | None = None,
-    ) -> datetime.timedelta:
+    ) -> TimeDelta:
         """
         Helper for finding actual buffer time before for a reservation unit to be used for its reservation.
 
@@ -171,18 +168,18 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         but the override can not be used for reservation units that block the whole day.
         """
         if self.reservation_unit.reservation_block_whole_day:
-            start_of_day = local_start_of_day(reservation_begin)
-            return datetime_difference(start_datetime=start_of_day, end_datetime=reservation_begin)
+            start_of_day = reservation_begin.to_tz(DEFAULT_TIMEZONE_ID).start_of("day")
+            return reservation_begin - start_of_day
 
         if override is not None:
-            return override
-        return self.reservation_unit.buffer_time_before
+            return TimeDelta(override)
+        return TimeDelta(self.reservation_unit.buffer_time_before)
 
     def get_actual_after_buffer(
         self,
-        reservation_end: datetime.datetime,
+        reservation_end: Instant,
         override: datetime.timedelta | None = None,
-    ) -> datetime.timedelta:
+    ) -> TimeDelta:
         """
         Helper for finding actual buffer time after for a reservation unit to be used for its reservation.
 
@@ -194,24 +191,22 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         but the override can not be used for reservation units that block the whole day.
         """
         if self.reservation_unit.reservation_block_whole_day:
-            start_of_day = local_start_of_day(reservation_end)
-            local_reservation_end = reservation_end.astimezone(DEFAULT_TIMEZONE)
-            if local_reservation_end == start_of_day:
-                return datetime.timedelta()
+            start_of_day = reservation_end.to_tz(DEFAULT_TIMEZONE_ID).start_of("day")
+            if reservation_end == start_of_day.to_instant():
+                return TimeDelta.ZERO
 
-            next_date = local_date_of(start_of_day) + datetime.timedelta(days=1)
-            start_of_next_day = local_start_of_day(next_date)
-            return datetime_difference(start_datetime=reservation_end, end_datetime=start_of_next_day)
+            start_of_next_day = start_of_day.add(days=1, disambiguation="compatible")
+            return start_of_next_day - reservation_end
 
         if override is not None:
-            return override
-        return self.reservation_unit.buffer_time_after
+            return TimeDelta(override)
+        return TimeDelta(self.reservation_unit.buffer_time_after)
 
     def has_overlapping_reservations(
         self,
         *,
-        start_datetime: datetime.datetime,
-        end_datetime: datetime.datetime,
+        start_datetime: Instant,
+        end_datetime: Instant,
         buffer_time_before: datetime.timedelta | None = None,
         buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
@@ -264,60 +259,62 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
             .values("start_datetime", "end_datetime")
         )
 
-        min_duration = self.reservation_unit.min_reservation_duration or datetime.timedelta()
-        interval_minutes = self.reservation_unit.actions.start_interval_minutes
-        interval_timedelta = datetime.timedelta(minutes=interval_minutes)
+        min_duration = TimeDelta(self.reservation_unit.min_reservation_duration or datetime.timedelta())
+        start_interval = TimeDelta(minutes=self.reservation_unit.actions.start_interval_minutes)
+
+        # A reservation can end at midnight at the end of the day.
+        start_of_day = Instant(local_start_of_day(on_date))
+        end_of_day = Instant(local_next_start_of_day(on_date))
 
         possible_start_times: set[datetime.time] = set()
 
         for time_span in time_spans:
-            start_datetime = time_span["start_datetime"].astimezone(DEFAULT_TIMEZONE)
-            end_datetime = time_span["end_datetime"].astimezone(DEFAULT_TIMEZONE)
+            span_start = max(Instant(time_span["start_datetime"]), start_of_day)
+            span_end = min(Instant(time_span["end_datetime"]), end_of_day)
 
-            if local_date_of(end_datetime) < on_date or on_date < local_date_of(start_datetime):
-                continue
+            # The start times follow the wall clock, so a daylight saving time change does not move them.
+            start_wall_clock = span_start.to_tz(DEFAULT_TIMEZONE_ID).to_plain()
 
-            if local_date_of(start_datetime) < on_date:
-                start_datetime = local_start_of_day(on_date)
+            while True:
+                start = start_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
 
-            # A reservation can end at midnight at the end of the day.
-            if local_date_of(end_datetime) > on_date:
-                next_date = on_date + datetime.timedelta(days=1)
-                end_datetime = local_start_of_day(next_date)
+                # "compatible" uses the first repeated autumn hour. It is too early if the span starts in the second.
+                if start.to_instant() < span_start:
+                    start = start_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="later")
 
-            while start_datetime < end_datetime:
-                time_left = datetime_difference(start_datetime=start_datetime, end_datetime=end_datetime)
-                start_exists = local_datetime_exists(start_datetime)
+                # The spring daylight saving time change skips an hour of the wall clock.
+                # A skipped time moves forward by one hour, so only a time that exists can show that the span has ended.
+                start_exists = start.to_plain() == start_wall_clock
+                if start_exists and start >= span_end:
+                    break
+
+                time_left = span_end - start.to_instant()
 
                 # Don't include times at the end timespans that are too small
                 if start_exists and time_left >= min_duration:
-                    possible_start_times.add(start_datetime.time())
+                    possible_start_times.add(start_wall_clock.time().to_stdlib())
 
-                start_datetime += interval_timedelta
+                start_wall_clock = start_wall_clock.add(start_interval, naive_arithmetic_ok=True)
 
         return possible_start_times
 
-    def get_possible_start_times_staff(self, on_date: datetime.date) -> set[datetime.time]:
+    def get_possible_start_times_staff(self) -> set[datetime.time]:
         # Staff reservations ignore start intervals longer than 30 minutes
         interval_minutes = min(self.reservation_unit.actions.start_interval_minutes, 30)
-        interval_timedelta = datetime.timedelta(minutes=interval_minutes)
 
-        start_datetime = local_start_of_day(on_date)
-        end_datetime = local_end_of_day(on_date)
+        return {
+            datetime.time(hour=hour, minute=minute) for hour in range(24) for minute in range(0, 60, interval_minutes)
+        }
 
-        possible_start_times: set[datetime.time] = set()
-        while start_datetime < end_datetime:
-            possible_start_times.add(start_datetime.time())
-            start_datetime += interval_timedelta
-
-        return possible_start_times
-
-    def is_open(self, *, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
+    def is_open(self, *, start_datetime: Instant, end_datetime: Instant) -> bool:
         origin_hauki_resource = self.reservation_unit.origin_hauki_resource
         if not origin_hauki_resource:
             return False
 
-        return origin_hauki_resource.actions.is_reservable(start_datetime=start_datetime, end_datetime=end_datetime)
+        return origin_hauki_resource.actions.is_reservable(
+            start_datetime=start_datetime.to_stdlib(),
+            end_datetime=end_datetime.to_stdlib(),
+        )
 
     def is_in_open_application_round(self, *, start_date: datetime.date, end_date: datetime.date) -> bool:
         from tilavarauspalvelu.models import ApplicationRound
@@ -361,13 +358,13 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         return None
 
     @overload
-    def get_access_type_at(self, moment: datetime.datetime, *, default: AccessType) -> AccessType: ...
+    def get_access_type_at(self, moment: Instant, *, default: AccessType) -> AccessType: ...
 
     @overload
-    def get_access_type_at(self, moment: datetime.datetime, *, default: None = None) -> AccessType | None: ...
+    def get_access_type_at(self, moment: Instant, *, default: None = None) -> AccessType | None: ...
 
-    def get_access_type_at(self, moment: datetime.datetime, *, default: AccessType | None = None) -> AccessType | None:
-        on_date = local_date_of(moment)
+    def get_access_type_at(self, moment: Instant, *, default: AccessType | None = None) -> AccessType | None:
+        on_date = local_date_of(moment.to_stdlib())
         qs = self.reservation_unit.access_types.active(on_date=on_date)
         return qs.values_list("access_type", flat=True).first() or default
 
@@ -419,14 +416,12 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
     def start_interval_minutes(self) -> int:
         return ReservationStartInterval(self.reservation_unit.reservation_start_interval).as_number
 
-    def is_reservable_at(self, moment: datetime.datetime) -> bool:
-        moment = moment.astimezone(datetime.UTC)
+    def is_reservable_at(self, moment: Instant) -> bool:
+        begins_at = self.reservation_unit.reservation_begins_at
+        ends_at = self.reservation_unit.reservation_ends_at
 
-        reservation_begins = self.reservation_unit.reservation_begins_at or utc_datetime_min()
-        reservation_begins = reservation_begins.astimezone(datetime.UTC)
-
-        reservation_ends = self.reservation_unit.reservation_ends_at or utc_datetime_max()
-        reservation_ends = reservation_ends.astimezone(datetime.UTC)
+        reservation_begins = Instant.MIN if begins_at is None else Instant(begins_at)
+        reservation_ends = Instant.MAX if ends_at is None else Instant(ends_at)
 
         if reservation_begins == reservation_ends:
             return False

@@ -1,5 +1,7 @@
 import uuid
 
+from whenever import Instant
+
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.integrations.keyless_entry.typing import (
     PindoraReservationResponse,
@@ -45,8 +47,8 @@ def test_pindora_client__caching__reservation_response() -> None:
         access_code_valid_minutes_after=5,
         access_code_generated_at=local_datetime(2022, 1, 1),
         access_code_is_active=True,
-        begin=local_datetime(2022, 1, 1, 12),
-        end=local_datetime(2022, 1, 1, 13),
+        begin=Instant(local_datetime(2022, 1, 1, 12)),
+        end=Instant(local_datetime(2022, 1, 1, 13)),
     )
 
     PindoraClient._cache_reservation_response(data=data, ext_uuid=reservation_id)
@@ -75,8 +77,8 @@ def test_pindora_client__caching__seasonal_booking_response() -> None:
         reservation_unit_code_validity=[
             PindoraSeasonalBookingAccessCodeValidity(
                 reservation_unit_id=uuid.uuid4(),
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 13)),
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
             ),
@@ -109,8 +111,8 @@ def test_pindora_client__caching__reservation_series_response() -> None:
         access_code_is_active=True,
         reservation_unit_code_validity=[
             PindoraReservationSeriesAccessCodeValidity(
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 13)),
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
             ),

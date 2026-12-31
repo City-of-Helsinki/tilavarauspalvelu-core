@@ -444,6 +444,39 @@ def test_generate_reservation_series_from_allocations__explicitly_closed_opening
     assert as_mock(HaukiAPIClient.get_date_periods).call_count == 1
 
 
+# The clocks move from 03:00 to 04:00 on 2026-03-29, so the time from 03:00 to 04:00 does not exist on that day.
+@freeze_time(local_datetime(2026, 3, 16))  # Monday
+def test_generate_reservation_series_from_allocations__times_in_the_spring_gap() -> None:
+    user = UserFactory.create()
+    unit = UnitBuilder().with_hauki_resource().create()
+    reservation_unit = ReservationUnitBuilder().for_unit(unit).with_free_pricing().with_unrestricted_access().create()
+
+    application_round = ApplicationRoundFactory.create_with_allocations(
+        allocations=[
+            Allocation(
+                reservation_unit=reservation_unit,
+                day_of_the_week=Weekday.SUNDAY,
+                begin_time=local_time(3, 0),
+                end_time=local_time(4, 0),
+            ),
+        ],
+        reservation_period_begin_date=datetime.date(2026, 3, 22),
+        reservation_period_end_date=datetime.date(2026, 3, 29),
+        user=user,
+    )
+
+    application_round.actions.generate_reservations_from_allocations()
+
+    reservation = Reservation.objects.get()
+    assert reservation.begins_at == local_datetime(2026, 3, 22, 3)
+    assert reservation.ends_at == local_datetime(2026, 3, 22, 4)
+
+    rejected = RejectedOccurrence.objects.get()
+    assert rejected.rejection_reason == RejectionReadinessChoice.RESERVATION_UNIT_CLOSED
+    assert rejected.begin_datetime == local_datetime(2026, 3, 29, 4)
+    assert rejected.end_datetime == local_datetime(2026, 3, 29, 4)
+
+
 @freeze_time(local_datetime(2024, 1, 1))  # Monday
 def test_generate_reservation_series_from_allocations__explicitly_closed_opening_hours__no_end_date() -> None:
     user = UserFactory.create()

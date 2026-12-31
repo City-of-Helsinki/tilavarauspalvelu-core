@@ -13,6 +13,7 @@ from rest_framework.status import (
     HTTP_418_IM_A_TEAPOT,
     HTTP_500_INTERNAL_SERVER_ERROR,
 )
+from whenever import Instant
 
 from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import (
@@ -61,8 +62,8 @@ def test_pindora_client__get_reservation(settings: Settings) -> None:
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(2022, 1, 1),
         access_code_is_active=True,
-        begin=local_datetime(2022, 1, 1, 12),
-        end=local_datetime(2022, 1, 1, 14),
+        begin=Instant(local_datetime(2022, 1, 1, 12)),
+        end=Instant(local_datetime(2022, 1, 1, 14)),
     )
 
     assert patch.call_args.kwargs["method"] == "get"
@@ -544,8 +545,8 @@ def test_pindora_client__get_reservation__pindora_mock(settings: Settings) -> No
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(),
         access_code_is_active=reservation.access_code_is_active,
-        begin=reservation.begins_at.astimezone(DEFAULT_TIMEZONE),
-        end=reservation.ends_at.astimezone(DEFAULT_TIMEZONE),
+        begin=Instant(reservation.begins_at.astimezone(DEFAULT_TIMEZONE)),
+        end=Instant(reservation.ends_at.astimezone(DEFAULT_TIMEZONE)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -597,8 +598,8 @@ def test_pindora_client__create_reservation__pindora_mock(settings: Settings) ->
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(),
         access_code_is_active=False,
-        begin=reservation.begins_at.astimezone(DEFAULT_TIMEZONE),
-        end=reservation.ends_at.astimezone(DEFAULT_TIMEZONE),
+        begin=Instant(reservation.begins_at.astimezone(DEFAULT_TIMEZONE)),
+        end=Instant(reservation.ends_at.astimezone(DEFAULT_TIMEZONE)),
     )
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -627,8 +628,8 @@ def test_pindora_client__create_reservation__pindora_mock__already_exists(settin
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(),
         access_code_is_active=reservation.access_code_is_active,
-        begin=reservation.begins_at.astimezone(DEFAULT_TIMEZONE),
-        end=reservation.ends_at.astimezone(DEFAULT_TIMEZONE),
+        begin=Instant(reservation.begins_at.astimezone(DEFAULT_TIMEZONE)),
+        end=Instant(reservation.ends_at.astimezone(DEFAULT_TIMEZONE)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -663,8 +664,8 @@ def test_pindora_client__reschedule_reservation__pindora_mock(settings: Settings
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(),
         access_code_is_active=True,
-        begin=local_datetime(2024, 1, 1, 10),
-        end=local_datetime(2024, 1, 1, 11),
+        begin=Instant(local_datetime(2024, 1, 1, 10)),
+        end=Instant(local_datetime(2024, 1, 1, 11)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -679,8 +680,8 @@ def test_pindora_client__reschedule_reservation__pindora_mock(settings: Settings
     cached_response = PindoraClient._get_cached_reservation_response(ext_uuid=reservation.ext_uuid)
 
     assert cached_response is not None
-    assert cached_response["begin"] == local_datetime(2024, 1, 1, 12)
-    assert cached_response["end"] == local_datetime(2024, 1, 1, 13)
+    assert cached_response["begin"] == Instant(local_datetime(2024, 1, 1, 12))
+    assert cached_response["end"] == Instant(local_datetime(2024, 1, 1, 13))
     assert cached_response["access_code_is_active"] is True
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -709,8 +710,8 @@ def test_pindora_client__reschedule_reservation__pindora_mock__is_active(setting
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(),
         access_code_is_active=False,
-        begin=local_datetime(2024, 1, 1, 10),
-        end=local_datetime(2024, 1, 1, 11),
+        begin=Instant(local_datetime(2024, 1, 1, 10)),
+        end=Instant(local_datetime(2024, 1, 1, 11)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -773,8 +774,8 @@ def test_pindora_client__change_reservation_access_code__pindora_mock(settings: 
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(2024, 1, 1, 10),
         access_code_is_active=True,
-        begin=local_datetime(2024, 1, 1, 12),
-        end=local_datetime(2024, 1, 1, 13),
+        begin=Instant(local_datetime(2024, 1, 1, 12)),
+        end=Instant(local_datetime(2024, 1, 1, 13)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -836,8 +837,8 @@ def test_pindora_client__activate_reservation_access_code__pindora_mock(settings
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(2024, 1, 1, 10),
         access_code_is_active=False,
-        begin=local_datetime(2024, 1, 1, 12),
-        end=local_datetime(2024, 1, 1, 13),
+        begin=Instant(local_datetime(2024, 1, 1, 12)),
+        end=Instant(local_datetime(2024, 1, 1, 13)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -894,8 +895,8 @@ def test_pindora_client__deactivate_reservation_access_code__pindora_mock(settin
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(2024, 1, 1, 10),
         access_code_is_active=True,
-        begin=local_datetime(2024, 1, 1, 12),
-        end=local_datetime(2024, 1, 1, 13),
+        begin=Instant(local_datetime(2024, 1, 1, 12)),
+        end=Instant(local_datetime(2024, 1, 1, 13)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
@@ -952,8 +953,8 @@ def test_pindora_client__delete_reservation__pindora_mock(settings: Settings) ->
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(2024, 1, 1, 10),
         access_code_is_active=True,
-        begin=local_datetime(2024, 1, 1, 12),
-        end=local_datetime(2024, 1, 1, 13),
+        begin=Instant(local_datetime(2024, 1, 1, 12)),
+        end=Instant(local_datetime(2024, 1, 1, 13)),
     )
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)

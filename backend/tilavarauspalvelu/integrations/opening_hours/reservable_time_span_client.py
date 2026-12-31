@@ -5,6 +5,7 @@ import zoneinfo
 from typing import TYPE_CHECKING
 
 from django.conf import settings
+from whenever import Instant
 
 from tilavarauspalvelu.constants import NEVER_ANY_OPENING_HOURS_HASH
 from tilavarauspalvelu.exceptions import ReservableTimeSpanClientNothingToDoError, ReservableTimeSpanClientValueError
@@ -148,16 +149,17 @@ class ReservableTimeSpanClient:
         # extend it instead of creating a new time span.
         if last_created_reservable_time_span is not None:
             first_normalised_time_span = normalised_time_spans[0]
-            if last_created_reservable_time_span.end_datetime >= first_normalised_time_span.start_datetime:
-                last_created_reservable_time_span.end_datetime = first_normalised_time_span.end_datetime
+            last_created_end = Instant(last_created_reservable_time_span.end_datetime)
+            if last_created_end >= first_normalised_time_span.start_datetime:
+                last_created_reservable_time_span.end_datetime = first_normalised_time_span.end_datetime.to_stdlib()
                 last_created_reservable_time_span.save()
                 normalised_time_spans.pop(0)
 
         reservable_time_spans = [
             ReservableTimeSpan(
                 resource=self.origin_hauki_resource,
-                start_datetime=ts.start_datetime,
-                end_datetime=ts.end_datetime,
+                start_datetime=ts.start_datetime.to_stdlib(),
+                end_datetime=ts.end_datetime.to_stdlib(),
             )
             for ts in normalised_time_spans
         ]

@@ -1,10 +1,10 @@
-import datetime
 import uuid
 from decimal import Decimal
 from typing import TYPE_CHECKING, overload
 
 from django.conf import settings
 from django.urls import reverse
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.integrations.verkkokauppa.exceptions import UnsupportedMetaKeyError
@@ -18,10 +18,18 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     WebShopOrderStatus,
 )
 from tilavarauspalvelu.translation import get_attr_by_language
-from utils.date_utils import DEFAULT_TIMEZONE, from_iso_format, local_datetime, localized_short_weekday, utc_datetime
+from utils.date_utils import (
+    DEFAULT_TIMEZONE,
+    DEFAULT_TIMEZONE_ID,
+    from_iso_format,
+    local_datetime,
+    localized_short_weekday,
+)
 from utils.decimal_utils import round_decimal
 
 if TYPE_CHECKING:
+    import datetime
+
     from tilavarauspalvelu.models import Application, Reservation, ReservationPriceLine, ReservationUnit
 
 
@@ -92,8 +100,8 @@ def get_verkkokauppa_order_params(
     reservation_unit_name = get_attr_by_language(reservation_unit, "name", preferred_language)
     unit_name = get_attr_by_language(reservation_unit.unit, "name", preferred_language)
 
-    order_expiration = datetime.timedelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
-    last_valid_purchase_datetime = (utc_datetime() + order_expiration).astimezone(DEFAULT_TIMEZONE)
+    order_expiration = TimeDelta(minutes=settings.VERKKOKAUPPA_ORDER_EXPIRATION_MINUTES)
+    last_valid_purchase_time = (Instant.now() + order_expiration).to_tz(DEFAULT_TIMEZONE_ID)
 
     price_lines: list[ReservationPriceLine] = list(reservation.price_lines.order_by("pk"))
 
@@ -169,7 +177,7 @@ def get_verkkokauppa_order_params(
             email=reservation.user.email,
             phone="",
         ),
-        last_valid_purchase_datetime=last_valid_purchase_datetime,
+        last_valid_purchase_datetime=last_valid_purchase_time.to_stdlib(),
     )
 
 

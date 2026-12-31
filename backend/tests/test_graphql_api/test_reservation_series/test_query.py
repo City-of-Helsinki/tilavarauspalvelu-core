@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from graphql_relay import to_global_id
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -200,8 +201,8 @@ def pindora_response(series: ReservationSeries) -> PindoraReservationSeriesRespo
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 13)),
             )
         ],
     )
@@ -421,8 +422,8 @@ def test_reservation_series__query__pindora_info__in_application_section(graphql
                 reservation_unit_id=reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 13)),
             ),
         ],
     )
@@ -489,8 +490,8 @@ def test_reservation_series__query__pindora_info__in_application_section__not_se
                 reservation_unit_id=reservation_unit.ext_uuid,
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
-                begin=local_datetime(2022, 1, 1, 12),
-                end=local_datetime(2022, 1, 1, 13),
+                begin=Instant(local_datetime(2022, 1, 1, 12)),
+                end=Instant(local_datetime(2022, 1, 1, 13)),
             ),
         ],
     )

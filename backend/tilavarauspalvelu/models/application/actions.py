@@ -1,9 +1,9 @@
 import dataclasses
 from typing import TYPE_CHECKING
 
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import transaction
+from whenever import Date
 
 from tilavarauspalvelu.enums import ApplicationSubscriptionStatus, ReservationCancelReasonChoice, ReservationStateChoice
 from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
@@ -169,7 +169,5 @@ class ApplicationActions:
             msg = "The application is validated to have a paid reservation that is going to occur."
             raise MissingValueError(msg)
 
-        first_date = local_date_of(first_begins_at)
-
-        # 'relativedelta' moves day 31 to the last day of a shorter month.
-        return first_date + relativedelta(day=31)
+        first_date = Date(local_date_of(first_begins_at))
+        return first_date.end_of("month").to_stdlib()

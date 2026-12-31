@@ -6,8 +6,9 @@ from typing import TYPE_CHECKING
 from utils.utils import with_indices
 
 if TYPE_CHECKING:
-    import datetime
     from collections.abc import Iterable
+
+    from whenever import Instant, TimeDelta
 
     from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 
@@ -206,11 +207,11 @@ def override_reservable_with_closed_time_spans(
 
 
 def find_time_spans_near_period(
-    time_spans: list[TimeSpanElement],
     *,
-    start_datetime: datetime.datetime,
-    end_datetime: datetime.datetime,
-    longest_buffer: datetime.timedelta,
+    time_spans: list[TimeSpanElement],
+    start_datetime: Instant,
+    end_datetime: Instant,
+    longest_buffer: TimeDelta,
 ) -> list[TimeSpanElement]:
     """
     Return the time spans that can overlap the given period when their buffers are included.

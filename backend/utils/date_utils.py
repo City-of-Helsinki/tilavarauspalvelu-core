@@ -1,7 +1,9 @@
 import datetime
 from typing import TYPE_CHECKING, Literal, NamedTuple, TypedDict
 
+from django.conf import settings
 from django.utils.timezone import get_default_timezone
+from whenever import Date, Instant, Time
 
 if TYPE_CHECKING:
     import zoneinfo
@@ -12,10 +14,11 @@ if TYPE_CHECKING:
 
 __all__ = [
     "DEFAULT_TIMEZONE",
+    "DEFAULT_TIMEZONE_ID",
     "AwareTimeError",
     "DatetimePeriod",
+    "InvalidPeriodError",
     "NaiveDatetimeError",
-    "add_elapsed_time",
     "from_iso_format",
     "get_date_range",
     "get_periods_between",
@@ -43,20 +46,16 @@ __all__ = [
     "time_difference",
     "timedelta_as_time",
     "timedelta_to_json",
-    "utc_date",
     "utc_datetime",
-    "utc_datetime_max",
-    "utc_datetime_min",
-    "utc_end_of_day",
-    "utc_iso_format",
-    "utc_start_of_day",
-    "utc_time",
 ]
 
 
 # Python compares, adds and subtracts two datetimes in the same zone on the wall clock. This is wrong across
-# a daylight saving time change, so do these in UTC, e.g. with 'add_elapsed_time' or 'datetime_difference'.
+# a daylight saving time change, so do these with 'Instant' of the 'whenever' library.
 DEFAULT_TIMEZONE = get_default_timezone()
+
+# The types of the 'whenever' library take the timezone as a string.
+DEFAULT_TIMEZONE_ID: str = settings.TIME_ZONE
 
 
 class NaiveDatetimeError(Exception):
@@ -65,6 +64,10 @@ class NaiveDatetimeError(Exception):
 
 class AwareTimeError(Exception):
     """A time has a timezone. A time is a wall clock time, and only a date gives it an offset."""
+
+
+class InvalidPeriodError(Exception):
+    """The start and the end of a period are not in a valid order."""
 
 
 # LOCAL TIME ###########################################################################################
@@ -141,22 +144,22 @@ def local_add_days(_datetime: datetime.datetime, /, *, days: int) -> datetime.da
     """
     Add calendar days in the local timezone. The wall clock time stays the same across a daylight saving time change.
     A wall clock time in the spring gap moves forward by one hour.
+    A wall clock time in the repeated autumn hour is the first one.
     """
     if _datetime.tzinfo is None:
         msg = "Cannot add calendar days to a naive datetime."
         raise NaiveDatetimeError(msg)
 
-    local_value = _datetime.astimezone(DEFAULT_TIMEZONE)
+    local_value = Instant(_datetime).to_tz(DEFAULT_TIMEZONE_ID)
 
-    # Datetime arithmetic resets 'fold', which moves a time in the repeated autumn hour to its first occurrence.
+    # Without this, a time in the second repeated autumn hour would move to the first one.
     if days == 0:
-        return local_value
+        return local_value.to_stdlib()
 
-    moved = local_value + datetime.timedelta(days=days)
-
-    # The round trip through UTC gives a time in the spring gap the offset that is valid after the change.
-    moved_utc = moved.astimezone(datetime.UTC)
-    return moved_utc.astimezone(DEFAULT_TIMEZONE)
+    # 'ZonedDateTime.add' keeps the UTC offset when it can, so a winter time would move to the second repeated hour.
+    wall_clock = local_value.to_plain().add(days=days)
+    moved = wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+    return moved.to_stdlib()
 
 
 def local_start_of_day(_date: datetime.date | datetime.datetime | None = None, /) -> datetime.datetime:
@@ -305,65 +308,7 @@ def utc_datetime(
     return datetime.datetime.now(tz=datetime.UTC)
 
 
-def utc_date(
-    year: int | None = None,
-    month: int | None = None,
-    day: int | None = None,
-) -> datetime.date:
-    """Get date in UTC. Without arguments, the current date is returned."""
-    return utc_datetime(year, month, day).date()
-
-
-def utc_time() -> datetime.time:
-    """Get the current wall clock time in UTC, without a timezone."""
-    return utc_datetime().time()
-
-
-def utc_datetime_min() -> datetime.datetime:
-    """Get the minimum datetime of the day in UTC."""
-    return datetime.datetime.min.replace(tzinfo=datetime.UTC)
-
-
-def utc_datetime_max() -> datetime.datetime:
-    """Get the maximum datetime of the day in UTC."""
-    return datetime.datetime.max.replace(tzinfo=datetime.UTC)
-
-
-def utc_start_of_day(_date: datetime.date | datetime.datetime | None = None, /) -> datetime.datetime:
-    """Get the start of day (00:00:00) as datetime for the given date (of today if None) in UTC."""
-    if isinstance(_date, datetime.datetime):
-        _date = _date.astimezone(datetime.UTC).date()
-    if _date is None:
-        _date = utc_date()
-    return datetime.datetime.combine(_date, datetime.time.min, tzinfo=datetime.UTC)
-
-
-def utc_end_of_day(_date: datetime.date | datetime.datetime, /) -> datetime.datetime:
-    """Get the end of day (23:59:59) as datetime for the given date in UTC."""
-    if isinstance(_date, datetime.datetime):
-        _date = _date.astimezone(datetime.UTC).date()
-    return datetime.datetime.combine(_date, datetime.time.max, tzinfo=datetime.UTC)
-
-
-def utc_iso_format(_datetime: datetime.datetime, /) -> str:
-    """Get the datetime in UTC in ISO format."""
-    return _datetime.astimezone(datetime.UTC).isoformat(timespec="seconds")
-
-
 # COMMON UTILS #########################################################################################
-
-
-def add_elapsed_time(_datetime: datetime.datetime, /, *, delta: datetime.timedelta) -> datetime.datetime:
-    """
-    Add real elapsed time, and keep the timezone of the given datetime.
-    A plain '+' on a datetime in the local timezone adds on the wall clock. This is wrong across a DST change.
-    """
-    if _datetime.tzinfo is None:
-        msg = "Cannot add elapsed time to a naive datetime."
-        raise NaiveDatetimeError(msg)
-
-    moved_utc = _datetime.astimezone(datetime.UTC) + delta
-    return moved_utc.astimezone(_datetime.tzinfo)
 
 
 def from_iso_format(_string: str, /, *, timezone: zoneinfo.ZoneInfo | datetime.timezone) -> datetime.datetime:
@@ -462,11 +407,6 @@ def time_difference(_from: datetime.time, _to: datetime.time, /) -> datetime.tim
     return end_time_as_timedelta(_to) - time_as_timedelta(_from)
 
 
-def datetime_difference(*, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> datetime.timedelta:
-    """Elapsed time between two datetimes. This is correct across a daylight saving time change."""
-    return end_datetime.astimezone(datetime.UTC) - start_datetime.astimezone(datetime.UTC)
-
-
 class TimeSlot(TypedDict):
     begin_time: datetime.time
     end_time: datetime.time
@@ -494,8 +434,11 @@ def merge_time_slots(time_slots: list[TimeSlot]) -> list[TimeSlot]:
 
 
 class DatetimePeriod(NamedTuple):
-    begin: datetime.datetime
-    end: datetime.datetime
+    begin: Instant
+    end: Instant
+
+    exists: bool = True
+    """False when the spring gap moved the begin or the end, so the period is not at its wall clock times."""
 
 
 def get_periods_between(
@@ -504,41 +447,53 @@ def get_periods_between(
     end_date: datetime.date,
     start_time: datetime.time,
     end_time: datetime.time,
-    tzinfo: zoneinfo.ZoneInfo | datetime.timezone,
     interval: int = 7,
 ) -> Generator[DatetimePeriod]:
     """
-    Generate datetimes based on the given start and end dates (both inclusive).
+    Generate periods based on the given start and end dates (both inclusive).
 
-    Note: This will generate the times in such a way that the time will be the same after
+    Note: This will generate the times in such a way that the local time will be the same after
           switching to daylight saving time and back.
+          A local time in the spring gap moves forward by one hour. Such a period has 'exists=False'.
+          Do not use it as is, since it can end at its begin or before it.
+          A local time in the repeated autumn hour is the first one.
 
     :param start_date: From which date to generate dates?
     :param end_date: Until which date to generate dates?
     :param start_time: Start time of a period.
     :param end_time: End time of a period.
     :param interval: Days between each period.
-    :param tzinfo: Timezone information for the datetimes.
     """
     if end_date < start_date:
         msg = "End date cannot be before start date."
-        raise ValueError(msg)
+        raise InvalidPeriodError(msg)
+
     if end_time <= start_time and end_time != datetime.time(0, 0):
         msg = "End time cannot be at or before start time."
-        raise ValueError(msg)
+        raise InvalidPeriodError(msg)
 
-    start_datetime = datetime.datetime.combine(start_date, start_time, tzinfo=tzinfo)
-    if end_time == datetime.time(0, 0):
-        # Handle cases where end time is at midnight
-        end_datetime = datetime.datetime.combine(start_date + datetime.timedelta(days=1), end_time, tzinfo=tzinfo)
-    else:
-        end_datetime = datetime.datetime.combine(start_date, end_time, tzinfo=tzinfo)
+    ends_at_midnight = end_time == datetime.time(0, 0)
 
     for delta in range(0, (end_date - start_date).days + 1, interval):
-        yield DatetimePeriod(
-            begin=start_datetime + datetime.timedelta(days=delta),
-            end=end_datetime + datetime.timedelta(days=delta),
-        )
+        period_start_date = Date(start_date).add(days=delta)
+        period_end_date = period_start_date.add(days=1) if ends_at_midnight else period_start_date
+
+        begin_wall_clock = period_start_date.at(Time(start_time))
+        end_wall_clock = period_end_date.at(Time(end_time))
+
+        begin = begin_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+        end = end_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+
+        begin_exists = begin.to_plain() == begin_wall_clock
+        end_exists = end.to_plain() == end_wall_clock
+
+        # A period that ends when the gap starts has no part in the gap.
+        if not end_exists:
+            before_end_wall_clock = end_wall_clock.subtract(microseconds=1, naive_arithmetic_ok=True)
+            before_end = before_end_wall_clock.assume_tz(DEFAULT_TIMEZONE_ID, disambiguation="compatible")
+            end_exists = before_end.to_plain() == before_end_wall_clock
+
+        yield DatetimePeriod(begin=begin.to_instant(), end=end.to_instant(), exists=begin_exists and end_exists)
 
 
 def get_date_range(

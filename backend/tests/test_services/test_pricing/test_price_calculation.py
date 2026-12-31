@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
+from whenever import Instant
 
 from tilavarauspalvelu.enums import PaymentType, PriceComponentKind, PriceUnit
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -66,8 +67,8 @@ def calculate_price_for_one_unit(
         pricing_data=pricing_data,
         reservation_unit=reservation_unit,
         price_option=price_option,
-        begin=begin,
-        end=end,
+        begin=Instant(begin),
+        end=Instant(end),
     )
 
 
@@ -311,6 +312,98 @@ def test_calculate_price_with_data__day_and_week_units_follow_the_local_calendar
 
     assert result.lines[0].quantity == Decimal(1)
     assert result.total == Decimal("100.00")
+
+
+# The clocks move from 03:00 to 04:00 on 2026-03-29, so a day unit that starts at 03:30 the day before ends at 04:30.
+@pytest.mark.parametrize(
+    ("end_minute", "expected_quantity"),
+    [
+        (30, Decimal(1)),
+        (45, Decimal(2)),
+    ],
+)
+def test_calculate_price_with_data__day_unit_ends_in_the_spring_gap(
+    end_minute: int, expected_quantity: Decimal
+) -> None:
+    row = create_pricing_group_row()
+    PriceComponentFactory.create(
+        pricing_group=row.pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=PriceUnit.PER_DAY,
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=row.reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 3, 28, 3, 30),
+        end=local_datetime(2026, 3, 29, 4, end_minute),
+    )
+
+    assert result.lines[0].quantity == expected_quantity
+    assert result.total == Decimal(100) * expected_quantity
+
+
+# Only the unit boundary on 2026-03-29 moves to 04:30. The later units start at 03:30 again.
+@pytest.mark.parametrize(
+    ("price_unit", "begin", "end", "expected_quantity"),
+    [
+        (PriceUnit.PER_DAY, local_datetime(2026, 3, 28, 3, 30), local_datetime(2026, 3, 31, 3, 30), Decimal(3)),
+        (PriceUnit.PER_DAY, local_datetime(2026, 3, 28, 3, 30), local_datetime(2026, 3, 31, 4, 0), Decimal(4)),
+        (PriceUnit.PER_WEEK, local_datetime(2026, 3, 22, 3, 30), local_datetime(2026, 4, 5, 3, 30), Decimal(2)),
+        (PriceUnit.PER_WEEK, local_datetime(2026, 3, 22, 3, 30), local_datetime(2026, 4, 5, 4, 0), Decimal(3)),
+    ],
+)
+def test_calculate_price_with_data__units_after_the_spring_gap_keep_the_wall_clock_time(
+    price_unit: PriceUnit, begin: datetime.datetime, end: datetime.datetime, expected_quantity: Decimal
+) -> None:
+    row = create_pricing_group_row()
+    PriceComponentFactory.create(
+        pricing_group=row.pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(100),
+        price_unit=price_unit,
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=row.reservation_unit,
+        price_option=None,
+        begin=begin,
+        end=end,
+    )
+
+    assert result.lines[0].quantity == expected_quantity
+    assert result.total == Decimal(100) * expected_quantity
+
+
+# The clocks move from 04:00 back to 03:00 on 2026-10-25, so 12 real hours from midnight end at 11:00.
+@pytest.mark.parametrize(
+    ("end_minute", "expected_quantity"),
+    [
+        (0, Decimal(1)),
+        (15, Decimal(2)),
+    ],
+)
+def test_calculate_price_with_data__half_day_unit_is_12_real_hours_over_daylight_saving_change(
+    end_minute: int, expected_quantity: Decimal
+) -> None:
+    row = create_pricing_group_row()
+    PriceComponentFactory.create(
+        pricing_group=row.pricing_group,
+        valid_from=JAN_1,
+        amount=Decimal(50),
+        price_unit=PriceUnit.PER_HALF_DAY,
+    )
+
+    result = calculate_price_for_one_unit(
+        reservation_unit=row.reservation_unit,
+        price_option=None,
+        begin=local_datetime(2026, 10, 25, 0),
+        end=local_datetime(2026, 10, 25, 11, end_minute),
+    )
+
+    assert result.lines[0].quantity == expected_quantity
+    assert result.total == Decimal(50) * expected_quantity
 
 
 # ── Price change ──
@@ -767,15 +860,15 @@ def test_calculate_price_with_data__pricing_group_changes_inside_the_loaded_peri
             pricing_data=pricing_data,
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 2, 28, 10),
-            end=local_datetime(2026, 2, 28, 11),
+            begin=Instant(local_datetime(2026, 2, 28, 10)),
+            end=Instant(local_datetime(2026, 2, 28, 11)),
         )
         after = calculate_price_with_data(
             pricing_data=pricing_data,
             reservation_unit=reservation_unit,
             price_option=None,
-            begin=local_datetime(2026, 3, 1, 10),
-            end=local_datetime(2026, 3, 1, 11),
+            begin=Instant(local_datetime(2026, 3, 1, 10)),
+            end=Instant(local_datetime(2026, 3, 1, 11)),
         )
 
     assert before.total == Decimal("10.00")
@@ -794,8 +887,8 @@ def test_calculate_price_with_data__reservation_unit_not_in_the_loaded_data() ->
             pricing_data=pricing_data,
             reservation_unit=other_unit,
             price_option=None,
-            begin=local_datetime(2026, 3, 1, 10),
-            end=local_datetime(2026, 3, 1, 11),
+            begin=Instant(local_datetime(2026, 3, 1, 10)),
+            end=Instant(local_datetime(2026, 3, 1, 11)),
         )
 
 

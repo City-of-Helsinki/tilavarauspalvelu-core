@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import pytest
 from graphene_django_extensions.testing.utils import parametrize_helper
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import HaukiResourceState
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
@@ -41,8 +42,8 @@ class TimeSpanElementParams(NamedTuple):
                     "end_time": "12:00:00",
                 },
                 expected=TimeSpanElement(
-                    start_datetime=_get_date(day=1, hour=10),
-                    end_datetime=_get_date(day=1, hour=12),
+                    start_datetime=Instant(_get_date(day=1, hour=10)),
+                    end_datetime=Instant(_get_date(day=1, hour=12)),
                     is_reservable=True,
                 ),
             ),
@@ -53,8 +54,8 @@ class TimeSpanElementParams(NamedTuple):
                     "end_time": "12:00:00",
                 },
                 expected=TimeSpanElement(
-                    start_datetime=_get_date(day=1, hour=10),
-                    end_datetime=_get_date(day=1, hour=12),
+                    start_datetime=Instant(_get_date(day=1, hour=10)),
+                    end_datetime=Instant(_get_date(day=1, hour=12)),
                     is_reservable=False,
                 ),
             ),
@@ -66,8 +67,8 @@ class TimeSpanElementParams(NamedTuple):
                     "end_time_on_next_day": True,
                 },
                 expected=TimeSpanElement(
-                    start_datetime=_get_date(day=1, hour=10),
-                    end_datetime=_get_date(day=2, hour=12),
+                    start_datetime=Instant(_get_date(day=1, hour=10)),
+                    end_datetime=Instant(_get_date(day=2, hour=12)),
                     is_reservable=False,
                 ),
             ),
@@ -79,8 +80,8 @@ class TimeSpanElementParams(NamedTuple):
                     "end_time_on_next_day": True,
                 },
                 expected=TimeSpanElement(
-                    start_datetime=_get_date(day=1, hour=0),
-                    end_datetime=_get_date(day=2, hour=0),
+                    start_datetime=Instant(_get_date(day=1, hour=0)),
+                    end_datetime=Instant(_get_date(day=2, hour=0)),
                     is_reservable=True,
                 ),
             ),
@@ -115,30 +116,30 @@ def test__TimeSpanElement__create_from_time_element(
 
 def test__TimeSpanElement__copy() -> None:
     time_span = TimeSpanElement(
-        start_datetime=_get_date(day=1, hour=10),
-        end_datetime=_get_date(day=2, hour=12),
+        start_datetime=Instant(_get_date(day=1, hour=10)),
+        end_datetime=Instant(_get_date(day=2, hour=12)),
         is_reservable=False,
-        buffer_time_before=datetime.timedelta(minutes=15),
-        buffer_time_after=datetime.timedelta(minutes=30),
+        buffer_time_before=TimeDelta(minutes=15),
+        buffer_time_after=TimeDelta(minutes=30),
     )
     copied = copy.copy(time_span)
 
     assert copied is not time_span
     assert copied == time_span
-    assert copied.buffer_time_before == datetime.timedelta(minutes=15)
-    assert copied.buffer_time_after == datetime.timedelta(minutes=30)
+    assert copied.buffer_time_before == TimeDelta(minutes=15)
+    assert copied.buffer_time_after == TimeDelta(minutes=30)
 
 
 # The clocks move from 04:00 back to 03:00 on the night of 2026-10-25, so the hour from 03:00 to 04:00 occurs twice.
 def test__TimeSpanElement__overlaps_with__in_the_repeated_hour_of_a_daylight_saving_time_change() -> None:
     time_span_in_first_hour = TimeSpanElement(
-        start_datetime=datetime.datetime(2026, 10, 25, 3, 0, tzinfo=DEFAULT_TIMEZONE, fold=0),
-        end_datetime=datetime.datetime(2026, 10, 25, 3, 50, tzinfo=DEFAULT_TIMEZONE, fold=0),
+        start_datetime=Instant(datetime.datetime(2026, 10, 25, 3, 0, tzinfo=DEFAULT_TIMEZONE, fold=0)),
+        end_datetime=Instant(datetime.datetime(2026, 10, 25, 3, 50, tzinfo=DEFAULT_TIMEZONE, fold=0)),
         is_reservable=False,
     )
     time_span_in_second_hour = TimeSpanElement(
-        start_datetime=datetime.datetime(2026, 10, 25, 3, 10, tzinfo=DEFAULT_TIMEZONE, fold=1),
-        end_datetime=datetime.datetime(2026, 10, 25, 3, 20, tzinfo=DEFAULT_TIMEZONE, fold=1),
+        start_datetime=Instant(datetime.datetime(2026, 10, 25, 3, 10, tzinfo=DEFAULT_TIMEZONE, fold=1)),
+        end_datetime=Instant(datetime.datetime(2026, 10, 25, 3, 20, tzinfo=DEFAULT_TIMEZONE, fold=1)),
         is_reservable=True,
     )
 

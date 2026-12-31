@@ -77,6 +77,7 @@
     "reservationsList_other": "Olet tekemässä {{count}} varausta",
     "name": "Varaussarjan nimi",
     "newOverlapError": "Varausta ei pystytty tekemään, koska siinä on uusia päällekkäistä varauksia ({{ count }}). Tarkista lista ja yritä uudelleen.",
+    "notReservableError": "Varauksia ei tallennettu, koska valittu kellonaika ei ole varattavissa näinä päivinä: {{ dates }}. Poista päivät listalta tai muuta kellonaikaa ja yritä uudelleen.",
     "edit": {
       "heading": "Muokkaa varaussarjaa",
       "submit": "Luo varaukset"

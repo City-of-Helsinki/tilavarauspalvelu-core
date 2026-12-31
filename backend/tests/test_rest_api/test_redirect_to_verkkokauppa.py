@@ -9,7 +9,7 @@ from django.urls import reverse
 from tilavarauspalvelu.enums import OrderStatus, PaymentType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.verkkokauppa.order.exceptions import CreateOrderError
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
-from utils.date_utils import local_date, local_datetime, next_hour
+from utils.date_utils import local_date, local_datetime, next_hour, utc_datetime
 from utils.utils import get_query_params, update_query_params
 
 from tests.factories import OrderFactory, PaymentMerchantFactory, ReservationFactory, ReservationUnitFactory
@@ -293,6 +293,31 @@ def test_redirect_to_verkkokauppa__reservation_handled_payment_due_by_in_past(
 
     assert response.status_code == 302
     assert query_params == {
+        "error_message": "Reservation can no longer be paid since its due by date has passed",
+        "error_code": "RESERVATION_PAYMENT_ORDER_PAST_DUE_BY",
+    }
+
+
+# The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
+@freeze_time("2026-10-25T01:10:00Z")
+def test_redirect_to_verkkokauppa__reservation_handled_payment_due_by_in_past__over_daylight_saving_time_change(
+    api_client: APIClient, settings: Settings
+) -> None:
+    settings.CORS_ALLOWED_ORIGINS = ["https://fake.varaamo.hel.fi"]
+
+    # The local time is 03:30, which is later on the clock than the current local time 03:10.
+    reservation = ReservationFactory.create_with_pending_payment(
+        payment_order__handled_payment_due_by=utc_datetime(2026, 10, 25, 0, 30),
+    )
+
+    url = reverse("verkkokauppa_pending_reservation", kwargs={"pk": reservation.pk})
+    url = update_query_params(url, redirect_on_error="https://fake.varaamo.hel.fi")
+
+    api_client.force_login(reservation.user)
+    response = api_client.get(url)
+
+    assert response.status_code == 302
+    assert get_query_params(response["Location"]) == {
         "error_message": "Reservation can no longer be paid since its due by date has passed",
         "error_code": "RESERVATION_PAYMENT_ORDER_PAST_DUE_BY",
     }

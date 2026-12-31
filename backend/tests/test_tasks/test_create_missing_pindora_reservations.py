@@ -2,6 +2,7 @@ import datetime
 import uuid
 
 import pytest
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -29,8 +30,8 @@ def pindora_reservation_response(*, access_code_is_active: bool) -> PindoraReser
         access_code_valid_minutes_after=0,
         access_code_generated_at=local_datetime(2023, 1, 1),
         access_code_is_active=access_code_is_active,
-        begin=local_datetime(2023, 1, 2, 12),
-        end=local_datetime(2023, 1, 2, 13),
+        begin=Instant(local_datetime(2023, 1, 2, 12)),
+        end=Instant(local_datetime(2023, 1, 2, 13)),
     )
 
 

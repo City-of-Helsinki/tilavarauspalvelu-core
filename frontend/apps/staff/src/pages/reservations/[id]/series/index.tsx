@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import type { GetServerSidePropsContext } from "next";
-import { ApolloError, gql, useApolloClient } from "@apollo/client";
+import { gql, useApolloClient } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isSameDay } from "date-fns";
 import { Button, ButtonSize, Notification } from "hds-react";
 import { useTranslation } from "next-i18next/pages";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { useRouter } from "next/router";
-import { getSeriesOverlapErrors } from "@ui/modules/apollo/helpers";
 import { ButtonLikeLink } from "ui/src/components/ButtonLikeLink";
 import { ControlledDateInput, TimeInput } from "ui/src/components/form";
 import { errorToast, successToast } from "ui/src/components/toast";
@@ -56,6 +55,7 @@ import { NOT_FOUND_SSR_VALUE } from "@/modules/const";
 import { generateReservations } from "@/modules/generateReservations";
 import { getBufferTime } from "@/modules/helpers";
 import { hasPermission } from "@/modules/permissionHelper";
+import { getReservationSeriesErrorMessage } from "@/modules/reservationSeriesError";
 import { getReservationUrl } from "@/modules/urls";
 import { getRescheduleReservationSeriesSchema } from "@/schemas";
 import type { RescheduleReservationSeriesForm } from "@/schemas";
@@ -263,17 +263,11 @@ function SeriesPageInner({ pk }: Readonly<{ pk: number }>) {
       });
       await router.push(getReservationUrl(first.pk));
     } catch (err) {
-      if (err instanceof ApolloError) {
-        const errorList = getSeriesOverlapErrors(err);
-        const overlapList = errorList.flatMap((x) => x.overlapping);
-        const count = overlapList.length;
-        if (count > 0) {
-          await checkedReservations.refetch();
-          setLocalError(t("myUnits:ReservationSeriesForm.newOverlapError", { count }));
-          document.querySelector("#edit-recurring__reservations-list")?.scrollIntoView();
-        } else {
-          displayError(err);
-        }
+      const errorMessage = getReservationSeriesErrorMessage(t, err);
+      if (errorMessage != null) {
+        await checkedReservations.refetch();
+        setLocalError(errorMessage);
+        document.querySelector("#edit-recurring__reservations-list")?.scrollIntoView();
       } else {
         displayError(err);
       }

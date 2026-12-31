@@ -496,6 +496,43 @@ def test_reservation_unit__query__next_price_change__reservations_max_days_befor
     assert (response.first_query_object["nextPriceChange"] is not None) is has_change
 
 
+@pytest.mark.parametrize(
+    ("reservations_max_days_before", "has_change"),
+    [
+        # Summer time begins on 2026-03-29, so that day has only 23 hours.
+        # 2026-03-28 23:30 + 1 day is 2026-03-29 23:30, which is before the change.
+        (1, False),
+        (2, True),
+    ],
+)
+@freeze_time(local_datetime(2026, 3, 28, 23, 30))
+def test_reservation_unit__query__next_price_change__reservations_max_days_before__over_daylight_saving_time_change(
+    graphql: GraphQLClient,
+    reservations_max_days_before: int,
+    has_change: bool,
+) -> None:
+    reservation_unit = ReservationUnitFactory.create(reservations_max_days_before=reservations_max_days_before)
+    pricing_group = PricingGroupFactory.create()
+    ReservationUnitPricingGroupFactory.create(
+        reservation_unit=reservation_unit,
+        pricing_group=pricing_group,
+        begins=datetime.date(2026, 1, 1),
+    )
+    PriceComponentFactory.create(
+        pricing_group=pricing_group,
+        valid_from=datetime.date(2026, 1, 1),
+        valid_until=datetime.date(2026, 3, 30),
+        amount=Decimal(20),
+    )
+    PriceComponentFactory.create(pricing_group=pricing_group, valid_from=datetime.date(2026, 3, 30), amount=Decimal(30))
+
+    query = reservation_unit_query(fields=FIELDS, id=to_global_id("ReservationUnitNode", reservation_unit.pk))
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert (response.first_query_object["nextPriceChange"] is not None) is has_change
+
+
 # ── Query count ──
 
 

@@ -3111,6 +3111,110 @@ def test__reservation_unit__first_reservable_time__duration_over_autumn_daylight
     assert frt(response) == dt(year=2026, month=10, day=25)
 
 
+# The start intervals follow the wall clock, so the change does not move them by an hour.
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    [
+        (local_datetime(2026, 3, 29), "2026-03-29T06:00:00+03:00"),
+        (local_datetime(2026, 10, 25), "2026-10-25T06:00:00+02:00"),
+    ],
+)
+def test__reservation_unit__first_reservable_time__start_interval_over_daylight_saving_time_change(
+    graphql: GraphQLClient,
+    reservation_unit: ReservationUnit,
+    day: datetime.datetime,
+    expected: str,
+) -> None:
+    reservation_unit.reservation_start_interval = ReservationStartInterval.INTERVAL_90_MINUTES.value
+    reservation_unit.save()
+
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=day,
+        end_datetime=day.replace(hour=12),
+    )
+    ReservationFactory.create_for_reservation_unit(
+        reservation_unit=reservation_unit,
+        begins_at=day,
+        ends_at=day.replace(hour=5),
+    )
+
+    with freeze_time(local_datetime(2026, day.month, 1, 12)):
+        ReservationUnitHierarchy.refresh()
+        AffectingTimeSpan.refresh()
+
+        response = graphql(reservation_units_reservable_query())
+
+    assert response.has_errors is False, response
+    assert frt(response) == expected
+
+
+# The clocks move from 03:00 to 04:00 on 2026-03-29. The next interval after 02:45 is at 03:00, which does not exist.
+@pytest.mark.parametrize(
+    ("interval", "expected"),
+    [
+        (ReservationStartInterval.INTERVAL_30_MINUTES, "2026-03-29T04:00:00+03:00"),
+        (ReservationStartInterval.INTERVAL_60_MINUTES, "2026-03-29T04:00:00+03:00"),
+        (ReservationStartInterval.INTERVAL_90_MINUTES, "2026-03-29T04:30:00+03:00"),
+        (ReservationStartInterval.INTERVAL_180_MINUTES, "2026-03-29T06:00:00+03:00"),
+    ],
+)
+@freeze_time(local_datetime(2026, 3, 1, 12))
+def test__reservation_unit__first_reservable_time__next_start_interval_in_the_spring_gap(
+    graphql: GraphQLClient,
+    reservation_unit: ReservationUnit,
+    interval: ReservationStartInterval,
+    expected: str,
+) -> None:
+    reservation_unit.reservation_start_interval = interval.value
+    reservation_unit.save()
+
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=local_datetime(2026, 3, 29, 0),
+        end_datetime=local_datetime(2026, 3, 29, 12),
+    )
+    ReservationFactory.create_for_reservation_unit(
+        reservation_unit=reservation_unit,
+        begins_at=local_datetime(2026, 3, 29, 0),
+        ends_at=local_datetime(2026, 3, 29, 2, 45),
+    )
+
+    ReservationUnitHierarchy.refresh()
+    AffectingTimeSpan.refresh()
+
+    response = graphql(reservation_units_reservable_query())
+
+    assert response.has_errors is False, response
+    assert frt(response) == expected
+
+
+# The hour from 03:00 to 04:00 occurs twice on 2026-10-25. The reservation ends at 03:10 in the second one.
+@freeze_time(local_datetime(2026, 10, 1, 12))
+def test__reservation_unit__first_reservable_time__next_start_interval_in_the_second_repeated_autumn_hour(
+    graphql: GraphQLClient,
+    reservation_unit: ReservationUnit,
+) -> None:
+    ReservableTimeSpanFactory.create(
+        resource=reservation_unit.origin_hauki_resource,
+        start_datetime=local_datetime(2026, 10, 25, 0),
+        end_datetime=local_datetime(2026, 10, 25, 12),
+    )
+    ReservationFactory.create_for_reservation_unit(
+        reservation_unit=reservation_unit,
+        begins_at=local_datetime(2026, 10, 25, 0),
+        ends_at=datetime.datetime(2026, 10, 25, 1, 10, tzinfo=datetime.UTC),
+    )
+
+    ReservationUnitHierarchy.refresh()
+    AffectingTimeSpan.refresh()
+
+    response = graphql(reservation_units_reservable_query())
+
+    assert response.has_errors is False, response
+    assert frt(response) == "2026-10-25T03:15:00+02:00"
+
+
 # ── Pagination and cache ──
 
 

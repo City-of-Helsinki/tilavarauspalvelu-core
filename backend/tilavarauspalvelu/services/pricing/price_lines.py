@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from django.db import transaction
+from whenever import Instant
 
 from tilavarauspalvelu.models import ReservationPriceLine
 from utils.date_utils import local_date
@@ -43,8 +44,8 @@ def build_price_lines(
     *,
     reservation_unit: ReservationUnit,
     price_option: PriceOption | None,
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> PriceLines:
     """
     Make the unsaved price lines that a reservation with the given input gets.
@@ -66,8 +67,8 @@ def build_price_lines_with_data(
     pricing_data: PricingData,
     reservation_unit: ReservationUnit,
     price_option: PriceOption | None,
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> PriceLines:
     """
     Make the unsaved price lines that a reservation with the given input gets.
@@ -91,8 +92,8 @@ def build_pricing_group_price_lines(
     pricing_group: PricingGroup,
     components: list[PriceComponent],
     price_option: PriceOption | None,
-    begin: datetime.datetime,
-    end: datetime.datetime,
+    begin: Instant,
+    end: Instant,
 ) -> PriceLines:
     """
     Make the unsaved price lines that a reservation with the given input gets from the given components
@@ -124,8 +125,8 @@ def set_reservation_price_lines(*, reservation: Reservation, price_option: Price
     price_lines = build_price_lines(
         reservation_unit=reservation.reservation_unit,
         price_option=price_option,
-        begin=reservation.begins_at,
-        end=reservation.ends_at,
+        begin=Instant(reservation.begins_at),
+        end=Instant(reservation.ends_at),
     )
     save_reservation_price_lines(reservation=reservation, price_lines=price_lines)
 

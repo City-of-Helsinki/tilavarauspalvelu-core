@@ -5,14 +5,19 @@ import pytest
 from auditlog.models import LogEntry
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
+from rangefilter.filters import DateRangeFilter
 
 from tilavarauspalvelu.admin.log_entry.filters import LogEntryResourceTypeFilter
 from tilavarauspalvelu.admin.log_entry.paginator import LOG_ENTRY_COUNT_LIMIT
 from tilavarauspalvelu.models import ReservationUnit, Unit
+from utils.date_utils import local_datetime
 
 from tests.factories import ReservationUnitFactory, UnitFactory, UserFactory
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
+    import datetime
+
     from django.db import models
     from django.http import HttpResponse
     from rest_framework.test import APIClient
@@ -139,6 +144,35 @@ def test_log_entry_admin__result_count__limited_above_limit(api_client: APIClien
     change_list = response.context["cl"]
     assert change_list.result_count == LOG_ENTRY_COUNT_LIMIT
     assert get_result_count_text(response) == f'{LOG_ENTRY_COUNT_LIMIT}+ log entries (<a href="?">Show all</a>)'
+
+
+# ── Date range filter ──
+
+
+@pytest.mark.parametrize(
+    ("now", "expected_start"),
+    [
+        (local_datetime(2026, 6, 15, 12), local_datetime(2026, 3, 15, 12)),
+        (local_datetime(2026, 9, 15, 12), local_datetime(2026, 6, 15, 12)),
+    ],
+)
+def test_log_entry_admin__date_range_filter__starts_three_months_ago(
+    api_client: APIClient, now: datetime.datetime, expected_start: datetime.datetime
+) -> None:
+    user = UserFactory.create_superuser()
+    url = reverse("admin:auditlog_logentry_changelist")
+
+    with freeze_time(now):
+        api_client.force_login(user)
+        response = api_client.get(url)
+
+    assert response.status_code == 200
+
+    filter_specs = response.context["cl"].filter_specs
+    date_range_filter = next(spec for spec in filter_specs if isinstance(spec, DateRangeFilter))
+    assert date_range_filter.title == "Created at"
+    assert date_range_filter.form["timestamp__range__gte"].value() == expected_start
+    assert date_range_filter.form["timestamp__range__lte"].value() is None
 
 
 # ── Search ──

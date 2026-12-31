@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 from lookup_property import L
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType
 from utils.date_utils import local_datetime
@@ -119,9 +120,9 @@ def test_reservation_unit__access_type_at(access_type: AccessType) -> None:
         access_types__begin_date=now.date(),
     )
 
-    assert reservation_unit.actions.get_access_type_at(past) is None
-    assert reservation_unit.actions.get_access_type_at(now) == access_type
-    assert reservation_unit.actions.get_access_type_at(future) == access_type
+    assert reservation_unit.actions.get_access_type_at(Instant(past)) is None
+    assert reservation_unit.actions.get_access_type_at(Instant(now)) == access_type
+    assert reservation_unit.actions.get_access_type_at(Instant(future)) == access_type
 
     assert reservation_unit.current_access_type == access_type
 
@@ -145,9 +146,9 @@ def test_reservation_unit__access_type_at__null(access_type: AccessType) -> None
         access_types__begin_date=future.date(),
     )
 
-    assert reservation_unit.actions.get_access_type_at(past) is None
-    assert reservation_unit.actions.get_access_type_at(now) is None
-    assert reservation_unit.actions.get_access_type_at(future) == access_type
+    assert reservation_unit.actions.get_access_type_at(Instant(past)) is None
+    assert reservation_unit.actions.get_access_type_at(Instant(now)) is None
+    assert reservation_unit.actions.get_access_type_at(Instant(future)) == access_type
 
     assert reservation_unit.current_access_type is None
 

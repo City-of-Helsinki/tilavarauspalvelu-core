@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils.translation import pgettext
 from icalendar import Calendar, Event, Timezone, TimezoneDaylight, TimezoneStandard
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     CalendarProperty,
@@ -430,8 +431,8 @@ class ReservationActions:
             .all()
             .overlapping_reservations(
                 reservation_unit=reservation_unit,
-                begin=self.reservation.begins_at,
-                end=self.reservation.ends_at,
+                begin=Instant(self.reservation.begins_at),
+                end=Instant(self.reservation.ends_at),
                 buffer_time_before=self.reservation.buffer_time_before,
                 buffer_time_after=self.reservation.buffer_time_after,
             )

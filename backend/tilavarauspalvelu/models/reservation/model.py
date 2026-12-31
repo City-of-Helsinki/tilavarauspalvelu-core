@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from django_nh3.models import Nh3TextField
 from lazy_managers import LazyModelAttribute, LazyModelManager
 from lookup_property import L, lookup_property
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -20,7 +21,7 @@ from tilavarauspalvelu.enums import (
     ReserveeType,
 )
 from utils.auditlog_util import AuditLogger
-from utils.date_utils import DEFAULT_TIMEZONE, datetime_range_as_string
+from utils.date_utils import datetime_range_as_string
 from utils.db import SubquerySum
 from utils.decimal_utils import round_decimal
 from utils.fields.model import TextChoicesField
@@ -446,13 +447,15 @@ class Reservation(SerializableModelMixin, models.Model):
     def as_time_span_element(self) -> TimeSpanElement:
         from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 
+        # Buffers are ignored for blocking reservation even if set.
+        is_blocking = self.type == ReservationTypeChoice.BLOCKED
+
         return TimeSpanElement(
-            start_datetime=self.begins_at.astimezone(DEFAULT_TIMEZONE),
-            end_datetime=self.ends_at.astimezone(DEFAULT_TIMEZONE),
+            start_datetime=Instant(self.begins_at),
+            end_datetime=Instant(self.ends_at),
             is_reservable=False,
-            # Buffers are ignored for blocking reservation even if set.
-            buffer_time_before=None if self.type == ReservationTypeChoice.BLOCKED else self.buffer_time_before,
-            buffer_time_after=None if self.type == ReservationTypeChoice.BLOCKED else self.buffer_time_after,
+            buffer_time_before=None if is_blocking else TimeDelta(self.buffer_time_before),
+            buffer_time_after=None if is_blocking else TimeDelta(self.buffer_time_after),
         )
 
 

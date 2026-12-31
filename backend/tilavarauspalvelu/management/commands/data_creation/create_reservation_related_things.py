@@ -24,7 +24,7 @@ from tilavarauspalvelu.models import (
     TaxLevelRate,
     TermsOfUse,
 )
-from utils.date_utils import local_combine, local_date_of, local_start_of_day
+from utils.date_utils import local_add_days, local_combine, local_date_of, local_start_of_day
 
 from tests.factories import (
     AgeGroupFactory,
@@ -255,7 +255,7 @@ def _create_hauki_resources() -> list[OriginHaukiResource]:
     ReservableTimeSpanFactory.create(
         resource__id=next(resource_id_generator),
         start_datetime=start_of_day,
-        end_datetime=start_of_day + datetime.timedelta(days=721),
+        end_datetime=local_add_days(start_of_day, days=721),
     )
 
     time_options: list[list[dict[str, datetime.time]]] = [

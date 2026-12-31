@@ -1,14 +1,13 @@
-import datetime
 from typing import TYPE_CHECKING
 
 import graphene
 from graphene_django_extensions import DjangoNode
 from query_optimizer import MultiField
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import OrderStatus, PaymentType
 from tilavarauspalvelu.models import PaymentOrder
 from tilavarauspalvelu.typing import AnyUser
-from utils.date_utils import datetime_difference, utc_datetime
 
 from .permissions import PaymentOrderPermission
 
@@ -64,8 +63,7 @@ class PaymentOrderNode(DjangoNode[PaymentOrder, AnyUser]):
         if root.status not in OrderStatus.can_start_payment_statuses:
             return None
 
-        now = utc_datetime()
-        if root.expires_at <= now:
+        if root.expires_at <= Instant.now():
             return None
 
         return root.checkout_url or None
@@ -77,10 +75,8 @@ class PaymentOrderNode(DjangoNode[PaymentOrder, AnyUser]):
         if root.status not in OrderStatus.can_start_payment_statuses:
             return None
 
-        now = utc_datetime()
-        time_left = datetime_difference(start_datetime=now, end_datetime=root.expires_at)
-
-        if time_left <= datetime.timedelta():
+        time_left = root.expires_at - Instant.now()
+        if time_left <= TimeDelta.ZERO:
             return None
 
-        return int(time_left.total_seconds()) // 60
+        return time_left // TimeDelta(minutes=1)

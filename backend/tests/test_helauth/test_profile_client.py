@@ -9,7 +9,7 @@ from graphene_django_extensions.testing import parametrize_helper
 from tilavarauspalvelu.enums import MunicipalityChoice
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import local_datetime
+from utils.date_utils import local_datetime, utc_datetime
 from utils.external_service.errors import (
     ExternalServiceError,
     ExternalServiceParseJSONError,
@@ -439,6 +439,27 @@ def test_helsinki_profile_client__ensure_token_valid__valid_token_in_session(key
 
     assert is_valid is True
     assert keycloak.token_requests == []
+
+
+# The clocks move from 04:00 back to 03:00 local time at 01:00 UTC on this night.
+@freeze_time("2026-10-25T01:10:00Z")
+def test_helsinki_profile_client__ensure_token_valid__expired_token__over_daylight_saving_time_change(
+    keycloak: FakeKeycloak,
+) -> None:
+    user = UserFactory.create_profile_user()
+    # The local time is 03:30, which is later on the clock than the current local time 03:10.
+    session = {
+        "profile_access_token": "session-profile-access-token",
+        "profile_access_token_expires_at": utc_datetime(2026, 10, 25, 0, 30),
+        "profile_refresh_token": "session-profile-refresh-token",
+        "profile_refresh_token_expires_at": utc_datetime(2026, 10, 25, 1, 11),
+    }
+
+    is_valid = HelsinkiProfileClient.ensure_token_valid(user=user, session=session)
+
+    assert is_valid is True
+    assert session["profile_access_token_expires_at"] == utc_datetime(2026, 10, 25, 1, 15)
+    assert session["profile_refresh_token_expires_at"] == utc_datetime(2026, 10, 25, 1, 40)
 
 
 def test_helsinki_profile_client__get_token__expired_keycloak_session_does_not_refresh(

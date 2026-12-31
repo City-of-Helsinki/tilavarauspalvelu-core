@@ -1,6 +1,7 @@
-import datetime
 from contextlib import suppress
 from typing import TYPE_CHECKING, overload
+
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -12,7 +13,7 @@ from tilavarauspalvelu.typing import (
     PindoraSeriesInfoData,
     PindoraValidityInfoData,
 )
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 from utils.external_service.errors import ExternalServiceError
 
 from .client import PindoraClient
@@ -701,11 +702,11 @@ class PindoraService:
         or an application section), construct a list of info objects for this reservation series with
         the pre-calculated access code validity times as well as the reservation and series ids.
         """
-        reservations_by_period: dict[tuple[datetime.datetime, datetime.datetime, uuid.UUID], int] = {}
+        reservations_by_period: dict[tuple[Instant, Instant, uuid.UUID], int] = {}
 
         for reservation in series.reservations.requires_active_access_code():
-            begin = reservation.begins_at.astimezone(DEFAULT_TIMEZONE)
-            end = reservation.ends_at.astimezone(DEFAULT_TIMEZONE)
+            begin = Instant(reservation.begins_at)
+            end = Instant(reservation.ends_at)
             reservations_by_period[begin, end, series.reservation_unit.ext_uuid] = reservation.pk
 
         access_code_validity: list[PindoraValidityInfoData] = []
@@ -738,18 +739,12 @@ class PindoraService:
     @classmethod
     def _parse_code_valid_period(cls, validity: PindoraAccessCodeValidity) -> PindoraAccessCodePeriod:
         """Calculate access code validity time based on reservation start time and validity buffers."""
-        begin = validity["begin"]
-        end = validity["end"]
-        access_code_valid_minutes_before = validity["access_code_valid_minutes_before"]
-        access_code_valid_minutes_after = validity["access_code_valid_minutes_after"]
-        begin_utc = begin.astimezone(datetime.UTC)
-        end_utc = end.astimezone(datetime.UTC)
-        access_code_begins_at_utc = begin_utc - datetime.timedelta(minutes=access_code_valid_minutes_before)
-        access_code_ends_at_utc = end_utc + datetime.timedelta(minutes=access_code_valid_minutes_after)
-        access_code_begins_at = access_code_begins_at_utc.astimezone(DEFAULT_TIMEZONE)
-        access_code_ends_at = access_code_ends_at_utc.astimezone(DEFAULT_TIMEZONE)
+        buffer_before = TimeDelta(minutes=validity["access_code_valid_minutes_before"])
+        buffer_after = TimeDelta(minutes=validity["access_code_valid_minutes_after"])
+        access_code_begins_at = validity["begin"] - buffer_before
+        access_code_ends_at = validity["end"] + buffer_after
 
         return PindoraAccessCodePeriod(
-            access_code_begins_at=access_code_begins_at,
-            access_code_ends_at=access_code_ends_at,
+            access_code_begins_at=access_code_begins_at.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
+            access_code_ends_at=access_code_ends_at.to_tz(DEFAULT_TIMEZONE_ID).to_stdlib(),
         )

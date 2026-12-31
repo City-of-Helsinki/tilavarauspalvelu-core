@@ -6,6 +6,7 @@ from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField, IntegerPrimaryKeyField
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
+from whenever import Instant
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -20,7 +21,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import AgeGroup, Reservation, ReservationPurpose, ReservationUnit
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines, save_reservation_price_lines
 from tilavarauspalvelu.typing import StaffCreateReservationData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -112,16 +113,16 @@ class ReservationStaffCreateSerializer(NestingModelSerializer[Reservation, Staff
         }
 
     def validate(self, data: StaffCreateReservationData) -> StaffCreateReservationData:
-        begins_at = data["begins_at"].astimezone(DEFAULT_TIMEZONE)
-        ends_at = data["ends_at"].astimezone(DEFAULT_TIMEZONE)
+        begins_at = Instant(data["begins_at"])
+        ends_at = Instant(data["ends_at"])
 
         # Endpoint requires user to be logged in
         user: User = self.context["request"].user
         reservation_unit: ReservationUnit = data["reservation_unit"]
 
         if reservation_unit.reservation_block_whole_day:
-            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at)
-            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at)
+            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at).to_stdlib()
+            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at).to_stdlib()
 
         reservation_type = data["type"]
         reservation_unit.validators.validate_can_create_reservation_type(reservation_type=reservation_type)

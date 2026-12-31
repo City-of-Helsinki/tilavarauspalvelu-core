@@ -1,10 +1,10 @@
-import datetime
 from typing import TYPE_CHECKING, Any
 
 from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.converters import convert_serializer_fields_to_not_required
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
+from whenever import Instant, TimeDelta
 
 from tilavarauspalvelu.api.graphql.types.price_component.serializers import (
     PriceComponentInputSerializer,
@@ -13,7 +13,6 @@ from tilavarauspalvelu.api.graphql.types.price_component.serializers import (
 from tilavarauspalvelu.models import PriceOption, PricingGroup
 from tilavarauspalvelu.services.pricing.changes import preview_price_component_changes, save_price_component_batch
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import datetime_difference
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import UnitGroup
@@ -127,8 +126,7 @@ class PricingGroupPricePreviewSerializer(serializers.Serializer):
 
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         # The price calculation loops once for each day.
-        interval = datetime_difference(start_datetime=data["begins_at"], end_datetime=data["ends_at"])
-        if interval > datetime.timedelta(days=366):
+        if Instant(data["ends_at"]) - Instant(data["begins_at"]) > TimeDelta(hours=366 * 24):
             msg = "Reservation price can be calculated for at most 366 days."
             raise ValidationError(msg, code=error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG)
 
@@ -145,6 +143,6 @@ class PricingGroupPricePreviewSerializer(serializers.Serializer):
             component_inputs=component_inputs,
             deleted_component_pks=deleted_component_pks,
             price_option=price_option,
-            begin=self.validated_data["begins_at"],
-            end=self.validated_data["ends_at"],
+            begin=Instant(self.validated_data["begins_at"]),
+            end=Instant(self.validated_data["ends_at"]),
         )

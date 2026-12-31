@@ -474,6 +474,22 @@ def test_pricing_group__price_preview__interval_too_long(graphql: GraphQLClient)
     assert response.field_error_codes() == [error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG]
 
 
+def test_pricing_group__price_preview__interval_limit_is_real_time(graphql: GraphQLClient) -> None:
+    pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
+    graphql.login_with_superuser()
+
+    # Summer time begins on 2026-03-29 and on 2027-03-28. The wall clock gives 366 days and 30 minutes,
+    # but only 365 days, 23 hours and 30 minutes pass.
+    response = preview(
+        graphql,
+        pricing_group=pricing_group,
+        begins_at=local_datetime(2026, 3, 28, 12),
+        ends_at=local_datetime(2027, 3, 29, 12, 30),
+    )
+
+    assert response.has_errors is False, response
+
+
 def test_pricing_group__price_preview__pricing_group_not_found(graphql: GraphQLClient) -> None:
     pricing_group = PricingGroupFactory.create(unit_group=UnitGroupFactory.create())
     missing_pk = pricing_group.pk

@@ -1,4 +1,3 @@
-import datetime
 import inspect
 import json
 import time
@@ -34,7 +33,7 @@ from tilavarauspalvelu.models import (
     User,
 )
 from tilavarauspalvelu.typing import CeleryAutoCreateTaskSchedule
-from utils.date_utils import local_datetime
+from utils.date_utils import local_add_days, local_datetime
 from utils.db import advisory_transaction_lock
 from utils.external_service.errors import ExternalServiceError
 
@@ -183,7 +182,7 @@ def save_personal_info_view_log_task(user_id: int, viewer_user_id: int, field: s
 
 @app.task(name="remove_old_personal_info_view_logs")
 def remove_old_personal_info_view_logs_task() -> None:
-    remove_lt = local_datetime() - datetime.timedelta(days=365 * 2)
+    remove_lt = local_add_days(local_datetime(), days=-365 * 2)
     PersonalInfoViewLog.objects.filter(access_time__lt=remove_lt).delete()
 
 

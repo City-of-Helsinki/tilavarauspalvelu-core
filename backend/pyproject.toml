@@ -43,7 +43,6 @@ icalendar = "7.3.3"
 mjml-python = "1.5.0"
 Pillow = "13.0.0"
 psycopg2 = "2.9.13"
-python-dateutil = "2.9.0.post0"
 redis = { version = "6.4.0", extras = ["hiredis"] }
 requests = "2.34.2"
 sentry-sdk = "3.0.0"
@@ -52,6 +51,7 @@ social-auth-core = "7.4.0"
 stamina = "26.2.0"
 # Skip installation on Windows as uWSGI does not support it without Cygwin.
 uWSGI = { version = "2.0.31", markers = "sys_platform != 'win32'" }
+whenever = "0.11.1"
 whitenoise = "6.12.0"
 xhtml2pdf = "0.2.29"
 django-csp = "4.0"
@@ -121,7 +121,6 @@ module = [
     "admin_data_views.*",
     "auditlog.*",
     "celery.*",
-    "dateutil.*",
     "django_celery_beat.*",
     "django_celery_results.*",
     "django_filters.*",
@@ -575,6 +574,8 @@ testpaths = [
 ]
 filterwarnings = [
     "ignore:.*No directory at.*:UserWarning:whitenoise",
+    # Code must say what to do with a local time that does not exist or occurs twice.
+    "error::whenever.ImplicitDisambiguationWarning",
 ]
 
 [tool.coverage.run]

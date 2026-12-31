@@ -2,13 +2,13 @@ from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from rest_framework.exceptions import ValidationError
 from rest_framework.fields import IntegerField
+from whenever import Instant
 
 from tilavarauspalvelu.enums import AccessType, ReservationStateChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import Reservation
 from tilavarauspalvelu.typing import StaffReservationAdjustTimeData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE
 from utils.external_service.errors import ExternalServiceError
 
 
@@ -35,8 +35,8 @@ class StaffReservationAdjustTimeSerializer(NestingModelSerializer[Reservation, S
         ]
 
     def validate(self, data: StaffReservationAdjustTimeData) -> StaffReservationAdjustTimeData:
-        begins_at = data["begins_at"].astimezone(DEFAULT_TIMEZONE)
-        ends_at = data["ends_at"].astimezone(DEFAULT_TIMEZONE)
+        begins_at = Instant(data["begins_at"])
+        ends_at = Instant(data["ends_at"])
 
         self.instance.validators.validate_reservation_state_allows_rescheduling()
         self.instance.validators.validate_reservation_can_be_modified_by_staff()
@@ -44,8 +44,8 @@ class StaffReservationAdjustTimeSerializer(NestingModelSerializer[Reservation, S
         reservation_unit = self.instance.reservation_unit
 
         if reservation_unit.reservation_block_whole_day:
-            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at)
-            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at)
+            data["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(begins_at).to_stdlib()
+            data["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(ends_at).to_stdlib()
 
         reservation_unit.validators.validate_begin_before_end(begin=begins_at, end=ends_at)
         reservation_unit.validators.validate_reservation_begin_time_staff(begin=begins_at)

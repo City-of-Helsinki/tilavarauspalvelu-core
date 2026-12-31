@@ -8,6 +8,7 @@ from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from graphql import GraphQLError
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
+from whenever import Instant, ZonedDateTime
 
 from tilavarauspalvelu.enums import ReservationStartInterval, ReservationStateChoice, Weekday
 from tilavarauspalvelu.exceptions import MissingValueError
@@ -16,7 +17,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import ReservationSeries, ReservationStatistic
 from tilavarauspalvelu.tasks import create_statistics_for_reservations_task
 from tilavarauspalvelu.typing import ReservationDetails, ReservationSeriesRescheduleData, error_codes
-from utils.date_utils import local_combine, local_date_of, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_combine, local_datetime
 from utils.external_service.errors import external_service_errors_as_validation_errors
 from utils.fields.serializer import input_only_field
 
@@ -172,8 +173,8 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
         buffer_time_after: datetime.timedelta | None,
         skip_dates: set[datetime.date],
     ) -> list[Reservation]:
-        now = local_datetime()
-        today = local_date_of(now)
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+        today = now.date().to_stdlib()
 
         # New reservations can overlap with existing reservations in this series,
         # since the existing ones will be deleted.
@@ -196,17 +197,14 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
                 for delta in range((today - instance.begin_date).days)
             }
 
-            now_utc = now.astimezone(datetime.UTC)
-
             # If new reservation would already have started, don't create it.
-            todays_begin = local_combine(today, instance.begin_time)
-            todays_begin_utc = todays_begin.astimezone(datetime.UTC)
-            if todays_begin_utc <= now_utc:
+            todays_begin = Instant(local_combine(today, instance.begin_time))
+            if todays_begin <= now:
                 skip_dates.add(today)
 
             # If series already has a reservation that is ongoing or in the past, don't create new one for today.
             todays_reservation: Reservation | None = instance.reservations.filter(begins_at__date=today).first()
-            if todays_reservation is not None and todays_reservation.begins_at <= now_utc:
+            if todays_reservation is not None and Instant(todays_reservation.begins_at) <= now:
                 skip_dates.add(today)
 
         slots = instance.actions.pre_calculate_slots(
@@ -225,9 +223,20 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
             }
             raise GraphQLError(msg, extensions=extensions)
 
+        if slots.not_reservable:
+            msg = "Not all reservations can be made due to falling outside reservable times."
+            extensions = {
+                "code": error_codes.RESERVATION_SERIES_NOT_OPEN,
+                "not_reservable": slots.not_reservable_json,
+            }
+            raise GraphQLError(msg, extensions=extensions)
+
         # Remove CONFIRMED reservations that have not yet begun.
         # Also remove any statistics for these reservations, since they are being replaced by the new ones.
-        old_reservations = instance.reservations.filter(begins_at__gt=now, state=ReservationStateChoice.CONFIRMED)
+        old_reservations = instance.reservations.filter(
+            begins_at__gt=now.to_stdlib(),
+            state=ReservationStateChoice.CONFIRMED,
+        )
         ReservationStatistic.objects.filter(reservation__in=old_reservations).delete()
         old_reservations.delete()
 

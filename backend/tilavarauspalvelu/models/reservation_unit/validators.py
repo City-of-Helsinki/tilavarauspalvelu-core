@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from django.conf import settings
 from django.db import models
 from rest_framework.exceptions import ValidationError
+from whenever import Instant, TimeDelta, ZonedDateTime
 
 from tilavarauspalvelu.enums import (
     PriceComponentKind,
@@ -14,7 +15,7 @@ from tilavarauspalvelu.enums import (
 )
 from tilavarauspalvelu.models import PriceComponent, Reservation, ReservationUnitPricingGroup
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import local_date, local_date_of, local_datetime, local_start_of_day, utc_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_add_days, local_date, local_datetime, local_start_of_day
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -59,7 +60,7 @@ class ReservationUnitValidator:
             msg = "Reservation unit is not currently published."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_NOT_RESERVABLE)
 
-    def validate_reservation_unit_is_reservable_at(self, begin: datetime.datetime) -> None:
+    def validate_reservation_unit_is_reservable_at(self, begin: Instant) -> None:
         if not self.reservation_unit.actions.is_reservable_at(moment=begin):
             msg = "Reservation unit is not reservable at the time of the reservation."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_NOT_RESERVABLE)
@@ -84,69 +85,73 @@ class ReservationUnitValidator:
             msg = "Reservation unit is not direct bookable."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_NOT_DIRECT_BOOKABLE)
 
-    def validate_begin_before_end(self, *, begin: datetime.datetime, end: datetime.datetime) -> None:
-        begin_utc = begin.astimezone(datetime.UTC)
-        end_utc = end.astimezone(datetime.UTC)
-        if begin_utc >= end_utc:
+    def validate_begin_before_end(self, *, begin: Instant, end: Instant) -> None:
+        if begin >= end:
             msg = "Reservation must end after it begins"
             raise ValidationError(msg, code=error_codes.RESERVATION_DURATION_INVALID)
 
-    def validate_duration_is_allowed(self, duration: datetime.timedelta) -> None:
-        if duration <= datetime.timedelta():
+    def validate_duration_is_allowed(self, duration: TimeDelta) -> None:
+        if duration <= TimeDelta.ZERO:
             msg = "Reservation duration must be positive."
             raise ValidationError(msg, code=error_codes.RESERVATION_DURATION_INVALID)
 
-        if self.reservation_unit.max_reservation_duration and duration > self.reservation_unit.max_reservation_duration:
+        max_duration = self.reservation_unit.max_reservation_duration
+        if max_duration and duration > TimeDelta(max_duration):
             msg = "Reservation duration exceeds reservation unit's maximum allowed duration."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_MAX_DURATION_EXCEEDED)
 
-        if self.reservation_unit.min_reservation_duration and duration < self.reservation_unit.min_reservation_duration:
+        min_duration = self.reservation_unit.min_reservation_duration
+        if min_duration and duration < TimeDelta(min_duration):
             msg = "Reservation duration is less than the reservation unit's minimum allowed duration."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_MIN_DURATION_NOT_EXCEEDED)
 
         interval_minutes = self.reservation_unit.actions.start_interval_minutes
 
-        duration_minutes = duration.total_seconds() / 60
-        if duration_minutes % interval_minutes > 0:
+        if duration % TimeDelta(minutes=interval_minutes) != TimeDelta.ZERO:
             msg = f"Reservation duration is not a multiple of the start interval of {interval_minutes} minutes."
             raise ValidationError(msg, code=error_codes.RESERVATION_TIME_DOES_NOT_MATCH_ALLOWED_INTERVAL)
 
-    def validate_reservation_begin_time(self, begin: datetime.datetime) -> None:
-        now = utc_datetime()
-        if begin < now:
+    def validate_reservation_begin_time(self, begin: Instant) -> None:
+        if begin < Instant.now():
             msg = "Reservation cannot begin in the past."
             raise ValidationError(msg, code=error_codes.RESERVATION_BEGIN_IN_PAST)
 
-        possible_start_times = self.reservation_unit.actions.get_possible_start_times(local_date_of(begin))
+        local_begin = begin.to_tz(DEFAULT_TIMEZONE_ID)
+        begin_date = local_begin.date().to_stdlib()
+        begin_time = local_begin.time().to_stdlib()
+        possible_start_times = self.reservation_unit.actions.get_possible_start_times(begin_date)
 
-        if begin.time() not in possible_start_times:
+        if begin_time not in possible_start_times:
             msg = "Reservation start time does not match the reservation unit's allowed start interval."
             raise ValidationError(msg, code=error_codes.RESERVATION_TIME_DOES_NOT_MATCH_ALLOWED_INTERVAL)
 
-    def validate_reservation_begin_time_staff(self, begin: datetime.datetime) -> None:
-        now = local_datetime()
+    def validate_reservation_begin_time_staff(self, begin: Instant) -> None:
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
 
         # Staff can move reservations to an earlier time today,
         # or yesterday if it's the first hour of the day.
-        min_allowed_datetime = local_start_of_day(now)
+        min_allowed_date = now.date().to_stdlib()
         if now.hour == 0:
-            min_allowed_datetime -= datetime.timedelta(days=1)
+            min_allowed_date -= datetime.timedelta(days=1)
 
-        if begin < min_allowed_datetime:
+        local_begin = begin.to_tz(DEFAULT_TIMEZONE_ID)
+        begin_date = local_begin.date().to_stdlib()
+        if begin_date < min_allowed_date:
             msg = "Reservation cannot begin this much in the past."
             raise ValidationError(msg, code=error_codes.RESERVATION_BEGIN_IN_PAST)
 
-        possible_start_times = self.reservation_unit.actions.get_possible_start_times_staff(local_date_of(begin))
+        begin_time = local_begin.time().to_stdlib()
+        possible_start_times = self.reservation_unit.actions.get_possible_start_times_staff()
 
-        if begin.time() not in possible_start_times:
+        if begin_time not in possible_start_times:
             msg = "Reservation start time does not match the reservation unit's allowed start interval."
             raise ValidationError(msg, code=error_codes.RESERVATION_TIME_DOES_NOT_MATCH_ALLOWED_INTERVAL)
 
     def validate_no_overlapping_reservations(
         self,
         *,
-        begins_at: datetime.datetime,
-        ends_at: datetime.datetime,
+        begins_at: Instant,
+        ends_at: Instant,
         new_buffer_time_before: datetime.timedelta | None = None,
         new_buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
@@ -162,21 +167,23 @@ class ReservationUnitValidator:
             msg = "Reservation overlaps with existing reservations."
             raise ValidationError(msg, code=error_codes.OVERLAPPING_RESERVATIONS)
 
-    def validate_reservation_days_before(self, begin: datetime.datetime) -> None:
-        max_allowed = begin - local_datetime()
-        min_required = begin - local_start_of_day()
-
+    def validate_reservation_days_before(self, begin: Instant) -> None:
+        # The limits are calendar days, so they do not depend on the length of the days between.
         max_days_before = self.reservation_unit.reservations_max_days_before
-        if max_days_before and max_allowed > datetime.timedelta(days=max_days_before):
-            msg = f"Reservation start time is earlier than {max_days_before} days before."
-            raise ValidationError(msg, code=error_codes.RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE)
+        if max_days_before:
+            last_begin = local_add_days(local_datetime(), days=max_days_before)
+            if begin > Instant(last_begin):
+                msg = f"Reservation start time is earlier than {max_days_before} days before."
+                raise ValidationError(msg, code=error_codes.RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE)
 
         min_days_before = self.reservation_unit.reservations_min_days_before
-        if min_days_before and min_required < datetime.timedelta(days=min_days_before):
-            msg = f"Reservation start time is later than {min_days_before} days before."
-            raise ValidationError(msg, code=error_codes.RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE)
+        if min_days_before:
+            first_begin = local_add_days(local_start_of_day(), days=min_days_before)
+            if begin < Instant(first_begin):
+                msg = f"Reservation start time is later than {min_days_before} days before."
+                raise ValidationError(msg, code=error_codes.RESERVATION_NOT_WITHIN_ALLOWED_TIME_RANGE)
 
-    def validate_reservation_unit_is_open(self, *, begin: datetime.datetime, end: datetime.datetime) -> None:
+    def validate_reservation_unit_is_open(self, *, begin: Instant, end: Instant) -> None:
         if not self.reservation_unit.actions.is_open(start_datetime=begin, end_datetime=end):
             msg = "Reservation unit is not open within desired reservation time."
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_NOT_RESERVABLE)
@@ -261,17 +268,16 @@ class ReservationUnitValidator:
         if sales_item_pks != sales_item_pks_with_product:
             raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_MISSING_PAYMENT_PRODUCT)
 
-    def validate_cancellation_rule(self, begin: datetime.datetime) -> None:
+    def validate_cancellation_rule(self, begin: Instant) -> None:
         cancel_rule = self.reservation_unit.cancellation_rule
         if cancel_rule is None:
             msg = "Reservation cannot be changed because it has no cancellation rule."
             raise ValidationError(msg, code=error_codes.CANCELLATION_NOT_ALLOWED)
 
-        now = local_datetime()
-        cancel_period = cancel_rule.can_be_cancelled_time_before or datetime.timedelta()
-        last_cancellable_moment = begin.astimezone(datetime.UTC) - cancel_period
+        cancel_period = TimeDelta(cancel_rule.can_be_cancelled_time_before or datetime.timedelta())
+        last_cancellable_moment = begin - cancel_period
 
-        if now > last_cancellable_moment:
+        if Instant.now() > last_cancellable_moment:
             msg = "Reservation time cannot be changed because the cancellation period has expired."
             raise ValidationError(msg, code=error_codes.CANCELLATION_TIME_PAST)
 

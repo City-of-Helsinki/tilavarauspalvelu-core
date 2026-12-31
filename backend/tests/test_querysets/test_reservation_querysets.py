@@ -3,7 +3,7 @@ from collections import defaultdict
 from typing import TYPE_CHECKING
 
 import pytest
-from dateutil.relativedelta import relativedelta
+from whenever import Instant, ZonedDateTime
 
 from tilavarauspalvelu.enums import ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
@@ -14,7 +14,7 @@ from tilavarauspalvelu.models import (
     ReservationUnit,
     ReservationUnitHierarchy,
 )
-from utils.date_utils import local_date, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_date, local_datetime
 
 from tests.factories import ReservationFactory, ReservationUnitFactory, ResourceFactory, SpaceFactory, UnitFactory
 
@@ -67,8 +67,8 @@ def _validate_time_spans(
     """
     closed_time_spans: set[TimeSpanElement] = {
         TimeSpanElement(
-            start_datetime=reservation.begins_at - reservation.buffer_time_before,
-            end_datetime=reservation.ends_at + reservation.buffer_time_after,
+            start_datetime=Instant(reservation.begins_at - reservation.buffer_time_before),
+            end_datetime=Instant(reservation.ends_at + reservation.buffer_time_after),
             is_reservable=False,
         )
         for reservation in Reservation.objects.filter(
@@ -359,7 +359,8 @@ def test_reservation__create_missing_statistics__limit_and_batches() -> None:
 def test_reservation__create_missing_statistics__skip_reservations_past_retention(settings: Settings) -> None:
     settings.REMOVE_RESERVATION_STATS_OLDER_THAN_YEARS = 5
 
-    created_at = local_datetime() - relativedelta(years=5, days=1)
+    now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+    created_at = now.subtract(years=5, days=1, disambiguation="compatible").to_stdlib()
     ReservationFactory.create(created_at=created_at)
     reservation = ReservationFactory.create()
 

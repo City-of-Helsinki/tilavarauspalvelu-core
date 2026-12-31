@@ -2,19 +2,20 @@ from typing import TYPE_CHECKING
 
 from auditlog.admin import LogEntryAdmin as OriginalLogEntryAdmin
 from auditlog.models import LogEntry
-from dateutil.relativedelta import relativedelta
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
-from rangefilter.filters import DateRangeFilterBuilder
+from rangefilter.filters import DateRangeFilter
+from whenever import ZonedDateTime
 
 from tilavarauspalvelu.admin.log_entry.filters import LogEntryResourceTypeFilter
 from tilavarauspalvelu.admin.log_entry.paginator import LogEntryPaginator
-from utils.date_utils import local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID
 
 if TYPE_CHECKING:
     import datetime
 
     from django.db import models
+    from django_stubs_ext import StrOrPromise
 
     from tilavarauspalvelu.typing import WSGIRequest
 
@@ -47,13 +48,7 @@ class LogEntryAdmin(OriginalLogEntryAdmin):
         "Search by object name or actor name. A number finds the log entries of the object with that ID."
     )
     list_filter = [
-        (
-            "timestamp",
-            DateRangeFilterBuilder(
-                title=_("Created at"),
-                default_start=local_datetime() - relativedelta(months=3),
-            ),
-        ),
+        ("timestamp", DateRangeFilter),
         "action",
         LogEntryResourceTypeFilter,
     ]
@@ -82,10 +77,24 @@ class LogEntryAdmin(OriginalLogEntryAdmin):
     def resource_url(self, obj: LogEntry) -> str:
         return super().resource_url(obj)
 
+    def get_rangefilter_timestamp_title(
+        self,
+        request: WSGIRequest,
+        field_path: str,  # noqa: ARG002
+    ) -> StrOrPromise:
+        return _("Created at")
+
+    def get_rangefilter_timestamp_default(self, request: WSGIRequest) -> tuple[datetime.datetime, None]:
+        """Return the first and the last date that the filter shows when the user has not selected dates."""
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+        three_months_ago = now.subtract(months=3, disambiguation="compatible")
+        return three_months_ago.to_stdlib(), None
+
     def get_queryset(self, request: WSGIRequest) -> models.QuerySet[LogEntry]:
         self.request = request
-        cutoff_date = local_datetime() - relativedelta(years=2)  # Don't show records older than 2 years
-        return super().get_queryset(request=request).filter(timestamp__gte=cutoff_date)
+        now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+        cutoff = now.subtract(years=2, disambiguation="compatible")  # Don't show records older than 2 years
+        return super().get_queryset(request=request).filter(timestamp__gte=cutoff.to_stdlib())
 
     def get_search_results(
         self,

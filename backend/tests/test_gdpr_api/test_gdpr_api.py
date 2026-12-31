@@ -3,13 +3,13 @@ import uuid
 from typing import TYPE_CHECKING
 
 import pytest
-from dateutil.relativedelta import relativedelta
 from django.urls import reverse
 from rest_framework.exceptions import ErrorDetail
+from whenever import ZonedDateTime
 
 from tilavarauspalvelu.enums import OrderStatus, ReservationStateChoice
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE_ID, local_datetime
 
 from tests.factories import ApplicationFactory, PaymentOrderFactory, ReservationFactory, UserFactory
 from tests.helpers import as_mock, freeze_time, patch_method
@@ -510,7 +510,8 @@ def test_delete_user_data__dont_anonymize_if_reservation_one_month_ago(
     api_client: APIClient, settings: Settings
 ) -> None:
     user = UserFactory.create(username="foo")
-    begin = local_datetime() - relativedelta(months=1)
+    now = ZonedDateTime.now(DEFAULT_TIMEZONE_ID)
+    begin = now.subtract(months=1, disambiguation="compatible").to_stdlib()
     end = begin + datetime.timedelta(hours=2)
     ReservationFactory.create(user=user, begins_at=begin, ends_at=end, state=ReservationStateChoice.CONFIRMED)
 

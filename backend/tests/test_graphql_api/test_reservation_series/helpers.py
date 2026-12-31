@@ -4,6 +4,7 @@ from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from graphene_django_extensions.testing import build_mutation, build_query
+from whenever import Instant
 
 from tilavarauspalvelu.enums import ReservationTypeChoice, Weekday
 from tilavarauspalvelu.integrations.keyless_entry.typing import (
@@ -120,8 +121,8 @@ def pindora_response() -> PindoraReservationSeriesResponse:
             PindoraReservationSeriesAccessCodeValidity(
                 access_code_valid_minutes_before=10,
                 access_code_valid_minutes_after=5,
-                begin=local_datetime(2022, 1, 1, 10),
-                end=local_datetime(2022, 1, 1, 12),
+                begin=Instant(local_datetime(2022, 1, 1, 10)),
+                end=Instant(local_datetime(2022, 1, 1, 12)),
             )
         ],
     )

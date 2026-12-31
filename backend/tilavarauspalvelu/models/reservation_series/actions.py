@@ -3,6 +3,7 @@ import datetime
 from typing import TYPE_CHECKING, Literal
 
 from lookup_property import L
+from whenever import Instant
 
 from tilavarauspalvelu.dataclasses import ReservationSeriesCalculationResults
 from tilavarauspalvelu.enums import AccessType, RejectionReadinessChoice, Weekday
@@ -11,16 +12,17 @@ from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeS
 from tilavarauspalvelu.models import ApplicationSection, RejectedOccurrence, Reservation
 from tilavarauspalvelu.typing import ReservationPeriod
 from utils.date_utils import (
-    DEFAULT_TIMEZONE,
-    end_time_as_timedelta,
+    DEFAULT_TIMEZONE_ID,
+    DatetimePeriod,
     get_periods_between,
     local_combine,
     local_date_of,
     local_datetime,
+    local_next_start_of_day,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterable
+    from collections.abc import Collection, Generator, Iterable
 
     from tilavarauspalvelu.models import ReservationSeries
     from tilavarauspalvelu.models.reservable_time_span.queryset import ReservableTimeSpanQuerySet
@@ -60,22 +62,14 @@ class ReservationSeriesActions:
         :param buffer_time_after: Used buffer time after the reservation.
         :param ignore_reservations: Reservations to ignore when calculating slots, e.g., for rescheduling.
         """
-        begin_date = self.reservation_series.begin_date
-        end_date = self.reservation_series.end_date
-        begin_time = self.reservation_series.begin_time
-        end_time = self.reservation_series.end_time
-
-        # Times are saved in finnish time.
-        begin_datetime = local_combine(begin_date, begin_time)
-        end_datetime = local_combine(end_date, datetime.time())
-        end_datetime += end_time_as_timedelta(end_time)
+        series_period = self._get_series_period()
 
         reservation_unit = self.reservation_series.reservation_unit
 
         reservations = Reservation.objects.all().overlapping_reservations(
             reservation_unit=reservation_unit,
-            begin=begin_datetime,
-            end=end_datetime,
+            begin=series_period.begin,
+            end=series_period.end,
             buffer_time_before=buffer_time_before,
             buffer_time_after=buffer_time_after,
         )
@@ -88,88 +82,71 @@ class ReservationSeriesActions:
 
         results = ReservationSeriesCalculationResults()
 
-        weekdays: list[Weekday] = [Weekday(weekday) for weekday in self.reservation_series.weekdays]
-        if not weekdays:
-            weekday_num: Literal[0, 1, 2, 3, 4, 5, 6] = self.reservation_series.begin_date.weekday()  # type: ignore[assignment]
-            weekdays = [Weekday.from_week_day(weekday_num)]
+        for period in self._get_periods():
+            local_begin = period.begin.to_tz(DEFAULT_TIMEZONE_ID)
+            local_end = period.end.to_tz(DEFAULT_TIMEZONE_ID)
 
-        for weekday in weekdays:
-            delta: int = weekday.as_weekday_number - self.reservation_series.begin_date.weekday()
-            if delta < 0:
-                delta += 7
-
-            begin_date = self.reservation_series.begin_date + datetime.timedelta(days=delta)
-            if begin_date > self.reservation_series.end_date:
+            period_date = local_begin.date().to_stdlib()
+            if period_date in skip_dates:
                 continue
 
-            # The callers validate the interval, or create the series with one.
-            recurrence_in_days = self.reservation_series.recurrence_in_days
-            if recurrence_in_days is None:
-                msg = "The series has a recurrence interval."
-                raise MissingValueError(msg)
+            reservation_period = ReservationPeriod(begin=local_begin.to_stdlib(), end=local_end.to_stdlib())
 
-            periods = get_periods_between(
-                start_date=begin_date,
-                end_date=end_date,
-                start_time=begin_time,
-                end_time=end_time,
-                interval=recurrence_in_days,
-                tzinfo=DEFAULT_TIMEZONE,
+            # The spring gap moved the period to a time that the user did not ask for.
+            if not period.exists:
+                results.not_reservable.append(reservation_period)
+                continue
+
+            reservation_timespan = TimeSpanElement(
+                start_datetime=period.begin,
+                end_datetime=period.end,
+                is_reservable=True,
+                buffer_time_before=(
+                    reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before)
+                    if check_buffers
+                    else None
+                ),
+                buffer_time_after=(
+                    reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after)
+                    if check_buffers
+                    else None
+                ),
             )
-            for period in periods:
-                if local_date_of(period.begin) in skip_dates:
-                    continue
 
-                reservation_timespan = TimeSpanElement(
-                    start_datetime=period.begin,
-                    end_datetime=period.end,
-                    is_reservable=True,
-                    buffer_time_before=(
-                        reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before)
-                        if check_buffers
-                        else None
-                    ),
-                    buffer_time_after=(
-                        reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after)
-                        if check_buffers
-                        else None
-                    ),
-                )
+            # Would the reservation timespan overlap with any closing timespans
+            # that exist due to existing reservations? Checks for:
+            # 1) Unbuffered reservation timespan overlapping with any buffered closed timespan
+            # 2) Unbuffered closed timespan overlapping with any buffered reservation timespan
+            # Note that reservation timespans buffers are only checked if `check_buffers=True`.
+            if any(
+                reservation_timespan.overlaps_with(timespan) or timespan.overlaps_with(reservation_timespan)
+                for timespan in timespans
+            ):
+                results.overlapping.append(reservation_period)
+                continue
 
-                # Would the reservation timespan overlap with any closing timespans
-                # that exist due to existing reservations? Checks for:
-                # 1) Unbuffered reservation timespan overlapping with any buffered closed timespan
-                # 2) Unbuffered closed timespan overlapping with any buffered reservation timespan
-                # Note that reservation timespans buffers are only checked if `check_buffers=True`.
-                if any(
-                    reservation_timespan.overlaps_with(timespan) or timespan.overlaps_with(reservation_timespan)
-                    for timespan in timespans
-                ):
-                    results.overlapping.append(ReservationPeriod(begin=period.begin, end=period.end))
-                    continue
+            # Would the reservation be fully inside any reservable timespans for the resource?
+            # Ignore buffers for the reservation, since those can be outside reservable times.
+            if check_opening_hours and not any(
+                reservation_timespan.fully_inside_of(reservable) for reservable in reservable_timespans
+            ):
+                results.not_reservable.append(reservation_period)
+                continue
 
-                # Would the reservation be fully inside any reservable timespans for the resource?
-                # Ignore buffers for the reservation, since those can be outside reservable times.
-                if check_opening_hours and not any(
-                    reservation_timespan.fully_inside_of(reservable) for reservable in reservable_timespans
-                ):
-                    results.not_reservable.append(ReservationPeriod(begin=period.begin, end=period.end))
-                    continue
+            # Would the reservation overlap with any explicitly closed opening hours for the resource?
+            if closed_hours and any(
+                reservation_timespan.overlaps_with(closed_time_span) for closed_time_span in closed_hours
+            ):
+                results.not_reservable.append(reservation_period)
+                continue
 
-                # Would the reservation overlap with any explicitly closed opening hours for the resource?
-                if closed_hours and any(
-                    reservation_timespan.overlaps_with(closed_time_span) for closed_time_span in closed_hours
-                ):
-                    results.not_reservable.append(ReservationPeriod(begin=period.begin, end=period.end))
-                    continue
+            if check_start_interval and not reservation_unit.actions.is_valid_staff_start_interval(
+                local_begin.time().to_stdlib()
+            ):
+                results.invalid_start_interval.append(reservation_period)
+                continue
 
-                if check_start_interval and not reservation_unit.actions.is_valid_staff_start_interval(
-                    period.begin.timetz()
-                ):
-                    results.invalid_start_interval.append(ReservationPeriod(begin=period.begin, end=period.end))
-                    continue
-
-                results.non_overlapping.append(ReservationPeriod(begin=period.begin, end=period.end))
+            results.non_overlapping.append(reservation_period)
 
         return results
 
@@ -178,18 +155,13 @@ class ReservationSeriesActions:
         if hauki_resource is None:
             return []
 
-        begin_date = self.reservation_series.begin_date
-        begin_time = self.reservation_series.begin_time
-        end_date = self.reservation_series.end_date
-        end_time = self.reservation_series.end_time
-
-        # Times are saved in finnish time.
-        start = local_combine(begin_date, begin_time)
-        end = local_combine(end_date, datetime.time())
-        end += end_time_as_timedelta(end_time)
+        series_period = self._get_series_period()
 
         timespans: ReservableTimeSpanQuerySet = hauki_resource.reservable_time_spans.all()
-        timespans = timespans.overlapping_with_period(start=start, end=end)
+        timespans = timespans.overlapping_with_period(
+            start=series_period.begin.to_stdlib(),
+            end=series_period.end.to_stdlib(),
+        )
 
         return [timespan.as_time_span_element() for timespan in timespans]
 
@@ -221,12 +193,12 @@ class ReservationSeriesActions:
         for period in periods:
             # Whole-day buffers depend on the date, since a daylight saving time change makes a day shorter or longer.
             if reservation_unit.reservation_block_whole_day:
-                reservation_details["buffer_time_before"] = reservation_unit.actions.get_actual_before_buffer(
-                    period["begin"]
-                )
-                reservation_details["buffer_time_after"] = reservation_unit.actions.get_actual_after_buffer(
-                    period["end"]
-                )
+                begin = Instant(period["begin"])
+                end = Instant(period["end"])
+                buffer_time_before = reservation_unit.actions.get_actual_before_buffer(begin)
+                buffer_time_after = reservation_unit.actions.get_actual_after_buffer(end)
+                reservation_details["buffer_time_before"] = buffer_time_before.to_stdlib()
+                reservation_details["buffer_time_after"] = buffer_time_after.to_stdlib()
 
             access_type = access_type_map.get(local_date_of(period["begin"]), AccessType.UNRESTRICTED)
 
@@ -306,3 +278,46 @@ class ReservationSeriesActions:
             access_code_is_active=True,
             ends_at__gt=local_datetime(),
         ).exists()
+
+    # Internals
+
+    def _get_series_period(self) -> DatetimePeriod:
+        """Get the period from the begin of the first day to the end of the last day of the reservation series."""
+        end_date = self.reservation_series.end_date
+        end_time = self.reservation_series.end_time
+
+        # Times are saved in finnish time.
+        begin = local_combine(self.reservation_series.begin_date, self.reservation_series.begin_time)
+        end = local_next_start_of_day(end_date) if end_time == datetime.time() else local_combine(end_date, end_time)
+
+        return DatetimePeriod(begin=Instant(begin), end=Instant(end))
+
+    def _get_periods(self) -> Generator[DatetimePeriod]:
+        """Get the periods of the reservation series on each of its weekdays. The periods are not in date order."""
+        weekdays: list[Weekday] = [Weekday(weekday) for weekday in self.reservation_series.weekdays]
+        if not weekdays:
+            weekday_num: Literal[0, 1, 2, 3, 4, 5, 6] = self.reservation_series.begin_date.weekday()  # type: ignore[assignment]
+            weekdays = [Weekday.from_week_day(weekday_num)]
+
+        for weekday in weekdays:
+            delta: int = weekday.as_weekday_number - self.reservation_series.begin_date.weekday()
+            if delta < 0:
+                delta += 7
+
+            begin_date = self.reservation_series.begin_date + datetime.timedelta(days=delta)
+            if begin_date > self.reservation_series.end_date:
+                continue
+
+            # The callers validate the interval, or create the series with one.
+            recurrence_in_days = self.reservation_series.recurrence_in_days
+            if recurrence_in_days is None:
+                msg = "The series has a recurrence interval."
+                raise MissingValueError(msg)
+
+            yield from get_periods_between(
+                start_date=begin_date,
+                end_date=self.reservation_series.end_date,
+                start_time=self.reservation_series.begin_time,
+                end_time=self.reservation_series.end_time,
+                interval=recurrence_in_days,
+            )

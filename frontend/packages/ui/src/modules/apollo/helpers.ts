@@ -10,7 +10,7 @@ import type { ServerError, ServerParseError, Operation } from "@apollo/client";
 import type { GraphQLFormattedError, DocumentNode } from "graphql";
 import { toast } from "../../components/toast";
 import { CsrfTokenNotFound } from "../errors";
-import { filterNonNullable, getLocalizationLang, isBrowser } from "../helpers";
+import { getLocalizationLang, isBrowser } from "../helpers";
 import { getClientOrigin } from "../urlBuilder";
 import type { LocalizationLanguages } from "../urlBuilder";
 
@@ -26,8 +26,17 @@ export type ValidationError = {
   validation_code: string | null;
 } & ApiError;
 
+type ErrorPeriod = {
+  begin: string;
+  end: string;
+};
+
 export type OverlappingError = {
-  overlapping: Array<{ begin: string; end: string }>;
+  overlapping: ErrorPeriod[];
+} & ApiError;
+
+export type NotReservableError = {
+  notReservable: ErrorPeriod[];
 } & ApiError;
 
 export type QueryErrorT =
@@ -139,51 +148,46 @@ export function getValidationErrors(error: unknown): ValidationError[] {
   return [];
 }
 
-function mapOverlapError(gqlError: GraphQLFormattedError) {
-  const { extensions } = gqlError;
+function isErrorPeriod(value: unknown): value is ErrorPeriod {
+  return (
+    typeof value === "object" &&
+    value != null &&
+    "begin" in value &&
+    "end" in value &&
+    typeof value.begin === "string" &&
+    typeof value.end === "string"
+  );
+}
 
+function parseErrorPeriodList(value: unknown): ErrorPeriod[] {
+  return Array.isArray(value) ? value.filter((x) => isErrorPeriod(x)) : [];
+}
+
+function mapOverlapError(gqlError: GraphQLFormattedError): OverlappingError[] {
   const code = getExtensionCode(gqlError);
-  if (extensions != null && "overlapping" in extensions) {
-    const { overlapping } = extensions ?? {};
-    if (code == null || !Array.isArray(overlapping) || overlapping.length === 0) {
-      return [];
-    }
-    const parsedOverlapList = overlapping.map((o: unknown) => {
-      if (typeof o !== "object" || o == null) {
-        return null;
-      }
-      if ("begin" in o && "end" in o) {
-        const { begin, end } = o;
-        if (typeof begin !== "string" || typeof end !== "string") {
-          return null;
-        }
-        return { begin, end };
-      }
-      return null;
-    });
-    const overlapList = filterNonNullable(parsedOverlapList);
-    return { overlapping: overlapList, code };
+  const overlapping = parseErrorPeriodList(gqlError.extensions?.overlapping);
+  return code != null && overlapping.length > 0 ? [{ code, overlapping }] : [];
+}
+
+function mapNotReservableError(gqlError: GraphQLFormattedError): NotReservableError[] {
+  const code = getExtensionCode(gqlError);
+  const notReservable = parseErrorPeriodList(gqlError.extensions?.not_reservable);
+  return code != null && notReservable.length > 0 ? [{ code, notReservable }] : [];
+}
+
+function filterGraphQLErrorsByCode(error: unknown, code: ErrorCode): GraphQLFormattedError[] {
+  if (error instanceof ApolloError) {
+    return error.graphQLErrors.filter((err) => getExtensionCode(err) === code);
   }
   return [];
 }
 
 export function getSeriesOverlapErrors(error: unknown): OverlappingError[] {
-  if (error == null) {
-    return [];
-  }
-  const CODE = "RESERVATION_SERIES_OVERLAPS";
+  return filterGraphQLErrorsByCode(error, "RESERVATION_SERIES_OVERLAPS").flatMap((err) => mapOverlapError(err));
+}
 
-  if (error instanceof ApolloError) {
-    const { graphQLErrors: graphQLErrorList } = error;
-    if (graphQLErrorList.length > 0) {
-      const isSpecificError = (e: (typeof graphQLErrorList)[0]) => {
-        const code = getExtensionCode(e);
-        return code === CODE;
-      };
-      return graphQLErrorList.filter((err) => isSpecificError(err)).flatMap((err) => mapOverlapError(err));
-    }
-  }
-  return [];
+export function getSeriesNotReservableErrors(error: unknown): NotReservableError[] {
+  return filterGraphQLErrorsByCode(error, "RESERVATION_SERIES_NOT_OPEN").flatMap((err) => mapNotReservableError(err));
 }
 
 function isPermissionError(code: string | null): boolean {
