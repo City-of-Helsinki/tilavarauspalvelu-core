@@ -3,14 +3,16 @@ import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
   ADMIN_ALLOCATION_ACCEPT_2_HOURS,
-  ADMIN_ALLOCATION_ALLOCATED,
   ADMIN_ALLOCATION_BEGINS,
   ADMIN_ALLOCATION_CLEAR_FILTERS,
   ADMIN_ALLOCATION_ENDS,
+  ADMIN_ALLOCATION_REMOVE,
   ADMIN_ALLOCATION_WEEKDAY,
   ADMIN_FILTERS_SHOW_MORE,
   ADMIN_TOAST_ALLOCATING_END,
   ADMIN_TOAST_ALLOCATING_START,
+  ADMIN_TOAST_ALLOCATION_REMOVED_END,
+  ADMIN_TOAST_ALLOCATION_REMOVED_START,
 } from "../../Resources/texts_FI";
 
 /** A seasonal application round's allocation view, where the admin gives the applications' sections their times. */
@@ -20,7 +22,10 @@ export class AdminAllocation extends PageObject {
     return this.page.getByRole("tab", { name: cutName(reservation_unit, 35), exact: true });
   }
 
-  /** The card under the form of a section that asks for the selected time. Only the cards have headings with its name. */
+  /**
+   * The card under the form of a section that asks for the selected time or has it. Only the cards have headings with
+   * the section's name.
+   */
   private cardHeading(section_name: string) {
     return this.page.getByRole("heading", { name: section_name, exact: true });
   }
@@ -61,6 +66,19 @@ export class AdminAllocation extends PageObject {
     ).toHaveText(section_names);
   }
 
+  /**
+   * Checks the list that has the section in the reservation unit whose tab is open, by the list's heading:
+   * "Käsittelyssä" while the section waits for a time, and "Vuoron saaneet" when it has got all its times
+   */
+  @step("admin_allocation.Admin Checks The List Of The Section")
+  async adminChecksTheListOfTheSection(section_name: string, list_heading: string) {
+    const list = this.page.getByRole("heading", { name: list_heading, exact: true }).locator("..").locator("..");
+    await expect(
+      list.getByText(section_name, { exact: true }),
+      `The list "${list_heading}" has ${section_name}`
+    ).toBeVisible();
+  }
+
   /** Shows the filters after the first four */
   @step("admin_allocation.Admin Shows More Filters")
   async adminShowsMoreFilters() {
@@ -91,7 +109,7 @@ export class AdminAllocation extends PageObject {
 
   /**
    * Selects a time with the form beside the calendar, e.g. Tiistai 10:00–12:00. The weekday starts the selection, so
-   * it is picked first. The cards of the sections that ask for the time show under the form.
+   * it is picked first. The cards of the sections that ask for the time or have it show under the form.
    */
   @step("admin_allocation.Admin Selects The Time")
   async adminSelectsTheTime(weekday: string, begins: string, ends: string) {
@@ -130,17 +148,32 @@ export class AdminAllocation extends PageObject {
   }
 
   /**
-   * Gives the selected 2-hour time, e.g. Tiistai 10:00–12:00, to the section whose card asks for it, and checks that
-   * the calendar shows the time as allocated
+   * After a change to the allocations, the app loads the sections again and then clears the selected time, which closes
+   * the cards. It clears a time that is selected during the load too.
    */
+  private async checkThatTheCardCloses(section_name: string) {
+    await expect(this.cardHeading(section_name), `The card of ${section_name} closes`).toBeHidden();
+  }
+
+  /** Gives the selected 2-hour time, e.g. Tiistai 10:00–12:00, to the section whose card asks for it */
   @step("admin_allocation.Admin Allocates The Time To The Section")
-  async adminAllocatesTheTimeToTheSection(section_name: string, weekday: string, begins: string, ends: string) {
+  async adminAllocatesTheTimeToTheSection(section_name: string) {
     await expect(this.cardHeading(section_name), `${section_name} asks for the time`).toBeVisible();
     await this.allocateButton.click();
     await this.pages.popups.checkAndCloseTheToast(
       `${ADMIN_TOAST_ALLOCATING_START} "${section_name}" ${ADMIN_TOAST_ALLOCATING_END}`
     );
-    // After an allocation the app clears the selected time, which closes the cards
-    await this.adminChecksTheTimeInTheCalendar(weekday, begins, ends, ADMIN_ALLOCATION_ALLOCATED);
+    await this.checkThatTheCardCloses(section_name);
+  }
+
+  /** Removes the selected time from the section that has it, with the button "Poista" of the section's card */
+  @step("admin_allocation.Admin Removes The Time Of The Section")
+  async adminRemovesTheTimeOfTheSection(section_name: string) {
+    await expect(this.cardHeading(section_name), `${section_name} has the time`).toBeVisible();
+    await this.page.getByRole("button", { name: ADMIN_ALLOCATION_REMOVE, exact: true }).click();
+    await this.pages.popups.checkAndCloseTheToast(
+      `${ADMIN_TOAST_ALLOCATION_REMOVED_START} "${section_name}" ${ADMIN_TOAST_ALLOCATION_REMOVED_END}`
+    );
+    await this.checkThatTheCardCloses(section_name);
   }
 }

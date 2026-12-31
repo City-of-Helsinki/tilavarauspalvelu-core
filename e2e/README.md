@@ -52,7 +52,7 @@ Add `--headed` to watch the browser, `--ui` for the UI mode or `--debug` for the
 | `Tests_user_desktop_FI`            | 13    | Customer site on desktop Chromium: login, single, paid and recurring bookings, emails                   |
 | `Tests_user_mobile_android_FI`     | 7     | Customer tests on a Pixel 5 (Chromium)                                                                  |
 | `Tests_user_mobile_iphone_FI`      | 7     | Customer tests on an iPhone 14 (WebKit)                                                                 |
-| `Tests_admin_desktop_FI`           | 10    | Admin UI: login, reservation types, permissions (with Django admin in Firefox), seasonal round handling |
+| `Tests_admin_desktop_FI`           | 12    | Admin UI: login, reservation types, permissions (with Django admin in Firefox), seasonal round handling |
 | `Tests_users_with_admin_desktop`   | 10    | Customer and admin together: handled bookings, changed seasonal reservations, new and changed units     |
 | `Tests_admin_notifications_serial` | 4     | Banner notifications, one test at a time                                                                |
 

@@ -2,8 +2,10 @@ import { expect, step, log } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import { NewReservationUnit } from "../../reservation-unit";
 import {
+  ADMIN_ALLOCATION_ALLOCATED,
   ADMIN_REASON_REJECTED,
   ADMIN_REFUND_CHOICE_ALWAYS_REQUESTED_UNIT,
+  ADMIN_ROUND_ALLOCATED_TIMES_TAB,
   ADMIN_ROUND_STATUS_IN_ALLOCATION,
   ADMIN_STATUS_PROCESSED,
   ADMIN_TOAST_ACCESS_CODE_CHANGED,
@@ -399,16 +401,25 @@ export class AppAdmin extends PageObject {
     await this.pages.adminApplicationRounds.adminOpensTheAllocationOfTheRound();
   }
 
+  /** Opens a round in allocation from the list of rounds, and the tab of its allocated times */
+  @step("app_admin.Admin Opens The Allocated Times Of The Application Round")
+  async adminOpensTheAllocatedTimesOfTheApplicationRound(round_name: string) {
+    await this.pages.adminNavigationMenu.adminNavigatesToApplicationRounds();
+    await this.pages.adminApplicationRounds.adminOpensTheApplicationRound(round_name, ADMIN_ROUND_STATUS_IN_ALLOCATION);
+    await this.pages.adminApplicationRounds.adminOpensTheTab(ADMIN_ROUND_ALLOCATED_TIMES_TAB);
+  }
+
   /**
    * Opens the round from the list of rounds, and in its allocation view gives the round's only section the time that
-   * the section asks for. The section's application is then handled.
+   * the section asks for. The section's application is then handled, and the calendar shows the time as allocated.
    */
   @step("app_admin.Admin Allocates The Section Of The Application Round")
   async adminAllocatesTheSectionOfTheApplicationRound(round: PaidRoundInAllocation) {
     const [weekday, begins, ends] = round.time;
     await this.adminOpensTheAllocationViewOfTheApplicationRound(round.name);
     await this.pages.adminAllocation.adminSelectsTheTime(weekday, begins, ends);
-    await this.pages.adminAllocation.adminAllocatesTheTimeToTheSection(round.section, weekday, begins, ends);
+    await this.pages.adminAllocation.adminAllocatesTheTimeToTheSection(round.section);
+    await this.pages.adminAllocation.adminChecksTheTimeInTheCalendar(weekday, begins, ends, ADMIN_ALLOCATION_ALLOCATED);
   }
 
   /**

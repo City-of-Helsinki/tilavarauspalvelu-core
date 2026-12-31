@@ -601,6 +601,40 @@ export const ADMIN_DATA_SETS: Record<string, AdminDataSet> = {
       password: "Laaksonen",
     },
   },
+  // TEST: "Admin rejects a section and a whole seasonal application, and returns them to handling"
+  // DESCRIPTION: Rejecting and returning on the page of an application whose round is in allocation
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-10": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5 to admin-test-data-set-9 and combined-test-data-set-6 to
+      // combined-test-data-set-9. No other test changes this test's application, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
+  // TEST: "Admin removes an allocated time of a seasonal application round and allocates it again"
+  // DESCRIPTION: Removing and making an allocation in the allocation view of a seasonal application round
+  // NOTE: The admin's only permission is a handler role in the unit "Harakka, piilokoju" (set in data setup phase)
+  "admin-test-data-set-11": {
+    admin: {
+      // Old email: qfaksi+johanna@gmail.com
+      // Django username: u-g4he4jzpobhzrfulqgxslzph2m
+      // NOTE: Also the admin of admin-test-data-set-5 to admin-test-data-set-10 and combined-test-data-set-6 to
+      // combined-test-data-set-9. No other test changes this test's section, so the tests can run at the same time.
+      email: ROBOT_EMAIL,
+      hetu: "140381-936J",
+      firstName: "Johanna",
+      lastName: "Laaksonen",
+      fullName: "Johanna Laaksonen",
+      password: "Laaksonen",
+    },
+  },
 };
 
 /** The data sets of the combined tests, by their `@combined-test-data-set-N` tag */

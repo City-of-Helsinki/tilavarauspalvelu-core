@@ -2,6 +2,7 @@ import { cutName } from "../../../lib/locators";
 import { expect, step } from "../../../lib/runtime";
 import { PageObject } from "../../page-object";
 import {
+  ADMIN_ALLOCATION_ALL_SHOWN,
   ADMIN_ROUND_ALLOCATE,
   ADMIN_ROUND_APPLICATION_COUNT,
   ADMIN_ROUND_CREATION_FAILED,
@@ -89,7 +90,12 @@ export class AdminApplicationRounds extends PageObject {
   async adminOpensTheAllocationOfTheRound() {
     // The link shows while the round is in allocation and has applications
     await this.page.getByRole("link", { name: ADMIN_ROUND_ALLOCATE, exact: true }).click();
-    await this.page.waitForURL((url) => /\/application-rounds\/\d+\/allocation$/.test(url.pathname));
+    // The view loses a tab click until it has opened its first unit: the unit is in the URL, and the count of the
+    // sections shows. The count alone is not enough, because the round's page has one with the same words.
+    await this.page.waitForURL(
+      (url) => /\/application-rounds\/\d+\/allocation$/.test(url.pathname) && url.searchParams.has("unit")
+    );
+    await expect(this.page.getByText(ADMIN_ALLOCATION_ALL_SHOWN), "The allocation view opens").toBeVisible();
   }
 
   @step("admin_application_rounds.Admin Opens The Tab")
@@ -122,10 +128,55 @@ export class AdminApplicationRounds extends PageObject {
     await this.checkTheList("nameFi", section_names, 30, ADMIN_ROUND_SECTION_COUNT);
   }
 
+  /** The section's row in the open tab, "Haetut vuorot" or "Jaetut vuorot" */
+  private sectionRow(section_name: string) {
+    return this.page.getByRole("row").filter({ hasText: section_name });
+  }
+
+  /** Checks the section's status in the tab "Haetut vuorot" */
+  @step("admin_application_rounds.Admin Checks The Status Of The Applied Section")
+  async adminChecksTheStatusOfTheAppliedSection(section_name: string, status: string) {
+    await expect(
+      this.sectionRow(section_name).getByTestId(/^status-\d+$/),
+      `The status of ${section_name} is ${status}`
+    ).toHaveText(status);
+  }
+
+  /**
+   * Opens the application of the section from its applicant's link in the tab "Haetut vuorot". The application opens in
+   * a new browser tab.
+   */
+  @step("admin_application_rounds.Admin Opens The Application Of The Applied Section")
+  async adminOpensTheApplicationOfTheAppliedSection(section_name: string) {
+    const [application_page] = await Promise.all([
+      this.page.waitForEvent("popup"),
+      this.sectionRow(section_name).getByRole("link").click(),
+    ]);
+    await this.session.switchTo(application_page);
+    await this.page.waitForURL((url) => /\/applications\/\d+$/.test(url.pathname));
+  }
+
   /** Checks the tab "Jaetut vuorot": only the allocated times of these sections */
   @step("admin_application_rounds.Admin Checks The Allocated Times")
   async adminChecksTheAllocatedTimes(section_names: ReadonlyArray<string>) {
     await this.checkTheList("application_event_name_fi", section_names, 23, ADMIN_ROUND_SECTION_COUNT);
+  }
+
+  /** Checks the time of the section in the tab "Jaetut vuorot", e.g. "Pe 10:00–12:00" */
+  @step("admin_application_rounds.Admin Checks The Allocated Time Of The Section")
+  async adminChecksTheAllocatedTimeOfTheSection(section_name: string, allocated_time: string) {
+    await expect(
+      this.sectionRow(section_name).getByTestId(/^allocated_time_of_week-\d+$/),
+      `The allocated time of ${section_name} is ${allocated_time}`
+    ).toHaveText(allocated_time);
+  }
+
+  /** Checks that the tab "Jaetut vuorot" has no time of the section. The count above the list shows after the load. */
+  @step("admin_application_rounds.Admin Checks That The Section Has No Allocated Time")
+  async adminChecksThatTheSectionHasNoAllocatedTime(section_name: string) {
+    const count = new RegExp(`^\\d+ ${ADMIN_ROUND_SECTION_COUNT}$`);
+    await expect(this.page.getByRole("tabpanel").getByText(count), "The allocated times have loaded").toBeVisible();
+    await expect(this.sectionRow(section_name), `${section_name} has no allocated time`).toBeHidden();
   }
 
   /**

@@ -4,6 +4,7 @@
  */
 import type { Session } from "../lib/session";
 import { AdminAllocation } from "./PO/Admin/admin_allocation";
+import { AdminApplication } from "./PO/Admin/admin_application";
 import { AdminApplicationRounds } from "./PO/Admin/admin_application_rounds";
 import { AdminFilters } from "./PO/Admin/admin_filters";
 import { AdminLandingpage } from "./PO/Admin/admin_landingpage";
@@ -63,6 +64,7 @@ export class Pages {
   ) {}
 
   readonly adminAllocation = new AdminAllocation(this);
+  readonly adminApplication = new AdminApplication(this);
   readonly adminApplicationRounds = new AdminApplicationRounds(this);
   readonly adminFilters = new AdminFilters(this);
   readonly adminLandingpage = new AdminLandingpage(this);
