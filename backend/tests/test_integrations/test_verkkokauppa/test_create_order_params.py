@@ -23,7 +23,7 @@ pytestmark = [
 ]
 
 
-@freezegun.freeze_time("2023-01-01 00:00:00")
+@freezegun.freeze_time("2023-01-01T00:00:00Z")
 def test_get_verkkokauppa_order_params__to_json() -> None:
     payment_product = PaymentProductFactory.create()
     reservation_unit = ReservationUnitFactory.create()
@@ -92,7 +92,7 @@ def test_get_verkkokauppa_order_params__to_json() -> None:
     assert json["items"][0]["meta"][2]["value"] == str(reservation.pk)
 
 
-@freezegun.freeze_time("2023-01-01 00:00:00")
+@freezegun.freeze_time("2023-01-01T00:00:00Z")
 def test_get_verkkokauppa_order_params__to_json__meta_label_language_support() -> None:
     reservation = ReservationFactory.create(
         user__preferred_language="en",

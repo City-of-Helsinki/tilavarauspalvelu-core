@@ -706,7 +706,7 @@ def test_allocated_time_slot__create__overlapping_with_another_allocation__ends_
     option = application.application_sections.get().reservation_unit_options.get()
 
     other_application = ApplicationFactory.create_application_ready_for_allocation(reservation_unit=reservation_unit)
-    other_option = other_application.application_sections.get().reservation_unit_options.first()
+    other_option = other_application.application_sections.get().reservation_unit_options.get()
     AllocatedTimeSlotFactory.create(
         reservation_unit_option=other_option,
         day_of_the_week=Weekday.MONDAY,

@@ -707,23 +707,31 @@ def test_migrate_pricings_to_pricing_groups__error_when_material_has_two_tax_lev
 
 
 def test_migrate_pricings_to_pricing_groups__error_when_existing_sales_item_has_other_tax_level() -> None:
-    accounting = PaymentAccountingFactory.create(product_invoicing_material="10000116", main_ledger_account="350080")
-    reservation_unit = ReservationUnitFactory.create(payment_accounting=accounting)
+    accounting = PaymentAccountingFactory.create(
+        name="Tili",
+        product_invoicing_material="10000116",
+        main_ledger_account="350080",
+    )
+    reservation_unit = ReservationUnitFactory.create(name="Sali", payment_accounting=accounting)
 
     apps = migrate_to(BEFORE_MIGRATION)
     general = create_tax_level(apps, name="Yleinen", percentage=Decimal("25.50"))
     reduced = create_tax_level(apps, name="Alennettu", percentage=Decimal("13.50"))
-    create_pricing(
+    pricing = create_pricing(
         apps, reservation_unit=reservation_unit, tax_level=general, begins=local_date(), payment_type="ONLINE"
     )
 
     SalesItem = apps.get_model("tilavarauspalvelu", "SalesItem")
     SalesItem.objects.create(name="Salivuokra", material="10000116", main_ledger_account="350080", tax_level=reduced)
 
-    with pytest.raises(
-        migration.PricingMigrationError,
-        match="Material 10000116 with main ledger account 350080 has more than one tax level",
-    ):
+    msg = (
+        "Cannot move the pricings to pricing groups:\n"
+        "- Material 10000116 with main ledger account 350080 has more than one tax level: "
+        f"{general.pk}, {reduced.pk}. Used by:\n"
+        f"    Reservation unit {reservation_unit.pk} 'Sali', pricing {pricing.pk}, "
+        f"payment accounting {accounting.pk} 'Tili'"
+    )
+    with pytest.raises(migration.PricingMigrationError, match=exact(msg)):
         migrate_to(AFTER_MIGRATION)
 
 

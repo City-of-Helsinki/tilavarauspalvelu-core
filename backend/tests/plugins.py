@@ -1,6 +1,7 @@
 import contextlib
 import datetime
 import hashlib
+import os
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -26,11 +27,11 @@ def setup_now_tt() -> None:
     class MockFreezeTime(_freeze_time):
         def start(self) -> Any:
             """Called when 'freeze_time' is started."""
-            from utils.db import NowTT
+            from utils.db import NowTT  # noqa: TID251
 
             # Calculate offset for time travel. Freezegun stores 'time_to_freeze' as naive UTC.
             time_to_freeze = self.time_to_freeze.replace(tzinfo=datetime.UTC)
-            delta = time_to_freeze - datetime.datetime.now(tz=datetime.UTC)
+            delta = time_to_freeze - datetime.datetime.now(tz=datetime.UTC)  # noqa: TID251
             offset = int(delta.total_seconds())
 
             # Set offset for to database, but ignore errors if test doesn't have database access.
@@ -44,7 +45,7 @@ def setup_now_tt() -> None:
 
         def stop(self) -> None:
             """Called when 'freeze_time' is stopped."""
-            from utils.db import NowTT
+            from utils.db import NowTT  # noqa: TID251
 
             # Remove the saved offset.
             del freezes[id(self)]
@@ -208,7 +209,8 @@ def recreate_stale_test_database(config: pytest.Config) -> None:
         number_of_workers = config.getoption("numprocesses")
         if isinstance(number_of_workers, int):
             for worker_number in range(number_of_workers):
-                saved_hash = config.cache.get(f"{SCHEMA_HASH_CACHE_KEY}/gw{worker_number}", None)
+                worker_cache_key = build_schema_hash_cache_key(f"gw{worker_number}")
+                saved_hash = config.cache.get(worker_cache_key, None)
                 if saved_hash != schema_hash:
                     config.stash[stale_worker_databases_key] = True
                     break
@@ -262,13 +264,22 @@ def get_schema_hash_cache_key(config: pytest.Config) -> str | None:
     """
     if hasattr(config, "workerinput"):
         worker_id = config.workerinput["workerid"]
-        return f"{SCHEMA_HASH_CACHE_KEY}/{worker_id}"
+        return build_schema_hash_cache_key(worker_id)
 
     number_of_workers = config.getoption("numprocesses", default=None)
     if number_of_workers:
         return None
 
-    return f"{SCHEMA_HASH_CACHE_KEY}/main"
+    return build_schema_hash_cache_key("main")
+
+
+def build_schema_hash_cache_key(process_name: str) -> str:
+    """The `TOX_PARALLEL_ENV` environment variable is part of the key, because it is part of the test database name."""
+    tox_environment = os.getenv("TOX_PARALLEL_ENV")
+    if tox_environment:
+        return f"{SCHEMA_HASH_CACHE_KEY}/{tox_environment}_{process_name}"
+
+    return f"{SCHEMA_HASH_CACHE_KEY}/{process_name}"
 
 
 def get_schema_hash() -> str:

@@ -6,7 +6,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING, Any
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data, get_mock_params
@@ -48,6 +47,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.models import Reservation
     from tilavarauspalvelu.typing import Lang
@@ -387,10 +387,12 @@ def test_seasonal_booking_access_code_changed__render__html() -> None:
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 @patch_method(PindoraService.get_access_code)
-def test_seasonal_booking_access_code_changed__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_access_code_changed__send_email(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     ext_uuid = uuid.uuid4()
 
     as_mock(PindoraService.get_access_code).return_value = PindoraSeasonalBookingResponse(
@@ -440,11 +442,12 @@ def test_seasonal_booking_access_code_changed__send_email(outbox: list[EmailMult
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 def test_seasonal_booking_access_code_changed__send_email__results_not_sent(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     user = UserFactory.create(email="user@email.com")
     application_round = ApplicationRoundFactory.create_in_status_handled()
     application = ApplicationFactory.create(
@@ -469,11 +472,12 @@ def test_seasonal_booking_access_code_changed__send_email__results_not_sent(
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 def test_seasonal_booking_access_code_changed__send_email__no_reservations(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     user = UserFactory.create(email="user@email.com")
     application_round = ApplicationRoundFactory.create_in_status_results_sent()
     application = ApplicationFactory.create(
@@ -497,10 +501,12 @@ def test_seasonal_booking_access_code_changed__send_email__no_reservations(
 
 
 @pytest.mark.django_db
-@override_settings(SEND_EMAILS=True)
 @freeze_time("2024-01-01 12:00:00+02:00")
 @patch_method(SentryLogger.log_message)
-def test_seasonal_booking_access_code_changed__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_seasonal_booking_access_code_changed__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     application_round = ApplicationRoundFactory.create_in_status_results_sent()
     application = ApplicationFactory.create(
         user__email="",

@@ -152,7 +152,7 @@ def test_pindora_client__get_seasonal_booking__fails_all_retries() -> None:
 
     patch = patch_method(PindoraClient.request, side_effect=requests.ConnectionError("timeout"))
 
-    with patch as magic_mock, pytest.raises(requests.ConnectionError):
+    with patch as magic_mock, pytest.raises(requests.ConnectionError, match=exact("timeout")):
         PindoraClient.get_seasonal_booking(application_section)
 
     assert magic_mock.call_count == 3
@@ -164,7 +164,8 @@ def test_pindora_client__get_seasonal_booking__retry_on_500() -> None:
 
     patch = patch_method(PindoraClient.request, return_value=ResponseMock(status_code=HTTP_500_INTERNAL_SERVER_ERROR))
 
-    with patch as magic_mock, pytest.raises(ExternalServiceRequestError):
+    msg = "GET request to PINDORA (http://example.com) failed with status 500."
+    with patch as magic_mock, pytest.raises(ExternalServiceRequestError, match=exact(msg)):
         PindoraClient.get_seasonal_booking(application_section)
 
     assert magic_mock.call_count == 3
@@ -727,7 +728,8 @@ def test_pindora_client__get_seasonal_booking__pindora_mock__not_found(settings:
         reservation_series__allocated_time_slot__reservation_unit_option__application_section=section,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Seasonal booking '{section.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.get_seasonal_booking(section)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -815,7 +817,8 @@ def test_pindora_client__create_seasonal_booking__pindora_mock__already_exists(s
 
     PindoraClient._cache_seasonal_booking_response(section_data, ext_uuid=section.ext_uuid)
 
-    with pytest.raises(PindoraConflictError):
+    msg = f"Seasonal booking '{section.ext_uuid}' already exists in Pindora."
+    with pytest.raises(PindoraConflictError, match=exact(msg)):
         PindoraClient.create_seasonal_booking(section)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -900,7 +903,8 @@ def test_pindora_client__reschedule_seasonal_booking__pindora_mock__not_found(se
         reservation_series__allocated_time_slot__reservation_unit_option__application_section=section,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Seasonal booking '{section.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.reschedule_seasonal_booking(section)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -979,7 +983,8 @@ def test_pindora_client__change_seasonal_booking_access_code__pindora_mock__not_
         reservation_series__allocated_time_slot__reservation_unit_option__application_section=section,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Seasonal booking '{section.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.change_seasonal_booking_access_code(section)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -1051,7 +1056,8 @@ def test_pindora_client__activate_seasonal_booking_access_code__pindora_mock__no
         reservation_series__allocated_time_slot__reservation_unit_option__application_section=section,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Seasonal booking '{section.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.activate_seasonal_booking_access_code(section)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -1123,7 +1129,8 @@ def test_pindora_client__deactivate_seasonal_booking_access_code__pindora_mock__
         reservation_series__allocated_time_slot__reservation_unit_option__application_section=section,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Seasonal booking '{section.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.deactivate_seasonal_booking_access_code(section)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -1194,7 +1201,8 @@ def test_pindora_client__delete_seasonal_booking__pindora_mock__not_found(settin
         reservation_series__allocated_time_slot__reservation_unit_option__application_section=section,
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Seasonal booking '{section.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.delete_seasonal_booking(section)
 
     assert as_mock(PindoraClient.request).call_count == 0

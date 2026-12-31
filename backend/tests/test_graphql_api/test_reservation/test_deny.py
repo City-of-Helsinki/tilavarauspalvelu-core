@@ -4,7 +4,6 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.enums import AccessType, OrderStatus, PaymentType, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.email.main import EmailService
@@ -23,6 +22,7 @@ from .helpers import DENY_MUTATION, get_deny_data
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -133,8 +133,10 @@ def test_reservation__deny__state_requires_handling_and_reservation_ended(graphq
     assert reservation.state == ReservationStateChoice.DENIED
 
 
-@override_settings(SEND_EMAILS=True)
-def test_reservation__deny__send_email(graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]) -> None:
+def test_reservation__deny__send_email(
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_deny()
 
     graphql.login_with_superuser()
@@ -152,7 +154,6 @@ def test_reservation__deny__send_email(graphql: GraphQLClient, outbox: list[Emai
     assert outbox[0].subject == "Unfortunately your booking cannot be confirmed"
 
 
-@override_settings(SEND_EMAILS=True)
 @pytest.mark.parametrize(
     "reservation_type",
     [
@@ -162,8 +163,12 @@ def test_reservation__deny__send_email(graphql: GraphQLClient, outbox: list[Emai
     ],
 )
 def test_reservation__deny__dont_send_email_for_reservation_type_x(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives], reservation_type: ReservationTypeChoice
+    settings: Settings,
+    graphql: GraphQLClient,
+    outbox: list[EmailMultiAlternatives],
+    reservation_type: ReservationTypeChoice,
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_deny(type=reservation_type)
 
     graphql.login_with_superuser()
@@ -178,10 +183,10 @@ def test_reservation__deny__dont_send_email_for_reservation_type_x(
     assert len(outbox) == 0
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__deny__send_email_if_reservation_started_but_not_ended(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     now = local_datetime()
     last_hour = now.replace(minute=0, second=0, microsecond=0)
     begin = last_hour - datetime.timedelta(hours=1)
@@ -202,10 +207,10 @@ def test_reservation__deny__send_email_if_reservation_started_but_not_ended(
     assert outbox[0].subject == "Unfortunately your booking cannot be confirmed"
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__deny__dont_send_notification_if_reservation_already_ended(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     now = local_datetime()
     last_hour = now.replace(minute=0, second=0, microsecond=0)
     end = last_hour - datetime.timedelta(hours=1)

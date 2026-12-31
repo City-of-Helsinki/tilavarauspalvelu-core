@@ -42,7 +42,7 @@ def test_suitable_time_range__fulfilled() -> None:
     assert SuitableTimeRange.objects.filter(L(fulfilled=False)).exists()
 
     # Section has allocations, but not for the same day of the week as the range -> time range is not fulfilled
-    option = time_range.application_section.reservation_unit_options.first()
+    option = time_range.application_section.reservation_unit_options.get()
     AllocatedTimeSlotFactory.create(day_of_the_week=Weekday.TUESDAY, reservation_unit_option=option)
     assert time_range.fulfilled is False
     assert SuitableTimeRange.objects.filter(L(fulfilled=False)).exists()
@@ -86,7 +86,7 @@ def test_suitable_time_range__fulfilled__only_by_allocation_overlapping_the_rang
         begin_time=datetime.time(range_begin),
         end_time=datetime.time(range_end),
     )
-    option = application_section.reservation_unit_options.first()
+    option = application_section.reservation_unit_options.get()
     AllocatedTimeSlotFactory.create(
         day_of_the_week=Weekday.MONDAY,
         begin_time=datetime.time(allocation_begin),
@@ -114,7 +114,7 @@ def test_suitable_time_range__fulfilled__morning_allocation_does_not_fulfill_eve
         begin_time=datetime.time(17),
         end_time=datetime.time(20),
     )
-    option = application_section.reservation_unit_options.first()
+    option = application_section.reservation_unit_options.get()
     AllocatedTimeSlotFactory.create(
         day_of_the_week=Weekday.MONDAY,
         begin_time=datetime.time(8),

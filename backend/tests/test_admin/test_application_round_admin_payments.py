@@ -6,7 +6,7 @@ import pytest
 from django.urls import reverse
 
 from tilavarauspalvelu.models import ApplicationRound
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import (
     ApplicationRoundFactory,
@@ -185,11 +185,11 @@ def test_application_round_admin__change_confirmation_deadline(api_client: APICl
     application_round = ApplicationRoundFactory.create(
         name="Kesä",
         reservation_units=[reservation_unit],
-        application_period_begins_at=datetime.datetime(2027, 1, 1, tzinfo=DEFAULT_TIMEZONE),
-        application_period_ends_at=datetime.datetime(2027, 2, 1, tzinfo=DEFAULT_TIMEZONE),
+        application_period_begins_at=local_datetime(2027, 1, 1),
+        application_period_ends_at=local_datetime(2027, 2, 1),
         reservation_period_begin_date=datetime.date(2027, 5, 1),
         reservation_period_end_date=datetime.date(2027, 8, 31),
-        confirmation_deadline=datetime.datetime(2027, 3, 1, 12, tzinfo=DEFAULT_TIMEZONE),
+        confirmation_deadline=local_datetime(2027, 3, 1, 12),
     )
 
     url = reverse("admin:tilavarauspalvelu_applicationround_change", args=[application_round.pk])

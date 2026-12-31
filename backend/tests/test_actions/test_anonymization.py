@@ -1,9 +1,9 @@
 import datetime
 import uuid
+from typing import TYPE_CHECKING
 
 import pytest
 from auditlog.models import LogEntry
-from django.test import override_settings
 from freezegun import freeze_time
 from social_django.models import UserSocialAuth
 
@@ -30,6 +30,9 @@ from tests.factories import (
     UserSocialAuthFactory,
 )
 from tests.factories.application import ApplicationBuilder
+
+if TYPE_CHECKING:
+    from pytest_django import Settings
 
 # Applied to all tests
 pytestmark = [
@@ -183,7 +186,7 @@ def test_anonymization__reservation() -> None:
     assert LogEntry.objects.get_for_object(reservation.reservation_series).count() == 0
 
 
-@freeze_time("2024-01-01")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_anonymization__can_anonymize__open_reservations() -> None:
     user = UserFactory.create(first_name="foo")
 
@@ -231,9 +234,9 @@ def test_anonymization__can_anonymize__open_payments() -> None:
     assert can_anonymize.has_open_payments is True
 
 
-@freeze_time("2024-01-01")
-@override_settings(ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS=10)
-def test_anonymization__anonymize_inactive_users() -> None:
+@freeze_time("2024-01-01T00:00:00Z")
+def test_anonymization__anonymize_inactive_users(settings: Settings) -> None:
+    settings.ANONYMIZE_USER_IF_LAST_LOGIN_IS_OLDER_THAN_DAYS = 10
     now = local_datetime()
 
     user_1 = UserFactory.create(first_name="foo", last_login=now - datetime.timedelta(days=11))

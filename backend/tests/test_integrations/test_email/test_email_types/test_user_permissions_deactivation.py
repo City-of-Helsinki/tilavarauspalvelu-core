@@ -5,7 +5,6 @@ from inspect import cleandoc
 from typing import TYPE_CHECKING
 
 import pytest
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.admin.email_template.utils import get_mock_data
@@ -30,6 +29,7 @@ from tests.test_integrations.test_email.helpers import (
 
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
+    from pytest_django import Settings
 
     from tilavarauspalvelu.typing import Lang
 
@@ -148,8 +148,10 @@ def test_user_permissions_deactivation__render__html() -> None:
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email(settings: Settings, outbox: list[EmailMultiAlternatives]) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     user = UserFactory.create_superuser(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -169,8 +171,12 @@ def test_user_permissions_deactivation__send_email(outbox: list[EmailMultiAltern
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__logged_in_recently(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__logged_in_recently(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_superuser(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -184,10 +190,13 @@ def test_user_permissions_deactivation__send_email__logged_in_recently(outbox: l
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
 def test_user_permissions_deactivation__send_email__permissions_going_to_expire(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_superuser(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -206,8 +215,12 @@ def test_user_permissions_deactivation__send_email__permissions_going_to_expire(
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__no_recipients(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__no_recipients(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_superuser(
         # User has no email, so we can't notify them (but we should still deactivate the permissions)
         email="",
@@ -222,8 +235,12 @@ def test_user_permissions_deactivation__send_email__no_recipients(outbox: list[E
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__general_admin(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__general_admin(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_with_general_role(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -240,10 +257,13 @@ def test_user_permissions_deactivation__send_email__general_admin(outbox: list[E
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
 def test_user_permissions_deactivation__send_email__general_admin__role_inactive(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_with_general_role(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -258,8 +278,12 @@ def test_user_permissions_deactivation__send_email__general_admin__role_inactive
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__unit_admin(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__unit_admin(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_with_unit_role(
         units=[UnitFactory.create()],
         email="user@email.com",
@@ -277,10 +301,13 @@ def test_user_permissions_deactivation__send_email__unit_admin(outbox: list[Emai
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
 def test_user_permissions_deactivation__send_email__unit_admin__role_inactive(
+    settings: Settings,
     outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_with_unit_role(
         units=[UnitFactory.create()],
         email="user@email.com",
@@ -296,8 +323,12 @@ def test_user_permissions_deactivation__send_email__unit_admin__role_inactive(
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__multiple_languages(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__multiple_languages(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_superuser(
         email="user1@email.com",
         preferred_language=Language.EN.value,
@@ -323,8 +354,12 @@ def test_user_permissions_deactivation__send_email__multiple_languages(outbox: l
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__no_permissions(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__no_permissions(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create(
         email="user@email.com",
         preferred_language=Language.EN.value,
@@ -338,8 +373,12 @@ def test_user_permissions_deactivation__send_email__no_permissions(outbox: list[
 
 @pytest.mark.django_db
 @freeze_time("2024-01-01 12:00:00+02:00")
-@override_settings(SEND_EMAILS=True, PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS=10, PERMISSION_NOTIFICATION_BEFORE_DAYS=5)
-def test_user_permissions_deactivation__send_email__email_already_sent(outbox: list[EmailMultiAlternatives]) -> None:
+def test_user_permissions_deactivation__send_email__email_already_sent(
+    settings: Settings, outbox: list[EmailMultiAlternatives]
+) -> None:
+    settings.SEND_EMAILS = True
+    settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS = 10
+    settings.PERMISSION_NOTIFICATION_BEFORE_DAYS = 5
     UserFactory.create_superuser(
         email="user@email.com",
         preferred_language=Language.EN.value,

@@ -4,7 +4,7 @@ import random
 import uuid
 from typing import TYPE_CHECKING
 
-from django.test import override_settings
+from django.test import override_settings  # noqa: TID251  # The command is not a test, so it has no settings fixture.
 
 from tilavarauspalvelu.enums import (
     ApplicationFormType,

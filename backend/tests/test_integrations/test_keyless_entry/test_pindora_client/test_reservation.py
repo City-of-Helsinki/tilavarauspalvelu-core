@@ -135,7 +135,7 @@ def test_pindora_client__get_reservation__retry__fails_all_retries() -> None:
 
     patch = patch_method(PindoraClient.request, side_effect=requests.ConnectionError("timeout"))
 
-    with patch as magic_mock, pytest.raises(requests.ConnectionError):
+    with patch as magic_mock, pytest.raises(requests.ConnectionError, match=exact("timeout")):
         PindoraClient.get_reservation(reservation)
 
     assert magic_mock.call_count == 3
@@ -147,7 +147,8 @@ def test_pindora_client__get_reservation__retry__retry_on_500() -> None:
 
     patch = patch_method(PindoraClient.request, return_value=ResponseMock(status_code=HTTP_500_INTERNAL_SERVER_ERROR))
 
-    with patch as magic_mock, pytest.raises(ExternalServiceRequestError):
+    msg = "GET request to PINDORA (http://example.com) failed with status 500."
+    with patch as magic_mock, pytest.raises(ExternalServiceRequestError, match=exact(msg)):
         PindoraClient.get_reservation(reservation)
 
     assert magic_mock.call_count == 3
@@ -563,8 +564,10 @@ def test_pindora_client__get_reservation__pindora_mock(settings: Settings) -> No
 def test_pindora_client__get_reservation__pindora_mock__not_found(settings: Settings) -> None:
     settings.PINDORA_MOCK_ENABLED = True
 
-    with pytest.raises(PindoraNotFoundError):
-        PindoraClient.get_reservation(uuid.uuid4())
+    ext_uuid = uuid.uuid4()
+    msg = f"Reservation '{ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
+        PindoraClient.get_reservation(ext_uuid)
 
     assert as_mock(PindoraClient.request).call_count == 0
 
@@ -631,7 +634,8 @@ def test_pindora_client__create_reservation__pindora_mock__already_exists(settin
 
     PindoraClient._cache_reservation_response(reservation_data, ext_uuid=reservation.ext_uuid)
 
-    with pytest.raises(PindoraConflictError):
+    msg = f"Reservation '{reservation.ext_uuid}' already exists in Pindora."
+    with pytest.raises(PindoraConflictError, match=exact(msg)):
         PindoraClient.create_reservation(reservation)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -739,7 +743,8 @@ def test_pindora_client__reschedule_reservation__pindora_mock__not_found(setting
         created_at=local_datetime(),
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation '{reservation.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.reschedule_reservation(reservation)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -802,7 +807,8 @@ def test_pindora_client__change_reservation_access_code__pindora_mock__not_found
         created_at=local_datetime(),
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation '{reservation.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.change_reservation_access_code(reservation)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -859,7 +865,8 @@ def test_pindora_client__activate_reservation_access_code__pindora_mock__not_fou
         created_at=local_datetime(),
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation '{reservation.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.activate_reservation_access_code(reservation)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -916,7 +923,8 @@ def test_pindora_client__deactivate_reservation_access_code__pindora_mock__not_f
         created_at=local_datetime(),
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation '{reservation.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.deactivate_reservation_access_code(reservation)
 
     assert as_mock(PindoraClient.request).call_count == 0
@@ -972,7 +980,8 @@ def test_pindora_client__delete_reservation__pindora_mock__not_found(settings: S
         created_at=local_datetime(),
     )
 
-    with pytest.raises(PindoraNotFoundError):
+    msg = f"Reservation '{reservation.ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
         PindoraClient.delete_reservation(reservation)
 
     assert as_mock(PindoraClient.request).call_count == 0

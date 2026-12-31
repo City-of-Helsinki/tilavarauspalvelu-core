@@ -14,7 +14,7 @@ pytestmark = [
 ]
 
 
-@freezegun.freeze_time("2025-01-01")
+@freezegun.freeze_time("2025-01-01T00:00:00Z")
 def test_reservation_unit__access_types__end_date() -> None:
     now = local_datetime()
 
@@ -37,7 +37,7 @@ def test_reservation_unit__access_types__end_date() -> None:
     ]
 
 
-@freezegun.freeze_time("2025-01-01")
+@freezegun.freeze_time("2025-01-01T00:00:00Z")
 def test_reservation_unit__access_types__end_date__not_annotated__other_reservation_units_ignored() -> None:
     now = local_datetime()
 
@@ -69,7 +69,7 @@ def test_reservation_unit__access_types__end_date__not_annotated__other_reservat
     assert last_access_type.end_date == datetime.date.max
 
 
-@freezegun.freeze_time("2025-01-01")
+@freezegun.freeze_time("2025-01-01T00:00:00Z")
 def test_reservation_unit__access_types__active() -> None:
     now = local_datetime()
 
@@ -100,7 +100,7 @@ def test_reservation_unit__access_types__active() -> None:
     ]
 
 
-@freezegun.freeze_time("2025-01-01")
+@freezegun.freeze_time("2025-01-01T00:00:00Z")
 @pytest.mark.parametrize(
     "access_type",
     [
@@ -126,7 +126,7 @@ def test_reservation_unit__access_type_at(access_type: AccessType) -> None:
     assert reservation_unit.current_access_type == access_type
 
 
-@freezegun.freeze_time("2025-01-01")
+@freezegun.freeze_time("2025-01-01T00:00:00Z")
 @pytest.mark.parametrize(
     "access_type",
     [

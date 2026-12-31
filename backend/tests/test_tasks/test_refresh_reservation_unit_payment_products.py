@@ -50,7 +50,7 @@ pytestmark = [
 ]
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Helpers ──
 
 
 def create_sales_item(*, vat_code: str = "48") -> SalesItem:
@@ -73,7 +73,7 @@ def mock_create_product(*, params: CreateProductParams) -> Product:
     )
 
 
-# ── Creating products ────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Creating products ──
 
 
 @patch_method(VerkkokauppaAPIClient.create_product, side_effect=mock_create_product)
@@ -324,7 +324,7 @@ def test_refresh_payment_products__existing_product_of_other_unit__is_not_used()
     assert PaymentProduct.objects.filter(reservation_unit=reservation_unit, sales_item=sales_item).exists() is True
 
 
-# ── Sending accounting ───────────────────────────────────────────────────────────────────────────────────────────────
+# ── Sending accounting ──
 
 
 @patch_method(VerkkokauppaAPIClient.create_product, side_effect=mock_create_product)
@@ -535,7 +535,7 @@ def test_refresh_payment_products__accounting_api_error__logs_error_for_each_pro
     assert as_mock(SentryLogger.log_exception).call_count == 2
 
 
-# ── Settings ─────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Settings ──
 
 
 @patch_method(VerkkokauppaAPIClient.create_product, side_effect=mock_create_product)
@@ -581,7 +581,7 @@ def test_refresh_payment_products__accounting_off__creates_product_and_sends_no_
     assert as_mock(VerkkokauppaAPIClient.create_or_update_accounting).call_count == 0
 
 
-# ── Task ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Task ──
 
 
 @patch_method(SentryLogger.log_message)
@@ -607,7 +607,7 @@ def test_refresh_payment_products__old_accounting_task__queues_refresh() -> None
     assert mock.call_args.args == (1,)
 
 
-# ── Command ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Command ──
 
 
 def test_refresh_payment_products__command__queues_refresh_for_reservation_units_with_merchant() -> None:

@@ -331,7 +331,7 @@ def test_application__send__section_suitable_time_range__combined_are_long_enoug
         application_sections__reservation_min_duration=datetime.timedelta(hours=2),
         application_sections__suitable_time_ranges=[],
     )
-    section = application.application_sections.first()
+    section = application.application_sections.get()
 
     SuitableTimeRangeFactory.create(
         application_section=section,
@@ -366,7 +366,7 @@ def test_application__send__section_suitable_time_range__combined_end_at_midnigh
         application_sections__reservation_max_duration=datetime.timedelta(hours=3),
         application_sections__suitable_time_ranges=[],
     )
-    section = application.application_sections.first()
+    section = application.application_sections.get()
 
     time_ranges = [(datetime.time(20, 0), datetime.time(22, 0)), (datetime.time(22, 0), datetime.time(0, 0))]
     if not created_in_order:
@@ -468,7 +468,7 @@ def test_application__send__section_suitable_time_range__two_ranges_on_same_day_
         application_sections__applied_reservations_per_week=2,
         application_sections__suitable_time_ranges=[],
     )
-    section = application.application_sections.first()
+    section = application.application_sections.get()
 
     SuitableTimeRangeFactory.create(
         application_section=section,
@@ -511,10 +511,8 @@ def _send_with_monday_range(
         application_sections__suitable_time_ranges__begin_time=begin_time,
         application_sections__suitable_time_ranges__end_time=end_time,
     )
-    section = application.application_sections.first()
-    assert section is not None
-    option = section.reservation_unit_options.first()
-    assert option is not None
+    section = application.application_sections.get()
+    option = section.reservation_unit_options.get()
     reservation_unit = option.reservation_unit
     _set_opening_hours(reservation_unit, Weekday.MONDAY, *opening_hours)
 
@@ -855,7 +853,7 @@ def test_application__send__company_applicant__identifier_missing(graphql: Graph
     assert response.field_error_messages() == ["Application organisation must have an identifier."]
 
 
-@freeze_time("2024-01-01")
+@freeze_time("2024-01-01T00:00:00Z")
 def test_application__send__user_is_not_adult(graphql: GraphQLClient) -> None:
     application = ApplicationFactory.create_application_ready_for_sending(
         user__date_of_birth=datetime.date(2020, 1, 1),

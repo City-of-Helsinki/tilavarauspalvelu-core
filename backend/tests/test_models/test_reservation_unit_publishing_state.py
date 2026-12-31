@@ -3,6 +3,7 @@ import datetime
 import pytest
 
 from tilavarauspalvelu.enums import ReservationUnitPublishingState
+from utils.date_utils import utc_datetime
 
 from tests.factories import ReservationUnitFactory
 
@@ -33,7 +34,7 @@ def test_reservation_unit_state_helper__get_state_with_draft() -> None:
 
 
 def test_reservation_unit_state_helper__get_state_with_scheduled_publishing_and_publish_begins() -> None:
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
     reservation_unit = ReservationUnitFactory.create(
         is_archived=False,
         is_draft=False,
@@ -43,7 +44,7 @@ def test_reservation_unit_state_helper__get_state_with_scheduled_publishing_and_
 
 
 def test_reservation_unit_state_helper__get_state_with_scheduled_publishing_when_ends_in_past_begins_future() -> None:
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
     reservation_unit = ReservationUnitFactory.create(
         is_archived=False,
         is_draft=False,
@@ -54,7 +55,7 @@ def test_reservation_unit_state_helper__get_state_with_scheduled_publishing_when
 
 
 def test_reservation_unit_state_helper__get_state_with_hidden() -> None:
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
     reservation_unit = ReservationUnitFactory.create(
         is_archived=False,
         is_draft=False,
@@ -65,7 +66,7 @@ def test_reservation_unit_state_helper__get_state_with_hidden() -> None:
 
 
 def test_reservation_unit_state_helper__get_state_with_scheduled_hiding() -> None:
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
     reservation_unit = ReservationUnitFactory.create(
         is_archived=False,
         is_draft=False,
@@ -76,7 +77,7 @@ def test_reservation_unit_state_helper__get_state_with_scheduled_hiding() -> Non
 
 
 def test_reservation_unit_state_helper__get_state_with_scheduled_period() -> None:
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
     reservation_unit = ReservationUnitFactory.create(
         is_archived=False,
         is_draft=False,
@@ -87,7 +88,7 @@ def test_reservation_unit_state_helper__get_state_with_scheduled_period() -> Non
 
 
 def test_reservation_unit_state_helper__state_is_hidden_when_publish_end_and_begins_in_the_past_and_the_same() -> None:
-    now = datetime.datetime.now(tz=datetime.UTC)
+    now = utc_datetime()
     reservation_unit = ReservationUnitFactory.create(
         is_archived=False,
         is_draft=False,

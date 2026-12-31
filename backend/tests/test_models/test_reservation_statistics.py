@@ -12,7 +12,7 @@ from tilavarauspalvelu.enums import (
     Weekday,
 )
 from tilavarauspalvelu.models import AgeGroup, ReservationStatistic
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import (
     ReservationFactory,
@@ -44,9 +44,9 @@ def test_statistics__create__reservation_creation_creates_statistics(
         reservation = ReservationFactory.create(
             age_group=AgeGroup.objects.create(minimum=18, maximum=30),
             applying_for_free_of_charge=True,
-            begins_at=datetime.datetime(2020, 1, 1, 12, 0, tzinfo=DEFAULT_TIMEZONE),
+            begins_at=local_datetime(2020, 1, 1, 12, 0),
             description="movies&popcorn",
-            ends_at=datetime.datetime(2020, 1, 1, 14, 0, tzinfo=DEFAULT_TIMEZONE),
+            ends_at=local_datetime(2020, 1, 1, 14, 0),
             free_of_charge_reason="This is some reason.",
             municipality=MunicipalityChoice.HELSINKI,
             name="movies",
@@ -70,8 +70,7 @@ def test_statistics__create__reservation_creation_creates_statistics(
 
     assert ReservationStatistic.objects.count() == 1
 
-    stat: ReservationStatistic | None = ReservationStatistic.objects.first()
-    assert stat is not None
+    stat = ReservationStatistic.objects.get()
     assert reservation.age_group is not None
     assert stat.age_group == reservation.age_group.id
     assert stat.age_group_name == str(reservation.age_group)
@@ -143,8 +142,8 @@ def test_statistics__create__duration_over_daylight_saving_time_change(
 
     with django_capture_on_commit_callbacks(execute=True):
         reservation = ReservationFactory.create(
-            begins_at=datetime.datetime(2026, 10, 25, 1, 0, tzinfo=DEFAULT_TIMEZONE),
-            ends_at=datetime.datetime(2026, 10, 25, 7, 0, tzinfo=DEFAULT_TIMEZONE),
+            begins_at=local_datetime(2026, 10, 25, 1, 0),
+            ends_at=local_datetime(2026, 10, 25, 7, 0),
         )
 
     stat = ReservationStatistic.objects.get(reservation=reservation)

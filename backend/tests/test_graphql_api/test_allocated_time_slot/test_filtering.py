@@ -98,7 +98,7 @@ def test_allocated_time_slot__filter__by_application_section_status(graphql: Gra
     # - A superuser is using the system
     section_1 = ApplicationSectionFactory.create_in_status_in_allocation(applied_reservations_per_week=2)
     section_2 = ApplicationSectionFactory.create_in_status_handled()
-    option = section_1.reservation_unit_options.first()
+    option = section_1.reservation_unit_options.get()
     allocation = AllocatedTimeSlotFactory.create(reservation_unit_option=option)
     graphql.login_with_superuser()
 
@@ -123,7 +123,7 @@ def test_allocated_time_slot__filter__by_application_section_status__multiple(gr
     # - A superuser is using the system
     section_1 = ApplicationSectionFactory.create_in_status_in_allocation(applied_reservations_per_week=2)
     section_2 = ApplicationSectionFactory.create_in_status_handled()
-    option_1 = section_1.reservation_unit_options.first()
+    option_1 = section_1.reservation_unit_options.get()
     option_2 = section_2.reservation_unit_options.get()
     allocation_1 = AllocatedTimeSlotFactory.create(reservation_unit_option=option_1)
     allocation_2 = option_2.allocated_time_slots.get()

@@ -19,7 +19,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.order.types import (
     WebShopOrderStatus,
 )
 
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 # Applied to all tests
 pytestmark = [
@@ -243,7 +243,7 @@ def test_verkkokauppa__order_types__order__from_json() -> None:
 def test_verkkokauppa__order_types__order__from_json__raises_exception_if_key_is_missing() -> None:
     response = create_order_response.copy()
     response.pop("orderId")
-    with pytest.raises(ParseOrderError):
+    with pytest.raises(ParseOrderError, match=exact("Could not parse order: 'orderId'")):
         Order.from_json(response)
 
     assert as_mock(SentryLogger.log_exception).call_count == 1
@@ -253,7 +253,7 @@ def test_verkkokauppa__order_types__order__from_json__raises_exception_if_key_is
 def test_verkkokauppa__order_types__order__from_json__raises_exception_if_value_is_invalid() -> None:
     response = create_order_response.copy()
     response["orderId"] = "invalid-order-id"
-    with pytest.raises(ParseOrderError):
+    with pytest.raises(ParseOrderError, match=exact("Could not parse order: badly formed hexadecimal UUID string")):
         Order.from_json(response)
 
     assert as_mock(SentryLogger.log_exception).call_count == 1

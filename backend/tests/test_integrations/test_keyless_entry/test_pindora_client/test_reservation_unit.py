@@ -89,7 +89,7 @@ def test_pindora_client__get_reservation_unit__fails_all_retries() -> None:
 
     patch = patch_method(PindoraClient.request, side_effect=requests.ConnectionError("timeout"))
 
-    with patch as magic_mock, pytest.raises(requests.ConnectionError):
+    with patch as magic_mock, pytest.raises(requests.ConnectionError, match=exact("timeout")):
         PindoraClient.get_reservation_unit(reservation_unit)
 
     assert magic_mock.call_count == 3
@@ -101,7 +101,8 @@ def test_pindora_client__get_reservation_unit__retry_on_500() -> None:
 
     patch = patch_method(PindoraClient.request, return_value=ResponseMock(status_code=HTTP_500_INTERNAL_SERVER_ERROR))
 
-    with patch as magic_mock, pytest.raises(ExternalServiceRequestError):
+    msg = "GET request to PINDORA (http://example.com) failed with status 500."
+    with patch as magic_mock, pytest.raises(ExternalServiceRequestError, match=exact(msg)):
         PindoraClient.get_reservation_unit(reservation_unit)
 
     assert magic_mock.call_count == 3
@@ -213,7 +214,9 @@ def test_pindora_client__get_reservation_unit__pindora_mock(settings: Settings) 
 def test_pindora_client__get_reservation_unit__pindora_mock__not_found(settings: Settings) -> None:
     settings.PINDORA_MOCK_ENABLED = True
 
-    with pytest.raises(PindoraNotFoundError):
-        PindoraClient.get_reservation_unit(uuid.uuid4())
+    ext_uuid = uuid.uuid4()
+    msg = f"Reservation unit '{ext_uuid}' not found from Pindora."
+    with pytest.raises(PindoraNotFoundError, match=exact(msg)):
+        PindoraClient.get_reservation_unit(ext_uuid)
 
     assert as_mock(PindoraClient.request).call_count == 0

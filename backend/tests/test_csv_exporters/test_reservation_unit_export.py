@@ -1,4 +1,3 @@
-import datetime
 import itertools
 from decimal import Decimal
 from typing import Any
@@ -18,7 +17,7 @@ from tilavarauspalvelu.enums import (
 )
 from tilavarauspalvelu.models import ReservationUnit, Space
 from tilavarauspalvelu.services.export import ReservationUnitExporter
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime_string, local_timedelta_string
+from utils.date_utils import local_datetime, local_datetime_string, local_timedelta_string
 
 from tests.factories import ReservationUnitFactory, SpaceFactory
 
@@ -35,8 +34,8 @@ def test_reservation_unit_export__multiple() -> None:
     # - There are two "complete"/"full" reservation units in the system
     reservation_units = ReservationUnitFactory.create_batch(
         2,
-        reservation_begins_at=datetime.datetime(2022, 1, 1, tzinfo=DEFAULT_TIMEZONE),
-        reservation_ends_at=datetime.datetime(2022, 2, 1, tzinfo=DEFAULT_TIMEZONE),
+        reservation_begins_at=local_datetime(2022, 1, 1),
+        reservation_ends_at=local_datetime(2022, 2, 1),
         spaces__name="Space",
         resources__name="Resource",
         intended_uses__name="Purpose",
@@ -106,8 +105,8 @@ def test_reservation_unit_export__multiple() -> None:
     assert row_2[next(index)] == Decimal(20)
     assert row_2[next(index)] == "25.50%"
     assert row_2[next(index)] == "Material price description"
-    assert row_2[next(index)] == local_datetime_string(datetime.datetime(2022, 1, 1, tzinfo=DEFAULT_TIMEZONE))
-    assert row_2[next(index)] == local_datetime_string(datetime.datetime(2022, 2, 1, tzinfo=DEFAULT_TIMEZONE))
+    assert row_2[next(index)] == local_datetime_string(local_datetime(2022, 1, 1))
+    assert row_2[next(index)] == local_datetime_string(local_datetime(2022, 2, 1))
     assert row_2[next(index)] == reservation_unit_1.reservation_form
     assert row_2[next(index)] == reservation_unit_1.require_reservation_handling
     assert row_2[next(index)] == AuthenticationType(reservation_unit_1.authentication).label
@@ -218,8 +217,8 @@ def test_reservation_unit_export__missing_relations(column_value_mapping: dict[s
     # given:
     # - There is one reservation unit with the given missing data in the system
     data = {
-        "reservation_begins_at": datetime.datetime(2022, 1, 1, tzinfo=DEFAULT_TIMEZONE),
-        "reservation_ends_at": datetime.datetime(2022, 2, 1, tzinfo=DEFAULT_TIMEZONE),
+        "reservation_begins_at": local_datetime(2022, 1, 1),
+        "reservation_ends_at": local_datetime(2022, 2, 1),
         "spaces__name": "Space",
         "resources__name": "Resource",
         "intended_uses__name": "Intended use",

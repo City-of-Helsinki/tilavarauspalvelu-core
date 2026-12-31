@@ -21,7 +21,7 @@ from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeS
 from tilavarauspalvelu.models import ReservableTimeSpan
 from utils.date_utils import DEFAULT_TIMEZONE, local_date
 
-from tests.helpers import ResponseMock, as_mock, patch_method
+from tests.helpers import ResponseMock, as_mock, exact, patch_method
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import ReservationUnit
@@ -208,7 +208,7 @@ def _get_normalised_time_spans() -> list[TimeSpanElement]:
 #############################################
 
 
-@freeze_time("2020-01-01")
+@freeze_time("2020-01-01T00:00:00Z")
 def test__ReservableTimeSpanClient__init__latest_fetched_date_is_none(reservation_unit: ReservationUnit) -> None:
     assert reservation_unit.origin_hauki_resource is not None
     reservation_unit.origin_hauki_resource.latest_fetched_date = None
@@ -221,7 +221,7 @@ def test__ReservableTimeSpanClient__init__latest_fetched_date_is_none(reservatio
     assert client.end_date == datetime.date(2021, 12, 31)
 
 
-@freeze_time("2020-01-01")
+@freeze_time("2020-01-01T00:00:00Z")
 def test__ReservableTimeSpanClient__init__latest_fetched_date_is_defined(reservation_unit: ReservationUnit) -> None:
     today = datetime.date(2020, 1, 1)
 
@@ -247,7 +247,8 @@ def test__ReservableTimeSpanClient__init__latest_fetched_date_is_defined__raise(
     reservation_unit.origin_hauki_resource.latest_fetched_date = latest_fetched_date
 
     client = ReservableTimeSpanClient(reservation_unit.origin_hauki_resource)
-    with pytest.raises(ReservableTimeSpanClientNothingToDoError):
+    msg = f"{reservation_unit.origin_hauki_resource.id} already has the latest reservable time spans fetched."
+    with pytest.raises(ReservableTimeSpanClientNothingToDoError, match=exact(msg)):
         client._init_date_range()
 
 

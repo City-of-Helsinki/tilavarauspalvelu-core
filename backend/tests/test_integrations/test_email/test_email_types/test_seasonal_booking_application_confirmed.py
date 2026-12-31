@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from tilavarauspalvelu.typing import Lang
 
 
-# CONTEXT ##############################################################################################################
+# ── Context ──
 
 
 LANGUAGE_CONTEXT = {
@@ -105,7 +105,7 @@ def test_seasonal_booking_application_confirmed__get_context__get_mock_data(lang
     assert context == expected
 
 
-# RENDER TEXT ##########################################################################################################
+# ── Render text ──
 
 
 @freeze_time("2024-01-01 12:00:00+02:00")
@@ -131,7 +131,7 @@ def test_seasonal_booking_application_confirmed__render__text() -> None:
     )
 
 
-# RENDER HTML ##########################################################################################################
+# ── Render HTML ──
 
 
 @freeze_time("2024-01-01 12:00:00+02:00")
@@ -158,7 +158,7 @@ def test_seasonal_booking_application_confirmed__render__html() -> None:
     )
 
 
-# SEND EMAILS ##########################################################################################################
+# ── Send emails ──
 
 
 @pytest.mark.django_db

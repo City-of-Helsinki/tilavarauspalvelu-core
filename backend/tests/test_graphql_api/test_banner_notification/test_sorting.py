@@ -180,7 +180,7 @@ def test_sort_banner_notifications_by_name(
         },
     )
 )
-@freeze_time("2023-02-01", tz_offset=0)
+@freeze_time("2023-02-01T00:00:00Z", tz_offset=0)
 def test_sort_banner_notifications_by_start_date(
     graphql: GraphQLClient, order_by: str, expected: list[dict[str, dict[str, str | None]]]
 ) -> None:
@@ -250,7 +250,7 @@ def test_sort_banner_notifications_by_start_date(
         },
     )
 )
-@freeze_time("2023-02-01", tz_offset=0)
+@freeze_time("2023-02-01T00:00:00Z", tz_offset=0)
 def test_sort_banner_notifications_by_end_date(
     graphql: GraphQLClient, order_by: str, expected: list[dict[str, dict[str, str | None]]]
 ) -> None:

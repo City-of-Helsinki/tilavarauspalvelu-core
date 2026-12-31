@@ -1222,7 +1222,7 @@ def test_reservation__create__prefilled_with_profile_data__ad_login(
     assert reservation.municipality is None
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_filled_by_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -1233,8 +1233,8 @@ def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_
     graphql.login_with_regular_user()
 
     input_data = {
-        "beginsAt": datetime.datetime(2021, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2021, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2021, 1, 1, hour=12).isoformat(),
+        "endsAt": local_datetime(2021, 1, 1, hour=13).isoformat(),
         "reservationUnit": reservation_unit.pk,
     }
 
@@ -1243,13 +1243,13 @@ def test_reservation__create__reservation_block_whole_day__non_reserved_time_is_
 
     reservation: Reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
 
-    assert reservation.begins_at == datetime.datetime(2021, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2021, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2021, 1, 1, hour=12)
+    assert reservation.ends_at == local_datetime(2021, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__start_and_end_at_midnight_has_no_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -1260,8 +1260,8 @@ def test_reservation__create__reservation_block_whole_day__start_and_end_at_midn
     graphql.login_with_regular_user()
 
     input_data = {
-        "beginsAt": datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2021, 1, 2, hour=0).isoformat(),
+        "endsAt": local_datetime(2021, 1, 3, hour=0).isoformat(),
         "reservationUnit": reservation_unit.pk,
     }
 
@@ -1270,13 +1270,13 @@ def test_reservation__create__reservation_block_whole_day__start_and_end_at_midn
 
     reservation: Reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
 
-    assert reservation.begins_at == datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2021, 1, 2, hour=0)
+    assert reservation.ends_at == local_datetime(2021, 1, 3, hour=0)
     assert reservation.buffer_time_before == datetime.timedelta(hours=0)
     assert reservation.buffer_time_after == datetime.timedelta(hours=0)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__create__reservation_block_whole_day__back_to_back_whole_days(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_reservable_now(
         reservation_block_whole_day=True,
@@ -1284,8 +1284,8 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
 
     ReservationFactory.create_for_reservation_unit(
         reservation_unit=reservation_unit,
-        begins_at=datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2021, 1, 4, hour=0, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2021, 1, 3, hour=0),
+        ends_at=local_datetime(2021, 1, 4, hour=0),
         state=ReservationStateChoice.CONFIRMED,
     )
     ReservationUnitHierarchy.refresh()
@@ -1293,8 +1293,8 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
     graphql.login_with_regular_user()
 
     input_data = {
-        "beginsAt": datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2021, 1, 2, hour=0).isoformat(),
+        "endsAt": local_datetime(2021, 1, 3, hour=0).isoformat(),
         "reservationUnit": reservation_unit.pk,
     }
 
@@ -1302,8 +1302,8 @@ def test_reservation__create__reservation_block_whole_day__back_to_back_whole_da
     assert response.has_errors is False, response.errors
 
     reservation: Reservation = Reservation.objects.get(pk=response.first_query_object["pk"])
-    assert reservation.begins_at == datetime.datetime(2021, 1, 2, hour=0, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2021, 1, 3, hour=0, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2021, 1, 2, hour=0)
+    assert reservation.ends_at == local_datetime(2021, 1, 3, hour=0)
     assert reservation.state == ReservationStateChoice.CREATED
 
 
@@ -1401,7 +1401,7 @@ def test_reservation__create__reservation_block_whole_day__back_to_back__on_dayl
     assert reservation.buffer_time_after == datetime.timedelta(hours=12)
 
 
-@freezegun.freeze_time("2021-01-01 12:00")
+@freezegun.freeze_time("2021-01-01T12:00:00Z")
 @pytest.mark.parametrize(
     ("new_reservation_begin_delta", "error_message"),
     [
@@ -1471,8 +1471,7 @@ def test_reservation__create__require_adult_reservee__is_adult(graphql: GraphQLC
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 @freeze_time(local_datetime(2024, 1, 1))
@@ -1504,8 +1503,7 @@ def test_reservation__create__require_adult_reservee__is_under_age__reservation_
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 @freeze_time(local_datetime(2024, 1, 1))
@@ -1523,8 +1521,7 @@ def test_reservation__create__require_adult_reservee__no_id_token(graphql: Graph
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 def test_reservation__create__require_adult_reservee__is_ad_user__internal(graphql: GraphQLClient) -> None:
@@ -1539,8 +1536,7 @@ def test_reservation__create__require_adult_reservee__is_ad_user__internal(graph
 
     assert response.has_errors is False, response.errors
 
-    reservation = Reservation.objects.filter(pk=response.first_query_object["pk"]).first()
-    assert reservation is not None
+    assert Reservation.objects.filter(pk=response.first_query_object["pk"]).exists()
 
 
 def test_reservation__create__require_adult_reservee__is_ad_user__not_internal(graphql: GraphQLClient) -> None:
@@ -1699,4 +1695,4 @@ def test_reservation__create__two_overlapping_reservation_created_at_the_same_ti
     assert response.field_error_messages() == ["Overlapping reservations were created at the same time."]
 
     # The other reservation is retained, but might be deleted during its own endpoint
-    assert Reservation.objects.first() == reservation
+    assert Reservation.objects.get() == reservation

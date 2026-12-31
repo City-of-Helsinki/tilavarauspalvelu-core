@@ -16,9 +16,10 @@ from tilavarauspalvelu.integrations.verkkokauppa.helpers import (
     get_verkkokauppa_order_params,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.order.types import Order, OrderCustomer, WebShopOrderStatus
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_datetime
 
 from tests.factories import PaymentProductFactory, ReservationFactory, ReservationUnitFactory
+from tests.helpers import exact
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.typing import Lang
@@ -54,9 +55,8 @@ urlpatterns = [
         ("en", "Sa 5.11.2022 10:00-12:00"),
     ],
 )
-@freeze_time("2022-11-05T10:00:00")
 def test_get_formatted_reservation_time(language: Lang, result: str) -> None:
-    begin = datetime.datetime.now().astimezone(tz=DEFAULT_TIMEZONE)
+    begin = local_datetime(2022, 11, 5, 10)
     end = begin + datetime.timedelta(hours=2)
     reservation = ReservationFactory.create(begins_at=begin, ends_at=end, user__preferred_language=language)
     date = get_formatted_reservation_time(reservation)
@@ -108,9 +108,8 @@ def test_get_meta_label() -> None:
 def test_get_meta_label__raises_exception_with_unsupported_key() -> None:
     reservation = ReservationFactory.create(user__preferred_language="fi")
 
-    with pytest.raises(UnsupportedMetaKeyError) as err:
+    with pytest.raises(UnsupportedMetaKeyError, match=exact("Invalid meta label key 'unsupported'")):
         get_meta_label("unsupported", reservation)
-    assert str(err.value) == "Invalid meta label key 'unsupported'"
 
 
 # ── Mock order ──

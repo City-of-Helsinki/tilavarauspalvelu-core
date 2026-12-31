@@ -5,7 +5,7 @@ import pytest
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import ReservationStartInterval, ReservationStateChoice
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import (
     ApplicationRoundFactory,
@@ -25,7 +25,7 @@ def _get_date(*, month: int = 1, day: int = 1) -> datetime.date:
 
 
 def _get_dt(*, month: int = 1, day: int = 1, hour: int, minute: int = 0) -> datetime.datetime:
-    return datetime.datetime(2022, month, day, hour, minute, 0, tzinfo=DEFAULT_TIMEZONE)
+    return local_datetime(2022, month, day, hour, minute, 0)
 
 
 @pytest.fixture
@@ -54,7 +54,7 @@ def reservation_unit() -> ReservationUnit:
 
 
 @pytest.mark.django_db
-@freeze_time("2022-01-01")
+@freeze_time("2022-01-01T00:00:00Z")
 def test__reservation_unit_reservation_scheduler__get_reservation_unit_possible_start_times(
     reservation_unit: ReservationUnit,
 ) -> None:
@@ -145,8 +145,8 @@ def test__reservation_unit_reservation_scheduler__get_reservation_unit_possible_
     # The clocks move from 03:00 to 04:00 on this night, so the span is 4 real hours long.
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2026, 3, 29, 1, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2026, 3, 29, 6, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2026, 3, 29, 1),
+        end_datetime=local_datetime(2026, 3, 29, 6),
     )
 
     possible_start_times = reservation_unit.actions.get_possible_start_times(on_date=datetime.date(2026, 3, 29))
@@ -164,8 +164,8 @@ def test__reservation_unit_reservation_scheduler__get_reservation_unit_possible_
     # The clocks move from 03:00 to 04:00 on this night, so 03:00 does not exist.
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2026, 3, 29, 1, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2026, 3, 29, 6, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2026, 3, 29, 1),
+        end_datetime=local_datetime(2026, 3, 29, 6),
     )
 
     possible_start_times = reservation_unit.actions.get_possible_start_times(on_date=datetime.date(2026, 3, 29))

@@ -14,7 +14,7 @@ from tilavarauspalvelu.models import (
     ReservationUnit,
     ReservationUnitHierarchy,
 )
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime
+from utils.date_utils import local_date, local_datetime
 
 from tests.factories import ReservationFactory, ReservationUnitFactory, ResourceFactory, SpaceFactory, UnitFactory
 
@@ -31,7 +31,7 @@ NEXT_YEAR = local_date().year + 1
 
 def _datetime(year: int = NEXT_YEAR, month: int = 5, day: int = 1, hour: int = 0, minute: int = 0) -> datetime.datetime:
     # Convert to UTC to match timezone returned by GQL endpoint
-    return datetime.datetime(year, month, day, hour, minute, tzinfo=DEFAULT_TIMEZONE).astimezone(datetime.UTC)
+    return local_datetime(year, month, day, hour, minute).astimezone(datetime.UTC)
 
 
 def _create_test_reservations_for_all_reservation_units() -> None:

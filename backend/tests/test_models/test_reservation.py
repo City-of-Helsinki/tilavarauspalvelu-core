@@ -421,7 +421,7 @@ def test_reservation__totals__filter() -> None:
 def test_reservation__create_payment_order_paid_online__on_site_payment_type() -> None:
     reservation = ReservationFactory.build()
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         reservation.actions.create_payment_order_paid_online(payment_type=PaymentType.ON_SITE)
 
     assert error.value.detail == [f"Payment type {PaymentType.ON_SITE!r} cannot be paid online"]
@@ -430,7 +430,7 @@ def test_reservation__create_payment_order_paid_online__on_site_payment_type() -
 def test_reservation__create_payment_order_pending_after_handling__on_site_payment_type() -> None:
     reservation = ReservationFactory.build()
 
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         reservation.actions.create_payment_order_pending_after_handling(
             payment_type=PaymentType.ON_SITE,
             handled_payment_due_by=local_datetime(),

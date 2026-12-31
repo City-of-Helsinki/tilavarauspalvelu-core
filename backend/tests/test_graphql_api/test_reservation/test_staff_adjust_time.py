@@ -3,14 +3,13 @@ from typing import TYPE_CHECKING, Any
 
 import freezegun
 import pytest
-from django.test import override_settings
 
 from tilavarauspalvelu.enums import AccessType, ReservationStartInterval, ReservationStateChoice, ReservationTypeChoice
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError
 from tilavarauspalvelu.models import Reservation, ReservationUnitHierarchy
 from tilavarauspalvelu.models.reservation.actions import ReservationActions
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime, next_hour
+from utils.date_utils import local_datetime, next_hour
 
 from tests.factories import (
     OriginHaukiResourceFactory,
@@ -27,6 +26,7 @@ from .helpers import ADJUST_STAFF_MUTATION, get_staff_adjust_data
 if TYPE_CHECKING:
     from django.core.mail import EmailMultiAlternatives
     from django.db.models import QuerySet
+    from pytest_django import Settings
 
     from tests.helpers import GraphQLClient
 
@@ -35,11 +35,14 @@ pytestmark = [
 ]
 
 
-@override_settings(SEND_EMAILS=True)
 @pytest.mark.parametrize("reservation_type", [ReservationTypeChoice.NORMAL, ReservationTypeChoice.SEASONAL])
 def test_reservation__staff_adjust_time__send_email_if_type_normal_or_seasonal(
-    graphql: GraphQLClient, reservation_type: ReservationTypeChoice, outbox: list[EmailMultiAlternatives]
+    settings: Settings,
+    graphql: GraphQLClient,
+    reservation_type: ReservationTypeChoice,
+    outbox: list[EmailMultiAlternatives],
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_time_adjustment(type=reservation_type)
 
     graphql.login_with_superuser()
@@ -55,10 +58,10 @@ def test_reservation__staff_adjust_time__send_email_if_type_normal_or_seasonal(
         assert outbox[0].subject == "The time of the space reservation included in your seasonal booking has changed"
 
 
-@override_settings(SEND_EMAILS=True)
 def test_reservation__staff_adjust_time__dont_send_email_to_staff_type_reservations(
-    graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
+    settings: Settings, graphql: GraphQLClient, outbox: list[EmailMultiAlternatives]
 ) -> None:
+    settings.SEND_EMAILS = True
     reservation = ReservationFactory.create_for_time_adjustment(type=ReservationTypeChoice.STAFF)
 
     graphql.login_with_superuser()
@@ -151,7 +154,7 @@ def test_reservation__staff_adjust_time__begin_date_in_the_past(graphql: GraphQL
     assert response.field_error_messages() == ["Reservation cannot begin this much in the past."]
 
 
-@freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=12, minute=15, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
 def test_reservation__staff_adjust_time__begin_date_in_the_past__today(graphql: GraphQLClient) -> None:
     #
     # Allow staff members to move the reservation to earlier time today.
@@ -176,7 +179,7 @@ def test_reservation__staff_adjust_time__begin_date_in_the_past__today(graphql: 
 
 
 def test_reservation__staff_adjust_time__reservation_in_the_past(graphql: GraphQLClient) -> None:
-    with freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=12, minute=15, tzinfo=DEFAULT_TIMEZONE)):
+    with freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15)):
         reservation = ReservationFactory.create_for_time_adjustment()
 
     begin = next_hour(plus_hours=1)
@@ -199,13 +202,13 @@ def test_reservation__staff_adjust_time__reservation_in_the_past__timezone_check
     # looked up in UTC during the check, then `.date()` would give you the wrong date (the day before).
     # This causes a false negative if the reservation is for the beginning of the current day.
     #
-    creation_time = datetime.datetime(2021, 1, 5, hour=0, minute=15, tzinfo=DEFAULT_TIMEZONE)
+    creation_time = local_datetime(2021, 1, 5, hour=0, minute=15)
     with freezegun.freeze_time(creation_time):
         begin = local_datetime()
         end = begin + datetime.timedelta(hours=1)
         reservation = ReservationFactory.create_for_time_adjustment(begins_at=begin, ends_at=end)
 
-    modify_time = datetime.datetime(2021, 1, 5, hour=10, minute=15, tzinfo=DEFAULT_TIMEZONE)
+    modify_time = local_datetime(2021, 1, 5, hour=10, minute=15)
     with freezegun.freeze_time(modify_time):
         new_begin = next_hour(plus_hours=10)
         new_end = new_begin + datetime.timedelta(hours=1)
@@ -221,7 +224,7 @@ def test_reservation__staff_adjust_time__reservation_in_the_past__timezone_check
     assert reservation.ends_at == new_end.astimezone(datetime.UTC)
 
 
-@freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=0, minute=15, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
 def test_reservation__staff_adjust_time__begin_date_in_the_past__move_to_yesterday_on_first_hour_of_day(
     graphql: GraphQLClient,
 ) -> None:
@@ -493,7 +496,7 @@ def test_reservation__staff_adjust_time__reservation_start_interval_over_30_trea
     assert reservation.ends_at == end.astimezone(datetime.UTC)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         origin_hauki_resource=OriginHaukiResourceFactory.create(id=999),
@@ -502,14 +505,14 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: Gr
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
     reservation = ReservationFactory.create_for_reservation_unit(
         name="foo",
         reservation_unit=reservation_unit,
-        begins_at=datetime.datetime(2023, 1, 1, 8, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2023, 1, 1, 9, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2023, 1, 1, 8),
+        ends_at=local_datetime(2023, 1, 1, 9),
         state=ReservationStateChoice.CONFIRMED.value,
     )
 
@@ -518,21 +521,21 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day(graphql: Gr
 
     input_data = {
         "pk": reservation.pk,
-        "beginsAt": datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2023, 1, 1, 12).isoformat(),
+        "endsAt": local_datetime(2023, 1, 1, 13).isoformat(),
     }
 
     response = graphql(ADJUST_STAFF_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
     reservation = Reservation.objects.get(name="foo")
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2023, 1, 1, 12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, 13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_adjust_time__reservation_block_whole_day__ignore_given_buffers(
     graphql: GraphQLClient,
 ) -> None:
@@ -543,14 +546,14 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day__ignore_giv
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
     reservation = ReservationFactory.create_for_reservation_unit(
         name="foo",
         reservation_unit=reservation_unit,
-        begins_at=datetime.datetime(2023, 1, 1, 8, tzinfo=DEFAULT_TIMEZONE),
-        ends_at=datetime.datetime(2023, 1, 1, 9, tzinfo=DEFAULT_TIMEZONE),
+        begins_at=local_datetime(2023, 1, 1, 8),
+        ends_at=local_datetime(2023, 1, 1, 9),
         state=ReservationStateChoice.CONFIRMED.value,
     )
 
@@ -559,8 +562,8 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day__ignore_giv
 
     input_data = {
         "pk": reservation.pk,
-        "beginsAt": datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        "endsAt": datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        "beginsAt": local_datetime(2023, 1, 1, 12).isoformat(),
+        "endsAt": local_datetime(2023, 1, 1, 13).isoformat(),
         "bufferTimeBefore": int(datetime.timedelta(hours=1).total_seconds()),
         "bufferTimeAfter": int(datetime.timedelta(hours=1).total_seconds()),
     }
@@ -569,8 +572,8 @@ def test_reservation__staff_adjust_time__reservation_block_whole_day__ignore_giv
     assert response.has_errors is False, response.errors
 
     reservation = Reservation.objects.get(name="foo")
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, 13, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2023, 1, 1, 12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, 13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
@@ -660,7 +663,7 @@ def test_reservation__staff_adjust_time__change_from_access_code(graphql: GraphQ
         type=ReservationTypeChoice.STAFF,
         access_type=AccessType.ACCESS_CODE,
         reservation_unit__access_types__access_type=AccessType.UNRESTRICTED,
-        access_code_generated_at=datetime.datetime(2025, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+        access_code_generated_at=local_datetime(2025, 1, 1),
         access_code_is_active=True,
     )
 
@@ -679,7 +682,7 @@ def test_reservation__staff_adjust_time__pindora_call_failed(graphql: GraphQLCli
         type=ReservationTypeChoice.STAFF,
         access_type=AccessType.ACCESS_CODE,
         reservation_unit__access_types__access_type=AccessType.ACCESS_CODE,
-        access_code_generated_at=datetime.datetime(2025, 1, 1, tzinfo=DEFAULT_TIMEZONE),
+        access_code_generated_at=local_datetime(2025, 1, 1),
         access_code_is_active=True,
     )
 

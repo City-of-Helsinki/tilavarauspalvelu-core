@@ -6,7 +6,6 @@ from unittest import mock
 import pytest
 from auditlog.models import LogEntry
 from auditlog.registry import auditlog
-from django.test import override_settings
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
@@ -455,7 +454,7 @@ def test_set_reservation_price_lines__nothing_changes_on_calculation_error() -> 
     )
     old_line = ReservationPriceLineFactory.create(reservation=reservation, amount=Decimal(30))
 
-    with pytest.raises(PriceCalculationError):
+    with pytest.raises(PriceCalculationError, match=exact("Reservation unit has no pricing group on 2026-02-01.")):
         set_reservation_price_lines(reservation=reservation, price_option=None)
 
     assert ReservationPriceLine.objects.filter(pk=old_line.pk).exists() is True
@@ -548,11 +547,12 @@ def test_set_price_line_taxes__reservation_without_lines() -> None:
 
 
 @freeze_time("2026-03-01T12:00:00+02:00")
-@override_settings(MOCK_VERKKOKAUPPA_API_ENABLED=True)
 @mock.patch("tilavarauspalvelu.models.reservation.actions.create_mock_verkkokauppa_order")
 def test_create_order_in_verkkokauppa__sets_price_line_taxes_on_the_order_date(
     create_mock_order: mock.MagicMock,
+    settings: Settings,
 ) -> None:
+    settings.MOCK_VERKKOKAUPPA_API_ENABLED = True
     tax_level = create_tax_level_with_rate_change()
     reservation = ReservationFactory.create()
     line = ReservationPriceLineFactory.create(reservation=reservation, tax_level=tax_level, tax_percentage=Decimal(24))

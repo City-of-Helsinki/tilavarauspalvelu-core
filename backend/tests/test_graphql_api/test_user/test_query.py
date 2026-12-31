@@ -1,4 +1,3 @@
-import datetime
 from typing import TYPE_CHECKING
 
 import freezegun
@@ -8,6 +7,7 @@ from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import UserRoleChoice
 from tilavarauspalvelu.models import PersonalInfoViewLog
+from utils.date_utils import utc_datetime
 
 from tests.factories import GeneralRoleFactory, ReservationFactory, UnitRoleFactory, UserFactory
 
@@ -116,11 +116,10 @@ def test_user__query__through_reservation__date_of_birth_read_is_logged(graphql:
     }
 
     assert PersonalInfoViewLog.objects.count() == 1
-    view_log = PersonalInfoViewLog.objects.first()
-    assert view_log is not None
+    view_log = PersonalInfoViewLog.objects.get()
 
     assert view_log.user == user
     assert view_log.viewer_user == admin
     assert view_log.viewer_username == admin.username
-    assert view_log.access_time == datetime.datetime.now(tz=datetime.UTC)
+    assert view_log.access_time == utc_datetime()
     assert view_log.field == "User.date_of_birth"

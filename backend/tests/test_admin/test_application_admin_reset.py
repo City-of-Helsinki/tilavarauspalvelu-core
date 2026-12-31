@@ -51,7 +51,7 @@ def test_application_admin__reset_applications__application_round_handled(api_cl
     api_client.force_login(admin)
 
     application = ApplicationFactory.create_in_status_handled()
-    option = application.application_sections.get().reservation_unit_options.first()
+    option = application.application_sections.get().reservation_unit_options.get()
     allocation = AllocatedTimeSlotFactory.create(reservation_unit_option=option)
     series = ReservationSeriesFactory.create(allocated_time_slot=allocation)
 

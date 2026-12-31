@@ -1,4 +1,3 @@
-import datetime
 from typing import TYPE_CHECKING
 
 import pytest
@@ -8,7 +7,7 @@ from tilavarauspalvelu.enums import AccessType, ReservationCancelReasonChoice, R
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraAPIError, PindoraNotFoundError
 from tilavarauspalvelu.integrations.keyless_entry.service import PindoraService
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime
+from utils.date_utils import local_date, local_datetime
 
 from tests.factories import ReservationDenyReasonFactory, ReservationUnitAccessTypeFactory
 from tests.helpers import as_mock, patch_method
@@ -16,8 +15,6 @@ from tests.helpers import as_mock, patch_method
 from .helpers import ADD_RESERVATION_TO_SERIES_MUTATION, create_reservation_series, get_minimal_add_data
 
 if TYPE_CHECKING:
-    from tilavarauspalvelu.models import Reservation
-
     from tests.helpers import GraphQLClient
 
 pytestmark = [
@@ -43,8 +40,8 @@ def test_reservation_series__add_reservation(graphql: GraphQLClient) -> None:
     reservation = series.reservations.order_by("pk").last()
 
     assert reservation is not None
-    assert reservation.begins_at == datetime.datetime(2024, 1, 2, 10, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2024, 1, 2, 12, tzinfo=DEFAULT_TIMEZONE)
+    assert reservation.begins_at == local_datetime(2024, 1, 2, 10)
+    assert reservation.ends_at == local_datetime(2024, 1, 2, 12)
 
 
 @freeze_time(local_datetime(2024, 1, 1))
@@ -82,8 +79,8 @@ def test_reservation_series__add_reservation__overlapping(graphql: GraphQLClient
 
     data = get_minimal_add_data(
         series,
-        beginsAt=datetime.datetime(2024, 1, 1, 10, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        endsAt=datetime.datetime(2024, 1, 1, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        beginsAt=local_datetime(2024, 1, 1, 10).isoformat(),
+        endsAt=local_datetime(2024, 1, 1, 12).isoformat(),
     )
 
     graphql.login_with_superuser()
@@ -103,8 +100,8 @@ def test_reservation_series__add_reservation__begin_after_end(graphql: GraphQLCl
 
     data = get_minimal_add_data(
         series,
-        beginsAt=datetime.datetime(2024, 1, 2, 12, tzinfo=DEFAULT_TIMEZONE).isoformat(),
-        endsAt=datetime.datetime(2024, 1, 2, 10, tzinfo=DEFAULT_TIMEZONE).isoformat(),
+        beginsAt=local_datetime(2024, 1, 2, 12).isoformat(),
+        endsAt=local_datetime(2024, 1, 2, 10).isoformat(),
     )
 
     graphql.login_with_superuser()
@@ -137,9 +134,7 @@ def test_reservation_series__add_reservation__access_code(graphql: GraphQLClient
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.ACCESS_CODE
 
@@ -172,9 +167,7 @@ def test_reservation_series__add_reservation__access_code__create_if_not_found(g
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.ACCESS_CODE
 
@@ -210,9 +203,7 @@ def test_reservation_series__add_reservation__access_code__failed_pindora_call(g
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.ACCESS_CODE
 
@@ -260,9 +251,7 @@ def test_reservation_series__add_reservation__new_one_is_not_access_code(graphql
     assert response.has_errors is False
 
     assert series.reservations.count() == 10
-    new_reservation: Reservation | None = series.reservations.exclude(pk__in=existing).first()
-
-    assert new_reservation is not None
+    new_reservation = series.reservations.exclude(pk__in=existing).get()
 
     assert new_reservation.access_type == AccessType.PHYSICAL_KEY
     assert new_reservation.access_code_is_active is False

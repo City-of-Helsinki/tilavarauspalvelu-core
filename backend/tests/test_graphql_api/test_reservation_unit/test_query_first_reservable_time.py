@@ -96,7 +96,7 @@ def frt_access_type(response: GQLResponse, *, node: int = 0) -> bool:
 
 def dt(*, year: int = NEXT_YEAR, month: int = 1, day: int = 1, hour: int = 0, minute: int = 0) -> str:
     """Get time in local timezone as ISO 8601 string"""
-    return datetime.datetime(year, month, day, hour, minute, tzinfo=DEFAULT_TIMEZONE).isoformat(timespec="seconds")
+    return local_datetime(year, month, day, hour, minute).isoformat(timespec="seconds")
 
 
 NOW = _datetime()
@@ -2789,7 +2789,7 @@ def test__reservation_unit__first_reservable_time__blocked_type_reservation_can_
     assert is_closed(response) is False
 
 
-@freezegun.freeze_time(datetime.datetime(NEXT_YEAR, 1, 1, hour=8, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(NEXT_YEAR, 1, 1, hour=8))
 def test__reservation_unit__first_reservable_time__duration_exactly_min_but_buffers_overlap(
     graphql: GraphQLClient, reservation_unit: ReservationUnit
 ) -> None:

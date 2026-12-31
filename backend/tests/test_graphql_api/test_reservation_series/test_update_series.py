@@ -127,8 +127,7 @@ def test_reservation_series__update_series__update_statistics(
     with django_capture_on_commit_callbacks(execute=True):
         reservation = ReservationFactory.create(num_persons=1, reservation_series=reservation_series)
 
-    stat: ReservationStatistic | None = ReservationStatistic.objects.filter(reservation=reservation).first()
-    assert stat is not None
+    stat = ReservationStatistic.objects.filter(reservation=reservation).get()
     assert stat.num_persons == 1
 
     data = {

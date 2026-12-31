@@ -5,7 +5,7 @@ from lookup_property import L
 
 from tilavarauspalvelu.enums import ApplicationStatusChoice
 from tilavarauspalvelu.models import Application
-from utils.date_utils import DEFAULT_TIMEZONE
+from utils.date_utils import local_datetime
 
 from tests.factories import (
     AllocatedTimeSlotFactory,
@@ -22,7 +22,7 @@ pytestmark = [
 
 
 def test_application__status() -> None:
-    now = datetime.datetime.now(tz=DEFAULT_TIMEZONE)
+    now = local_datetime()
     application_round = ApplicationRoundFactory.create(
         application_period_begins_at=now - datetime.timedelta(days=7),
         application_period_ends_at=now + datetime.timedelta(days=1),
@@ -96,7 +96,7 @@ def test_application__status() -> None:
 
 
 def test_application__all_sections_allocated() -> None:
-    now = datetime.datetime.now(tz=DEFAULT_TIMEZONE)
+    now = local_datetime()
     application_round = ApplicationRoundFactory.create(
         application_period_begins_at=now - datetime.timedelta(days=7),
         application_period_ends_at=now + datetime.timedelta(days=1),

@@ -8,7 +8,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import 
 from tilavarauspalvelu.tasks import refund_payment_order_for_webshop_task
 
 from tests.factories import PaymentOrderFactory, RefundFactory, ReservationFactory
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 # Applied to all tests
 pytestmark = [
@@ -52,7 +52,7 @@ def test_refund_payment_order_for_webshop__not_refunded_on_verkkokauppa_error() 
         status=OrderStatus.PAID,
     )
 
-    with pytest.raises(RefundPaymentError):
+    with pytest.raises(RefundPaymentError, match=exact("Error")):
         refund_payment_order_for_webshop_task(payment_order.pk)
 
     assert as_mock(VerkkokauppaAPIClient.refund_order).call_count == 1

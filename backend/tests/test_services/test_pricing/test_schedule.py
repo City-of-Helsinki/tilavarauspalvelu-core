@@ -91,7 +91,7 @@ def test_save_pricing_group_schedule__uses_saved_payment_type() -> None:
         pricing_group=shared_group,
         begins=local_date() + datetime.timedelta(days=30),
     )
-    with pytest.raises(ValidationError) as error:
+    with pytest.raises(ValidationError) as error:  # noqa: PT011
         save_pricing_group_schedule(
             reservation_unit=loaded_reservation_unit,
             scheduled_pricing_groups=[scheduled_pricing_group],

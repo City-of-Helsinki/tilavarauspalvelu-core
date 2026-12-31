@@ -21,7 +21,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import PriceComponent, Reservation, ReservationPriceLine, ReservationUnitHierarchy
 from tilavarauspalvelu.models.reservation.actions import ReservationActions
 from tilavarauspalvelu.typing import error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_date, local_datetime, next_hour
+from utils.date_utils import local_date, local_datetime, next_hour
 
 from tests.factories import (
     AgeGroupFactory,
@@ -49,7 +49,7 @@ pytestmark = [
 ]
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=Decimal(10),
@@ -59,8 +59,8 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
 
     user = UserFactory.create_with_unit_role(units=[reservation_unit.unit])
@@ -78,15 +78,14 @@ def test_reservation__staff_create__reservation_block_whole_day(graphql: GraphQL
     response = graphql(CREATE_STAFF_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
-    reservation: Reservation | None = Reservation.objects.filter(name="foo").first()
-    assert reservation is not None
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE)
+    reservation = Reservation.objects.filter(name="foo").get()
+    assert reservation.begins_at == local_datetime(2023, 1, 1, hour=12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
 
-@freezegun.freeze_time("2021-01-01")
+@freezegun.freeze_time("2021-01-01T00:00:00Z")
 def test_reservation__staff_create__reservation_block_whole_day__ignore_given_buffers(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create(
         own_price__amount=Decimal(10),
@@ -96,8 +95,8 @@ def test_reservation__staff_create__reservation_block_whole_day__ignore_given_bu
     )
     ReservableTimeSpanFactory.create(
         resource=reservation_unit.origin_hauki_resource,
-        start_datetime=datetime.datetime(2023, 1, 1, 6, tzinfo=DEFAULT_TIMEZONE),
-        end_datetime=datetime.datetime(2023, 1, 1, 22, tzinfo=DEFAULT_TIMEZONE),
+        start_datetime=local_datetime(2023, 1, 1, 6),
+        end_datetime=local_datetime(2023, 1, 1, 22),
     )
 
     user = UserFactory.create_with_unit_role(units=[reservation_unit.unit])
@@ -117,10 +116,9 @@ def test_reservation__staff_create__reservation_block_whole_day__ignore_given_bu
     response = graphql(CREATE_STAFF_MUTATION, input_data=input_data)
     assert response.has_errors is False, response.errors
 
-    reservation: Reservation | None = Reservation.objects.filter(name="foo").first()
-    assert reservation is not None
-    assert reservation.begins_at == datetime.datetime(2023, 1, 1, hour=12, tzinfo=DEFAULT_TIMEZONE)
-    assert reservation.ends_at == datetime.datetime(2023, 1, 1, hour=13, tzinfo=DEFAULT_TIMEZONE)
+    reservation = Reservation.objects.filter(name="foo").get()
+    assert reservation.begins_at == local_datetime(2023, 1, 1, hour=12)
+    assert reservation.ends_at == local_datetime(2023, 1, 1, hour=13)
     assert reservation.buffer_time_before == datetime.timedelta(hours=12)
     assert reservation.buffer_time_after == datetime.timedelta(hours=11)
 
@@ -211,16 +209,26 @@ def test_reservation__staff_create__regular_user_cannot_create(graphql: GraphQLC
     assert Reservation.objects.exists() is False
 
 
-@pytest.mark.parametrize("field", ["type", "beginsAt", "endsAt"])
-def test_reservation__staff_create__missing_fields(graphql: GraphQLClient, field: str) -> None:
+@pytest.mark.parametrize(
+    ("field", "required_type"),
+    [
+        ("type", "ReservationTypeChoice!"),
+        ("beginsAt", "DateTime!"),
+        ("endsAt", "DateTime!"),
+    ],
+)
+def test_reservation__staff_create__missing_fields(graphql: GraphQLClient, field: str, required_type: str) -> None:
     reservation_unit = ReservationUnitFactory.create(own_price__amount=Decimal(10))
 
     graphql.login_with_superuser()
-    data = get_staff_create_data(reservation_unit)
+    data = get_staff_create_data(reservation_unit, type=ReservationTypeChoice.STAFF.value)
     data.pop(field)
     response = graphql(CREATE_STAFF_MUTATION, input_data=data)
 
-    assert response.has_errors is True, response
+    assert response.error_message() == (
+        f"Variable '$input' got invalid value {data}; "
+        f"Field '{field}' of required type '{required_type}' was not provided."
+    )
 
 
 def test_reservation__staff_create__end_before_begin(graphql: GraphQLClient) -> None:
@@ -284,7 +292,7 @@ def test_reservation__staff_create__begin_date_in_the_past(graphql: GraphQLClien
     assert response.field_error_messages() == ["Reservation cannot begin this much in the past."]
 
 
-@freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=12, minute=15, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=12, minute=15))
 def test_reservation__staff_create__begin_date_in_the_past__today(graphql: GraphQLClient) -> None:
     #
     # Allow staff members to create reservations to an earlier time today.
@@ -308,7 +316,7 @@ def test_reservation__staff_create__begin_date_in_the_past__today(graphql: Graph
     assert reservation.ends_at == end
 
 
-@freezegun.freeze_time(datetime.datetime(2021, 1, 5, hour=0, minute=15, tzinfo=DEFAULT_TIMEZONE))
+@freezegun.freeze_time(local_datetime(2021, 1, 5, hour=0, minute=15))
 def test_reservation__staff_create__begin_date_in_the_past__move_to_yesterday_on_first_hour_of_day(
     graphql: GraphQLClient,
 ) -> None:
@@ -674,8 +682,7 @@ def test_reservation__staff_create__access_type__access_code__pindora_failure(gr
 
     assert as_mock(SentryLogger.log_exception).called is True
 
-    reservation: Reservation | None = Reservation.objects.first()
-    assert reservation is not None
+    reservation = Reservation.objects.get()
 
     assert reservation.access_type == AccessType.ACCESS_CODE
     assert reservation.access_code_is_active is False
@@ -709,4 +716,4 @@ def test_reservation__staff_create__two_overlapping_reservation_created_at_the_s
     assert response.field_error_messages() == ["Overlapping reservations were created at the same time."]
 
     # The other reservation is retained, but might be deleted during its own endpoint
-    assert Reservation.objects.first() == reservation
+    assert Reservation.objects.get() == reservation

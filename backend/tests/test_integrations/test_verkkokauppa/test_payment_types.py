@@ -14,7 +14,7 @@ from tilavarauspalvelu.integrations.verkkokauppa.payment.types import (
     WebShopPaymentStatus,
 )
 
-from tests.helpers import as_mock, patch_method
+from tests.helpers import as_mock, exact, patch_method
 
 get_payment_response: dict[str, Any] = {
     "paymentId": "08c2d282-eb98-3271-a3fc-81fe200f129b_at_20211115-122645",
@@ -62,7 +62,7 @@ def test_verkkokauppa__payment_types__payment__from_json() -> None:
 def test_verkkokauppa__payment_types__payment__from_json__raises_exception_if_key_is_missing() -> None:
     response = get_payment_response.copy()
     response.pop("paymentId")
-    with pytest.raises(ParsePaymentError):
+    with pytest.raises(ParsePaymentError, match=exact("Could not parse payment: 'paymentId'")):
         Payment.from_json(response)
 
     assert as_mock(SentryLogger.log_exception).call_count == 1
@@ -72,7 +72,7 @@ def test_verkkokauppa__payment_types__payment__from_json__raises_exception_if_ke
 def test_verkkokauppa__payment_types__payment__from_json__raises_exception_if_value_is_invalid() -> None:
     response = get_payment_response.copy()
     response["orderId"] = "invalid-id"
-    with pytest.raises(ParsePaymentError):
+    with pytest.raises(ParsePaymentError, match=exact("Could not parse payment: badly formed hexadecimal UUID string")):
         Payment.from_json(response)
 
     assert as_mock(SentryLogger.log_exception).call_count == 1
