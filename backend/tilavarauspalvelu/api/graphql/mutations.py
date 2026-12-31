@@ -46,7 +46,12 @@ from .types.equipment_category.mutations import (
     EquipmentCategoryUpdateMutation,
 )
 from .types.intended_use.mutations import IntendedUseCreateMutation, IntendedUseUpdateMutation
-from .types.pricing_group.mutations import PricingGroupComponentsUpdateMutation
+from .types.price_option.mutations import PriceOptionCreateMutation, PriceOptionUpdateMutation
+from .types.pricing_group.mutations import (
+    PricingGroupComponentsUpdateMutation,
+    PricingGroupCreateMutation,
+    PricingGroupUpdateMutation,
+)
 from .types.reservation.mutations import (
     ReservationAdjustTimeMutation,
     ReservationApproveMutation,
@@ -77,6 +82,7 @@ from .types.reservation_series.mutations import (
 from .types.reservation_unit.mutations import (
     ReservationUnitArchiveMutation,
     ReservationUnitCreateMutation,
+    ReservationUnitPricingScheduleUpdateMutation,
     ReservationUnitUpdateMutation,
 )
 from .types.reservation_unit_image.mutations import (
@@ -114,7 +120,11 @@ __all__ = [
     "EquipmentUpdateMutation",
     "IntendedUseCreateMutation",
     "IntendedUseUpdateMutation",
+    "PriceOptionCreateMutation",
+    "PriceOptionUpdateMutation",
     "PricingGroupComponentsUpdateMutation",
+    "PricingGroupCreateMutation",
+    "PricingGroupUpdateMutation",
     "RejectAllApplicationOptionsMutation",
     "RejectAllSectionOptionsMutation",
     "ReservationAdjustTimeMutation",
@@ -144,6 +154,7 @@ __all__ = [
     "ReservationUnitImageDeleteMutation",
     "ReservationUnitImageUpdateMutation",
     "ReservationUnitOptionUpdateMutation",
+    "ReservationUnitPricingScheduleUpdateMutation",
     "ReservationUnitUpdateMutation",
     "ReservationUpdateMutation",
     "ReservationWorkingMemoMutation",

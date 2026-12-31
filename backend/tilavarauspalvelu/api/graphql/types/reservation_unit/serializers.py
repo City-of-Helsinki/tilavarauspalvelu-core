@@ -8,7 +8,7 @@ from graphene.utils.str_converters import to_camel_case
 from graphene_django_extensions import NestingModelSerializer
 from graphene_django_extensions.fields import EnumFriendlyChoiceField
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.api.graphql.types.application_round_time_slot.serializers import (
     ApplicationRoundTimeSlotSerializer,
@@ -23,9 +23,18 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraClient
 from tilavarauspalvelu.integrations.keyless_entry.exceptions import PindoraNotFoundError
 from tilavarauspalvelu.integrations.opening_hours.hauki_resource_hash_updater import HaukiResourceHashUpdater
 from tilavarauspalvelu.integrations.sentry import SentryLogger
-from tilavarauspalvelu.models import ReservationUnit, ReservationUnitAccessType, Resource, SalesItem, Space, TaxLevel
+from tilavarauspalvelu.models import (
+    PricingGroup,
+    ReservationUnit,
+    ReservationUnitAccessType,
+    Resource,
+    SalesItem,
+    Space,
+    TaxLevel,
+)
 from tilavarauspalvelu.services.pricing.own_pricing import OwnPricing, save_own_pricings
 from tilavarauspalvelu.services.pricing.sales_items import validate_sales_items_for_payment_type
+from tilavarauspalvelu.services.pricing.schedule import ScheduledPricingGroup, save_pricing_group_schedule
 from tilavarauspalvelu.typing import error_codes
 from utils.date_utils import local_date, local_datetime
 from utils.external_service.errors import ExternalServiceError
@@ -38,7 +47,9 @@ if TYPE_CHECKING:
 __all__ = [
     "OwnPricingInputSerializer",
     "ReservationUnitArchiveSerializer",
+    "ReservationUnitPricingScheduleSerializer",
     "ReservationUnitSerializer",
+    "ScheduledPricingGroupInputSerializer",
 ]
 
 
@@ -280,15 +291,13 @@ class ReservationUnitSerializer(NestingModelSerializer[ReservationUnit]):
         self._validate_price_for_publish(data)
 
     def _validate_price_for_publish(self, data: dict[str, Any]) -> None:
-        # The given pricings are saved after validation, so they are checked here instead of the saved prices.
-        # The pricings must include the active one, and the coverage check of the save does not allow gaps.
+        # The given pricings are saved after validation, so an active one is checked here instead of the saved prices.
+        # The coverage check of the save does not allow gaps. Pricings that begin later need a saved price today.
         own_pricings: list[dict[str, Any]] | None = data.get("own_pricings")
         if own_pricings:
             today = local_date()
-            if not any(pricing["begins"] <= today for pricing in own_pricings):
-                msg = "Not draft reservation unit must have a price in effect today."
-                raise ValidationError(msg, code=error_codes.RESERVATION_UNIT_MISSING_PRICE)
-            return
+            if any(pricing["begins"] <= today for pricing in own_pricings):
+                return
 
         if self.instance is None:
             msg = "Not draft reservation unit must have a price in effect today."
@@ -555,4 +564,61 @@ class ReservationUnitArchiveSerializer(NestingModelSerializer[ReservationUnit]):
         # Remove all logs related to the reservation unit
         LogEntry.objects.get_for_object(instance).delete()
 
+        return instance
+
+
+class ScheduledPricingGroupInputSerializer(serializers.Serializer):
+    """
+    The pricing group that a reservation unit uses from the `begins` date onward.
+    `ReservationUnitPricingScheduleSerializer` loads the pricing groups of all rows in one query.
+    """
+
+    pricing_group = serializers.IntegerField()
+    begins = serializers.DateField()
+
+
+class ReservationUnitPricingScheduleSerializer(NestingModelSerializer[ReservationUnit]):
+    """
+    Replace the future pricing groups of a reservation unit.
+    The pricing group that the reservation unit uses today does not change.
+    """
+
+    instance: ReservationUnit
+
+    scheduled_pricing_groups = ScheduledPricingGroupInputSerializer(many=True, write_only=True)
+
+    class Meta:
+        model = ReservationUnit
+        fields = [
+            "pk",
+            "scheduled_pricing_groups",
+        ]
+
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        rows: list[dict[str, Any]] = data["scheduled_pricing_groups"]
+        pricing_group_pks = {row["pricing_group"] for row in rows}
+        pricing_groups = PricingGroup.objects.in_bulk(pricing_group_pks)
+
+        # Keyed by the index of the row, so that the error has the same field as the error of a related field.
+        row_errors: dict[str, dict[str, list[ErrorDetail]]] = {}
+        for index, row in enumerate(rows):
+            pk = row["pricing_group"]
+            if pk not in pricing_groups:
+                msg = f'Invalid pk "{pk}" - object does not exist.'
+                row_errors[str(index)] = {"pricing_group": [ErrorDetail(msg, code="does_not_exist")]}
+
+        if row_errors:
+            raise ValidationError({"scheduled_pricing_groups": row_errors})
+
+        data["scheduled_pricing_groups"] = [
+            {"pricing_group": pricing_groups[row["pricing_group"]], "begins": row["begins"]} for row in rows
+        ]
+        return data
+
+    def update(self, instance: ReservationUnit, validated_data: dict[str, Any]) -> ReservationUnit:
+        scheduled_pricing_groups = [
+            ScheduledPricingGroup(pricing_group=data["pricing_group"], begins=data["begins"])
+            for data in validated_data["scheduled_pricing_groups"]
+        ]
+        save_pricing_group_schedule(reservation_unit=instance, scheduled_pricing_groups=scheduled_pricing_groups)
         return instance

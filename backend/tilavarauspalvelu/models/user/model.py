@@ -94,6 +94,10 @@ class User(AbstractUser):
     _unit_permissions: dict[int, list[UserPermissionChoice]]
     _unit_group_permissions: dict[int, list[UserPermissionChoice]]
 
+    # Cache for `PermissionResolver.own_pricing_group_ids_where_can_manage`.
+    # This is not set until the method is called.
+    cached_own_pricing_group_ids_where_can_manage: set[int]
+
     class Meta:
         db_table = "user"
         base_manager_name = "objects"

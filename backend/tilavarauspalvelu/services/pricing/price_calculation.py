@@ -7,21 +7,24 @@ from typing import TYPE_CHECKING
 from tilavarauspalvelu.enums import PriceComponentKind, PriceUnit
 from tilavarauspalvelu.exceptions import PriceCalculationError
 from tilavarauspalvelu.models import PriceComponent, ReservationUnitPricingGroup, TaxLevelRate
-from utils.date_utils import DEFAULT_TIMEZONE, local_start_of_day
+from utils.date_utils import DEFAULT_TIMEZONE, local_date_of, local_start_of_day
 from utils.decimal_utils import round_decimal
 
 if TYPE_CHECKING:
     from collections.abc import Collection
 
     from tilavarauspalvelu.enums import PaymentType
-    from tilavarauspalvelu.models import PriceOption, ReservationUnit, TaxLevel
+    from tilavarauspalvelu.models import PriceOption, PricingGroup, ReservationUnit, TaxLevel
 
 __all__ = [
     "PriceCalculation",
     "PriceCalculationLine",
     "PricingData",
+    "TaxRates",
     "calculate_price_with_data",
+    "calculate_pricing_group_price",
     "load_pricing_data",
+    "load_tax_rates",
 ]
 
 
@@ -42,6 +45,27 @@ class PriceCalculation:
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class TaxRates:
+    """The rates of a set of tax levels, so that their tax percentages can be found without queries."""
+
+    rates: dict[int, list[TaxLevelRate]]
+    """The rates of each tax level, from the latest to the earliest."""
+
+    def tax_percentage(self, *, tax_level: TaxLevel, on_date: datetime.date) -> Decimal:
+        """
+        Return the percentage of the rate of the tax level that is in effect on the given date.
+
+        :raises PriceCalculationError: If the tax level has no rate on the date.
+        """
+        for rate in self.rates.get(tax_level.pk, []):
+            if rate.begins <= on_date:
+                return rate.percentage
+
+        msg = f"Tax level '{tax_level}' has no rate on {on_date.isoformat()}."
+        raise PriceCalculationError(msg)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class PricingData:
     """The pricing of a set of reservation units, so that their prices can be calculated without queries."""
 
@@ -51,8 +75,8 @@ class PricingData:
     components: dict[int, list[PriceComponent]]
     """The price components of each pricing group, ordered by their start date and primary key."""
 
-    tax_rates: dict[int, list[TaxLevelRate]]
-    """The rates of each tax level, from the latest to the earliest."""
+    tax_rates: TaxRates
+    """The rates of the tax levels of the components."""
 
     def pricing_group_row(self, *, reservation_unit_pk: int, on_date: datetime.date) -> ReservationUnitPricingGroup:
         """
@@ -65,19 +89,6 @@ class PricingData:
                 return row
 
         msg = f"Reservation unit has no pricing group on {on_date.isoformat()}."
-        raise PriceCalculationError(msg)
-
-    def tax_percentage(self, *, tax_level: TaxLevel, on_date: datetime.date) -> Decimal:
-        """
-        Return the percentage of the rate of the tax level that is in effect on the given date.
-
-        :raises PriceCalculationError: If the tax level has no rate on the date.
-        """
-        for rate in self.tax_rates.get(tax_level.pk, []):
-            if rate.begins <= on_date:
-                return rate.percentage
-
-        msg = f"Tax level '{tax_level}' has no rate on {on_date.isoformat()}."
         raise PriceCalculationError(msg)
 
 
@@ -105,12 +116,18 @@ def load_pricing_data(*, reservation_unit_pks: Collection[int]) -> PricingData:
         components.setdefault(component.pricing_group_id, []).append(component)
 
     tax_level_pks = {component.tax_level_id for component in component_list}
-    rate_list = list(TaxLevelRate.objects.filter(tax_level__in=tax_level_pks).order_by("-begins"))
-    tax_rates: dict[int, list[TaxLevelRate]] = {}
-    for rate in rate_list:
-        tax_rates.setdefault(rate.tax_level_id, []).append(rate)
+    tax_rates = load_tax_rates(tax_level_pks=tax_level_pks)
 
     return PricingData(pricing_group_rows=pricing_group_rows, components=components, tax_rates=tax_rates)
+
+
+def load_tax_rates(*, tax_level_pks: Collection[int]) -> TaxRates:
+    """Load the rates of the given tax levels, from the latest to the earliest, in one query."""
+    rate_list = list(TaxLevelRate.objects.filter(tax_level__in=tax_level_pks).order_by("-begins"))
+    rates: dict[int, list[TaxLevelRate]] = {}
+    for rate in rate_list:
+        rates.setdefault(rate.tax_level_id, []).append(rate)
+    return TaxRates(rates=rates)
 
 
 def calculate_price_with_data(
@@ -124,6 +141,43 @@ def calculate_price_with_data(
     """
     Calculate the price of a reservation from the pricing group that the reservation unit uses on its start date.
     The pricing comes from `pricing_data`, so this makes no queries.
+    See `calculate_pricing_group_price` for how the price is calculated.
+
+    :raises PriceCalculationError: If the reservation ends before it begins, the reservation unit has no
+                                   pricing group, the price option belongs to another unit group,
+                                   or there is no price on a date.
+    """
+    _validate_reservation_ends_after_it_begins(begin=begin, end=end)
+
+    begin_date = local_date_of(begin)
+    reservation_unit_pricing_group = pricing_data.pricing_group_row(
+        reservation_unit_pk=reservation_unit.pk,
+        on_date=begin_date,
+    )
+    pricing_group = reservation_unit_pricing_group.pricing_group
+    components = pricing_data.components.get(pricing_group.pk, [])
+
+    return calculate_pricing_group_price(
+        pricing_group=pricing_group,
+        components=components,
+        price_option=price_option,
+        payment_type=reservation_unit.payment_type,
+        begin=begin,
+        end=end,
+    )
+
+
+def calculate_pricing_group_price(
+    *,
+    pricing_group: PricingGroup,
+    components: list[PriceComponent],
+    price_option: PriceOption | None,
+    payment_type: PaymentType | None,
+    begin: datetime.datetime,
+    end: datetime.datetime,
+) -> PriceCalculation:
+    """
+    Calculate the price of a reservation from the given components of a pricing group. This makes no queries.
 
     The reservation is walked through from its begin. Each step is priced by the base component that is active
     on the date of the step's start:
@@ -141,23 +195,17 @@ def calculate_price_with_data(
     Durations are real time, so a night with a daylight saving change is one hour shorter or longer.
     Day and week units follow the local calendar, so a day with a daylight saving change is one day.
 
-    :raises PriceCalculationError: If the reservation unit has no pricing group, the price option belongs to
+    :param components: The components of the pricing group, ordered by their start date.
+    :param payment_type: The payment type of the price, if the price is not free.
+    :raises PriceCalculationError: If the reservation ends before it begins, the price option belongs to
                                    another unit group, or there is no price on a date.
     """
+    _validate_reservation_ends_after_it_begins(begin=begin, end=end)
+
     # Python counts the difference of two datetimes with the same timezone in wall time, so count in UTC.
     begin = begin.astimezone(datetime.UTC)
     end = end.astimezone(datetime.UTC)
-    if begin >= end:
-        msg = "Reservation must end after it begins."
-        raise PriceCalculationError(msg)
 
-    begin_date = begin.astimezone(DEFAULT_TIMEZONE).date()
-    reservation_unit_pricing_group = pricing_data.pricing_group_row(
-        reservation_unit_pk=reservation_unit.pk,
-        on_date=begin_date,
-    )
-
-    pricing_group = reservation_unit_pricing_group.pricing_group
     if price_option is not None and price_option.unit_group_id != pricing_group.unit_group_id:
         msg = "Price option does not belong to the unit group of the pricing group."
         raise PriceCalculationError(msg)
@@ -165,7 +213,7 @@ def calculate_price_with_data(
     price_option_pk = price_option.pk if price_option is not None else None
     components = [
         component
-        for component in pricing_data.components.get(pricing_group.pk, [])
+        for component in components
         if component.price_option_id is None or component.price_option_id == price_option_pk
     ]
 
@@ -194,12 +242,10 @@ def calculate_price_with_data(
     total = sum((line.amount for line in lines), start=Decimal(0))
     can_apply_for_discount = any(line.component.can_apply_for_discount for line in lines)
 
-    payment_type = reservation_unit.payment_type if total > 0 else None
-
     return PriceCalculation(
         lines=lines,
         total=total,
-        payment_type=payment_type,
+        payment_type=payment_type if total > 0 else None,
         can_apply_for_discount=can_apply_for_discount,
     )
 
@@ -207,10 +253,20 @@ def calculate_price_with_data(
 # Internals
 
 
+def _validate_reservation_ends_after_it_begins(*, begin: datetime.datetime, end: datetime.datetime) -> None:
+    # Python compares two datetimes with the same timezone in wall time, so compare in UTC.
+    begin_utc = begin.astimezone(datetime.UTC)
+    end_utc = end.astimezone(datetime.UTC)
+    if begin_utc >= end_utc:
+        msg = "Reservation must end after it begins."
+        raise PriceCalculationError(msg)
+
+
 @dataclasses.dataclass(frozen=True, slots=True)
 class _Quantities:
+    # Keyed by the identity of the component, because an unsaved component has no primary key.
     quantities: dict[int, Decimal]
-    components_by_pk: dict[int, PriceComponent]
+    components_by_key: dict[int, PriceComponent]
     first_date_without_component: datetime.date | None
 
 
@@ -225,7 +281,7 @@ def _count_quantities(
     The components must not overlap. A date with no active component is skipped.
     """
     quantities: dict[int, Decimal] = {}
-    components_by_pk: dict[int, PriceComponent] = {}
+    components_by_key: dict[int, PriceComponent] = {}
     first_date_without_component: datetime.date | None = None
 
     moment = begin
@@ -241,35 +297,36 @@ def _count_quantities(
             moment = next_midnight
             continue
 
-        components_by_pk[component.pk] = component
-        quantity = quantities.get(component.pk, Decimal(0))
+        key = id(component)
+        components_by_key[key] = component
+        quantity = quantities.get(key, Decimal(0))
         price_unit = PriceUnit(component.price_unit)
 
         if price_unit == PriceUnit.FIXED:
-            quantities[component.pk] = quantity + 1
+            quantities[key] = quantity + 1
             break
 
         if price_unit in {PriceUnit.PER_HALF_DAY, PriceUnit.PER_DAY, PriceUnit.PER_WEEK}:
-            quantities[component.pk] = quantity + 1
+            quantities[key] = quantity + 1
             moment = _start_of_next_unit(moment=moment, price_unit=price_unit)
             continue
 
         step_end = min(next_midnight, end)
         step_minutes = Decimal(int((step_end - moment).total_seconds()) // 60)
-        quantities[component.pk] = quantity + step_minutes / price_unit.in_minutes
+        quantities[key] = quantity + step_minutes / price_unit.in_minutes
         moment = step_end
 
     return _Quantities(
         quantities=quantities,
-        components_by_pk=components_by_pk,
+        components_by_key=components_by_key,
         first_date_without_component=first_date_without_component,
     )
 
 
 def _build_calculation_lines(quantities: _Quantities) -> list[PriceCalculationLine]:
     lines: list[PriceCalculationLine] = []
-    for pk, quantity in quantities.quantities.items():
-        component = quantities.components_by_pk[pk]
+    for key, quantity in quantities.quantities.items():
+        component = quantities.components_by_key[key]
         amount = round_decimal(component.amount * quantity, 2)
         line = PriceCalculationLine(
             component=component,

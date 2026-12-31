@@ -4,9 +4,16 @@ from typing import TYPE_CHECKING, Any
 import graphene
 from django.contrib.auth import logout
 from graphene import Field
-from graphene_django_extensions.errors import GQLCodeError, GQLNotFoundError
+from graphene_django.rest_framework.serializer_converter import convert_serializer_to_input_type
+from graphene_django_extensions.errors import (
+    GQLCodeError,
+    GQLNodePermissionDeniedError,
+    GQLNotFoundError,
+    GQLValidationError,
+)
 from query_optimizer import DjangoListField, optimize_single
 from query_optimizer.compiler import optimize
+from rest_framework.exceptions import ValidationError
 
 from tilavarauspalvelu.enums import ReservationCancelReasonChoice, UserPermissionChoice
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -16,6 +23,7 @@ from tilavarauspalvelu.models import (
     ApplicationRound,
     PaymentOrder,
     PriceOption,
+    PricingGroup,
     Reservation,
     ReservationUnit,
     User,
@@ -25,6 +33,7 @@ from tilavarauspalvelu.services.pricing.application_round_options import applica
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines
 from tilavarauspalvelu.translation import translated
 from tilavarauspalvelu.typing import error_codes
+from utils.date_utils import datetime_difference
 
 from .mutations import (
     AllocatedTimeSlotCreateMutation,
@@ -50,7 +59,11 @@ from .mutations import (
     EquipmentUpdateMutation,
     IntendedUseCreateMutation,
     IntendedUseUpdateMutation,
+    PriceOptionCreateMutation,
+    PriceOptionUpdateMutation,
     PricingGroupComponentsUpdateMutation,
+    PricingGroupCreateMutation,
+    PricingGroupUpdateMutation,
     RejectAllApplicationOptionsMutation,
     RejectAllSectionOptionsMutation,
     ReservationAdjustTimeMutation,
@@ -80,6 +93,7 @@ from .mutations import (
     ReservationUnitImageDeleteMutation,
     ReservationUnitImageUpdateMutation,
     ReservationUnitOptionUpdateMutation,
+    ReservationUnitPricingScheduleUpdateMutation,
     ReservationUnitUpdateMutation,
     ReservationUpdateMutation,
     ReservationWorkingMemoMutation,
@@ -113,6 +127,7 @@ from .queries import (
     PermissionCheckerType,
     PriceOptionNode,
     PricingGroupNode,
+    PricingGroupPricePreviewType,
     RejectedOccurrenceNode,
     ReservationCancelReasonType,
     ReservationDenyReasonNode,
@@ -136,12 +151,15 @@ from .queries import (
     UserNode,
 )
 from .types.payment_order.permissions import PaymentOrderPermission
+from .types.pricing_group.permissions import PricingGroupPermission
+from .types.pricing_group.serializers import PricingGroupPricePreviewSerializer
 from .types.reservation_cancel_reason.types import CancelReasonDict
 
 if TYPE_CHECKING:
     from django.db import models
 
     from tilavarauspalvelu.integrations.helsinki_profile.typing import UserProfileInfo
+    from tilavarauspalvelu.services.pricing.changes import PricePreview
     from tilavarauspalvelu.services.pricing.price_lines import PriceLines
     from tilavarauspalvelu.typing import AnyUser, GQLInfo
 
@@ -199,6 +217,19 @@ class Query(graphene.ObjectType):
     tax_levels = TaxLevelNode.Connection()
     sales_items = SalesItemNode.Connection()
     pricing_group = PricingGroupNode.Node()
+    pricing_groups = PricingGroupNode.Connection()
+    pricing_group_price_preview = Field(
+        PricingGroupPricePreviewType,
+        input_data=graphene.Argument(
+            convert_serializer_to_input_type(PricingGroupPricePreviewSerializer),
+            required=True,
+            name="input",
+        ),
+        description=(
+            "Calculate the price lines that a reservation with the given input would get from the pricing group "
+            "with a batch of unsaved changes. Also give the coverage errors of the changed pricing group."
+        ),
+    )
     price_option = PriceOptionNode.Node()
     intended_uses = IntendedUseNode.Connection()
     #
@@ -315,7 +346,8 @@ class Query(graphene.ObjectType):
         price_option: int | None = None,
     ) -> PriceLines:
         # The price calculation loops once for each day, and this query is public.
-        if ends_at - begins_at > datetime.timedelta(days=366):
+        interval = datetime_difference(start_datetime=begins_at, end_datetime=ends_at)
+        if interval > datetime.timedelta(days=366):
             msg = "Reservation price can be calculated for at most 366 days."
             raise GQLCodeError(msg, code=error_codes.RESERVATION_PRICE_INTERVAL_TOO_LONG)
 
@@ -344,6 +376,35 @@ class Query(graphene.ObjectType):
             )
         except PriceCalculationError as error:
             raise GQLCodeError(str(error), code=error_codes.PRICE_CALCULATION_FAILED) from error
+
+    def resolve_pricing_group_price_preview(
+        root: object,
+        info: GQLInfo,
+        *,
+        input_data: dict[str, Any],
+    ) -> PricePreview:
+        # Check the permission before the input, so that the errors do not tell which pricing groups exist.
+        pricing_group = PricingGroup.objects.filter(pk=input_data["pricing_group"]).first()
+        if pricing_group is None or not PricingGroupPermission.has_price_preview_permission(
+            pricing_group, info.context.user
+        ):
+            msg = "Pricing group not found, or no permission to view its price preview."
+            raise GQLNodePermissionDeniedError(msg)
+
+        serializer = PricingGroupPricePreviewSerializer(
+            instance=pricing_group,
+            data=input_data,
+            context={"request": info.context},
+        )
+        try:
+            serializer.is_valid(raise_exception=True)
+        except ValidationError as error:
+            raise GQLValidationError(error) from error
+
+        try:
+            return serializer.preview()
+        except ValidationError as error:
+            raise GQLValidationError(error) from error
 
     def resolve_check_permissions(root: object, info: GQLInfo, **kwargs: Any) -> dict[str, bool]:
         return PermissionCheckerType.run(
@@ -432,10 +493,15 @@ class Mutation(graphene.ObjectType):
     create_reservation_unit = ReservationUnitCreateMutation.Field()
     update_reservation_unit = ReservationUnitUpdateMutation.Field()
     archive_reservation_unit = ReservationUnitArchiveMutation.Field()
+    update_reservation_unit_pricing_schedule = ReservationUnitPricingScheduleUpdateMutation.Field()
     create_reservation_unit_image = ReservationUnitImageCreateMutation.Field()
     update_reservation_unit_image = ReservationUnitImageUpdateMutation.Field()
     delete_reservation_unit_image = ReservationUnitImageDeleteMutation.Field()
+    create_pricing_group = PricingGroupCreateMutation.Field()
+    update_pricing_group = PricingGroupUpdateMutation.Field()
     update_pricing_group_components = PricingGroupComponentsUpdateMutation.Field()
+    create_price_option = PriceOptionCreateMutation.Field()
+    update_price_option = PriceOptionUpdateMutation.Field()
     create_intended_use = IntendedUseCreateMutation.Field()
     update_intended_use = IntendedUseUpdateMutation.Field()
     #
