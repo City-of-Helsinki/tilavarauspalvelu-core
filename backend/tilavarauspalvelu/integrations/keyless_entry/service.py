@@ -31,8 +31,25 @@ if TYPE_CHECKING:
 
 
 __all__ = [
+    "PindoraAccessCodeCache",
     "PindoraService",
+    "access_code_cache_for",
 ]
+
+
+type PindoraAccessCodeCache = dict[
+    tuple[type[Reservation | ReservationSeries | ApplicationSection], int],
+    PindoraReservationInfoData | PindoraSeriesInfoData | PindoraSectionInfoData,
+]
+
+
+def access_code_cache_for(request: object) -> PindoraAccessCodeCache:
+    """Return the access code cache of the given request, so that it lives only as long as the request."""
+    cache: PindoraAccessCodeCache | None = getattr(request, "pindora_access_code_cache", None)
+    if cache is None:
+        cache = {}
+        setattr(request, "pindora_access_code_cache", cache)  # noqa: B010
+    return cache
 
 
 class PindoraService:
@@ -40,22 +57,50 @@ class PindoraService:
 
     @classmethod
     @overload
-    def get_access_code(cls, obj: Reservation) -> PindoraReservationInfoData: ...
+    def get_access_code(
+        cls, obj: Reservation, *, cache: PindoraAccessCodeCache | None = None
+    ) -> PindoraReservationInfoData: ...
 
     @classmethod
     @overload
-    def get_access_code(cls, obj: ReservationSeries) -> PindoraSeriesInfoData: ...
+    def get_access_code(
+        cls, obj: ReservationSeries, *, cache: PindoraAccessCodeCache | None = None
+    ) -> PindoraSeriesInfoData: ...
 
     @classmethod
     @overload
-    def get_access_code(cls, obj: ApplicationSection) -> PindoraSectionInfoData: ...
+    def get_access_code(
+        cls, obj: ApplicationSection, *, cache: PindoraAccessCodeCache | None = None
+    ) -> PindoraSectionInfoData: ...
 
     @classmethod
     def get_access_code(
         cls,
         obj: Reservation | ReservationSeries | ApplicationSection,
+        *,
+        cache: PindoraAccessCodeCache | None = None,
     ) -> PindoraReservationInfoData | PindoraSeriesInfoData | PindoraSectionInfoData:
-        """Get access code from Pindora through the correct Pindora API endpoint according to the object's type."""
+        """
+        Get access code from Pindora through the correct Pindora API endpoint according to the object's type.
+
+        If a cache is given, results are stored in it. Then the reservations and series of the same
+        application section don't fetch and parse the same section data again during one request.
+        """
+        if cache is None:
+            return cls._get_access_code(obj, cache=None)
+
+        key = (type(obj), obj.pk)
+        if key not in cache:
+            cache[key] = cls._get_access_code(obj, cache=cache)
+        return cache[key]
+
+    @classmethod
+    def _get_access_code(
+        cls,
+        obj: Reservation | ReservationSeries | ApplicationSection,
+        *,
+        cache: PindoraAccessCodeCache | None,
+    ) -> PindoraReservationInfoData | PindoraSeriesInfoData | PindoraSectionInfoData:
         match obj:
             case ApplicationSection():
                 section_response = PindoraClient.get_seasonal_booking(obj)
@@ -102,7 +147,7 @@ class PindoraService:
                     )
 
                 section = obj.allocated_time_slot.reservation_unit_option.application_section
-                section_data = cls.get_access_code(section)
+                section_data = cls.get_access_code(section, cache=cache)
 
                 series_validity = [
                     acv for acv in section_data.access_code_validity if acv.reservation_series_id == obj.id
@@ -136,7 +181,7 @@ class PindoraService:
                     )
 
                 series = obj.reservation_series
-                series_data = cls.get_access_code(series)
+                series_data = cls.get_access_code(series, cache=cache)
 
                 next_valid = (acv for acv in series_data.access_code_validity if acv.reservation_id == obj.id)
                 reservation_validity = next(next_valid, None)

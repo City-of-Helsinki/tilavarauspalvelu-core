@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING
 import graphene
 from graphene_django_extensions import DjangoNode
 from lookup_property import L
-from query_optimizer import AnnotatedField, ManuallyOptimizedField, MultiField
+from query_optimizer import AnnotatedField, ManuallyOptimizedField
 from query_optimizer.optimizer import QueryOptimizer
 
 from tilavarauspalvelu.api.graphql.types.price_option.types import PriceOptionNode
 from tilavarauspalvelu.enums import AccessType, AccessTypeWithMultivalued, Weekday
-from tilavarauspalvelu.integrations.keyless_entry import PindoraService
+from tilavarauspalvelu.integrations.keyless_entry import PindoraService, access_code_cache_for
 from tilavarauspalvelu.models import (
     AllocatedTimeSlot,
     ApplicationSection,
@@ -89,9 +89,8 @@ class ReservationSeriesNode(DjangoNode[ReservationSeries, AnyUser]):
         description="Price option of the application section that the series was made for.",
     )
 
-    pindora_info = MultiField(
+    pindora_info = ManuallyOptimizedField(
         PindoraSeriesInfoType,
-        fields=["ext_uuid", "end_date"],
         description=(
             "Info fetched from Pindora API. Cached per reservation for 30s. "
             "Please don't use this when filtering multiple series, queries to Pindora are not optimized."
@@ -202,6 +201,13 @@ class ReservationSeriesNode(DjangoNode[ReservationSeries, AnyUser]):
             return None
         return root.allocated_time_slot.reservation_unit_option.application_section.price_option
 
+    @staticmethod
+    def optimize_pindora_info(queryset: models.QuerySet, optimizer: QueryOptimizer) -> models.QuerySet:
+        optimizer.only_fields.extend(["ext_uuid", "end_date"])
+        # Annotate so that the resolver doesn't make a query for each series.
+        optimizer.annotations["should_have_active_access_code"] = L("should_have_active_access_code")
+        return queryset
+
     def resolve_pindora_info(root: ReservationSeries, info: GQLInfo) -> PindoraSeriesInfoData | None:
         # Not using access codes
         if not root.should_have_active_access_code:
@@ -224,7 +230,7 @@ class ReservationSeriesNode(DjangoNode[ReservationSeries, AnyUser]):
                 return None
 
         try:
-            response = PindoraService.get_access_code(obj=root)
+            response = PindoraService.get_access_code(obj=root, cache=access_code_cache_for(info.context))
         except Exception:  # noqa: BLE001
             return None
 

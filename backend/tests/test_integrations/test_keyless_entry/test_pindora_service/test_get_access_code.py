@@ -1,4 +1,5 @@
 import datetime
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -20,6 +21,9 @@ from tests.test_integrations.test_keyless_entry.helpers import (
     default_reservation_series_response,
     default_seasonal_booking_response,
 )
+
+if TYPE_CHECKING:
+    from tilavarauspalvelu.integrations.keyless_entry.service import PindoraAccessCodeCache
 
 pytestmark = [
     pytest.mark.django_db,
@@ -431,6 +435,64 @@ def test_get_access_code__seasonal_booking() -> None:
             )
         ],
     )
+
+
+def test_get_access_code__seasonal_booking__cache() -> None:
+    section = ApplicationSectionFactory.create()
+    series = ReservationSeriesFactory.create(
+        allocated_time_slot__reservation_unit_option__application_section=section,
+    )
+    reservation_1 = ReservationFactory.create(
+        reservation_series=series,
+        begins_at=local_datetime(2024, 1, 1, 12),
+        ends_at=local_datetime(2024, 1, 1, 13),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+    reservation_2 = ReservationFactory.create(
+        reservation_series=series,
+        begins_at=local_datetime(2024, 1, 8, 12),
+        ends_at=local_datetime(2024, 1, 8, 13),
+        access_type=AccessType.ACCESS_CODE,
+        state=ReservationStateChoice.CONFIRMED,
+        type=ReservationTypeChoice.NORMAL,
+    )
+
+    data = default_seasonal_booking_response(
+        reservation_unit_code_validity=[
+            {
+                "reservation_unit_id": str(series.reservation_unit.ext_uuid),
+                "begin": reservation.begins_at.isoformat(),
+                "end": reservation.ends_at.isoformat(),
+                "access_code_valid_minutes_before": 10,
+                "access_code_valid_minutes_after": 5,
+            }
+            for reservation in (reservation_1, reservation_2)
+        ],
+    )
+
+    cache: PindoraAccessCodeCache = {}
+
+    with (
+        patch_method(PindoraClient.request, return_value=ResponseMock(json_data=data)),
+        patch_method(
+            PindoraClient.get_seasonal_booking,
+            side_effect=PindoraClient.get_seasonal_booking,
+        ) as get_seasonal_booking,
+    ):
+        section_response = PindoraService.get_access_code(obj=section, cache=cache)
+        series_response = PindoraService.get_access_code(obj=series, cache=cache)
+        response_1 = PindoraService.get_access_code(obj=reservation_1, cache=cache)
+        response_2 = PindoraService.get_access_code(obj=reservation_2, cache=cache)
+
+    # The section data is fetched and parsed only once for the section, its series and their reservations.
+    assert get_seasonal_booking.call_count == 1
+
+    assert len(section_response.access_code_validity) == 2
+    assert series_response.access_code_validity == section_response.access_code_validity
+    assert response_1.access_code_begins_at == reservation_1.begins_at - datetime.timedelta(minutes=10)
+    assert response_2.access_code_begins_at == reservation_2.begins_at - datetime.timedelta(minutes=10)
 
 
 def test_get_access_code__invalid_target() -> None:

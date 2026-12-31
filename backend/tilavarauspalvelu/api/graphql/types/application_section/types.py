@@ -9,7 +9,7 @@ from query_optimizer import AnnotatedField, ManuallyOptimizedField, MultiField
 from query_optimizer.optimizer import QueryOptimizer
 
 from tilavarauspalvelu.enums import ApplicationSectionStatusChoice, UserRoleChoice
-from tilavarauspalvelu.integrations.keyless_entry import PindoraService
+from tilavarauspalvelu.integrations.keyless_entry import PindoraService, access_code_cache_for
 from tilavarauspalvelu.models import Application, ApplicationSection, Reservation, User
 from tilavarauspalvelu.typing import AnyUser
 from utils.date_utils import local_date
@@ -198,7 +198,7 @@ class ApplicationSectionNode(DjangoNode[ApplicationSection, AnyUser]):
             return None
 
         try:
-            response = PindoraService.get_access_code(obj=root)
+            response = PindoraService.get_access_code(obj=root, cache=access_code_cache_for(info.context))
         except Exception:  # noqa: BLE001
             return None
 
