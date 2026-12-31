@@ -63,3 +63,24 @@ class WebhookRefundSerializer(serializers.Serializer):
             msg = f"Unsupported event type: '{event_type}'"
             raise serializers.ValidationError(msg)
         return event_type
+
+
+class WebhookSubscriptionSerializer(serializers.Serializer):
+    subscriptionId = serializers.UUIDField()
+    orderId = serializers.UUIDField()
+    namespace = serializers.CharField()
+    eventType = serializers.CharField()
+
+    @staticmethod
+    def validate_namespace(namespace: str) -> str:
+        if namespace != settings.VERKKOKAUPPA_NAMESPACE:
+            msg = f"Invalid namespace: '{namespace}'"
+            raise serializers.ValidationError(msg)
+        return namespace
+
+    @staticmethod
+    def validate_eventType(event_type: str) -> str:
+        if event_type != "SUBSCRIPTION_CREATED":
+            msg = f"Unsupported event type: '{event_type}'"
+            raise serializers.ValidationError(msg)
+        return event_type
