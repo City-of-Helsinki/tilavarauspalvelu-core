@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 import pytest
+from auditlog.models import LogEntry
 from freezegun import freeze_time
 
 from tilavarauspalvelu.enums import (
@@ -28,7 +29,7 @@ from tests.helpers import as_mock, patch_method
 from .helpers import CANCEL_SECTION_SERIES_MUTATION, create_reservation_series
 
 if TYPE_CHECKING:
-    from pytest_django import Settings
+    from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
 
     from tests.helpers import GraphQLClient
 
@@ -82,7 +83,9 @@ def test_reservation_series__cancel_section_series__cancel_whole_remaining(graph
 @patch_method(EmailService.send_seasonal_booking_cancelled_all_staff_notification_email)
 @freeze_time(local_datetime(year=2024, month=1, day=1))
 def test_reservation_series__cancel_section_series__update_statistics(
-    graphql: GraphQLClient, settings: Settings
+    graphql: GraphQLClient,
+    settings: Settings,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
 ) -> None:
     settings.SAVE_RESERVATION_STATISTICS = True
 
@@ -111,7 +114,8 @@ def test_reservation_series__cancel_section_series__update_statistics(
     }
 
     graphql.force_login(user)
-    response = graphql(CANCEL_SECTION_SERIES_MUTATION, input_data=data)
+    with django_capture_on_commit_callbacks(execute=True):
+        response = graphql(CANCEL_SECTION_SERIES_MUTATION, input_data=data)
 
     assert response.has_errors is False, response.errors
 
@@ -120,6 +124,45 @@ def test_reservation_series__cancel_section_series__update_statistics(
 
     assert [statistic.state for statistic in future_statistics] == [ReservationStateChoice.CANCELLED] * 5
     assert [statistic.state for statistic in past_statistics] == [ReservationStateChoice.CONFIRMED] * 4
+
+
+@pytest.mark.usefixtures("reservation_audit_logging")
+@patch_method(EmailService.send_seasonal_booking_cancelled_all_email)
+@patch_method(EmailService.send_seasonal_booking_cancelled_all_staff_notification_email)
+@freeze_time(local_datetime(year=2024, month=1, day=1))
+def test_reservation_series__cancel_section_series__writes_audit_log(graphql: GraphQLClient) -> None:
+    user = UserFactory.create()
+    application_round = ApplicationRoundFactory.create_in_status_results_sent()
+    allocation = AllocatedTimeSlotFactory.create(
+        reservation_unit_option__application_section__application__user=user,
+        reservation_unit_option__application_section__application__application_round=application_round,
+    )
+    reservation_series = create_reservation_series(
+        user=user,
+        reservations__type=ReservationTypeChoice.SEASONAL,
+        reservation_unit__cancellation_rule__can_be_cancelled_time_before=datetime.timedelta(),
+        allocated_time_slot=allocation,
+    )
+    cancelled_pks = reservation_series.reservations.filter(begins_at__gt=local_datetime()).values_list("pk", flat=True)
+
+    graphql.force_login(user)
+    data = {
+        "pk": allocation.reservation_unit_option.application_section.pk,
+        "cancelReason": ReservationCancelReasonChoice.CHANGE_OF_PLANS,
+        "cancelDetails": "Cancellation details",
+    }
+    response = graphql(CANCEL_SECTION_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    entries = LogEntry.objects.filter(action=LogEntry.Action.UPDATE)
+    assert set(entries.values_list("object_id", flat=True)) == set(cancelled_pks)
+    assert [entry.changes_dict for entry in entries] == [{"state": ["CONFIRMED", "CANCELLED"]}] * 5
+
+    cancelled_reservations = reservation_series.reservations.filter(state=ReservationStateChoice.CANCELLED)
+    assert set(cancelled_reservations.values_list("pk", "cancel_reason", "cancel_details")) == {
+        (pk, ReservationCancelReasonChoice.CHANGE_OF_PLANS, "Cancellation details") for pk in cancelled_pks
+    }
 
 
 @freeze_time(local_datetime(year=2024, month=1, day=1))

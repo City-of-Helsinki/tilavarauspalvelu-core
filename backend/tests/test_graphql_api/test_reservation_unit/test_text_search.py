@@ -11,7 +11,7 @@ from tests.factories import EquipmentFactory, IntendedUseFactory, ReservationUni
 from .helpers import reservation_units_query
 
 if TYPE_CHECKING:
-    from pytest_django import Settings
+    from pytest_django import DjangoCaptureOnCommitCallbacks, Settings
 
     from tests.helpers import GraphQLClient
 
@@ -352,7 +352,7 @@ def test_reservation_unit__filter__by_text_search__unauthenticated_user(graphql:
 
 
 def test_reservation_unit__filter__by_text_search__unit_name_changed(
-    graphql: GraphQLClient, settings: Settings
+    graphql: GraphQLClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:
     settings.UPDATE_SEARCH_VECTORS = True
 
@@ -361,7 +361,8 @@ def test_reservation_unit__filter__by_text_search__unit_name_changed(
     unit = reservation_unit.unit
     unit.name = "Zyxquar"
     unit.name_fi = "Zyxquar"
-    unit.save()
+    with django_capture_on_commit_callbacks(execute=True):
+        unit.save()
 
     query = reservation_units_query(text_search="zyxquar")
     response = graphql(query)
@@ -371,11 +372,15 @@ def test_reservation_unit__filter__by_text_search__unit_name_changed(
     assert response.node(0) == {"pk": reservation_unit.pk}
 
 
-def test_reservation_unit__filter__by_text_search__space_added(graphql: GraphQLClient, settings: Settings) -> None:
+def test_reservation_unit__filter__by_text_search__space_added(
+    graphql: GraphQLClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
+) -> None:
     settings.UPDATE_SEARCH_VECTORS = True
 
     reservation_unit = ReservationUnitFactory.create()
-    reservation_unit.spaces.add(SpaceFactory.create(name="Zyxquar"))
+    space = SpaceFactory.create(name="Zyxquar")
+    with django_capture_on_commit_callbacks(execute=True):
+        reservation_unit.spaces.add(space)
 
     query = reservation_units_query(text_search="zyxquar")
     response = graphql(query)
@@ -385,11 +390,15 @@ def test_reservation_unit__filter__by_text_search__space_added(graphql: GraphQLC
     assert response.node(0) == {"pk": reservation_unit.pk}
 
 
-def test_reservation_unit__filter__by_text_search__resource_added(graphql: GraphQLClient, settings: Settings) -> None:
+def test_reservation_unit__filter__by_text_search__resource_added(
+    graphql: GraphQLClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
+) -> None:
     settings.UPDATE_SEARCH_VECTORS = True
 
     reservation_unit = ReservationUnitFactory.create()
-    reservation_unit.resources.add(ResourceFactory.create(name="Zyxquar"))
+    resource = ResourceFactory.create(name="Zyxquar")
+    with django_capture_on_commit_callbacks(execute=True):
+        reservation_unit.resources.add(resource)
 
     query = reservation_units_query(text_search="zyxquar")
     response = graphql(query)
@@ -400,12 +409,14 @@ def test_reservation_unit__filter__by_text_search__resource_added(graphql: Graph
 
 
 def test_reservation_unit__filter__by_text_search__intended_use_added(
-    graphql: GraphQLClient, settings: Settings
+    graphql: GraphQLClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
 ) -> None:
     settings.UPDATE_SEARCH_VECTORS = True
 
     reservation_unit = ReservationUnitFactory.create()
-    reservation_unit.intended_uses.add(IntendedUseFactory.create(name="Zyxquar"))
+    intended_use = IntendedUseFactory.create(name="Zyxquar")
+    with django_capture_on_commit_callbacks(execute=True):
+        reservation_unit.intended_uses.add(intended_use)
 
     query = reservation_units_query(text_search="zyxquar")
     response = graphql(query)
@@ -415,13 +426,43 @@ def test_reservation_unit__filter__by_text_search__intended_use_added(
     assert response.node(0) == {"pk": reservation_unit.pk}
 
 
-def test_reservation_unit__filter__by_text_search__equipment_added(graphql: GraphQLClient, settings: Settings) -> None:
+def test_reservation_unit__filter__by_text_search__equipment_added(
+    graphql: GraphQLClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
+) -> None:
     settings.UPDATE_SEARCH_VECTORS = True
 
     reservation_unit = ReservationUnitFactory.create()
-    reservation_unit.equipments.add(EquipmentFactory.create(name="Zyxquar"))
+    equipment = EquipmentFactory.create(name="Zyxquar")
+    with django_capture_on_commit_callbacks(execute=True):
+        reservation_unit.equipments.add(equipment)
 
     query = reservation_units_query(text_search="zyxquar")
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert len(response.edges) == 1, response
+    assert response.node(0) == {"pk": reservation_unit.pk}
+
+
+def test_reservation_unit__filter__by_text_search__search_vectors_not_updated_before_commit(
+    graphql: GraphQLClient, settings: Settings, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
+) -> None:
+    settings.UPDATE_SEARCH_VECTORS = True
+
+    reservation_unit = ReservationUnitFactory.create()
+    equipment = EquipmentFactory.create(name="Zyxquar")
+    with django_capture_on_commit_callbacks() as callbacks:
+        reservation_unit.equipments.add(equipment)
+
+    query = reservation_units_query(text_search="zyxquar")
+    response = graphql(query)
+
+    assert response.has_errors is False, response
+    assert len(response.edges) == 0, response
+
+    for callback in callbacks:
+        callback()
+
     response = graphql(query)
 
     assert response.has_errors is False, response

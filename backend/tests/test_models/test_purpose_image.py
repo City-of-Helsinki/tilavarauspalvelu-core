@@ -17,7 +17,7 @@ pytestmark = [
 ]
 
 
-@mock.patch("tilavarauspalvelu.signals.purge_image_cache_task.delay")
+@mock.patch("tilavarauspalvelu.signals.purge_image_cache_task.delay_on_commit")
 def test_purpose__image_purge_on_save(mock_purge_image_cache: mock.MagicMock, settings: Settings) -> None:
     mock_image_data = BytesIO()
     mock_image = Image.new("RGB", (100, 100))

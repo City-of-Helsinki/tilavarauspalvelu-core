@@ -82,6 +82,24 @@ def test_reservation_series__create_series(graphql: GraphQLClient) -> None:
     assert reservations[0].reservation_unit == reservation_unit
 
 
+def test_reservation_series__create_series__times_with_utc_offset(graphql: GraphQLClient) -> None:
+    reservation_unit = ReservationUnitFactory.create()
+    user = graphql.login_with_superuser()
+
+    data = get_minimal_series_data(reservation_unit, user, beginTime="10:00:00+05:00", endTime="12:00:00+05:00")
+    response = graphql(CREATE_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response
+
+    reservation_series = ReservationSeries.objects.get(pk=response.first_query_object["pk"])
+    assert reservation_series.begin_time == datetime.time(10)
+    assert reservation_series.end_time == datetime.time(12)
+
+    reservation = reservation_series.reservations.get()
+    assert reservation.begins_at == local_datetime(2024, 1, 1, 10)
+    assert reservation.ends_at == local_datetime(2024, 1, 1, 12)
+
+
 def test_reservation_series__create_series__reservation_details(graphql: GraphQLClient) -> None:
     age_group = AgeGroupFactory.create()
     purpose = ReservationPurposeFactory.create()

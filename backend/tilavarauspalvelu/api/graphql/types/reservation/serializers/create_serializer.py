@@ -183,9 +183,14 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
             try:
                 PindoraService.create_access_code(obj=reservation)
 
+            except ExternalServiceError as error:
+                reservation.delete()
+                raise ValidationError(str(error), code=error_codes.PINDORA_ERROR) from error
+
             except Exception as error:
                 reservation.delete()
-                code = error_codes.PINDORA_ERROR if isinstance(error, ExternalServiceError) else None
-                raise ValidationError(str(error), code=code) from error
+                msg = "Creating the access code failed."
+                SentryLogger.log_exception(error, details=msg, reservation_uuid=str(reservation.ext_uuid))
+                raise ValidationError(msg, code=error_codes.PINDORA_ERROR) from error
 
         return reservation

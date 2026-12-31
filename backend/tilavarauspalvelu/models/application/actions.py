@@ -25,7 +25,7 @@ from tilavarauspalvelu.models import (
     Reservation,
     ReservationUnitOption,
 )
-from utils.date_utils import local_date_of, local_datetime, utc_datetime
+from utils.date_utils import local_date_of, utc_datetime
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -107,8 +107,9 @@ class ApplicationActions:
             application.refresh_from_db(from_queryset=locked_applications)
             subscription = ApplicationSubscription.objects.select_for_update().filter(application=application).first()
 
+            now = utc_datetime()
             deadline = application.application_round.confirmation_deadline
-            if deadline is None or deadline > utc_datetime():
+            if deadline is None or deadline > now:
                 return
 
             # A draft subscription has a webshop order that the applicant can still pay.
@@ -120,7 +121,7 @@ class ApplicationActions:
 
             reservations = Reservation.objects.filter(
                 reservation_series__allocated_time_slot__reservation_unit_option__application_section__application=application,
-                begins_at__gt=local_datetime(),
+                begins_at__gt=now,
                 state__in=ReservationStateChoice.states_going_to_occur,
             )
 

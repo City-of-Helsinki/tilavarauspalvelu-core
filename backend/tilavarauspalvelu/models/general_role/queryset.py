@@ -18,15 +18,20 @@ _TRow_co = TypeVar("_TRow_co", covariant=True, default=GeneralRole)
 
 
 class GeneralRoleQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
-    def deactivate_old_permissions(self) -> None:
+    def deactivate_old_permissions(self: GeneralRoleQuerySet) -> None:
         today = local_date()
         cutoff = today - datetime.timedelta(days=settings.PERMISSIONS_VALID_FROM_LAST_LOGIN_DAYS)
 
-        self.filter(
+        old_roles = self.filter(
             is_role_active=True,
             user__is_active=True,
             user__last_login__date__lt=cutoff,
-        ).update(is_role_active=False)
+        )
+
+        # Save each role separately, so that the changes are in the audit log.
+        for role in old_roles:
+            role.is_role_active = False
+            role.save(update_fields=["is_role_active", "updated_at"])
 
 
 class GeneralRoleManager(ModelManager[GeneralRole, GeneralRoleQuerySet]): ...

@@ -4,9 +4,10 @@ from typing import TYPE_CHECKING
 import pytest
 from freezegun import freeze_time
 
+from tilavarauspalvelu.api.graphql.types.application.serializers import ApplicationSendSerializer
 from tilavarauspalvelu.enums import ApplicationFormType, Priority, ReserveeType, Weekday
 from tilavarauspalvelu.integrations.email.main import EmailService
-from tilavarauspalvelu.models import ApplicationRoundTimeSlot
+from tilavarauspalvelu.models import Application, ApplicationRoundTimeSlot
 from tilavarauspalvelu.typing import TimeSlotDB
 from utils.date_utils import local_datetime, local_start_of_day, local_time
 
@@ -25,7 +26,7 @@ from tests.helpers import as_mock, patch_method
 from .helpers import SEND_MUTATION
 
 if TYPE_CHECKING:
-    from tilavarauspalvelu.models import Application, ApplicationSection, ReservationUnit
+    from tilavarauspalvelu.models import ApplicationSection, ReservationUnit
 
     from tests.helpers import GQLResponse, GraphQLClient
 
@@ -65,6 +66,22 @@ def test_application__send__already_sent__updates_sent_at(graphql: GraphQLClient
     assert application.sent_at > first_sent_at
 
     assert as_mock(EmailService.send_seasonal_booking_application_received_email).called is True
+
+
+@patch_method(EmailService.send_seasonal_booking_application_received_email)
+def test_application__send__keeps_parallel_change() -> None:
+    application = ApplicationFactory.create_application_ready_for_sending()
+    updated_at = application.updated_at
+    serializer = ApplicationSendSerializer(instance=application, data={"pk": application.pk})
+    serializer.is_valid(raise_exception=True)
+    Application.objects.filter(pk=application.pk).update(working_memo="Changed")
+
+    serializer.save()
+
+    application.refresh_from_db()
+    assert application.sent_at is not None
+    assert application.working_memo == "Changed"
+    assert application.updated_at > updated_at
 
 
 def test_application__send__cancelled(graphql: GraphQLClient) -> None:

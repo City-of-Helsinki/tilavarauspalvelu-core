@@ -2,6 +2,7 @@ import datetime
 import hmac
 import io
 import json
+import logging
 import operator
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
@@ -29,6 +30,7 @@ from tilavarauspalvelu.enums import (
 )
 from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
 from tilavarauspalvelu.integrations.opening_hours.hauki_link_generator import generate_hauki_link
+from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import (
     Application,
     ApplicationSubscription,
@@ -78,6 +80,8 @@ __all__ = [
     "terms_of_use_pdf",
 ]
 
+logger = logging.getLogger(__name__)
+
 
 @require_GET
 def reservation_ical(request: WSGIRequest, pk: int) -> FileResponse | JsonResponse:
@@ -98,8 +102,10 @@ def reservation_ical(request: WSGIRequest, pk: int) -> FileResponse | JsonRespon
 
     try:
         ical = reservation.actions.to_ical()
-    except Exception as exc:  # noqa: BLE001
-        return JsonResponse(data={"detail": str(exc)}, status=500)
+    except Exception as error:  # noqa: BLE001
+        msg = "Calendar file could not be created"
+        SentryLogger.log_exception(error, details=msg, reservation_id=pk)
+        return JsonResponse(data={"detail": msg}, status=500)
 
     buffer = io.BytesIO()
     buffer.write(ical)
@@ -185,8 +191,9 @@ def terms_of_use_pdf(request: WSGIRequest) -> FileResponse | JsonResponse:
     try:
         pdf = render_to_pdf("terms_of_use/booking_terms.jinja", **context)
     except Exception as error:  # noqa: BLE001
-        data = {"detail": f"PDF could not be rendered: {error}"}
-        return JsonResponse(data=data, status=500)
+        msg = "PDF could not be rendered"
+        SentryLogger.log_exception(error, details=msg)
+        return JsonResponse(data={"detail": msg}, status=500)
 
     buffer = io.BytesIO()
     buffer.write(pdf)
@@ -212,11 +219,10 @@ def readiness_check(request: WSGIRequest) -> JsonResponse:
         connection.ensure_connection()
         apps.check_apps_ready()
         apps.check_models_ready()
-    except Exception as error:  # noqa: BLE001
-        return JsonResponse(
-            {"status": "NOT_READY", "version": settings.APP_VERSION, "error": str(error)},
-            status=503,
-        )
+    except Exception:
+        # A warning is not sent to Sentry as an event. The probe calls this view again every few seconds.
+        logger.warning("Readiness check failed", exc_info=True)
+        return JsonResponse({"status": "NOT_READY", "version": settings.APP_VERSION}, status=503)
 
     return JsonResponse({"status": "READY", "version": settings.APP_VERSION}, status=200)
 

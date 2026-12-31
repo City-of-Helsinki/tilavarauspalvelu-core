@@ -149,6 +149,22 @@ def test_get_verkkokauppa_order_params__row_for_each_price_line() -> None:
     assert order_params.price_net == reservation.total_price_net
 
 
+def test_get_verkkokauppa_order_params__missing_translation_falls_back_to_finnish() -> None:
+    payment_product = PaymentProductFactory.create()
+    reservation = ReservationFactory.create(
+        user__preferred_language="sv",
+        reservation_unit__name_fi="Sali",
+        reservation_unit__name_sv=None,
+        reservation_unit__unit__name_fi="Talo",
+        reservation_unit__unit__name_sv=None,
+    )
+    ReservationPriceLineFactory.create(reservation=reservation, payment_product=payment_product, amount=Decimal(10))
+
+    order_params = get_verkkokauppa_order_params(reservation)
+
+    assert [item.product_name for item in order_params.items] == ["Sali, Talo"]
+
+
 def test_get_verkkokauppa_order_params__uses_override_amount() -> None:
     reservation = ReservationFactory.create(
         price_lines__amount=Decimal(20),

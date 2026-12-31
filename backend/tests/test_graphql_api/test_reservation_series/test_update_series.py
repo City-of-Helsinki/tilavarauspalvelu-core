@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 import pytest
+from auditlog.models import LogEntry
 
 from tilavarauspalvelu.enums import MunicipalityChoice, ReserveeType
 from tilavarauspalvelu.models import ReservationStatistic
@@ -116,6 +117,56 @@ def test_reservation_series__update_series__skip_reservations(graphql: GraphQLCl
     reservation_2.refresh_from_db()
     assert reservation_1.name == "foo"
     assert reservation_2.name == "bar"
+
+
+@pytest.mark.usefixtures("reservation_audit_logging")
+def test_reservation_series__update_series__writes_audit_log(graphql: GraphQLClient) -> None:
+    age_group_1 = AgeGroupFactory.create(minimum=18, maximum=100)
+    age_group_2 = AgeGroupFactory.create(minimum=0, maximum=17)
+    reservation_series = ReservationSeriesFactory.create(age_group=age_group_1)
+    reservation_1 = ReservationFactory.create(name="foo", age_group=age_group_1, reservation_series=reservation_series)
+    reservation_2 = ReservationFactory.create(name="foo", age_group=age_group_1, reservation_series=reservation_series)
+
+    data = {
+        "pk": reservation_series.pk,
+        "ageGroup": age_group_2.pk,
+        "reservationDetails": {"name": "bar"},
+    }
+
+    graphql.login_with_superuser()
+    response = graphql(UPDATE_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    for reservation in (reservation_1, reservation_2):
+        entry = LogEntry.objects.get_for_object(reservation).get(action=LogEntry.Action.UPDATE)
+        assert set(entry.changes_dict) == {"name", "age_group"}
+        assert entry.changes_dict["name"] == ["foo", "bar"]
+
+        reservation.refresh_from_db()
+        assert reservation.age_group == age_group_2
+
+
+def test_reservation_series__update_series__cleans_html(graphql: GraphQLClient) -> None:
+    reservation_series = ReservationSeriesFactory.create()
+    reservation = ReservationFactory.create(reservation_series=reservation_series)
+
+    data = {
+        "pk": reservation_series.pk,
+        "reservationDetails": {
+            "workingMemo": "<script>memo</script>",
+            "freeOfChargeReason": "<script>reason</script>",
+        },
+    }
+
+    graphql.login_with_superuser()
+    response = graphql(UPDATE_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response.errors
+
+    reservation.refresh_from_db()
+    assert reservation.working_memo == "memo"
+    assert reservation.free_of_charge_reason == "reason"
 
 
 def test_reservation_series__update_series__update_statistics(

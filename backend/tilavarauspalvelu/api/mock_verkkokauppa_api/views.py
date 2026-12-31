@@ -33,8 +33,9 @@ class MockVerkkokauppaView(TemplateView):
                 return payment_order
 
             application_subscription = ApplicationSubscription.objects.filter(remote_id=order_uuid).first()
-        except (ValueError, ValidationError) as err:  # Catch invalid UUIDs
-            raise Http404(str(err)) from err
+        except (ValueError, ValidationError) as error:
+            msg = "Order UUID is invalid."
+            raise Http404(msg) from error
 
         if application_subscription is None:
             msg = "Order not found."

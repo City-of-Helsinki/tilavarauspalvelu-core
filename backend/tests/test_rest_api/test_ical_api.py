@@ -6,10 +6,14 @@ from freezegun import freeze_time
 from icalendar import Calendar
 from rest_framework.reverse import reverse
 
+from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.integrations.sentry import SentryLogger
+from tilavarauspalvelu.models.reservation.actions import ReservationActions
 from utils.date_utils import local_datetime
 from utils.utils import ical_hmac_signature
 
 from tests.factories import ReservationFactory, ReservationUnitFactory, UnitFactory, UserFactory
+from tests.helpers import as_mock, patch_method
 
 if TYPE_CHECKING:
     from pytest_django import Settings
@@ -210,3 +214,17 @@ def test_reservation_ical__with_invalid_hash(api_client: APIClient) -> None:
 
     assert response.status_code == 400
     assert response.json() == {"detail": "invalid hash signature"}
+
+
+@patch_method(ReservationActions.to_ical, side_effect=MissingValueError("Internal details"))
+@patch_method(SentryLogger.log_exception)
+def test_reservation_ical__unexpected_error_is_not_shown(api_client: APIClient) -> None:
+    reservation = ReservationFactory.create()
+
+    base_url = reverse("reservation_calendar", kwargs={"pk": reservation.pk})
+    signature = ical_hmac_signature(f"reservation-{reservation.pk}")
+    response = api_client.get(f"{base_url}?hash={signature}")
+
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Calendar file could not be created"}
+    assert as_mock(SentryLogger.log_exception).call_count == 1

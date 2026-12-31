@@ -150,6 +150,26 @@ def test_reservation_series__reschedule_series__change_end_time(graphql: GraphQL
 
 
 @freeze_time(local_datetime(year=2024, month=1, day=1))  # Monday
+def test_reservation_series__reschedule_series__times_with_utc_offset(graphql: GraphQLClient) -> None:
+    reservation_series = create_reservation_series()
+
+    data = get_minimal_reschedule_data(reservation_series, beginTime="08:00:00+05:00", endTime="14:00:00+05:00")
+
+    graphql.login_with_superuser()
+    response = graphql(RESCHEDULE_SERIES_MUTATION, input_data=data)
+
+    assert response.has_errors is False, response
+
+    reservation_series.refresh_from_db()
+    assert reservation_series.begin_time == local_time(hour=8)
+    assert reservation_series.end_time == local_time(hour=14)
+
+    reservation = reservation_series.reservations.get(begins_at__date=local_date(2024, 1, 1))
+    assert reservation.begins_at == local_datetime(2024, 1, 1, 8)
+    assert reservation.ends_at == local_datetime(2024, 1, 1, 14)
+
+
+@freeze_time(local_datetime(year=2024, month=1, day=1))  # Monday
 def test_reservation_series__reschedule_series__change_begin_date__reservations_in_the_past(
     graphql: GraphQLClient,
 ) -> None:

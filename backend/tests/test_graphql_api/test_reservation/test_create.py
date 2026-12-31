@@ -20,6 +20,7 @@ from tilavarauspalvelu.enums import (
     ReservationStateChoice,
     ReservationTypeChoice,
 )
+from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.integrations.helsinki_profile.clients import HelsinkiProfileClient
 from tilavarauspalvelu.integrations.helsinki_profile.typing import ReservationPrefillInfo
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
@@ -1668,6 +1669,26 @@ def test_reservation__create__access_type__access_code__no_reservation_on_pindor
     assert response.error_message() == "Mutation was unsuccessful."
     assert response.field_error_messages() == ["Pindora Error"]
 
+    assert Reservation.objects.exists() is False
+
+
+@patch_method(PindoraService.create_access_code, side_effect=MissingValueError("Internal details"))
+@patch_method(SentryLogger.log_exception)
+def test_reservation__create__access_type__access_code__unexpected_error_is_not_shown(graphql: GraphQLClient) -> None:
+    reservation_unit = ReservationUnitFactory.create_reservable_now(
+        access_types__access_type=AccessType.ACCESS_CODE,
+    )
+
+    graphql.login_with_regular_user()
+
+    data = get_create_data(reservation_unit)
+    response = graphql(CREATE_MUTATION, input_data=data)
+
+    assert response.has_errors is True
+    assert response.error_message() == "Mutation was unsuccessful."
+    assert response.field_error_messages() == ["Creating the access code failed."]
+
+    assert as_mock(SentryLogger.log_exception).call_count == 1
     assert Reservation.objects.exists() is False
 
 

@@ -87,7 +87,7 @@ class ApplicationRoundActions:
                 ReservationSeries.objects.all().for_application_round(self.application_round).delete()
 
                 self.application_round.handled_at = None
-                self.application_round.save()
+                self.application_round.save(update_fields=["handled_at"])
 
             case ApplicationRoundStatusChoice.RESULTS_SENT:
                 # Reset handling email dates and round sent date
@@ -96,7 +96,7 @@ class ApplicationRoundActions:
                 )
 
                 self.application_round.sent_at = None
-                self.application_round.save()
+                self.application_round.save(update_fields=["sent_at"])
 
             case _:
                 msg = f"Application round in status {self.application_round.status.value!r} cannot be reset"

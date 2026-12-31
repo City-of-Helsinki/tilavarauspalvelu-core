@@ -2,7 +2,9 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tilavarauspalvelu.api.graphql.types.application.serializers import ApplicationCancelSerializer
 from tilavarauspalvelu.enums import ApplicationStatusChoice
+from tilavarauspalvelu.models import Application
 
 from tests.factories import ApplicationFactory
 from tests.factories.application import ApplicationBuilder
@@ -35,6 +37,21 @@ def test_application__cancel(graphql: GraphQLClient) -> None:
     assert response.has_errors is False, response
     application.refresh_from_db()
     assert application.cancelled_at is not None
+
+
+def test_application__cancel__keeps_parallel_change() -> None:
+    application = ApplicationFactory.create_in_status_draft()
+    updated_at = application.updated_at
+    serializer = ApplicationCancelSerializer(instance=application, data={"pk": application.pk})
+    serializer.is_valid(raise_exception=True)
+    Application.objects.filter(pk=application.pk).update(working_memo="Changed")
+
+    serializer.save()
+
+    application.refresh_from_db()
+    assert application.cancelled_at is not None
+    assert application.working_memo == "Changed"
+    assert application.updated_at > updated_at
 
 
 @pytest.mark.parametrize(

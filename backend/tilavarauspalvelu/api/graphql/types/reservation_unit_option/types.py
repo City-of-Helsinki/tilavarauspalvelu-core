@@ -37,6 +37,9 @@ class ReservationUnitOptionNode(DjangoNode[ReservationUnitOption, AnyUser]):
     def filter_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
         user = info.context.user
 
+        if user.is_anonymous:
+            return queryset.none()
+
         if user.permissions.has_any_role():
             return queryset
 

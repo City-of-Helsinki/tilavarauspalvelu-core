@@ -9,6 +9,7 @@ from tilavarauspalvelu.enums import (
 from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import (
     AllocatedTimeSlot,
+    ApplicationRound,
     Reservation,
     ReservationSeries,
     ReservationStatistic,
@@ -154,3 +155,15 @@ def test_reset_application_round_allocation__results_sent() -> None:
 
     assert application_round.status == ApplicationRoundStatusChoice.HANDLED
     assert application.results_ready_notification_sent_at is None
+
+
+@pytest.mark.parametrize("status", [ApplicationRoundStatusChoice.HANDLED, ApplicationRoundStatusChoice.RESULTS_SENT])
+def test_reset_application_round_allocation__keeps_parallel_change(status: ApplicationRoundStatusChoice) -> None:
+    application_round = ApplicationRoundFactory.create_in_status(status)
+    ApplicationRound.objects.filter(pk=application_round.pk).update(name="Changed")
+
+    application_round.actions.reset_application_round_allocation()
+
+    application_round.refresh_from_db()
+    assert application_round.name == "Changed"
+    assert application_round.status != status
