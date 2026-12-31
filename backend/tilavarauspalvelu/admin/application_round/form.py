@@ -4,8 +4,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
-from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import prose_editor_widget
 from tilavarauspalvelu.enums import ApplicationRoundStatusChoice
 from tilavarauspalvelu.models import ApplicationRound, ReservationUnit
 from tilavarauspalvelu.services.pricing.application_round_options import check_application_round_change
@@ -104,8 +104,8 @@ class ApplicationRoundAdminForm(forms.ModelForm):
         model = ApplicationRound
         fields: list[str] = []  # Use fields from ModelAdmin
         widgets = {
-            "criteria": TinyMCE(),
-            "notes_when_applying": TinyMCE(),
+            "criteria": prose_editor_widget(),
+            "notes_when_applying": prose_editor_widget(),
         }
         labels = {
             "name": _("Name"),

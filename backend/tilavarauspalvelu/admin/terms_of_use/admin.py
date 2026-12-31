@@ -8,8 +8,8 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TranslationAdmin
-from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import prose_editor_widget
 from tilavarauspalvelu.admin.log_entry.mixins import TVPAuditlogHistoryAdminMixin
 from tilavarauspalvelu.models import TermsOfUse
 
@@ -31,7 +31,7 @@ class TermsOfUseAdminForm(ModelForm):
             "text",
             "terms_type",
         ]
-        widgets = {"text": TinyMCE()}
+        widgets = {"text": prose_editor_widget()}
 
 
 @admin.register(TermsOfUse)

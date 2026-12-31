@@ -1,0 +1,181 @@
+msgid ""
+msgstr ""
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "URL"
+msgstr "Osoite"
+
+msgid "Title"
+msgstr "Otsikko"
+
+msgid "Open in new window"
+msgstr "Uusi ikkuna"
+
+msgid "Edit Link"
+msgstr "Lisää linkki/muokkaa linkkiä"
+
+msgid "Insert"
+msgstr "Lisää"
+
+msgid "Update"
+msgstr "Tallenna"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "List properties"
+msgstr "Listan ominaisuudet"
+
+msgid "Toggle fullscreen"
+msgstr "Kokonäyttö"
+
+msgid "bold"
+msgstr "Lihavoitu"
+
+msgid "italic"
+msgstr "Kursivoitu"
+
+msgid "underline"
+msgstr "Alleviivaus"
+
+msgid "undo"
+msgstr "Kumoa"
+
+msgid "redo"
+msgstr "Tee uudelleen"
+
+msgid "paragraph"
+msgstr "Kappale"
+
+msgid "Paragraph"
+msgstr "Kappale"
+
+msgid "Code block"
+msgstr "Esimuotoiltu"
+
+msgid "unordered list"
+msgstr "Järjestämätön lista"
+
+msgid "ordered list"
+msgstr "Järjestetty lista"
+
+msgid "insert link"
+msgstr "Lisää linkki/muokkaa linkkiä"
+
+msgid "remove link"
+msgstr "Poista linkki"
+
+msgid "left"
+msgstr "Tasaa vasemmalle"
+
+msgid "center"
+msgstr "Tasaa keskelle"
+
+msgid "right"
+msgstr "Tasaa oikealle"
+
+msgid "justify"
+msgstr "Tasaus"
+
+msgid "blockquote"
+msgstr "Lohkolainaus"
+
+msgid "Heading 1"
+msgstr "Otsikko 1"
+
+msgid "Heading 2"
+msgstr "Otsikko 2"
+
+msgid "Heading 3"
+msgstr "Otsikko 3"
+
+msgid "Heading 4"
+msgstr "Otsikko 4"
+
+msgid "Heading 5"
+msgstr "Otsikko 5"
+
+msgid "Heading 6"
+msgstr "Otsikko 6"
+
+msgid "heading 1"
+msgstr "Otsikko 1"
+
+msgid "heading 2"
+msgstr "Otsikko 2"
+
+msgid "heading 3"
+msgstr "Otsikko 3"
+
+msgid "heading 4"
+msgstr "Otsikko 4"
+
+msgid "heading 5"
+msgstr "Otsikko 5"
+
+msgid "heading 6"
+msgstr "Otsikko 6"
+
+msgid "Image URL"
+msgstr "Kuvan URL"
+
+msgid "Alternative Text"
+msgstr "Vaihtoehtoinen kuvaus"
+
+msgid "Caption"
+msgstr "Seloste"
+
+msgid "Edit Figure"
+msgstr "Muokkaa kuvaa"
+
+msgid "Insert Figure"
+msgstr "Lisää kuva"
+
+msgid "Edit HTML"
+msgstr "Koodinäkymä"
+
+msgid "Prettify"
+msgstr "Muotoile"
+
+msgid "Decimal numbers"
+msgstr "Desimaaliluvut"
+
+msgid "Lowercase letters"
+msgstr "Pienet kirjaimet"
+
+msgid "Uppercase letters"
+msgstr "Isot kirjaimet"
+
+msgid "Lowercase Roman numerals"
+msgstr "Pienet roomalaiset numerot"
+
+msgid "Uppercase Roman numerals"
+msgstr "Isot roomalaiset numerot"
+
+msgid "Start at"
+msgstr "Aloita lista numerosta"
+
+msgid "List type"
+msgstr "Listan tyyppi"
+
+msgid "Rows"
+msgstr "Rivit"
+
+msgid "Columns"
+msgstr "Sarakkeet"
+
+msgid "Include header row"
+msgstr "Sisällytä otsikkorivi"
+
+msgid "Table Properties"
+msgstr "Taulukon ominaisuudet"
+
+msgid "Insert Table"
+msgstr "Lisää taulukko"
+
+msgid "The HTML contents of the editor. Note that the allowed HTML is restricted by the editor schema."
+msgstr "Editorin HTML-sisältö. Editorin rakenne rajoittaa sallittua HTML-sisältöä."

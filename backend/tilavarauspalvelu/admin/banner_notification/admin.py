@@ -2,8 +2,8 @@ from django import forms
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TranslationAdmin
-from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import prose_editor_widget
 from tilavarauspalvelu.models.banner_notification.model import BannerNotification
 
 
@@ -20,7 +20,7 @@ class BannerNotificationAdminForm(forms.ModelForm):
             "draft",
         ]
         widgets = {
-            "message": TinyMCE(),
+            "message": prose_editor_widget(),
         }
         help_texts = {
             "name": _("Name of the notification. Should be unique."),

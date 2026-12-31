@@ -99,7 +99,6 @@ urlpatterns = [
         TilavarauspalveluGDPRAPIView.as_view(),
         name="gdpr_v1",
     ),
-    path("tinymce/", include("tinymce.urls")),
     path("csrf/", csrf_view),
     path(
         "monitoring/system-status/",

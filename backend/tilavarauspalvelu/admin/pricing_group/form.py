@@ -5,8 +5,8 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet, inlineformset_factory
 from modeltranslation.admin import TranslationStackedInline
-from tinymce.widgets import TinyMCE
 
+from tilavarauspalvelu.admin.helpers import prose_editor_widget
 from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.models import PriceComponent, PricingGroup, ReservationUnitPricingGroup
 from tilavarauspalvelu.services.pricing.application_round_options import check_pricing_change_keeps_round_options
@@ -30,7 +30,7 @@ class PriceComponentForm(forms.ModelForm):
         model = PriceComponent
         fields: list[str] = []  # Use fields from Inline
         widgets = {
-            "material_price_description": TinyMCE(mce_attrs={"height": "150px"}),
+            "material_price_description": prose_editor_widget(),
         }
 
 
