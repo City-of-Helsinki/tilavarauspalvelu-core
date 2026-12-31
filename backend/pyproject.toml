@@ -95,7 +95,7 @@ responses = "0.26.3"
 # Dependencies only required for linting.
 pre-commit = "4.7.0"
 ruff = "0.17.8"
-mypy = "2.4.1"
+mypy = "2.5.0"
 django-stubs = { version = "6.1.4", extras = ["compatible-mypy"] }
 djangorestframework-stubs = "3.18.2"
 
