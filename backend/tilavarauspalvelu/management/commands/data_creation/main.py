@@ -27,7 +27,7 @@ from .create_reservations import (
     _create_reservations,
     _deny_and_cancel_normal_reservations,
 )
-from .create_seasonal_booking import _create_application_rounds
+from .create_seasonal_booking import _create_application_rounds, _create_paid_sports_application_round_with_results_sent
 from .create_users import _create_users
 from .utils import defer_reservation_unit_create_operations, with_logs
 
@@ -94,6 +94,14 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
     _set_user_roles()
 
     _create_shared_pricing_group(tax_levels=tax_levels)
+
+    # Its reservations get prices from the shared pricing group of the sports rounds, which needs the unit groups.
+    # The unit groups need Caisa, which cannot come before the other rounds, or they would take its seasonal units.
+    _create_paid_sports_application_round_with_results_sent(
+        reservation_purposes=reservation_purposes,
+        age_groups=age_groups,
+    )
+
     _create_reservation_price_lines()
     _create_payment_orders(handled_payment_due_by_by_pk=handled_payment_due_by_by_pk)
     _deny_and_cancel_normal_reservations(
