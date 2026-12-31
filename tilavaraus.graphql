@@ -646,6 +646,7 @@ type Query {
     nameEn_Icontains: String
     nameEn_Istartswith: String
     pk: [Int]
+    isUsedForPricing: Boolean
     onlyWithPermission: Boolean
     applicationRound: Int
 
@@ -1146,6 +1147,7 @@ type UnitNode implements Node {
     nameEn_Icontains: String
     nameEn_Istartswith: String
     pk: [Int]
+    isUsedForPricing: Boolean
     onlyWithPermission: Boolean
     applicationRound: Int
 
@@ -1308,6 +1310,7 @@ type UnitGroupNode implements Node {
   nameFi: String
   nameEn: String
   nameSv: String
+  isUsedForPricing: Boolean!
   units(
     nameFi: String
     nameFi_Icontains: String
@@ -1329,6 +1332,7 @@ type UnitGroupNode implements Node {
     """Ordering"""
     orderBy: [UnitOrderingChoices]
   ): [UnitNode!]!
+  priceOptions: [PriceOptionNode!]!
 
   """The ID of the object"""
   id: ID!
@@ -1357,6 +1361,22 @@ enum UnitOrderingChoices {
   unitGroupNameEnDesc
   unitGroupNameSvAsc
   unitGroupNameSvDesc
+}
+
+type PriceOptionNode implements Node {
+  nameFi: String
+  nameEn: String
+  nameSv: String
+  descriptionFi: String
+  descriptionEn: String
+  descriptionSv: String
+  isActive: Boolean!
+  isSportsEvent: Boolean!
+  unitGroup: UnitGroupNode!
+
+  """The ID of the object"""
+  id: ID!
+  pk: Int
 }
 
 """Ordering fields for the 'UnitGroup' model."""
@@ -1738,6 +1758,7 @@ type UnitRoleNode implements Node {
     nameEn_Icontains: String
     nameEn_Istartswith: String
     pk: [Int]
+    isUsedForPricing: Boolean
     onlyWithPermission: Boolean
     applicationRound: Int
 
@@ -2071,21 +2092,6 @@ type ReservationPurposeNode implements Node {
 type AgeGroupNode implements Node {
   minimum: Int!
   maximum: Int
-
-  """The ID of the object"""
-  id: ID!
-  pk: Int
-}
-
-type PriceOptionNode implements Node {
-  nameFi: String
-  nameEn: String
-  nameSv: String
-  descriptionFi: String
-  descriptionEn: String
-  descriptionSv: String
-  isActive: Boolean!
-  unitGroup: UnitGroupNode!
 
   """The ID of the object"""
   id: ID!
