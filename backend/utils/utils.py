@@ -35,7 +35,6 @@ __all__ = [
     "get_query_params",
     "get_text_search_language",
     "only_django_validation_errors",
-    "only_drf_validation_errors",
     "to_ascii",
     "to_django_validation_error",
     "to_drf_validation_error",
@@ -177,7 +176,7 @@ def safe_getattr(obj: object, dotted_path: str, default: Any = None) -> Any:
         return default
 
 
-def log_text_search(where: str, text: str) -> None:
+def log_text_search(*, where: str, text: str) -> None:
     """
     Log text search to the cache for the next 4 weeks.
     This is used for analysis of the text search performance.
@@ -309,30 +308,21 @@ def only_django_validation_errors() -> Generator[None]:
         raise DjangoValidationError(message=str(error)) from error
 
 
-@contextmanager
-def only_drf_validation_errors() -> Generator[None]:
-    """Converts all raised errors in the context to django-rest-framework ValidationErrors."""
-    try:
-        yield
-    except ValidationError:
-        raise
-    except DjangoValidationError as error:
-        raise to_drf_validation_error(error) from error
-    except Exception as error:
-        raise ValidationError(detail=str(error)) from error
+class InvalidPathError(Exception):
+    """The path does not exist, or it is not a file or a directory as expected."""
 
 
 def check_path(path: Path, *, should_be_file: bool = False, should_be_dir: bool = False) -> Path:
     if not path.exists():
         msg = f"{path} does not exist"
-        raise FileNotFoundError(msg)
+        raise InvalidPathError(msg)
 
     if should_be_file and not path.is_file():
         msg = f"{path} is not a file"
-        raise FileNotFoundError(msg)
+        raise InvalidPathError(msg)
 
     if should_be_dir and not path.is_dir():
         msg = f"{path} is not a directory"
-        raise FileNotFoundError(msg)
+        raise InvalidPathError(msg)
 
     return path

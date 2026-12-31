@@ -35,6 +35,7 @@ class ReservationSeriesValidator:
     @classmethod
     def validate_series_time_slots(
         cls,
+        *,
         begin_date: datetime.date,
         begin_time: datetime.time,
         end_date: datetime.date,

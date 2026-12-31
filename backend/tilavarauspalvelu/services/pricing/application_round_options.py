@@ -123,9 +123,10 @@ def check_pricing_change_keeps_round_options(
     reservation_unit_pks = {row.reservation_unit_id for row in saved_rows} | {
         row.reservation_unit_id for row in new_rows
     }
+    application_round_pks = ApplicationRound.objects.filter(reservation_units__in=reservation_unit_pks).values("pk")
     application_rounds = list(
         ApplicationRound.objects
-        .filter(pk__in=ApplicationRound.objects.filter(reservation_units__in=reservation_unit_pks).values("pk"))
+        .filter(pk__in=application_round_pks)
         .exclude(L(reservation_creation_status=ApplicationRoundReservationCreationStatusChoice.COMPLETED))
         # A handled round without allocations does not get the completed status.
         .exclude(reservation_period_end_date__lt=local_date())

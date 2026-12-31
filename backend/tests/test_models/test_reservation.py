@@ -4,7 +4,6 @@ from typing import Any, NamedTuple
 import pytest
 from graphene_django_extensions.testing.utils import parametrize_helper
 from lookup_property import L
-from rest_framework.exceptions import ValidationError
 
 from tilavarauspalvelu.enums import (
     AccessType,
@@ -14,10 +13,12 @@ from tilavarauspalvelu.enums import (
     ReservationTypeChoice,
     ReserveeType,
 )
+from tilavarauspalvelu.exceptions import InvalidPaymentTypeError
 from tilavarauspalvelu.models import Reservation
 from utils.date_utils import local_datetime
 
 from tests.factories import ReservationFactory, ReservationPriceLineFactory
+from tests.helpers import exact
 
 
 class Params(NamedTuple):
@@ -421,19 +422,17 @@ def test_reservation__totals__filter() -> None:
 def test_reservation__create_payment_order_paid_online__on_site_payment_type() -> None:
     reservation = ReservationFactory.build()
 
-    with pytest.raises(ValidationError) as error:  # noqa: PT011
+    msg = f"Payment type {PaymentType.ON_SITE!r} cannot be paid online"
+    with pytest.raises(InvalidPaymentTypeError, match=exact(msg)):
         reservation.actions.create_payment_order_paid_online(payment_type=PaymentType.ON_SITE)
-
-    assert error.value.detail == [f"Payment type {PaymentType.ON_SITE!r} cannot be paid online"]
 
 
 def test_reservation__create_payment_order_pending_after_handling__on_site_payment_type() -> None:
     reservation = ReservationFactory.build()
 
-    with pytest.raises(ValidationError) as error:  # noqa: PT011
+    msg = f"Payment type {PaymentType.ON_SITE!r} cannot have a pending payment order"
+    with pytest.raises(InvalidPaymentTypeError, match=exact(msg)):
         reservation.actions.create_payment_order_pending_after_handling(
             payment_type=PaymentType.ON_SITE,
             handled_payment_due_by=local_datetime(),
         )
-
-    assert error.value.detail == [f"Payment type {PaymentType.ON_SITE!r} cannot have a pending payment order"]

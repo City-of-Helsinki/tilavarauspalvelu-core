@@ -134,7 +134,7 @@ class TprekAPIClient(BaseExternalServiceClient):
         # Additional error handling
         try:
             response.raise_for_status()
-        except requests.exceptions.HTTPError as err:
-            raise ExternalServiceRequestError(response=response, service_name=cls.SERVICE_NAME) from err
+        except requests.exceptions.HTTPError as error:
+            raise ExternalServiceRequestError(response=response, service_name=cls.SERVICE_NAME) from error
 
         return response

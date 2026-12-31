@@ -19,7 +19,7 @@ __all__ = [
 class OriginHaukiResourceActions:
     origin_hauki_resource: OriginHaukiResource
 
-    def is_reservable(self, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
+    def is_reservable(self, *, start_datetime: datetime.datetime, end_datetime: datetime.datetime) -> bool:
         return self.origin_hauki_resource.reservable_time_spans.fully_fill_period(
             start=start_datetime,
             end=end_datetime,

@@ -130,14 +130,14 @@ class ReservationSeriesNode(DjangoNode[ReservationSeries, AnyUser]):
             "price_option",
         ]
         restricted_fields = {
-            "name": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "description": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "user": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "allocated_time_slot": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "should_have_active_access_code": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "pindora_info": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "total_price": lambda user, res: user.permissions.can_view_reservation_series(res),
-            "price_option": lambda user, res: user.permissions.can_view_reservation_series(res),
+            "name": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "description": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "user": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "allocated_time_slot": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "should_have_active_access_code": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "pindora_info": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "total_price": lambda user, series: user.permissions.can_view_reservation_series(series),
+            "price_option": lambda user, series: user.permissions.can_view_reservation_series(series),
         }
         filterset_class = ReservationSeriesFilterSet
         permission_classes = [ReservationSeriesPermission]

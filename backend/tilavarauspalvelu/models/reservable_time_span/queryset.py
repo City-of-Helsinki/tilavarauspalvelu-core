@@ -21,6 +21,7 @@ _TRow_co = TypeVar("_TRow_co", covariant=True, default=ReservableTimeSpan)
 class ReservableTimeSpanQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
     def overlapping_with_period(
         self,
+        *,
         start: datetime.datetime | datetime.date,
         end: datetime.datetime | datetime.date,
     ) -> Self:
@@ -48,6 +49,7 @@ class ReservableTimeSpanQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
     def fully_fill_period(
         self,
+        *,
         start: datetime.datetime | datetime.date,
         end: datetime.datetime | datetime.date,
     ) -> Self:

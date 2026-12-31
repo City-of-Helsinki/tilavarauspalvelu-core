@@ -114,6 +114,7 @@ class ReservableTimeSpanFirstReservableTimeHelper:
 
     def _find_first_reservable_time_span(
         self,
+        *,
         normalised_reservable_time_spans: list[TimeSpanElement],
         reservation_time_spans: list[TimeSpanElement],
     ) -> datetime.datetime | None:

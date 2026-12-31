@@ -28,7 +28,12 @@ from tilavarauspalvelu.enums import (
     PaymentType,
     ReservationStateChoice,
 )
-from tilavarauspalvelu.exceptions import ApplicationSubscriptionOrderCreationError, MissingValueError
+from tilavarauspalvelu.exceptions import (
+    ApplicationSubscriptionOrderCreationError,
+    MissingValueError,
+    ReservationOrderCreationError,
+    TaxLevelHasNoRateError,
+)
 from tilavarauspalvelu.integrations.opening_hours.hauki_link_generator import generate_hauki_link
 from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import (
@@ -245,7 +250,7 @@ def reservation_unit_export(request: WSGIRequest) -> HttpResponse:
 
     # --- Pagination -------------------------------------------------------------------------------------------------
 
-    start, stop = validate_pagination(request)
+    pagination = validate_pagination(request)
 
     # --- Filtering --------------------------------------------------------------------------------------------------
 
@@ -261,7 +266,7 @@ def reservation_unit_export(request: WSGIRequest) -> HttpResponse:
         queryset = queryset.filter(updated_at__lt=params.updated_before)
 
     total_count = queryset.count()
-    queryset = queryset[start:stop]
+    queryset = queryset[pagination.start : pagination.stop]
 
     # --- Export -----------------------------------------------------------------------------------------------------
 
@@ -303,7 +308,7 @@ def reservation_statistics_export(request: WSGIRequest) -> HttpResponse:
 
     # --- Pagination -------------------------------------------------------------------------------------------------
 
-    start, stop = validate_pagination(request)
+    pagination = validate_pagination(request)
 
     # --- Filtering --------------------------------------------------------------------------------------------------
 
@@ -323,7 +328,7 @@ def reservation_statistics_export(request: WSGIRequest) -> HttpResponse:
         queryset = queryset.filter(updated_at__lt=params.updated_before)
 
     total_count = queryset.count()
-    queryset = queryset[start:stop]
+    queryset = queryset[pagination.start : pagination.stop]
 
     # --- Export -----------------------------------------------------------------------------------------------------
 
@@ -366,7 +371,7 @@ def reservable_time_spans_export(request: WSGIRequest) -> HttpResponse:
 
     # --- Pagination -------------------------------------------------------------------------------------------------
 
-    start, stop = validate_pagination(request)
+    pagination = validate_pagination(request)
 
     # --- Filtering --------------------------------------------------------------------------------------------------
 
@@ -384,7 +389,7 @@ def reservable_time_spans_export(request: WSGIRequest) -> HttpResponse:
         queryset = queryset.filter(start_datetime__lte=params.before)
 
     total_count = queryset.count()
-    queryset = queryset[start:stop]
+    queryset = queryset[pagination.start : pagination.stop]
 
     # --- Export -----------------------------------------------------------------------------------------------------
 
@@ -483,13 +488,13 @@ def redirect_to_verkkokauppa_for_pending_reservations(request: WSGIRequest, pk: 
     # The tax rate can change between the approval and the payment.
     try:
         reservation.actions.set_taxes_of_sale(on_date=local_date())
-    except DRFValidationError as error:
+    except TaxLevelHasNoRateError as error:
         msg = "The tax level of the reservation has no tax rate in effect today"
         raise ValidationError(msg, code="TAX_LEVEL_HAS_NO_RATE") from error
 
     try:
         verkkokauppa_order = reservation.actions.create_order_in_verkkokauppa()
-    except DRFValidationError as error:
+    except (ReservationOrderCreationError, TaxLevelHasNoRateError) as error:
         msg = "Payment for reservation could not be created in verkkokauppa"
         raise ValidationError(msg, code="RESERVATION_PAYMENT_CREATION_FAILED") from error
 
@@ -720,8 +725,10 @@ def robot_email_cache(request: WSGIRequest) -> HttpResponse:
     # `keys` comes from django-redis.
     robot_email_data = cache.get_many(cache.keys(cache_key_template))  # type: ignore[attr-defined]
 
+    newest_first = sorted(robot_email_data.values(), key=operator.itemgetter("timestamp"), reverse=True)
+
     return JsonResponse(
-        sorted(robot_email_data.values(), key=operator.itemgetter("timestamp"), reverse=True),
+        newest_first,
         safe=False,
         status=200,
     )

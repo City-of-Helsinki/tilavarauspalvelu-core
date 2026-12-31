@@ -10,7 +10,14 @@ from tilavarauspalvelu.exceptions import MissingValueError
 from tilavarauspalvelu.integrations.opening_hours.time_span_element import TimeSpanElement
 from tilavarauspalvelu.models import ApplicationSection, RejectedOccurrence, Reservation
 from tilavarauspalvelu.typing import ReservationPeriod
-from utils.date_utils import DEFAULT_TIMEZONE, end_time_as_timedelta, get_periods_between, local_datetime
+from utils.date_utils import (
+    DEFAULT_TIMEZONE,
+    end_time_as_timedelta,
+    get_periods_between,
+    local_combine,
+    local_date_of,
+    local_datetime,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable
@@ -59,8 +66,8 @@ class ReservationSeriesActions:
         end_time = self.reservation_series.end_time
 
         # Times are saved in finnish time.
-        begin_datetime = datetime.datetime.combine(begin_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
-        end_datetime = datetime.datetime.combine(end_date, datetime.time(), tzinfo=DEFAULT_TIMEZONE)
+        begin_datetime = local_combine(begin_date, begin_time)
+        end_datetime = local_combine(end_date, datetime.time())
         end_datetime += end_time_as_timedelta(end_time)
 
         reservation_unit = self.reservation_series.reservation_unit
@@ -109,21 +116,21 @@ class ReservationSeriesActions:
                 interval=recurrence_in_days,
                 tzinfo=DEFAULT_TIMEZONE,
             )
-            for begin, end in periods:
-                if begin.date() in skip_dates:
+            for period in periods:
+                if local_date_of(period.begin) in skip_dates:
                     continue
 
                 reservation_timespan = TimeSpanElement(
-                    start_datetime=begin,
-                    end_datetime=end,
+                    start_datetime=period.begin,
+                    end_datetime=period.end,
                     is_reservable=True,
                     buffer_time_before=(
-                        reservation_unit.actions.get_actual_before_buffer(begin, buffer_time_before)
+                        reservation_unit.actions.get_actual_before_buffer(period.begin, buffer_time_before)
                         if check_buffers
                         else None
                     ),
                     buffer_time_after=(
-                        reservation_unit.actions.get_actual_after_buffer(end, buffer_time_after)
+                        reservation_unit.actions.get_actual_after_buffer(period.end, buffer_time_after)
                         if check_buffers
                         else None
                     ),
@@ -138,7 +145,7 @@ class ReservationSeriesActions:
                     reservation_timespan.overlaps_with(timespan) or timespan.overlaps_with(reservation_timespan)
                     for timespan in timespans
                 ):
-                    results.overlapping.append(ReservationPeriod(begin=begin, end=end))
+                    results.overlapping.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
                 # Would the reservation be fully inside any reservable timespans for the resource?
@@ -146,21 +153,23 @@ class ReservationSeriesActions:
                 if check_opening_hours and not any(
                     reservation_timespan.fully_inside_of(reservable) for reservable in reservable_timespans
                 ):
-                    results.not_reservable.append(ReservationPeriod(begin=begin, end=end))
+                    results.not_reservable.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
                 # Would the reservation overlap with any explicitly closed opening hours for the resource?
                 if closed_hours and any(
                     reservation_timespan.overlaps_with(closed_time_span) for closed_time_span in closed_hours
                 ):
-                    results.not_reservable.append(ReservationPeriod(begin=begin, end=end))
+                    results.not_reservable.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
-                if check_start_interval and not reservation_unit.actions.is_valid_staff_start_interval(begin.timetz()):
-                    results.invalid_start_interval.append(ReservationPeriod(begin=begin, end=end))
+                if check_start_interval and not reservation_unit.actions.is_valid_staff_start_interval(
+                    period.begin.timetz()
+                ):
+                    results.invalid_start_interval.append(ReservationPeriod(begin=period.begin, end=period.end))
                     continue
 
-                results.non_overlapping.append(ReservationPeriod(begin=begin, end=end))
+                results.non_overlapping.append(ReservationPeriod(begin=period.begin, end=period.end))
 
         return results
 
@@ -175,8 +184,8 @@ class ReservationSeriesActions:
         end_time = self.reservation_series.end_time
 
         # Times are saved in finnish time.
-        start = datetime.datetime.combine(begin_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
-        end = datetime.datetime.combine(end_date, datetime.time(), tzinfo=DEFAULT_TIMEZONE)
+        start = local_combine(begin_date, begin_time)
+        end = local_combine(end_date, datetime.time())
         end += end_time_as_timedelta(end_time)
 
         timespans: ReservableTimeSpanQuerySet = hauki_resource.reservable_time_spans.all()
@@ -203,9 +212,9 @@ class ReservationSeriesActions:
 
         reservation_unit = self.reservation_series.reservation_unit
 
-        begin_date = min(period["begin"].date() for period in periods)
-        end_date = max(period["begin"].date() for period in periods)
-        access_type_map = reservation_unit.actions.get_access_types_on_period(begin_date, end_date)
+        begin_date = min(local_date_of(period["begin"]) for period in periods)
+        end_date = max(local_date_of(period["begin"]) for period in periods)
+        access_type_map = reservation_unit.actions.get_access_types_on_period(begin_date=begin_date, end_date=end_date)
 
         reservations: list[Reservation] = []
 
@@ -219,7 +228,7 @@ class ReservationSeriesActions:
                     period["end"]
                 )
 
-            access_type = access_type_map.get(period["begin"].date(), AccessType.UNRESTRICTED)
+            access_type = access_type_map.get(local_date_of(period["begin"]), AccessType.UNRESTRICTED)
 
             reservation = Reservation(
                 begins_at=period["begin"],
@@ -236,6 +245,7 @@ class ReservationSeriesActions:
 
     def bulk_create_rejected_occurrences_for_periods(
         self,
+        *,
         overlapping: Iterable[ReservationPeriod],
         not_reservable: Iterable[ReservationPeriod],
         invalid_start_interval: Iterable[ReservationPeriod],

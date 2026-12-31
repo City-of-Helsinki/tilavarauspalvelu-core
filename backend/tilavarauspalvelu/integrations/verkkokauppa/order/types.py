@@ -130,6 +130,9 @@ class OrderItem:
     def from_json(cls, data: dict[str, Any]) -> OrderItem:
         from tilavarauspalvelu.integrations.verkkokauppa.helpers import parse_datetime
 
+        start_date = parse_datetime(data.get("startDate"))
+        billing_start_date = parse_datetime(data.get("billingStartDate"))
+
         return OrderItem(
             order_item_id=uuid.UUID(data["orderItemId"]),
             order_id=uuid.UUID(data["orderId"]),
@@ -148,8 +151,8 @@ class OrderItem:
             period_frequency=data.get("periodFrequency"),
             period_unit=data.get("periodUnit"),
             period_count=data.get("periodCount"),
-            start_date=parse_datetime(data.get("startDate")),
-            billing_start_date=parse_datetime(data.get("billingStartDate")),
+            start_date=start_date,
+            billing_start_date=billing_start_date,
         )
 
 
@@ -229,10 +232,10 @@ class Order:
                 subscription_id=subscription_id or None,
                 type=json["type"],
             )
-        except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing order failed", json=json)
-            msg = f"Could not parse order: {err!s}"
-            raise ParseOrderError(msg) from err
+        except (KeyError, ValueError) as error:
+            SentryLogger.log_exception(error, details="Parsing order failed", json=json)
+            msg = f"Could not parse order: {error!s}"
+            raise ParseOrderError(msg) from error
 
 
 @dataclass(frozen=True)

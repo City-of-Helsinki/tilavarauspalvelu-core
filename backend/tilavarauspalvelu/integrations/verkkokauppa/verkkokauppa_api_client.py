@@ -89,10 +89,10 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Order.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_id=order_uuid)
-            msg = f"{action_fail}: {err!s}"
-            raise GetOrderError(msg) from err
+        except (RequestException, ExternalServiceError, ParseOrderError) as error:
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_id=order_uuid)
+            msg = f"{action_fail}: {error!s}"
+            raise GetOrderError(msg) from error
 
     @classmethod
     def create_order(cls, *, order_params: CreateOrderParams) -> Order:
@@ -112,10 +112,10 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             order = Order.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_params=order_params)
-            msg = f"{action_fail}: {err!s}"
-            raise CreateOrderError(msg) from err
+        except (RequestException, ExternalServiceError, ParseOrderError) as error:
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_params=order_params)
+            msg = f"{action_fail}: {error!s}"
+            raise CreateOrderError(msg) from error
 
         if order.checkout_url is None:
             msg = f"{action_fail}: Order has no checkout URL"
@@ -141,10 +141,10 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             order = Order.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseOrderError) as err:
+        except (RequestException, ExternalServiceError, ParseOrderError) as error:
             # The caller logs the error to Sentry with the application.
-            msg = f"{action_fail}: {err!s}"
-            raise CreateOrderError(msg) from err
+            msg = f"{action_fail}: {error!s}"
+            raise CreateOrderError(msg) from error
 
         if order.checkout_url is None:
             msg = f"{action_fail}: Order has no checkout URL"
@@ -177,10 +177,10 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Order.from_json(response_json["order"])
 
-        except (RequestException, ExternalServiceError, ParseOrderError) as err:
-            SentryLogger.log_exception(err, details=f"{action_fail}.", order_id=order_uuid)
-            msg = f"{action_fail}: {err!s}"
-            raise CancelOrderError(msg) from err
+        except (RequestException, ExternalServiceError, ParseOrderError) as error:
+            SentryLogger.log_exception(error, details=f"{action_fail}.", order_id=order_uuid)
+            msg = f"{action_fail}: {error!s}"
+            raise CancelOrderError(msg) from error
 
     ###########
     # Payment #
@@ -208,8 +208,8 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Payment.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParsePaymentError) as err:
-            raise GetPaymentError(action_fail) from err
+        except (RequestException, ExternalServiceError, ParsePaymentError) as error:
+            raise GetPaymentError(action_fail) from error
 
     @classmethod
     def get_refund_status(cls, *, order_uuid: uuid.UUID) -> RefundStatusResult | None:
@@ -232,9 +232,9 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return RefundStatusResult.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseRefundStatusError) as err:
-            msg = f"{action_fail}: {err!s}"
-            raise GetRefundStatusError(msg) from err
+        except (RequestException, ExternalServiceError, ParseRefundStatusError) as error:
+            msg = f"{action_fail}: {error!s}"
+            raise GetRefundStatusError(msg) from error
 
     @classmethod
     def refund_order(cls, *, order_uuid: uuid.UUID) -> Refund:
@@ -274,10 +274,10 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
             msg = f"Refund response refund count expected to be 1 but was {refund_count}"
             raise RefundPaymentError(msg)
 
-        except (RequestException, ExternalServiceError, ParseRefundError) as err:
-            SentryLogger.log_exception(err, details=action_fail, order_id=order_uuid)
-            msg = f"{action_fail}: {err!s}"
-            raise RefundPaymentError(msg) from err
+        except (RequestException, ExternalServiceError, ParseRefundError) as error:
+            SentryLogger.log_exception(error, details=action_fail, order_id=order_uuid)
+            msg = f"{action_fail}: {error!s}"
+            raise RefundPaymentError(msg) from error
 
     @staticmethod
     def _is_already_refunded_error(response_json: dict[str, Any]) -> bool:
@@ -311,9 +311,9 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
                 raise GetMerchantError(msg)
 
             return MerchantInfo.from_json(response_json)
-        except (RequestException, ExternalServiceError, ParseMerchantInfoError) as err:
-            msg = f"{action_fail}: {err!s}"
-            raise GetMerchantError(msg) from err
+        except (RequestException, ExternalServiceError, ParseMerchantInfoError) as error:
+            msg = f"{action_fail}: {error!s}"
+            raise GetMerchantError(msg) from error
 
     @classmethod
     def create_merchant(cls, *, params: CreateMerchantParams) -> Merchant:
@@ -333,8 +333,8 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Merchant.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseMerchantError) as err:
-            raise CreateMerchantError(action_fail) from err
+        except (RequestException, ExternalServiceError, ParseMerchantError) as error:
+            raise CreateMerchantError(action_fail) from error
 
     @classmethod
     def update_merchant(cls, *, merchant_uuid: uuid.UUID, params: UpdateMerchantParams) -> Merchant:
@@ -361,8 +361,8 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Merchant.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseMerchantError) as err:
-            raise UpdateMerchantError(action_fail) from err
+        except (RequestException, ExternalServiceError, ParseMerchantError) as error:
+            raise UpdateMerchantError(action_fail) from error
 
     ###########
     # Product #
@@ -387,9 +387,9 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Product.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseProductError) as err:
-            msg = f"{action_fail}: {err}"
-            raise CreateProductError(msg) from err
+        except (RequestException, ExternalServiceError, ParseProductError) as error:
+            msg = f"{action_fail}: {error}"
+            raise CreateProductError(msg) from error
 
     @classmethod
     def create_or_update_accounting(
@@ -422,9 +422,9 @@ class VerkkokauppaAPIClient(BaseExternalServiceClient):
 
             return Accounting.from_json(response_json)
 
-        except (RequestException, ExternalServiceError, ParseAccountingError) as err:
-            msg = f"{action_fail}: {err}"
-            raise CreateOrUpdateAccountingError(msg) from err
+        except (RequestException, ExternalServiceError, ParseAccountingError) as error:
+            msg = f"{action_fail}: {error}"
+            raise CreateOrUpdateAccountingError(msg) from error
 
     ##################
     # Helper methods #

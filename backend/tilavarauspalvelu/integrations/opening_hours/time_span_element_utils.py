@@ -110,6 +110,7 @@ def merge_overlapping_time_span_elements(*time_span_lists: Iterable[TimeSpanElem
 
 
 def override_reservable_with_closed_time_spans(
+    *,
     reservable_time_spans: list[TimeSpanElement],
     closed_time_spans: list[TimeSpanElement],
 ) -> list[TimeSpanElement]:

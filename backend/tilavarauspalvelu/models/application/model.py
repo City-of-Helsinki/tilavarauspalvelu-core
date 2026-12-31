@@ -16,7 +16,9 @@ from tilavarauspalvelu.enums import (
     ReservationStateChoice,
     ReserveeType,
 )
+from tilavarauspalvelu.exceptions import UnhandledChoiceError
 from utils.auditlog_util import AuditLogger
+from utils.date_utils import local_date_of
 from utils.db import Now, SubquerySum
 from utils.fields.model import TextChoicesField
 from utils.mixins import SerializableModelMixin
@@ -133,7 +135,7 @@ class Application(SerializableModelMixin, models.Model):
     )
 
     def __str__(self) -> str:
-        return f"{self.user} ({self.created_at.date()})"
+        return f"{self.user} ({local_date_of(self.created_at)})"
 
     @lookup_property
     def status() -> ApplicationStatusChoice:
@@ -212,8 +214,8 @@ class Application(SerializableModelMixin, models.Model):
                 return ApplicationStatusChoice.RESULTS_SENT
 
             case _:
-                msg = f"Unknown application round status: {self.status}"
-                raise ValueError(msg)
+                msg = f"Unknown application round status: {self.application_round.status}"
+                raise UnhandledChoiceError(msg)
 
     @lookup_property
     def all_sections_allocated() -> bool:

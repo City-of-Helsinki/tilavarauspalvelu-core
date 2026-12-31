@@ -35,9 +35,9 @@ class Product:
                 namespace_entity_id=json["namespaceEntityId"],
                 merchant_id=uuid.UUID(json["merchantId"]),
             )
-        except (KeyError, ValueError) as e:
+        except (KeyError, ValueError) as error:
             msg = "Could not parse product"
-            raise ParseProductError(msg) from e
+            raise ParseProductError(msg) from error
 
 
 @dataclass(frozen=True)
@@ -119,6 +119,6 @@ class Accounting:
                 main_ledger_account=json["mainLedgerAccount"],
                 balance_profit_center=json["balanceProfitCenter"],
             )
-        except (KeyError, ValueError) as e:
+        except (KeyError, ValueError) as error:
             msg = "Could not parse accounting"
-            raise ParseAccountingError(msg) from e
+            raise ParseAccountingError(msg) from error

@@ -95,19 +95,19 @@ class HelsinkiProfileDataNode(graphene.ObjectType):
                 session=info.context.session,
                 fields=fields,
             )
-        except HelsinkiProfileError as e:
-            if type(e.extra_data) is list and len(e.extra_data):
-                profile_error = e.extra_data[0]
+        except HelsinkiProfileError as error:
+            if type(error.extra_data) is list and len(error.extra_data):
+                profile_error = error.extra_data[0]
                 if profile_error.get("extensions", {}).get("code") == "PERMISSION_DENIED_ERROR":
                     msg = "No permission to view the Helsinki profile data."
-                    raise GQLCodeError(msg, code=error_codes.HELSINKI_PROFILE_PERMISSION_DENIED) from e
+                    raise GQLCodeError(msg, code=error_codes.HELSINKI_PROFILE_PERMISSION_DENIED) from error
 
             msg = "Helsinki profile request failed."
-            raise GQLCodeError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from e
+            raise GQLCodeError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from error
 
-        except ExternalServiceError as e:
+        except ExternalServiceError as error:
             msg = "Helsinki profile request failed."
-            raise GQLCodeError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from e
+            raise GQLCodeError(msg, code=error_codes.UPSTREAM_CALL_FAILED) from error
 
         if info.context.session.get("keycloak_refresh_token_expired", False):
             msg = "Keycloak refresh token is expired. Please log out and back in again."

@@ -3,7 +3,6 @@ import enum
 from typing import TYPE_CHECKING
 
 from django.db import transaction
-from rest_framework.exceptions import ErrorDetail, ValidationError
 
 from tilavarauspalvelu.enums import PaymentType
 from tilavarauspalvelu.exceptions import PriceCalculationError
@@ -14,6 +13,7 @@ from .application_round_options import check_pricing_change_keeps_round_options
 from .coverage import CoverageError, check_pricing_group_coverage
 from .price_lines import build_pricing_group_price_lines
 from .sales_items import check_sales_items_for_online_payments
+from .validators import validate_component_edits, validate_component_in_pricing_group, validate_no_pricing_errors
 
 if TYPE_CHECKING:
     import datetime
@@ -192,7 +192,7 @@ def preview_price_component_changes(
         component_inputs=component_inputs,
         saved_components=saved_components,
     )
-    _validate_component_edits(
+    validate_component_edits(
         pricing_group=pricing_group,
         components=components,
         deleted_component_pks=deleted_component_pks,
@@ -252,7 +252,7 @@ def _save_component_changes(
     deleted_component_pks: Collection[int],
     saved_components: dict[int, PriceComponent],
 ) -> None:
-    _validate_component_edits(
+    validate_component_edits(
         pricing_group=pricing_group,
         components=components,
         deleted_component_pks=deleted_component_pks,
@@ -266,9 +266,7 @@ def _save_component_changes(
         deleted_component_pks=deleted_component_pks,
     )
     group_errors = _pricing_group_errors(pricing_group=pricing_group, components=all_components)
-    if group_errors:
-        details = [ErrorDetail(error.message, code=error.code) for error in group_errors]
-        raise ValidationError(details)
+    validate_no_pricing_errors(group_errors)
 
     PriceComponent.objects.filter(pk__in=deleted_component_pks).delete()
     # Save one by one, so that the audit log gets an entry for every component.
@@ -317,10 +315,8 @@ def _build_components(
             components.append(component)
             continue
 
-        saved_component = saved_components.get(component_input.pk)
-        if saved_component is None:
-            msg = f"Price component {component_input.pk} does not belong to this pricing group."
-            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
+        validate_component_in_pricing_group(pk=component_input.pk, saved_components=saved_components)
+        saved_component = saved_components[component_input.pk]
 
         kind = _given_or_saved(given=component_input.kind, saved=saved_component.kind)
         valid_from = _given_or_saved(given=component_input.valid_from, saved=saved_component.valid_from)
@@ -384,98 +380,6 @@ def _given_or_saved[T](*, given: T | Unset, saved: T) -> T:
     if isinstance(given, Unset):
         return saved
     return given
-
-
-def _validate_component_edits(
-    *,
-    pricing_group: PricingGroup,
-    components: Collection[PriceComponent],
-    deleted_component_pks: Collection[int],
-    saved_components: dict[int, PriceComponent],
-) -> None:
-    changed_component_pks = [component.pk for component in components if component.pk is not None]
-    given_pks: set[int] = set()
-    for pk in [*changed_component_pks, *deleted_component_pks]:
-        if pk in given_pks:
-            msg = f"Price component {pk} is given more than once."
-            raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_GIVEN_TWICE)
-        given_pks.add(pk)
-
-    for component in components:
-        if component.pk is not None:
-            _validate_changed_component(
-                component=component,
-                saved_components=saved_components,
-                pricing_group=pricing_group,
-            )
-        else:
-            _validate_new_component(
-                component=component,
-                has_saved_components=bool(saved_components),
-                pricing_group=pricing_group,
-            )
-
-    for pk in deleted_component_pks:
-        _validate_deleted_component(pk=pk, saved_components=saved_components)
-
-
-def _validate_changed_component(
-    *,
-    component: PriceComponent,
-    saved_components: dict[int, PriceComponent],
-    pricing_group: PricingGroup,
-) -> None:
-    saved_component = saved_components.get(component.pk)
-    if saved_component is None:
-        msg = f"Price component {component.pk} does not belong to this pricing group."
-        raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
-
-    component.pricing_group = pricing_group
-    saved_component.validators.validate_change(component)
-
-    component.validators.validate_amount_not_negative()
-    component.validators.validate_valid_from_before_valid_until()
-    component.validators.validate_discount_only_when_paid()
-    component.validators.validate_base_is_adjustable()
-    component.validators.validate_total_duration_positive()
-    component.validators.validate_min_total_duration_before_max()
-    component.validators.validate_base_has_no_conditions()
-    component.validators.validate_sales_item_matches_tax_level()
-
-    component.validators.validate_option_belongs_to_pricing_group_unit_group()
-    if component.price_option_id != saved_component.price_option_id:
-        component.validators.validate_option_is_active()
-
-
-def _validate_new_component(
-    *,
-    component: PriceComponent,
-    has_saved_components: bool,
-    pricing_group: PricingGroup,
-) -> None:
-    component.validators.validate_new_begins_in_future(has_saved_components=has_saved_components)
-
-    component.pricing_group = pricing_group
-    component.validators.validate_amount_not_negative()
-    component.validators.validate_valid_from_before_valid_until()
-    component.validators.validate_discount_only_when_paid()
-    component.validators.validate_base_is_adjustable()
-    component.validators.validate_total_duration_positive()
-    component.validators.validate_min_total_duration_before_max()
-    component.validators.validate_base_has_no_conditions()
-    component.validators.validate_sales_item_matches_tax_level()
-
-    component.validators.validate_option_belongs_to_pricing_group_unit_group()
-    component.validators.validate_option_is_active()
-
-
-def _validate_deleted_component(*, pk: int, saved_components: dict[int, PriceComponent]) -> None:
-    saved_component = saved_components.get(pk)
-    if saved_component is None:
-        msg = f"Price component {pk} does not belong to this pricing group."
-        raise ValidationError(msg, code=error_codes.PRICE_COMPONENT_NOT_IN_PRICING_GROUP)
-
-    saved_component.validators.validate_can_delete()
 
 
 def _merge_components(

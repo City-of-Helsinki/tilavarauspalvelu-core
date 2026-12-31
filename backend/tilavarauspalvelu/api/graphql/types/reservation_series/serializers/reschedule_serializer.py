@@ -16,7 +16,7 @@ from tilavarauspalvelu.integrations.keyless_entry import PindoraService
 from tilavarauspalvelu.models import ReservationSeries, ReservationStatistic
 from tilavarauspalvelu.tasks import create_statistics_for_reservations_task
 from tilavarauspalvelu.typing import ReservationDetails, ReservationSeriesRescheduleData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, local_datetime
+from utils.date_utils import local_combine, local_date_of, local_datetime
 from utils.external_service.errors import external_service_errors_as_validation_errors
 from utils.fields.serializer import input_only_field
 
@@ -136,7 +136,7 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
         with transaction.atomic():
             super().update(instance, validated_data)
             reservations = self.recreate_reservations(
-                instance,
+                instance=instance,
                 buffer_time_before=buffer_time_before,
                 buffer_time_after=buffer_time_after,
                 skip_dates=skip_dates,
@@ -166,13 +166,14 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
 
     def recreate_reservations(
         self,
+        *,
         instance: ReservationSeries,
         buffer_time_before: datetime.timedelta | None,
         buffer_time_after: datetime.timedelta | None,
         skip_dates: set[datetime.date],
     ) -> list[Reservation]:
         now = local_datetime()
-        today = now.date()
+        today = local_date_of(now)
 
         # New reservations can overlap with existing reservations in this series,
         # since the existing ones will be deleted.
@@ -198,7 +199,7 @@ class ReservationSeriesRescheduleSerializer(NestingModelSerializer[ReservationSe
             now_utc = now.astimezone(datetime.UTC)
 
             # If new reservation would already have started, don't create it.
-            todays_begin = datetime.datetime.combine(today, instance.begin_time, tzinfo=DEFAULT_TIMEZONE)
+            todays_begin = local_combine(today, instance.begin_time)
             todays_begin_utc = todays_begin.astimezone(datetime.UTC)
             if todays_begin_utc <= now_utc:
                 skip_dates.add(today)

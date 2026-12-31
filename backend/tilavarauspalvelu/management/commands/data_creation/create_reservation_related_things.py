@@ -24,7 +24,7 @@ from tilavarauspalvelu.models import (
     TaxLevelRate,
     TermsOfUse,
 )
-from utils.date_utils import DEFAULT_TIMEZONE, local_start_of_day
+from utils.date_utils import local_combine, local_date_of, local_start_of_day
 
 from tests.factories import (
     AgeGroupFactory,
@@ -247,7 +247,7 @@ def _create_tax_levels() -> dict[TaxLevelKey, TaxLevel]:
 @with_logs
 def _create_hauki_resources() -> list[OriginHaukiResource]:
     start_of_day = local_start_of_day()
-    today = start_of_day.date()
+    today = local_date_of(start_of_day)
 
     resource_id_generator = itertools.count(start=1)
 
@@ -292,15 +292,9 @@ def _create_hauki_resources() -> list[OriginHaukiResource]:
             timespans += [
                 ReservableTimeSpanFactory.build(
                     resource=hauki_resource,
-                    start_datetime=datetime.datetime.combine(
-                        date=today + datetime.timedelta(days=day),
-                        time=time_span["start_time"],
-                        tzinfo=DEFAULT_TIMEZONE,
-                    ),
-                    end_datetime=datetime.datetime.combine(
-                        date=today + datetime.timedelta(days=day + additional_day),
-                        time=time_span["end_time"],
-                        tzinfo=DEFAULT_TIMEZONE,
+                    start_datetime=local_combine(today + datetime.timedelta(days=day), time_span["start_time"]),
+                    end_datetime=local_combine(
+                        today + datetime.timedelta(days=day + additional_day), time_span["end_time"]
                     ),
                 )
                 for day in range(721)
@@ -452,13 +446,14 @@ def _create_payment_accountings() -> list[PaymentAccounting]:
 
 
 def _fetch_and_build_reservation_unit_image(
+    *,
     reservation_unit: ReservationUnit,
     image_url: str,
     filename: str,
     extension: str = ".jpg",
     image_type: ReservationUnitImageType = ReservationUnitImageType.MAIN,
 ) -> ReservationUnitImage | None:
-    path = get_image_path(image_url, filename, extension)
+    path = get_image_path(image_url=image_url, filename=filename, extension=extension)
     if not path:
         return None
 

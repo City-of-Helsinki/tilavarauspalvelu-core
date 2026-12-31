@@ -100,10 +100,10 @@ class Payment:
                 payment_method_label=json["paymentMethodLabel"],
                 payment_gateway=json["paymentGateway"],
             )
-        except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing refund failed", json=json)
-            msg = f"Could not parse payment: {err!s}"
-            raise ParsePaymentError(msg) from err
+        except (KeyError, ValueError) as error:
+            SentryLogger.log_exception(error, details="Parsing refund failed", json=json)
+            msg = f"Could not parse payment: {error!s}"
+            raise ParsePaymentError(msg) from error
 
     @classmethod
     def _parse_datetime(cls, string: str) -> datetime.datetime:
@@ -142,10 +142,10 @@ class Refund:
                 customer_phone=json.get("customerPhone"),
                 refund_reason=json.get("refundReason"),
             )
-        except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing refund failed", json=json)
-            msg = f"Could not parse refund: {err!s}"
-            raise ParseRefundError(msg) from err
+        except (KeyError, ValueError) as error:
+            SentryLogger.log_exception(error, details="Parsing refund failed", json=json)
+            msg = f"Could not parse refund: {error!s}"
+            raise ParseRefundError(msg) from error
 
 
 @dataclass(frozen=True)
@@ -170,7 +170,7 @@ class RefundStatusResult:
                 status=json["status"],
                 created_at=parse_datetime(json["createdAt"]),
             )
-        except (KeyError, ValueError) as err:
-            SentryLogger.log_exception(err, details="Parsing refund status failed", json=json)
-            msg = f"Could not parse refund status: {err!s}"
-            raise ParseRefundStatusError(msg) from err
+        except (KeyError, ValueError) as error:
+            SentryLogger.log_exception(error, details="Parsing refund status failed", json=json)
+            msg = f"Could not parse refund status: {error!s}"
+            raise ParseRefundStatusError(msg) from error

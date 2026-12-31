@@ -466,7 +466,9 @@ class Query(graphene.ObjectType):
         begin_date: datetime.date,
         end_date: datetime.date,
     ) -> models.QuerySet:
-        return AllocatedTimeSlot.objects.all().affecting_allocations(reservation_unit, begin_date, end_date)
+        return AllocatedTimeSlot.objects.all().affecting_allocations(
+            reservation_unit=reservation_unit, begin_date=begin_date, end_date=end_date
+        )
 
     def resolve_affecting_reservations(
         root: object,
@@ -475,7 +477,9 @@ class Query(graphene.ObjectType):
         for_reservation_units: list[int],
         **kwargs: Any,
     ) -> models.QuerySet:
-        return Reservation.objects.all().affecting_reservations(for_units, for_reservation_units)
+        return Reservation.objects.all().affecting_reservations(
+            units=for_units, reservation_units=for_reservation_units
+        )
 
     def resolve_reservation_cancel_reasons(root: object, info: GQLInfo, **kwargs: Any) -> list[CancelReasonDict]:
         return [

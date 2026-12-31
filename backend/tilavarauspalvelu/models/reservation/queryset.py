@@ -129,10 +129,10 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
 
     def overlapping_reservations(
         self,
+        *,
         reservation_unit: ReservationUnit,
         begin: datetime.datetime,
         end: datetime.datetime,
-        *,
         buffer_time_before: datetime.timedelta | None = None,
         buffer_time_after: datetime.timedelta | None = None,
     ) -> Self:
@@ -200,7 +200,7 @@ class ReservationQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
     def unconfirmed(self) -> Self:
         return self.exclude(state=ReservationStateChoice.CONFIRMED)
 
-    def affecting_reservations(self, units: Sequence[int] = (), reservation_units: Sequence[int] = ()) -> Self:
+    def affecting_reservations(self, *, units: Sequence[int] = (), reservation_units: Sequence[int] = ()) -> Self:
         """Filter reservations that affect other reservations in the given units and/or reservation units."""
         qs = ReservationUnit.objects.all()
         if units:

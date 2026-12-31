@@ -234,10 +234,10 @@ class ApplicationRoundFactory(GenericDjangoModelFactory[ApplicationRound]):
                     tzinfo=DEFAULT_TIMEZONE,
                 )
 
-                for begin, end in reservation_times:
+                for period in reservation_times:
                     reservation = ReservationFactory.build(
-                        begins_at=begin,
-                        ends_at=end,
+                        begins_at=period.begin,
+                        ends_at=period.end,
                         user=user,
                         purpose=purpose,
                         age_group=age_group,

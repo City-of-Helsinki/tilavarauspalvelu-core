@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Annotated, Unpack
 from django.utils.translation import pgettext
 
 from tilavarauspalvelu.enums import AccessType, ReservationCancelReasonChoice
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import MissingValueError, UnhandledChoiceError
 from tilavarauspalvelu.translation import get_attr_by_language, get_translated
 from utils.date_utils import local_date_string, local_datetime_string
 from utils.utils import convert_html_to_text
@@ -95,7 +95,7 @@ def get_context_for_reservation_access_type_changed(
         # Should not happen, since all published units should have an active access type
         if res_unit_access_type is None:  # pragma: no cover
             msg = "Reservation has no reservation unit access type"
-            raise ValueError(msg)
+            raise MissingValueError(msg)
 
         change_date = res_unit_access_type.begin_date
 
@@ -148,7 +148,7 @@ def get_context_for_reservation_access_type_changed(
 
         case _:  # pragma: no cover
             msg = f"Unknown access type: {access_type}"
-            raise ValueError(msg)
+            raise UnhandledChoiceError(msg)
 
     context["title"] = title
     context["text_reservation_modified_html"] = f"{body}. {body_html}."

@@ -173,9 +173,9 @@ class ApplicationSectionSerializer(NestingModelSerializer[ApplicationSection]):
 
         # Check if there are duplicates in the new ordering.
         tracked_ordering: dict[int, list[str]] = {}
-        for num, item in enumerate(data, start=1):
+        for number, item in enumerate(data, start=1):
             # Use #1, #2, ... in error messages for new reservation units
-            pk_or_order = item.get("pk", f"#{num}")
+            pk_or_order = item.get("pk", f"#{number}")
 
             order: int | None = item.get("preferred_order", current_ordering.get(pk_or_order))
             if order is None:
@@ -197,7 +197,8 @@ class ApplicationSectionSerializer(NestingModelSerializer[ApplicationSection]):
             return
 
         # Check preferred_order is sequential, starting from zero
-        for index, (tracked, pks) in enumerate(sorted(tracked_ordering.items(), key=operator.itemgetter(0))):
+        sorted_ordering = sorted(tracked_ordering.items(), key=operator.itemgetter(0))
+        for index, (tracked, pks) in enumerate(sorted_ordering):
             if index != tracked:
                 # There should be only one pk in the list, since we raised errors early
                 option_errors.append(

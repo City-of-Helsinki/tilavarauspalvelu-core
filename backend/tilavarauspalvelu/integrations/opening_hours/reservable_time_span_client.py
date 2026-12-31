@@ -1,4 +1,5 @@
 import calendar
+import dataclasses
 import datetime
 import zoneinfo
 from typing import TYPE_CHECKING
@@ -19,6 +20,12 @@ from utils.date_utils import local_date
 if TYPE_CHECKING:
     from tilavarauspalvelu.integrations.opening_hours.hauki_api_types import HaukiAPIOpeningHoursResponseItem
     from tilavarauspalvelu.models import OriginHaukiResource
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class SplitTimeSpans:
+    reservable: list[TimeSpanElement]
+    closed: list[TimeSpanElement]
 
 
 class ReservableTimeSpanClient:
@@ -48,11 +55,14 @@ class ReservableTimeSpanClient:
         parsed_time_spans: list[TimeSpanElement] = self._parse_opening_hours(opening_hours_response)
 
         # Split the time spans into reservable and closed time spans.
-        reservable_time_spans, closed_time_spans = self._split_to_reservable_and_closed_time_spans(parsed_time_spans)
+        split_time_spans = self._split_to_reservable_and_closed_time_spans(parsed_time_spans)
 
         # The Hauki data may contain conflicting data, such as overlapping reservable and closed time spans,
         # so we normalise the reservable timespans by the closed timespans.
-        normalised_time_spans = override_reservable_with_closed_time_spans(reservable_time_spans, closed_time_spans)
+        normalised_time_spans = override_reservable_with_closed_time_spans(
+            reservable_time_spans=split_time_spans.reservable,
+            closed_time_spans=split_time_spans.closed,
+        )
 
         created_reservable_time_spans = self._create_reservable_time_spans(normalised_time_spans)
 
@@ -108,7 +118,7 @@ class ReservableTimeSpanClient:
     @staticmethod
     def _split_to_reservable_and_closed_time_spans(
         parsed_time_spans: list[TimeSpanElement],
-    ) -> tuple[list[TimeSpanElement], list[TimeSpanElement]]:
+    ) -> SplitTimeSpans:
         """
         Split the time spans into reservable and closed time spans.
 
@@ -127,7 +137,7 @@ class ReservableTimeSpanClient:
         # Merge overlapping time spans in both lists
         reservable_time_spans = merge_overlapping_time_span_elements(reservable_time_spans)
         closed_time_spans = merge_overlapping_time_span_elements(closed_time_spans)
-        return reservable_time_spans, closed_time_spans
+        return SplitTimeSpans(reservable=reservable_time_spans, closed=closed_time_spans)
 
     def _create_reservable_time_spans(self, normalised_time_spans: list[TimeSpanElement]) -> list[ReservableTimeSpan]:
         if not normalised_time_spans:

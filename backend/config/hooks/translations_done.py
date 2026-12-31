@@ -46,6 +46,9 @@ def main() -> int:
     return 0
 
 
+# Internals
+
+
 def _get_languages() -> Generator[str]:
     # Enables adding more languages
     yield from ["fi", "sv"]
@@ -113,7 +116,7 @@ def _get_current_translations() -> list[TranslationData]:
 
 
 @contextmanager
-def working_directory(directory: Path) -> Generator[None]:
+def _working_directory(directory: Path) -> Generator[None]:
     current_path = Path.cwd()
     try:
         os.chdir(directory)
@@ -123,7 +126,7 @@ def working_directory(directory: Path) -> Generator[None]:
 
 
 def _run_translation_command() -> None:
-    with working_directory(BASE_PATH):
+    with _working_directory(BASE_PATH):
         call_command(
             "maketranslations",
             *(arg for lang in _get_languages() for arg in ["-l", lang]),
@@ -139,13 +142,20 @@ def _print_errors(missing: dict[str, MissingTranslations]) -> None:
     for msg, info in missing.items():
         print(f"  {msg}")  # noqa: T201
         if len(info.missing_languages) > 0:
-            print("    ↳ Empty:", ", ".join(sorted(info.missing_languages)))  # noqa: T201
+            missing_languages = ", ".join(sorted(info.missing_languages))
+            print("    ↳ Empty:", missing_languages)  # noqa: T201
+
         if len(info.removed) > 0:
-            print("    ↳ Removed:", ", ".join(sorted(info.removed)))  # noqa: T201
+            removed = ", ".join(sorted(info.removed))
+            print("    ↳ Removed:", removed)  # noqa: T201
+
         if len(info.not_included_previous) > 0:
-            print("    ↳ New:", ", ".join(sorted(info.not_included_previous)))  # noqa: T201
+            not_included_previous = ", ".join(sorted(info.not_included_previous))
+            print("    ↳ New:", not_included_previous)  # noqa: T201
+
         if len(info.fuzzy) > 0:
-            print("    ↳ Fuzzy:", ", ".join(sorted(info.fuzzy)))  # noqa: T201
+            fuzzy = ", ".join(sorted(info.fuzzy))
+            print("    ↳ Fuzzy:", fuzzy)  # noqa: T201
 
 
 if __name__ == "__main__":

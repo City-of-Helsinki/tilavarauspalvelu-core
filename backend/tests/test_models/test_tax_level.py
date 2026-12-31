@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import pytest
 from django.db import IntegrityError
-from rest_framework.exceptions import ValidationError
 
-from tilavarauspalvelu.typing import error_codes
+from tilavarauspalvelu.exceptions import TaxLevelHasNoRateError
 
 from tests.factories import TaxLevelFactory, TaxLevelRateFactory
+from tests.helpers import exact
 
 # Applied to all tests
 pytestmark = [
@@ -28,11 +28,9 @@ def test_tax_level__get_percentage() -> None:
 def test_tax_level__get_percentage__no_rate_in_effect() -> None:
     tax_level = TaxLevelFactory.create(name="Yleinen", rates__begins=datetime.date(2024, 1, 1))
 
-    with pytest.raises(ValidationError) as error:  # noqa: PT011
+    msg = "Tax level 'Yleinen' has no rate on 2023-12-31"
+    with pytest.raises(TaxLevelHasNoRateError, match=exact(msg)):
         tax_level.actions.get_percentage(on_date=datetime.date(2023, 12, 31))
-
-    assert error.value.detail == ["Tax level 'Yleinen' has no rate on 2023-12-31"]
-    assert error.value.get_codes() == [error_codes.TAX_LEVEL_HAS_NO_RATE]
 
 
 def test_tax_level__name_is_unique() -> None:

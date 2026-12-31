@@ -76,7 +76,8 @@ class AffectingTimeSpan(models.Model):
         end = end_buffered - self.buffer_time_after
 
         start_str = start.strftime("%Y-%m-%d %H:%M")
-        end_str = end.strftime("%H:%M") if end.date() == start.date() else end.strftime("%Y-%m-%d %H:%M")
+        is_same_day = end.date() == start.date()  # review-lint: ignore[datetime-date] Both are naive local times.
+        end_str = end.strftime("%H:%M") if is_same_day else end.strftime("%Y-%m-%d %H:%M")
 
         duration_str = f"{start_str}-{end_str}"
 

@@ -1,5 +1,5 @@
 import datetime
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal, NamedTuple, TypedDict
 
 from django.utils.timezone import get_default_timezone
 
@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 __all__ = [
     "DEFAULT_TIMEZONE",
     "AwareTimeError",
+    "DatetimePeriod",
     "NaiveDatetimeError",
     "add_elapsed_time",
     "from_iso_format",
@@ -219,10 +220,11 @@ def local_from_iso_format(_string: str, /) -> datetime.datetime:
 
 def local_datetime_string(_datetime: datetime.datetime, /, *, seconds: bool = False) -> str:
     """Get the datetime in the local timezone in "the Finnish" datetime format."""
-    fmt = "%-d.%-m.%Y %-H:%M"
+    time_format = "%-d.%-m.%Y %-H:%M"
     if seconds:
-        fmt += ":%S"
-    return _datetime.astimezone(DEFAULT_TIMEZONE).strftime(fmt)
+        time_format += ":%S"
+
+    return _datetime.astimezone(DEFAULT_TIMEZONE).strftime(time_format)
 
 
 def local_date_string(_date: datetime.date, /) -> str:
@@ -232,10 +234,11 @@ def local_date_string(_date: datetime.date, /) -> str:
 
 def local_time_string(_time: datetime.time, /, *, seconds: bool = False) -> str:
     """Format a time to a string in "the Finnish" local format."""
-    fmt = "%-H:%M"
+    time_format = "%-H:%M"
     if seconds:
-        fmt += ":%S"
-    return _time.strftime(fmt)
+        time_format += ":%S"
+
+    return _time.strftime(time_format)
 
 
 def local_timedelta_string(delta: datetime.timedelta, /) -> str:
@@ -490,15 +493,20 @@ def merge_time_slots(time_slots: list[TimeSlot]) -> list[TimeSlot]:
     return merged_slots
 
 
+class DatetimePeriod(NamedTuple):
+    begin: datetime.datetime
+    end: datetime.datetime
+
+
 def get_periods_between(
+    *,
     start_date: datetime.date,
     end_date: datetime.date,
     start_time: datetime.time,
     end_time: datetime.time,
-    *,
     tzinfo: zoneinfo.ZoneInfo | datetime.timezone,
     interval: int = 7,
-) -> Generator[tuple[datetime.datetime, datetime.datetime]]:
+) -> Generator[DatetimePeriod]:
     """
     Generate datetimes based on the given start and end dates (both inclusive).
 
@@ -527,7 +535,10 @@ def get_periods_between(
         end_datetime = datetime.datetime.combine(start_date, end_time, tzinfo=tzinfo)
 
     for delta in range(0, (end_date - start_date).days + 1, interval):
-        yield start_datetime + datetime.timedelta(days=delta), end_datetime + datetime.timedelta(days=delta)
+        yield DatetimePeriod(
+            begin=start_datetime + datetime.timedelta(days=delta),
+            end=end_datetime + datetime.timedelta(days=delta),
+        )
 
 
 def get_date_range(
@@ -546,9 +557,9 @@ def get_date_range(
 
 
 def get_time_range(
+    *,
     start_time: datetime.time,
     end_time: datetime.time,
-    *,
     delta_seconds: int = 3600,  # 1 hour
 ) -> Generator[datetime.time]:
     """

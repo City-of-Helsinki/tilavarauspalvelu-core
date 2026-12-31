@@ -20,6 +20,7 @@ from tilavarauspalvelu.services.first_reservable_time.first_reservable_time_rese
 )
 from utils.date_utils import (
     end_time_as_timedelta,
+    local_date_of,
     local_datetime,
     local_start_of_day,
     time_as_timedelta,
@@ -167,7 +168,7 @@ class FirstReservableTimeHelper:
         cache_key: str = "",
     ) -> None:
         self.now = local_datetime()
-        today = self.now.date()
+        today = local_date_of(self.now)
         two_years_from_now = today + datetime.timedelta(days=731)  # 2 years + 1 day as a buffer
 
         #########################
@@ -497,10 +498,12 @@ class FirstReservableTimeHelper:
         2. From: The filter date end or now (whichever is earlier)
            To: The end of the universe
         """
+        filter_start_or_now = max(local_start_of_day(self.filter_date_start), self.now)
+
         return [
             TimeSpanElement(
                 start_datetime=utc_datetime_min(),
-                end_datetime=max(local_start_of_day(self.filter_date_start), self.now),
+                end_datetime=filter_start_or_now,
                 is_reservable=False,
             ),
             TimeSpanElement(

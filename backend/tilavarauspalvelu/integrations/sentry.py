@@ -27,14 +27,14 @@ class SentryLogger:
             capture_message(f"Celery task '{task_name}' was killed: {reason}", level="error")
 
     @staticmethod
-    def log_exception(err: Exception, details: str, **extra: Any) -> None:
+    def log_exception(error: Exception, details: str, **extra: Any) -> None:
         with new_scope() as scope:
             scope.set_extra("details", details)
 
             for key, value in extra.items():
                 scope.set_extra(key, value)
 
-            capture_exception(err)
+            capture_exception(error)
 
     @staticmethod
     def log_if_raises(details: str, *, catch: list[type[Exception]] | None = None, re_raise: bool = False) -> Callable:
@@ -52,12 +52,12 @@ class SentryLogger:
             def wrapper(*args: P.args, **kwargs: P.kwargs) -> None:
                 try:
                     return func(*args, **kwargs)
-                except Exception as err:
+                except Exception as error:
                     # If catching specific errors, and the error is not in the list, re-raise it
-                    if catch is not None and not any(isinstance(err, exception) for exception in catch):
+                    if catch is not None and not any(isinstance(error, exception) for exception in catch):
                         raise
 
-                    SentryLogger.log_exception(err, details)
+                    SentryLogger.log_exception(error, details)
                     # For local development, we should always re-raise an error for better debugging.
                     if re_raise or settings.SENTRY_LOGGER_ALWAYS_RE_RAISE:
                         raise

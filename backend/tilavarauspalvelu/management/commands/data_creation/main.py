@@ -2,6 +2,7 @@ import os
 
 from django.core.management import call_command
 
+from tilavarauspalvelu.exceptions import DataCreationError
 from tilavarauspalvelu.models import Unit
 
 from .create_caisa import _create_caisa
@@ -122,6 +123,6 @@ def create_test_data(*, flush: bool = True, number_of_days_that_have_reservation
 def _clear_database() -> None:
     if os.getenv("DJANGO_SETTINGS_ENVIRONMENT") == "Production":
         msg = "Hey! This is the production environment! Don't just go flushing the database! >:("
-        raise RuntimeError(msg)
+        raise DataCreationError(msg)
 
     call_command("flush", "--noinput", allow_cascade=True)

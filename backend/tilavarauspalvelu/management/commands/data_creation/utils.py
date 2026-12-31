@@ -17,6 +17,7 @@ from django.db import models
 from django.test import override_settings  # noqa: TID251  # The command is not a test, so it has no settings fixture.
 
 from tilavarauspalvelu.enums import ReservationFormType
+from tilavarauspalvelu.exceptions import DataCreationError
 from tilavarauspalvelu.models import AffectingTimeSpan, ReservationUnit, ReservationUnitHierarchy, Space
 
 if TYPE_CHECKING:
@@ -166,7 +167,7 @@ class SetName(StrEnum):
                 return ReservationFormType.AGE_GROUP_FORM
             case _:
                 msg = f"Unknown reservation form for {self}"
-                raise ValueError(msg)
+                raise DataCreationError(msg)
 
 
 def get_combinations[T](
@@ -182,13 +183,13 @@ def get_combinations[T](
     Note that the order of the iterables should be such that they output type can be created with positional arguments!
 
     Checks that the number of combinations does not exceed the given limit.
-    If the limit is exceeded, raises a RuntimeError.
+    If the limit is exceeded, raises a DataCreationError.
     """
     # Check that we won't accidentally create too many unit combinations when adding new ones.
     combinations = functools.reduce(operator.mul, (len(it) for it in iterables)) * multiplier
     if combinations > limit:
         msg = f"Calculated {combinations} combinations, which is more than the set limit of {limit}."
-        raise RuntimeError(msg)
+        raise DataCreationError(msg)
 
     for _ in range(multiplier):
         for product_item in itertools.product(*iterables):
@@ -392,7 +393,7 @@ class IntendedUseData:
     extension: str = ".jpg"
 
 
-def get_image_path(image_url: str, filename: str, extension: str = ".jpg") -> str | None:
+def get_image_path(*, image_url: str, filename: str, extension: str = ".jpg") -> str | None:
     """
     Build a new reservation unit image using the image from the given URL.
     Save image using the given filename and extension. If this function is called later for the same filename,
@@ -428,13 +429,13 @@ def fetch_image(image_url: str, path: Path) -> bool:
     """
     if not path.suffix:
         msg = "Path must be a path to a file, not a directory."
-        raise RuntimeError(msg)
+        raise DataCreationError(msg)
 
     try:
         response = requests.get(image_url, timeout=8)
         response.raise_for_status()
-    except Exception as e:  # noqa: BLE001
-        msg = f"Could not download image from '{image_url}': {e}"
+    except Exception as error:  # noqa: BLE001
+        msg = f"Could not download image from '{image_url}': {error}"
         print(msg)  # noqa: T201
         return False
 

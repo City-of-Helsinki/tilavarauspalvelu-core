@@ -187,6 +187,35 @@ def test_reservation__approve__paid__in_webshop__uses_tax_rate_of_approval_date(
 
 
 @freeze_time(local_datetime(2024, 1, 1, 12))
+def test_reservation__approve__paid__in_webshop__tax_level_has_no_rate_today(graphql: GraphQLClient) -> None:
+    tax_level = TaxLevelFactory.create(name="Yleinen", rates__percentage=Decimal("25.5"))
+    reservation_unit = ReservationUnitFactory.create_paid_in_webshop(own_price__tax_level=tax_level)
+
+    reservation = ReservationFactory.create(
+        state=ReservationStateChoice.REQUIRES_HANDLING,
+        reservation_unit=reservation_unit,
+        begins_at=local_datetime(2024, 1, 10, 12),
+        ends_at=local_datetime(2024, 1, 10, 13),
+        price_lines__tax_level=tax_level,
+        price_lines__sales_item=reservation_unit.payment_products.get().sales_item,
+    )
+    tax_level.rates.update(begins=local_date(2024, 1, 2))
+
+    graphql.login_with_superuser()
+    data = get_approve_data(reservation, price="10.59")
+    response = graphql(APPROVE_MUTATION, input_data=data)
+
+    assert response.error_message() == "Mutation was unsuccessful."
+    assert response.field_error_messages() == ["Tax level 'Yleinen' has no rate on 2024-01-01"]
+    assert response.field_error_codes() == [error_codes.TAX_LEVEL_HAS_NO_RATE]
+
+    reservation.refresh_from_db()
+    assert reservation.state == ReservationStateChoice.REQUIRES_HANDLING
+    assert reservation.price_lines.get().override_amount is None
+    assert PaymentOrder.objects.exists() is False
+
+
+@freeze_time(local_datetime(2024, 1, 1, 12))
 def test_reservation__approve__paid__in_webshop__close_to_begin_date(graphql: GraphQLClient) -> None:
     reservation_unit = ReservationUnitFactory.create_paid_in_webshop()
 

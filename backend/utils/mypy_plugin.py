@@ -39,25 +39,25 @@ class ModelManagerPlugin(Plugin):
         return functools.partial(queryset_attribute_type, name=attribute_name)
 
 
-def queryset_attribute_type(ctx: AttributeContext, *, name: str) -> Type:
-    manager_type = get_proper_type(ctx.type)
-    if not isinstance(manager_type, Instance) or not isinstance(ctx.api, TypeChecker):
-        return ctx.default_attr_type
+def queryset_attribute_type(context: AttributeContext, *, name: str) -> Type:
+    manager_type = get_proper_type(context.type)
+    if not isinstance(manager_type, Instance) or not isinstance(context.api, TypeChecker):
+        return context.default_attr_type
 
     model_manager_info = next(info for info in manager_type.type.mro if info.fullname == MODEL_MANAGER)
     if name in model_manager_info.names:
-        return ctx.default_attr_type
+        return context.default_attr_type
 
     model_manager_type = map_instance_to_supertype(manager_type, model_manager_info)
     queryset_type = get_proper_type(model_manager_type.args[1])
     if not isinstance(queryset_type, Instance):
-        return ctx.default_attr_type
+        return context.default_attr_type
 
     if not is_copied_to_manager(queryset_type.type, name):
-        ctx.api.fail(f'"{manager_type.type.name}" has no attribute "{name}"', ctx.context, code=ATTR_DEFINED)
+        context.api.fail(f'"{manager_type.type.name}" has no attribute "{name}"', context.context, code=ATTR_DEFINED)
         return AnyType(TypeOfAny.from_error)
 
-    return ctx.api.expr_checker.analyze_external_member_access(name, queryset_type, ctx.context)
+    return context.api.expr_checker.analyze_external_member_access(name, queryset_type, context.context)
 
 
 def is_copied_to_manager(queryset_info: TypeInfo, name: str) -> bool:

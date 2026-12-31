@@ -1,6 +1,7 @@
 import datetime
 
 import pytest
+from freezegun import freeze_time
 from lookup_property import L
 
 from tilavarauspalvelu.enums import ApplicationStatusChoice
@@ -19,6 +20,16 @@ from tests.factories import (
 pytestmark = [
     pytest.mark.django_db,
 ]
+
+
+def test_application__str__shows_local_date() -> None:
+    # The UTC date is the previous day.
+    with freeze_time(local_datetime(2024, 6, 2, 1)):
+        application = ApplicationFactory.create()
+
+    application.refresh_from_db()
+
+    assert str(application) == f"{application.user} (2024-06-02)"
 
 
 def test_application__status() -> None:

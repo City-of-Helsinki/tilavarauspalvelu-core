@@ -10,6 +10,7 @@ from django.utils.functional import classproperty
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
+from tilavarauspalvelu.exceptions import UnhandledChoiceError
 from tilavarauspalvelu.typing import permission
 
 if TYPE_CHECKING:
@@ -888,7 +889,7 @@ class PriceUnit(models.TextChoices):
                 return 10080
             case _:
                 msg = f"Price unit {self} cannot be represented in minutes."
-                raise ValueError(msg)
+                raise UnhandledChoiceError(msg)
 
 
 class PriceComponentKind(models.TextChoices):
@@ -941,7 +942,7 @@ class Weekday(models.TextChoices):
                 return Weekday.SUNDAY
             case _:  # pragma: no cover
                 msg = f"Invalid weekday: {weekday}."
-                raise ValueError(msg)
+                raise UnhandledChoiceError(msg)
 
     @classmethod
     def from_week_day(cls, weekday: int) -> Weekday:
@@ -963,7 +964,7 @@ class Weekday(models.TextChoices):
                 return Weekday.SUNDAY
             case _:  # pragma: no cover
                 msg = f"Invalid weekday: {weekday}."
-                raise ValueError(msg)
+                raise UnhandledChoiceError(msg)
 
     @enum.property
     def as_iso_weekday_number(self) -> int:
@@ -985,7 +986,7 @@ class Weekday(models.TextChoices):
                 return 7
             case _:  # pragma: no cover
                 msg = f"Invalid weekday {self}"
-                raise ValueError(msg)
+                raise UnhandledChoiceError(msg)
 
     @enum.property
     def as_weekday_number(self) -> int:
@@ -1007,7 +1008,7 @@ class Weekday(models.TextChoices):
                 return 6
             case _:  # pragma: no cover
                 msg = f"Invalid weekday {self}"
-                raise ValueError(msg)
+                raise UnhandledChoiceError(msg)
 
 
 class Priority(models.TextChoices):
@@ -1030,7 +1031,7 @@ class MunicipalityChoice(models.TextChoices):
                 return "199"
             case _:
                 msg = f"Unknown municipality code for {self}"
-                raise ValueError(msg)
+                raise UnhandledChoiceError(msg)
 
 
 class ApplicationRoundStatusChoice(models.TextChoices):

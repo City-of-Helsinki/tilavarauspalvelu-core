@@ -181,9 +181,9 @@ class UnitAdmin(TVPAuditlogHistoryAdminMixin, SortableAdminMixin, ExtraButtonsMi
         tprek_unit_importer = TprekUnitImporter()
         try:
             tprek_unit_importer.update_unit_from_tprek(units, force_update=True)
-        except Exception as err:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001
             details = f"Tried to import units from TPREK: '{units.values_list('pk', flat=True)}'"
-            SentryLogger.log_exception(err, details=details)
+            SentryLogger.log_exception(error, details=details)
             message = _("Could not import the units from TPREK.")
             self.message_user(request, message, level=messages.ERROR)
         else:

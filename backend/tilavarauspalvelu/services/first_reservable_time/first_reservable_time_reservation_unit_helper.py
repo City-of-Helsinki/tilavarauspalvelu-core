@@ -270,7 +270,7 @@ class ReservationUnitFirstReservableTimeHelper:
         for time_span in self.reservation_closed_time_spans:
             end_datetime = local_start_of_day(time_span.end_datetime)
             if end_datetime < time_span.end_datetime:
-                next_date = end_datetime.date() + datetime.timedelta(days=1)
+                next_date = local_date_of(end_datetime) + datetime.timedelta(days=1)
                 end_datetime = local_start_of_day(next_date)
 
             whole_day_closed_time_spans.append(

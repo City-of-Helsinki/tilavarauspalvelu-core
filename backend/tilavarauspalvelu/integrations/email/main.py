@@ -72,7 +72,9 @@ class EmailService:
 
         email_type = EmailType.RESERVATION_ACCESS_CODE_CHANGED
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -108,9 +110,9 @@ class EmailService:
         context = email_type.get_email_context(reservation, language=language)
         attachment = get_reservation_ical_attachment(reservation)
         email = EmailData.build(
-            recipients,
-            context,
-            email_type,
+            recipients=recipients,
+            context=context,
+            email_type=email_type,
             valid_until=reservation.ends_at,
             attachment=attachment,
         )
@@ -142,7 +144,9 @@ class EmailService:
 
         email_type = EmailType.RESERVATION_CANCELLED
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -170,9 +174,9 @@ class EmailService:
         context = email_type.get_email_context(reservation, language=language)
         attachment = get_reservation_ical_attachment(reservation)
         email = EmailData.build(
-            recipients,
-            context,
-            email_type,
+            recipients=recipients,
+            context=context,
+            email_type=email_type,
             valid_until=reservation.ends_at,
             attachment=attachment,
         )
@@ -199,9 +203,9 @@ class EmailService:
         context = email_type.get_email_context(reservation, language=language)
         attachment = get_reservation_ical_attachment(reservation)
         email = EmailData.build(
-            recipients,
-            context,
-            email_type,
+            recipients=recipients,
+            context=context,
+            email_type=email_type,
             attachment=attachment,
             valid_until=reservation.ends_at,
         )
@@ -225,7 +229,9 @@ class EmailService:
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(reservation, language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+            email = EmailData.build(
+                recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+            )
             emails.append(email)
 
         send_multiple_emails_in_batches_task.delay(emails=emails)
@@ -260,7 +266,9 @@ class EmailService:
 
         email_type = EmailType.RESERVATION_DENIED
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -289,7 +297,9 @@ class EmailService:
 
         email_type = EmailType.RESERVATION_REQUIRES_HANDLING
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -314,7 +324,9 @@ class EmailService:
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(reservation, language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+            email = EmailData.build(
+                recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+            )
             emails.append(email)
 
         send_multiple_emails_in_batches_task.delay(emails=emails)
@@ -338,7 +350,9 @@ class EmailService:
 
         email_type = EmailType.RESERVATION_REQUIRES_PAYMENT
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -370,9 +384,9 @@ class EmailService:
         context = email_type.get_email_context(reservation, language=language)
         attachment = get_reservation_ical_attachment(reservation)
         email = EmailData.build(
-            recipients,
-            context,
-            email_type,
+            recipients=recipients,
+            context=context,
+            email_type=email_type,
             valid_until=reservation.ends_at,
             attachment=attachment,
         )
@@ -407,7 +421,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_ACCESS_CODE_CHANGED
         context = email_type.get_email_context(application_section, language=language)
         valid_until = local_end_of_day(application_section.application.application_round.reservation_period_end_date)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -437,7 +451,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_ACCESS_TYPE_CHANGED
         context = email_type.get_email_context(application_section, language=language)
         valid_until = local_end_of_day(application_section.application.application_round.reservation_period_end_date)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -461,7 +475,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_APPLICATION_CONFIRMED
         context = email_type.get_email_context(language=language)
         valid_until = local_end_of_day(application.application_round.reservation_period_end_date)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -488,7 +502,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_APPLICATION_NOT_CONFIRMED
         context = email_type.get_email_context(language=language)
         valid_until = local_end_of_day(application.application_round.reservation_period_end_date)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -515,7 +529,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_APPLICATION_RECEIVED
         context = email_type.get_email_context(language=language)
         valid_until = application.application_round.application_period_ends_at
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -539,7 +553,9 @@ class EmailService:
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+            email = EmailData.build(
+                recipients=recipients, context=context, email_type=email_type, valid_until=valid_until
+            )
             emails.append(email)
 
         send_multiple_emails_in_batches_task.delay(emails=emails)
@@ -658,7 +674,7 @@ class EmailService:
         valid_until = local_datetime() + datetime.timedelta(days=settings.SEASONAL_BOOKING_CANCEL_ALL_EMAIL_VALID_DAYS)
 
         context = email_type.get_email_context(application_section, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -687,7 +703,9 @@ class EmailService:
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(application_section, language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+            email = EmailData.build(
+                recipients=recipients, context=context, email_type=email_type, valid_until=valid_until
+            )
             emails.append(email)
 
         send_multiple_emails_in_batches_task.delay(emails=emails)
@@ -721,7 +739,9 @@ class EmailService:
 
         email_type = EmailType.SEASONAL_BOOKING_CANCELLED_SINGLE
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -752,7 +772,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_DENIED_SERIES
         context = email_type.get_email_context(series, language=language)
         valid_until = local_end_of_day(series.end_date)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -785,7 +805,9 @@ class EmailService:
 
         email_type = EmailType.SEASONAL_BOOKING_DENIED_SINGLE
         context = email_type.get_email_context(reservation, language=language)
-        email = EmailData.build(recipients, context, email_type, valid_until=reservation.ends_at)
+        email = EmailData.build(
+            recipients=recipients, context=context, email_type=email_type, valid_until=reservation.ends_at
+        )
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -816,7 +838,7 @@ class EmailService:
         email_type = EmailType.SEASONAL_BOOKING_RESCHEDULED_SERIES
         context = email_type.get_email_context(series, language=language)
         valid_until = local_end_of_day(series.end_date)
-        email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+        email = EmailData.build(recipients=recipients, context=context, email_type=email_type, valid_until=valid_until)
         send_emails_in_batches_task.delay(email_data=email)
 
     @staticmethod
@@ -848,9 +870,9 @@ class EmailService:
         context = email_type.get_email_context(reservation, language=language)
         attachment = get_reservation_ical_attachment(reservation)
         email = EmailData.build(
-            recipients,
-            context,
-            email_type,
+            recipients=recipients,
+            context=context,
+            email_type=email_type,
             valid_until=reservation.ends_at,
             attachment=attachment,
         )
@@ -879,7 +901,9 @@ class EmailService:
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+            email = EmailData.build(
+                recipients=recipients, context=context, email_type=email_type, valid_until=valid_until
+            )
             emails.append(email)
 
         send_multiple_emails_in_batches_task.delay(emails=emails)
@@ -906,7 +930,9 @@ class EmailService:
 
         for language, recipients in recipients_by_language.items():
             context = email_type.get_email_context(language=language)
-            email = EmailData.build(recipients, context, email_type, valid_until=valid_until)
+            email = EmailData.build(
+                recipients=recipients, context=context, email_type=email_type, valid_until=valid_until
+            )
             emails.append(email)
 
         send_multiple_emails_in_batches_task.delay(emails=emails)

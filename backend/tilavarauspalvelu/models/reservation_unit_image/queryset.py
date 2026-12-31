@@ -32,9 +32,9 @@ class ReservationUnitImageQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
                 image.large_url = image.image["large"].url
                 image.medium_url = image.image["medium"].url
                 image.small_url = image.image["small"].url
-            except InvalidImageFormatError as err:
+            except InvalidImageFormatError as error:
                 SentryLogger.log_exception(
-                    err,
+                    error,
                     details="Unable to update image urls",
                     reservation_unit_image_id=image.pk,
                 )

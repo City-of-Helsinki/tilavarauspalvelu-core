@@ -14,7 +14,7 @@ from tilavarauspalvelu.integrations.sentry import SentryLogger
 from tilavarauspalvelu.models import Reservation, ReservationUnit
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines, save_reservation_price_lines
 from tilavarauspalvelu.typing import ReservationCreateData, error_codes
-from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference
+from utils.date_utils import DEFAULT_TIMEZONE, datetime_difference, local_date_of
 from utils.external_service.errors import ExternalServiceError
 
 if TYPE_CHECKING:
@@ -68,7 +68,9 @@ class ReservationCreateSerializer(NestingModelSerializer[Reservation, Reservatio
         reservation_unit.validators.validate_duration_is_allowed(duration=duration)
         reservation_unit.validators.validate_reservation_days_before(begin=begins_at)
         reservation_unit.validators.validate_reservation_unit_is_open(begin=begins_at, end=ends_at)
-        reservation_unit.validators.validate_not_in_open_application_round(begin=begins_at.date(), end=ends_at.date())
+        reservation_unit.validators.validate_not_in_open_application_round(
+            begin=local_date_of(begins_at), end=local_date_of(ends_at)
+        )
         reservation_unit.validators.validate_reservation_begin_time(begin=begins_at)
         reservation_unit.validators.validate_no_overlapping_reservations(begins_at=begins_at, ends_at=ends_at)
 

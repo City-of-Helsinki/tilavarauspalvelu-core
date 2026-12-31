@@ -65,19 +65,19 @@ class GraphQLSentryMiddleware:
     def resolve(self, next_: GraphQLFieldResolver, root: Any, info: GQLInfo, **kwargs: Any) -> Any:
         try:
             return next_(root, info, **kwargs)
-        except Exception as err:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001
             # Send the exception to `tilavarauspalvelu.signals.sentry_log_exception`
             got_request_exception.send(sender=None, request=info.context)
-            return err
+            return error
 
 
 class GraphQLErrorLoggingMiddleware:
     def resolve(self, next_: GraphQLFieldResolver, root: Any, info: GQLInfo, **kwargs: Any) -> Any:
         try:
             return next_(root, info, **kwargs)
-        except Exception as err:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001
             logger.info(traceback.format_exc())
-            return err
+            return error
 
 
 class ProfilerMiddleware:

@@ -17,7 +17,7 @@ from tilavarauspalvelu.enums import (
     ReserveeType,
     Weekday,
 )
-from tilavarauspalvelu.exceptions import MissingValueError
+from tilavarauspalvelu.exceptions import DataCreationError, MissingValueError
 from tilavarauspalvelu.models import (
     PaymentOrder,
     PriceComponent,
@@ -31,7 +31,9 @@ from utils.date_utils import (
     DEFAULT_TIMEZONE,
     get_date_range,
     get_periods_between,
+    local_combine,
     local_date,
+    local_date_of,
     local_datetime,
     next_date_matching_weekday,
 )
@@ -184,9 +186,9 @@ def _create_normal_reservations(
                 handled_at = local_datetime() if reservation_state == ReservationStateChoice.CONFIRMED else None
 
             begin_time = datetime.time(hour=random.randint(6, 10))
-            begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+            begin_datetime = local_combine(reservation_date, begin_time)
 
-            while reservation_date == begin_datetime.date():
+            while reservation_date == local_date_of(begin_datetime):
                 customer_type = weighted_choice(reservee_type_choice, weights=[5, 1, 1])
                 reservation_type = weighted_choice(reservation_type_choices, weights=[5, 1, 1])
                 handled_payment_due_by: datetime.datetime | None = None
@@ -401,7 +403,7 @@ def _cancel_reservations(qs: ReservationQuerySet) -> None:
 
                 case _:
                     msg = f"Cannot cancel payment order in status '{payment_order.status}'"
-                    raise ValueError(msg)
+                    raise DataCreationError(msg)
 
             payment_orders.append(payment_order)
 
@@ -439,7 +441,7 @@ def _deny_reservations(qs: ReservationQuerySet, deny_reasons: list[ReservationDe
 
                 case _:
                     msg = f"Cannot deny payment order in status '{payment_order.status}'"
-                    raise ValueError(msg)
+                    raise DataCreationError(msg)
 
             payment_orders.append(payment_order)
 
@@ -503,7 +505,7 @@ def _create_full_day_reservations(
                 continue
 
             begin_time = datetime.time(hour=random.randint(6, 10))
-            begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+            begin_datetime = local_combine(reservation_date, begin_time)
 
             customer_type = weighted_choice(reservee_type_choices, weights=[5, 1, 1])
             reservation_type = weighted_choice(reservation_type_choices, weights=[5, 1, 1])
@@ -599,7 +601,7 @@ def _create_reservations_for_reservation_units_affecting_other_reservation_units
 
     for reservation_unit in space_reservation_units:
         begin_time = datetime.time(hour=random.randint(8, 12))
-        begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+        begin_datetime = local_combine(reservation_date, begin_time)
 
         customer_type = weighted_choice(reservee_type_choices, weights=[5, 1, 1])
 
@@ -632,7 +634,7 @@ def _create_reservations_for_reservation_units_affecting_other_reservation_units
 
     for reservation_unit in resource_reservation_units:
         begin_time = datetime.time(hour=random.randint(8, 12))
-        begin_datetime = datetime.datetime.combine(reservation_date, begin_time, tzinfo=DEFAULT_TIMEZONE)
+        begin_datetime = local_combine(reservation_date, begin_time)
 
         customer_type = weighted_choice(reservee_type_choices, weights=[5, 1, 1])
 
@@ -873,9 +875,9 @@ def _create_reservations_for_series(
             tzinfo=DEFAULT_TIMEZONE,
         )
 
-        for begin, end in periods:
-            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(begin)
-            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(end)
+        for period in periods:
+            buffer_time_before = series.reservation_unit.actions.get_actual_before_buffer(period.begin)
+            buffer_time_after = series.reservation_unit.actions.get_actual_after_buffer(period.end)
 
             reservation = (
                 ReservationBuilder()
@@ -886,8 +888,8 @@ def _create_reservations_for_series(
                     reservation_unit=series.reservation_unit,
                     reservation_series=series,
                     #
-                    begins_at=begin,
-                    ends_at=end,
+                    begins_at=period.begin,
+                    ends_at=period.end,
                     buffer_time_before=buffer_time_before,
                     buffer_time_after=buffer_time_after,
                     #

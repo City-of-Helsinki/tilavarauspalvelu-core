@@ -26,7 +26,7 @@ from tilavarauspalvelu.models import (
 )
 from tilavarauspalvelu.services.pricing.price_calculation import load_pricing_data
 from tilavarauspalvelu.services.pricing.price_lines import build_price_lines_with_data
-from utils.date_utils import DEFAULT_TIMEZONE, local_date
+from utils.date_utils import local_date, local_date_of
 
 from .utils import with_logs
 
@@ -230,7 +230,7 @@ def _create_reservation_price_lines() -> None:
     for reservation in reservations:
         price_option = reservation.price_option
         if price_option is None:
-            begin_date = reservation.begins_at.astimezone(DEFAULT_TIMEZONE).date()
+            begin_date = local_date_of(reservation.begins_at)
             pricing_group_row = pricing_data.pricing_group_row(
                 reservation_unit_pk=reservation.reservation_unit_id,
                 on_date=begin_date,

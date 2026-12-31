@@ -44,21 +44,6 @@ __all__ = [
 type ReservationUnitPK = int
 
 
-def _get_vector_translation_fallback(obj: _TranslatedName | None, lang: str) -> str:
-    if obj is None:
-        return ""
-
-    match lang:
-        case "en":
-            name = obj.name_en
-        case "sv":
-            name = obj.name_sv
-        case _:
-            name = obj.name_fi
-
-    return name or obj.name_fi or ""
-
-
 _TModel_co = TypeVar("_TModel_co", bound=ReservationUnit, covariant=True, default=ReservationUnit)
 _TRow_co = TypeVar("_TRow_co", covariant=True, default=ReservationUnit)
 
@@ -144,6 +129,7 @@ class ReservationUnitQuerySet(TranslatedModelQuerySet[_TModel_co, _TRow_co]):
 
     def with_available_access_types_on_period(
         self,
+        *,
         begin_date: datetime.date | None = None,  # inclusive
         end_date: datetime.date | None = None,  # inclusive
     ) -> Self:
@@ -167,6 +153,7 @@ class ReservationUnitQuerySet(TranslatedModelQuerySet[_TModel_co, _TRow_co]):
 
     def with_access_type_at(
         self,
+        *,
         allowed_access_types: list[AccessType | str],
         begin_date: datetime.date | None = None,  # inclusive
         end_date: datetime.date | None = None,  # inclusive
@@ -323,3 +310,21 @@ class ReservationUnitManager(ModelManager[ReservationUnit, ReservationUnitQueryS
     # Copied from 'BaseManager.__hash__'
     def __hash__(self) -> int:
         return id(self)
+
+
+# Internals
+
+
+def _get_vector_translation_fallback(obj: _TranslatedName | None, lang: str) -> str:
+    if obj is None:
+        return ""
+
+    match lang:
+        case "en":
+            name = obj.name_en
+        case "sv":
+            name = obj.name_sv
+        case _:
+            name = obj.name_fi
+
+    return name or obj.name_fi or ""

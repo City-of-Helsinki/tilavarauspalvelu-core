@@ -32,7 +32,7 @@ from tilavarauspalvelu.models import (
 from tilavarauspalvelu.services.pricing.application_round_options import application_round_price_options
 from tilavarauspalvelu.services.pricing.application_round_payments import find_paid_reservation_unit_pks
 from tilavarauspalvelu.typing import TimeSlotDB
-from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_add_days, local_date, local_datetime
+from utils.date_utils import DEFAULT_TIMEZONE, get_time_range, local_add_days, local_date, local_date_of, local_datetime
 
 from tests.factories import (
     AllocatedTimeSlotFactory,
@@ -189,7 +189,7 @@ def _create_handled_application_rounds(
     users: list[User],
 ) -> None:
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     handled_round = ApplicationRoundBuilder().create(
         name="Käsitelty kausivarauskierros",
@@ -548,7 +548,7 @@ def _create_application_round_in_allocations(
     - Applications with different billing addresses and organisation addresses
     """
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     in_allocation_round = ApplicationRoundBuilder().create(
         name="Jaettava kausivarauskierros",
@@ -724,7 +724,7 @@ def _create_open_application_rounds(
     - Applications with different billing addresses and organisation addresses
     """
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     open_round = ApplicationRoundBuilder().create(
         name="Avoin kausivarauskierros",
@@ -860,7 +860,7 @@ def _create_upcoming_application_rounds(
     reservation_purposes: list[ReservationPurpose],
 ) -> None:
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     upcoming_round = ApplicationRoundBuilder().create(
         name="Tulossa oleva kausivarauskierros",
@@ -896,7 +896,7 @@ def _create_open_sports_application_round(
     reservation_purposes: list[ReservationPurpose],
 ) -> None:
     now = local_datetime()
-    today = now.date()
+    today = local_date_of(now)
 
     sports_round = ApplicationRoundBuilder().create(
         name="Liikunnan kausivarauskierros",
@@ -1050,20 +1050,24 @@ def _create_application_round_time_slots(reservation_units: list[ReservationUnit
             closed: bool = weighted_choice([True, False], weights=[1, 4])
 
             if not closed:
+                begin_hour = random.randint(7, 12)
+                # Ends before the second reservable time begins, since the admin UI rejects touching times.
+                end_hour = random.randint(13, 18)
                 reservable_times.append(
                     TimeSlotDB(
-                        begin=datetime.time(hour=random.randint(7, 12)).isoformat(timespec="seconds"),
-                        # Ends before the second reservable time begins, since the admin UI rejects touching times.
-                        end=datetime.time(hour=random.randint(13, 18)).isoformat(timespec="seconds"),
+                        begin=datetime.time(hour=begin_hour).isoformat(timespec="seconds"),
+                        end=datetime.time(hour=end_hour).isoformat(timespec="seconds"),
                     )
                 )
                 # 1/3 chance of having a second reservable time
                 if weighted_choice([True, False], weights=[1, 2]):
+                    begin_hour = random.randint(19, 20)
+                    # 1/2 chance of ending at 22:00, 1/2 chance of ending at 00:00
+                    end_hour = random.choice([22, 0])
                     reservable_times.append(
                         TimeSlotDB(
-                            begin=datetime.time(hour=random.randint(19, 20)).isoformat(timespec="seconds"),
-                            # 1/2 chance of ending at 22:00, 1/2 chance of ending at 00:00
-                            end=datetime.time(hour=random.choice([22, 0])).isoformat(timespec="seconds"),
+                            begin=datetime.time(hour=begin_hour).isoformat(timespec="seconds"),
+                            end=datetime.time(hour=end_hour).isoformat(timespec="seconds"),
                         )
                     )
 
@@ -1080,6 +1084,7 @@ def _create_application_round_time_slots(reservation_units: list[ReservationUnit
 
 
 def _create_application_for_round(
+    *,
     application_round: ApplicationRound,
     sent_at: datetime.datetime | None,
     age_groups: list[AgeGroup],
@@ -1133,6 +1138,7 @@ def _create_application_for_round(
 
 
 def _create_application_sections_for_application(
+    *,
     application: Application,
     purposes: list[ReservationPurpose],
     reservation_units: list[ReservationUnit],
@@ -1208,7 +1214,8 @@ def _create_suitable_time_ranges_for_section(
         begin_time = datetime.time(hour=random.randint(8, 12), tzinfo=DEFAULT_TIMEZONE)
 
         if weekday in suitable_time_info.primary_applied_weekdays:
-            end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
+            end_hour = min(23, begin_time.hour + random.randint(1, 4))
+            end_time = begin_time.replace(hour=end_hour)
 
             suitable = SuitableTimeRangeBuilder().build(
                 priority=Priority.PRIMARY,
@@ -1222,7 +1229,8 @@ def _create_suitable_time_ranges_for_section(
             begin_time = end_time  # Set so that secondary time begins after primary time.
 
         if weekday in suitable_time_info.secondary_applied_weekdays:
-            end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
+            end_hour = min(23, begin_time.hour + random.randint(1, 4))
+            end_time = begin_time.replace(hour=end_hour)
 
             suitable = SuitableTimeRangeBuilder().build(
                 priority=Priority.SECONDARY,
@@ -1237,7 +1245,8 @@ def _create_suitable_time_ranges_for_section(
 
         if suitable_time_info.applied_morning_and_evening and weekday in suitable_time_info.primary_applied_weekdays:
             begin_time = begin_time.replace(hour=max(17, begin_time.hour))
-            end_time = begin_time.replace(hour=min(23, begin_time.hour + random.randint(1, 4)))
+            end_hour = min(23, begin_time.hour + random.randint(1, 4))
+            end_time = begin_time.replace(hour=end_hour)
 
             suitable = SuitableTimeRangeBuilder().build(
                 priority=Priority.PRIMARY,
@@ -1319,7 +1328,7 @@ def _create_allocated_time_slots_for_section(
                 continue
 
             # For simplicity, allocate on even hours only.
-            for begin_time in get_time_range(suitable.begin_time, suitable.end_time):
+            for begin_time in get_time_range(start_time=suitable.begin_time, end_time=suitable.end_time):
                 if begin_time.hour + duration_hours > suitable.end_time.hour:
                     break
 
