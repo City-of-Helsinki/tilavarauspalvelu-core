@@ -1,0 +1,9 @@
+{{ salutation | safe }}
+
+{{ text_application_handled | sentence | safe }} {{ text_confirm_application | sentence | safe }}
+
+{{ confirm_application_url_text | safe }}: {{ confirm_application_url }}
+
+{% include "email/text/partials/closing_polite.jinja" %}
+
+{% include "email/text/partials/automatic_message.jinja" %}

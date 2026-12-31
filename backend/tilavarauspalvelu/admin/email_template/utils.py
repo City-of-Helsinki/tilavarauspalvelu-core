@@ -106,6 +106,7 @@ def get_mock_params(*, language: Lang, **kwargs: Any) -> dict[str, Any]:
         "applying_for_free_of_charge": kwargs.get("applying_for_free_of_charge", True),
         "begin_datetime": begin,
         "cancel_reason": kwargs.get("cancel_reason", str(ReservationCancelReasonChoice.CHANGE_OF_PLANS.label)),
+        "confirmation_deadline": kwargs.get("confirmation_deadline", begin + datetime.timedelta(days=14)),
         "email_recipient_name": kwargs.get("email_recipient_name", "[SÄHKÖPOSTIN VASTAANOTTAJAN NIMI]"),
         "end_datetime": end,
         "instructions_cancelled": kwargs.get("instructions_cancelled", "[PERUUTETUN VARAUKSEN OHJEET]"),
