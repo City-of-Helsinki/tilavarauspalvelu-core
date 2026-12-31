@@ -6,6 +6,7 @@ from lookup_property import L
 from tilavarauspalvelu.enums import AccessCodeState, AccessType
 from tilavarauspalvelu.models import AllocatedTimeSlot, ReservationUnit
 from tilavarauspalvelu.models._base import ModelManager, ModelQuerySet
+from tilavarauspalvelu.models.application.queryset import add_units_for_joined_applications
 from utils.date_utils import end_time_as_timedelta, merge_time_slots, time_as_timedelta
 
 if TYPE_CHECKING:
@@ -27,6 +28,23 @@ _TRow_co = TypeVar("_TRow_co", covariant=True, default=AllocatedTimeSlot)
 
 
 class AllocatedTimeSlotQuerySet(ModelQuerySet[_TModel_co, _TRow_co]):
+    def _fetch_all(self) -> None:
+        super()._fetch_all()
+        if "FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG" in self._hints:
+            self._hints.pop("FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG", None)
+            self._add_application_units_for_permissions()
+
+    def with_application_permissions(self) -> Self:
+        """Indicates that we need to fetch the units of the applications for permission checks."""
+        self._hints["FETCH_APPLICATION_UNITS_FOR_PERMISSIONS_FLAG"] = True
+        return self
+
+    def _add_application_units_for_permissions(self) -> None:
+        # Only `with_application_permissions` sets the flag that runs this, and it is used on model querysets.
+        slots: list[AllocatedTimeSlot] = list(self._result_cache or [])  # type: ignore[arg-type]
+        path = ["reservation_unit_option", "application_section", "application"]
+        add_units_for_joined_applications(slots, path=path)
+
     def has_section_status_in(self, statuses: list[str]) -> Self:
         order = L("reservation_unit_option__application_section__status")
         return self.alias(application_section_status=order).filter(application_section_status__in=statuses)

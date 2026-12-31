@@ -5,11 +5,13 @@ import pytest
 from graphql_relay import to_global_id
 
 from tilavarauspalvelu.enums import ReservationStateChoice, UserRoleChoice
+from tilavarauspalvelu.models import ReservationSeries
 from utils.date_utils import local_datetime
 
 from tests.factories import (
     ApplicationFactory,
     ApplicationSectionFactory,
+    RejectedOccurrenceFactory,
     ReservationFactory,
     ReservationSeriesFactory,
     UnitGroupFactory,
@@ -17,6 +19,9 @@ from tests.factories import (
 )
 from tests.test_graphql_api.test_allocated_time_slot.helpers import allocations_query
 from tests.test_graphql_api.test_application_section.helpers import section_query, sections_query
+from tests.test_graphql_api.test_rejected_occurrence.helpers import rejected_occurrence_query
+from tests.test_graphql_api.test_reservation.helpers import reservations_query
+from tests.test_graphql_api.test_reservation_series.helpers import reservation_series_many_query
 
 from .helpers import applications_query
 
@@ -68,6 +73,16 @@ def move_section_to_unit(application: Application, *, name: str, unit: Unit) -> 
     reservation_unit = option.reservation_unit
     reservation_unit.unit = unit
     reservation_unit.save(update_fields=["unit"])
+
+
+def move_series_to_unit(application: Application, *, unit: Unit) -> None:
+    all_series = ReservationSeries.objects.filter(
+        allocated_time_slot__reservation_unit_option__application_section__application=application,
+    )
+    for series in all_series:
+        series.reservation_unit.unit = unit
+        series.reservation_unit.save(update_fields=["unit"])
+        series.reservations.update(reservation_unit=series.reservation_unit)
 
 
 def send_results(application: Application) -> None:
@@ -334,3 +349,117 @@ def test_application__query__section_prices_of_many_sections_do_not_grow_queries
     assert response.has_errors is False, response.errors
     assert len(response.edges) == 3
     response.assert_query_count(9)
+
+
+def test_application__query__units_of_many_allocations_do_not_grow_queries(graphql: GraphQLClient) -> None:
+    first_application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(first_application, name="Kevät")
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    # The application is joined to the allocation. The permission check of the working memo reads its units.
+    query = allocations_query(fields="reservationUnitOption { applicationSection { application { workingMemo } } }")
+    response = graphql(query)
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 1
+    query_count = len(response.queries)
+
+    for _ in range(2):
+        application = create_handled_application(user=UserFactory.create())
+        move_section_to_unit(application, name="Kevät", unit=unit)
+
+    response = graphql(query)
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 3
+    response.assert_query_count(query_count)
+
+
+def test_application__query__units_of_many_reservation_series_do_not_grow_queries(graphql: GraphQLClient) -> None:
+    first_application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(first_application, name="Kevät")
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    fields = """
+        allocatedTimeSlot { reservationUnitOption { applicationSection { application { workingMemo } } } }
+    """
+    query = reservation_series_many_query(fields=fields)
+    move_series_to_unit(first_application, unit=unit)
+    response = graphql(query)
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 2
+    query_count = len(response.queries)
+
+    for _ in range(2):
+        application = create_handled_application(user=UserFactory.create())
+        move_section_to_unit(application, name="Kevät", unit=unit)
+        move_series_to_unit(application, unit=unit)
+
+    response = graphql(query)
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 6
+    response.assert_query_count(query_count)
+
+
+def test_application__query__units_of_many_reservations_do_not_grow_queries(graphql: GraphQLClient) -> None:
+    first_application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(first_application, name="Kevät")
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    fields = """
+        reservationSeries {
+            allocatedTimeSlot { reservationUnitOption { applicationSection { application { workingMemo } } } }
+        }
+    """
+    query = reservations_query(fields=fields)
+    move_series_to_unit(first_application, unit=unit)
+    response = graphql(query)
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 3
+    query_count = len(response.queries)
+
+    for _ in range(2):
+        application = create_handled_application(user=UserFactory.create())
+        move_section_to_unit(application, name="Kevät", unit=unit)
+        move_series_to_unit(application, unit=unit)
+
+    response = graphql(query)
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 9
+    assert all(edge["node"]["reservationSeries"] is not None for edge in response.edges)
+    response.assert_query_count(query_count)
+
+
+def test_application__query__units_of_many_rejected_occurrences_are_loaded_once(graphql: GraphQLClient) -> None:
+    first_application = create_handled_application(user=UserFactory.create())
+    unit = unit_of_section(first_application, name="Kevät")
+    second_application = create_handled_application(user=UserFactory.create())
+    move_section_to_unit(second_application, name="Kevät", unit=unit)
+
+    for application in (first_application, second_application):
+        section = application.application_sections.get(name="Kevät")
+        option = section.reservation_unit_options.get()
+        series = option.allocated_time_slots.get().reservation_series
+        series.reservation_unit = option.reservation_unit
+        series.save(update_fields=["reservation_unit"])
+        RejectedOccurrenceFactory.create(reservation_series=series)
+
+    staff_user = UserFactory.create_with_unit_role(units=[unit], role=UserRoleChoice.HANDLER)
+    graphql.force_login(staff_user)
+
+    fields = """
+        reservationSeries {
+            allocatedTimeSlot { reservationUnitOption { applicationSection { application { workingMemo } } } }
+        }
+    """
+    response = graphql(rejected_occurrence_query(fields=fields))
+
+    assert response.has_errors is False, response.errors
+    assert len(response.edges) == 2
+    unit_queries = [
+        query
+        for query in response.queries
+        if 'FROM "unit"' in query and '"application_section"."application_id"' in query
+    ]
+    assert len(unit_queries) == 1, response.query_log

@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import graphene
 from django.db.models import F, Q
@@ -146,7 +146,7 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
     @classmethod
     def pre_optimization_hook(cls, queryset: ApplicationQuerySet, optimizer: QueryOptimizer) -> models.QuerySet:  # type: ignore[override]
         # The optimizer passes the default queryset of the model, which has the custom queryset methods.
-        queryset = queryset.with_permissions()
+        optimizer.manual_optimizers["units_for_permissions"] = cls._add_units_for_permissions  # type: ignore[assignment]
 
         # Add user id for permission checks
         user_optimizer = optimizer.get_or_set_child_optimizer(
@@ -176,6 +176,15 @@ class ApplicationNode(DjangoNode[Application, AnyUser]):
         application_round_optimizer.only_fields.append("sent_at")
 
         return queryset
+
+    @classmethod
+    def _add_units_for_permissions(
+        cls,
+        queryset: ApplicationQuerySet,
+        optimizer: QueryOptimizer,  # noqa: ARG003
+        **kwargs: Any,
+    ) -> models.QuerySet:
+        return queryset.with_permissions()
 
     @classmethod
     def filter_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:

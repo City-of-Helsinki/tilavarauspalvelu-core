@@ -7,7 +7,7 @@ from tilavarauspalvelu.enums import UserRoleChoice
 from tests.factories import ADGroupFactory, UnitFactory, UnitRoleFactory, UserFactory
 
 if TYPE_CHECKING:
-    from pytest_django import Settings
+    from pytest_django import DjangoAssertNumQueries, Settings
 
 # Applied to all tests
 pytestmark = [
@@ -38,6 +38,23 @@ def test_user_actions__get_ad_group_roles__multiple() -> None:
     ad_group_2 = ADGroupFactory.create(name="oodi__varaamo__reserver__456")
     user = UserFactory.create(ad_groups=[ad_group_1, ad_group_2])
     roles = user.actions.get_ad_group_roles()
+
+    assert roles == {UserRoleChoice.HANDLER: {unit_1.id}, UserRoleChoice.RESERVER: {unit_2.id}}
+
+
+def test_user_actions__get_ad_group_roles__multiple__one_query_for_units(
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    unit_1 = UnitFactory.create(tprek_id="123", allow_permissions_from_ad_groups=True)
+    unit_2 = UnitFactory.create(tprek_id="456", allow_permissions_from_ad_groups=True)
+    ad_group_1 = ADGroupFactory.create(name="oodi__varaamo__handler__123")
+    ad_group_2 = ADGroupFactory.create(name="oodi__varaamo__reserver__456")
+    user = UserFactory.create(ad_groups=[ad_group_1, ad_group_2])
+
+    # 1 query for the AD groups
+    # 1 query for the units
+    with django_assert_num_queries(2):
+        roles = user.actions.get_ad_group_roles()
 
     assert roles == {UserRoleChoice.HANDLER: {unit_1.id}, UserRoleChoice.RESERVER: {unit_2.id}}
 

@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from django.db import models
 from graphene_django_extensions import DjangoNode
@@ -12,6 +12,9 @@ from .filtersets import AllocatedTimeSlotFilterSet
 from .permissions import AllocatedTimeSlotPermission
 
 if TYPE_CHECKING:
+    from query_optimizer.optimizer import QueryOptimizer
+
+    from tilavarauspalvelu.models.allocated_timeslot.queryset import AllocatedTimeSlotQuerySet
     from tilavarauspalvelu.typing import GQLInfo
 
 __all__ = [
@@ -32,6 +35,21 @@ class AllocatedTimeSlotNode(DjangoNode[AllocatedTimeSlot, AnyUser]):
         ]
         filterset_class = AllocatedTimeSlotFilterSet
         permission_classes = [AllocatedTimeSlotPermission]
+
+    @classmethod
+    def pre_optimization_hook(cls, queryset: AllocatedTimeSlotQuerySet, optimizer: QueryOptimizer) -> models.QuerySet:  # type: ignore[override]
+        # A join skips the manual optimizers of 'ApplicationNode', so load the units of the applications here.
+        optimizer.manual_optimizers["application_units_for_permissions"] = cls._add_application_units_for_permissions  # type: ignore[assignment]
+        return queryset
+
+    @classmethod
+    def _add_application_units_for_permissions(
+        cls,
+        queryset: AllocatedTimeSlotQuerySet,
+        optimizer: QueryOptimizer,  # noqa: ARG003
+        **kwargs: Any,
+    ) -> models.QuerySet:
+        return queryset.with_application_permissions()
 
     @classmethod
     def filter_queryset(cls, queryset: models.QuerySet, info: GQLInfo) -> models.QuerySet:
