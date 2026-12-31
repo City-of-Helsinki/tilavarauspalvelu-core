@@ -139,3 +139,4 @@ Most tests freeze time in January. These tests do not find DST bugs or bugs near
   Freeze time in UTC when a test needs the second occurrence of that hour.
 - Write the expected value as a literal, not with the same helper that the code uses.
   A shared helper gives the same wrong answer in the code and in the test.
+  `local_datetime(2024, 1, 1, 12)` with plain numbers is a literal, so use it for a local datetime.

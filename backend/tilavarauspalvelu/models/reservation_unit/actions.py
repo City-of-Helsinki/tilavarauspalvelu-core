@@ -24,7 +24,14 @@ from tilavarauspalvelu.integrations.verkkokauppa.product.types import (
     ProductInvoicingParams,
 )
 from tilavarauspalvelu.integrations.verkkokauppa.verkkokauppa_api_client import VerkkokauppaAPIClient
-from tilavarauspalvelu.models import OriginHaukiResource, PaymentProduct, PriceComponent, Reservation, ReservationUnit
+from tilavarauspalvelu.models import (
+    ApplicationRound,
+    OriginHaukiResource,
+    PaymentProduct,
+    PriceComponent,
+    Reservation,
+    ReservationUnit,
+)
 from tilavarauspalvelu.tasks import (
     create_statistics_for_reservations_task,
     notify_reservation_on_access_type_change_task,
@@ -222,8 +229,6 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         buffer_time_after: datetime.timedelta | None = None,
         ignore_ids: Collection[int] = (),
     ) -> bool:
-        from tilavarauspalvelu.models import Reservation
-
         qs = Reservation.objects.all().overlapping_reservations(
             reservation_unit=self.reservation_unit,
             begin=start_datetime,
@@ -252,8 +257,6 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         resources must be available during the reservation's time. If any "related" ReservationUnits already have
         reservations overlapping with the new one, the new reservation can not be made.
         """
-        from tilavarauspalvelu.models import ReservationUnit
-
         return ReservationUnit.objects.filter(pk=self.reservation_unit.pk).reservation_units_with_common_hierarchy()
 
     def get_possible_start_times(self, on_date: datetime.date) -> set[datetime.time]:
@@ -325,8 +328,6 @@ class ReservationUnitActions(ReservationUnitHaukiExporter):
         return origin_hauki_resource.actions.is_reservable(start_datetime, end_datetime)
 
     def is_in_open_application_round(self, start_date: datetime.date, end_date: datetime.date) -> bool:
-        from tilavarauspalvelu.models import ApplicationRound
-
         return (
             ApplicationRound.objects
             .filter(

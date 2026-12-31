@@ -1,19 +1,22 @@
 # Backend code style
 
-> Also read the [backend architecture](./backend-architecture.md).
+> Also read the [shared code style](./code-style.md) and the [backend architecture](./backend-architecture.md).
 
 ## General
 
 - Use functions designed for formatting strings instead of hand-rolling them, e.g. `urllib.parse.urlencode` to build query strings.
-- Accept what the formatter and linter want. If a formatter rewrites imports or other code, keep the rewrite. Do not revert an autofix for any reason.
 - Run `just be mypy` from the repository root after you change backend code. CI fails on any mypy error.
+- Run `backend/.venv/bin/python .agents/hooks/review-lint` from the repository root after you change backend code.
+  It checks the lines that the branch adds for some of the rules in the backend docs.
+  Fix the code instead of ignoring a match. If a rule does not fit, add
+  `# review-lint: ignore[<rule>] <reason>` to the line that the script prints.
 
 ## Readability
 
 - Use unabbreviated names for classes, functions, and variables.
-- Name a thing for the work it does, so a reader who knows the module can guess the body from the name.
-- Check the names already in the module before adding one. Make sure the reader can tell two similar names apart.
-- Assign class instances and function return values to variables before passing them as arguments or using them in comparisons.
+- Assign the result of a nested call to a variable before you pass it as an argument or compare it.
+  A simple call can stay inline, such as `local_date()` or `data.get("name")`.
+  One database query can also stay inline, such as `list(Unit.objects.filter(...).order_by("pk"))`.
 - Write code that a reader can follow top to bottom without jumping to another function.
   Repeat similar code in each place, rather than moving the shared shape into a helper.
 - Extract a helper only for one self-contained job that a reader understands from its name alone
@@ -33,21 +36,9 @@
 
 ## Code comments
 
-These rules are strict. They cover every comment you write, including comments in migrations and in tests.
+Follow `Code comments` in the [shared code style](./code-style.md).
 
-- Never comment what the code clearly says. If a reader gets it from the code in a few seconds, delete the comment.
-- Only add one when the code is complex or surprising without context. Say why, not what.
-- Comment on the current state of the code, and only on facts you can point at.
-- Never write about how the code used to work or what it replaced.
-- Never write about what the code might become, unless that really matters, like future proofing work that is going to happen.
-- Never claim that something will never happen or never change.
-- Never praise or defend the code. Do not explain that a choice is clever, careful, or better than another one.
-- Keep a comment to one or two plain sentences. If it needs a paragraph, change the code instead.
-- State a thing once. Two copies of one note drift apart, and then one of them is a lie.
-- A comment that implies something the code no longer does is worse than no comment at all.
 - Never add module docstrings.
-
-Before you call the work done, read every comment you added again and delete the ones these rules do not allow.
 
 ## Function structure
 
@@ -91,4 +82,4 @@ Django, DRF, and graphene make us deviate from some rules. Deviate only in these
 - Keep the framework's signature when you override a framework method, e.g. `ModelAdmin.save_model`.
   The framework calls these methods with positional arguments.
 - Raise the framework's own exception where the framework expects one.
-  Examples: DRF `ValidationError` in serializers and Django `ValidationError` in model or form validation.
+  Examples: DRF `ValidationError` in serializers and model validators, and Django `ValidationError` in model or form validation.

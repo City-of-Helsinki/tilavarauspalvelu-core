@@ -68,7 +68,10 @@ if [[ "$team" == true ]]; then
   prs="$(search "")"
 else
   me="$(gh api user --jq .login)"
-  prs="$(jq --slurp 'add | unique_by(.number)' <(search "author:@me") <(search "reviewed-by:@me"))"
+  # Bash ignores a failure inside `<(...)`, so save each result first. A failed search then stops the script.
+  authored="$(search "author:@me")"
+  reviewed="$(search "reviewed-by:@me")"
+  prs="$(jq --slurp 'add | unique_by(.number)' <<<"$authored $reviewed")"
 fi
 
 # GitHub gives the times in UTC. The first 10 characters are the date in UTC.

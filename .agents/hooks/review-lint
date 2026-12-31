@@ -1,0 +1,1705 @@
+#!/usr/bin/env python3
+"""
+Check the added backend lines for review rules that ruff does not have.
+
+Only code with a line that was added since the merge base with `origin/main` is checked.
+The older code can still have matches, so a check of the whole codebase is not useful.
+In migrations, only the rules module-docstring, migration-reverse and migration-import are checked.
+
+Rules:
+    inline-call   The result of a nested call is passed as an argument or used in a comparison.
+                  One database query is allowed. See "Readability" in .agents/docs/backend-code-style.md.
+                  Not checked in backend/tests/.
+    local-datetime  A local datetime is built with `datetime(..., tzinfo=DEFAULT_TIMEZONE)`
+                  or `datetime.combine(..., tzinfo=DEFAULT_TIMEZONE)`.
+                  Use `local_datetime(...)` or `local_combine(...)`. See .agents/docs/backend-datetime.md.
+                  Not checked in `date_utils.py` and its tests.
+    freeze-time-offset  A test freezes time with a string that has no UTC offset.
+                  See "Tests" in .agents/docs/backend-datetime.md.
+    keyword-only  A function with a positional argument has more than 3 arguments, or two of the same type.
+                  See "Function structure" in .agents/docs/backend-code-style.md. Not checked in backend/tests/,
+                  in decorated functions, or in classes with a base class, which can override a framework method.
+    returns-tuple  A function returns a tuple with a fixed number of items.
+                  See "Function structure" in .agents/docs/backend-code-style.md. Not checked in the same places.
+    dynamic-name  An attribute name is built from a string, or a dict variable with string keys is splatted into a call.
+                  See "Readability" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    query-string  A query string is built with an f-string. Use `urllib.parse.urlencode`.
+                  See "General" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    blank-line-after-block  There is no blank line after an indented block, such as an `if` or a `for`.
+                  See "Readability" in .agents/docs/backend-code-style.md.
+    raise-builtin  A built-in exception is raised. See "Error handling" in .agents/docs/backend-code-style.md.
+                  Not checked in backend/tests/.
+    module-docstring  A module has a docstring. See "Code comments" in .agents/docs/backend-code-style.md.
+    test-section  A new test file with two or more tests has no `# ── Section name ──` comment.
+                  See .agents/docs/backend-testing.md.
+    has-errors-only  A test asserts that a response has errors, but not which error.
+                  See "Assertions" in .agents/docs/backend-testing.md.
+    drf-validation-error  DRF `ValidationError` is raised outside `api/` and the `validators.py` modules.
+                  See "Framework exceptions" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    lock-joins    `select_for_update()` with `select_related()` and no `of=` also locks the joined rows.
+                  See "Concurrency and transactions" in .agents/docs/backend-orm.md. Not checked in backend/tests/.
+    model-field-annotation  A model field has a type annotation.
+                  Only many-to-many fields and arrays of `HStoreField` need one.
+                  See "Model layer" in .agents/docs/backend-architecture.md.
+                  Checked only in tilavarauspalvelu/models/.
+    task-on-commit  A Celery task is started inside `transaction.atomic()` or in a signal receiver, before the commit.
+                  See "Concurrency and transactions" in .agents/docs/backend-orm.md. Not checked in backend/tests/.
+    exception-message  The API uses the text of a built-in, a database or a third-party exception
+                  outside a logging call.
+                  See "Error handling" in .agents/docs/backend-code-style.md. Checked only in tilavarauspalvelu/api/.
+    datetime-date  The date of a datetime is read with `.date()`. Use `local_date_of(...)`.
+                  A direct `strptime(...).date()` with no `%z` in the format is allowed,
+                  since `local_date_of` does not accept a naive datetime.
+                  See "Local date" in .agents/docs/backend-datetime.md. Not checked in backend/tests/
+                  and in `date_utils.py`.
+    timedelta-seconds  `.seconds` of a timedelta is read. Use `total_seconds()`.
+                  See "Elapsed time and calendar time" in .agents/docs/backend-datetime.md.
+    abbreviated-name  A variable, an argument or a caught exception has a short name, such as `err` or `res`.
+                  See "Readability" in .agents/docs/backend-code-style.md.
+    internals-banner  A private function has no `# Internals` banner above it, or a public function or class has one.
+                  Private functions with a decorator, and private functions that the module uses when it loads,
+                  are not checked. The test data commands are not checked.
+                  See "Module structure" in .agents/docs/backend-code-style.md. Not checked in backend/tests/.
+    dependency-direction  `models/`, `services/`, `integrations/` or `utils/` imports from `api/` or `admin/`.
+                  See "Dependency direction" in .agents/docs/backend-architecture.md.
+    optimizer-queryset  An `optimize_<field>` method or `pre_optimization_hook` changes the queryset.
+                  See "GraphQL optimizer" in .agents/docs/backend-orm.md. Checked only in tilavarauspalvelu/api/.
+    raises-match  `pytest.raises` matches a part of the message. Use `exact(...)`. An `IntegrityError` is not checked,
+                  since its message has the values of the row. See "Assertions" in .agents/docs/backend-testing.md.
+    migration-reverse  `RunPython` has no reverse function. See "Migrations" in .agents/docs/backend-orm.md.
+    migration-import  A migration imports code from the app. See "Migrations" in .agents/docs/backend-orm.md.
+
+To allow a match, add the comment `# review-lint: ignore[<rule>] <reason>` to the line that the script prints.
+The comment does nothing without the rule and the reason.
+
+Usage:
+    backend/.venv/bin/python .agents/hooks/review-lint [--base <ref>] [--head <ref>] [path ...]
+    backend/.venv/bin/python .agents/hooks/review-lint --hook   (Claude Code PostToolUse hook, reads the tool call from stdin)
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import builtins
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import NamedTuple
+
+MINIMUM_PYTHON = (3, 14)
+
+# The rule names and the reason are required, as in `# review-lint: ignore[inline-call] The call is lazy.`
+IGNORE_RE = re.compile(r"# review-lint: ignore\[([\w, -]+)\] +\S")
+
+# Calls that are values, not work. They do not make a call nested.
+INLINE_ALLOWED = {
+    "bool",
+    "dict",
+    "float",
+    "frozenset",
+    "getattr",
+    "hasattr",
+    "include",
+    "int",
+    "isinstance",
+    "issubclass",
+    "iter",
+    "len",
+    "list",
+    "range",
+    "repr",
+    "set",
+    "str",
+    "super",
+    "tuple",
+    "type",
+    "_",
+    "gettext",
+    "gettext_lazy",
+    "pgettext",
+    "pgettext_lazy",
+    "ngettext",
+    "date",
+    "datetime",
+    "time",
+    "timedelta",
+}
+
+# Names that only a queryset chain has. `all`, `get` and `values` are left out, since other objects have them too.
+QUERY_NAMES = {
+    "annotate",
+    "distinct",
+    "exclude",
+    "filter",
+    "objects",
+    "order_by",
+    "prefetch_related",
+    "select_for_update",
+    "select_related",
+    "values_list",
+}
+
+# The date helpers, and their tests, which must not build the expected values with the same helpers.
+DATE_HELPER_FILES = {"backend/utils/date_utils.py", "backend/tests/test_utils/test_date_util.py"}
+
+MAX_ARGUMENTS_WITH_POSITIONAL = 3
+
+BUILTIN_EXCEPTIONS = {
+    name
+    for name, value in vars(builtins).items()
+    if isinstance(value, type) and issubclass(value, BaseException)
+    # An abstract method and a command line exit have no better exception.
+} - {"NotImplementedError", "SystemExit"}
+
+# Python expects these from special methods, such as `AttributeError` from `__getattr__`.
+PROTOCOL_EXCEPTIONS = {"AttributeError", "IndexError", "KeyError", "StopAsyncIteration", "StopIteration"}
+
+# Short names that the code must not use, and a full name for each.
+ABBREVIATIONS = {
+    "cnt": "count",
+    "ctx": "context",
+    "err": "error",
+    "ex": "error",
+    "exc": "error",
+    "fmt": "time_format",
+    "idx": "index",
+    "num": "number",
+    "res": "reservation",
+    "ru": "reservation_unit",
+    "tmp": "temporary_file",
+    "val": "value",
+}
+
+# The text of an exception can go to these, since the client does not see it.
+LOGGERS = {"SentryLogger", "logger", "logging", "sentry_sdk"}
+
+# The project, and the frameworks whose exceptions carry the messages that the project writes for the client.
+TRUSTED_PACKAGES = {
+    "config",
+    "django",
+    "graphene_django_extensions",
+    "graphql",
+    "rest_framework",
+    "tilavarauspalvelu",
+    "utils",
+}
+
+# The text of a Django database exception comes from the database, such as the constraint and the values of a row.
+DATABASE_MODULE_RE = re.compile(r"^django\.db(\.|$)")
+
+# Layers that `api/` and `admin/` depend on.
+LOWER_LAYER_RE = re.compile(r"^backend/(utils|tilavarauspalvelu/(models|services|integrations))/")
+
+# A UTC offset at the end of an ISO string, such as `Z`, `+02:00` or `-0500`.
+UTC_OFFSET_RE = re.compile(r"\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$")
+
+# The name of a query parameter before its value, such as `?name=` or `&name=`.
+QUERY_PARAMETER_RE = re.compile(r"[?&][\w-]+=$")
+
+HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+
+
+def git(*args: str) -> str:
+    """Run git in the current directory. `main` changes it to the repository root."""
+    return subprocess.run(
+        ["git", "-c", "core.quotePath=false", *args], check=True, capture_output=True, text=True
+    ).stdout
+
+
+def relative_path(path: str) -> str | None:
+    """Return the path from the repository root, or None if the path is outside the repository."""
+    resolved = Path(path).resolve()
+    root = Path.cwd()
+    return str(resolved.relative_to(root)) if resolved.is_relative_to(root) else None
+
+
+def path_exists(path: str, head: str | None) -> bool:
+    """Look for the path in the head ref, or in the working tree when there is no head ref."""
+    if head:
+        return bool(git("ls-tree", "--name-only", head, "--", path))
+
+    return Path(path).exists()
+
+
+def added_lines(base: str, head: str | None, paths: list[str]) -> dict[str, set[int] | None]:
+    """
+    Return the added line numbers of each backend Python file, by its path from the repository root.
+    The value is None for a file that git does not track, since all of its lines are new.
+    For a moved file, only the lines that changed in the move are added.
+    """
+    result: dict[str, set[int] | None] = {}
+    refs = [base, head] if head else [base]
+    # The git config of the user can change the path prefixes.
+    prefixes = ["--src-prefix=a/", "--dst-prefix=b/"]
+    # Git finds a moved file only if the diff has the old path too, so the diff is not limited to `paths`.
+    diff = git("diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", *prefixes, *refs, "--", "backend")
+    current: set[int] | None = None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            # Git adds a tab after a path that has a space.
+            path = line[6:].removesuffix("\t") if line.startswith("+++ b/") else None
+            current = None
+            if path:
+                current = set()
+                result[path] = current
+
+            continue
+
+        match = HUNK_RE.match(line)
+        if match and current is not None:
+            start = int(match.group(1))
+            count = int(match.group(2) or "1")
+            current.update(range(start, start + count))
+
+    if head is None:
+        for path in git("ls-files", "--others", "--exclude-standard", "--", "backend").splitlines():
+            result[path] = None
+
+    return {
+        path: lines
+        for path, lines in result.items()
+        if is_checked(path) and any(Path(path).is_relative_to(parent) for parent in paths)
+    }
+
+
+def is_checked(path: str) -> bool:
+    return path.startswith("backend/") and path.endswith(".py")
+
+
+def call_name(node: ast.Call) -> str:
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+
+    if isinstance(func, ast.Name):
+        return func.id
+
+    return ""
+
+
+def is_nested_call(node: ast.expr) -> bool:
+    """
+    Return True for a call that has another call in its arguments, such as `f(g())`.
+    A method chain is not nested, such as `data.get("name", "").strip()`.
+    One database query is not nested, such as `Unit.objects.filter(begins__lt=local_date()).order_by("pk")`.
+    """
+    if not is_work_call(node):
+        return False
+
+    if is_query(node):
+        return any(is_nested_call(argument) or is_query(argument) for argument in chain_arguments(node))
+
+    return any(is_work_call(argument) for argument in chain_arguments(node))
+
+
+def is_query(node: ast.expr) -> bool:
+    """Return True for a method chain that builds a queryset."""
+    if not isinstance(node, ast.Call):
+        return False
+
+    names: set[str] = set()
+    link: ast.AST = node
+    while isinstance(link, (ast.Call, ast.Attribute)):
+        # An expression can have the same methods, such as `L("weekday").order_by()`.
+        if isinstance(link, ast.Call) and isinstance(link.func, ast.Name):
+            return False
+
+        if isinstance(link, ast.Attribute):
+            names.add(link.attr)
+
+        link = link.func if isinstance(link, ast.Call) else link.value
+
+    return not names.isdisjoint(QUERY_NAMES)
+
+
+def chain_arguments(node: ast.expr) -> list[ast.expr]:
+    """
+    Return the arguments of every call in a method chain, and the expression at the start of the chain.
+    This includes the expressions inside them, such as the operands of an operator.
+    """
+    arguments: list[ast.expr] = []
+    link: ast.AST = node
+    while isinstance(link, (ast.Call, ast.Attribute)):
+        if isinstance(link, ast.Call):
+            for argument in [*link.args, *(keyword.value for keyword in link.keywords)]:
+                arguments += evaluated_expressions(argument)
+
+            link = link.func
+        else:
+            link = link.value
+
+    return arguments + evaluated_expressions(link)
+
+
+def evaluated_expressions(node: ast.AST) -> list[ast.expr]:
+    """
+    Return `node` and the expressions inside it. Leave out the code that runs once for each item,
+    such as the body of a lambda and `item.strip()` in `any(item.strip() for item in items)`.
+    """
+    expressions: list[ast.expr] = []
+    nodes = [node]
+    while nodes:
+        current = nodes.pop()
+        if isinstance(current, ast.expr):
+            expressions.append(current)
+
+        if isinstance(current, (ast.GeneratorExp, ast.ListComp, ast.SetComp, ast.DictComp)):
+            nodes.append(current.generators[0].iter)
+        elif not isinstance(current, ast.Lambda):
+            nodes += ast.iter_child_nodes(current)
+
+    return expressions
+
+
+def operands(node: ast.expr) -> list[ast.expr]:
+    """
+    Return the values that `node` combines, such as `a()` and `b()` in `a() + b()`, `a() or b()`, `[a(), b()]`
+    or an f-string. For `a().name` and `a()[0]`, return `a()`. For `a[b()]`, return `a` and `b()`.
+    """
+    parts: list[ast.expr | None]
+    if isinstance(node, (ast.Await, ast.Starred, ast.FormattedValue, ast.Attribute)):
+        parts = [node.value]
+    elif isinstance(node, ast.Subscript):
+        parts = [node.value, node.slice]
+    elif isinstance(node, ast.Slice):
+        parts = [node.lower, node.upper, node.step]
+    elif isinstance(node, ast.UnaryOp):
+        parts = [node.operand]
+    elif isinstance(node, ast.BinOp):
+        parts = [node.left, node.right]
+    elif isinstance(node, ast.IfExp):
+        parts = [node.test, node.body, node.orelse]
+    elif isinstance(node, (ast.BoolOp, ast.JoinedStr)):
+        parts = [*node.values]
+    elif isinstance(node, ast.Dict):
+        parts = [*node.keys, *node.values]
+    elif isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        parts = [*node.elts]
+    else:
+        return [node]
+
+    # A limit that a slice leaves out, and the key of `**other` in a dict, are None.
+    return [operand for part in parts if part for operand in operands(part)]
+
+
+def expression_to_assign(operand: ast.expr, *, argument: ast.expr) -> ast.expr:
+    """
+    Return the part of `argument` that is safe to assign to a variable. This is `operand`, or the whole
+    `x or operand` or `operand if x else y`, since Python does not always run `operand` there.
+    """
+    for node in ast.walk(argument):
+        if isinstance(node, (ast.BoolOp, ast.IfExp)) and operand in ast.walk(node):
+            return node
+
+    return operand
+
+
+def is_conditional(node: ast.expr, parents: dict[ast.AST, ast.AST]) -> bool:
+    """Return True if Python can skip `node` in its statement, such as `b()` in `a and b()` or in `b() if a else c`."""
+    child: ast.AST = node
+    parent = parents.get(node)
+    while isinstance(parent, (ast.expr, ast.keyword)):
+        if isinstance(parent, ast.BoolOp) and child is not parent.values[0]:
+            return True
+
+        if isinstance(parent, ast.IfExp) and child is not parent.test:
+            return True
+
+        child = parent
+        parent = parents.get(parent)
+
+    return False
+
+
+def is_work_call(node: ast.AST) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+
+    name = call_name(node)
+    # A capitalized name is a class. Inline ORM expressions such as `Q(...)` and `Value(...)` are normal.
+    return bool(name) and name not in INLINE_ALLOWED and not name[0].isupper()
+
+
+class Match(NamedTuple):
+    """A match is reported if any line from `line` to `last_line` was added."""
+
+    line: int
+    last_line: int
+    rule: str
+    message: str
+
+
+DRF_MODULES = {"rest_framework.exceptions", "rest_framework.serializers"}
+# The serializers call the model validators, so they raise the DRF error on purpose.
+DRF_ERROR_ALLOWED_RE = re.compile(r"^backend/tilavarauspalvelu/(api/|.*validators\.py$)")
+# A file with one test does not need a section comment.
+MIN_TESTS_FOR_SECTIONS = 2
+
+
+def last_line_of(node: ast.expr | ast.stmt | ast.arg) -> int:
+    return node.end_lineno or node.lineno
+
+
+def match_of(node: ast.expr | ast.stmt, *, rule: str, message: str) -> Match:
+    """Return a match for all lines of `node`."""
+    return Match(line=node.lineno, last_line=last_line_of(node), rule=rule, message=message)
+
+
+def find_test_section_matches(source: str, *, is_new_file: bool) -> list[Match]:
+    if not is_new_file or re.search(r"^# ── .+ ──$", source, re.MULTILINE):
+        return []
+
+    if len(re.findall(r"^(?:async )?def test_", source, re.MULTILINE)) < MIN_TESTS_FOR_SECTIONS:
+        return []
+
+    message = "Group the tests with `# ── Section name ──` comments."
+    return [Match(line=1, last_line=1, rule="test-section", message=message)]
+
+
+def find_has_errors_only_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for function in ast.walk(tree):
+        is_function = isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+        if not is_function or not function.name.startswith("test"):
+            continue
+
+        asserts = [node for node in ast.walk(function) if isinstance(node, ast.Assert)]
+        for node in asserts:
+            name = has_errors_name(node.test)
+            if name is None:
+                continue
+
+            error_names = names_of_errors(function, name)
+            others = [
+                other
+                for other in asserts
+                if other is not node and (reads_error(other.test, name) or reads_name(other.test, error_names))
+            ]
+            if not others:
+                message = f"Assert the exact error of `{name}`, not only `has_errors`."
+                matches.append(match_of(node, rule="has-errors-only", message=message))
+
+    return matches
+
+
+def names_of_errors(function: ast.AST, name: str) -> set[str]:
+    """
+    Return the variables that hold an error of `name`, such as `message` in `message = response.error_message()`
+    and `error` in `for error in response.errors`.
+    """
+    names: set[str] = set()
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign):
+            value, targets = node.value, node.targets
+        elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+            value, targets = node.value, [node.target]
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            value, targets = node.iter, [node.target]
+        else:
+            continue
+
+        if reads_error(value, name):
+            names |= {item.id for target in targets for item in ast.walk(target) if is_set_name(item)}
+
+    return names
+
+
+def is_set_name(node: ast.AST) -> bool:
+    return isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+
+
+def has_errors_name(test: ast.expr) -> str | None:
+    """Return the variable name in `assert x.has_errors` or `assert x.has_errors is True`."""
+    if isinstance(test, ast.Compare):
+        is_true = (
+            len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Is)
+            and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value is True
+        )
+        if not is_true:
+            return None
+
+        test = test.left
+
+    if isinstance(test, ast.Attribute) and test.attr == "has_errors" and isinstance(test.value, ast.Name):
+        return test.value.id
+
+    return None
+
+
+def reads_error(test: ast.expr, name: str) -> bool:
+    """
+    Return True if the assert reads the error content of `name`,
+    such as `x.error_message(0)`, `x.errors` or `x.json["errors"]`.
+    """
+    for node in ast.walk(test):
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == name
+            and "error" in node.attr
+            and node.attr != "has_errors"
+        ):
+            return True
+
+        if (
+            isinstance(node, ast.Subscript)
+            and isinstance(node.slice, ast.Constant)
+            and isinstance(node.slice.value, str)
+            and "error" in node.slice.value
+            and chain_start(node.value) == name
+        ):
+            return True
+
+    return False
+
+
+def reads_name(test: ast.expr, names: set[str]) -> bool:
+    return any(isinstance(node, ast.Name) and node.id in names for node in ast.walk(test))
+
+
+def chain_start(node: ast.AST) -> str | None:
+    """Return the variable name at the start of a chain such as `x.json["a"]` or `x.get()`."""
+    while isinstance(node, (ast.Attribute, ast.Subscript, ast.Call)):
+        node = node.func if isinstance(node, ast.Call) else node.value
+
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def find_drf_validation_error_matches(tree: ast.Module) -> list[Match]:
+    names: set[str] = set()
+    modules: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module in DRF_MODULES:
+            names |= {alias.asname or alias.name for alias in node.names if alias.name == "ValidationError"}
+        elif isinstance(node, ast.ImportFrom) and node.module == "rest_framework":
+            modules |= {
+                alias.asname or alias.name for alias in node.names if alias.name in {"exceptions", "serializers"}
+            }
+
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Raise) or node.exc is None:
+            continue
+
+        exception = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+        is_drf_error = (isinstance(exception, ast.Name) and exception.id in names) or (
+            isinstance(exception, ast.Attribute)
+            and exception.attr == "ValidationError"
+            and isinstance(exception.value, ast.Name)
+            and exception.value.id in modules
+        )
+        if is_drf_error:
+            message = "Raise a custom exception here. DRF `ValidationError` belongs in `api/` and in validators."
+            matches.append(match_of(node, rule="drf-validation-error", message=message))
+
+    return matches
+
+
+def chain_calls(top: ast.AST) -> list[ast.Call]:
+    """Return the calls in a chain such as `a.b().c()`."""
+    calls: list[ast.Call] = []
+    node = top
+    while isinstance(node, (ast.Call, ast.Attribute)):
+        if isinstance(node, ast.Call):
+            calls.append(node)
+            node = node.func
+        else:
+            node = node.value
+
+    return calls
+
+
+def is_join(node: ast.Call) -> bool:
+    """Return True for `select_related("x")`. `select_related(None)` removes the joins."""
+    is_reset = len(node.args) == 1 and isinstance(node.args[0], ast.Constant) and node.args[0].value is None
+    return call_name(node) == "select_related" and not is_reset
+
+
+def is_wide_lock(node: ast.Call) -> bool:
+    """Return True for a `select_for_update()` that also locks the joined rows."""
+    return call_name(node) == "select_for_update" and all(keyword.arg != "of" for keyword in node.keywords)
+
+
+def is_chain_link(child: ast.AST, parent: ast.AST | None) -> bool:
+    """Return True if `parent` continues the method chain of `child`, and does not only take it as an argument."""
+    return (isinstance(parent, ast.Attribute) and parent.value is child) or (
+        isinstance(parent, ast.Call) and parent.func is child
+    )
+
+
+def parents_of(tree: ast.Module) -> dict[ast.AST, ast.AST]:
+    """Return the parent of each node in `tree`."""
+    return {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+
+
+def enclosing_scope(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> ast.AST:
+    """Return the function that contains `node`, or the module if no function contains it."""
+    scope = parents[node]
+    while not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Module)):
+        scope = parents[scope]
+
+    return scope
+
+
+def find_lock_joins_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+
+    # The calls in the values of each variable, for each function or for the module.
+    # `qs = Model.objects.select_related("x")` gives the calls of the chain for `qs`.
+    assigned_calls: dict[ast.AST, dict[str, list[ast.Call]]] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)) or node.value is None:
+            continue
+
+        target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+        if isinstance(target, ast.Name):
+            scope = enclosing_scope(node, parents)
+            assigned_calls.setdefault(scope, {}).setdefault(target.id, []).extend(chain_calls(node.value))
+
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not (is_wide_lock(node) or is_join(node)):
+            continue
+
+        # Find the outermost call of the method chain, then read the calls in it.
+        top: ast.AST = node
+        while is_chain_link(top, parents.get(top)):
+            top = parents[top]
+
+        calls = chain_calls(top)
+        # A match with both calls in one chain is reported for the lock.
+        if is_join(node) and any(is_wide_lock(call) for call in calls):
+            continue
+
+        # A name that the function does not assign comes from the module.
+        scope = enclosing_scope(node, parents)
+        start_name = chain_start(top) or ""
+        names = assigned_calls.get(scope, {})
+        calls += names.get(start_name) or assigned_calls.get(tree, {}).get(start_name, [])
+        if any(is_wide_lock(call) for call in calls) and any(is_join(call) for call in calls):
+            message = 'Add `of=("self",)` to `select_for_update()`. Without it, the joined rows are locked too.'
+            # `select_related()` can come after `select_for_update()`, so use the lines of the whole chain.
+            matches.append(Match(line=node.lineno, last_line=last_line_of(top), rule="lock-joins", message=message))
+
+    return matches
+
+
+def find_model_field_annotation_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for class_node in ast.walk(tree):
+        if not isinstance(class_node, ast.ClassDef):
+            continue
+
+        for node in class_node.body:
+            if not isinstance(node, ast.AnnAssign) or not isinstance(node.value, ast.Call):
+                continue
+
+            name = call_name(node.value)
+            is_field = name.endswith("Field") or name == "ForeignKey"
+            # These need the annotation to type the related manager or the array items.
+            needs_annotation = name == "ManyToManyField" or (
+                name == "ArrayField" and "HStoreField" in ast.unparse(node.value)
+            )
+            if is_field and not needs_annotation:
+                message = "Remove the type annotation of the model field. The Django plugin of mypy gives the type."
+                matches.append(
+                    Match(
+                        line=node.lineno,
+                        last_line=last_line_of(node.annotation),
+                        rule="model-field-annotation",
+                        message=message,
+                    )
+                )
+
+    return matches
+
+
+def find_inline_call_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    matches: list[Match] = []
+    reported: set[ast.AST] = set()
+    # `ast.walk` gives the outer calls first, so a call inside a reported call is not reported again.
+    for node in ast.walk(tree):
+        if node in reported:
+            continue
+
+        if isinstance(node, ast.Call):
+            arguments = [*node.args, *(keyword.value for keyword in node.keywords)]
+            action = "pass"
+        elif isinstance(node, ast.Compare):
+            arguments = [node.left, *node.comparators]
+            action = "compare"
+        else:
+            continue
+
+        for argument in arguments:
+            for operand in operands(argument):
+                if is_nested_call(operand):
+                    expression = expression_to_assign(operand, argument=argument)
+                    text = ast.unparse(expression)
+                    message = f"Assign the result of `{text}` to a variable before you {action} it."
+                    if is_conditional(expression, parents):
+                        message += " Python does not always run it here, so assign it inside an `if` statement."
+
+                    matches.append(match_of(operand, rule="inline-call", message=message))
+                    reported.update(ast.walk(operand))
+
+    return matches
+
+
+def find_local_datetime_matches(tree: ast.Module) -> list[Match]:
+    helpers = {"datetime": "local_datetime", "combine": "local_combine"}
+    timezone_positions = {"datetime": 7, "combine": 2}
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) not in helpers:
+            continue
+
+        # `local_datetime` has no `fold` argument.
+        if any(keyword.arg == "fold" for keyword in node.keywords):
+            continue
+
+        name = call_name(node)
+        position = timezone_positions[name]
+        timezones = [keyword.value for keyword in node.keywords if keyword.arg == "tzinfo"]
+        timezones += node.args[position : position + 1]
+        if any(is_default_timezone(timezone) for timezone in timezones):
+            message = f"Use `{helpers[name]}(...)` instead of `{name}(...)` with `DEFAULT_TIMEZONE`."
+            matches.append(match_of(node, rule="local-datetime", message=message))
+
+    return matches
+
+
+def is_default_timezone(node: ast.expr) -> bool:
+    return ast.unparse(node).split(".")[-1] == "DEFAULT_TIMEZONE"
+
+
+def find_freeze_time_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) not in {"freeze_time", "move_to"} or not node.args:
+            continue
+
+        value = node.args[0]
+        if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+            continue
+
+        if not UTC_OFFSET_RE.search(value.value):
+            message = "Give the UTC offset, or use `local_datetime(...)`. A time without an offset is UTC."
+            matches.append(match_of(node, rule="freeze-time-offset", message=message))
+
+    return matches
+
+
+def find_signature_matches(tree: ast.Module) -> list[Match]:
+    # A method of a class with a base class can override a framework method, so its signature is not free.
+    framework_methods = {
+        node
+        for class_node in ast.walk(tree)
+        if isinstance(class_node, ast.ClassDef) and class_node.bases
+        for node in class_node.body
+    }
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or node in framework_methods:
+            continue
+
+        # Other decorators can come from a framework that sets the signature.
+        if any(ast.unparse(decorator) not in {"staticmethod", "classmethod"} for decorator in node.decorator_list):
+            continue
+
+        positional = [arg for arg in [*node.args.posonlyargs, *node.args.args] if arg.arg not in {"self", "cls"}]
+        arguments = [*positional, *node.args.kwonlyargs]
+        types = [ast.unparse(arg.annotation) for arg in arguments if arg.annotation]
+        # Python calls the double underscore methods with positional arguments.
+        is_special = node.name.startswith("__") and node.name != "__init__"
+        is_too_wide = len(arguments) > MAX_ARGUMENTS_WITH_POSITIONAL or len(types) != len(set(types))
+        if positional and is_too_wide and not is_special:
+            message = f"Make all arguments of `{node.name}` keyword-only."
+            last_line = max(last_line_of(arg) for arg in arguments)
+            matches.append(Match(line=node.lineno, last_line=last_line, rule="keyword-only", message=message))
+
+        if node.returns and returns_fixed_tuple(node.returns):
+            message = f"Return an object with named fields from `{node.name}`, not a tuple."
+            matches.append(
+                Match(line=node.lineno, last_line=last_line_of(node.returns), rule="returns-tuple", message=message)
+            )
+
+    return matches
+
+
+def returns_fixed_tuple(annotation: ast.expr) -> bool:
+    """Return True for `tuple[int, str]` and `tuple[int, str] | None`, but not for `tuple[int, ...]`."""
+    if isinstance(annotation, ast.BinOp):
+        return returns_fixed_tuple(annotation.left) or returns_fixed_tuple(annotation.right)
+
+    if not isinstance(annotation, ast.Subscript) or ast.unparse(annotation.value) != "tuple":
+        return False
+
+    items = annotation.slice.elts if isinstance(annotation.slice, ast.Tuple) else [annotation.slice]
+    return not any(isinstance(item, ast.Constant) and item.value is ... for item in items)
+
+
+def find_blank_line_matches(tree: ast.Module, source: str) -> list[Match]:
+    source_lines = source.splitlines()
+    blocks = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.With, ast.AsyncWith, ast.Try, ast.TryStar, ast.Match)
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        for name in ("body", "orelse", "finalbody"):
+            statements = getattr(node, name, None)
+            # The body of a lambda and of a conditional expression is one expression, not a list.
+            if not isinstance(statements, list):
+                continue
+
+            # The last statement has no next statement at the same level.
+            for statement in statements[:-1]:
+                last_line = last_line_of(statement)
+                # The syntax tree has no comments, so find the ones at the end of the block.
+                while is_comment_in_block(source_lines[last_line], indentation=statement.col_offset):
+                    last_line += 1
+
+                if isinstance(statement, blocks) and source_lines[last_line].strip():
+                    message = "Add a blank line after this line, since the block ends here."
+                    match = Match(
+                        line=last_line, last_line=last_line + 1, rule="blank-line-after-block", message=message
+                    )
+                    matches.append(match)
+
+    return matches
+
+
+def is_comment_in_block(line: str, *, indentation: int) -> bool:
+    """Return True for a comment with more indentation than the statement that starts the block."""
+    text = line.lstrip()
+    return text.startswith("#") and len(line) - len(text) > indentation
+
+
+def find_query_string_matches(tree: ast.Module) -> list[Match]:
+    message = "Build the query string with `urllib.parse.urlencode`. It also escapes the values."
+    return [
+        match_of(node, rule="query-string", message=message)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.JoinedStr)
+        and any(
+            isinstance(part, ast.Constant) and QUERY_PARAMETER_RE.search(str(part.value)) for part in node.values[:-1]
+        )
+    ]
+
+
+def find_dynamic_name_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+
+        name = call_name(node)
+        # A plain variable is allowed, since a loop over a list of field names needs it.
+        if (
+            name in {"getattr", "setattr"}
+            and len(node.args) > 1
+            and isinstance(node.args[1], (ast.JoinedStr, ast.BinOp))
+        ):
+            message = f"Write the attribute name, and do not build it from a string for `{name}`."
+            matches.append(match_of(node, rule="dynamic-name", message=message))
+
+        for keyword in node.keywords:
+            # A lookup name that is built from a variable, such as `**{f"name_{language}": value}`, needs the dict.
+            if keyword.arg is not None:
+                continue
+
+            # Ruff reports a dict that is written inside the call.
+            if not isinstance(keyword.value, ast.Name):
+                continue
+
+            # A name that the function does not set comes from the module.
+            scope = enclosing_scope(node, parents)
+            if keyword.value.id not in names_set_in(scope):
+                scope = tree
+
+            if keyword.value.id in names_of_dicts(scope, parents):
+                message = "Write each keyword argument by name, and do not splat a dict."
+                matches.append(match_of(keyword.value, rule="dynamic-name", message=message))
+
+    return matches
+
+
+def names_set_in(scope: ast.AST) -> set[str]:
+    """Return the arguments and the variables that `scope` sets."""
+    names: set[str] = set()
+    for node in ast.walk(scope):
+        if isinstance(node, ast.arg):
+            names.add(node.arg)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+
+    return names
+
+
+def names_of_dicts(scope: ast.AST, parents: dict[ast.AST, ast.AST]) -> set[str]:
+    """
+    Return the variables of `scope` that hold a dict with string keys, such as `context = {"name": 1}`,
+    `context = dict(name=1)`, or `context = {}` and then `context["name"] = 1`.
+    """
+    dicts: set[str] = set()
+    names_with_key: set[str] = set()
+    for node in ast.walk(scope):
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)) or enclosing_scope(node, parents) is not scope:
+            continue
+
+        target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+        if isinstance(target, ast.Name) and is_dict(node.value):
+            dicts.add(target.id)
+            if has_constant_key(node.value):
+                names_with_key.add(target.id)
+
+        if isinstance(target, ast.Subscript) and isinstance(target.value, ast.Name) and is_text(target.slice):
+            names_with_key.add(target.value.id)
+
+    # An argument such as `kwargs` is not a dict that this code builds, so a new key in it is allowed.
+    return dicts & names_with_key
+
+
+def is_dict(node: ast.expr | None) -> bool:
+    return isinstance(node, ast.Dict) or (isinstance(node, ast.Call) and ast.unparse(node.func) == "dict")
+
+
+def has_constant_key(node: ast.expr | None) -> bool:
+    if isinstance(node, ast.Call):
+        return any(keyword.arg is not None for keyword in node.keywords)
+
+    return isinstance(node, ast.Dict) and any(is_text(key) for key in node.keys)
+
+
+def is_text(node: ast.expr | None) -> bool:
+    return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
+def find_raise_builtin_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Raise) or node.exc is None:
+            continue
+
+        exception = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+        if not isinstance(exception, ast.Name) or exception.id not in BUILTIN_EXCEPTIONS:
+            continue
+
+        scope = enclosing_scope(node, parents)
+        is_special = not isinstance(scope, ast.Module) and scope.name.startswith("__") and scope.name != "__init__"
+        if is_special and exception.id in PROTOCOL_EXCEPTIONS:
+            continue
+
+        message = f"Raise a custom exception, not the built-in `{exception.id}`."
+        matches.append(match_of(node, rule="raise-builtin", message=message))
+
+    return matches
+
+
+def find_module_docstring_matches(tree: ast.Module) -> list[Match]:
+    if ast.get_docstring(tree) is None:
+        return []
+
+    return [match_of(tree.body[0], rule="module-docstring", message="Remove the module docstring.")]
+
+
+def is_in_transaction(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
+    """Return True if the function that contains `node` runs it inside `transaction.atomic()`."""
+    parent = parents.get(node)
+    while parent is not None:
+        if isinstance(parent, ast.With) and any("atomic" in ast.unparse(item.context_expr) for item in parent.items):
+            return True
+
+        if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            return any("atomic" in ast.unparse(decorator) for decorator in parent.decorator_list)
+
+        if isinstance(parent, ast.Lambda):  # Such as `transaction.on_commit(lambda: task.delay())`.
+            return False
+
+        parent = parents.get(parent)
+
+    return False
+
+
+def find_task_on_commit_matches(tree: ast.Module, *, is_signals: bool) -> list[Match]:
+    parents = parents_of(tree)
+    # Functions that are given to `transaction.on_commit(...)` by name.
+    callback_names = {
+        argument.id
+        for call in ast.walk(tree)
+        if isinstance(call, ast.Call) and call_name(call) == "on_commit"
+        for argument in call.args
+        if isinstance(argument, ast.Name)
+    }
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) not in {"delay", "apply_async"}:
+            continue
+
+        scope = enclosing_scope(node, parents)
+        is_callback = not isinstance(scope, ast.Module) and scope.name in callback_names
+        if is_callback or is_inside_call(node, parents, names={"on_commit"}):
+            continue
+
+        # The code that sends a signal can be inside a transaction.
+        if is_signals or is_in_transaction(node, parents):
+            message = f"Use `{call_name(node)}_on_commit(...)`. The task can start before the transaction is committed."
+            matches.append(match_of(node, rule="task-on-commit", message=message))
+
+    return matches
+
+
+def is_inside_call(node: ast.AST, parents: dict[ast.AST, ast.AST], *, names: set[str]) -> bool:
+    """Return True if `node` is inside a call that has one of `names` in it, such as `x()`, `x.y()` or `y.x()`."""
+    parent = parents.get(node)
+    while parent is not None:
+        if isinstance(parent, ast.Call) and not names.isdisjoint(chain_names(parent.func)):
+            return True
+
+        parent = parents.get(parent)
+
+    return False
+
+
+def chain_names(node: ast.AST) -> set[str]:
+    """Return every name in a chain, such as `self`, `logger` and `info` in `self.logger.info`."""
+    names: set[str] = set()
+    while isinstance(node, (ast.Attribute, ast.Call)):
+        if isinstance(node, ast.Attribute):
+            names.add(node.attr)
+            node = node.value
+        else:
+            node = node.func
+
+    if isinstance(node, ast.Name):
+        names.add(node.id)
+
+    return names
+
+
+def find_exception_message_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    unsafe_names = BUILTIN_EXCEPTIONS | third_party_names(tree)
+    matches: list[Match] = []
+    for handler in ast.walk(tree):
+        if not isinstance(handler, ast.ExceptHandler) or handler.name is None or handler.type is None:
+            continue
+
+        types = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
+        if not any(chain_start(item) in unsafe_names for item in types):
+            continue
+
+        for node in ast.walk(handler):
+            text: ast.expr | None = None
+            if isinstance(node, ast.Call) and call_name(node) in {"str", "repr"} and node.args:
+                text = node.args[0]
+            elif isinstance(node, ast.FormattedValue) or (isinstance(node, ast.Attribute) and node.attr == "args"):
+                text = node.value
+            elif isinstance(node, ast.Name) and is_used_as_text(node, parents):
+                text = node
+
+            if not isinstance(text, ast.Name) or text.id != handler.name:
+                continue
+
+            if not is_inside_call(node, parents, names=LOGGERS):
+                message = "Log the exception and return a fixed message. The text can show internal details."
+                matches.append(match_of(node, rule="exception-message", message=message))
+
+    return matches
+
+
+def third_party_names(tree: ast.Module) -> set[str]:
+    """
+    Return the names that are imported from outside this project, except from the frameworks.
+    The names from `django.db` are included.
+    """
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {
+                alias.asname or alias.name.split(".")[0] for alias in node.names if not is_trusted_module(alias.name)
+            }
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names |= {
+                alias.asname or alias.name
+                for alias in node.names
+                if not is_trusted_module(f"{node.module}.{alias.name}")
+            }
+
+    return names
+
+
+def is_trusted_module(module: str) -> bool:
+    return module.split(".", maxsplit=1)[0] in TRUSTED_PACKAGES and not DATABASE_MODULE_RE.match(module)
+
+
+def is_used_as_text(name: ast.Name, parents: dict[ast.AST, ast.AST]) -> bool:
+    """
+    Return True for `error` in `raise ExampleError(error)`, `raise ExampleError(detail=error)`,
+    `{"detail": error}`, `"%s" % error` and `"{}".format(error)`.
+    """
+    node: ast.AST = name
+    parent = parents[node]
+    if isinstance(parent, ast.Dict):
+        return node in parent.values
+
+    # `"%s: %s" % (name, error)` has the values in a tuple.
+    if isinstance(parent, (ast.Tuple, ast.keyword)):
+        node = parent
+        parent = parents[node]
+
+    if isinstance(parent, ast.BinOp):
+        return isinstance(parent.op, ast.Mod) and parent.right is node
+
+    if not isinstance(parent, ast.Call) or parent.func is node:
+        return False
+
+    is_format = isinstance(parent.func, ast.Attribute) and parent.func.attr == "format"
+    return is_format or isinstance(parents[parent], ast.Raise)
+
+
+def find_datetime_date_matches(tree: ast.Module) -> list[Match]:
+    message = "Use `local_date_of(...)`. `.date()` gives the wrong date for a UTC datetime near midnight."
+    return [
+        match_of(node, rule="datetime-date", message=message)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "date"
+        and not is_naive_strptime(node.func.value)
+        and not node.args
+        and not node.keywords
+    ]
+
+
+def is_naive_strptime(node: ast.expr) -> bool:
+    """Return True for `strptime(text, "%Y-%m-%d")`. With `%z` in the format, the result has a UTC offset."""
+    if not isinstance(node, ast.Call) or call_name(node) != "strptime":
+        return False
+
+    return all("%z" not in ast.unparse(argument) for argument in node.args[1:])
+
+
+def find_timedelta_seconds_matches(tree: ast.Module) -> list[Match]:
+    message = "Use `total_seconds()`. `.seconds` is only the remainder after whole days."
+    return [
+        match_of(node, rule="timedelta-seconds", message=message)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Attribute) and node.attr == "seconds" and isinstance(node.ctx, ast.Load)
+    ]
+
+
+def find_abbreviated_name_matches(tree: ast.Module) -> list[Match]:
+    # A method of a class with a base class can override a framework method, so its argument names are not free.
+    framework_arguments = {
+        argument
+        for class_node in ast.walk(tree)
+        if isinstance(class_node, ast.ClassDef) and class_node.bases
+        for method in class_node.body
+        if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for argument in ast.walk(method.args)
+    }
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        name: str | None = None
+        if isinstance(node, ast.ExceptHandler):
+            name = "err" if node.name == "e" else node.name
+        elif isinstance(node, ast.arg) and node not in framework_arguments:
+            name = node.arg
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            name = node.id
+
+        if name in ABBREVIATIONS:
+            message = f"Write the name in full, such as `{ABBREVIATIONS[name]}`."
+            matches.append(Match(line=node.lineno, last_line=node.lineno, rule="abbreviated-name", message=message))
+
+    return matches
+
+
+def names_used_on_load(tree: ast.Module) -> set[str]:
+    """
+    Return the names that the module reads outside function bodies, such as in a class body or a decorator.
+    If the module calls a function of its own there, or uses it as a decorator, include the names that its body reads.
+    Leave out `if __name__ == "__main__"`, since it can be after all helpers.
+    """
+    functions = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    names: set[str] = set()
+    followed: set[str] = set()
+    nodes: list[ast.AST] = [tree]
+    while nodes:
+        node = nodes.pop()
+        if isinstance(node, ast.If) and "__name__" in ast.unparse(node.test):
+            continue
+
+        if isinstance(node, ast.Name):
+            names.add(node.id)
+
+        called: list[ast.expr] = []
+        if isinstance(node, ast.Call):
+            called = [node.func]
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            called = node.decorator_list
+
+        for function in called:
+            if isinstance(function, ast.Name) and function.id in functions and function.id not in followed:
+                followed.add(function.id)
+                nodes += functions[function.id].body
+
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            nodes += [*node.decorator_list, *node.args.defaults, *(item for item in node.args.kw_defaults if item)]
+        elif not isinstance(node, ast.Lambda):
+            nodes += ast.iter_child_nodes(node)
+
+    return names
+
+
+def find_internals_banner_matches(tree: ast.Module, source: str) -> list[Match]:
+    banner = re.search(r"^# .*\bInternals\b", source, re.MULTILINE)
+    banner_line = source.count("\n", 0, banner.start()) + 1 if banner else None
+    used_on_load = names_used_on_load(tree)
+    matches: list[Match] = []
+    for node in tree.body:
+        is_public = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name[0] != "_"
+        if is_public and banner_line is not None and node.lineno > banner_line:
+            message = f"Move `{node.name}` above the `# Internals` banner, or start its name with `_`."
+            matches.append(Match(line=node.lineno, last_line=node.lineno, rule="internals-banner", message=message))
+            continue
+
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not node.name.startswith("_"):
+            continue
+
+        if node.decorator_list or node.name in used_on_load:
+            continue
+
+        if banner_line is None or node.lineno < banner_line:
+            message = f"Move `{node.name}` to the bottom of the module, below an `# Internals` banner comment."
+            matches.append(Match(line=node.lineno, last_line=node.lineno, rule="internals-banner", message=message))
+
+    return matches
+
+
+def find_dependency_direction_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            modules = [f"{node.module}.{alias.name}" for alias in node.names]
+        elif isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        else:
+            continue
+
+        if any(re.match(r"tilavarauspalvelu\.(api|admin)(\.|$)", module) for module in modules):
+            message = "Do not import from `api/` or `admin/` here. They depend on this layer."
+            matches.append(match_of(node, rule="dependency-direction", message=message))
+
+    return matches
+
+
+def find_optimizer_queryset_matches(tree: ast.Module) -> list[Match]:
+    message = "Add the work to the `optimizer` argument, and return the queryset unchanged."
+    matches: list[Match] = []
+    methods = [
+        node for class_node in ast.walk(tree) if isinstance(class_node, ast.ClassDef) for node in class_node.body
+    ]
+    for function in methods:
+        if not isinstance(function, ast.FunctionDef):
+            continue
+
+        if not function.name.startswith("optimize_") and function.name != "pre_optimization_hook":
+            continue
+
+        returned_names = {
+            value.id
+            for node in nodes_of(function)
+            if isinstance(node, ast.Return)
+            for value in possible_values(node.value)
+            if isinstance(value, ast.Name)
+        }
+        for node in nodes_of(function):
+            is_changed_return = isinstance(node, ast.Return) and any(
+                isinstance(value, ast.Call) and not is_super_call(value) for value in possible_values(node.value)
+            )
+            is_changed_variable = (
+                isinstance(node, (ast.Assign, ast.AnnAssign))
+                and ast.unparse(node.targets[0] if isinstance(node, ast.Assign) else node.target)
+                in returned_names | {"queryset"}
+                and any(
+                    not isinstance(value, ast.Name) and not is_super_call(value)
+                    for value in possible_values(node.value)
+                )
+            )
+            if is_changed_return or is_changed_variable:
+                matches.append(match_of(node, rule="optimizer-queryset", message=message))
+
+    return matches
+
+
+def nodes_of(function: ast.FunctionDef) -> list[ast.AST]:
+    """Return the nodes in the body of `function`, but not the ones in a function inside it."""
+    found: list[ast.AST] = []
+    nodes: list[ast.AST] = list(function.body)
+    while nodes:
+        node = nodes.pop()
+        found.append(node)
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            nodes += ast.iter_child_nodes(node)
+
+    return found
+
+
+def possible_values(node: ast.expr | None) -> list[ast.expr]:
+    """Return both results of a conditional expression such as `a if x else b`, or the expression itself."""
+    if isinstance(node, ast.IfExp):
+        return [*possible_values(node.body), *possible_values(node.orelse)]
+
+    return [node] if node else []
+
+
+def is_super_call(node: ast.AST | None) -> bool:
+    """Return True for a call of a parent method, such as `super().pre_optimization_hook(queryset, optimizer)`."""
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Call)
+        and call_name(node.func.value) == "super"
+    )
+
+
+def find_raises_match_matches(tree: ast.Module) -> list[Match]:
+    parents = parents_of(tree)
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or call_name(node) != "raises" or not node.args:
+            continue
+
+        if "IntegrityError" in ast.unparse(node.args[0]):
+            continue
+
+        for keyword in node.keywords:
+            if keyword.arg != "match":
+                continue
+
+            patterns = [keyword.value]
+            if isinstance(keyword.value, ast.Name):
+                scope = enclosing_scope(node, parents)
+                patterns = values_of(keyword.value.id, scope) or values_of(keyword.value.id, tree)
+
+            if any(is_partial_pattern(pattern) for pattern in patterns):
+                message = "Match the full message with `exact(...)`, or start the pattern with `^` and end it with `$`."
+                matches.append(match_of(node, rule="raises-match", message=message))
+
+    return matches
+
+
+def values_of(name: str, scope: ast.AST) -> list[ast.expr]:
+    """Return the values that `scope` assigns to the variable `name`."""
+    return [
+        node.value
+        for node in ast.walk(scope)
+        if isinstance(node, ast.Assign) and any(isinstance(item, ast.Name) and item.id == name for item in node.targets)
+    ]
+
+
+def is_partial_pattern(node: ast.expr) -> bool:
+    """Return True for `re.escape(...)`, and for a string or an f-string without `^` at the start or `$` at the end."""
+    if isinstance(node, ast.Call):
+        return ast.unparse(node.func) == "re.escape"
+
+    if isinstance(node, ast.JoinedStr):
+        parts = node.values
+    elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+        parts = [node]
+    else:
+        return False
+
+    # A part of an f-string that is not a constant has no known text.
+    texts = [str(part.value) if isinstance(part, ast.Constant) else "" for part in parts]
+    # `\$` at the end is a dollar sign in the message, not the end of the pattern.
+    return not texts or not texts[0].startswith("^") or re.search(r"(?<!\\)\$$", texts[-1]) is None
+
+
+def find_migration_matches(tree: ast.Module) -> list[Match]:
+    matches: list[Match] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and call_name(node) == "RunPython":
+            reverse = [*node.args[1:2], *(keyword.value for keyword in node.keywords if keyword.arg == "reverse_code")]
+            has_reverse = any(not isinstance(item, ast.Constant) for item in reverse)
+            if not has_reverse:
+                message = "Give `RunPython` a reverse function, or `migrations.RunPython.noop`."
+                matches.append(match_of(node, rule="migration-reverse", message=message))
+
+        # The generated migrations import modules with `import`, and choices from the enums.
+        if not isinstance(node, ast.ImportFrom):
+            continue
+
+        modules = [f"{node.module}.{alias.name}" for alias in node.names]
+        if any(re.match(r"tilavarauspalvelu\.(?!enums(\.|$))", module) for module in modules):
+            message = "Do not import code from the app. Get the models with `apps.get_model()`."
+            matches.append(match_of(node, rule="migration-import", message=message))
+
+    return matches
+
+
+def find_matches(*, path: str, source: str, is_new_file: bool) -> list[Match]:
+    tree = ast.parse(source, filename=path)
+    matches = find_module_docstring_matches(tree)
+    if "/migrations/" in path:
+        return matches + find_migration_matches(tree)
+
+    matches += find_blank_line_matches(tree, source)
+    if path not in DATE_HELPER_FILES:
+        matches += find_local_datetime_matches(tree)
+
+    matches += find_timedelta_seconds_matches(tree)
+    matches += find_abbreviated_name_matches(tree)
+
+    if path.startswith("backend/tests/"):
+        matches += find_has_errors_only_matches(tree)
+        matches += find_freeze_time_matches(tree)
+        matches += find_raises_match_matches(tree)
+        if Path(path).name.startswith("test_"):
+            matches += find_test_section_matches(source, is_new_file=is_new_file)
+
+        return matches
+
+    matches += find_inline_call_matches(tree)
+    matches += find_lock_joins_matches(tree)
+    matches += find_signature_matches(tree)
+    matches += find_dynamic_name_matches(tree)
+    matches += find_query_string_matches(tree)
+    matches += find_raise_builtin_matches(tree)
+    if path not in DATE_HELPER_FILES:
+        matches += find_datetime_date_matches(tree)
+
+    # The helpers of the test data are next to the functions that use them.
+    if "/data_creation/" not in path:
+        matches += find_internals_banner_matches(tree, source)
+
+    matches += find_task_on_commit_matches(tree, is_signals=path == "backend/tilavarauspalvelu/signals.py")
+    if path.startswith("backend/tilavarauspalvelu/api/"):
+        matches += find_exception_message_matches(tree)
+        matches += find_optimizer_queryset_matches(tree)
+
+    if LOWER_LAYER_RE.match(path):
+        matches += find_dependency_direction_matches(tree)
+
+    if not DRF_ERROR_ALLOWED_RE.match(path):
+        matches += find_drf_validation_error_matches(tree)
+
+    if path.startswith("backend/tilavarauspalvelu/models/"):
+        matches += find_model_field_annotation_matches(tree)
+
+    return matches
+
+
+def read_source(path: str, head: str | None) -> str | None:
+    """Read the file from the head ref, or from the working tree when there is no head ref."""
+    if head:
+        try:
+            return git("show", f"{head}:{path}")
+        except subprocess.CalledProcessError:
+            return None
+
+    file_path = Path(path)
+    if not file_path.exists():
+        return None
+
+    return file_path.read_text(encoding="utf-8")
+
+
+def old_files(base: str, head: str | None) -> set[str]:
+    """Return the files that `base` has, and the new paths of the files that moved after it."""
+    refs = [base, head] if head else [base]
+    files = git("ls-tree", "-r", "-z", "--name-only", base, "--", "backend")
+    moved = git("diff", "-z", "--name-only", "--diff-filter=R", "--find-renames", *refs, "--", "backend")
+    return {*files.split("\0"), *moved.split("\0")}
+
+
+@dataclass
+class CheckResult:
+    errors: list[str] = field(default_factory=list)
+    # Files with a syntax error.
+    skipped: list[str] = field(default_factory=list)
+
+
+def check(files: dict[str, set[int] | None], base: str, head: str | None) -> CheckResult:
+    result = CheckResult()
+    known_files = old_files(base, head)
+    for path, lines in sorted(files.items()):
+        source = read_source(path, head)
+        if source is None:
+            continue
+
+        source_lines = source.splitlines()
+        try:
+            matches = find_matches(path=path, source=source, is_new_file=path not in known_files)
+        except SyntaxError as error:
+            result.skipped.append(f"{path}:{error.lineno} {error.msg}")
+            continue
+
+        for match in sorted(set(matches)):
+            if lines is not None and lines.isdisjoint(range(match.line, match.last_line + 1)):
+                continue
+
+            if match.rule in ignored_rules(source_lines[match.line - 1]):
+                continue
+
+            result.errors.append(f"{path}:{match.line} [{match.rule}] {match.message}")
+
+    return result
+
+
+def ignored_rules(line: str) -> set[str]:
+    """Return the rules in an ignore comment such as `# review-lint: ignore[inline-call] The call is lazy.`"""
+    comment = IGNORE_RE.search(line)
+    return {rule.strip() for rule in comment.group(1).split(",")} if comment else set()
+
+
+def is_commit(ref: str) -> bool:
+    try:
+        git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    except subprocess.CalledProcessError:
+        return False
+
+    return True
+
+
+def merge_base_of(head: str, *, refs: list[str]) -> str | None:
+    """Return the merge base of `head` with the first of `refs` that has one."""
+    for ref in refs:
+        try:
+            return git("merge-base", ref, head).strip()
+        except subprocess.CalledProcessError:
+            continue
+
+    return None
+
+
+def common_directory(directory: Path) -> str | None:
+    """Return the git directory that all worktrees of a repository share, or None outside a repository."""
+    try:
+        return git("-C", str(directory), "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+    except subprocess.CalledProcessError:
+        return None
+
+
+def edited_lines(tool_input: dict, source: str) -> set[int] | None:
+    """
+    Return the line numbers in `source` of the text that the Edit or Write tool call wrote.
+    The tool call does not tell which copy of a repeated text it wrote, so the lines of every copy are included.
+    Return None for a Write, and if the text is not found, so that the caller checks every added line.
+    """
+    if "content" in tool_input:  # Write replaces the whole file.
+        return None
+
+    lines: set[int] = set()
+    new_string = tool_input.get("new_string") or ""
+    if not new_string:
+        return lines  # A deletion adds no lines.
+
+    start = source.find(new_string)
+    if start == -1:
+        return None
+
+    while start != -1:
+        first = source.count("\n", 0, start) + 1
+        # A newline at the end does not write the next line.
+        last = first + new_string.removesuffix("\n").count("\n")
+        lines.update(range(first, last + 1))
+        start = source.find(new_string, start + len(new_string))
+
+    return lines
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    base_help = "The ref to compare with, from its merge base with --head, or with HEAD. Default: origin/main."
+    parser.add_argument("--base", help=base_help)
+    parser.add_argument("--head", help="The ref to check, such as a pull request ref. Default: the working tree.")
+    parser.add_argument("--hook", action="store_true", help="Run as a Claude Code PostToolUse hook.")
+    parser.add_argument("paths", nargs="*", default=["backend"], help="Paths from the repository root.")
+    args = parser.parse_args()
+    paths = args.paths
+
+    if args.hook:
+        tool_input = json.load(sys.stdin).get("tool_input", {})
+        file_path = Path(tool_input.get("file_path") or "").resolve()
+        # The file can be in another worktree than the session. A file of another project is not checked.
+        project = common_directory(Path.cwd())
+        if project is None or common_directory(file_path.parent) != project:
+            return 0
+
+        os.chdir(file_path.parent)
+        paths = [str(file_path)]
+
+    os.chdir(git("rev-parse", "--show-toplevel").strip())
+    if args.hook and not is_checked(relative_path(paths[0]) or ""):
+        return 0
+
+    if sys.version_info < MINIMUM_PYTHON:
+        version = ".".join(str(part) for part in sys.version_info[:2])
+        print(f"review-lint needs Python 3.14, not {version}. Run it with backend/.venv/bin/python.", file=sys.stderr)
+        return 1
+
+    for ref in [args.base, args.head]:
+        if ref and not is_commit(ref):
+            print(f"review-lint: `{ref}` is not a commit in this repository.", file=sys.stderr)
+            return 1
+
+    relative_paths: list[str] = []
+    for path in paths:
+        relative = relative_path(path)
+        if relative is None or not path_exists(relative, args.head):
+            print(f"review-lint: found no `{path}`. Give the path from the repository root.", file=sys.stderr)
+            return 1
+
+        relative_paths.append(relative)
+
+    # The local main can be older than the base of the branch, so it is used only in a clone without origin/main.
+    base_refs = [args.base] if args.base else ["origin/main", "main"]
+    base = merge_base_of(args.head or "HEAD", refs=base_refs)
+    if base is None:
+        names = " or ".join(base_refs)
+        print(f"review-lint: found no merge base with {names}. Give another base with --base.", file=sys.stderr)
+        # In a hook, the error must not block the edit.
+        return 0 if args.hook else 1
+
+    files = added_lines(base, args.head, relative_paths)
+    if args.hook and files:
+        # Report only the lines of this edit, so that Claude does not change other work in the file.
+        path = relative_paths[0]
+        source = read_source(path, None) or ""
+        edited = edited_lines(tool_input, source)
+        if edited is not None:
+            added = files[path]
+            files[path] = edited if added is None else added & edited
+
+    result = check(files, base, args.head)
+
+    if result.skipped:
+        skipped = "\n".join(result.skipped)
+        print(f"review-lint did not check these files, because they have a syntax error:\n{skipped}", file=sys.stderr)
+
+    if not result.errors:
+        # In a hook, exit code 1 shows the message to the user and does not block the edit.
+        return 1 if result.skipped else 0
+
+    output = "\n".join(result.errors)
+    if args.hook:
+        print(f"review-lint found problems in the added lines:\n{output}", file=sys.stderr)
+        return 2
+
+    print(output)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

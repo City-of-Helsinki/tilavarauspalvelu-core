@@ -51,8 +51,8 @@ backend/
 │   │   │   │       ├── permissions.py
 │   │   │   │       ├── serializers.py
 │   │   │   │       └── types.py
-│   │   │   ├── mutations.py            # Import every mutation class here, see its docstring for details
-│   │   │   ├── queries.py              # Import every node here, see its docstring for details
+│   │   │   ├── mutations.py            # Import every mutation class here
+│   │   │   ├── queries.py              # Import every node here
 │   │   │   └── schema.py               # Root query and mutation types
 │   │   ├── rest/                       # See `REST endpoints`
 │   │   ├── webhooks/                   # Endpoints that external services call
@@ -114,6 +114,8 @@ Django and Celery setup. No domain logic here.
 One package per model. Every package has all four modules, even when some are empty.
 
 - `model.py`: Fields, relations, and `Meta`. Keep logic out.
+  Do not add a type annotation to a field. The Django plugin of mypy gives the type.
+  Only `ManyToManyField` and an `ArrayField` of `HStoreField` items need one.
 - `queryset.py`: The queryset and manager. Reusable filters, annotations, and bulk updates.
 - `actions.py`: Behavior for one instance. Use it through `instance.actions`.
 - `validators.py`: Checks for one instance that raise on failure. Use them through `instance.validators`.
@@ -141,6 +143,9 @@ The main API for both frontends. One package under `types/` for each model or co
 - `mutations.py`: Mutation classes that connect a serializer and a permission.
 
 Add new nodes to `queries.py` and new mutations to `mutations.py`. Expose them in `schema.py`.
+Add a node to `queries.py` even when `schema.py` does not use it.
+When a serializer has another model serializer as a field, `graphene-django` needs the node of that model
+before it creates the mutation class. So `mutations.py` imports `queries.py` before any mutation.
 
 ### REST endpoints
 

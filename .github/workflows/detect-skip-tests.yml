@@ -2,6 +2,7 @@
 #
 # Some files are not part of the service. These are the e2e suite and the agent files
 # (AGENTS.md and CLAUDE.md in any directory, .agents/, .claude/). Their changes cannot break the backend or the frontend.
+# The exception is .agents/hooks/. The backend tests cover the review-lint script there, so a change to it runs the backend.
 #
 # The backend and the frontend are separate projects. They share only the graphql schema file "tilavaraus.graphql".
 # A frontend change cannot break the backend, and a backend change cannot break the frontend unit tests.
@@ -62,7 +63,8 @@ jobs:
     steps:
       # For a pull request, the action gets the changed files from the GitHub API. It needs no checkout.
       # The filter names tell which side must run. "backend" is "true" if a changed file can break the backend.
-      # The two filters have the same paths for the files that are not part of the service. Keep them the same.
+      # The two filters have the same paths for the files that are not part of the service, except for .agents/hooks/.
+      # Keep the other paths the same.
       - name: "Compare changed files to the skip paths"
         id: filter
         if: github.event_name == 'pull_request'
@@ -76,7 +78,8 @@ jobs:
               - '!e2e/**'
               - '!.github/workflows/test-e2e.yml'
               - '!.github/workflows/run-e2e.yml'
-              - '!.agents/**'
+              - '!.agents/docs/**'
+              - '!.agents/skills/**'
               - '!.claude/**'
               - '!**/AGENTS.md'
               - '!**/CLAUDE.md'

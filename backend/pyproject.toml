@@ -366,9 +366,6 @@ ignore = [
     # Any-typing allowed
     "ANN401",   # any-type
 
-    # Allow importing inside functions, this is useful for avoiding circular imports.
-    "PLC0415",  # import-outside-top-level
-
     # Allow empty comments. We use empty comments for forcing better code formatting.
     "PLR2044",  # empty-comment
 
@@ -379,6 +376,11 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$|^options$|^info$|^na
 task-tags = ["TODO", "FIXME", "XXX", "type"]
 
 [tool.ruff.lint.extend-per-file-ignores]
+# Importing inside functions is useful for avoiding circular imports.
+# The model modules in this pattern are loaded lazily, so they can import any model at the top.
+"!tilavarauspalvelu/models/*/{actions,queryset,validators}.py" = [
+    "PLC0415",  # import-outside-top-level
+]
 "manage.py" = ["I002"]  # missing-required-import
 "local_settings*.py" = [
     "ERA001",   # Commented code is fine here.

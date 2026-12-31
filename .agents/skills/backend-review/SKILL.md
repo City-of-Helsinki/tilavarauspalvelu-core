@@ -13,6 +13,7 @@ If nothing matches, stop and ask the user what they want to review.
 
 Code should follow the conventions as described in these docs:
 
+- `.agents/docs/code-style.md`
 - `.agents/docs/backend-code-style.md`
 - `.agents/docs/backend-architecture.md`
 - `.agents/docs/backend-testing.md`
@@ -20,6 +21,12 @@ Code should follow the conventions as described in these docs:
 Check that the test data covers the change, as described in `.agents/docs/backend-test-data.md`.
 
 Also invoke the `backend-orm-review` skill for the same target.
+
+Run `backend/.venv/bin/python .agents/hooks/review-lint` from the repository root. It checks the added lines for rules that ruff does not have.
+For a pull request, give it `--base <merge_base> --head <head_ref>`.
+For another branch, give it `--head <branch>`. For a commit range, give it `--base <first>^ --head <last>`.
+For uncommitted changes, give it `--base HEAD`.
+Without `--head`, it checks the local working tree, not the target of the review. Report each match as a finding.
 
 Flag any inconsistency with the conventions, even if there is a precedent
 for ignoring the convention in the codebase. The goal is to align the codebase

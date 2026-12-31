@@ -10,5 +10,16 @@
         }
       ]
     }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "root=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -x \"$root/.agents/hooks/review-lint\" ] || root=\"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --show-toplevel)\"; cd \"$root\" && backend/.venv/bin/python .agents/hooks/review-lint --hook"
+        }
+      ]
+    }
   ]
 }

@@ -2,6 +2,8 @@
 
 ## General rules
 
+Follow `Tests for a change` in the [shared code style](./code-style.md).
+
 Tests verify behavior through public interfaces, not implementation details.
 A good test survives when the code underneath changes and breaks when the user behavior changes.
 
@@ -29,6 +31,9 @@ Use `tests/helpers.py::exact()` to pin the full message. Only fall back
 to a partial or unescaped regex when the message genuinely contains a
 non-deterministic part.
 
+When a response must have an error, assert which error it is, such as with `response.error_message()`.
+An assert on `has_errors` alone also passes when the request fails for another reason.
+
 ## Structure
 
 Follow [backend code style](./backend-code-style.md).
@@ -41,7 +46,7 @@ end of the file.
 The section comment and the test name carry the description.
 Rename the test if it does not say what it checks.
 Do not add comments inside a test body, unless the code is complex enough to need one.
-The comment rules in [backend code style](./backend-code-style.md) apply to tests too.
+The comment rules in the [shared code style](./code-style.md) apply to tests too.
 
 Before adding a test, check whether an existing test already covers the
 same behavior. Remove or merge true duplicates.
