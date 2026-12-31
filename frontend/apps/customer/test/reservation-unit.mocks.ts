@@ -143,7 +143,6 @@ export function createMockReservationUnit({ pk }: { pk: number }): ReservationUn
     minReservationDuration: null,
     numActiveUserReservations: 0,
     paymentMerchant: null,
-    paymentProduct: null,
     paymentTerms: null,
     pricingTerms: null,
     publishBeginsAt: null,

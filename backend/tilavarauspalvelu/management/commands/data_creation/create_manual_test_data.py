@@ -526,7 +526,6 @@ def _make_open_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -636,7 +635,6 @@ def _make_open_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -755,7 +753,6 @@ def _make_open_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -1194,7 +1191,6 @@ def _make_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -1304,7 +1300,6 @@ def _make_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -1423,7 +1418,6 @@ def _make_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -2370,7 +2364,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -2487,7 +2480,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -2606,7 +2598,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -2721,7 +2712,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -2846,7 +2836,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -2954,7 +2943,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -3074,7 +3062,6 @@ def _make_open_paid_manual_test_round() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -3718,7 +3705,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -3835,7 +3821,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -3954,7 +3939,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -4069,7 +4053,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -4194,7 +4177,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -4302,7 +4284,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
@@ -4422,7 +4403,6 @@ def _make_paid_manual_test_round_in_allocation() -> ApplicationRound:
         service_specific_terms=None,
         pricing_terms=None,
         payment_terms=None,
-        payment_product=None,
         payment_merchant=None,
         payment_accounting=None,
     )
