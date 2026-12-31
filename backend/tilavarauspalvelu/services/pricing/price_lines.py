@@ -146,9 +146,11 @@ def set_price_line_taxes(*, reservation: Reservation, on_date: datetime.date) ->
     Set the tax percentage of each price line of the reservation from the rate of its tax level on the given date.
     The amounts do not change. A reservation without price lines does not change.
 
-    :raises TaxLevelHasNoRateError: If a tax level has no rate on the given date.
+    :raises ValidationError: If a tax level has no rate on the given date.
     """
-    price_lines: list[ReservationPriceLine] = list(reservation.price_lines.select_related("tax_level"))
+    price_lines: list[ReservationPriceLine] = list(
+        reservation.price_lines.select_related("tax_level").prefetch_related("tax_level__rates")
+    )
     if not price_lines:
         return
 

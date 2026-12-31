@@ -37,8 +37,10 @@ from tests.factories import (
 from tests.helpers import exact
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
+    from contextlib import AbstractContextManager
 
+    from graphene_django_extensions.testing.utils import QueryData
     from pytest_django import DjangoAssertNumQueries, Settings
 
     from tilavarauspalvelu.models import TaxLevel
@@ -467,6 +469,29 @@ def test_set_price_line_taxes__writes_audit_log() -> None:
 
     entries = LogEntry.objects.get_for_object(line).filter(action=LogEntry.Action.UPDATE)
     assert list(entries.values_list("changes", flat=True)) == [{"tax_percentage": ["24.00", "25.50"]}]
+
+
+def test_set_price_line_taxes__loads_the_rates_of_all_lines_in_one_query(
+    query_counter: Callable[[], AbstractContextManager[QueryData]],
+) -> None:
+    reservation = ReservationFactory.create()
+
+    for percentage in [Decimal(10), Decimal(14), Decimal("25.5")]:
+        tax_level = TaxLevelFactory.create(rates__percentage=percentage, rates__begins=JAN_1)
+        ReservationPriceLineFactory.create(
+            reservation=reservation,
+            tax_level=tax_level,
+            tax_percentage=Decimal(0),
+        )
+
+    with query_counter() as counter:
+        set_price_line_taxes(reservation=reservation, on_date=MAR_1)
+
+    rate_queries = [query for query in counter.queries if 'FROM "tax_level_rate"' in query]
+    assert len(rate_queries) == 1, counter.log
+
+    percentages = list(reservation.price_lines.values_list("tax_percentage", flat=True))
+    assert percentages == [Decimal(10), Decimal(14), Decimal("25.5")]
 
 
 def test_set_price_line_taxes__reservation_without_lines() -> None:
