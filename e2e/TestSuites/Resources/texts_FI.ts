@@ -260,6 +260,22 @@ export const ADMIN_ROUND_APPLIED_SECTIONS_TAB = "Haetut vuorot";
 export const ADMIN_ROUND_ALLOCATED_TIMES_TAB = "Jaetut vuorot";
 export const ADMIN_ROUND_APPLICATION_COUNT = "hakemusta";
 export const ADMIN_ROUND_SECTION_COUNT = "vuoroa";
+// The status of a section in the tab "Haetut vuorot" while it waits for a time, and when all the reservation units that
+// it asks for are rejected
+export const ADMIN_SECTION_STATUS_IN_ALLOCATION = "Käsittelyssä";
+export const ADMIN_SECTION_STATUS_REJECTED = "Hylätty";
+// An application's page: its status while a section waits for a time, and when none does, the buttons that reject the
+// whole application and one section, and the buttons that replace them and return a rejected one to handling. Each
+// reservation unit that a section asks for has such a button too, and a label when it is rejected.
+export const ADMIN_APPLICATION_STATUS_IN_ALLOCATION = "Käsittelyssä";
+export const ADMIN_APPLICATION_STATUS_HANDLED = "Käsitelty";
+export const ADMIN_APPLICATION_REJECT = "Hylkää koko hakemus";
+export const ADMIN_APPLICATION_RETURN = "Palauta koko hakemus";
+export const ADMIN_APPLICATION_REJECT_SECTION = "Hylkää kaikki";
+export const ADMIN_APPLICATION_RETURN_SECTION = "Palauta kaikki";
+export const ADMIN_APPLICATION_REJECT_UNIT = "Hylkää";
+export const ADMIN_APPLICATION_RETURN_UNIT = "Palauta";
+export const ADMIN_APPLICATION_UNIT_REJECTED = "Hylätty";
 // The filters of a round's page and its allocation view, each as the filter's label and an option of it, the button that
 // clears the filters, and the button that shows the rest of the allocation view's filters
 export const ADMIN_FILTER_NONPROFITS = ["Asiakastyyppi", "Yhdistys"] as const;
@@ -270,22 +286,30 @@ export const ADMIN_FILTER_AGES_9_TO_12 = ["Ikäryhmä", "9 - 12"] as const;
 export const ADMIN_FILTER_SECONDARY_TIMES = ["Aikatoive", "Muut aikatoiveet"] as const;
 export const ADMIN_FILTERS_CLEAR = "Tyhjennä hakuehdot";
 export const ADMIN_FILTERS_SHOW_MORE = "Näytä lisää suodattimia";
-// The allocation view: the count above its sections when no filter leaves any out, the button that clears its filters,
-// the selects of the form that picks the time, the button that gives a 2-hour time to the section that asks for it, and
-// the ends of the calendar cell names of a time that is allocated in the reservation unit and of a time that an
-// allocation in a linked unit blocks. The toast of an allocation has the section's name in quotes between the start and
-// the end.
+// The allocation view: the count above its sections when no filter leaves any out (its end, which is the same for every
+// number, and two whole counts), the button that clears its filters, the lists of the sections that wait for a time and
+// of the sections that have got all their times, the selects of the form that picks the time, the button that gives a
+// 2-hour time to the section that asks for it, the button that removes a section's time, and the ends of the calendar
+// cell names of a time that is allocated in the reservation unit and of a time that an allocation in a linked unit
+// blocks. The toasts of an allocation and of its removal have the section's name in quotes between the start and the
+// end.
+export const ADMIN_ALLOCATION_ALL_SHOWN = "tulosta näytetty";
 export const ADMIN_ALLOCATION_ALL_5_SHOWN = "Kaikki 5 tulosta näytetty";
 export const ADMIN_ALLOCATION_ALL_1_SHOWN = "Kaikki 1 tulosta näytetty";
 export const ADMIN_ALLOCATION_CLEAR_FILTERS = "Tyhjennä suodattimet";
+export const ADMIN_ALLOCATION_LIST_IN_ALLOCATION = "Käsittelyssä";
+export const ADMIN_ALLOCATION_LIST_ALLOCATED = "Vuoron saaneet";
 export const ADMIN_ALLOCATION_WEEKDAY = "Viikonpäivä";
 export const ADMIN_ALLOCATION_BEGINS = "Aloitusaika";
 export const ADMIN_ALLOCATION_ENDS = "Päättymisaika";
 export const ADMIN_ALLOCATION_ACCEPT_2_HOURS = "Jaa 2 t vuoro";
+export const ADMIN_ALLOCATION_REMOVE = "Poista";
 export const ADMIN_ALLOCATION_ALLOCATED = "Jaettu vuoro";
 export const ADMIN_ALLOCATION_BLOCKED = "Estynyt, aika on jo jaettu";
 export const ADMIN_TOAST_ALLOCATING_START = "Vuoroa varaukselle";
 export const ADMIN_TOAST_ALLOCATING_END = "jaetaan.";
+export const ADMIN_TOAST_ALLOCATION_REMOVED_START = "Vuoro";
+export const ADMIN_TOAST_ALLOCATION_REMOVED_END = "poistettu";
 // A handled round's tab of the dates that the round couldn't reserve, and the reason of a date that another reservation
 // had. A reservation's page lists the dates of its series, with the same label for such a date, and labels for a denied
 // and a cancelled reservation.

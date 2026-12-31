@@ -5,6 +5,10 @@ import {
   ADMIN_ALLOCATION_ALL_5_SHOWN,
   ADMIN_ALLOCATION_ALLOCATED,
   ADMIN_ALLOCATION_BLOCKED,
+  ADMIN_ALLOCATION_LIST_ALLOCATED,
+  ADMIN_ALLOCATION_LIST_IN_ALLOCATION,
+  ADMIN_APPLICATION_STATUS_HANDLED,
+  ADMIN_APPLICATION_STATUS_IN_ALLOCATION,
   ADMIN_FILTER_AGES_9_TO_12,
   ADMIN_FILTER_IN_ALLOCATION,
   ADMIN_FILTER_NONPROFITS,
@@ -14,6 +18,8 @@ import {
   ADMIN_ROUND_ALLOCATED_TIMES_TAB,
   ADMIN_ROUND_APPLIED_SECTIONS_TAB,
   ADMIN_ROUND_STATUS_IN_ALLOCATION,
+  ADMIN_SECTION_STATUS_IN_ALLOCATION,
+  ADMIN_SECTION_STATUS_REJECTED,
 } from "./Resources/texts_FI";
 import {
   ADMIN_ROLE_ADMIN,
@@ -21,6 +27,7 @@ import {
   ADMIN_ROLE_NOTIFICATION_MANAGER,
   ADMIN_ROLE_RESERVER,
   ADMIN_ROLE_VIEWER,
+  APPLICATIONS_TO_REJECT,
   HANDLED_ROUND,
   HANDLED_ROUND_SECTION_WITH_REJECTED_DATE,
   PAID_ROUNDS_IN_ALLOCATION,
@@ -32,6 +39,8 @@ import {
   ROUND_IN_ALLOCATION_FRI_16_18_FREE,
   ROUND_IN_ALLOCATION_SECTIONS,
   ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED,
+  ROUND_IN_ALLOCATION_TO_CHANGE,
+  SECTIONS_TO_ALLOCATE_AGAIN,
   UNIT_LOCATION,
   URL_ADMIN,
   URL_DJANGO_ADMIN,
@@ -561,6 +570,140 @@ test.describe(
           );
           await adminAllocation.adminSelectsTheTime(...ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED);
           await adminAllocation.adminChecksThatTheSectionCannotGetTheTime("Koripallovuoro");
+        });
+      }
+    );
+
+    test(
+      "Admin rejects a section and a whole seasonal application, and returns them to handling",
+      { tag: ["@admin-test-data-set-10", "@admin-suite"] },
+      async ({ adminApplication, adminApplicationRounds, adminNavigationMenu, appCommon, session }) => {
+        // Each attempt has an application of its own, because an earlier attempt can leave its application rejected
+        const application = APPLICATIONS_TO_REJECT[test.info().retry];
+        if (application === undefined) {
+          throw new Error(`APPLICATIONS_TO_REJECT has no application for retry ${test.info().retry}`);
+        }
+        const [monday, wednesday] = application.sections;
+
+        await appCommon.adminLogsInWithSuomiFi();
+        const round_page = session.page;
+
+        await test.step("Admin opens the application from the sections of the round", async () => {
+          await adminNavigationMenu.adminNavigatesToApplicationRounds();
+          await adminApplicationRounds.adminOpensTheApplicationRound(
+            ROUND_IN_ALLOCATION_TO_CHANGE,
+            ADMIN_ROUND_STATUS_IN_ALLOCATION
+          );
+          await adminApplicationRounds.adminOpensTheTab(ADMIN_ROUND_APPLIED_SECTIONS_TAB);
+          await adminApplicationRounds.adminChecksTheStatusOfTheAppliedSection(
+            monday.name,
+            ADMIN_SECTION_STATUS_IN_ALLOCATION
+          );
+          await adminApplicationRounds.adminChecksTheStatusOfTheAppliedSection(
+            wednesday.name,
+            ADMIN_SECTION_STATUS_IN_ALLOCATION
+          );
+          await adminApplicationRounds.adminOpensTheApplicationOfTheAppliedSection(monday.name);
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(monday);
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(wednesday);
+          await adminApplication.adminChecksTheStatusOfTheApplication(
+            application.applicant,
+            ADMIN_APPLICATION_STATUS_IN_ALLOCATION
+          );
+        });
+        const application_page = session.page;
+
+        await test.step("Admin rejects one section and returns it, and the other one stays in handling", async () => {
+          await adminApplication.adminRejectsTheSection(monday.name);
+          await adminApplication.adminChecksThatTheSectionIsRejected(monday);
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(wednesday);
+          await adminApplication.adminChecksTheStatusOfTheApplication(
+            application.applicant,
+            ADMIN_APPLICATION_STATUS_IN_ALLOCATION
+          );
+          await adminApplication.adminReturnsTheSectionToHandling(monday.name);
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(monday);
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(wednesday);
+        });
+
+        await test.step("Admin rejects the whole application, and the round shows its sections rejected", async () => {
+          await adminApplication.adminRejectsTheWholeApplication();
+          await adminApplication.adminChecksThatTheSectionIsRejected(monday);
+          await adminApplication.adminChecksThatTheSectionIsRejected(wednesday);
+          await adminApplication.adminChecksTheStatusOfTheApplication(
+            application.applicant,
+            ADMIN_APPLICATION_STATUS_HANDLED
+          );
+          await session.switchTo(round_page);
+          await appCommon.reloadPage();
+          await adminApplicationRounds.adminChecksTheStatusOfTheAppliedSection(
+            monday.name,
+            ADMIN_SECTION_STATUS_REJECTED
+          );
+          await adminApplicationRounds.adminChecksTheStatusOfTheAppliedSection(
+            wednesday.name,
+            ADMIN_SECTION_STATUS_REJECTED
+          );
+        });
+
+        await test.step("Admin returns the whole application to handling", async () => {
+          await session.switchTo(application_page);
+          await adminApplication.adminReturnsTheWholeApplicationToHandling();
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(monday);
+          await adminApplication.adminChecksThatTheSectionIsNotRejected(wednesday);
+          await adminApplication.adminChecksTheStatusOfTheApplication(
+            application.applicant,
+            ADMIN_APPLICATION_STATUS_IN_ALLOCATION
+          );
+        });
+        // TODO reject and return a section in the allocation view too ("Hylkää kaikki" and "Palauta käsittelyyn" in the
+        // menu of its card), when the app bug TILA-4898 is fixed: the view doesn't show the card of a rejected section
+      }
+    );
+
+    test(
+      "Admin removes an allocated time of a seasonal application round and allocates it again",
+      { tag: ["@admin-test-data-set-11", "@admin-suite", "@own-users-in-sequential-mode"] },
+      async ({ adminAllocation, adminApplicationRounds, appAdmin, appCommon }) => {
+        // Each attempt has a section of its own, because an earlier attempt can leave its section without the time
+        const section = SECTIONS_TO_ALLOCATE_AGAIN[test.info().retry];
+        if (section === undefined) {
+          throw new Error(`SECTIONS_TO_ALLOCATE_AGAIN has no section for retry ${test.info().retry}`);
+        }
+        const [weekday, begins, ends] = section.time;
+
+        await appCommon.adminLogsInWithSuomiFi();
+
+        await test.step("Admin opens the reservation unit where the section has its time", async () => {
+          await appAdmin.adminOpensTheAllocationViewOfTheApplicationRound(ROUND_IN_ALLOCATION_TO_CHANGE);
+          await adminAllocation.adminOpensTheReservationUnit(RECURRING_UNIT_PIITU);
+          // The section asks only for this unit, so a list has it only when the unit's sections have loaded
+          await adminAllocation.adminChecksTheListOfTheSection(section.name, ADMIN_ALLOCATION_LIST_ALLOCATED);
+        });
+
+        await test.step("Admin removes the time, and the section waits for a time", async () => {
+          await adminAllocation.adminSelectsTheTime(weekday, begins, ends);
+          await adminAllocation.adminRemovesTheTimeOfTheSection(section.name);
+          await adminAllocation.adminChecksTheListOfTheSection(section.name, ADMIN_ALLOCATION_LIST_IN_ALLOCATION);
+        });
+
+        await test.step("Admin doesn't see the time among the round's allocated times", async () => {
+          await appAdmin.adminOpensTheAllocatedTimesOfTheApplicationRound(ROUND_IN_ALLOCATION_TO_CHANGE);
+          await adminApplicationRounds.adminChecksThatTheSectionHasNoAllocatedTime(section.name);
+        });
+
+        await test.step("Admin allocates the same time to the section", async () => {
+          await adminApplicationRounds.adminOpensTheAllocationOfTheRound();
+          await adminAllocation.adminOpensTheReservationUnit(RECURRING_UNIT_PIITU);
+          await adminAllocation.adminChecksTheListOfTheSection(section.name, ADMIN_ALLOCATION_LIST_IN_ALLOCATION);
+          await adminAllocation.adminSelectsTheTime(weekday, begins, ends);
+          await adminAllocation.adminAllocatesTheTimeToTheSection(section.name);
+          await adminAllocation.adminChecksTheListOfTheSection(section.name, ADMIN_ALLOCATION_LIST_ALLOCATED);
+        });
+
+        await test.step("Admin sees the time among the round's allocated times again", async () => {
+          await appAdmin.adminOpensTheAllocatedTimesOfTheApplicationRound(ROUND_IN_ALLOCATION_TO_CHANGE);
+          await adminApplicationRounds.adminChecksTheAllocatedTimeOfTheSection(section.name, section.allocatedTime);
         });
       }
     );

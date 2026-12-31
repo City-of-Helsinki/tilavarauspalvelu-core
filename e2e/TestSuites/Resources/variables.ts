@@ -106,6 +106,37 @@ export const RECURRING_UNIT_KALEVIN_OSA = "KAUSIVARAUS yksikkö Kalevin osa (AUT
 export const RECURRING_UNIT_PIITU = "KAUSIVARAUS yksikkö Piitu (AUTOMAATIOTESTI ÄLÄ POISTA)";
 export const ROUND_IN_ALLOCATION_THU_16_18_ALLOCATED = ["Torstai", "16:00", "18:00"] as const;
 export const ROUND_IN_ALLOCATION_FRI_16_18_FREE = ["Perjantai", "16:00", "18:00"] as const;
+// The seasonal application round in allocation that the tests change
+export const ROUND_IN_ALLOCATION_TO_CHANGE = "Kausivaraus käsittelyyn, muutokset (AUTOMAATIOTESTI ÄLÄ POISTA)";
+// The round's applications that the admin rejects and returns, one for each attempt, because an earlier attempt can
+// leave its application rejected. Each section has the reservation units that it asks for, in order of preference. No
+// section has an allocated time, because a section that has one can't be rejected. The two applications cover 1 retry
+// (RETRIES).
+export const APPLICATIONS_TO_REJECT = [
+  {
+    applicant: "Automaatiotestin hylkäysseura 1 ry",
+    sections: [
+      { name: "Maanantain vuoro 1", units: [RECURRING_UNIT_KALEVI, RECURRING_UNIT_PIITU] },
+      { name: "Keskiviikon vuoro 1", units: [RECURRING_UNIT_PIITU] },
+    ],
+  },
+  {
+    applicant: "Automaatiotestin hylkäysseura 2 ry",
+    sections: [
+      { name: "Maanantain vuoro 2", units: [RECURRING_UNIT_KALEVI, RECURRING_UNIT_PIITU] },
+      { name: "Keskiviikon vuoro 2", units: [RECURRING_UNIT_PIITU] },
+    ],
+  },
+] as const;
+export type SectionToReject = (typeof APPLICATIONS_TO_REJECT)[number]["sections"][number];
+// The round's sections whose allocated time the admin removes and allocates again, one for each attempt, because an
+// earlier attempt can leave its section without the time. A section asks only for Piitu, at the time that it has there.
+// The times are next to each other, so the calendar shows them as one time while both are allocated. The round's table
+// of allocated times writes them with a short weekday. The two sections cover 1 retry (RETRIES).
+export const SECTIONS_TO_ALLOCATE_AGAIN = [
+  { name: "Perjantain vuoro 1", time: ["Perjantai", "10:00", "12:00"], allocatedTime: "Pe 10:00–12:00" },
+  { name: "Perjantain vuoro 2", time: ["Perjantai", "12:00", "14:00"], allocatedTime: "Pe 12:00–14:00" },
+] as const;
 // The seasonal application round whose results are sent. Its nine applications are Juha Heikkinen's, from
 // "Automaatiotestin kerho 1 ry" to "Automaatiotestin kerho 9 ry", each with one section. A section has a weekly 2-hour
 // time in the free seasonal unit, and the round made the section's reservations on four of its weekdays from 35 days on
