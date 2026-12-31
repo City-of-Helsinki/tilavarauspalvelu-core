@@ -2,7 +2,7 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import * as url from "node:url";
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { CSP_HEADER } from "ui/src/modules/baseUtils";
 import { SENTRY_APPLICATION_KEY, getCustomerRelease } from "@/modules/baseUtils";
 import i18nconfig from "./next-i18next.config.cjs";

@@ -46,7 +46,7 @@ function Page4({
   const hasTermsAccepted = acceptedTerms.general && acceptedTerms.specific;
   const validationResult = validateApplication(application, { offeredPriceOptionPkList });
 
-  const onSubmit = async (evt: React.FormEvent) => {
+  const onSubmit = async (evt: React.SubmitEvent) => {
     evt.preventDefault();
     if (!hasTermsAccepted || !validationResult.valid) {
       return;

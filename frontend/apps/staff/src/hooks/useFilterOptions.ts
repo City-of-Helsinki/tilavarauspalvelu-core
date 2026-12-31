@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 import { useTranslation } from "next-i18next/pages";
-import type { InteropApolloQueryResult } from "@apollo/client";
+import type { ApolloQueryResult } from "@apollo/client";
 import type { TFunction } from "next-i18next/pages";
 import type { ExpectedErrorContext } from "@ui/modules/apollo/helpers";
 import { filterNonNullable, sortAgeGroups } from "ui/src/modules/helpers";
@@ -148,7 +148,7 @@ export function useFilterOptions(unitFilter?: number[]): TagOptionsList {
 export async function fetchFilterOptionsSafe(
   client: ReturnType<typeof createClient>,
   variables: FilterOptionsQueryVariables = {}
-): Promise<InteropApolloQueryResult<FilterOptionsQuery> | null> {
+): Promise<ApolloQueryResult<FilterOptionsQuery> | null> {
   const context: ExpectedErrorContext = { expectedErrorCodeList: ["FILTER_PERMISSION_DENIED"] };
   try {
     const options = await client.query<FilterOptionsQuery, FilterOptionsQueryVariables>({
