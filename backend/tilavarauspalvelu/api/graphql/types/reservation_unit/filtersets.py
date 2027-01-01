@@ -1,4 +1,4 @@
-import base64
+import hashlib
 from typing import TYPE_CHECKING, Any
 
 import django_filters
@@ -351,7 +351,7 @@ class ReservationUnitFilterSet(ModelFilterSet, ReservationUnitFilterSetMixin):
             # Text search results depend on the language of the request.
             language = get_text_search_language(self.request)
             args.append(f"text_search_language={language}")
-        cache_key: str = base64.b64encode(",".join(args).encode()).decode()
+        cache_key = hashlib.sha256(",".join(args).encode()).hexdigest()
 
         # Fetch the pagination information from the request.
         # This is set by the 'DjangoConnectionField' for each connection field in the request.

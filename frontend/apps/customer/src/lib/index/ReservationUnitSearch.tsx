@@ -35,7 +35,7 @@ export function ReservationUnitSearch(): React.ReactElement {
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const handleSubmit = async (event: React.FormEvent | React.MouseEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     const params = new URLSearchParams();
     params.set("textSearch", searchTerm);

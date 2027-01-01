@@ -170,7 +170,6 @@ describe("ReservationsDataLoader", () => {
     expect(await screen.findByText("1000")).toBeInTheDocument();
 
     for (const key of sortKeyList) {
-      // eslint-disable-next-line no-await-in-loop
       await user.click(screen.getByTestId(`hds-table-sorting-header-${key}`));
     }
     // click "begin" again to also exercise the descending branch

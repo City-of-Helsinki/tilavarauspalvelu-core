@@ -47,7 +47,7 @@ export function DateTimeInput<T extends FieldValues>({
   });
   const { error: timeError } = timeFieldState;
 
-  const handleTimeChange = (evt: React.FormEvent<HTMLInputElement>) => {
+  const handleTimeChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
     timeField.onChange(evt.currentTarget.value);
     // touch the date field to clear errors
     dateField.onBlur();

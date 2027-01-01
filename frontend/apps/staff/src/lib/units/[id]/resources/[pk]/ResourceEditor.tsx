@@ -29,16 +29,18 @@ export function ResourceEditor({ resourcePk, unitPk }: ResourceEditorProps) {
   const { t } = useTranslation();
   const displayError = useDisplayError();
 
-  const { data, loading, previousData, refetch } = useResourceQuery({
+  const { data, loading, previousData, refetch, error } = useResourceQuery({
     variables: {
       id: createNodeId("ResourceNode", resourcePk ?? 0),
       unitId: createNodeId("UnitNode", unitPk),
     },
     skip: !resourcePk || Number.isNaN(resourcePk),
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const [mutation, { loading: isMutationLoading }] = useUpdateResourceMutation();
 

@@ -1,4 +1,4 @@
-import React, { createRef } from "react";
+import React, { createRef, useEffect } from "react";
 import type { GetServerSidePropsContext } from "next";
 import { gql } from "@apollo/client";
 import { Button, ButtonVariant, IconPlusCircleFill } from "hds-react";
@@ -34,13 +34,16 @@ function SpacesResources({ unitPk }: Readonly<{ unitPk: number }>): React.ReactE
     data,
     refetch,
     loading: isLoading,
+    error,
   } = useSpacesResourcesQuery({
     variables: { id: createNodeId("UnitNode", unitPk) },
     fetchPolicy: "network-only",
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
 
   const { setModalContent } = useModal();
 

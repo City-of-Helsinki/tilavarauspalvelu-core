@@ -279,7 +279,7 @@ export function createNotReservableSeriesMock() {
 
 /// The session hook reads the current user only from the cache.
 export function createCacheWithCurrentUser(): InMemoryCache {
-  const cache = new InMemoryCache({ addTypename: false });
+  const cache = new InMemoryCache();
   cache.writeQuery({ query: CurrentUserDocument, data: AdminUserMock });
   return cache;
 }

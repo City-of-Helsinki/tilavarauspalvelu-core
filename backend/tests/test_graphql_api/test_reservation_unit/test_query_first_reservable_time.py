@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import json
 from dataclasses import asdict, dataclass
 from functools import partial
@@ -97,6 +98,11 @@ def frt_access_type(response: GQLResponse, *, node: int = 0) -> bool:
 def dt(*, year: int = NEXT_YEAR, month: int = 1, day: int = 1, hour: int = 0, minute: int = 0) -> str:
     """Get time in local timezone as ISO 8601 string"""
     return local_datetime(year, month, day, hour, minute).isoformat(timespec="seconds")
+
+
+def get_cache_key(filters: str) -> str:
+    """Get the key that `ReservationUnitFilterSet.get_filter_reservable` uses to cache the results of these filters."""
+    return hashlib.sha256(filters.encode()).hexdigest()
 
 
 NOW = _datetime()
@@ -3327,8 +3333,7 @@ def test__reservation_unit__first_reservable_time__previous_page_cached(
     ReservationUnitHierarchy.refresh()
     AffectingTimeSpan.refresh()
 
-    # See "ReservationUnitFilterSet.get_filter_reservable" on how this is calculated
-    cache_key = "Y2FsY3VsYXRlX2ZpcnN0X3Jlc2VydmFibGVfdGltZT1UcnVlLG9yZGVyX2J5PVsnbmFtZV9maSdd"
+    cache_key = get_cache_key("calculate_first_reservable_time=True,order_by=['name_fi']")
 
     query_1 = reservation_units_reservable_query(order_by="nameFiAsc", first=1)
     response_1 = graphql(query_1)
@@ -3391,8 +3396,7 @@ def test__reservation_unit__first_reservable_time__previous_page_not_cached(
     ReservationUnitHierarchy.refresh()
     AffectingTimeSpan.refresh()
 
-    # See "ReservationUnitFilterSet.get_filter_reservable" on how this is calculated
-    cache_key = "Y2FsY3VsYXRlX2ZpcnN0X3Jlc2VydmFibGVfdGltZT1UcnVlLG9yZGVyX2J5PVsnbmFtZV9maSdd"
+    cache_key = get_cache_key("calculate_first_reservable_time=True,order_by=['name_fi']")
 
     query = reservation_units_reservable_query(order_by="nameFiAsc", first=1, offset=1)
     response = graphql(query)
@@ -3446,8 +3450,7 @@ def test__reservation_unit__first_reservable_time__different_filters_dont_share_
     assert frt(response_1) is None
     assert is_closed(response_1) is True
 
-    # See "ReservationUnitFilterSet.get_filter_reservable" on how this is calculated
-    cache_key_1 = "Y2FsY3VsYXRlX2ZpcnN0X3Jlc2VydmFibGVfdGltZT1UcnVlLG9yZGVyX2J5PVsnbmFtZV9maSdd"
+    cache_key_1 = get_cache_key("calculate_first_reservable_time=True,order_by=['name_fi']")
 
     # Check that we did cache the first page's results.
     cached_value: dict[str, dict[str, Any]] = json.loads(cache.get(cache_key_1))
@@ -3462,7 +3465,7 @@ def test__reservation_unit__first_reservable_time__different_filters_dont_share_
     assert frt(response_2) == dt(hour=10)
     assert is_closed(response_2) is False
 
-    cache_key_2 = "Y2FsY3VsYXRlX2ZpcnN0X3Jlc2VydmFibGVfdGltZT1UcnVlLG9yZGVyX2J5PVsnLW5hbWVfZmknXQ=="
+    cache_key_2 = get_cache_key("calculate_first_reservable_time=True,order_by=['-name_fi']")
 
     # Check that we have a new cached value for the second filter's results.
     cached_value = json.loads(cache.get(cache_key_2))
@@ -3554,8 +3557,7 @@ def test__reservation_unit__first_reservable_time__use_cached_results(
     assert frt(response_1) is None
     assert is_closed(response_1) is True
 
-    # See "ReservationUnitFilterSet.get_filter_reservable" on how this is calculated
-    cache_key_1 = "Y2FsY3VsYXRlX2ZpcnN0X3Jlc2VydmFibGVfdGltZT1UcnVlLG9yZGVyX2J5PVsnbmFtZV9maSdd"
+    cache_key_1 = get_cache_key("calculate_first_reservable_time=True,order_by=['name_fi']")
     # Check tha results were cached.
     cached_value: dict[str, dict[str, Any]] = json.loads(cache.get(cache_key_1))
     assert len(cached_value) == 1
@@ -3681,7 +3683,7 @@ def test__reservation_unit__first_reservable_time__cached_results_not_valid_anym
             valid_until=local_datetime() + datetime.timedelta(minutes=1),  # valid
         ).to_dict(),
     }
-    cache_key = "Y2FsY3VsYXRlX2ZpcnN0X3Jlc2VydmFibGVfdGltZT1UcnVlLG9yZGVyX2J5PVsnbmFtZV9maSdd"
+    cache_key = get_cache_key("calculate_first_reservable_time=True,order_by=['name_fi']")
     cache.set(cache_key, json.dumps(cached_results), timeout=120)
 
     # Query the second page

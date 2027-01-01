@@ -398,13 +398,13 @@ def test_reservation_series__cancel_section_series__cancellation_rule(graphql: G
     assert response.first_query_object == {"cancelled": 4, "future": 5}
     assert reservation_series.reservations.count() == 9
 
-    future_reservations = reservation_series.reservations.filter(begins_at__date__gte=local_date()).iterator()
+    future_reservations = list(reservation_series.reservations.filter(begins_at__date__gte=local_date()))
 
-    reservation_1 = next(future_reservations)
+    reservation_1 = future_reservations[0]
     assert reservation_1.begins_at.date() == datetime.date(2024, 1, 1)
     assert reservation_1.state == ReservationStateChoice.CONFIRMED
 
-    reservation_2 = next(future_reservations)
+    reservation_2 = future_reservations[1]
     assert reservation_2.begins_at.date() == datetime.date(2024, 1, 8)
     assert reservation_2.state == ReservationStateChoice.CANCELLED
 

@@ -24,7 +24,6 @@ describe("Component: Payment Notification", () => {
     customRender();
     const reservation = createReservationPageMock({});
     const formattedPrice = reservation.totalPrice?.split(".").join(",") + "0";
-    // eslint-disable-next-line no-irregular-whitespace
     const priceText = `common:price: ${formattedPrice} € (common:inclTax {"taxPercentage":"24,5"})`;
     const priceElement = screen.getByTestId("reservation__payment-notification__price");
 

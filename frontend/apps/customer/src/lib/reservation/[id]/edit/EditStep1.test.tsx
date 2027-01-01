@@ -12,7 +12,12 @@ import { transformReservation } from "@/modules/reservation";
 import { PendingReservationFormSchema } from "@/modules/schemas/reservationUnit";
 import type { PendingReservationFormType } from "@/modules/schemas/reservationUnit";
 import { getReservationPath } from "@/modules/urls";
-import { createMockReservation, createOptionsMock } from "@test/reservation.mocks";
+import {
+  createMockReservation,
+  createOptionsMock,
+  createReservationPriceLine,
+  createReservationPriceQueryMock,
+} from "@test/reservation.mocks";
 import { EditStep1 } from "./EditStep1";
 
 // SummaryFields.test.tsx covers SummaryGeneralFields and SummaryReserveeFields.
@@ -111,8 +116,14 @@ function customRender({
   mocks?: ReadonlyArray<MockedResponse>;
   onBack?: () => void;
 } = {}): ReturnType<typeof render> {
+  const priceMock = createReservationPriceQueryMock({
+    reservationUnit: reservation.reservationUnit?.pk ?? undefined,
+    beginsAt: new Date(reservation.beginsAt),
+    endsAt: new Date(reservation.endsAt),
+    price: { total: "40.00", canApplyForDiscount: false, lines: [createReservationPriceLine()] },
+  });
   return render(
-    <MockedProvider mocks={mocks}>
+    <MockedProvider mocks={[priceMock, ...mocks]}>
       <Wrapper reservation={reservation} onBack={onBack} />
     </MockedProvider>
   );

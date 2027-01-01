@@ -152,7 +152,6 @@ function ReservationSeriesForm({ reservationUnit, unitPk }: ReservationSeriesFor
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
     setRemovedReservationList([]);
-    // oxlint-disable-next-line react/set-state-in-effect -- should be refactored
     setLocalError(null);
   }, [startTime, endTime, reservationUnit]);
   useEffect(() => {

@@ -33,6 +33,8 @@ vi.mock("next-i18next/pages", async (importOriginal) => {
         },
       };
     },
+    Trans: ({ i18nKey, values }: { i18nKey: string; values?: unknown }) =>
+      `${i18nKey}${values ? " " + JSON.stringify(values) : ""}`,
   };
 });
 

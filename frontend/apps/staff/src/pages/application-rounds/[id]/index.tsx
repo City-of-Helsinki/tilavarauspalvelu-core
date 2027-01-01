@@ -67,13 +67,16 @@ export default function ApplicationRound({
 
   /// Always valid, because the page only renders for an existing application round
   const pk = applicationRoundOriginal?.pk ?? 0;
-  const { data, previousData, refetch } = useApplicationRoundQuery({
+  const { data, previousData, refetch, error } = useApplicationRoundQuery({
     variables: { id: createNodeId("ApplicationRoundNode", pk) },
     pollInterval: isInProgress ? 10_000 : 0,
-    onError: () => {
-      errorToast({ text: t("errors:errorFetchingData") });
-    },
   });
+
+  useEffect(() => {
+    if (error == null) return;
+    errorToast({ text: t("errors:errorFetchingData") });
+  }, [error, t]);
+
   const applicationRound = data?.applicationRound ?? previousData?.applicationRound ?? applicationRoundOriginal;
 
   const searchParams = useSearchParams();

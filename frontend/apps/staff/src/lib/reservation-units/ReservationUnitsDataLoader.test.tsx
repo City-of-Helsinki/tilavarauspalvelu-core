@@ -258,11 +258,9 @@ describe("ReservationUnitsDataReader", () => {
 
     for (const key of Object.keys(sortMap)) {
       // Click for ascending order
-      // eslint-disable-next-line no-await-in-loop
       await user.click(screen.getByTestId(`hds-table-sorting-header-${key}`));
 
       // Click for descending order
-      // eslint-disable-next-line no-await-in-loop
       await user.click(screen.getByTestId(`hds-table-sorting-header-${key}`));
     }
 
