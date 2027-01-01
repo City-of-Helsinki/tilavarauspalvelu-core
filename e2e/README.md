@@ -146,7 +146,8 @@ them as CI artifacts.
 ## Checks
 
 These need no test environment. The "E2E checks" workflow (`.github/workflows/test-e2e.yml`) runs them on pull
-requests and pushes to `main` that change `e2e/` or `tilavaraus.graphql`.
+requests and pushes to `main` that change `e2e/`, `tilavaraus.graphql` or the frontend lint rules in
+`frontend/.oxlintrc.json`. Other pull requests skip them, and the "E2E checks passed" job passes.
 
 ```bash
 pnpm codegen     # writes the GraphQL query types to gql/gql-types.ts (not committed); pnpm lint needs them
