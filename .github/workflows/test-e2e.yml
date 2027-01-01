@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - e2e/**
+      # The e2e lint config extends this file
+      - frontend/.oxlintrc.json
       - tilavaraus.graphql
       - .github/workflows/test-e2e.yml
       - .github/workflows/playwright-image.yml
@@ -14,6 +16,8 @@ on:
   pull_request:
     paths:
       - e2e/**
+      # The e2e lint config extends this file
+      - frontend/.oxlintrc.json
       - tilavaraus.graphql
       - .github/workflows/test-e2e.yml
       - .github/workflows/playwright-image.yml
