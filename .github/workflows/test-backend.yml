@@ -214,7 +214,6 @@ jobs:
           poetry run coverage run \
             --branch \
             -m pytest \
-              --disable-warnings \
               --reuse-db \
               --splits 8 \
               --splitting-algorithm least_duration \

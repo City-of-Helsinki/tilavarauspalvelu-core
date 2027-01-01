@@ -573,9 +573,12 @@ testpaths = [
     "tests",
 ]
 filterwarnings = [
+    # Fix the cause of a new warning. Ignore it here only if the cause is in a library.
+    "error",
     "ignore:.*No directory at.*:UserWarning:whitenoise",
-    # Code must say what to do with a local time that does not exist or occurs twice.
-    "error::whenever.ImplicitDisambiguationWarning",
+    "ignore:defusedxml.cElementTree is deprecated:DeprecationWarning:openid",
+    # Released migrations use the deprecated field.
+    "ignore:.*Use Nh3TextField instead:DeprecationWarning:(tilavarauspalvelu.migrations|django.db)",
 ]
 
 [tool.coverage.run]
