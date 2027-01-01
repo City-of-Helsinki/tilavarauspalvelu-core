@@ -7,13 +7,13 @@ const LAUNCHERS = { chromium, firefox, webkit };
 
 export type BrowserName = keyof typeof LAUNCHERS;
 
-interface Opened {
+type Opened = {
   context: BrowserContext;
   // A browser the session launched itself, closed with the context
   browser: Browser | null;
   // The HAR file Playwright writes when the context closes (ENABLE_HAR_RECORDING=True)
   harPath: string | null;
-}
+};
 
 /**
  * The pages a test has open, and the one its keywords act on (`page`). Most tests use only Playwright's own page.

@@ -15,10 +15,10 @@ import { PageObject } from "../page-object";
 import { URL_TEST } from "./variables";
 
 /** A GraphQL response: a request that fails on the server answers 200 with errors */
-interface GraphQLResult<T> {
+type GraphQLResult<T> = {
   data: T;
   errors?: unknown[];
-}
+};
 
 /** An edge of a page of the banner notifications query */
 type BannerNotificationEdge = NonNullable<BannerNotificationsQuery["bannerNotifications"]>["edges"][number];

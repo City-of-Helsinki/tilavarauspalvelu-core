@@ -41,10 +41,10 @@ export function isTestEnvironment(url: URL): boolean {
   return url.hostname.endsWith(".test.hel.ninja") && !url.hostname.startsWith("sentry.");
 }
 
-interface Entry {
+type Entry = {
   at: number;
   text: string;
-}
+};
 
 const pad = (value: number, length = 2) => String(value).padStart(length, "0");
 

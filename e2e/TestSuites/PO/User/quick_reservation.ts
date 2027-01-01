@@ -7,9 +7,9 @@ import { minutesOf } from "../../recurring-times";
 import { CONTENT_WAIT_TIMEOUT, QUICK_RESERVATION_DURATION } from "../../Resources/variables";
 
 /** A response that a keyword started waiting for. In an object, because a keyword would wait for a returned promise. */
-export interface PendingResponse {
+export type PendingResponse = {
   response: Promise<Response>;
-}
+};
 
 /**
  * The indexes of the slots to pick from. A slot that ends at midnight or later is never one: the checks after the pick

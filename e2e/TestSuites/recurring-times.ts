@@ -19,14 +19,14 @@ export const CALENDAR_STEP_MINUTES = 15;
 
 const SELECTED_TIME = /^(Ma|Ti|Ke|To|Pe|La|Su) (\d\d:\d\d)–(\d\d:\d\d) ([EV])( \(liian lyhyt\))?$/;
 
-interface SelectedTime {
+type SelectedTime = {
   /** The index of the weekday in `RECURRING_BOOKING_WEEKDAYS`, 0 for Monday */
   weekday: number;
   from: string;
   to: string;
   primary: boolean;
   tooShort: boolean;
-}
+};
 
 /** Minutes from midnight, e.g. 1140 for "19:00" */
 export function minutesOf(time: string): number {

@@ -4,10 +4,10 @@ import { ADMIN_LANDING_PAGE_H1_TEXT_LOGGED_IN_WITH_USER_INFO } from "../../Resou
 import { BROWSER_TIMEOUT_GLOBAL } from "../../Resources/variables";
 
 /** What a staff page's data (`__NEXT_DATA__.props`) says about its server render */
-export interface StaffRenderData {
+export type StaffRenderData = {
   hasUser: boolean;
   hasHandlingVariables: boolean;
-}
+};
 
 /**
  * Why a staff page shows the logged-out landing page. Its server render runs three queries together: the current user,
