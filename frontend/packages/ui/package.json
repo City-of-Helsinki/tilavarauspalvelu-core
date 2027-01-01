@@ -65,7 +65,7 @@
     "stylelint-no-unsupported-browser-features": "^8.1.2",
     "typescript": "^7.0.2",
     "typescript-cookie": "^1.0.6",
-    "vite": "^8.4.1",
+    "vite": "^8.4.6",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0"
