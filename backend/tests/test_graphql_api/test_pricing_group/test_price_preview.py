@@ -22,6 +22,7 @@ from tests.factories import (
     UnitGroupFactory,
     UserFactory,
 )
+from tests.helpers import freeze_time
 
 if TYPE_CHECKING:
     from tilavarauspalvelu.models import PricingGroup
@@ -405,6 +406,7 @@ def test_pricing_group__price_preview__sales_item_missing_for_online_payment(gra
     ]
 
 
+@freeze_time(local_datetime(2026, 12, 1, 12))
 def test_pricing_group__price_preview__removed_application_round_option(graphql: GraphQLClient) -> None:
     unit_group = UnitGroupFactory.create()
     adults = PriceOptionFactory.create(unit_group=unit_group, name="Adults")
