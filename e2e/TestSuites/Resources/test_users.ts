@@ -11,46 +11,46 @@ import { ROBOT_EMAIL } from "./variables";
 export const PLATFORMS = ["desktop", "android", "iphone"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
-export interface Person {
+export type Person = {
   email: string;
   firstName: string;
   lastName: string;
   fullName: string;
   hetu: string;
-}
+};
 
 /** The customer who books */
-export interface User extends Person {
+export type User = Person & {
   phone: string;
   password: string;
-}
+};
 
 /** The admin of the admin UI */
-export interface Admin extends Person {
+export type Admin = Person & {
   password: string;
-}
+};
 
 /** The Django admin of the permission tests, and the admin whose permissions they change */
-export interface DjangoUser extends Person {
+export type DjangoUser = Person & {
   djangoUsername: string;
-}
+};
 
 /** An admin test's users: the admin, or in a permission test the Django admin and the admin whose permissions change */
-export interface AdminDataSet {
+export type AdminDataSet = {
   admin?: Admin;
   djangoAdmin?: DjangoUser;
   permissionTarget?: DjangoUser;
-}
+};
 
 /**
  * A test where a customer books and an admin handles the booking, where an admin changes what a customer sees, or where
  * a customer cancels and an admin sees it
  */
-export interface CombinedDataSet {
+export type CombinedDataSet = {
   /** The customer who logs in. A test whose customer doesn't log in has none */
   user?: User;
   admin: Admin;
-}
+};
 
 /**
  * The customer data sets. A test has a `@user-data-set-N` tag, and the platform of the project that runs it picks the

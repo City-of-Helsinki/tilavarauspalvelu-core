@@ -2,13 +2,13 @@
 import { log } from "../../lib/runtime";
 import { DJANGO_ROBO_MAIL, ROBOT_EMAIL } from "./variables";
 
-interface CachedEmail {
+type CachedEmail = {
   timestamp?: string;
   recipients?: string[];
   subject?: string | null;
   text_content?: string | null;
   attachments?: string[] | null;
-}
+};
 
 /**
  * The emails of a reservation, oldest first, from a list of emails newest first. An email is the reservation's when one

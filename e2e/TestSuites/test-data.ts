@@ -67,7 +67,7 @@ type UnitName = (typeof UNIT_NAMES)[number];
 /** A unit's name, and the name with its location ("…, Harakka, piilokoju") */
 export type Units = Record<UnitName | `${UnitName}WithLocation`, string>;
 
-export interface TestData {
+export type TestData = {
   /** The data set that the users come from (a customer set with its platform), or null for the shared users */
   dataSet: string | null;
   /** The suite the units come from */
@@ -78,7 +78,7 @@ export interface TestData {
   permissionTarget: DjangoUser;
   /** The units of the suite. Reading a unit that the suite doesn't pick fails. */
   units: Units;
-}
+};
 
 const NO_PERSON: Person = { email: "", firstName: "", lastName: "", fullName: "", hetu: "" };
 

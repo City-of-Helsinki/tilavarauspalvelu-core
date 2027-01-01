@@ -5,10 +5,10 @@ import { CANCELLATION_TEXT_IN_MAIL, CONFIRMATION_TEXT_IN_MAIL } from "../../Reso
 import { ALWAYS_PAID_UNIT } from "../../Resources/variables";
 
 /** An email that a booking gets: its subject, and the texts that it has besides those of every email of the booking. */
-export interface ExpectedEmail {
+export type ExpectedEmail = {
   subject: string;
   texts: string[];
-}
+};
 
 /** Checks the emails that the backend sends about a booking. */
 export class Mail extends PageObject {

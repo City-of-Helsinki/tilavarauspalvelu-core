@@ -23,10 +23,10 @@ const OWNER_FILE = "owner.json";
 /** A lock without an owner file this old was left by a worker that stopped right after creating it. */
 const OWNERLESS_LOCK_MS = 10_000;
 
-interface LockOwner {
+type LockOwner = {
   pid: number;
   token: string;
-}
+};
 
 /** How many times this process holds each lock: a lock can be taken again by the process holding it. */
 const heldLocks = new Map<string, number>();

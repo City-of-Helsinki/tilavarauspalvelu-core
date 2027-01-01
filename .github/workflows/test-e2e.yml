@@ -4,19 +4,18 @@ name: "E2E checks"
 # tests load, and the unit tests
 on:
   push:
+    # Keep these paths the same as the filter in the "changes" job
     paths:
       - e2e/**
+      # The e2e lint config extends this file
+      - frontend/.oxlintrc.json
       - tilavaraus.graphql
       - .github/workflows/test-e2e.yml
       - .github/workflows/playwright-image.yml
     branches:
       - main
+  # No paths here. A required check that never starts blocks the merge, so the "changes" job skips the jobs instead.
   pull_request:
-    paths:
-      - e2e/**
-      - tilavaraus.graphql
-      - .github/workflows/test-e2e.yml
-      - .github/workflows/playwright-image.yml
   workflow_dispatch:
 
 concurrency:
@@ -31,8 +30,42 @@ env:
   PNPM_VERSION: 11.3.0
 
 jobs:
+  # Skip the jobs when a pull request changes no file that the e2e checks use.
+  # Pushes and manual runs never skip. If this job fails, the output is empty and the other jobs run.
+  changes:
+    name: Detect changes to the e2e checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    # The API lists at most 3000 files. A larger pull request can have more changed files, so it runs all jobs.
+    outputs:
+      skip-e2e: >-
+        ${{
+          github.event_name == 'pull_request'
+          && steps.filter.outputs.e2e == 'false'
+          && github.event.pull_request.changed_files <= 3000
+        }}
+    steps:
+      # For a pull request, the action gets the changed files from the GitHub API. It needs no checkout.
+      - name: Compare changed files to the e2e paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            e2e:
+              - 'e2e/**'
+              # The e2e lint config extends this file
+              - 'frontend/.oxlintrc.json'
+              - 'tilavaraus.graphql'
+              - '.github/workflows/test-e2e.yml'
+              - '.github/workflows/playwright-image.yml'
+
   playwright-image:
     uses: ./.github/workflows/playwright-image.yml
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.skip-e2e != 'true' }}
     permissions:
       contents: read
 
@@ -40,6 +73,8 @@ jobs:
     name: E2E lint and unit tests
     runs-on: ubuntu-latest
     needs: playwright-image
+    # Without this, a failed "changes" job also skips this job
+    if: ${{ !cancelled() && needs.playwright-image.result == 'success' }}
     timeout-minutes: 15
     # The image has the browsers. The user is the runner user, as the Playwright docs say for GitHub Actions.
     container:
@@ -91,3 +126,20 @@ jobs:
           name: e2e-unit-test-report-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: e2e/playwright-report/
           retention-days: 7
+
+  # This job always runs, so it can be a required check. It passes when the e2e jobs pass or are not needed.
+  e2e-passed:
+    needs: [changes, playwright-image, check-e2e]
+    if: always()
+    name: E2E checks passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check that all e2e jobs succeeded
+        if: >-
+          ${{
+            needs.changes.outputs.skip-e2e != 'true'
+            && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped'))
+          }}
+        run: exit 1
